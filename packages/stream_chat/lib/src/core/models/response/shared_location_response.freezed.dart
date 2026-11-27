@@ -21,20 +21,15 @@ mixin _$SharedLocationResponse {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $SharedLocationResponseCopyWith<SharedLocationResponse> get copyWith =>
-      _$SharedLocationResponseCopyWithImpl<SharedLocationResponse>(
-        this as SharedLocationResponse,
-        _$identity,
-      );
+      _$SharedLocationResponseCopyWithImpl<SharedLocationResponse>(this as SharedLocationResponse, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SharedLocationResponse &&
-            (identical(other.duration, duration) ||
-                other.duration == duration) &&
-            (identical(other.location, location) ||
-                other.location == location));
+            (identical(other.duration, duration) || other.duration == duration) &&
+            (identical(other.location, location) || other.location == location));
   }
 
   @override
@@ -48,17 +43,14 @@ mixin _$SharedLocationResponse {
 
 /// @nodoc
 abstract mixin class $SharedLocationResponseCopyWith<$Res> {
-  factory $SharedLocationResponseCopyWith(
-    SharedLocationResponse value,
-    $Res Function(SharedLocationResponse) _then,
-  ) = _$SharedLocationResponseCopyWithImpl;
+  factory $SharedLocationResponseCopyWith(SharedLocationResponse value, $Res Function(SharedLocationResponse) _then) =
+      _$SharedLocationResponseCopyWithImpl;
   @useResult
   $Res call({String duration, Location location});
 }
 
 /// @nodoc
-class _$SharedLocationResponseCopyWithImpl<$Res>
-    implements $SharedLocationResponseCopyWith<$Res> {
+class _$SharedLocationResponseCopyWithImpl<$Res> implements $SharedLocationResponseCopyWith<$Res> {
   _$SharedLocationResponseCopyWithImpl(this._self, this._then);
 
   final SharedLocationResponse _self;

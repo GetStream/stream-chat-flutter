@@ -21,27 +21,19 @@ mixin _$QueryUsersResponse {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $QueryUsersResponseCopyWith<QueryUsersResponse> get copyWith =>
-      _$QueryUsersResponseCopyWithImpl<QueryUsersResponse>(
-        this as QueryUsersResponse,
-        _$identity,
-      );
+      _$QueryUsersResponseCopyWithImpl<QueryUsersResponse>(this as QueryUsersResponse, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryUsersResponse &&
-            (identical(other.duration, duration) ||
-                other.duration == duration) &&
+            (identical(other.duration, duration) || other.duration == duration) &&
             const DeepCollectionEquality().equals(other.users, users));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    duration,
-    const DeepCollectionEquality().hash(users),
-  );
+  int get hashCode => Object.hash(runtimeType, duration, const DeepCollectionEquality().hash(users));
 
   @override
   String toString() {
@@ -51,17 +43,14 @@ mixin _$QueryUsersResponse {
 
 /// @nodoc
 abstract mixin class $QueryUsersResponseCopyWith<$Res> {
-  factory $QueryUsersResponseCopyWith(
-    QueryUsersResponse value,
-    $Res Function(QueryUsersResponse) _then,
-  ) = _$QueryUsersResponseCopyWithImpl;
+  factory $QueryUsersResponseCopyWith(QueryUsersResponse value, $Res Function(QueryUsersResponse) _then) =
+      _$QueryUsersResponseCopyWithImpl;
   @useResult
   $Res call({String duration, List<User> users});
 }
 
 /// @nodoc
-class _$QueryUsersResponseCopyWithImpl<$Res>
-    implements $QueryUsersResponseCopyWith<$Res> {
+class _$QueryUsersResponseCopyWithImpl<$Res> implements $QueryUsersResponseCopyWith<$Res> {
   _$QueryUsersResponseCopyWithImpl(this._self, this._then);
 
   final QueryUsersResponse _self;
