@@ -67,9 +67,9 @@ api.ChannelStateResponseFields _generatedChannelState(ChannelState channelState)
 api.ScheduledMessageResponse _generatedScheduledMessage(ScheduledMessage scheduled) => api.ScheduledMessageResponse(
   cid: scheduled.cid,
   createdAt: scheduled.createdAt,
-  failureReason: switch (scheduled.failureReason) {
-    final reason? => api.ScheduledMessageFailureReason(reason),
-    null => null,
+  failureReason: switch (scheduled.failure) {
+    ScheduledMessageSendingFailed(:final reason?) => api.ScheduledMessageFailureReason(reason),
+    _ => null,
   },
   id: scheduled.id,
   message: api.ScheduledMessageContentResponse(
