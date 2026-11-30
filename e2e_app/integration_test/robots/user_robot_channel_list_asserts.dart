@@ -96,13 +96,20 @@ extension UserRobotChannelListAsserts on UserRobot {
     // the rest has to involve actual scrolling.
     expect(seen, hasLength(lessThan(channelsCount)));
 
-    await tester.scrollDownUntil(
-      () {
-        collectRenderedChannels();
-        return seen.length >= channelsCount;
-      },
-      description: 'all $channelsCount channels to be rendered',
-    );
+    try {
+      await tester.scrollDownUntil(
+        () {
+          collectRenderedChannels();
+          return seen.length >= channelsCount;
+        },
+        description: 'all $channelsCount channels to be rendered',
+        // Each step drags and then settles for up to 5 s. A coverage build on a
+        // CI emulator is slow enough that 30 s ran out a few rows short.
+        timeout: const Duration(seconds: 90),
+      );
+    } on TestFailure catch (e) {
+      throw TestFailure('${e.message} (rendered ${seen.length})');
+    }
     expect(seen, hasLength(channelsCount));
     return this;
   }

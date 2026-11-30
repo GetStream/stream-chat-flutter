@@ -8,6 +8,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:test_api/src/backend/invoker.dart' show Invoker;
 
 import '../allure/allure.dart';
+import 'clipboard_recorder.dart';
 import 'failure_artifacts.dart';
 import 'stream_test_env.dart';
 
@@ -55,6 +56,13 @@ void streamTest({
   final testFile = e2eTestFile;
 
   testWidgets(description, skip: skipsHere(skip, skipPlatforms), (tester) async {
+    // The integration binding leaves the device keyboard attached, and it never
+    // sees text that `enterText` injects. Once it starts up it pushes back its
+    // own stale value, e.g. the draft a test just cleared.
+    tester.testTextInput.register();
+    addTearDown(tester.testTextInput.unregister);
+    ClipboardRecorder.install(tester);
+
     Allure.instance.startTest(
       name: description,
       fullName: Invoker.current?.liveTest.test.name ?? description,

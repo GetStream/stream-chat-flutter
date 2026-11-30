@@ -486,6 +486,9 @@ lane :run_e2e_test do |options|
   FileUtils.mkdir_p(videos_dir)
   videos = {} # test-file basename => [ { path:, started_at_ms:, ended_at_ms: }, ... ] (one per attempt)
   failed = []
+  # Coverage mode: tests that passed but whose coverage the runner lost afterwards. They keep their
+  # previous coverage like a failed test does, but don't fail the job.
+  coverage_lost = []
 
   begin
     Dir.chdir(root_path) do
@@ -667,9 +670,21 @@ lane :run_e2e_test do |options|
         end
 
         if coverage
+          # The test passed, then the runner lost the app while collecting its coverage
+          # (`getSourceReport: Service has disappeared`, device offline). Its lcov is
+          # missing or partial, but the test itself did not fail.
+          lost = !ok && E2ELog.load_suite_failed_after_completion?(attempt_log) &&
+                 E2ELog.passed_test_names(attempt_log).include?(selected.first) &&
+                 E2ELog.failed_test_names(attempt_log).empty?
           # A test that never reported a result (skipped, or the app died first) ran no test code.
-          FileUtils.rm_rf(coverage_dir) unless E2ELog.reported_test_names(attempt_log).include?(selected.first)
-          failed << "#{test_name}/#{selected.first}" unless ok
+          reported = E2ELog.reported_test_names(attempt_log).include?(selected.first)
+          FileUtils.rm_rf(coverage_dir) if lost || !reported
+          if lost
+            UI.important("#{test_name}/#{selected.first}: passed, but its coverage was lost; keeping the previous")
+            coverage_lost << "#{test_name}/#{selected.first}"
+          elsif !ok
+            failed << "#{test_name}/#{selected.first}"
+          end
         elsif !ok
           # A batch names the tests that still fail, not every file it ran.
           still_failing = (E2ELog.failed_test_names(attempt_log) + E2ELog.phantom_test_names(attempt_log)).uniq
@@ -684,7 +699,7 @@ lane :run_e2e_test do |options|
     # build_e2e_coverage_map keeps the previous coverage of these, as a failed test stops early.
     if coverage
       FileUtils.mkdir_p(e2e_coverage_path)
-      File.write("#{e2e_coverage_path}/failed_tests_#{options[:batch] || 0}.json", JSON.generate(failed))
+      File.write("#{e2e_coverage_path}/failed_tests_#{options[:batch] || 0}.json", JSON.generate(failed + coverage_lost))
     end
     collect_allure_results(log_file: log_file) rescue nil
     File.write("#{videos_dir}/manifest.json", JSON.generate(videos)) unless videos.empty?

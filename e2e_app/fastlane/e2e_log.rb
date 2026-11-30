@@ -68,6 +68,11 @@ module E2ELog
       accounted - results(log).map(&:last).uniq
     end
 
+    # The tests that reported a pass.
+    def passed_test_names(log)
+      results(log).select { |status, _| status == 'passed' }.map(&:last).uniq
+    end
+
     # The tests that ran far enough to report a result, whatever its status.
     def reported_test_names(log)
       results(log).map(&:last).uniq
