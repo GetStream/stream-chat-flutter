@@ -33,6 +33,8 @@ jobs:
     steps:
       - name: 🎯 Determine Platforms to Build
         id: set_matrix
+        env:
+          PLATFORM: ${{ github.event.inputs.platform }}
         run: |
           # Is this a release?
           is_release="${{ github.event_name == 'release' }}"
@@ -46,7 +48,7 @@ jobs:
           fi
 
           # For manual workflow dispatch, store platform in a variable
-          platform="${{ github.event.inputs.platform }}"
+          platform="$PLATFORM"
           echo "Selected platform: $platform"
 
           # Set outputs only if they should be true

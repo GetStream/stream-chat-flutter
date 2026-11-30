@@ -20,8 +20,6 @@ concurrency:
 
 env:
   mock_server_branch: ${{ inputs.mock_server_branch || 'main' }}
-  ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   # Saves the AVD with a quick-boot snapshot for the e2e_test.yml batches. Here, because a cache
@@ -111,6 +109,8 @@ jobs:
               { "api-level": 28, "batch": 0, "batch_count": 1 }
             ]'
           ) }}
+    env:
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -169,7 +169,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
-          script: cd e2e_app && bundle exec fastlane run_e2e_test device:emulator-5554 coverage:${{ matrix.coverage == true }} batch:${{ matrix.batch }} batch_count:${{ matrix.batch_count }} mock_server_branch:${{ env.mock_server_branch }}
+          script: cd e2e_app && bundle exec fastlane run_e2e_test device:emulator-5554 coverage:${{ matrix.coverage == true }} batch:${{ matrix.batch }} batch_count:${{ matrix.batch_count }} mock_server_branch:"$mock_server_branch"
 
       # A tarball, as upload-artifact rejects some characters a test name (the folder name) may hold.
       - name: 📦 Pack the Coverage
@@ -226,6 +226,8 @@ jobs:
     permissions:
       contents: read
       actions: read # downloads the previous map, for the coverage of failed tests
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -276,6 +278,8 @@ jobs:
           - ios: "17.5"
             device: "iPhone 15 Pro"
             setup_runtime: true
+    env:
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -317,7 +321,7 @@ jobs:
 
       - name: 🧪 Run E2E (iOS Simulator)
         working-directory: e2e_app
-        run: bundle exec fastlane run_e2e_test platform:ios ios:${{ matrix.ios }} device:"${{ matrix.device }} (${{ matrix.ios }})" mock_server_branch:${{ env.mock_server_branch }}
+        run: bundle exec fastlane run_e2e_test platform:ios ios:${{ matrix.ios }} device:"${{ matrix.device }} (${{ matrix.ios }})" mock_server_branch:"$mock_server_branch"
 
       - name: 📤 Upload Allure Results
         if: env.LAUNCH_ID != '' && (success() || failure())

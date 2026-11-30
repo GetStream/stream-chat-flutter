@@ -21,8 +21,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_PR_NUM: ${{ github.event.pull_request.number }}
 
 jobs:
@@ -35,6 +33,8 @@ jobs:
     permissions:
       contents: read
       actions: read # downloads the e2e-coverage-map artifact
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     outputs:
       e2e_batches: ${{ steps.select.outputs.e2e_batches }}
     steps:
@@ -67,6 +67,9 @@ jobs:
     runs-on:
       group: github-public-amd64
     timeout-minutes: 10
+    env:
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     outputs:
       launch_id: ${{ steps.launch.outputs.launch_id }}
     steps:
@@ -88,6 +91,9 @@ jobs:
     runs-on:
       group: github-public-amd64
     timeout-minutes: 10
+    env:
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     outputs:
       launch_id: ${{ steps.launch.outputs.launch_id }}
     steps:
@@ -114,6 +120,7 @@ jobs:
       matrix:
         batch: ${{ fromJson(needs.select.outputs.e2e_batches) }}
     env:
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
       LAUNCH_ID: ${{ needs.allure_launch_android.outputs.launch_id }}
     steps:
       - name: 📚 Checkout
@@ -225,6 +232,7 @@ jobs:
     env:
       IOS_SIMULATOR_VERSION: "26.2"
       IOS_SIMULATOR_DEVICE: "iPhone 17"
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
       LAUNCH_ID: ${{ needs.allure_launch_ios.outputs.launch_id }}
     steps:
       - name: 📚 Checkout

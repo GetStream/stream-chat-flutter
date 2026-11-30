@@ -36,6 +36,8 @@ jobs:
     steps:
       - name: 🎯 Determine Platforms to Build
         id: set_matrix
+        env:
+          PLATFORM: ${{ github.event.inputs.platform }}
         run: |
           # Is this a branch push?
           is_branch_push="${{ github.event_name == 'push' }}"
@@ -49,7 +51,7 @@ jobs:
           fi
 
           # For manual workflow dispatch, store platform in a variable
-          platform="${{ github.event.inputs.platform }}"
+          platform="$PLATFORM"
           echo "Selected platform: $platform"
 
           # Set outputs only if they should be true

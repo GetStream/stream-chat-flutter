@@ -30,7 +30,9 @@ runs:
     - name: 📱 Install iOS Runtime
       shell: bash
       working-directory: e2e_app
-      run: bundle exec fastlane install_runtime ios:${{ inputs.version }}
+      env:
+        IOS_VERSION: ${{ inputs.version }}
+      run: bundle exec fastlane install_runtime ios:"$IOS_VERSION"
 
     - name: 📱 Cleanup iOS Runtime Install Artifacts
       shell: bash
@@ -40,7 +42,10 @@ runs:
 
     - name: 📱 Create Custom iOS Simulator
       shell: bash
+      env:
+        IOS_VERSION: ${{ inputs.version }}
+        IOS_DEVICE: ${{ inputs.device }}
       run: |
-        ios_version_dash=$(echo "${{ inputs.version }}" | tr '.' '-')
-        xcrun simctl create custom-test-device "${{ inputs.device }}" "com.apple.CoreSimulator.SimRuntime.iOS-${ios_version_dash}"
-        xcrun simctl list devices "${{ inputs.version }}"
+        ios_version_dash=$(echo "$IOS_VERSION" | tr '.' '-')
+        xcrun simctl create custom-test-device "$IOS_DEVICE" "com.apple.CoreSimulator.SimRuntime.iOS-${ios_version_dash}"
+        xcrun simctl list devices "$IOS_VERSION"
