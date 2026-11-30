@@ -23,22 +23,22 @@ runs:
           rm -f "$FILE"
         fi
 
-    - name: 📱 Setup iOS simulator runtime
+    - name: 📱 Setup iOS Simulator Runtime
       shell: bash
       run: sudo rm -rfv ~/Library/Developer/CoreSimulator/* || true
 
-    - name: 📱 Install iOS runtime
+    - name: 📱 Install iOS Runtime
       shell: bash
       working-directory: e2e_app
       run: bundle exec fastlane install_runtime ios:${{ inputs.version }}
 
-    - name: 📱 Cleanup iOS runtime install artifacts
+    - name: 📱 Cleanup iOS Runtime Install Artifacts
       shell: bash
       run: |
         sudo rm -rfv e2e_app/*.dmg || true
         xcrun simctl list runtimes
 
-    - name: 📱 Create custom iOS simulator
+    - name: 📱 Create Custom iOS Simulator
       shell: bash
       run: |
         ios_version_dash=$(echo "${{ inputs.version }}" | tr '.' '-')

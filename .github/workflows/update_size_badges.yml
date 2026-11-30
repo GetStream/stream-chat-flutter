@@ -25,7 +25,7 @@ jobs:
     steps:
       # Reads stream-internal-metrics, and pushes the badge commit, which
       # re-triggers CI on the branch.
-      - name: 🔑 Create bot token
+      - name: 🔑 Create Bot Token
         id: bot-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -34,12 +34,12 @@ jobs:
           repositories: ${{ github.event.repository.name }},stream-internal-metrics
           permission-contents: write
 
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 💎 Set up Ruby
+      - name: 💎 Setup Ruby
         uses: ./.github/actions/setup-ruby
         with:
           working-directory: metrics/sdk_size

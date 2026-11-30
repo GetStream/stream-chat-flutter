@@ -7,7 +7,7 @@ runs:
     - name: 📦 Install Tools
       uses: ./.github/actions/install-tools
 
-    - name: 🔧 Bootstrap Workspace
+    - name: 🧩 Bootstrap Workspace
       shell: bash
       run: melos bootstrap --verbose
 

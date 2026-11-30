@@ -12,7 +12,7 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: 📥 Download results
+    - name: 📥 Download Results
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         pattern: sdk-size-results-*
@@ -21,7 +21,7 @@ runs:
 
     # A token that only lives for this job: it reads and pushes
     # stream-internal-metrics, and posts the PR comments.
-    - name: 🔑 Create bot token
+    - name: 🔑 Create Bot Token
       id: bot-token
       uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
       with:
@@ -31,7 +31,7 @@ runs:
         permission-contents: write
         permission-pull-requests: write
 
-    - name: 💎 Set up Ruby
+    - name: 💎 Setup Ruby
       uses: ./.github/actions/setup-ruby
       with:
         working-directory: metrics/sdk_size
@@ -42,7 +42,7 @@ runs:
         git config --global user.name "Stream Bot"
         git config --global user.email "ci@getstream.io"
 
-    - name: 📏 Report sizes
+    - name: 📊 Report Sizes
       shell: bash
       working-directory: metrics/sdk_size
       env:

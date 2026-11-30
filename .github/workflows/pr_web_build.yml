@@ -36,18 +36,18 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
       - name: 🎯 Target

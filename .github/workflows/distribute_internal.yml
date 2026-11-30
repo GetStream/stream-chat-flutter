@@ -34,7 +34,7 @@ jobs:
       run_ios: ${{ steps.set_matrix.outputs.run_ios }}
       run_android: ${{ steps.set_matrix.outputs.run_android }}
     steps:
-      - name: 🎯 Determine platforms to build
+      - name: 🎯 Determine Platforms to Build
         id: set_matrix
         run: |
           # Is this a branch push?
@@ -63,13 +63,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 🤖 Install Android NDK
@@ -78,7 +78,7 @@ jobs:
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
       - name: 💎 Setup Ruby
@@ -110,7 +110,7 @@ jobs:
           repositories: ios-certificates
           permission-contents: read
 
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -119,13 +119,13 @@ jobs:
       - name: 🍎 Setup Xcode
         uses: ./.github/actions/setup-xcode
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
       - name: 💎 Setup Ruby
@@ -161,7 +161,7 @@ jobs:
           repositories: ios-certificates
           permission-contents: read
 
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -170,13 +170,13 @@ jobs:
       - name: 🍎 Setup Xcode
         uses: ./.github/actions/setup-xcode
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
       - name: 💎 Setup Ruby

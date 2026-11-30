@@ -34,19 +34,19 @@ jobs:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # Android lint needs Java 21 or newer; the runner image defaults to 17.
-      - name: ☕ Set up Java
+      - name: ☕ Setup Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
         with:
           # Pinned, so a Flutter release doesn't change the sizes. Bump it on
@@ -56,7 +56,7 @@ jobs:
       - name: 🤖 Install Android NDK
         uses: ./.github/actions/install-android-ndk
 
-      - name: 📏 Measure app size
+      - name: 📏 Measure App Size
         run: dart run metrics/sdk_size/tool/measure.dart --platform android
 
       - name: 📦 Install Tools
@@ -64,19 +64,19 @@ jobs:
 
       # Release branches depend on package versions that aren't on pub.dev yet,
       # so the packages resolve each other from their paths.
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: 📏 Measure pub archives
+      - name: 📏 Measure Pub Archives
         run: dart run metrics/sdk_size/tool/measure.dart --platform pub
 
-      - name: 📤 Upload results
+      - name: 📤 Upload Results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-results-android
           path: build/sdk_size/results/*.json
 
-      - name: 📤 Upload size analysis
+      - name: 📤 Upload Size Analysis
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-analysis-android
@@ -94,7 +94,7 @@ jobs:
     # Pinned, so a runner image update doesn't change the iOS numbers.
     runs-on: { group: scaleway-macos }
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -104,23 +104,23 @@ jobs:
         with:
           xcode-version: "26.6"
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
         with:
           # Pinned, so a Flutter release doesn't change the sizes. Bump it on
           # purpose; the next push to master then stores a new benchmark.
           flutter-version: "3.50.0"
 
-      - name: 📏 Measure app size
+      - name: 📏 Measure App Size
         run: dart run metrics/sdk_size/tool/measure.dart --platform ios
 
-      - name: 📤 Upload results
+      - name: 📤 Upload Results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-results-ios
           path: build/sdk_size/results/*.json
 
-      - name: 📤 Upload size analysis
+      - name: 📤 Upload Size Analysis
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-analysis-ios
@@ -150,12 +150,12 @@ jobs:
       HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       SKIPPED_PLATFORMS: ios
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 📊 Report sizes
+      - name: 📊 Report Sizes
         uses: ./.github/actions/sdk-size-report
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
@@ -186,12 +186,12 @@ jobs:
       # On a pull request, github.sha is the merge commit, not the pushed one.
       HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 📊 Report sizes
+      - name: 📊 Report Sizes
         uses: ./.github/actions/sdk-size-report
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}

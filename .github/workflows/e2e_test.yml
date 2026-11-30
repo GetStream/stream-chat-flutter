@@ -38,7 +38,7 @@ jobs:
     outputs:
       e2e_batches: ${{ steps.select.outputs.e2e_batches }}
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -49,7 +49,7 @@ jobs:
         with:
           working-directory: e2e_app
 
-      - name: 🎯 Select e2e tests
+      - name: 🎯 Select E2E Tests
         id: select
         working-directory: e2e_app
         run: bundle exec fastlane select_e2e_tests
@@ -70,7 +70,7 @@ jobs:
     outputs:
       launch_id: ${{ steps.launch.outputs.launch_id }}
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -91,7 +91,7 @@ jobs:
     outputs:
       launch_id: ${{ steps.launch.outputs.launch_id }}
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -117,7 +117,7 @@ jobs:
     env:
       LAUNCH_ID: ${{ needs.allure_launch_android.outputs.launch_id }}
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -133,7 +133,7 @@ jobs:
         with:
           working-directory: e2e_app
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 🤖 Install Android NDK
@@ -145,7 +145,7 @@ jobs:
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
       - name: 📥 Download e2e-selection
@@ -168,7 +168,7 @@ jobs:
             ~/.android/adb*
           key: ${{ steps.sdk.outputs.avd-key }}
 
-      - name: 🧪 Run e2e (Android emulator)
+      - name: 🧪 Run E2E (Android Emulator)
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           # So an emulator the run_e2e_test lane restarts boots from the snapshot too.
@@ -183,7 +183,7 @@ jobs:
           emulator-options: -no-snapshot-save ${{ steps.sdk.outputs.emulator-options }}
           script: cd e2e_app && bundle exec fastlane run_e2e_test device:emulator-5554 selection:build/e2e_selection.json batch:${{ matrix.batch }} batch_count:${{ strategy.job-total }}
 
-      - name: 🎥 Attach videos to failed tests
+      - name: 🎥 Attach Videos to Failed Tests
         if: failure()
         # Videos only help debugging: a slow apt mirror (19 min once) must not hold the job.
         timeout-minutes: 5
@@ -193,7 +193,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
           bundle exec fastlane attach_videos
 
-      - name: 📤 Upload Allure results
+      - name: 📤 Upload Allure Results
         if: env.LAUNCH_ID != '' && (success() || failure())
         working-directory: e2e_app
         run: bundle exec fastlane allure_upload launch_id:$LAUNCH_ID
@@ -228,7 +228,7 @@ jobs:
       IOS_SIMULATOR_DEVICE: "iPhone 17"
       LAUNCH_ID: ${{ needs.allure_launch_ios.outputs.launch_id }}
     steps:
-      - name: 📚 Git Checkout
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -239,7 +239,7 @@ jobs:
           # Pinned to match the simulator runtimes this job selects.
           xcode-version: '26.2'
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 💎 Setup Ruby
@@ -250,7 +250,7 @@ jobs:
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap
+      - name: 🧩 Bootstrap Workspace
         run: |
           flutter precache --ios
           melos bootstrap
@@ -261,11 +261,11 @@ jobs:
           name: e2e-selection
           path: e2e_app/build
 
-      - name: 🧪 Run e2e (iOS simulator)
+      - name: 🧪 Run E2E (iOS Simulator)
         working-directory: e2e_app
         run: bundle exec fastlane run_e2e_test platform:ios ios:"${{ env.IOS_SIMULATOR_VERSION }}" device:"${{ env.IOS_SIMULATOR_DEVICE }}" selection:build/e2e_selection.json batch:${{ matrix.batch }} batch_count:${{ strategy.job-total }}
 
-      - name: 📤 Upload Allure results
+      - name: 📤 Upload Allure Results
         if: env.LAUNCH_ID != '' && (success() || failure())
         working-directory: e2e_app
         run: bundle exec fastlane allure_upload launch_id:$LAUNCH_ID
@@ -288,13 +288,12 @@ jobs:
   # the per-batch job names come and go.
   result:
     name: E2E result
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     if: ${{ always() }}
     needs: [select, allure_launch_android, allure_launch_ios, android, ios]
     permissions: {}
     steps:
-      - name: 🚨 Fail if an E2E job failed or was cancelled
+      - name: 🚨 Fail if an E2E Job Failed or Was Cancelled
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: exit 1

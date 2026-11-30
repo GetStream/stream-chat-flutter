@@ -3,7 +3,7 @@ description: 'Install Java'
 runs:
   using: "composite"
   steps:
-    - name: ☕ Set up Java
+    - name: ☕ Setup Java
       uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
       with:
         distribution: temurin

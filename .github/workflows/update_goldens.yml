@@ -29,18 +29,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: 📚 Checkout branch
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap --verbose
 
       - name: 🖼️ Update SDK Goldens
@@ -62,18 +62,18 @@ jobs:
     runs-on: { group: scaleway-macos }
     timeout-minutes: 30
     steps:
-      - name: 📚 Checkout branch
+      - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap --verbose
 
       - name: 🖼️ Update Docs Goldens
@@ -106,6 +106,7 @@ jobs:
   commit:
     name: Commit Goldens
     needs: merge
+    if: ${{ !cancelled() && needs.merge.result == 'success' }}
     uses: GetStream/stream-core-flutter/.github/workflows/commit_artifact.yml@a2307aca138ee4cc6753e3ead17cf42271058396 # main
     with:
       artifact: goldens

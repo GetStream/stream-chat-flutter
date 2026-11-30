@@ -182,8 +182,8 @@ The `GetStream` organization's IP allow list refuses every GitHub API call made 
 runners, reads included, and pushes with git. Checking out and OIDC (Codecov, the web deploys) work there. So jobs
 that only check out, build and test run on `ubuntu-latest`; jobs that call the API or push run on the static-IP group
 (`github-public-amd64`), billed per minute, and stay small — do the heavy work in a free job and hand the result over.
-Path gates use stream-core-flutter's reusable `detect_changes.yml`, and `update_goldens` commits through its
-`commit_artifact.yml`. Every action is pinned to a commit SHA with its version in a comment, which Dependabot keeps
+Path gates use stream-core-flutter's reusable `detect_changes.yml`; a gate's dependent job still runs when the gate
+fails, since a skipped required check passes. `update_goldens` commits through its `commit_artifact.yml`. Every action is pinned to a commit SHA with its version in a comment, which Dependabot keeps
 current on `master`, `v11` and `v9`.
 
 ## Figma Designs

@@ -24,7 +24,7 @@ runs:
       env:
         GITHUB_EVENT: ${{ toJson(github.event) }}
 
-    - name: 🧪 Publish the launch id
+    - name: 🧪 Publish the Launch ID
       id: publish
       shell: bash
       run: echo "launch_id=$LAUNCH_ID" >> "$GITHUB_OUTPUT"
