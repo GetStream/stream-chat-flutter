@@ -8,25 +8,27 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
   release:
     # Only run this job for commits that indicate a release
     if: "${{ startsWith(github.event.head_commit.message, 'chore(repo): release') }}"
     runs-on:
       group: github-public-amd64
-    permissions:
-      contents: write  # Required to create and push tags
+    timeout-minutes: 10
 
     steps:
       - name: 🔑 Mint CI Bot Token
         id: ci-bot-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+          permission-contents: write
 
       - name: 📚 Checkout branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ steps.ci-bot-token.outputs.token }}

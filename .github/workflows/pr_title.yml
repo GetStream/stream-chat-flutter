@@ -25,8 +25,9 @@ jobs:
   conventional_pr_title:
     runs-on:
       group: github-public-amd64
+    timeout-minutes: 5
     steps:
-      - uses: amannn/action-semantic-pull-request@v6.1.1
+      - uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6.1.1
         with: 
           scopes: |
             llc
@@ -46,8 +47,9 @@ jobs:
     needs: conventional_pr_title # Trigger after the [conventional_pr_title] completes
     runs-on:
       group: github-public-amd64
+    timeout-minutes: 5
     steps:
-      - uses: GetStream/verify-semantic-changelog-update@v1.1.0
+      - uses: GetStream/verify-semantic-changelog-update@566b49e5ce5f180280336053428f7e2338a4d496 # v1.1.0
         with:
           scopes: |
             {
@@ -66,5 +68,6 @@ jobs:
   changelog_placement:
     runs-on:
       group: github-public-amd64
+    timeout-minutes: 5
     steps:
-      - uses: GetStream/verify-semantic-changelog-update/placement@v1.1.0
+      - uses: GetStream/verify-semantic-changelog-update/placement@566b49e5ce5f180280336053428f7e2338a4d496 # v1.1.0

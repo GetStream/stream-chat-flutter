@@ -37,7 +37,7 @@ jobs:
     outputs:
       e2e_batches: ${{ steps.select.outputs.e2e_batches }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2 # the pull request merge commit and its base
 
@@ -50,7 +50,7 @@ jobs:
         working-directory: e2e_app
         run: bundle exec fastlane select_e2e_tests
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-selection
           path: e2e_app/build/e2e_selection.json
@@ -64,7 +64,7 @@ jobs:
     outputs:
       launch_id: ${{ steps.launch.outputs.launch_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/allure-launch
         id: launch
@@ -80,7 +80,7 @@ jobs:
     outputs:
       launch_id: ${{ steps.launch.outputs.launch_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/allure-launch
         id: launch
@@ -101,7 +101,7 @@ jobs:
     env:
       LAUNCH_ID: ${{ needs.allure_launch_android.outputs.launch_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup-java
 
@@ -123,7 +123,7 @@ jobs:
       - name: Bootstrap
         run: melos bootstrap
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: e2e-selection
           path: e2e_app/build
@@ -134,7 +134,7 @@ jobs:
 
       - name: Restore the AVD
         id: avd
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.android/avd/*
@@ -176,7 +176,7 @@ jobs:
         working-directory: e2e_app
         run: bundle exec fastlane allure_launch_removal launch_id:$LAUNCH_ID
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: e2e-android-logs-${{ matrix.batch }}
@@ -199,7 +199,7 @@ jobs:
       IOS_SIMULATOR_DEVICE: "iPhone 17"
       LAUNCH_ID: ${{ needs.allure_launch_ios.outputs.launch_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup-xcode
         with:
@@ -220,7 +220,7 @@ jobs:
           flutter precache --ios
           melos bootstrap
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: e2e-selection
           path: e2e_app/build
@@ -239,7 +239,7 @@ jobs:
         working-directory: e2e_app
         run: bundle exec fastlane allure_launch_removal launch_id:$LAUNCH_ID
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: e2e-ios-logs-${{ matrix.batch }}
@@ -253,6 +253,7 @@ jobs:
     name: E2E result
     runs-on:
       group: github-public-amd64
+    timeout-minutes: 5
     if: ${{ always() }}
     needs: [select, allure_launch_android, allure_launch_ios, android, ios]
     permissions: {}

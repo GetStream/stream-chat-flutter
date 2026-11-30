@@ -19,6 +19,7 @@ permissions:
 jobs:
   stream_chat:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
       # makes no other GitHub call, so it runs on a free standard runner.
@@ -38,6 +39,7 @@ jobs:
 
   stream_chat_persistence:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 📚 Git Checkout
         run: |
@@ -55,6 +57,7 @@ jobs:
 
   stream_chat_flutter_core:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 📚 Git Checkout
         run: |
@@ -72,6 +75,7 @@ jobs:
 
   stream_chat_flutter:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 📚 Git Checkout
         run: |
@@ -89,6 +93,7 @@ jobs:
 
   stream_chat_localizations:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 📚 Git Checkout
         run: |

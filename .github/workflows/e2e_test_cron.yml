@@ -48,7 +48,7 @@ jobs:
 
       - name: Look up the AVD
         id: avd
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.android/avd/*
@@ -81,7 +81,7 @@ jobs:
 
       - name: Save the AVD
         if: steps.avd.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.android/avd/*
@@ -115,7 +115,7 @@ jobs:
             ]'
           ) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup-java
 
@@ -171,7 +171,7 @@ jobs:
         working-directory: e2e_app/build
         run: tar -czf e2e-coverage-batch-${{ matrix.batch }}.tgz e2e-coverage
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.coverage && !cancelled()
         with:
           name: e2e-coverage-batch-${{ matrix.batch }}
@@ -198,7 +198,7 @@ jobs:
         working-directory: e2e_app
         run: bundle exec fastlane allure_launch_removal launch_id:$LAUNCH_ID
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: e2e-nightly-android-${{ matrix.api-level }}-batch-${{ matrix.batch }}
@@ -218,13 +218,13 @@ jobs:
       contents: read
       actions: read # downloads the previous map, for the coverage of failed tests
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup-ruby
         with:
           working-directory: e2e_app
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: e2e-coverage-batch-*
           path: e2e_app/build/batches
@@ -240,7 +240,7 @@ jobs:
         working-directory: e2e_app
         run: bundle exec fastlane build_e2e_coverage_map batch_count:4
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-coverage-map
           path: e2e_app/build/e2e_coverage_map.json
@@ -261,7 +261,7 @@ jobs:
             device: "iPhone 15 Pro"
             setup_runtime: true
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup-xcode
         with:
@@ -306,7 +306,7 @@ jobs:
         working-directory: e2e_app
         run: bundle exec fastlane allure_launch_removal launch_id:$LAUNCH_ID
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: e2e-nightly-ios-${{ matrix.ios }}
@@ -322,7 +322,7 @@ jobs:
     needs: [android, coverage_map, ios]
     if: failure() && github.event_name == 'schedule'
     steps:
-      - uses: 8398a7/action-slack@v3
+      - uses: 8398a7/action-slack@77eaa4f1c608a7d68b38af4e3f739dcd8cba273e # v3.19.0
         with:
           status: cancelled
           text: "You shall not pass!"

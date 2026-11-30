@@ -22,7 +22,7 @@ runs:
   using: "composite"
   steps:
     - name: Temporary Override Local Dependencies
-      uses: mikefarah/yq@master
+      uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
       with:
         cmd: |
           yq eval '.dependencies.stream_chat_flutter = {"path": "../stream_chat_flutter"}' -i packages/stream_chat_localizations/pubspec.yaml

@@ -17,15 +17,17 @@ permissions:
   contents: read
 
 jobs:
-  update_sdk_goldens:
+  # Same runner as stream_flutter_workflow's test-package job, so the goldens match.
+  render_sdk:
+    name: Render SDK Goldens
     if: inputs.target == 'sdk' || inputs.target == 'both'
-    runs-on:
-      group: github-public-amd64
-    outputs:
-      changed: ${{ steps.detect.outputs.changed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: 📚 Checkout branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 🐦 Install Flutter
         uses: ./.github/actions/setup-flutter
@@ -40,37 +42,25 @@ jobs:
         continue-on-error: true
         run: melos run update:goldens:sdk
 
-      - name: 🔍 Detect changed goldens
-        id: detect
-        run: |
-          if [[ -z "$(git status --porcelain -- 'packages/**/test/**/goldens/**/*.png')" ]]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: 📦 Bundle SDK goldens
-        if: steps.detect.outputs.changed == 'true'
-        run: |
-          find packages -path '*/test/*/goldens/*' -name '*.png' -print0 \
-            | tar --null -czf sdk-goldens.tgz -T -
-
-      - name: 📤 Upload SDK goldens artifact
-        if: steps.detect.outputs.changed == 'true'
-        uses: actions/upload-artifact@v7
+      # A leading `**/` keeps the paths from the repository root.
+      - name: 📤 Upload SDK Goldens
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-goldens
-          path: sdk-goldens.tgz
+          path: "**/packages/*/test/**/goldens/**/*.png"
+          if-no-files-found: error
           retention-days: 1
 
-  update_docs_goldens:
+  render_docs:
+    name: Render Docs Goldens
     if: inputs.target == 'docs' || inputs.target == 'both'
     runs-on: { group: scaleway-macos }
-    outputs:
-      changed: ${{ steps.detect.outputs.changed }}
+    timeout-minutes: 30
     steps:
       - name: 📚 Checkout branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 🐦 Install Flutter
         uses: ./.github/actions/setup-flutter
@@ -85,77 +75,37 @@ jobs:
         continue-on-error: true
         run: melos run update:goldens:docs
 
-      - name: 🔍 Detect changed goldens
-        id: detect
-        run: |
-          if [[ -z "$(git status --porcelain -- 'docs/**/test/**/goldens/**/*.png')" ]]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: 📦 Bundle docs goldens
-        if: steps.detect.outputs.changed == 'true'
-        run: |
-          find docs -path '*/test/*/goldens/*' -name '*.png' -print0 \
-            | tar --null -czf docs-goldens.tgz -T -
-
-      - name: 📤 Upload docs goldens artifact
-        if: steps.detect.outputs.changed == 'true'
-        uses: actions/upload-artifact@v7
+      - name: 📤 Upload Docs Goldens
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-goldens
-          path: docs-goldens.tgz
+          path: "**/docs/*/test/**/goldens/**/*.png"
+          if-no-files-found: error
           retention-days: 1
 
-  commit_goldens:
-    needs: [update_sdk_goldens, update_docs_goldens]
-    # `always()` lets this run even when one regen job was skipped (e.g. target=sdk).
-    # We commit only when at least one regen produced actual changes — no diff means
-    # no artifact uploaded, so a workflow run with no golden changes ends as a no-op.
-    if: |
-      always() &&
-      (needs.update_sdk_goldens.outputs.changed == 'true' ||
-       needs.update_docs_goldens.outputs.changed == 'true')
-    runs-on:
-      group: github-public-amd64
+  # commit_artifact takes one artifact.
+  merge:
+    name: Merge Goldens
+    needs: [render_sdk, render_docs]
+    if: ${{ !cancelled() && (needs.render_sdk.result == 'success' || needs.render_docs.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: 🔑 Mint CI Bot Token
-        id: ci-bot-token
-        uses: actions/create-github-app-token@v3
+      - name: 📦 Merge Goldens
+        uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
-          private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+          name: goldens
+          pattern: "*-goldens"
+          retention-days: 1
 
-      - name: 📚 Checkout branch
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: 📥 Download SDK goldens
-        if: needs.update_sdk_goldens.outputs.changed == 'true'
-        uses: actions/download-artifact@v8
-        with:
-          name: sdk-goldens
-
-      - name: 📥 Download docs goldens
-        if: needs.update_docs_goldens.outputs.changed == 'true'
-        uses: actions/download-artifact@v8
-        with:
-          name: docs-goldens
-
-      - name: 📦 Extract goldens
-        run: |
-          for tgz in sdk-goldens.tgz docs-goldens.tgz; do
-            if [[ -f "$tgz" ]]; then
-              tar -xzf "$tgz"
-              rm "$tgz"
-            fi
-          done
-
-      - name: 📤 Commit Changes
-        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@932fb06e4555b3556f211147f8915ce8a6bd0a6c
-        with:
-          files: "**/test/**/goldens/**/*.png"
-          message: "chore: Update Goldens"
-          token: ${{ steps.ci-bot-token.outputs.token }}
+  commit:
+    name: Commit Goldens
+    needs: merge
+    uses: GetStream/stream-core-flutter/.github/workflows/commit_artifact.yml@a2307aca138ee4cc6753e3ead17cf42271058396 # main
+    with:
+      artifact: goldens
+      files: "**/test/**/goldens/**/*.png"
+      message: "chore: Update Goldens"
+      client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
