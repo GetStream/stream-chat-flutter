@@ -66,7 +66,7 @@ dependencies:
     # ignore: invalid_dependency
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
-      ref: 8e241be3d3e20d65651ea22088864e71eb365ccf
+      ref: ce42be813fea9b081f412f2322837cb9f39e6e68
       path: packages/stream_core_flutter
   stream_thumbnail: ^0.2.0
   svg_icon_widget: ^0.0.1

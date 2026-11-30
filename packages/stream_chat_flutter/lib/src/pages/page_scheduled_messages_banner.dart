@@ -38,8 +38,6 @@ class PageScheduledMessagesBanner extends StatelessWidget {
 
     final spacing = context.streamSpacing;
     // A floating composer's own top padding spaces the banner from its pill.
-    // The top margin spaces it from the list and its floating buttons the
-    // same way.
     final isFloating = StreamMessageComposer.resolveSurfaceStyle(context).isFloating;
     final bottom = isFloating ? 0.0 : spacing.md;
 
@@ -50,7 +48,7 @@ class PageScheduledMessagesBanner extends StatelessWidget {
       child: StreamScheduledMessagesBanner(
         parentId: parentId,
         onTap: onTap,
-        margin: EdgeInsetsDirectional.fromSTEB(spacing.md, spacing.md, spacing.md, bottom),
+        margin: EdgeInsetsDirectional.fromSTEB(spacing.md, 0, spacing.md, bottom),
       ),
     );
   }
