@@ -41,6 +41,8 @@ jobs:
         uses: dorny/paths-filter@v4
         id: filter
         with:
+          # No token: diffs with git, since the org IP allow list refuses API calls from free runners.
+          token: ''
           filters: |
             relevant:
               - 'packages/**'

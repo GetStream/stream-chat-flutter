@@ -30,9 +30,6 @@ jobs:
     outputs:
       should_run: ${{ github.event_name == 'push' || (steps.filter.outputs.packages == 'true' && github.event.pull_request.draft != true) }}
     steps:
-      # paths-filter needs a checkout on push events (it diffs against the
-      # previous commit via git history). On pull_request events it uses
-      # the API and the checkout is unused, but is cheap.
       - name: "Git Checkout"
         uses: actions/checkout@v6
 
@@ -40,6 +37,8 @@ jobs:
         uses: dorny/paths-filter@v4
         id: filter
         with:
+          # No token: diffs with git, since the org IP allow list refuses API calls from free runners.
+          token: ''
           filters: |
             packages:
               - 'packages/**'
