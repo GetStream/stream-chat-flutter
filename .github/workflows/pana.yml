@@ -19,6 +19,7 @@ jobs:
     steps:
       - name: 📚 Git Checkout
         uses: actions/checkout@v6
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:
@@ -30,6 +31,7 @@ jobs:
     steps:
       - name: 📚 Git Checkout
         uses: actions/checkout@v6
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:
@@ -41,6 +43,7 @@ jobs:
     steps:
       - name: 📚 Git Checkout
         uses: actions/checkout@v6
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:
@@ -52,6 +55,7 @@ jobs:
     steps:
       - name: 📚 Git Checkout
         uses: actions/checkout@v6
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:
@@ -63,6 +67,7 @@ jobs:
     steps:
       - name: 📚 Git Checkout
         uses: actions/checkout@v6
+
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
         with:

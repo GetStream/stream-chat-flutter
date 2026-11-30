@@ -59,14 +59,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          
+
           tag_name="${{ github.ref_name }}"
           echo "📦 Tag: $tag_name"
-          
+
           # Check if this is a pre-release (contains hyphen after version)
           is_prerelease=$([[ $tag_name == *-* ]] && echo true || echo false)
           echo "ℹ️ Pre-release: $is_prerelease"
-          
+
           echo "tag=$tag_name" >> "$GITHUB_OUTPUT"
           echo "prerelease=$is_prerelease" >> "$GITHUB_OUTPUT"
 
