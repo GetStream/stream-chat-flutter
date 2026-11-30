@@ -87,8 +87,7 @@ jobs:
 
   android:
     name: E2E Android (API ${{ matrix.api-level }}, batch ${{ matrix.batch }})
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -199,12 +198,12 @@ jobs:
       - name: 📤 Upload Allure Results
         if: env.LAUNCH_ID != '' && (success() || failure())
         working-directory: e2e_app
-        run: bundle exec fastlane allure_upload launch_id:$LAUNCH_ID
+        run: bundle exec fastlane allure_upload launch_id:"$LAUNCH_ID"
 
       - name: 🧹 Allure TestOps Launch Removal
         if: env.LAUNCH_ID != '' && cancelled()
         working-directory: e2e_app
-        run: bundle exec fastlane allure_launch_removal launch_id:$LAUNCH_ID
+        run: bundle exec fastlane allure_launch_removal launch_id:"$LAUNCH_ID"
 
       - name: 📤 Upload e2e-nightly-android-${{ matrix.api-level }}-batch-${{ matrix.batch }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -323,12 +322,12 @@ jobs:
       - name: 📤 Upload Allure Results
         if: env.LAUNCH_ID != '' && (success() || failure())
         working-directory: e2e_app
-        run: bundle exec fastlane allure_upload launch_id:$LAUNCH_ID
+        run: bundle exec fastlane allure_upload launch_id:"$LAUNCH_ID"
 
       - name: 🧹 Allure TestOps Launch Removal
         if: env.LAUNCH_ID != '' && cancelled()
         working-directory: e2e_app
-        run: bundle exec fastlane allure_launch_removal launch_id:$LAUNCH_ID
+        run: bundle exec fastlane allure_launch_removal launch_id:"$LAUNCH_ID"
 
       - name: 📤 Upload e2e-nightly-ios-${{ matrix.ios }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
