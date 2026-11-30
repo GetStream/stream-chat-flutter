@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../stream_chat_flutter.dart';
 import 'page_composer.dart';
+import 'page_scheduled_messages_banner.dart';
 
 /// A page that displays a thread of messages for a given parent message.
 ///
