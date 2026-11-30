@@ -341,8 +341,7 @@ jobs:
 
   slack:
     name: Slack Report
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [android, coverage_map, ios]
     if: failure() && github.event_name == 'schedule'
@@ -353,6 +352,6 @@ jobs:
           status: cancelled
           text: "You shall not pass!"
           job_name: "${{ github.workflow }}: ${{ github.job }}"
-          fields: repo,commit,author,workflow
+          fields: repo,commit,workflow
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_NIGHTLY_CHECKS }}
