@@ -3,7 +3,7 @@ description: 'Install the NDK and CMake that Flutter plugins build native code w
 runs:
   using: "composite"
   steps:
-    - name: Install the NDK and CMake
+    - name: 🤖 Install the NDK and CMake
       shell: bash
       run: |
         # Plugins with native code (e.g. `jni`, used by `path_provider_android`)
