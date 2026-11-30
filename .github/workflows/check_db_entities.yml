@@ -7,47 +7,33 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-# Fork pull requests get a read-only token: they skip the comment and read
-# the suggested change in the job summary instead.
 permissions:
   contents: read
-  issues: write
-  pull-requests: write
 
 jobs:
-  # Centralizes every gating decision for this workflow — currently just a
-  # path filter. Downstream jobs only need a single
-  # `if: needs.gate.outputs.should_run == 'true'`. A job skipped this way
-  # reports `success` to branch protection (vs. `on.paths` filtering, which
-  # hangs forever) — see
-  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
   gate:
-    runs-on:
-      group: github-public-amd64
-    outputs:
-      should_run: ${{ steps.filter.outputs.persistence }}
-    steps:
-      - name: 📥 Checkout
-        uses: actions/checkout@v7
+    name: Check Persistence Changes
+    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@a2307aca138ee4cc6753e3ead17cf42271058396 # main
+    with:
+      paths: |
+        packages/stream_chat_persistence/**
+        .github/workflows/check_db_entities.yml
 
-      - name: 🛤️ Detect Path Changes
-        uses: dorny/paths-filter@v4
-        id: filter
-        with:
-          filters: |
-            persistence:
-              - 'packages/stream_chat_persistence/**'
-              - '.github/workflows/check_db_entities.yml'
-
+  # Also runs when the gate fails. Hands the comment to `comment`, so a comment
+  # that can't be posted never fails the check.
   check_entity_modifications:
+    name: Check DB Entities
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
-    runs-on:
-      group: github-public-amd64
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.changed == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      has_comment: ${{ steps.upload.outcome == 'success' }}
     steps:
-      - name: 📥 Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: 🔎 Check DB Entity Changes
@@ -61,9 +47,41 @@ jobs:
         if: steps.check_entities.outputs.has_changes == 'true'
         run: cat comment_body.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 🔍 Find Comment
+      # Fork pull requests get a read-only token, so they get only the job summary.
+      - name: 📤 Upload Comment
+        id: upload
         if: steps.check_entities.outputs.has_changes == 'true' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: peter-evans/find-comment@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: db-entities-comment
+          path: comment_body.md
+          retention-days: 1
+
+      - name: 🚨 Enforce Schema Version Bump
+        if: steps.check_entities.outputs.has_changes == 'true' && steps.check_entities.outputs.version_bumped == 'false'
+        run: |
+          echo "::error file=packages/stream_chat_persistence/lib/src/db/drift_chat_database.dart::Database entity files were modified but \`schemaVersion\` was not bumped. See the job summary for the suggested change."
+          exit 1
+
+  # Commenting calls the API, which the org IP allow list permits only from the static-IP runners.
+  comment:
+    name: Comment the Suggested Change
+    needs: check_entity_modifications
+    if: ${{ !cancelled() && needs.check_entity_modifications.outputs.has_comment == 'true' }}
+    runs-on:
+      group: github-public-amd64
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: 📥 Download Comment
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: db-entities-comment
+
+      - name: 🔍 Find Comment
+        uses: peter-evans/find-comment@b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad # v4.0.0
         id: find_comment
         with:
           issue-number: ${{ github.event.pull_request.number }}
@@ -71,16 +89,9 @@ jobs:
           body-includes: Database Entity Files Modified
 
       - name: 💬 Create or Update Comment
-        if: steps.check_entities.outputs.has_changes == 'true' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: peter-evans/create-or-update-comment@v5
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
         with:
           comment-id: ${{ steps.find_comment.outputs.comment-id }}
           issue-number: ${{ github.event.pull_request.number }}
           body-path: comment_body.md
           edit-mode: replace
-
-      - name: 🚨 Enforce schema version bump
-        if: steps.check_entities.outputs.has_changes == 'true' && steps.check_entities.outputs.version_bumped == 'false'
-        run: |
-          echo "::error file=packages/stream_chat_persistence/lib/src/db/drift_chat_database.dart::Database entity files were modified but \`schemaVersion\` was not bumped. See the job summary for the suggested change."
-          exit 1
