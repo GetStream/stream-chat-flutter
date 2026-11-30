@@ -4,29 +4,30 @@ on:
   push:
     branches: [master]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# No `concurrency` group: a newer push would replace a queued release run before it
+# tags. Overlapping runs are safe: each tags only its own release commit.
+
+permissions: {}
 
 jobs:
   release:
-    # Only run this job for commits that indicate a release
+    name: Tag the Release
     if: "${{ startsWith(github.event.head_commit.message, 'chore(repo): release') }}"
     runs-on:
       group: github-public-amd64
-    permissions:
-      contents: write  # Required to create and push tags
+    timeout-minutes: 10
 
     steps:
       - name: 🔑 Mint CI Bot Token
         id: ci-bot-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+          permission-contents: write
 
-      - name: 📚 Checkout branch
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ steps.ci-bot-token.outputs.token }}
@@ -57,7 +58,9 @@ jobs:
 
       - name: 🚀 Create and Push Tag
         shell: bash
+        env:
+          TAG: ${{ steps.extract_tag.outputs.tag }}
         run: |
-          echo "Creating and pushing tag: ${{ steps.extract_tag.outputs.tag }}"
-          git tag ${{ steps.extract_tag.outputs.tag }}
-          git push origin ${{ steps.extract_tag.outputs.tag }}
+          echo "Creating and pushing tag: $TAG"
+          git tag "$TAG"
+          git push origin "$TAG"
