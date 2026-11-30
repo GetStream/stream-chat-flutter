@@ -1,8 +1,7 @@
 name: legacy_version_analyze
 
 env:
-  # Note: The versions below should be manually updated after a new stable
-  # version comes out.
+  # Bump after each new Flutter stable.
   flutter_version: "3.44.0"
 
 on:
@@ -10,6 +9,8 @@ on:
     branches:
       - master
   pull_request:
+    # ready_for_review: re-check a draft once it's marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - master
 
@@ -19,35 +20,17 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
-  # Centralizes every gating decision for this workflow — path filter, draft
-  # state, and push-vs-PR semantics. Downstream jobs only need a single
-  # `if: needs.gate.outputs.should_run == 'true'`. A job skipped this way
-  # reports `success` to branch protection (vs. `on.paths` filtering, which
-  # hangs forever) — see
-  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+  # A gate rather than `on.paths`: a skipped job reports success, a skipped
+  # workflow leaves its required check pending.
   gate:
-    runs-on:
-      group: github-public-amd64
-    outputs:
-      should_run: ${{ github.event_name == 'push' || (steps.filter.outputs.packages == 'true' && github.event.pull_request.draft != true) }}
-    steps:
-      # paths-filter needs a checkout on push events (it diffs against the
-      # previous commit via git history). On pull_request events it uses
-      # the API and the checkout is unused, but is cheap.
-      - name: "Git Checkout"
-        uses: actions/checkout@v7
-
-      - name: "Detect Path Changes"
-        uses: dorny/paths-filter@v4
-        id: filter
-        with:
-          filters: |
-            packages:
-              - 'packages/**'
-              - '.github/workflows/legacy_version_analyze.yml'
+    name: Check Package Changes
+    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@a2307aca138ee4cc6753e3ead17cf42271058396 # main
+    with:
+      paths: |
+        packages/**
+        .github/workflows/legacy_version_analyze.yml
 
   # Does a sanity check that packages at least pass analysis on the N-1
   # versions of Flutter stable if the package claims to support that version.
@@ -56,20 +39,19 @@ jobs:
   # without updating the constraints.
   analyze_legacy_versions:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
     timeout-minutes: 15
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: "Install Flutter"
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
         with:
           flutter-version: ${{ env.flutter_version }}
 
-      - name: 📊 Analyze and test packages
+      - name: 📊 Analyze and Test Packages
         uses: ./.github/actions/package_analysis
