@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  # Does a sanity check on packages for the next beta version so we are not surprised by any breaking changes.
+  # Catches breaking changes in the next Flutter beta early.
   analyze_beta_versions:
     name: Analyze on Flutter Beta
     timeout-minutes: 15

@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # never cancel a publish in flight
 
 permissions: {}
 
@@ -54,10 +54,12 @@ jobs:
       - name: 🏷️ Extract Version Info
         id: extract_version
         shell: bash
+        env:
+          TAG_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
 
-          tag_name="${{ github.ref_name }}"
+          tag_name="$TAG_NAME"
           echo "📦 Tag: $tag_name"
 
           # Check if this is a pre-release (contains hyphen after version)
