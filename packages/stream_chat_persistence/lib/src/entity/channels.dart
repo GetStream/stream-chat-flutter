@@ -57,3 +57,5 @@ class Channels extends Table {
   @override
   Set<Column> get primaryKey => {cid};
 }
+
+// CI port test: throwaway change, never merged.
