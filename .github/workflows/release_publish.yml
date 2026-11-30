@@ -48,7 +48,7 @@ jobs:
       - name: 🌵 Dry Run
         run: melos run lint:pub
 
-      - name: 📢 Release to pub.dev
+      - name: 📢 Publish to pub.dev
         run: melos run release:pub
 
       - name: 🏷️ Extract Version Info
