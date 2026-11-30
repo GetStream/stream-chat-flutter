@@ -4,35 +4,23 @@ import 'package:meta/meta.dart';
 import '../../stream_chat_flutter.dart';
 import '../localization/translations.dart';
 
-/// The composer of a [StreamChannelPage] or [StreamThreadPage].
+/// The scheduled messages banner of a [StreamChannelPage] or
+/// [StreamThreadPage], shown above the page's composer.
 ///
-/// A [StreamScheduledMessagesBanner] is shown above it.
-///
-/// The banner is hidden while [controller] edits a message. Where the user can
-/// schedule messages, a long press of send schedules the message, unless
-/// [StreamChatConfigurationData.scheduledMessagesEnabled] is false, which also
-/// hides the banner.
+/// The banner is hidden while [controller] edits a message, and when
+/// [StreamChatConfigurationData.scheduledMessagesEnabled] is false.
 @internal
-class PageComposer extends StatefulWidget {
-  /// Creates a page composer around the composer [builder] builds.
-  ///
-  /// The composer is shown below the banner.
-  const PageComposer({
+class PageScheduledMessagesBanner extends StatelessWidget {
+  /// Creates the banner of the page whose composer [controller] controls.
+  const PageScheduledMessagesBanner({
     super.key,
     required this.controller,
-    required this.builder,
     this.parentId,
-    this.onScheduledMessagesBannerTap,
+    this.onTap,
   });
 
-  /// The controller of the composer, whose editing hides the banner.
+  /// The controller of the page's composer, whose editing hides the banner.
   final StreamMessageComposerController controller;
-
-  /// Builds the composer shown below the banner.
-  ///
-  /// It is given what a long press of send does, or null when it does
-  /// nothing.
-  final Widget Function(BuildContext context, StreamMessageComposerCallback? onSendLongPress) builder;
 
   /// The ID of the message whose thread's scheduled replies the banner counts.
   ///
@@ -42,7 +30,46 @@ class PageComposer extends StatefulWidget {
   /// Called when the banner is tapped.
   ///
   /// When null, the banner's link isn't shown.
-  final VoidCallback? onScheduledMessagesBannerTap;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isEnabled = StreamChatConfiguration.of(context).scheduledMessagesEnabled;
+    if (!isEnabled) return const SizedBox.shrink();
+
+    final spacing = context.streamSpacing;
+    // A floating composer's own top padding spaces the banner from its pill.
+    final isFloating = StreamMessageComposer.resolveSurfaceStyle(context).isFloating;
+    final bottom = isFloating ? 0.0 : spacing.md;
+
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, banner) => controller.isEditing ? const SizedBox.shrink() : banner!,
+      // Built once, so typing doesn't rebuild it.
+      child: StreamScheduledMessagesBanner(
+        parentId: parentId,
+        onTap: onTap,
+        margin: EdgeInsetsDirectional.fromSTEB(spacing.md, 0, spacing.md, bottom),
+      ),
+    );
+  }
+}
+
+/// The composer of a [StreamChannelPage] or [StreamThreadPage].
+///
+/// Where the user can schedule messages, a long press of send schedules the
+/// message, unless [StreamChatConfigurationData.scheduledMessagesEnabled] is
+/// false.
+@internal
+class PageComposer extends StatefulWidget {
+  /// Creates a page composer around the composer [builder] builds.
+  const PageComposer({super.key, required this.builder});
+
+  /// Builds the composer.
+  ///
+  /// It is given what a long press of send does, or null when it does
+  /// nothing.
+  final Widget Function(BuildContext context, StreamMessageComposerCallback? onSendLongPress) builder;
 
   @override
   State<PageComposer> createState() => _PageComposerState();
@@ -57,27 +84,7 @@ class _PageComposerState extends State<PageComposer> {
     final isEnabled = StreamChatConfiguration.of(context).scheduledMessagesEnabled;
     if (!isEnabled) return widget.builder(context, null);
 
-    final spacing = context.streamSpacing;
-    // A floating composer's own top padding spaces the banner from its pill.
-    final isFloating = StreamMessageComposer.resolveSurfaceStyle(context).isFloating;
-    final bottom = isFloating ? 0.0 : spacing.md;
-
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        ListenableBuilder(
-          listenable: widget.controller,
-          builder: (context, banner) => widget.controller.isEditing ? const SizedBox.shrink() : banner!,
-          // Built once, so typing doesn't rebuild it.
-          child: StreamScheduledMessagesBanner(
-            parentId: widget.parentId,
-            onTap: widget.onScheduledMessagesBannerTap,
-            margin: EdgeInsetsDirectional.fromSTEB(spacing.md, 0, spacing.md, bottom),
-          ),
-        ),
-        _buildComposer(context),
-      ],
-    );
+    return _buildComposer(context);
   }
 
   // The composer, scheduling on a long press of send while the channel allows
