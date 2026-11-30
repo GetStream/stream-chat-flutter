@@ -10,7 +10,7 @@ import '../localization/translations.dart';
 /// message, unless [StreamChatConfigurationData.scheduledMessagesEnabled] is
 /// false.
 @internal
-class PageComposer extends StatefulWidget {
+class PageComposer extends StatelessWidget {
   /// Creates a page composer around the composer [builder] builds.
   const PageComposer({
     super.key,
@@ -24,32 +24,20 @@ class PageComposer extends StatefulWidget {
   final Widget Function(BuildContext context, StreamMessageComposerCallback? onSendLongPress) builder;
 
   @override
-  State<PageComposer> createState() => _PageComposerState();
-}
-
-class _PageComposerState extends State<PageComposer> {
-  Channel? _channel;
-  Stream<bool>? _canSchedule;
-
-  @override
   Widget build(BuildContext context) {
     final isEnabled = StreamChatConfiguration.of(context).scheduledMessagesEnabled;
-    if (!isEnabled) return widget.builder(context, null);
+    if (!isEnabled) return builder(context, null);
 
     final channel = StreamChannel.of(context).channel;
     // A channel not watched yet can't tell, so it doesn't schedule until it is.
-    if (channel.state == null) return widget.builder(context, null);
+    if (channel.state == null) return builder(context, null);
 
-    if (channel != _channel) _canSchedule = null;
-    _channel = channel;
-    final canSchedule = _canSchedule ??= channel.ownCapabilitiesStream.map(
-      (it) => it.contains(ChannelCapability.scheduleMessage),
-    );
+    bool canSchedule(List<ChannelCapability> it) => it.contains(ChannelCapability.scheduleMessage);
 
     return BetterStreamBuilder<bool>(
-      stream: canSchedule,
-      initialData: channel.canScheduleMessage,
-      builder: (context, canSchedule) => widget.builder(context, canSchedule ? _scheduleOnSendLongPress : null),
+      stream: channel.ownCapabilitiesStream.map(canSchedule),
+      initialData: canSchedule(channel.ownCapabilities),
+      builder: (context, canSchedule) => builder(context, canSchedule ? _scheduleOnSendLongPress : null),
     );
   }
 }
