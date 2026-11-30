@@ -1,17 +1,19 @@
-name: 'Install Android NDK'
-description: >-
-  Install the NDK and CMake that Flutter plugins build native code with, cached by version. Neither
-  is on GitHub's Ubuntu runners, and the NDK is a ~700 MB download from Google that sometimes
-  arrives corrupt. Only runs on a branch, such as master pushes and the nightly run, save the cache.
+name: Install Android NDK
+description: >
+  Installs the NDK and CMake that Flutter plugins build native code with,
+  cached by version. Neither is on GitHub's Ubuntu runners, and the NDK is a
+  ~700 MB download from Google that sometimes arrives corrupt. Only runs on a
+  branch, such as master pushes and the nightly run, save the cache.
+
+# The calling job must set up Flutter first: the NDK version is read from it.
+
 runs:
-  using: "composite"
+  using: composite
   steps:
     - name: 🤖 NDK and CMake Versions
       id: versions
       shell: bash
       run: |
-        # Needs Flutter set up.
-        #
         # The NDK Flutter sets for plugins (`flutter.ndkVersion`), read from the
         # installed Flutter so an upgrade keeps it in step.
         ndk=$(grep -oP 'ndkVersion: String = "\K[0-9.]+' \
@@ -51,6 +53,8 @@ runs:
           ${{ steps.versions.outputs.cmake-dir }}
         key: ${{ steps.versions.outputs.key }}
 
+    # Plugins with native code (e.g. `jni`, used by `path_provider_android`)
+    # otherwise make Gradle download these mid-build.
     - name: 🤖 Install the NDK and CMake
       shell: bash
       env:
@@ -60,8 +64,6 @@ runs:
         CMAKE_DIR: ${{ steps.versions.outputs.cmake-dir }}
         CACHE_HIT: ${{ steps.cache.outputs.cache-hit || steps.restore.outputs.cache-hit }}
       run: |
-        # Plugins with native code (e.g. `jni`, used by `path_provider_android`)
-        # otherwise make Gradle download these mid-build.
         installed() {
           [ -f "$NDK_DIR/source.properties" ] && [ -x "$CMAKE_DIR/bin/cmake" ]
         }

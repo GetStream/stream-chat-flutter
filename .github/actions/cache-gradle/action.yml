@@ -1,12 +1,14 @@
-name: 'Cache Gradle'
-description: >-
-  Cache Gradle dependencies for sample_app Android builds. Only runs on a branch, such as master
-  pushes and the nightly run, save the cache; others restore it. A pull request's or tag's cache is
-  readable by that ref alone, so saving it would only evict the shared ones.
+name: Cache Gradle
+description: >
+  Caches Gradle dependencies for sample_app Android builds. Only runs on a
+  branch, such as master pushes and the nightly run, save the cache; others
+  restore it. A pull request's or tag's cache is readable by that ref alone,
+  so saving it would only evict the shared ones.
+
 runs:
-  using: "composite"
+  using: composite
   steps:
-    - name: 🔑 Gradle Cache Key
+    - name: 💾 Gradle Cache Key
       id: key
       shell: bash
       env:

@@ -1,8 +1,10 @@
-name: 'Setup Flutter'
-description: >-
-  Install Flutter with the SDK and pub caches. Only runs on a branch, such as master pushes and the
-  nightly run, save them; others restore them. A pull request's or tag's cache is readable by that
-  ref alone, so saving it would only evict the shared ones.
+name: Setup Flutter
+description: >
+  Installs Flutter with the SDK and pub caches. Only runs on a branch, such as
+  master pushes and the nightly run, save them; others restore them. A pull
+  request's or tag's cache is readable by that ref alone, so saving it would
+  only evict the shared ones.
+
 inputs:
   flutter-version:
     description: 'Flutter version to install. Empty selects the newest on the channel.'
@@ -16,8 +18,9 @@ inputs:
     description: 'Cache the Flutter SDK. Turn off for jobs that run too rarely to hit it.'
     required: false
     default: 'true'
+
 runs:
-  using: "composite"
+  using: composite
   steps:
     # Resolves the version and the cache paths and keys without installing, so
     # the caches below can restore only outside branch runs. flutter-action's
