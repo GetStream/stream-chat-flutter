@@ -1,8 +1,8 @@
 name: 'Install Android NDK'
 description: >-
-  Install the NDK and CMake that Flutter plugins build native code with. Neither is on GitHub's Ubuntu
-  runners, and the NDK is a ~700 MB download from Google that sometimes arrives corrupt, so both are
-  cached by version. Only runs on a branch save the cache, such as master pushes and the nightly run.
+  Install the NDK and CMake that Flutter plugins build native code with, cached by version. Neither
+  is on GitHub's Ubuntu runners, and the NDK is a ~700 MB download from Google that sometimes
+  arrives corrupt. Only runs on a branch, such as master pushes and the nightly run, save the cache.
 runs:
   using: "composite"
   steps:
@@ -10,8 +10,7 @@ runs:
       id: versions
       shell: bash
       run: |
-        # Plugins with native code (e.g. `jni`, used by `path_provider_android`)
-        # otherwise make Gradle download these mid-build. Needs Flutter set up.
+        # Needs Flutter set up.
         #
         # The NDK Flutter sets for plugins (`flutter.ndkVersion`), read from the
         # installed Flutter so an upgrade keeps it in step.
@@ -29,7 +28,7 @@ runs:
           echo "cmake=$cmake"
           echo "ndk-dir=$ANDROID_HOME/ndk/$ndk"
           echo "cmake-dir=$ANDROID_HOME/cmake/$cmake"
-          echo "key=android-ndk-${{ runner.os }}-$ndk-cmake-$cmake"
+          echo "key=android-ndk-$RUNNER_OS-$ndk-cmake-$cmake"
         } >> "$GITHUB_OUTPUT"
 
     - name: 💾 Cache the NDK and CMake
@@ -61,6 +60,8 @@ runs:
         CMAKE_DIR: ${{ steps.versions.outputs.cmake-dir }}
         CACHE_HIT: ${{ steps.cache.outputs.cache-hit || steps.restore.outputs.cache-hit }}
       run: |
+        # Plugins with native code (e.g. `jni`, used by `path_provider_android`)
+        # otherwise make Gradle download these mid-build.
         installed() {
           [ -f "$NDK_DIR/source.properties" ] && [ -x "$CMAKE_DIR/bin/cmake" ]
         }
@@ -69,9 +70,9 @@ runs:
           echo "Restored NDK $NDK and CMake $CMAKE from the cache"
           exit 0
         fi
-        echo "NDK $NDK and CMake $CMAKE are not cached; installing them"
+        echo "NDK $NDK and CMake $CMAKE are not restored from the cache; installing them"
         # A restore that failed partway sets no cache hit but can leave files
-        # that pass the check above, so start from nothing.
+        # that pass `installed`, so start from nothing.
         rm -rf "$NDK_DIR" "$CMAKE_DIR"
 
         # By full path, so the runner's own SDK is the one updated.
@@ -94,7 +95,8 @@ runs:
             rm -rf "$NDK_DIR" "$CMAKE_DIR" "$ANDROID_HOME/.temp"
             sleep 15
           fi
-          yes | timeout 300 "$sdkmanager" --install "ndk;$NDK" "cmake;$CMAKE" > "$RUNNER_TEMP/sdkmanager.log" 2>&1 || true
+          yes | timeout 300 "$sdkmanager" --install "ndk;$NDK" "cmake;$CMAKE" \
+            > "$RUNNER_TEMP/sdkmanager.log" 2>&1 || true
         done
 
         if ! installed; then

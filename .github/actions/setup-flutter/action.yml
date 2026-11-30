@@ -1,8 +1,8 @@
 name: 'Setup Flutter'
 description: >-
-  Install Flutter with dependency caching. Only runs on a branch save the SDK and pub caches, such as
-  master pushes and the nightly run. A cache saved by a pull request or a tag is readable by that ref
-  alone, and only pushes the shared caches out of the repository's limit.
+  Install Flutter with the SDK and pub caches. Only runs on a branch, such as master pushes and the
+  nightly run, save them; others restore them. A pull request's or tag's cache is readable by that
+  ref alone, so saving it would only evict the shared ones.
 inputs:
   flutter-version:
     description: 'Flutter version to install. Empty selects the newest on the channel.'
@@ -19,8 +19,9 @@ inputs:
 runs:
   using: "composite"
   steps:
-    # Resolves the version and the cache paths and keys without installing anything, so the caches
-    # below can be restore-only off a branch. flutter-action's own caching always saves.
+    # Resolves the version and the cache paths and keys without installing, so
+    # the caches below can restore only outside branch runs. flutter-action's
+    # own caching always saves.
     - name: 🐦 Resolve Flutter
       id: resolve
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -45,7 +46,7 @@ runs:
         path: ${{ steps.resolve.outputs.CACHE-PATH }}
         key: ${{ steps.resolve.outputs.CACHE-KEY }}
 
-    - name: 💾 Cache pub dependencies
+    - name: 💾 Cache Pub Dependencies
       if: startsWith(github.ref, 'refs/heads/')
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
@@ -53,7 +54,7 @@ runs:
         key: ${{ steps.resolve.outputs.PUB-CACHE-KEY }}-${{ hashFiles('**/pubspec.lock') }}
         restore-keys: ${{ steps.resolve.outputs.PUB-CACHE-KEY }}-
 
-    - name: 💾 Restore pub dependencies
+    - name: 💾 Restore Pub Dependencies
       if: "!startsWith(github.ref, 'refs/heads/')"
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

@@ -1,8 +1,8 @@
 name: 'Cache Gradle'
 description: >-
-  Cache Gradle dependencies for sample_app Android builds. Only runs on a branch save it, such as
-  master pushes and the nightly run. A cache saved by a pull request or a tag is readable by that
-  ref alone, and only pushes the shared caches out of the repository's limit.
+  Cache Gradle dependencies for sample_app Android builds. Only runs on a branch, such as master
+  pushes and the nightly run, save the cache; others restore it. A pull request's or tag's cache is
+  readable by that ref alone, so saving it would only evict the shared ones.
 runs:
   using: "composite"
   steps:
