@@ -21,30 +21,19 @@ mixin _$SharedLocationsResponse {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $SharedLocationsResponseCopyWith<SharedLocationsResponse> get copyWith =>
-      _$SharedLocationsResponseCopyWithImpl<SharedLocationsResponse>(
-        this as SharedLocationsResponse,
-        _$identity,
-      );
+      _$SharedLocationsResponseCopyWithImpl<SharedLocationsResponse>(this as SharedLocationsResponse, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SharedLocationsResponse &&
-            (identical(other.duration, duration) ||
-                other.duration == duration) &&
-            const DeepCollectionEquality().equals(
-              other.activeLiveLocations,
-              activeLiveLocations,
-            ));
+            (identical(other.duration, duration) || other.duration == duration) &&
+            const DeepCollectionEquality().equals(other.activeLiveLocations, activeLiveLocations));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    duration,
-    const DeepCollectionEquality().hash(activeLiveLocations),
-  );
+  int get hashCode => Object.hash(runtimeType, duration, const DeepCollectionEquality().hash(activeLiveLocations));
 
   @override
   String toString() {
@@ -63,8 +52,7 @@ abstract mixin class $SharedLocationsResponseCopyWith<$Res> {
 }
 
 /// @nodoc
-class _$SharedLocationsResponseCopyWithImpl<$Res>
-    implements $SharedLocationsResponseCopyWith<$Res> {
+class _$SharedLocationsResponseCopyWithImpl<$Res> implements $SharedLocationsResponseCopyWith<$Res> {
   _$SharedLocationsResponseCopyWithImpl(this._self, this._then);
 
   final SharedLocationsResponse _self;

@@ -68,4 +68,57 @@ void main() {
 
     expect(idsOf(harness.client.state.scheduledMessages), ['b', 'a']);
   });
+
+  group('an event of the message a scheduled message quotes', () {
+    final quoted = Message(id: 'quoted', text: 'See you there', createdAt: DateTime.utc(2026, 10, 28));
+    final quoting = fakeScheduledMessage('a').copyWith(
+      message: Message(id: 'a', text: 'Good morning', quotedMessageId: quoted.id, quotedMessage: quoted),
+    );
+
+    Future<void> receive(ChatEvent event) async {
+      harness.client.handleEvent(event);
+      await settle();
+    }
+
+    test('updates the quote when the message is edited', () async {
+      await harness.hold([quoting, fakeScheduledMessage('b')]);
+
+      await receive(
+        MessageUpdatedEvent(
+          cid: testCid,
+          message: quoted.copyWith(text: 'See you at noon'),
+          isLocal: false,
+        ),
+      );
+
+      final [a, b] = harness.client.state.scheduledMessages;
+      expect(a.message.quotedMessage?.text, 'See you at noon');
+      expect(b.message.quotedMessage, isNull);
+    });
+
+    test('marks the quote deleted when the message is deleted', () async {
+      await harness.hold([quoting]);
+
+      final deleted = quoted.copyWith(type: MessageType.deleted, deletedAt: DateTime.utc(2026, 10, 30));
+      await receive(MessageDeletedEvent(cid: testCid, message: deleted, hardDelete: false, isLocal: false));
+
+      final [a] = harness.client.state.scheduledMessages;
+      expect(ScheduledMessageRules.quotesDeletedMessage(a.message, null), isTrue);
+    });
+
+    test('leaves the list as it was for a message no scheduled message quotes', () async {
+      await harness.hold([quoting]);
+      final before = harness.client.state.scheduledMessages;
+
+      await receive(
+        MessageUpdatedEvent(
+          cid: testCid,
+          message: Message(id: 'other', text: 'Hi'),
+          isLocal: false,
+        ),
+      );
+
+      expect(identical(harness.client.state.scheduledMessages, before), isTrue);
+    });
+  });
 }
