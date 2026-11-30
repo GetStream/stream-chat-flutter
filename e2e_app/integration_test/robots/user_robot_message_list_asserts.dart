@@ -345,6 +345,8 @@ extension UserRobotMessageListAsserts on UserRobot {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(ClipboardRecorder.lastCopiedText, text);
+    // Consumed, so a later assert in the same test has to see a new copy.
+    ClipboardRecorder.lastCopiedText = null;
     return this;
   }
 
