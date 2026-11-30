@@ -7,9 +7,9 @@ inputs:
     required: false
     default: "100"
   pana_version:
-    description: The pana version to install.
+    description: The pana version to install. Empty installs the latest, which is what pub.dev scores with.
     required: false
-    default: "0.23.19"
+    default: ""
   working_directory:
     description: The package to score, relative to the repository root.
     required: false
@@ -41,7 +41,7 @@ runs:
       shell: bash
       env:
         PANA_VERSION: ${{ inputs.pana_version }}
-      run: flutter pub global activate pana "$PANA_VERSION"
+      run: flutter pub global activate pana ${PANA_VERSION:+"$PANA_VERSION"}
 
     - name: 📊 Verify Pana Score
       working-directory: ${{ inputs.working_directory }}
