@@ -12,8 +12,8 @@ import '../../../stream_chat.dart';
 import '../../core/error/stream_chat_exception.dart';
 import '../../repository/mapper/result_mapper.dart';
 
-/// The maximum time the incoming [Event.typingStart] event is valid before a
-/// [Event.typingStop] event is emitted automatically.
+/// The maximum time the incoming [EventType.typingStart] event is valid before
+/// a [EventType.typingStop] event is emitted automatically.
 const incomingTypingStartEventTimeout = 7;
 
 // Ends a send or an update waiting on its attachments: one for the same
@@ -1225,8 +1225,7 @@ class Channel {
 
     // Nothing else reports the deletion of a message that only exists locally.
     _client.handleEvent(
-      Event(
-        type: EventType.messageDeleted,
+      MessageDeletedEvent(
         cid: cid,
         channelId: id,
         channelType: type,
@@ -2660,22 +2659,30 @@ class Channel {
     return _client.unarchiveChannel(channelId: id!, channelType: type);
   }
 
-  /// Stream of [Event] coming from websocket connection specific for the
-  /// channel. Pass an eventType as parameter in order to filter just a type
-  /// of event.
-  Stream<Event> on([
+  /// Every event of this channel that is a [T] and, when types are named, of
+  /// one of those types.
+  ///
+  /// Works like [StreamChatClient.on], keeping only the events that belong to
+  /// this channel.
+  Stream<T> on<T extends ChatEvent>([
     String? eventType,
     String? eventType2,
     String? eventType3,
     String? eventType4,
-  ]) => _client
-      .on(
-        eventType,
-        eventType2,
-        eventType3,
-        eventType4,
-      )
-      .where((e) => e.cid == cid);
+  ]) {
+    final events = _client.on<T>(eventType, eventType2, eventType3, eventType4);
+    return events.where(_belongsToChannel);
+  }
+
+  // Whether [event] names this channel. An event the SDK has no class for
+  // names it only in its raw data.
+  bool _belongsToChannel(ChatEvent event) {
+    return switch (event) {
+      HasCid(cid: final eventCid) => eventCid == cid,
+      UnknownEvent(:final rawData) => rawData['cid'] == cid,
+      _ => false,
+    };
+  }
 
   late final _keyStrokeHandler = KeyStrokeHandler(
     onStartTyping: startTyping,
