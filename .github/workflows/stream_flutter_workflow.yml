@@ -1,7 +1,6 @@
 name: stream_flutter_workflow
 
 env:
-  ACTIONS_ALLOW_UNSECURE_COMMANDS: 'true'
   flutter_version: "3.x"
 
 on:
@@ -19,174 +18,156 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-jobs:
-  # Centralizes every gating decision for this workflow — path filter,
-  # draft state, and push-vs-PR semantics. Downstream jobs only need a
-  # single `if: needs.gate.outputs.should_run == 'true'`. A job skipped
-  # this way reports `success` to branch protection (vs. `on.paths`
-  # filtering, which hangs forever) — see
-  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
-  #
-  # `push` events to master always run the full suite, matching the
-  # previous `on.push.branches: [master]` behavior.
-  gate:
-    runs-on: ubuntu-latest
-    outputs:
-      should_run: ${{ github.event_name == 'push' || (steps.filter.outputs.relevant == 'true' && github.event.pull_request.draft != true) }}
-    steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v6
+permissions:
+  contents: read
 
-      - name: "Detect Path Changes"
-        uses: dorny/paths-filter@v4
-        id: filter
-        with:
-          # No token: diffs with git, since the org IP allow list refuses API calls from free runners.
-          token: ''
-          filters: |
-            relevant:
-              - 'packages/**'
-              - 'sample_app/**'
-              - '.github/workflows/stream_flutter_workflow.yml'
+jobs:
+  # A gate rather than `on.paths`: a skipped job reports success, a skipped
+  # workflow leaves its required check pending. Master pushes and a failed
+  # gate run everything; drafts run nothing.
+  gate:
+    name: Check Changes
+    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@a2307aca138ee4cc6753e3ead17cf42271058396 # main
+    with:
+      paths: |
+        packages/**
+        sample_app/**
+        .github/workflows/stream_flutter_workflow.yml
 
   analyze:
     needs: gate
-    timeout-minutes: 15
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: "Install Flutter"
-        uses: subosito/flutter-action@v2
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
           cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
 
-      - name: "Install Tools"
-        run: |
-          flutter pub global activate melos
+      - name: 📦 Install Tools
+        run: flutter pub global activate melos
 
-      - name: "Bootstrap Workspace"
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap --verbose
 
-      - name: "Dart Analyze"
-        run: |
-          melos run analyze
+      - name: 🔍 Dart Analyze
+        run: melos run analyze
 
-      - name: "Pub Check"
+      - name: 📋 Pub Check
         if: github.base_ref == 'master'
-        run: |
-          melos run lint:pub
+        run: melos run lint:pub
 
   format:
     needs: gate
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
     runs-on: ubuntu-latest
-    if: needs.gate.outputs.should_run == 'true'
     timeout-minutes: 15
     steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: "Install Flutter"
-        uses: subosito/flutter-action@v2
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
           cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
 
-      - name: "Install Tools"
-        run: |
-          flutter pub global activate melos
+      - name: 📦 Install Tools
+        run: flutter pub global activate melos
 
-      - name: "Bootstrap Workspace"
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: "Melos Format"
+      - name: 🎨 Melos Format
         run: melos run format
 
-      - name: "Validate Formatting"
-        run: |
-          ./.github/workflows/scripts/validate-formatting.sh
+      - name: ✅ Validate Formatting
+        run: ./.github/workflows/scripts/validate-formatting.sh
 
   test:
     needs: gate
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
     runs-on: ubuntu-latest
-    if: needs.gate.outputs.should_run == 'true'
     timeout-minutes: 30
     permissions:
       contents: read
       # Codecov authenticates the coverage upload with a GitHub OIDC token.
       id-token: write
     steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: "Install Flutter"
-        uses: subosito/flutter-action@v2
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
           cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
 
-      # This step is needed due to https://github.com/actions/runner-images/issues/11279
-      - name: Install SQLite3
+      # See https://github.com/actions/runner-images/issues/11279
+      - name: 📦 Install SQLite3
         run: sudo apt-get update && sudo apt-get install -y sqlite3 libsqlite3-dev
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         run: |
           flutter pub global activate melos
-          flutter pub global activate remove_from_coverage
+          flutter pub global activate remove_from_coverage 2.0.0
 
-      - name: "Bootstrap Workspace"
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: "Flutter Test"
+      - name: 🧪 Flutter Test
         run: melos run test:all
 
-      - name: "Collect Coverage"
+      - name: 📊 Collect Coverage
         run: melos run coverage:ignore-file --no-select
 
-      - name: "Upload Coverage"
-        uses: codecov/codecov-action@v6
+      - name: 📤 Upload Coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
           files: packages/*/coverage/lcov.info
+          disable_search: true
 
-      - name: "Stream Chat Coverage Check"
-        uses: VeryGoodOpenSource/very_good_coverage@v3.0.0
+      - name: 📊 Stream Chat Coverage Check
+        uses: VeryGoodOpenSource/very_good_coverage@c953fca3e24a915e111cc6f55f03f756dcb3964c # v3.0.0
         with:
           path: packages/stream_chat/coverage/lcov.info
           min_coverage: 70
 
-      - name: "Stream Chat Localizations Coverage Check"
-        uses: VeryGoodOpenSource/very_good_coverage@v3.0.0
+      - name: 📊 Stream Chat Localizations Coverage Check
+        uses: VeryGoodOpenSource/very_good_coverage@c953fca3e24a915e111cc6f55f03f756dcb3964c # v3.0.0
         with:
           path: packages/stream_chat_localizations/coverage/lcov.info
           min_coverage: 100
 
-      - name: "Stream Chat Persistence Coverage Check"
-        uses: VeryGoodOpenSource/very_good_coverage@v3.0.0
+      - name: 📊 Stream Chat Persistence Coverage Check
+        uses: VeryGoodOpenSource/very_good_coverage@c953fca3e24a915e111cc6f55f03f756dcb3964c # v3.0.0
         with:
           path: packages/stream_chat_persistence/coverage/lcov.info
           min_coverage: 95
 
-      - name: "Stream Chat Flutter Core Coverage Check"
-        uses: VeryGoodOpenSource/very_good_coverage@v3.0.0
+      - name: 📊 Stream Chat Flutter Core Coverage Check
+        uses: VeryGoodOpenSource/very_good_coverage@c953fca3e24a915e111cc6f55f03f756dcb3964c # v3.0.0
         with:
           path: packages/stream_chat_flutter_core/coverage/lcov.info
           min_coverage: 30
 
-      - name: "Stream Chat Flutter Coverage Check"
-        uses: VeryGoodOpenSource/very_good_coverage@v3.0.0
+      - name: 📊 Stream Chat Flutter Coverage Check
+        uses: VeryGoodOpenSource/very_good_coverage@c953fca3e24a915e111cc6f55f03f756dcb3964c # v3.0.0
         with:
           path: packages/stream_chat_flutter/coverage/lcov.info
           min_coverage: 44
@@ -194,8 +175,8 @@ jobs:
   build:
     name: build (${{ matrix.platform }})
     needs: gate
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
     runs-on: ${{ matrix.os }}
-    if: needs.gate.outputs.should_run == 'true' && github.event_name == 'pull_request'
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -209,38 +190,38 @@ jobs:
             os: macos-15 # Requires xcode 15 or later
             working-directory: sample_app/ios
             build-command: bundle exec fastlane build_ipa no_codesign:true
-
     steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: "Install Flutter"
-        uses: subosito/flutter-action@v2
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.flutter_version }}
           channel: stable
           cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
 
-      - uses: maxim-lobanov/setup-xcode@v1
+      - name: 🍎 Setup Xcode
         if: matrix.platform == 'ios'
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: '26.3'
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         run: flutter pub global activate melos
 
-      - name: "Bootstrap Workspace"
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: Setup Ruby and Gems
-        uses: ruby/setup-ruby@v1
+      - name: 💎 Setup Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: "3.3"
           working-directory: ${{ matrix.working-directory }}
           bundler-cache: true
 
-      - name: "Build ${{ matrix.platform }} App"
+      - name: 🏗️ Build ${{ matrix.platform }} App
         working-directory: ${{ matrix.working-directory }}
         run: ${{ matrix.build-command }}

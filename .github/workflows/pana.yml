@@ -13,12 +13,18 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   stream_chat:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
@@ -28,9 +34,12 @@ jobs:
 
   stream_chat_persistence:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
@@ -40,9 +49,12 @@ jobs:
 
   stream_chat_flutter_core:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
@@ -52,9 +64,12 @@ jobs:
 
   stream_chat_flutter:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana
@@ -64,9 +79,12 @@ jobs:
 
   stream_chat_localizations:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 📊 Verify Pana Score
         uses: ./.github/actions/pana

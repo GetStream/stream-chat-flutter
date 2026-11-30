@@ -1,28 +1,25 @@
-# See Dependabot documentation for all configuration options:
-# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+# Keeps the SHA-pinned actions and the pub dependencies current. Dependabot reads
+# this file from the default branch only; master's copy updates v9 through its `target-branch` entries.
+# See https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
 version: 2
 updates:
-  # GitHub Actions
-  # Updates workflow dependencies and groups them into a single PR
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # "/" covers only .github/workflows; the composite actions need their own entry.
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
-    # Group all GitHub Actions updates into a single PR
+    # A release must be a week old before it is proposed, so a compromised one has time to be caught.
+    cooldown:
+      default-days: 7
     groups:
       all-actions:
         patterns: ["*"]
     commit-message:
-      prefix: "chore(deps)"
-    # Ignore patch updates to reduce noise
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-patch"]
+      prefix: "ci(deps)"
 
-  # Pub Packages
-  # All packages grouped into a single configuration using multi-directory support
   - package-ecosystem: "pub"
     directories:
       - "/sample_app"
@@ -33,9 +30,11 @@ updates:
       - "/packages/stream_chat_localizations"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     groups:
       all-dependencies:
         patterns: ["*"]
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "build(deps)"
