@@ -2,7 +2,7 @@ name: 'Install Android NDK'
 description: >-
   Install the NDK and CMake that Flutter plugins build native code with. Neither is on GitHub's Ubuntu
   runners, and the NDK is a ~700 MB download from Google that sometimes arrives corrupt, so both are
-  cached by version. Pull requests only restore the cache; pushes, scheduled and manual runs save it.
+  cached by version. Only runs on a branch save the cache, such as master pushes and the nightly run.
 runs:
   using: "composite"
   steps:
@@ -34,7 +34,7 @@ runs:
 
     - name: 💾 Cache the NDK and CMake
       id: cache
-      if: github.event_name != 'pull_request'
+      if: startsWith(github.ref, 'refs/heads/')
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
@@ -44,7 +44,7 @@ runs:
 
     - name: 💾 Restore the NDK and CMake
       id: restore
-      if: github.event_name == 'pull_request'
+      if: "!startsWith(github.ref, 'refs/heads/')"
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
@@ -70,6 +70,9 @@ runs:
           exit 0
         fi
         echo "NDK $NDK and CMake $CMAKE are not cached; installing them"
+        # A restore that failed partway sets no cache hit but can leave files
+        # that pass the check above, so start from nothing.
+        rm -rf "$NDK_DIR" "$CMAKE_DIR"
 
         # By full path, so the runner's own SDK is the one updated.
         sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"

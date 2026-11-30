@@ -1,8 +1,8 @@
 name: 'Cache Gradle'
 description: >-
-  Cache Gradle dependencies for sample_app Android builds. Pull requests only restore: a cache a pull
-  request saves is readable by that pull request alone, and only pushes the shared caches out of the
-  repository's limit. Pushes, scheduled and manual runs save it for everyone.
+  Cache Gradle dependencies for sample_app Android builds. Only runs on a branch save it, such as
+  master pushes and the nightly run. A cache saved by a pull request or a tag is readable by that
+  ref alone, and only pushes the shared caches out of the repository's limit.
 runs:
   using: "composite"
   steps:
@@ -14,7 +14,7 @@ runs:
       run: echo "key=$KEY" >> "$GITHUB_OUTPUT"
 
     - name: 💾 Cache Gradle
-      if: github.event_name != 'pull_request'
+      if: startsWith(github.ref, 'refs/heads/')
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
@@ -25,7 +25,7 @@ runs:
         restore-keys: gradle-${{ runner.os }}-
 
     - name: 💾 Restore Gradle
-      if: github.event_name == 'pull_request'
+      if: "!startsWith(github.ref, 'refs/heads/')"
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
