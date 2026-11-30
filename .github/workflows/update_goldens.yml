@@ -16,6 +16,11 @@ on:
 permissions:
   contents: read
 
+# A newer run on the branch replaces an older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # Same runner as stream_flutter_workflow's test-package job, so the goldens match.
   render_sdk:

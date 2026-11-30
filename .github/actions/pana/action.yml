@@ -21,7 +21,7 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Temporary Override Local Dependencies
+    - name: 🔗 Temporary Override Local Dependencies
       uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
       with:
         cmd: |
@@ -30,15 +30,15 @@ runs:
           yq eval '.dependencies.stream_chat_flutter_core = {"path": "../stream_chat_flutter_core"}' -i packages/stream_chat_flutter/pubspec.yaml
           yq eval '.dependencies.stream_chat = {"path": "../stream_chat"}' -i packages/stream_chat_persistence/pubspec.yaml
 
-    - name: Install Flutter
+    - name: 🐦 Install Flutter
       uses: ./.github/actions/setup-flutter
 
-    - name: Install Pana
+    - name: 📦 Install Pana
       working-directory: ${{ inputs.working_directory }}
       shell: bash
       run: flutter pub global activate pana ${{inputs.pana_version}}
 
-    - name: Verify Pana Score
+    - name: 📊 Verify Pana Score
       working-directory: ${{ inputs.working_directory }}
       shell: bash
       run: |

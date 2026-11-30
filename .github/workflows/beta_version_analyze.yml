@@ -12,22 +12,16 @@ permissions:
 jobs:
   # Does a sanity check on packages for the next beta version so we are not surprised by any breaking changes.
   analyze_beta_versions:
+    name: Analyze on Flutter Beta
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: "Git Checkout"
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Git Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: "Install Flutter"
+      - name: 🐦 Install Flutter
         uses: ./.github/actions/setup-flutter
         with:
           channel: beta
@@ -50,7 +44,8 @@ jobs:
     needs: [analyze_beta_versions]
     if: failure() && github.event_name == 'schedule'
     steps:
-      - uses: 8398a7/action-slack@77eaa4f1c608a7d68b38af4e3f739dcd8cba273e # v3.19.0
+      - name: 📣 Report to Slack
+        uses: 8398a7/action-slack@77eaa4f1c608a7d68b38af4e3f739dcd8cba273e # v3.19.0
         with:
           status: failure
           text: "<@U08BMRSM8G5> & <@U01EYU51M89>: The beta build for Flutter Chat failed. Please check the logs."

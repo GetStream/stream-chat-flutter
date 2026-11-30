@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   update_size_badges:
+    name: Update Size Badges
     runs-on:
       group: github-public-amd64
     timeout-minutes: 15

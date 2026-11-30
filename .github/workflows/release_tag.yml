@@ -12,6 +12,7 @@ permissions: {}
 
 jobs:
   release:
+    name: Tag the Release
     # Only run this job for commits that indicate a release
     if: "${{ startsWith(github.event.head_commit.message, 'chore(repo): release') }}"
     runs-on:

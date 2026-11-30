@@ -42,17 +42,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
       - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
       - name: 🐦 Install Flutter
         uses: ./.github/actions/setup-flutter
@@ -77,14 +71,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
       - name: 🐦 Install Flutter
         uses: ./.github/actions/setup-flutter
@@ -104,6 +94,7 @@ jobs:
   # Picks the packages to test, with their minimum coverage: on pull requests
   # the changed packages and their dependents, on master pushes every package.
   select-packages:
+    name: Select Packages
     needs: gate
     if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
     runs-on: ubuntu-latest
@@ -112,14 +103,10 @@ jobs:
       packages: ${{ steps.select.outputs.packages }}
     steps:
       - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
 
       - name: 🐦 Install Flutter
         uses: ./.github/actions/setup-flutter
@@ -186,13 +173,9 @@ jobs:
         include: ${{ fromJSON(needs.select-packages.outputs.packages) }}
     steps:
       - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: 🐦 Install Flutter
         uses: ./.github/actions/setup-flutter
@@ -261,14 +244,10 @@ jobs:
           #   build-command: bundle exec fastlane build_ipa no_codesign:true
     steps:
       - name: 📚 Git Checkout
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
       - name: 🐦 Install Flutter
         uses: ./.github/actions/setup-flutter

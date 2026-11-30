@@ -29,57 +29,54 @@ permissions:
 
 jobs:
   measure-android:
+    name: Measure Android Size
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: Git Checkout
-        run: |
-          git init -q .
-          git fetch -q --depth=1 --no-tags "https://github.com/$REPOSITORY" "$SHA"
-          git checkout -q FETCH_HEAD
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Git Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Android lint needs Java 21 or newer; the runner image defaults to 17.
-      - name: Set up Java
+      - name: ☕ Set up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Install Flutter
+        uses: ./.github/actions/setup-flutter
         with:
           # Pinned, so a Flutter release doesn't change the sizes. Bump it on
           # purpose; the next push to master then stores a new benchmark.
           flutter-version: "3.50.0"
 
-      - uses: ./.github/actions/install-android-ndk
+      - name: 🤖 Install Android NDK
+        uses: ./.github/actions/install-android-ndk
 
-      - name: Measure app size
+      - name: 📏 Measure app size
         run: dart run metrics/sdk_size/tool/measure.dart --platform android
 
-      - name: Install Tools
+      - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
       # Release branches depend on package versions that aren't on pub.dev yet,
       # so the packages resolve each other from their paths.
-      - name: Bootstrap Workspace
+      - name: 🔧 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: Measure pub archives
+      - name: 📏 Measure pub archives
         run: dart run metrics/sdk_size/tool/measure.dart --platform pub
 
-      - name: Upload results
+      - name: 📤 Upload results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-results-android
           path: build/sdk_size/results/*.json
 
-      - name: Upload size analysis
+      - name: 📤 Upload size analysis
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-analysis-android
@@ -89,6 +86,7 @@ jobs:
   # Pull requests don't measure iOS, except release pull requests. Pushes do,
   # for the benchmark.
   measure-ios:
+    name: Measure iOS Size
     if: >-
       github.event_name != 'pull_request'
       || (contains(github.head_ref, 'release/') && github.event.pull_request.draft == false)
@@ -96,29 +94,33 @@ jobs:
     # Pinned, so a runner image update doesn't change the iOS numbers.
     runs-on: { group: scaleway-macos }
     steps:
-      - name: Git Checkout
+      - name: 📚 Git Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-xcode
+      - name: 🍎 Setup Xcode
+        uses: ./.github/actions/setup-xcode
         with:
           xcode-version: "26.6"
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Install Flutter
+        uses: ./.github/actions/setup-flutter
         with:
           # Pinned, so a Flutter release doesn't change the sizes. Bump it on
           # purpose; the next push to master then stores a new benchmark.
           flutter-version: "3.50.0"
 
-      - name: Measure app size
+      - name: 📏 Measure app size
         run: dart run metrics/sdk_size/tool/measure.dart --platform ios
 
-      - name: Upload results
+      - name: 📤 Upload results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-results-ios
           path: build/sdk_size/results/*.json
 
-      - name: Upload size analysis
+      - name: 📤 Upload size analysis
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-size-analysis-ios
@@ -128,6 +130,7 @@ jobs:
   # Reports a pull request from this repository, without iOS. Release pull
   # requests go through `report` instead.
   report-android:
+    name: Report Android Size
     needs: measure-android
     if: >-
       github.event_name == 'pull_request'
@@ -147,10 +150,12 @@ jobs:
       HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       SKIPPED_PLATFORMS: ios
     steps:
-      - name: Git Checkout
+      - name: 📚 Git Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Report sizes
+      - name: 📊 Report sizes
         uses: ./.github/actions/sdk-size-report
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
@@ -159,6 +164,7 @@ jobs:
   # Reports every platform: a push stores it as the benchmark, a release pull
   # request as the `release` benchmark.
   report:
+    name: Report SDK Size
     needs: [measure-android, measure-ios]
     if: >-
       !cancelled()
@@ -180,10 +186,12 @@ jobs:
       # On a pull request, github.sha is the merge commit, not the pushed one.
       HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
-      - name: Git Checkout
+      - name: 📚 Git Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Report sizes
+      - name: 📊 Report sizes
         uses: ./.github/actions/sdk-size-report
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}

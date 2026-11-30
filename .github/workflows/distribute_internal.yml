@@ -28,13 +28,14 @@ permissions:
 
 jobs:
   determine_platforms:
+    name: Determine Platforms
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       run_ios: ${{ steps.set_matrix.outputs.run_ios }}
       run_android: ${{ steps.set_matrix.outputs.run_android }}
     steps:
-      - name: Determine platforms to build
+      - name: 🎯 Determine platforms to build
         id: set_matrix
         run: |
           # Is this a branch push?
@@ -57,38 +58,43 @@ jobs:
           [[ "$platform" == "android" || "$platform" == "both" ]] && echo "run_android=true" >> $GITHUB_OUTPUT || true
 
   android:
+    name: Distribute Android to Firebase
     needs: determine_platforms
     if: ${{ needs.determine_platforms.outputs.run_android == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: "Git Checkout"
+      - name: 📚 Git Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Install Flutter
+        uses: ./.github/actions/setup-flutter
 
-      - uses: ./.github/actions/install-android-ndk
+      - name: 🤖 Install Android NDK
+        uses: ./.github/actions/install-android-ndk
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: "Bootstrap Workspace"
+      - name: 🔧 Bootstrap Workspace
         run: melos bootstrap
 
-      - uses: ./.github/actions/setup-ruby
+      - name: 💎 Setup Ruby
+        uses: ./.github/actions/setup-ruby
 
-      - name: Setup Firebase Service Account'
+      - name: 🔑 Setup Firebase Service Account
         working-directory: sample_app/android
         run: echo "${{ secrets.SAMPLE_FIREBASE_UPLOAD_CREDENTIALS }}" | base64 --decode | jq > ./firebase-service-account.json
 
-      - name: Distribute to Firebase
+      - name: 🚀 Distribute to Firebase
         working-directory: sample_app/android
         run: bundle exec fastlane distribute_to_firebase
 
   ios:
+    name: Distribute iOS to Firebase
     needs: determine_platforms
     if: ${{ needs.determine_platforms.outputs.run_ios == 'true' }}
     runs-on: { group: scaleway-macos }
@@ -105,29 +111,32 @@ jobs:
           repositories: ios-certificates
           permission-contents: read
 
-      - name: "Git Checkout"
+      - name: 📚 Git Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: ./.github/actions/setup-xcode
+      - name: 🍎 Setup Xcode
+        uses: ./.github/actions/setup-xcode
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Install Flutter
+        uses: ./.github/actions/setup-flutter
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: "Bootstrap Workspace"
+      - name: 🔧 Bootstrap Workspace
         run: melos bootstrap
 
-      - uses: ./.github/actions/setup-ruby
+      - name: 💎 Setup Ruby
+        uses: ./.github/actions/setup-ruby
 
-      - name: Setup Firebase Service Account
+      - name: 🔑 Setup Firebase Service Account
         working-directory: sample_app/ios
         run: echo "${{ secrets.SAMPLE_FIREBASE_UPLOAD_CREDENTIALS }}" | base64 --decode | jq > ./firebase-service-account.json
 
-      - name: Distribute to Firebase
+      - name: 🚀 Distribute to Firebase
         working-directory: sample_app/ios
         env:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
@@ -136,6 +145,7 @@ jobs:
         run: bundle exec fastlane distribute_to_firebase
 
   ios_testflight:
+    name: Distribute iOS to TestFlight Internal
     needs: determine_platforms
     if: ${{ needs.determine_platforms.outputs.run_ios == 'true' }}
     runs-on: { group: scaleway-macos }
@@ -152,25 +162,28 @@ jobs:
           repositories: ios-certificates
           permission-contents: read
 
-      - name: "Git Checkout"
+      - name: 📚 Git Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: ./.github/actions/setup-xcode
+      - name: 🍎 Setup Xcode
+        uses: ./.github/actions/setup-xcode
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Install Flutter
+        uses: ./.github/actions/setup-flutter
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: "Bootstrap Workspace"
+      - name: 🔧 Bootstrap Workspace
         run: melos bootstrap
 
-      - uses: ./.github/actions/setup-ruby
+      - name: 💎 Setup Ruby
+        uses: ./.github/actions/setup-ruby
 
-      - name: Distribute to TestFlight Internal
+      - name: 🚀 Distribute to TestFlight Internal
         working-directory: sample_app/ios
         env:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}

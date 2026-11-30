@@ -22,6 +22,7 @@ jobs:
   # Also runs when the gate fails. Hands the comment to `comment`, so a comment
   # that can't be posted never fails the check.
   check_entity_modifications:
+    name: Check DB Entities
     needs: gate
     if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
@@ -29,17 +30,11 @@ jobs:
     outputs:
       has_comment: ${{ steps.upload.outcome == 'success' }}
     steps:
-      # Anonymous checkout: the org IP allow list refuses only signed-in requests, and this job
-      # makes no other GitHub call, so it runs on a free standard runner.
-      - name: 📥 Checkout
-        run: |
-          git init -q .
-          git remote add origin "https://github.com/$REPOSITORY"
-          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*' "$SHA"
-          git checkout -q --detach "$SHA"
-        env:
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      - name: 📚 Git Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
       - name: 🔎 Check DB Entity Changes
         id: check_entities
