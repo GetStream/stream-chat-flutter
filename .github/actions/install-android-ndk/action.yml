@@ -1,9 +1,13 @@
 name: 'Install Android NDK'
-description: 'Install the NDK and CMake that Flutter plugins build native code with'
+description: >-
+  Install the NDK and CMake that Flutter plugins build native code with. Neither is on GitHub's Ubuntu
+  runners, and the NDK is a ~700 MB download from Google that sometimes arrives corrupt, so both are
+  cached by version. Pull requests only restore the cache; pushes, scheduled and manual runs save it.
 runs:
   using: "composite"
   steps:
-    - name: 🤖 Install the NDK and CMake
+    - name: 🤖 NDK and CMake Versions
+      id: versions
       shell: bash
       run: |
         # Plugins with native code (e.g. `jni`, used by `path_provider_android`)
@@ -20,16 +24,59 @@ runs:
 
         # The CMake version the Android Gradle Plugin builds native code with.
         cmake=3.22.1
+        {
+          echo "ndk=$ndk"
+          echo "cmake=$cmake"
+          echo "ndk-dir=$ANDROID_HOME/ndk/$ndk"
+          echo "cmake-dir=$ANDROID_HOME/cmake/$cmake"
+          echo "key=android-ndk-${{ runner.os }}-$ndk-cmake-$cmake"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: 💾 Cache the NDK and CMake
+      id: cache
+      if: github.event_name != 'pull_request'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ steps.versions.outputs.ndk-dir }}
+          ${{ steps.versions.outputs.cmake-dir }}
+        key: ${{ steps.versions.outputs.key }}
+
+    - name: 💾 Restore the NDK and CMake
+      id: restore
+      if: github.event_name == 'pull_request'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ steps.versions.outputs.ndk-dir }}
+          ${{ steps.versions.outputs.cmake-dir }}
+        key: ${{ steps.versions.outputs.key }}
+
+    - name: 🤖 Install the NDK and CMake
+      shell: bash
+      env:
+        NDK: ${{ steps.versions.outputs.ndk }}
+        CMAKE: ${{ steps.versions.outputs.cmake }}
+        NDK_DIR: ${{ steps.versions.outputs.ndk-dir }}
+        CMAKE_DIR: ${{ steps.versions.outputs.cmake-dir }}
+        CACHE_HIT: ${{ steps.cache.outputs.cache-hit || steps.restore.outputs.cache-hit }}
+      run: |
+        installed() {
+          [ -f "$NDK_DIR/source.properties" ] && [ -x "$CMAKE_DIR/bin/cmake" ]
+        }
+
+        if [ "$CACHE_HIT" = "true" ] && installed; then
+          echo "Restored NDK $NDK and CMake $CMAKE from the cache"
+          exit 0
+        fi
+        echo "NDK $NDK and CMake $CMAKE are not cached; installing them"
+
         # By full path, so the runner's own SDK is the one updated.
         sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
         if [ ! -x "$sdkmanager" ]; then
           echo "::error::sdkmanager not found at $sdkmanager"
           exit 1
         fi
-        ndk_dir="$ANDROID_HOME/ndk/$ndk"
-        installed() {
-          [ -f "$ndk_dir/source.properties" ] && [ -x "$ANDROID_HOME/cmake/$cmake/bin/cmake" ]
-        }
 
         # sdkmanager unpacks the download itself. Gradle's own NDK download can
         # arrive corrupt ("Archive is not a ZIP archive"), and then every retry
@@ -39,16 +86,17 @@ runs:
         for attempt in 1 2 3; do
           installed && break
           if [ "$attempt" -gt 1 ]; then
-            echo "::warning::Installing NDK $ndk and CMake $cmake failed; retrying (attempt $attempt)"
-            rm -rf "$ndk_dir" "$ANDROID_HOME/cmake/$cmake" "$ANDROID_HOME/.temp"
+            tail -n 5 "$RUNNER_TEMP/sdkmanager.log"
+            echo "::warning::Installing NDK $NDK and CMake $CMAKE failed; retrying (attempt $attempt)"
+            rm -rf "$NDK_DIR" "$CMAKE_DIR" "$ANDROID_HOME/.temp"
             sleep 15
           fi
-          yes | timeout 300 "$sdkmanager" --install "ndk;$ndk" "cmake;$cmake" > "$RUNNER_TEMP/sdkmanager.log" 2>&1 || true
+          yes | timeout 300 "$sdkmanager" --install "ndk;$NDK" "cmake;$CMAKE" > "$RUNNER_TEMP/sdkmanager.log" 2>&1 || true
         done
 
         if ! installed; then
           tail -n 30 "$RUNNER_TEMP/sdkmanager.log"
-          echo "::error::Could not install NDK $ndk and CMake $cmake"
+          echo "::error::Could not install NDK $NDK and CMake $CMAKE"
           exit 1
         fi
-        echo "Installed NDK $ndk and CMake $cmake"
+        echo "Installed NDK $NDK and CMake $CMAKE"

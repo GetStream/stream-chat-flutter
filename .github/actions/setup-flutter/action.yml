@@ -1,5 +1,8 @@
 name: 'Setup Flutter'
-description: 'Install Flutter with dependency caching'
+description: >-
+  Install Flutter with dependency caching. Pull requests only restore the SDK and pub caches: a cache a
+  pull request saves is readable by that pull request alone, and only pushes the shared caches out of
+  the repository's limit. Pushes, scheduled and manual runs save them for everyone.
 inputs:
   flutter-version:
     description: 'Flutter version to install. Empty selects the newest on the channel.'
@@ -16,12 +19,52 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: 🐦 Setup Flutter
+    # Resolves the version and the cache paths and keys without installing anything, so the caches
+    # below can be restore-only on pull requests. flutter-action's own caching always saves.
+    - name: 🐦 Resolve Flutter
+      id: resolve
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
       with:
         flutter-version: ${{ inputs.flutter-version }}
         channel: ${{ inputs.channel }}
-        cache: ${{ inputs.cache-sdk }}
-        pub-cache: 'true'
         cache-key: "flutter-:os:-:channel:-:version:-:arch:"
         pub-cache-key: "flutter-pub-:os:-${{ hashFiles('melos.yaml', '**/pubspec.yaml') }}"
+        dry-run: 'true'
+
+    - name: 💾 Cache Flutter SDK
+      if: inputs.cache-sdk == 'true' && github.event_name != 'pull_request'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.resolve.outputs.CACHE-PATH }}
+        key: ${{ steps.resolve.outputs.CACHE-KEY }}
+
+    - name: 💾 Restore Flutter SDK
+      if: inputs.cache-sdk == 'true' && github.event_name == 'pull_request'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.resolve.outputs.CACHE-PATH }}
+        key: ${{ steps.resolve.outputs.CACHE-KEY }}
+
+    - name: 💾 Cache pub dependencies
+      if: github.event_name != 'pull_request'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.resolve.outputs.PUB-CACHE-PATH }}
+        key: ${{ steps.resolve.outputs.PUB-CACHE-KEY }}-${{ hashFiles('**/pubspec.lock') }}
+
+    - name: 💾 Restore pub dependencies
+      if: github.event_name == 'pull_request'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.resolve.outputs.PUB-CACHE-PATH }}
+        key: ${{ steps.resolve.outputs.PUB-CACHE-KEY }}-${{ hashFiles('**/pubspec.lock') }}
+
+    - name: 🐦 Setup Flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      with:
+        flutter-version: ${{ steps.resolve.outputs.VERSION }}
+        channel: ${{ steps.resolve.outputs.CHANNEL }}
+        cache-path: ${{ steps.resolve.outputs.CACHE-PATH }}
+        pub-cache-path: ${{ steps.resolve.outputs.PUB-CACHE-PATH }}
+        cache: 'false'
+        pub-cache: 'false'
