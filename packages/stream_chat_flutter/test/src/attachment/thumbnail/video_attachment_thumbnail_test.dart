@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat_flutter/src/video/video_thumbnail_image.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
@@ -20,7 +21,23 @@ StreamThumbnailSource? _thumbnailSource(WidgetTester tester) {
   return image is StreamVideoThumbnailImage ? image.source : null;
 }
 
+/// The channel `stream_thumbnail` asks the platform for thumbnail bytes on.
+///
+/// The tests answer it, so no thumbnail is left waiting on a platform that
+/// never replies until its time limit.
+const _thumbnailDataChannel = 'dev.flutter.pigeon.stream_thumbnail.StreamThumbnailHostApi.thumbnailData';
+
 void main() {
+  TestDefaultBinaryMessenger messenger() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  setUp(() {
+    messenger().setMockMessageHandler(
+      _thumbnailDataChannel,
+      (_) async => const StandardMessageCodec().encodeMessage(<Object?>[Uint8List(0)]),
+    );
+  });
+  tearDown(() => messenger().setMockMessageHandler(_thumbnailDataChannel, null));
+
   testWidgets('a video with only an asset URL is thumbnailed from the network', (tester) async {
     await _pumpThumbnail(tester, Attachment(type: 'video', assetUrl: 'https://cdn.example.com/a.mp4'));
 
