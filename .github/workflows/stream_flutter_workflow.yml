@@ -139,7 +139,7 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
-          files: packages/*/coverage/lcov.info
+          files: packages/stream_chat/coverage/lcov.info,packages/stream_chat_flutter/coverage/lcov.info,packages/stream_chat_flutter_core/coverage/lcov.info,packages/stream_chat_localizations/coverage/lcov.info,packages/stream_chat_persistence/coverage/lcov.info
           disable_search: true
 
       - name: 📊 Stream Chat Coverage Check
