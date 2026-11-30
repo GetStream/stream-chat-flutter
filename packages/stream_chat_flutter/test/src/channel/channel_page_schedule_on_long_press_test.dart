@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
+import '../message_input/schedule_message/schedule_message_harness.dart' show bannerPill;
 import '../mocks.dart';
 import 'channel_page_harness.dart';
 
@@ -71,7 +72,7 @@ void main() {
     await _scheduleWithPreset(tester);
 
     final text = DefaultTranslations.instance.scheduledMessageAttachmentUploadFailedText;
-    expect(find.text(text), findsOneWidget);
+    expect(_snackbarText(text), findsOneWidget);
   });
 
   testWidgets('says nothing when the message is deleted while its attachments upload', (tester) async {
@@ -118,7 +119,7 @@ void main() {
 
     expect(controller.text, 'Hi @Maya');
     expect(controller.mentionedUsers, [maya]);
-    expect(find.text(DefaultTranslations.instance.scheduleCommandRefusedError), findsOneWidget);
+    expect(_snackbarText(DefaultTranslations.instance.scheduleCommandRefusedError), findsOneWidget);
   });
 
   testWidgets('says the quoted message was deleted when scheduling is refused for it', (tester) async {
@@ -131,7 +132,7 @@ void main() {
 
     await _scheduleWithPreset(tester);
 
-    expect(find.text(DefaultTranslations.instance.scheduleQuotedMessageDeletedError), findsOneWidget);
+    expect(_snackbarText(DefaultTranslations.instance.scheduleQuotedMessageDeletedError), findsOneWidget);
   });
 
   testWidgets("says the message can't be scheduled when trying again won't help", (tester) async {
@@ -144,7 +145,21 @@ void main() {
 
     await _scheduleWithPreset(tester);
 
-    expect(find.text(DefaultTranslations.instance.scheduleMessageRefusedError), findsOneWidget);
+    expect(_snackbarText(DefaultTranslations.instance.scheduleMessageRefusedError), findsOneWidget);
+  });
+
+  testWidgets('shows why scheduling failed above the scheduled messages banner', (tester) async {
+    final channel = await pumpChannelPage(tester, scheduledMessages: [scheduledMessage()]);
+    stubSchedule(
+      channel,
+      () async => throw const ScheduledMessageRefusedError(.scheduledMessageNotEditable, 'Refused'),
+    );
+    await _type(tester, 'Hello');
+
+    await _scheduleWithPreset(tester);
+
+    final text = tester.getRect(_snackbarText(DefaultTranslations.instance.scheduleMessageRefusedError));
+    expect(text.bottom, lessThan(bannerPill(tester).top));
   });
 
   testWidgets("says the message can't be scheduled when the server refuses it without a reason", (tester) async {
@@ -163,7 +178,7 @@ void main() {
 
     await _scheduleWithPreset(tester);
 
-    expect(find.text(DefaultTranslations.instance.scheduleMessageRefusedError), findsOneWidget);
+    expect(_snackbarText(DefaultTranslations.instance.scheduleMessageRefusedError), findsOneWidget);
   });
 
   testWidgets('says why the server refused to schedule the message', (tester) async {
@@ -183,7 +198,7 @@ void main() {
 
     await _scheduleWithPreset(tester);
 
-    expect(find.text(DefaultTranslations.instance.scheduleUserLimitReachedError(limit: 100)), findsOneWidget);
+    expect(_snackbarText(DefaultTranslations.instance.scheduleUserLimitReachedError(limit: 100)), findsOneWidget);
     expect(composerController(tester).text, 'Hello');
   });
 
@@ -347,4 +362,9 @@ Future<void> _scheduleWithPreset(WidgetTester tester) async {
 
   await tester.tap(find.textContaining('Tomorrow').first);
   await tester.pumpAndSettle();
+}
+
+// The text of the snackbar the page shows.
+Finder _snackbarText(String text) {
+  return find.descendant(of: find.byType(StreamScaffold), matching: find.text(text));
 }
