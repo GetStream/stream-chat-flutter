@@ -64,7 +64,11 @@ void main() {
       image: 'https://example.com/avatar.png',
       language: 'nl',
       invisible: true,
-      privacySettings: const PrivacySettings(typingIndicators: TypingIndicators(enabled: false)),
+      privacySettings: const PrivacySettings(
+        typingIndicators: TypingIndicators(enabled: false),
+        readReceipts: ReadReceipts(),
+        deliveryReceipts: DeliveryReceipts(enabled: false),
+      ),
       custom: const {'color': 'red', 'score': 7},
     );
 
@@ -78,6 +82,8 @@ void main() {
       'invisible': true,
       'privacy_settings': {
         'typing_indicators': {'enabled': false},
+        'read_receipts': {'enabled': true},
+        'delivery_receipts': {'enabled': false},
       },
       'custom': {'color': 'red', 'score': 7},
     });

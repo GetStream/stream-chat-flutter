@@ -1,13 +1,25 @@
 import 'package:stream_core/stream_core.dart'
-    show AuthType, SystemEnvironmentManager, UserToken, WebSocketOptions, WsRequest;
+    show
+        AuthType,
+        ConnectUserDetailsRequest,
+        DeliveryReceiptsRequest,
+        PrivacySettingsRequest,
+        ReadReceiptsRequest,
+        Standard,
+        SystemEnvironmentManager,
+        TypingIndicatorsRequest,
+        UserToken,
+        WebSocketOptions,
+        WsAuthMessageRequest;
 
 import '../core/models/own_user.dart';
-import 'connect_user_details.dart';
+import '../core/models/privacy_settings.dart';
 
 /// Builds the request that opens a Stream Chat WebSocket connection.
 ///
 /// Describes the endpoint to connect to, producing the [WebSocketOptions] a single connection
-/// attempt is made with, and the [ConnectAuthRequest] that authenticates it once the socket is open.
+/// attempt is made with, and the [WsAuthMessageRequest] that authenticates it once the socket is
+/// open.
 class ConnectRequest {
   /// Creates a [ConnectRequest] against [endpoint].
   const ConnectRequest({
@@ -75,19 +87,21 @@ class ConnectRequest {
   /// Set [includeUserDetails] to send the user's full details rather than their id alone, which
   /// creates or updates the user. If [token] is anonymous, [user] and
   /// [includeUserDetails] are not used.
-  ConnectAuthRequest authenticate({
+  WsAuthMessageRequest authenticate({
     required OwnUser user,
     required UserToken token,
     bool includeUserDetails = false,
   }) {
-    if (token.authType == AuthType.anonymous) {
-      return ConnectAuthRequest(token: token.rawValue, userDetails: const {'id': _anonymousUserId});
-    }
+    final userDetails = switch (token.authType) {
+      AuthType.anonymous => const ConnectUserDetailsRequest(id: _anonymousUserId),
+      _ when includeUserDetails => _userDetailsOf(user),
+      _ => ConnectUserDetailsRequest(id: user.id),
+    };
 
-    final details = ConnectUserDetails.fromOwnUser(user);
-    return ConnectAuthRequest(
+    return WsAuthMessageRequest(
+      products: const ['chat'],
       token: token.rawValue,
-      userDetails: includeUserDetails ? details.toJson() : {'id': details.id},
+      userDetails: userDetails,
     );
   }
 }
@@ -95,32 +109,30 @@ class ConnectRequest {
 // The id an anonymous connection presents in place of the anonymous user's own.
 const _anonymousUserId = 'anon';
 
-/// The first message sent over a connection, which authenticates it.
-class ConnectAuthRequest extends WsRequest {
-  /// Creates a [ConnectAuthRequest] presenting [token] for the user [userDetails] describes.
-  const ConnectAuthRequest({required this.token, required this.userDetails});
+// The full details of [user], which create or update them as the connection
+// opens. Custom entries named like one of [OwnUser.topLevelFields] are left
+// out.
+ConnectUserDetailsRequest _userDetailsOf(OwnUser user) {
+  return ConnectUserDetailsRequest(
+    id: user.id,
+    name: user.name,
+    image: user.image,
+    language: user.language,
+    invisible: user.invisible,
+    privacySettings: user.privacySettings?.toRequest(),
+    custom: {
+      for (final MapEntry(:key, :value) in user.custom.entries)
+        if (!OwnUser.topLevelFields.contains(key)) key: value,
+    },
+  );
+}
 
-  /// The token the connection is authenticated with, which may be empty for an
-  /// anonymous one.
-  final String token;
-
-  /// The user the connection is opened for: their id, and their full details when they are to be
-  /// created or updated.
-  final Map<String, Object?> userDetails;
-
-  @override
-  // The token goes last, so a value in the user details that cannot be
-  // serialized stops the encoding before the token is written.
-  Map<String, Object?> toJson() => {
-    'products': const ['chat'],
-    'user_details': userDetails,
-    'token': token,
-  };
-
-  @override
-  List<Object?> get props => [token, userDetails];
-
-  // Leaves the token out, so it never reaches a log through this request.
-  @override
-  String toString() => 'ConnectAuthRequest(userDetails: $userDetails)';
+extension on PrivacySettings {
+  PrivacySettingsRequest toRequest() {
+    return PrivacySettingsRequest(
+      typingIndicators: typingIndicators?.let((it) => TypingIndicatorsRequest(enabled: it.enabled)),
+      readReceipts: readReceipts?.let((it) => ReadReceiptsRequest(enabled: it.enabled)),
+      deliveryReceipts: deliveryReceipts?.let((it) => DeliveryReceiptsRequest(enabled: it.enabled)),
+    );
+  }
 }
