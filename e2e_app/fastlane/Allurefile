@@ -61,7 +61,9 @@ lane :allure_upload do |options|
   allurectl = install_allurectl
   allure_args = "-e #{allure_url} --project-id #{allure_project_id} --launch-id #{options[:launch_id]}"
   sh("#{allurectl} launch reopen #{options[:launch_id]} || true") # to prevent allure from uploading results to a closed launch
-  sh("env BRANCH_NAME='#{current_branch}' #{allurectl} upload #{allure_args} #{allure_results_path} || true")
+  # current_branch asks the GitHub API on pull requests, which refuses calls from GitHub's hosted runners.
+  branch = ENV['GITHUB_HEAD_REF'].to_s.empty? ? current_branch : ENV['GITHUB_HEAD_REF']
+  sh("env BRANCH_NAME='#{branch}' #{allurectl} upload #{allure_args} #{allure_results_path} || true")
   UI.success("Check out test results in Allure TestOps: #{allure_url}/launch/#{options[:launch_id]} 🎉")
 end
 
@@ -71,7 +73,8 @@ lane :allure_launch do |options|
   launch_id = allure_create_launch(
     url: allure_api_url,
     project_id: allure_project_id,
-    github_run_details: github_run_details,
+    # A cron launch is named without the run details, so it makes no GitHub API call.
+    github_run_details: options[:cron] ? nil : github_run_details,
     cron: options[:cron]
   )
 
