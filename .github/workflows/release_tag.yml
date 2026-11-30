@@ -4,9 +4,8 @@ on:
   push:
     branches: [master]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false # never cancel a tag push in flight
+# No `concurrency` group: a newer push would replace a queued release run before it
+# tags. Overlapping runs are safe: each tags only its own release commit.
 
 permissions: {}
 
