@@ -258,17 +258,19 @@ class ConnectionManager with Disposable {
     }
 
     final userToken = await _tokenManager.getToken();
+    session.attemptToken = userToken;
     return _request.build(token: userToken);
   }
 
-  // Authenticates an open socket with its first message, presenting the
-  // current token, which [_buildOptions] loaded. A refused token was already
-  // replaced there, so [previousError] is not acted on again.
+  // Authenticates an open socket with its first message, presenting the token
+  // [_buildOptions] opened it for, so the message is never held back by
+  // another load, even when that token has expired since. A refused token was
+  // already replaced there, so [previousError] is not acted on again.
   Future<void> _authenticate(WsRequestSender send, StreamApiException? previousError) async {
     final session = _session;
     if (session == null) throw StateError('No user is connected.');
 
-    final userToken = await _tokenManager.getToken();
+    final userToken = session.attemptToken ?? await _tokenManager.getToken();
     final request = _request.authenticate(
       user: session.user,
       token: userToken,
@@ -304,6 +306,10 @@ class _Session {
   // Whether an attempt names the user in full, which creates or updates the user.
   bool get includeUserDetails => _includeUserDetails;
   bool _includeUserDetails;
+
+  // The token the attempt under way was opened for, which its first message
+  // presents, and `null` until one is built.
+  UserToken? attemptToken;
 
   // Remembers the frame the connection was opened with, and answers with it.
   HealthCheckFrame establishedWith(HealthCheckFrame frame) {

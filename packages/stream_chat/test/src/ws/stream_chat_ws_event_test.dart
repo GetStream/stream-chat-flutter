@@ -37,9 +37,10 @@ void main() {
   });
 
   test('StreamChatWsCodec refuses a health check that names no connection', () {
-    // Every request made over the connection names its id, so a frame without one cannot establish
-    // it. The server always sends it; failing to decode is how a frame that did not say so is told
-    // apart from one naming a connection the client then cannot use.
+    // Every request made over the connection names its id, so a frame without
+    // one cannot establish it. The server always sends it; failing to decode is
+    // how a frame that did not say so is told apart from one naming a
+    // connection the client then cannot use.
     expect(
       () => _codec().decode(_frame({'connection_id': null})),
       throwsA(isA<StreamClientException>().having((it) => it.cause, 'cause', isA<TypeError>())),
@@ -67,25 +68,21 @@ void main() {
     expect(event, isA<HealthCheckFrame>().having((it) => it.me, 'me', isNull));
   });
 
-  test('StreamChatWsCodec still opens the connection when the user it names cannot be read', () {
-    final event = _codec().decode(
-      _frame({
-        'type': 'connection.ok',
-        'me': {..._user}..remove('role'),
-      }),
-    );
-
+  test('StreamChatWsCodec refuses the frame that opens a connection when the user it names cannot be read', () {
     expect(
-      event,
-      isA<HealthCheckFrame>()
-          .having((it) => it.connectionId, 'connectionId', 'test-connection-id')
-          .having((it) => it.me, 'me', isNull),
+      () => _codec().decode(
+        _frame({
+          'type': 'connection.ok',
+          'me': {..._user}..remove('role'),
+        }),
+      ),
+      throwsA(isA<StreamClientException>()),
     );
   });
 
   test('StreamChatWsCodec tolerates the health check fields it does not model', () {
-    // `cid` is always the literal `*` on a chat health check, and `custom` and `received_at` ride
-    // along from the server's base event.
+    // `cid` is always the literal `*` on a chat health check, and `custom` and
+    // `received_at` ride along from the server's base event.
     final event = _codec().decode(
       _frame({
         'cid': '*',
@@ -98,8 +95,8 @@ void main() {
   });
 
   test('StreamChatWsCodec decodes a health check the server timestamped with nothing', () {
-    // Decoded rather than refused: a health check that failed to decode would be a connection that
-    // never reports itself established.
+    // Decoded rather than refused: a health check that failed to decode would
+    // be a connection that never reports itself established.
     final event = _codec().decode(jsonEncode({'type': EventType.healthCheck, 'connection_id': 'test-connection-id'}));
 
     expect(event, isA<HealthCheckFrame>().having((it) => it.createdAt, 'createdAt', isNull));
@@ -119,8 +116,8 @@ void main() {
   });
 
   test('StreamChatWsCodec decodes a refusal the server timestamped with nothing', () {
-    // A refusal the client cannot read costs it the reason it was refused, and an expired token
-    // then reads as a session the server ended.
+    // A refusal the client cannot read costs it the reason it was refused, and
+    // an expired token then reads as a session the server ended.
     final event = _codec().decode(jsonEncode({'type': EventType.connectionError, 'error': _tokenExpiredError}));
 
     expect(event, isA<ConnectionErrorFrame>().having((it) => it.error, 'error', isA<StreamApiError>()));
@@ -170,8 +167,8 @@ void main() {
   });
 
   test('StreamChatWsCodec throws on a frame it cannot parse', () {
-    // The engine turns this into a dropped message rather than a failed connection, so throwing is
-    // how the codec rejects a frame.
+    // The engine turns this into a dropped message rather than a failed
+    // connection, so throwing is how the codec rejects a frame.
     expect(() => _codec().decode('not json'), throwsA(anything));
   });
 
@@ -195,8 +192,8 @@ const _tokenExpiredError = {
   'more_info': 'https://getstream.io/chat/docs/api_errors_response',
 };
 
-// A health check the server would send, with [overrides] applied. Every field the codec does not
-// decide on is noise in a test about the one that does.
+// A health check the server would send, with [overrides] applied. Every field
+// the codec does not decide on is noise in a test about the one that does.
 String _frame(Map<String, Object?> overrides) => jsonEncode({
   'type': EventType.healthCheck,
   'connection_id': 'test-connection-id',

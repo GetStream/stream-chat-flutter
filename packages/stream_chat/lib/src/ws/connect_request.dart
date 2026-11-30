@@ -17,9 +17,9 @@ import '../core/models/privacy_settings.dart';
 
 /// Builds the request that opens a Stream Chat WebSocket connection.
 ///
-/// Describes the endpoint to connect to, producing the [WebSocketOptions] a single connection
-/// attempt is made with, and the [WsAuthMessageRequest] that authenticates it once the socket is
-/// open.
+/// Describes the endpoint to connect to, producing the [WebSocketOptions] a
+/// single connection attempt is made with, and the [WsAuthMessageRequest] that
+/// authenticates it once the socket is open.
 class ConnectRequest {
   /// Creates a [ConnectRequest] against [endpoint].
   const ConnectRequest({
@@ -28,7 +28,8 @@ class ConnectRequest {
     required this.environment,
   });
 
-  /// Creates a [ConnectRequest] against the connect endpoint of an API at [baseUrl].
+  /// Creates a [ConnectRequest] against the connect endpoint of an API at
+  /// [baseUrl].
   ConnectRequest.forApi(
     String baseUrl, {
     required this.apiKey,
@@ -43,14 +44,15 @@ class ConnectRequest {
 
   /// Describes this SDK to the API.
   ///
-  /// Read for each attempt, so a connection reflects how the app describes itself at the time it
-  /// is opened.
+  /// Read for each attempt, so a connection reflects how the app describes
+  /// itself at the time it is opened.
   final SystemEnvironmentManager environment;
 
   /// The connect endpoint for an API at [baseUrl].
   ///
-  /// Uses the same host as the API, over `wss` for an encrypted address and `ws` for a plain one.
-  /// Throws a [FormatException] when [baseUrl] is neither.
+  /// Uses the same host as the API, over `wss` for an encrypted address and
+  /// `ws` for a plain one. Throws a [FormatException] when [baseUrl] is
+  /// neither.
   static String endpointFor(String baseUrl) {
     final api = Uri.parse(baseUrl);
 
@@ -68,9 +70,11 @@ class ConnectRequest {
     ).toString();
   }
 
-  /// The options that open a connection authenticated with a [token] of its [UserToken.authType].
+  /// The options that open a connection authenticated with a [token] of its
+  /// [UserToken.authType].
   ///
-  /// The options never carry the token itself; [authenticate] sends it once the socket is open.
+  /// The options never carry the token itself; [authenticate] sends it once the
+  /// socket is open.
   WebSocketOptions build({required UserToken token}) {
     return WebSocketOptions(
       url: endpoint,
@@ -82,11 +86,12 @@ class ConnectRequest {
     );
   }
 
-  /// The first message of a connection opened for [user], authenticating it with [token].
+  /// The first message of a connection opened for [user], authenticating it
+  /// with [token].
   ///
-  /// Set [includeUserDetails] to send the user's full details rather than their id alone, which
-  /// creates or updates the user. If [token] is anonymous, [user] and
-  /// [includeUserDetails] are not used.
+  /// Set [includeUserDetails] to send the user's full details rather than their
+  /// id alone, which creates or updates the user. If [token] is anonymous,
+  /// [user] and [includeUserDetails] are not used.
   WsAuthMessageRequest authenticate({
     required OwnUser user,
     required UserToken token,

@@ -230,14 +230,12 @@ class SyncManager {
 
     final List<ChatEvent> events;
     switch (await fetchMissedEvents(cappedCids, lastSyncAt)) {
-      // lastSyncAt becomes the newest event's date, so we sort the events here.
+      // lastSyncAt becomes the newest event's date, so the events are sorted
+      // by date.
       case Success(:final data):
         events = data.sortedBy((it) => it.createdAt);
-      // A refused request means the window is too old, or held too many events
-      // to return.
-      // The two are indistinguishable, and either way the refusal is the
-      // signal that local state is too far behind to reconcile — so the
-      // store is dropped and repopulated rather than reconciled.
+      // A refused request means local state is too far behind to catch up,
+      // so the store is dropped and repopulated rather than reconciled.
       case Failure(:final StreamApiException error, :final stackTrace) when error.statusCode == 400:
         _logger.w(
           () => 'Resetting local state: the server would not serve the missed events',

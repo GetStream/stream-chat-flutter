@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat/stream_chat.dart' hide Success;
 import 'package:stream_chat_flutter_core/src/paged_value_notifier.dart';
 import 'package:stream_chat_flutter_core/src/stream_message_reminder_list_controller.dart';
+import 'package:stream_chat_flutter_core/src/stream_message_reminder_list_event_handler.dart';
 
 import 'mocks.dart';
 
@@ -501,6 +502,28 @@ void main() {
       );
     });
 
+    test('a due reminder reaches onMessageReminderUpdated as the event it arrived as', () async {
+      final handler = _RecordingReminderHandler();
+      final controller = StreamMessageReminderListController(client: client, eventHandler: handler);
+
+      await controller.doInitialLoad();
+      await pumpEventQueue();
+
+      final reminder = initialReminders[0];
+      final event = NotificationReminderDueEvent(
+        cid: reminder.channelCid,
+        messageId: reminder.messageId,
+        userId: reminder.userId,
+        reminder: reminder,
+        isLocal: false,
+      );
+
+      eventController.add(event);
+      await pumpEventQueue();
+
+      expect(handler.updated, [same(event)]);
+    });
+
     test('reminder_deleted event triggers reminder removal', () async {
       final controller = StreamMessageReminderListController(client: client);
 
@@ -602,4 +625,16 @@ void main() {
       expect(eventHandled, isFalse);
     });
   });
+}
+
+// Records each event the reminder list's default handling treats as an
+// update.
+class _RecordingReminderHandler extends StreamMessageReminderListEventHandler {
+  final updated = <HasReminder>[];
+
+  @override
+  void onMessageReminderUpdated(HasReminder event, StreamMessageReminderListController controller) {
+    updated.add(event);
+    super.onMessageReminderUpdated(event, controller);
+  }
 }

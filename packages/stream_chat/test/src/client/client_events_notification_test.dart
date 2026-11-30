@@ -9,8 +9,6 @@ import 'event_fixtures.dart';
 import 'message_fixtures.dart';
 
 void main() {
-  setUpAll(() => registerFallbackValue(const api.SendEventRequest(event: api.EventRequest(type: 'any'))));
-
   test(
     'StreamChatClient.sendEvent maps a notification.added_to_channel event onto a NotificationAddedToChannelEvent',
     () async {
@@ -492,6 +490,7 @@ void main() {
 // The event the client returns for a sent event the server answers with
 // [event], checked to be a [T].
 Future<T> _sentEvent<T extends ChatEvent>(api.WSEvent event) async {
+  registerFallbackValue(const api.SendEventRequest(event: api.EventRequest(type: 'any')));
   final defaultApi = MockDefaultApi();
   when(
     () => defaultApi.sendEvent(

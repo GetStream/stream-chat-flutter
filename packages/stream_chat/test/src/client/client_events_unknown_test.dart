@@ -10,8 +10,6 @@ import 'event_fixtures.dart';
 import 'message_fixtures.dart';
 
 void main() {
-  setUpAll(() => registerFallbackValue(const api.SendEventRequest(event: api.EventRequest(type: 'any'))));
-
   test('StreamChatClient.sendEvent maps a channel.frozen event onto an UnknownEvent', () async {
     final frozen = api.ChannelFrozenEvent(
       channelId: eventChannelId,
@@ -111,15 +109,8 @@ void main() {
     },
   );
 
-  test('a received event the SDK has no class for leaves the users and unread counts as they were', () async {
-    final client = StreamChatClient('test-api-key', defaultApi: MockDefaultApi());
-    addTearDown(client.dispose);
-    final current = OwnUser(id: 'current-id', totalUnreadCount: 1, unreadChannels: 1, unreadThreads: 1);
-    client.state
-      ..currentUser = current
-      ..subscribeToEvents();
-
-    client
+  test('a received event the SDK has no class for leaves the users it carries out of the state', () async {
+    final client = _clientWithCurrentUser(OwnUser(id: 'current-id'))
       ..handleEvent(api.WSEvent.fromJson(_unknownEventJson()).toModel())
       ..handleEvent(
         api.UserDeactivatedEvent(
@@ -128,7 +119,15 @@ void main() {
           type: 'user.deactivated',
           user: generatedEventUser('deactivated'),
         ).toModel(),
-      )
+      );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(client.state.users.keys, isNot(anyOf(contains('host'), contains('deactivated'))));
+  });
+
+  test('a received event the SDK has no class for leaves the unread counts as they were', () async {
+    final current = OwnUser(id: 'current-id', totalUnreadCount: 1, unreadChannels: 1, unreadThreads: 1);
+    final client = _clientWithCurrentUser(current)
       ..handleEvent(
         api.NotificationChannelRewoundEvent(
           channel: generatedChannel,
@@ -155,7 +154,6 @@ void main() {
       );
     await Future<void>.delayed(Duration.zero);
 
-    expect(client.state.users.keys, isNot(anyOf(contains('host'), contains('deactivated'))));
     expect(client.state.currentUser, current);
   });
 
@@ -354,6 +352,7 @@ Map<String, Object?> _unknownEventJson() => {
 // The event the client returns for a sent event the server answers with
 // [event], checked to be a [T].
 Future<T> _sentEvent<T extends ChatEvent>(api.WSEvent event) async {
+  registerFallbackValue(const api.SendEventRequest(event: api.EventRequest(type: 'any')));
   final defaultApi = MockDefaultApi();
   when(
     () => defaultApi.sendEvent(
@@ -370,4 +369,14 @@ Future<T> _sentEvent<T extends ChatEvent>(api.WSEvent event) async {
   final mapped = res.getOrNull()?.event;
   expect(mapped, isA<T>());
   return mapped! as T;
+}
+
+// A client signed in as [currentUser], applying the events it receives.
+StreamChatClient _clientWithCurrentUser(OwnUser currentUser) {
+  final client = StreamChatClient('test-api-key', defaultApi: MockDefaultApi());
+  addTearDown(client.dispose);
+  client.state
+    ..currentUser = currentUser
+    ..subscribeToEvents();
+  return client;
 }

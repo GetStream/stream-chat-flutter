@@ -14,6 +14,9 @@ class StreamChatWsCodec implements WebSocketMessageCodec<WsEvent, WsRequest> {
   /// Creates a [StreamChatWsCodec].
   const StreamChatWsCodec();
 
+  // The frame that opens a connection.
+  static const _connectionOk = 'connection.ok';
+
   @override
   Object encode(WsRequest message) => jsonEncode(message.toJson());
 
@@ -35,6 +38,3 @@ class StreamChatWsCodec implements WebSocketMessageCodec<WsEvent, WsRequest> {
     }
   }
 }
-
-// The frame that opens a connection.
-const _connectionOk = 'connection.ok';

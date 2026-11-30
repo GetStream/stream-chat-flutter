@@ -523,7 +523,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `event.isFromUser(userId: id)` (`EventExtension`) | `event is HasUser && event.user?.id == id` | `removed` | |
 | `StreamChatClient.on([String…])` / `Channel.on([String…])` → `Stream<Event>` | `on<T extends ChatEvent>([String…])` → `Stream<T>` | `retyped` | `on(EventType.messageNew)` still compiles and emits `ChatEvent`s; `on<MessageNewEvent>()` emits `MessageNewEvent`s. Both filters combine |
 | `StreamChatClient.eventStream` (`Stream<Event>`) | `Stream<ChatEvent>` | `retyped` | |
-| `StreamChatClient.handleEvent(Event)` | `handleEvent(ChatEvent)` | `retyped` | |
+| `StreamChatClient.handleEvent(Event)` | `handleEvent(ChatEvent)` | `retyped` | The user of a local event (`isLocal`, the default) is no longer stored in `ClientState.users`; pass `isLocal: false` for one that should be |
 | `ChannelClientState.typingEvents` / `typingEventsStream` (`Map<User, Event>`) | `Map<User, TypingStartEvent>` | `retyped` | Reads such as `parentId` are unchanged |
 | `AITypingState` (enum) | `AITypingState` (extension type over `String`) | `retyped` | A `switch` over it needs a default; `.name` and `.values` are gone. `AI_STATE_EXTERNAL_SOURCES` is `checkingExternalSources`, no longer `checkingSources`; `isCheckingSources` matches both |
 | `ChatPersistenceClient.updateConnectionInfo(Event)` | `updateConnectionInfo(HealthCheckEvent)` | `retyped` | Store `event.me`. Called once per opened connection, no longer on every health check |
@@ -533,7 +533,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `StreamChatApi.general`, `GeneralApi` | `StreamChatClient.sync` | `removed` | `sync` was its last endpoint |
 | `EventHandler` (`void Function(Event)`) | `void Function(ChatEvent)` | `retyped` | `stream_chat_flutter_core`. The type of `StreamChatCore.onBackgroundEventReceived`, and of `StreamChat.onBackgroundEventReceived` in `stream_chat_flutter` |
 | `eventListener: bool Function(Event)` on `StreamChannelListController`, `StreamDraftListController`, `StreamMessageReminderListController`, `StreamPollVoteListController` and `StreamThreadListController` | `bool Function(ChatEvent)` | `retyped` | `stream_chat_flutter_core` |
-| `StreamChannelListEventHandler.onMessageNew(Event, …)` and every other method of the four `Stream*ListEventHandler`s | `onMessageNew(MessageNewEvent, …)`: the class of the event handled | `retyped` | `stream_chat_flutter_core`. [Real-time Events](#real-time-events) lists each method's type |
+| `StreamChannelListEventHandler.onMessageNew(Event, …)` and every other method of the four `Stream*ListEventHandler`s and of `StreamPollVoteEventHandler` | `onMessageNew(MessageNewEvent, …)`: the type of the event handled | `retyped` | `stream_chat_flutter_core`. [Real-time Events](#real-time-events) lists each method's type |
 | WebSocket address `wss://<host>/connect`, with the user token in its query | `wss://<host>/api/v2/connect`, with the token only in the connection's first message | `moved` | Add the new path to any proxy, firewall or allow-list that matches the old one |
 | — | `EventResponse.event`, `MarkReadResponse.event` | `added` | The event sending an event produced, and the read event a mark-read sent |
 | — | `EventType.notificationChannelMutesUpdated` | `added` | `NotificationChannelMutesUpdatedEvent`'s type |
@@ -1131,7 +1131,7 @@ decodes at all — see [Channels and Members](#channels-and-members) — and `Ev
   class, and alone they emit `ChatEvent`s. `eventStream` is a `Stream<ChatEvent>` and `handleEvent` takes a
   `ChatEvent`.
 - **Mixins group events by what they carry:** `HasCid`, `HasUser`, `HasChannel`, `HasMessage`, `HasPollVote`,
-  `HasOwnUser`, `HasUnreadCounts`, `HasUnreadThreadCount` and `HasChannelCounts`. `on<HasMessage>()` delivers every
+  `HasReminder`, `HasOwnUser`, `HasUnreadCounts`, `HasUnreadThreadCount` and `HasChannelCounts`. `on<HasMessage>()` delivers every
   event that carries a message, and `Channel.on` delivers the `HasCid` events of its channel and the `UnknownEvent`s
   whose `rawData` names it.
 - **The set of classes is open.** A later release can add a class for a type that arrives as an `UnknownEvent`
@@ -1238,7 +1238,8 @@ The `stream_chat_flutter_core` handler methods take these classes:
 | --- | --- |
 | `StreamChannelListEventHandler` | `onChannelDeleted` (`HasChannel`: `ChannelDeletedEvent` or `NotificationChannelDeletedEvent`, and `ChannelHiddenEvent` through the default `onChannelHidden`), `onChannelHidden` (`ChannelHiddenEvent`), `onChannelTruncated` (`ChannelTruncatedEvent`), `onChannelUpdated` (`ChannelUpdatedEvent`), `onChannelVisible` (`HasChannel`: `ChannelVisibleEvent`, and `NotificationAddedToChannelEvent` or `NotificationMessageNewEvent` through the defaults of their handlers), `onConnectionRecovered` (`ConnectionRecoveredEvent`), `onMemberUpdated` (`MemberUpdatedEvent`), `onMessageNew` (`MessageNewEvent`), `onNotificationAddedToChannel` (`NotificationAddedToChannelEvent`), `onNotificationMessageNew` (`NotificationMessageNewEvent`), `onNotificationRemovedFromChannel` (`NotificationRemovedFromChannelEvent`), `onUserPresenceChanged` (`HasUser`: `UserPresenceChangedEvent` or `UserUpdatedEvent`) |
 | `StreamDraftListEventHandler` | `onConnectionRecovered` (`ConnectionRecoveredEvent`), `onDraftUpdated` (`DraftUpdatedEvent`), `onDraftDeleted` (`DraftDeletedEvent`) |
-| `StreamMessageReminderListEventHandler` | `onConnectionRecovered` (`ConnectionRecoveredEvent`), `onMessageReminderCreated` (`ReminderCreatedEvent`), `onMessageReminderUpdated` (`ReminderUpdatedEvent`), `onMessageReminderDeleted` (`ReminderDeletedEvent`), `onMessageReminderDue` (`NotificationReminderDueEvent`) |
+| `StreamMessageReminderListEventHandler` | `onConnectionRecovered` (`ConnectionRecoveredEvent`), `onMessageReminderCreated` (`ReminderCreatedEvent`), `onMessageReminderUpdated` (`HasReminder`: `ReminderUpdatedEvent`, and `NotificationReminderDueEvent` through the default `onMessageReminderDue`), `onMessageReminderDeleted` (`ReminderDeletedEvent`), `onMessageReminderDue` (`NotificationReminderDueEvent`) |
+| `StreamPollVoteEventHandler` | `onPollVoteCasted` (`HasPollVote`: `PollVoteCastedEvent` or `PollAnswerCastedEvent`), `onPollVoteChanged` (`HasPollVote`: `PollVoteChangedEvent`), `onPollVoteRemoved` (`HasPollVote`: `PollVoteRemovedEvent` or `PollAnswerRemovedEvent`) |
 | `StreamThreadListEventHandler` | `onThreadUpdated` (`ThreadUpdatedEvent`), `onConnectionRecovered` (`ConnectionRecoveredEvent`), `onReactionNew` / `onReactionUpdated` / `onReactionDeleted` (`ReactionNewEvent` / `ReactionUpdatedEvent` / `ReactionDeletedEvent`), `onNotificationThreadMessageNew` (`NotificationThreadMessageNewEvent`), `onMessageNew` / `onMessageUpdated` / `onMessageDeleted` (`MessageNewEvent` / `MessageUpdatedEvent` / `MessageDeletedEvent`), `onChannelDeleted` (`ChannelDeletedEvent`), `onChannelTruncated` (`ChannelTruncatedEvent`), `onMessageRead` (`MessageReadEvent`), `onNotificationMarkUnread` (`NotificationMarkUnreadEvent`), `onDraftUpdated` / `onDraftDeleted` (`DraftUpdatedEvent` / `DraftDeletedEvent`) |
 
 #### Migration Steps:

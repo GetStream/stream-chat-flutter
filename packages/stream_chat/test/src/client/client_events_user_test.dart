@@ -7,8 +7,6 @@ import '../mocks.dart';
 import 'event_fixtures.dart';
 
 void main() {
-  setUpAll(() => registerFallbackValue(const api.SendEventRequest(event: api.EventRequest(type: 'any'))));
-
   test('StreamChatClient.sendEvent maps a user.updated event onto a UserUpdatedEvent', () async {
     final event = await _sentEvent<UserUpdatedEvent>(
       api.UserUpdatedEvent(
@@ -256,6 +254,7 @@ void main() {
 // The event the client returns for a sent event the server answers with
 // [event], checked to be a [T].
 Future<T> _sentEvent<T extends ChatEvent>(api.WSEvent event) async {
+  registerFallbackValue(const api.SendEventRequest(event: api.EventRequest(type: 'any')));
   final defaultApi = MockDefaultApi();
   when(
     () => defaultApi.sendEvent(

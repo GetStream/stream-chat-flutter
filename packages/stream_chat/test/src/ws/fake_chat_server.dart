@@ -11,35 +11,39 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// A chat server a test drives, in place of one on the other end of a socket.
 ///
-/// Only the socket is stood in for: the client under test builds a real connect request, encodes
-/// and decodes real frames, and reaches `connected` because this server greeted it — not because a
-/// fake reported that it had.
+/// Only the socket is stood in for: the client under test builds a real connect
+/// request, encodes and decodes real frames, and reaches `connected` because
+/// this server greeted it — not because a fake reported that it had.
 ///
-/// The default behaviour is a healthy server: it answers the message that authenticates a
-/// connection with a greeting signing in [user], and answers every ping.
+/// The default behaviour is a healthy server: it answers the message that
+/// authenticates a connection with a greeting signing in [user], and answers
+/// every ping.
 class FakeChatServer {
   /// Creates a [FakeChatServer] that signs in [user].
   FakeChatServer({this.user});
 
-  /// The user the hello frame signs in, and `null` for a server that names nobody.
+  /// The user the hello frame signs in, and `null` for a server that names
+  /// nobody.
   OwnUser? user;
 
-  /// The refusal sent in answer to the authenticating message instead of a greeting, and `null` for
-  /// a server that accepts the connection.
+  /// The refusal sent in answer to the authenticating message instead of a
+  /// greeting, and `null` for a server that accepts the connection.
   ///
-  /// Set to a [connectionErrorFrame] for a server that will not serve the credentials it was given.
+  /// Set to a [connectionErrorFrame] for a server that will not serve the
+  /// credentials it was given.
   Map<String, Object?>? refusal;
 
   /// Whether the socket refuses to open at all.
   ///
-  /// Set `true` for a server that cannot be reached, which is how a connection that fails on the
-  /// transport rather than on its credentials is modelled.
+  /// Set `true` for a server that cannot be reached, which is how a connection
+  /// that fails on the transport rather than on its credentials is modelled.
   bool handshakeFails = false;
 
   /// Every socket this server has handed out, in the order they were opened.
   final sockets = <FakeWebSocketChannel>[];
 
-  /// The socket of the connection in flight, which is the one frames are sent over.
+  /// The socket of the connection in flight, which is the one frames are sent
+  /// over.
   FakeWebSocketChannel get socket => sockets.last;
 
   /// The options each socket was opened with, in the order they were opened.
@@ -67,15 +71,16 @@ class FakeChatServer {
     return socket.closeFromServer(closeCode, closeReason);
   }
 
-  // The error a real socket fails its handshake with, which names the full address it was opened
-  // at, query string included.
+  // The error a real socket fails its handshake with, which names the full
+  // address it was opened at, query string included.
   WebSocketChannelException _handshakeError(WebSocketOptions options) {
     final address = Uri.parse(options.url).replace(queryParameters: options.queryParameters);
     return WebSocketChannelException('Failed to connect to $address');
   }
 
-  // Answers the authenticating message with a greeting, which is what establishes a connection, or
-  // with a refusal; and answers a ping with a pong, which is what keeps it alive.
+  // Answers the authenticating message with a greeting, which is what
+  // establishes a connection, or with a refusal; and answers a ping with a
+  // pong, which is what keeps it alive.
   void _onSent(Object? frame) {
     final json = jsonDecode(frame! as String) as Map<String, Object?>;
     if (json.containsKey('token')) {
@@ -153,14 +158,16 @@ Map<String, Object?> connectionErrorFrame({int code = 40, int statusCode = 401})
 
 /// A socket a test drives, recording what the client sent over it.
 class FakeWebSocketChannel extends Fake implements WebSocketChannel {
-  /// Creates a [FakeWebSocketChannel], calling [onSent] with each frame the client sends.
+  /// Creates a [FakeWebSocketChannel], calling [onSent] with each frame the
+  /// client sends.
   FakeWebSocketChannel({void Function(Object? frame)? onSent, this._readyError}) {
     sink = _FakeWebSocketSink(_incoming, onSent);
   }
 
   final Object? _readyError;
 
-  // Closed by `sink.close` or `closeFromServer`, which is how each peer ends a socket.
+  // Closed by `sink.close` or `closeFromServer`, which is how each peer ends a
+  // socket.
   final _incoming = StreamController<Object?>();
 
   @override

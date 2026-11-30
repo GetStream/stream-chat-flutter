@@ -17,7 +17,7 @@
 - `StreamChannel.queryMembers` returns a `Result<List<Member>>` instead of throwing.
 - `StreamChannelListController.getChannel` returns a `Result<Channel>` and `leaveChannel` a `Result<UpdateChannelResponse>` instead of throwing.
 - `EventHandler`, `StreamChatCore.onBackgroundEventReceived` and the `eventListener` of `StreamChannelListController`, `StreamDraftListController`, `StreamMessageReminderListController`, `StreamPollVoteListController` and `StreamThreadListController` take a `ChatEvent` instead of an `Event`.
-- The methods of `StreamChannelListEventHandler`, `StreamDraftListEventHandler`, `StreamMessageReminderListEventHandler` and `StreamThreadListEventHandler` take the class of the event they handle, such as `onMessageNew(MessageNewEvent, …)`, instead of an `Event`.
+- The methods of `StreamChannelListEventHandler`, `StreamDraftListEventHandler`, `StreamMessageReminderListEventHandler`, `StreamPollVoteEventHandler` and `StreamThreadListEventHandler` take the type of the event they handle, such as `onMessageNew(MessageNewEvent, …)` or `onPollVoteCasted(HasPollVote, …)`, instead of an `Event`.
 
 🐞 Fixed
 

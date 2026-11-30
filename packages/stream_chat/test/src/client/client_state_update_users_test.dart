@@ -14,13 +14,25 @@ void main() {
     expect(emitted, isEmpty);
   });
 
-  test('StreamChatClient stores the user an event carries', () {
+  test('StreamChatClient stores the user a received event carries', () {
     final client = _client();
     final user = User(id: 'u1', name: 'Alice');
 
-    client.handleEvent(TypingStartEvent(cid: 'messaging:general', user: user));
+    client.handleEvent(TypingStartEvent(cid: 'messaging:general', user: user, isLocal: false));
 
     expect(client.state.users['u1'], user);
+  });
+
+  test('StreamChatClient does not store the user a local event carries', () {
+    final client = _client()
+      ..handleEvent(
+        TypingStopEvent(
+          cid: 'messaging:general',
+          user: User(id: 'u1', name: 'Alice'),
+        ),
+      );
+
+    expect(client.state.users, isNot(contains('u1')));
   });
 
   test('ClientState.updateUser does not emit users for a user stored with the same data', () async {

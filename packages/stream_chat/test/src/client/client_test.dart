@@ -371,25 +371,6 @@ void main() {
       await client.dispose();
     });
 
-    // The store holds the connection the cached state belongs to, and only the hello frame names
-    // one — the `/sync` endpoint reads the channel event store, which never holds a health check.
-    test('should store the connection the hello frame established', () async {
-      final captured = verify(() => persistence.updateConnectionInfo(captureAny())).captured;
-
-      expect(captured, hasLength(1));
-      expect(
-        captured.single,
-        isA<HealthCheckEvent>().having((it) => it.connectionId, 'connectionId', isNotEmpty),
-      );
-    });
-
-    test('should not store a health check that arrives after the hello frame', () async {
-      ws.send(healthCheckFrame());
-      await pumpEventQueue();
-
-      verify(() => persistence.updateConnectionInfo(any())).called(1);
-    });
-
     group('`.sync`', () {
       test(
         'should update lastSync when sync succeeds',

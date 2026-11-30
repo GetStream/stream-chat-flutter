@@ -286,18 +286,18 @@ void main() {
     expect(server.authFrames.map((it) => it['token']), [_numberedToken(1).rawValue, _numberedToken(2).rawValue]);
   });
 
-  test('ConnectionManager authenticates with the token the socket was opened for', () async {
+  test('ConnectionManager authenticates with the token the socket was opened for, though it has expired', () async {
     var loads = 0;
     final server = FakeChatServer(user: _user());
     final manager = _manager(
       server: server,
-      tokenProvider: TokenProvider.dynamic((_) async => _numberedToken(loads += 1)),
+      tokenProvider: TokenProvider.dynamic((_) async => _numberedToken(loads += 1, expired: true)),
     );
     addTearDown(manager.dispose);
 
     await manager.connect(_user());
 
-    expect(server.authFrames.single['token'], _numberedToken(1).rawValue);
+    expect(server.authFrames.single['token'], _numberedToken(1, expired: true).rawValue);
   });
 
   test('ConnectionManager authenticates an anonymous connection with no token and the anonymous id', () async {
@@ -367,10 +367,12 @@ OwnUser _user() => OwnUser(id: 'test-user-id');
 
 final _token = testUserToken('test-user-id');
 
-// A token for `test-user-id` that differs from every other [number].
-UserToken _numberedToken(int number) {
+// A token for `test-user-id` that differs from every other [number], already
+// past its expiry when [expired] is set.
+UserToken _numberedToken(int number, {bool expired = false}) {
   const header = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
-  final payload = base64.encode(utf8.encode(json.encode({'user_id': 'test-user-id', 'number': number})));
+  final claims = {'user_id': 'test-user-id', 'number': number, if (expired) 'exp': 946684800};
+  final payload = base64.encode(utf8.encode(json.encode(claims)));
   return UserToken('$header.$payload.devtoken');
 }
 

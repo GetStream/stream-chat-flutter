@@ -61,9 +61,11 @@ class StreamChatCore extends StatefulWidget {
   /// the background
   final Duration backgroundKeepAlive;
 
-  /// Handler called whenever the [client] receives a new [ChatEvent] while the
-  /// app is in background. Can be used to display various notifications
-  /// depending upon the [ChatEvent.type]
+  /// Called with each [ChatEvent] the [client] receives while the app is in
+  /// the background.
+  ///
+  /// Consider using it to show a notification that depends on
+  /// [ChatEvent.type].
   final EventHandler? onBackgroundEventReceived;
 
   /// Stream of connectivity result

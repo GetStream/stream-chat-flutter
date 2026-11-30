@@ -6,7 +6,7 @@ part 'reminder_events.freezed.dart';
 
 /// An event sent when the current user sets a reminder on a message.
 @freezed
-final class ReminderCreatedEvent extends ChatEvent with HasCid, _$ReminderCreatedEvent {
+final class ReminderCreatedEvent extends ChatEvent with HasCid, HasReminder, _$ReminderCreatedEvent {
   /// Creates a [ReminderCreatedEvent].
   ReminderCreatedEvent({
     required this.cid,
@@ -53,7 +53,7 @@ final class ReminderCreatedEvent extends ChatEvent with HasCid, _$ReminderCreate
 
 /// An event sent when the current user changes a reminder.
 @freezed
-final class ReminderUpdatedEvent extends ChatEvent with HasCid, _$ReminderUpdatedEvent {
+final class ReminderUpdatedEvent extends ChatEvent with HasCid, HasReminder, _$ReminderUpdatedEvent {
   /// Creates a [ReminderUpdatedEvent].
   ReminderUpdatedEvent({
     required this.cid,
@@ -100,7 +100,7 @@ final class ReminderUpdatedEvent extends ChatEvent with HasCid, _$ReminderUpdate
 
 /// An event sent when the current user removes a reminder.
 @freezed
-final class ReminderDeletedEvent extends ChatEvent with HasCid, _$ReminderDeletedEvent {
+final class ReminderDeletedEvent extends ChatEvent with HasCid, HasReminder, _$ReminderDeletedEvent {
   /// Creates a [ReminderDeletedEvent].
   ReminderDeletedEvent({
     required this.cid,

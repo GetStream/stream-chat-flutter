@@ -756,7 +756,7 @@ final class NotificationThreadMessageNewEvent extends ChatEvent
 
 /// An event sent when a reminder the current user set is due.
 @freezed
-final class NotificationReminderDueEvent extends ChatEvent with HasCid, _$NotificationReminderDueEvent {
+final class NotificationReminderDueEvent extends ChatEvent with HasCid, HasReminder, _$NotificationReminderDueEvent {
   /// Creates a [NotificationReminderDueEvent].
   NotificationReminderDueEvent({
     required this.cid,

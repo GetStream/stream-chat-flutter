@@ -27,15 +27,11 @@ class HealthCheckFrame extends WsEvent {
     );
   }
 
-  // The signed-in user the frame names, or null when it names none that can
-  // be read, so the connection still opens.
+  // The signed-in user the frame names, or null when it names none. A user
+  // that cannot be read fails the frame, so no connection opens without one.
   static OwnUser? _meFromJson(Object? json) {
     if (json is! Map<String, Object?>) return null;
-    try {
-      return api.OwnUserResponse.fromJson(json).toModel();
-    } on Object {
-      return null;
-    }
+    return api.OwnUserResponse.fromJson(json).toModel();
   }
 
   /// The id the connection is identified by while it stays open.

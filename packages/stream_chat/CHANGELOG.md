@@ -236,6 +236,9 @@
 - A custom `ChatPersistenceClient`'s `updateConnectionInfo` takes a `HealthCheckEvent` instead of an `Event`, and `getConnectionInfo` returns an `OwnUser?` instead of an `Event?`.
 - `GeneralApi`, `StreamChatApi.general` and `SyncResponse` are removed; `StreamChatClient.sync` is unchanged.
 - The WebSocket connects to `/api/v2/connect` instead of `/connect`.
+- `EventType.pollCreated` is removed; a new poll arrives as a `MessageNewEvent` whose message carries it.
+- An event of a custom or unknown type no longer updates `ClientState.users`, the unread counts or a channel's counts; read its channel, user and counts from `UnknownEvent.rawData`.
+- A local event, such as one passed to `handleEvent` without `isLocal: false`, no longer updates `ClientState.users`.
 
 🐞 Fixed
 
@@ -279,8 +282,6 @@
 - `getUnreadCount` updates the current user's unread counts without emitting an event.
 - Users carried by events no longer include `shadowBanned` or `banExpires`, nor `invisible` outside `user.updated`, so a user in `ClientState.users` loses them when an event about that user arrives.
 - `callLevel` on the current user's `pushPreferences` is no longer filled when connecting.
-- `EventType.pollCreated` is removed; a new poll arrives as a `MessageNewEvent` whose message carries it.
-- `UnknownEvent` carries only its `type`, `createdAt`, `custom`, `rawData` and `isLocal`, and no longer updates `ClientState.users`, the unread counts or a channel's counts; its channel, user and counts are in `rawData`.
 
 ✅ Added
 
@@ -305,7 +306,7 @@
 - Added a `prev` cursor to `QueryThreadsResponse` and `QueryDraftsResponse`.
 - Added a `prev` argument to `queryPolls` and `queryPollVotes`, and a `prev` cursor on their responses, for paging backwards.
 - Added a `prev` cursor to `QueryReactionsResponse`.
-- Added the `HasCid`, `HasUser`, `HasChannel`, `HasMessage`, `HasPollVote`, `HasOwnUser`, `HasUnreadCounts`, `HasUnreadThreadCount` and `HasChannelCounts` event mixins, so `on<HasMessage>()` delivers every event that carries a message.
+- Added the `HasCid`, `HasUser`, `HasChannel`, `HasMessage`, `HasPollVote`, `HasReminder`, `HasOwnUser`, `HasUnreadCounts`, `HasUnreadThreadCount` and `HasChannelCounts` event mixins, so `on<HasMessage>()` delivers every event that carries a message.
 - Added `EventType.notificationChannelMutesUpdated`.
 
 🔒 Security

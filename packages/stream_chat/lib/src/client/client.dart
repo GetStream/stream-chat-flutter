@@ -790,12 +790,13 @@ class StreamChatClient {
   /// Delivers [event] to the client's listeners, as if it had been received.
   ///
   /// The client applies the event to its own state first, such as the user the
-  /// event carries.
+  /// event carries. The user of a local event is not stored, as it is never
+  /// newer than the one the client already holds.
   void handleEvent(ChatEvent event) {
     // Ignore events that arrive after the client has been disposed.
     if (_eventController.isClosed) return;
 
-    if (event case HasUser(:final user?)) state.updateUser(user);
+    if (event case HasUser(:final user?) when !event.isLocal) state.updateUser(user);
     _eventController.tryEmit(event);
   }
 

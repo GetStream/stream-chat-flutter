@@ -2669,22 +2669,20 @@ class Channel {
     String? eventType2,
     String? eventType3,
     String? eventType4,
-  ]) => _client
-      .on<T>(
-        eventType,
-        eventType2,
-        eventType3,
-        eventType4,
-      )
-      .where(_belongsToChannel);
+  ]) {
+    final events = _client.on<T>(eventType, eventType2, eventType3, eventType4);
+    return events.where(_belongsToChannel);
+  }
 
   // Whether [event] names this channel. An event the SDK has no class for
   // names it only in its raw data.
-  bool _belongsToChannel(ChatEvent event) => switch (event) {
-    HasCid(cid: final eventCid) => eventCid == cid,
-    UnknownEvent(:final rawData) => rawData['cid'] == cid,
-    _ => false,
-  };
+  bool _belongsToChannel(ChatEvent event) {
+    return switch (event) {
+      HasCid(cid: final eventCid) => eventCid == cid,
+      UnknownEvent(:final rawData) => rawData['cid'] == cid,
+      _ => false,
+    };
+  }
 
   late final _keyStrokeHandler = KeyStrokeHandler(
     onStartTyping: startTyping,

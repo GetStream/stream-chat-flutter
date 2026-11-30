@@ -89,6 +89,12 @@ base mixin HasPollVote on ChatEvent {
   PollVote get pollVote;
 }
 
+/// An event that carries a message reminder.
+base mixin HasReminder on ChatEvent {
+  /// The reminder as it is after the event.
+  MessageReminder get reminder;
+}
+
 /// An event that carries the current user.
 base mixin HasOwnUser on ChatEvent {
   /// The current user after the event, including their mutes and unread

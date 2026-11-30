@@ -3,12 +3,13 @@ import 'package:stream_chat/open_api/api.dart' as api;
 import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
+import '../fakes.dart';
 import '../mocks.dart';
+import '../utils.dart';
+import '../ws/fake_chat_server.dart';
 import 'event_fixtures.dart';
 
 void main() {
-  setUpAll(() => registerFallbackValue(const api.SendEventRequest(event: api.EventRequest(type: 'any'))));
-
   test('StreamChatClient.sendEvent maps a reminder.created event onto a ReminderCreatedEvent', () async {
     final event = await _sentEvent<ReminderCreatedEvent>(
       api.ReminderCreatedEvent(
@@ -139,11 +140,36 @@ void main() {
       );
     },
   );
+
+  test('StreamChatClient delivers a notification.reminder_due it receives as a NotificationReminderDueEvent', () async {
+    final server = FakeChatServer(user: OwnUser.fromUser(_user));
+    final client = await _connectedClient(server);
+    final due = client.on<NotificationReminderDueEvent>().first;
+
+    server.send({
+      'type': EventType.notificationReminderDue,
+      'cid': _cid,
+      'message_id': 'message-id',
+      'user_id': _user.id,
+      'created_at': '2026-11-25T12:00:00Z',
+      'custom': <String, Object?>{},
+      'reminder': {
+        'channel_cid': _cid,
+        'message_id': 'message-id',
+        'user_id': _user.id,
+        'created_at': '2026-11-25T11:00:00Z',
+        'updated_at': '2026-11-25T11:00:00Z',
+      },
+    });
+
+    expect((await due).messageId, 'message-id');
+  });
 }
 
 // The event the client returns for a sent event the server answers with
 // [event], checked to be a [T].
 Future<T> _sentEvent<T extends ChatEvent>(api.WSEvent event) async {
+  registerFallbackValue(const api.SendEventRequest(event: api.EventRequest(type: 'any')));
   final defaultApi = MockDefaultApi();
   when(
     () => defaultApi.sendEvent(
@@ -160,4 +186,21 @@ Future<T> _sentEvent<T extends ChatEvent>(api.WSEvent event) async {
   final mapped = res.getOrNull()?.event;
   expect(mapped, isA<T>());
   return mapped! as T;
+}
+
+const _cid = 'messaging:general';
+
+final _user = User(id: 'test-user-id');
+
+// A client connected as [_user] through [server].
+Future<StreamChatClient> _connectedClient(FakeChatServer server) async {
+  final client = StreamChatClient(
+    'test-api-key',
+    defaultApi: FakeDefaultApi(),
+    chatApi: FakeChatApi(),
+    wsProvider: server.connect,
+  );
+  addTearDown(client.dispose);
+  await client.connectUser(_user, testUserToken(_user.id).rawValue);
+  return client;
 }

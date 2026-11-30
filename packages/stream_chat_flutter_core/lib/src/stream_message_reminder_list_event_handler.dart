@@ -41,7 +41,7 @@ mixin class StreamMessageReminderListEventHandler {
   ///
   /// By default, this updates the reminder in the list.
   void onMessageReminderUpdated(
-    ReminderUpdatedEvent event,
+    HasReminder event,
     StreamMessageReminderListController controller,
   ) {
     final reminder = event.reminder;
@@ -74,16 +74,6 @@ mixin class StreamMessageReminderListEventHandler {
     NotificationReminderDueEvent event,
     StreamMessageReminderListController controller,
   ) {
-    final updated = ReminderUpdatedEvent(
-      cid: event.cid,
-      messageId: event.messageId,
-      parentId: event.parentId,
-      reminder: event.reminder,
-      userId: event.userId,
-      createdAt: event.createdAt,
-      custom: event.custom,
-    );
-
-    return onMessageReminderUpdated(updated, controller);
+    return onMessageReminderUpdated(event, controller);
   }
 }
