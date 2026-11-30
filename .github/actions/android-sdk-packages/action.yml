@@ -50,6 +50,7 @@ runs:
           echo "cores=4"
           echo "emulator-options=-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-metrics"
         } >> "$GITHUB_OUTPUT"
+
     - name: 📱 Install the emulator and the system image
       shell: bash
       env:
@@ -66,6 +67,7 @@ runs:
         done
         echo "::error::Could not install ${packages[*]}"
         exit 1
+
     - name: 📱 AVD cache key
       id: key
       shell: bash
