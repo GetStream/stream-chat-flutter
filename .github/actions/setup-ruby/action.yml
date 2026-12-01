@@ -1,16 +1,64 @@
-name: 'Setup Ruby'
-description: 'Install Ruby and Cache Gems'
+name: Setup Ruby
+description: >
+  Installs Ruby and the gems of a Gemfile, cached by its lockfile. Only runs on
+  a branch, such as master pushes and the nightly run, save the cache; others
+  restore it. A pull request's or tag's cache is readable by that ref alone,
+  so saving it would only evict the shared ones.
+
 inputs:
   working-directory:
     description: 'The directory holding the Gemfile to install'
     required: false
     default: sample_app
+
 runs:
-  using: "composite"
+  using: composite
   steps:
     - name: 💎 Setup Ruby
       uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
       with:
         ruby-version: "3.3"
-        bundler-cache: true
         working-directory: ${{ inputs.working-directory }}
+
+    # Gems with native extensions are built for the runner image and Ruby
+    # version, so both are part of the key.
+    - name: 💎 Gem Cache Key
+      id: key
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        PREFIX: gems-${{ runner.os }}-${{ runner.arch }}-${{ inputs.working-directory }}
+        LOCKFILE: ${{ hashFiles(format('{0}/Gemfile.lock', inputs.working-directory)) }}
+      run: |
+        prefix="$PREFIX-${ImageOS:-self-hosted}-ruby-$(ruby -e 'print RUBY_VERSION')"
+        {
+          echo "prefix=$prefix-"
+          echo "key=$prefix-$LOCKFILE"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: 💾 Cache Gems
+      if: startsWith(github.ref, 'refs/heads/')
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ inputs.working-directory }}/vendor/bundle
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.prefix }}
+
+    - name: 💾 Restore Gems
+      if: "!startsWith(github.ref, 'refs/heads/')"
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ inputs.working-directory }}/vendor/bundle
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.prefix }}
+
+    # The settings `bundler-cache: true` uses. `bundle clean` drops gems that an
+    # older lockfile's cache restored but this one no longer needs.
+    - name: 💎 Install Gems
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        bundle config set --local path vendor/bundle
+        bundle config set --local deployment true
+        bundle install --jobs 4
+        bundle clean
