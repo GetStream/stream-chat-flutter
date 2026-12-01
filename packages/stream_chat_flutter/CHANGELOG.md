@@ -23,6 +23,7 @@
 - `StreamMessageComposer` keeps its content when its draft is updated on another device while it is open.
 - The current user's messages show "Edited" before the delivery status and timestamp, mirroring other users' messages.
 - Text in Stream components follows the app's font family.
+- Reaction detail sheet and system attachment picker rows are shorter, with 20px icons, matching the design.
 - Allowed `gal` 3.x alongside 2.x (`>=2.3.2 <4.0.0`). gal 3 requires iOS 13 and Android API 24.
 - Tapping a link opens only `http`, `https`, `mailto` and `tel` links by default, and shows the "can't open" snack bar for others. To open more, pass `StreamLinkHandler(schemes: {...StreamLinkHandler.defaultSchemes, 'sms'})` as `linkHandler`.
 

@@ -42,12 +42,9 @@ class _ScheduledMessageActionsSheet extends StatelessWidget {
     final spacing = context.streamSpacing;
 
     return SafeArea(
-      child: IconTheme.merge(
-        data: const IconThemeData(size: 20),
-        child: Padding(
-          padding: .only(left: spacing.xxs, top: spacing.xl, right: spacing.xxs),
-          child: Column(mainAxisSize: .min, children: children),
-        ),
+      child: Padding(
+        padding: .only(left: spacing.xxs, top: spacing.xl, right: spacing.xxs),
+        child: Column(mainAxisSize: .min, children: children),
       ),
     );
   }
