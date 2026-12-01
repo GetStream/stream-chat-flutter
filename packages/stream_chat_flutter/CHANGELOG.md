@@ -12,6 +12,7 @@
 - Added played marks on the current user's messages in channel types that enable them, shown with `StreamMessagePlayedMark`, and `onMessageMarkTap` on `StreamMessageListView` and `StreamMessageItem` to handle a tap.
 - Added marking another user's voice recording or video as played once the current user plays it from a message.
 - Added `onPlaybackStarted` to `StreamVoiceRecordingAttachmentPlaylist`, `StreamMediaGalleryPreview`, `StreamMediaGalleryPreviewItem` and `StreamVideoPlayer`, and `onAttachmentPlaybackStarted` to `VoiceRecordingAttachmentPlaylistBuilder`, called when an attachment starts playing. A custom video player or gallery preview calls it for its videos to be marked played.
+- Added `StreamLinkHandler` and `StreamChatConfigurationData.linkHandler`, which open the links tapped in messages, link previews, file attachments and AI replies.
 
 🔄 Changed
 
@@ -23,10 +24,16 @@
 - The current user's messages show "Edited" before the delivery status and timestamp, mirroring other users' messages.
 - Text in Stream components follows the app's font family.
 - Allowed `gal` 3.x alongside 2.x (`>=2.3.2 <4.0.0`). gal 3 requires iOS 13 and Android API 24.
+- Tapping a link opens only `http`, `https`, `mailto` and `tel` links by default, and shows the "can't open" snack bar for others. To open more, pass `StreamLinkHandler(schemes: {...StreamLinkHandler.defaultSchemes, 'sms'})` as `linkHandler`.
+
+⚠️ Deprecated
+
+- Deprecated `launchURL`; open links through `StreamChatConfigurationData.linkHandler` instead.
 
 🐞 Fixed
 
 - Fixed dark sheets turning lighter with elevation.
+- Fixed link previews opening a different link than the one they show.
 - Fixed `StreamMessageComposer` refilling a cleared or edited draft when the server's copy of the earlier draft arrived late.
 - Fixed `StreamMessageComposer` and `StreamMentionAutocompleteOptions` showing no user suggestions when `mentionAllAppUsers` is enabled without a `client`.
 
