@@ -8,6 +8,7 @@
 🔄 Changed
 
 - The default channel error state keys its copy off the failure kind rather than a transport enum, so "slow connection" now covers every timeout and "no internet" covers every other failure to reach the server.
+- Reaction detail sheet and system attachment picker rows are shorter, with 20px icons, matching the design.
 
 ## Upcoming
 

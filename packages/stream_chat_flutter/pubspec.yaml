@@ -55,7 +55,11 @@ dependencies:
   rxdart: ^0.28.0
   share_plus: ">=12.0.2 <14.0.0"
   stream_chat_flutter_core: ^10.7.0
-  stream_core_flutter: ^0.5.4
+  stream_core_flutter:
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      ref: 9690f6212986f60d66ada7815558c760ee3bb709
+      path: packages/stream_core_flutter
   stream_thumbnail: ^0.2.0
   svg_icon_widget: ^0.0.1
   synchronized: ^3.4.0

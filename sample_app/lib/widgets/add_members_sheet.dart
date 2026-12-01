@@ -191,20 +191,14 @@ class _UserRow extends StatelessWidget {
 
     return Padding(
       padding: .symmetric(horizontal: spacing.xxs),
-      child: StreamListTileTheme(
-        data: StreamListTileThemeData(
-          minTileHeight: 48, // Matches the design's tap target size for action rows
-          contentPadding: .symmetric(horizontal: spacing.sm),
+      child: StreamListTile(
+        leading: StreamUserAvatar(user: user, size: .md),
+        title: Text(user.name),
+        trailing: StreamCheckbox.circular(
+          value: selected,
+          onChanged: onTap == null ? null : (_) => onTap!(),
         ),
-        child: StreamListTile(
-          leading: StreamUserAvatar(user: user, size: .md),
-          title: Text(user.name),
-          trailing: StreamCheckbox.circular(
-            value: selected,
-            onChanged: onTap == null ? null : (_) => onTap!(),
-          ),
-          onTap: onTap,
-        ),
+        onTap: onTap,
       ),
     );
   }

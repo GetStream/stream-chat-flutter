@@ -144,15 +144,12 @@ class StreamScheduledMessageActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
     final colorScheme = context.streamColorScheme;
 
     return StreamListTileTheme(
       data: StreamListTileThemeData(
         iconColor: isDestructive ? .all(colorScheme.accentError) : null,
         titleColor: isDestructive ? .all(colorScheme.accentError) : null,
-        minTileHeight: 48,
-        contentPadding: .symmetric(horizontal: spacing.sm),
       ),
       child: StreamListTile(
         leading: leading,
