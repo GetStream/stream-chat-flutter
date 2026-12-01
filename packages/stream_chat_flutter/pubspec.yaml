@@ -68,7 +68,18 @@ dependencies:
       url: https://github.com/GetStream/stream-core-flutter.git
       ref: ce42be813fea9b081f412f2322837cb9f39e6e68
       path: packages/stream_core_flutter
-  stream_thumbnail: ^0.2.0
+  stream_thumbnail:
+    # The ignore below silences `invalid_dependency` because stream_thumbnail
+    # is pinned to a git ref until `StreamThumbnailSource` is released.
+    #
+    # **Note:** Before publishing stream_chat_flutter, this MUST be swapped back
+    # to a pub version constraint — git deps are not allowed on pub.dev and will
+    # block the release.
+    # ignore: invalid_dependency
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      ref: 6903ccfce9c9c13f5c19192157f548608cd7cbe5
+      path: packages/stream_thumbnail
   svg_icon_widget: ^0.0.1
   synchronized: ^3.4.0
   theme_extensions_builder_annotation: ^7.1.0
