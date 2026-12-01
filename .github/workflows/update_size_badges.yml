@@ -18,27 +18,28 @@ permissions:
 
 jobs:
   update_size_badges:
+    name: Update Size Badges
     runs-on:
       group: github-public-amd64
     timeout-minutes: 15
     steps:
       # Reads stream-internal-metrics, and pushes the badge commit, which
       # re-triggers CI on the branch.
-      - name: 🔑 Create bot token
+      - name: 🔑 Create Bot Token
         id: bot-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
           repositories: ${{ github.event.repository.name }},stream-internal-metrics
           permission-contents: write
 
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 💎 Set up Ruby
+      - name: 💎 Setup Ruby
         uses: ./.github/actions/setup-ruby
         with:
           working-directory: metrics/sdk_size
@@ -51,7 +52,7 @@ jobs:
         run: bundle exec fastlane update_readme_badges
 
       - name: 📤 Commit Changes
-        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@932fb06e4555b3556f211147f8915ce8a6bd0a6c
+        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@a2307aca138ee4cc6753e3ead17cf42271058396 # main
         with:
           files: README.md
           message: "chore(repo): update the SDK size badges"
