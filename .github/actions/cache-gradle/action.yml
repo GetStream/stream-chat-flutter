@@ -1,14 +1,38 @@
-name: 'Cache Gradle'
-description: 'Cache Gradle dependencies for sample_app Android builds'
+name: Cache Gradle
+description: >
+  Caches Gradle dependencies for sample_app Android builds. Only runs on a
+  branch, such as master pushes and the nightly run, save the cache; others
+  restore it. A pull request's or tag's cache is readable by that ref alone,
+  so saving it would only evict the shared ones.
+
 runs:
-  using: "composite"
+  using: composite
   steps:
+    - name: 💾 Gradle Cache Key
+      id: key
+      shell: bash
+      env:
+        KEY: gradle-${{ runner.os }}-${{ hashFiles('sample_app/android/gradle/wrapper/gradle-wrapper.properties', 'sample_app/android/app/build.gradle', 'sample_app/android/build.gradle', 'sample_app/android/settings.gradle', '**/pubspec.lock') }}
+      run: echo "key=$KEY" >> "$GITHUB_OUTPUT"
+
     - name: 💾 Cache Gradle
+      if: startsWith(github.ref, 'refs/heads/')
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.gradle/caches
           ~/.gradle/wrapper
           sample_app/android/.gradle
-        key: gradle-${{ runner.os }}-${{ hashFiles('sample_app/android/gradle/wrapper/gradle-wrapper.properties', 'sample_app/android/app/build.gradle', 'sample_app/android/build.gradle', 'sample_app/android/settings.gradle', '**/pubspec.lock') }}
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: gradle-${{ runner.os }}-
+
+    - name: 💾 Restore Gradle
+      if: "!startsWith(github.ref, 'refs/heads/')"
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+          sample_app/android/.gradle
+        key: ${{ steps.key.outputs.key }}
         restore-keys: gradle-${{ runner.os }}-
