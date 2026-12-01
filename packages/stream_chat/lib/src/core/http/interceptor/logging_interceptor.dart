@@ -1,5 +1,4 @@
 // ignore_for_file: lines_longer_than_80_chars
-// coverage:ignore-file
 
 import 'dart:collection';
 import 'dart:convert';
@@ -119,7 +118,7 @@ class LoggingInterceptor extends Interceptor {
     final decodedName = Uri.decodeQueryComponent(name, encoding: const Utf8Codec(allowMalformed: true));
     if (!_queryParametersToRedact.contains(decodedName)) return pair;
 
-    return '$name=$_redacted';
+    return pair.contains('=') ? '$name=$_redacted' : pair;
   }
 
   @override

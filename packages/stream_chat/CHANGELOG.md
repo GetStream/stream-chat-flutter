@@ -18,6 +18,7 @@
 
 - Fixed `Channel.retryAttachmentUpload` sending the message before its other attachments finished uploading.
 - Fixed `UploadState.inProgress` counting more bytes than the attachment's file has.
+- Fixed the WebSocket connect and reconnect logs, a failed connection's `StreamWebSocketError` and `Token.toString()` including the user's token.
 
 ## 10.7.0
 

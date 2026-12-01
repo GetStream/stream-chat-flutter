@@ -130,6 +130,15 @@ void main() {
     expect(log, contains('/test?q=a%20b&api_key=<redacted>'));
   });
 
+  test('logs a redacted query parameter without a value as it was sent', () async {
+    final log = await _linesOf(
+      (logPrint) => LoggingInterceptor(redactedQueryParameters: {'api_key'}, logPrint: logPrint),
+      path: '/test?api_key&page=2',
+    );
+
+    expect(log, contains('/test?api_key&page=2'));
+  });
+
   test('logs a query parameter whose name is not valid UTF-8', () async {
     final log = await _linesOf(
       (logPrint) => LoggingInterceptor(redactedQueryParameters: {'api_key'}, logPrint: logPrint),
