@@ -24,6 +24,8 @@ import '../../stream_chat_flutter.dart';
 /// - Video attachments are played by [StreamVideoPlayer], which pauses
 ///   itself when its page is no longer the active one (see
 ///   [StreamMediaGalleryPreviewScope]).
+/// - Calls [StreamMediaGalleryPreviewProps.onPlaybackStarted] each time a
+///   video starts playing.
 ///
 /// {@tool snippet}
 ///
@@ -75,11 +77,13 @@ class StreamMediaGalleryPreview extends StatelessWidget {
     required List<StreamMediaGalleryAttachment> attachments,
     int initialIndex = 0,
     bool autoplayVideos = false,
+    OnAttachmentPlaybackStarted? onPlaybackStarted,
   }) : assert(initialIndex >= 0, 'initialIndex cannot be negative'),
        props = .new(
          attachments: attachments,
          initialIndex: initialIndex,
          autoplayVideos: autoplayVideos,
+         onPlaybackStarted: onPlaybackStarted,
        );
 
   /// The properties that configure this preview.
@@ -109,6 +113,7 @@ class StreamMediaGalleryPreviewProps {
     required this.attachments,
     this.initialIndex = 0,
     this.autoplayVideos = false,
+    this.onPlaybackStarted,
   });
 
   /// The 0-based index of the attachment to show first.
@@ -119,6 +124,12 @@ class StreamMediaGalleryPreviewProps {
 
   /// Whether video attachments auto-play when their page becomes active.
   final bool autoplayVideos;
+
+  /// Called each time playback of a video starts.
+  ///
+  /// A custom preview built through [StreamComponentFactory] must call it for
+  /// videos opened from a message to be marked played.
+  final OnAttachmentPlaybackStarted? onPlaybackStarted;
 }
 
 /// The default implementation of [StreamMediaGalleryPreview].
@@ -256,6 +267,16 @@ class _DefaultStreamMediaGalleryPreviewState extends State<DefaultStreamMediaGal
               attachment: package.attachment,
               pageIndex: index,
               autoplay: widget.props.autoplayVideos,
+              onPlaybackStarted: switch (widget.props.onPlaybackStarted) {
+                final onPlaybackStarted? => (details) {
+                  final playbackDetails = AttachmentPlaybackStartedDetails(
+                    message: package.message,
+                    attachment: details.attachment,
+                  );
+                  onPlaybackStarted(playbackDetails);
+                },
+                _ => null,
+              },
             );
           },
         ),

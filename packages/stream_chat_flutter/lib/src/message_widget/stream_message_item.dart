@@ -13,6 +13,7 @@ import '../channel/stream_message_preview_text.dart';
 import '../context_menu/context_menu.dart';
 import '../context_menu/context_menu_region.dart';
 import 'message_status_labels.dart';
+import 'played_mark_label.dart';
 
 /// A chat message widget that renders a single message with its attachments,
 /// reactions, and interaction callbacks.
@@ -91,6 +92,7 @@ class StreamMessageItem extends StatelessWidget {
     void Function(Message)? onReactionsTap,
     OnReactionTap? onReactionTap,
     OnReactionLongPress? onReactionLongPress,
+    OnMessageMarkTap? onMessageMarkTap,
     void Function(Message quotedMessage)? onQuotedMessageTap,
     Comparator<ReactionGroup>? reactionSorting,
     MessageActionsBuilder? actionsBuilder,
@@ -124,6 +126,7 @@ class StreamMessageItem extends StatelessWidget {
          onReactionsTap: onReactionsTap,
          onReactionTap: onReactionTap,
          onReactionLongPress: onReactionLongPress,
+         onMessageMarkTap: onMessageMarkTap,
          onQuotedMessageTap: onQuotedMessageTap,
          reactionSorting: reactionSorting,
          actionsBuilder: actionsBuilder,
@@ -184,6 +187,7 @@ class StreamMessageItemProps extends Equatable {
     @Deprecated('Use onReactionTap instead. onReactionTap also reports the tapped reaction.') this.onReactionsTap,
     this.onReactionTap,
     this.onReactionLongPress,
+    this.onMessageMarkTap,
     this.onQuotedMessageTap,
     this.reactionSorting,
     this.actionsBuilder,
@@ -348,6 +352,11 @@ class StreamMessageItemProps extends Equatable {
   /// long-press handling.
   final OnReactionLongPress? onReactionLongPress;
 
+  /// {@macro onMessageMarkTap}
+  ///
+  /// If null, the mark is not tappable.
+  final OnMessageMarkTap? onMessageMarkTap;
+
   /// Called when an inline quoted message is tapped.
   ///
   /// Receives the [Message] that was quoted. Typically used to scroll to
@@ -434,6 +443,7 @@ class StreamMessageItemProps extends Equatable {
     void Function(Message)? onReactionsTap,
     OnReactionTap? onReactionTap,
     OnReactionLongPress? onReactionLongPress,
+    OnMessageMarkTap? onMessageMarkTap,
     void Function(Message)? onQuotedMessageTap,
     Comparator<ReactionGroup>? reactionSorting,
     MessageActionsBuilder? actionsBuilder,
@@ -463,6 +473,7 @@ class StreamMessageItemProps extends Equatable {
       onReactionsTap: onReactionsTap ?? this.onReactionsTap,
       onReactionTap: onReactionTap ?? this.onReactionTap,
       onReactionLongPress: onReactionLongPress ?? this.onReactionLongPress,
+      onMessageMarkTap: onMessageMarkTap ?? this.onMessageMarkTap,
       onQuotedMessageTap: onQuotedMessageTap ?? this.onQuotedMessageTap,
       reactionSorting: reactionSorting ?? this.reactionSorting,
       actionsBuilder: actionsBuilder ?? this.actionsBuilder,
@@ -496,6 +507,7 @@ class StreamMessageItemProps extends Equatable {
     onReactionsTap,
     onReactionTap,
     onReactionLongPress,
+    onMessageMarkTap,
     onQuotedMessageTap,
     reactionSorting,
     actionsBuilder,
@@ -544,6 +556,7 @@ class DefaultStreamMessageItem extends StatelessWidget {
       context,
       isPinned: message.pinned,
       isEdited: message.messageTextUpdatedAt != null && !message.isDeleted,
+      isPlayed: playedMarkLabel(context, message) != null,
       isBouncedWithError: message.isBouncedWithError,
       state: message.state,
     );
@@ -587,7 +600,11 @@ class DefaultStreamMessageItem extends StatelessWidget {
     );
 
     final footerWidget = effectiveMetadataVisibility.apply(
-      StreamMessageFooter(message: message, excludeFromSemantics: announcedByRow),
+      StreamMessageFooter(
+        message: message,
+        excludeFromSemantics: announcedByRow,
+        onMarkTap: props.onMessageMarkTap,
+      ),
     );
 
     Widget? repliesWidget;
@@ -1209,12 +1226,14 @@ class _StreamMessageItemDefaults extends core.StreamMessageItemThemeData {
     this._context, {
     this.isPinned = false,
     this.isEdited = false,
+    this.isPlayed = false,
     this.isBouncedWithError = false,
     required MessageState state,
   }) : _messageState = state;
 
   final bool isPinned;
   final bool isEdited;
+  final bool isPlayed;
   final bool isBouncedWithError;
 
   final BuildContext _context;
@@ -1257,7 +1276,7 @@ class _StreamMessageItemDefaults extends core.StreamMessageItemThemeData {
 
   @override
   core.StreamMessageLayoutVisibility get metadataVisibility {
-    if (isEdited) return .all(.visible);
+    if (isEdited || isPlayed) return .all(.visible);
     return .resolveWith(
       (placement) => switch (placement.stackPosition) {
         .single || .bottom => .visible,
@@ -1425,6 +1444,7 @@ class _MessageRowSemanticsState extends State<_MessageRowSemantics> {
       translations.accessibility.formatRecentDateTime(message.createdAt.toLocal()),
       // Mirrors the footer, which drops the marker on a deleted message.
       if (message.messageTextUpdatedAt != null && !message.isDeleted) translations.editedMessageLabel,
+      ?playedMarkLabel(context, message),
     ];
 
     return parts.where((it) => it.isNotEmpty).join(', ');
