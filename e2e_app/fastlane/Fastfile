@@ -486,8 +486,7 @@ lane :run_e2e_test do |options|
   FileUtils.mkdir_p(videos_dir)
   videos = {} # test-file basename => [ { path:, started_at_ms:, ended_at_ms: }, ... ] (one per attempt)
   failed = []
-  # Coverage mode: tests that passed but whose coverage the runner lost afterwards. They keep their
-  # previous coverage like a failed test does, but don't fail the job.
+  # Coverage mode: tests that passed but lost their coverage; they don't fail the job.
   coverage_lost = []
 
   begin
@@ -696,7 +695,8 @@ lane :run_e2e_test do |options|
     end
   ensure
     memory_log&.kill
-    # build_e2e_coverage_map keeps the previous coverage of these, as a failed test stops early.
+    # build_e2e_coverage_map keeps the previous coverage of these: a failed test
+    # stops early, and a coverage-lost one has no lcov.
     if coverage
       FileUtils.mkdir_p(e2e_coverage_path)
       File.write("#{e2e_coverage_path}/failed_tests_#{options[:batch] || 0}.json", JSON.generate(failed + coverage_lost))

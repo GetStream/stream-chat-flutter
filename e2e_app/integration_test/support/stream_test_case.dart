@@ -56,11 +56,11 @@ void streamTest({
   final testFile = e2eTestFile;
 
   testWidgets(description, skip: skipsHere(skip, skipPlatforms), (tester) async {
-    // The integration binding leaves the device keyboard attached, and it never
-    // sees text that `enterText` injects. Once it starts up it pushes back its
-    // own stale value, e.g. the draft a test just cleared.
+    // The device keyboard never sees `enterText` and would push its stale value
+    // back into the field, e.g. a draft the test just cleared.
     tester.testTextInput.register();
     addTearDown(tester.testTextInput.unregister);
+
     ClipboardRecorder.install(tester);
 
     Allure.instance.startTest(
