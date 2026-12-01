@@ -669,18 +669,17 @@ lane :run_e2e_test do |options|
         end
 
         if coverage
-          # The test passed, then the runner lost the app while collecting its coverage
-          # (`getSourceReport: Service has disappeared`, device offline). Its lcov is
-          # missing or partial, but the test itself did not fail.
+          # The test passed, then the app was lost while collecting its coverage.
           lost = !ok && E2ELog.load_suite_failed_after_completion?(attempt_log) &&
                  E2ELog.passed_test_names(attempt_log).include?(selected.first) &&
-                 E2ELog.failed_test_names(attempt_log).empty?
+                 E2ELog.failed_test_names(attempt_log).empty? &&
+                 !E2ELog.runner_failed_test_names(attempt_log).include?(selected.first)
           # A test that never reported a result (skipped, or the app died first) ran no test code.
           reported = E2ELog.reported_test_names(attempt_log).include?(selected.first)
           FileUtils.rm_rf(coverage_dir) if lost || !reported
           if lost
-            UI.important("#{test_name}/#{selected.first}: passed, but its coverage was lost; keeping the previous")
             coverage_lost << "#{test_name}/#{selected.first}"
+            puts "::warning::#{test_name}/#{selected.first}: passed, but its coverage was lost"
           elsif !ok
             failed << "#{test_name}/#{selected.first}"
           end

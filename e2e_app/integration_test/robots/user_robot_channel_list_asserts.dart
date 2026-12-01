@@ -106,8 +106,8 @@ extension UserRobotChannelListAsserts on UserRobot {
         // Long enough for a coverage build on a slow CI emulator.
         timeout: const Duration(seconds: 90),
       );
-    } on TestFailure catch (e) {
-      throw TestFailure('${e.message} (rendered ${seen.length})');
+    } on TestFailure catch (e, st) {
+      Error.throwWithStackTrace(TestFailure('${e.message} (rendered ${seen.length})'), st);
     }
     expect(seen, hasLength(channelsCount));
     return this;
