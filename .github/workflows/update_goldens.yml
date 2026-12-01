@@ -107,7 +107,7 @@ jobs:
     name: Commit Goldens
     needs: merge
     if: ${{ !cancelled() && needs.merge.result == 'success' }}
-    uses: GetStream/stream-core-flutter/.github/workflows/commit_artifact.yml@a2307aca138ee4cc6753e3ead17cf42271058396 # main
+    uses: GetStream/stream-core-flutter/.github/workflows/commit_artifact.yml@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
     with:
       artifact: goldens
       files: "**/test/**/goldens/**/*.png"
