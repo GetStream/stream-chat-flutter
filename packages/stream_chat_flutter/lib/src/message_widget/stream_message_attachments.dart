@@ -62,6 +62,11 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
 
   @override
   Widget? nullableBuild(BuildContext context) {
+    final channel = StreamChannel.maybeOf(context)?.channel;
+    void handlePlaybackStarted(AttachmentPlaybackStartedDetails details) {
+      channel?.markMessage(details.message, MessageMarkType.played).ignore();
+    }
+
     Future<void> effectiveOnAttachmentTap(
       Message message,
       Attachment attachment,
@@ -72,7 +77,12 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
       if (handled ?? false) return;
 
       // Otherwise, use the default handler for standard attachment types.
-      return _defaultAttachmentTapHandler(context, message, attachment);
+      return _defaultAttachmentTapHandler(
+        context,
+        message,
+        attachment,
+        onAttachmentPlaybackStarted: handlePlaybackStarted,
+      );
     }
 
     final config = StreamChatConfiguration.maybeOf(context);
@@ -82,6 +92,7 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
     final builders = StreamAttachmentWidgetBuilder.defaultBuilders(
       message: message,
       onAttachmentTap: effectiveOnAttachmentTap,
+      onAttachmentPlaybackStarted: handlePlaybackStarted,
       customAttachmentBuilders: effectiveAttachmentBuilder,
     );
 
@@ -92,8 +103,9 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
   Future<void> _defaultAttachmentTapHandler(
     BuildContext context,
     Message message,
-    Attachment attachment,
-  ) async {
+    Attachment attachment, {
+    OnAttachmentPlaybackStarted? onAttachmentPlaybackStarted,
+  }) async {
     // If the current attachment is a url preview attachment, open the url
     // in the browser.
     final isFile = attachment.type == AttachmentType.file;
@@ -136,6 +148,7 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
             child: StreamMediaGalleryPreview(
               attachments: attachments,
               initialIndex: math.max(0, initialIndex),
+              onPlaybackStarted: onAttachmentPlaybackStarted,
             ),
           ),
         ),
