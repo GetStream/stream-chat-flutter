@@ -176,6 +176,17 @@ PR titles follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 After modifying any package, update its `CHANGELOG.md`.
 
+## CI Runners
+
+The `GetStream` organization's IP allow list refuses every GitHub API call made with a token from GitHub's standard
+runners, reads included, and pushes with git. Checking out and OIDC (Codecov, the web deploys) work there. So jobs that
+only check out, build and test run on `ubuntu-latest`; jobs that call the API or push run on the static-IP group
+(`github-public-amd64`), billed per minute, and stay small — do the heavy work in a free job and hand the result over.
+Path gates use stream-core-flutter's reusable `detect_changes.yml`; a gate's dependent job still runs when the gate
+fails, since a skipped required check passes. `update_goldens` commits through stream-core-flutter's
+`commit_artifact.yml`. Every action is pinned to a commit SHA with its version in a comment, which Dependabot keeps
+current on `master`, `v11` and `v9`.
+
 ## Figma Designs
 
 UI designs for this SDK are in two Figma projects: the [Chat SDK Design System](https://www.figma.com/design/Us73erK1xFNcB5EH3hyq6Y/Chat-SDK-Design-System) for chat-specific components, and the [SDK Design System](https://www.figma.com/design/BJppI3JYlPy3XeEu5MZY1E/SDK-Design-System) for the core components in `stream_core_flutter`. Use the Figma MCP server to look up designs when implementing or updating UI components.
