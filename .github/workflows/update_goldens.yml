@@ -2,24 +2,28 @@ name: update_goldens
 
 on: workflow_dispatch
 
-jobs:
-  update_goldens:
-    runs-on: ubuntu-latest
-    steps:
-      - name: 🔑 Mint CI Bot Token
-        id: ci-bot-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
-          private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+permissions:
+  contents: read
 
-      - name: 📚 Checkout branch
-        uses: actions/checkout@v6
+# A newer run on the branch replaces an older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Same runner as stream_flutter_workflow's test job, so the goldens match.
+  render:
+    name: Render Goldens
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
-        uses: subosito/flutter-action@v2
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: "3.x"
           channel: stable
@@ -29,16 +33,30 @@ jobs:
       - name: 📦 Install Tools
         run: flutter pub global activate melos
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap --verbose
 
       - name: 🖼️ Update Goldens
         continue-on-error: true
         run: melos run update:goldens
 
-      - name: 📤 Commit Changes
-        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@68fdf0bf3c779f640dbb10a1ecf7945d872408f7
+      # A leading `**/` keeps the paths from the repository root.
+      - name: 📤 Upload Goldens
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          files: "**/test/**/goldens/**/*.png"
-          message: "chore: Update Goldens"
-          token: ${{ steps.ci-bot-token.outputs.token }}
+          name: goldens
+          path: "**/test/**/goldens/**/*.png"
+          if-no-files-found: error
+          retention-days: 1
+
+  commit:
+    name: Commit Goldens
+    needs: render
+    uses: GetStream/stream-core-flutter/.github/workflows/commit_artifact.yml@a2307aca138ee4cc6753e3ead17cf42271058396 # main
+    with:
+      artifact: goldens
+      files: "**/test/**/goldens/**/*.png"
+      message: "chore: Update Goldens"
+      client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}

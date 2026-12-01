@@ -25,19 +25,26 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   determine_platforms:
+    name: Determine Platforms
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       run_ios: ${{ steps.set_matrix.outputs.run_ios }}
       run_android: ${{ steps.set_matrix.outputs.run_android }}
     steps:
-      - name: Determine platforms to build
+      - name: 🎯 Determine Platforms to Build
         id: set_matrix
+        env:
+          PLATFORM: ${{ github.event.inputs.platform }}
         run: |
           # Is this a branch push?
           is_branch_push="${{ github.event_name == 'push' }}"
-          
+
           # If it's a branch push, build both platforms
           if [[ "$is_branch_push" == "true" ]]; then
             echo "Building all platforms due to branch push"
@@ -45,62 +52,65 @@ jobs:
             echo "run_android=true" >> $GITHUB_OUTPUT
             exit 0
           fi
-          
+
           # For manual workflow dispatch, store platform in a variable
-          platform="${{ github.event.inputs.platform }}"
+          platform="$PLATFORM"
           echo "Selected platform: $platform"
-          
+
           # Set outputs only if they should be true
           [[ "$platform" == "ios" || "$platform" == "both" ]] && echo "run_ios=true" >> $GITHUB_OUTPUT || true
           [[ "$platform" == "android" || "$platform" == "both" ]] && echo "run_android=true" >> $GITHUB_OUTPUT || true
 
   android:
+    name: Distribute Android to Firebase
     needs: determine_platforms
     if: ${{ needs.determine_platforms.outputs.run_android == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - name: "Install Flutter"
-        uses: subosito/flutter-action@v2
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         run: flutter pub global activate melos
 
-      - name: "Bootstrap Workspace"
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
+      - name: 💎 Setup Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           bundler-cache: true
           working-directory: sample_app/android
 
-      - name: Setup Firebase Service Account'
+      - name: 🔑 Setup Firebase Service Account
         working-directory: sample_app/android
         run: echo "${{ secrets.SAMPLE_FIREBASE_UPLOAD_CREDENTIALS }}" | base64 --decode | jq > ./firebase-service-account.json
 
-      - name: Distribute to Firebase
+      - name: 🚀 Distribute to Firebase
         working-directory: sample_app/android
         run: bundle exec fastlane distribute_to_firebase
 
   ios:
+    name: Distribute iOS to Firebase
     needs: determine_platforms
     if: ${{ needs.determine_platforms.outputs.run_ios == 'true' }}
-    runs-on: macos-15 # Requires xcode 15 or later
+    runs-on: { group: scaleway-macos }
     timeout-minutes: 30
     steps:
       - name: 🔑 Mint Certificates Token
         id: certs-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
@@ -109,42 +119,44 @@ jobs:
           repositories: ios-certificates
           permission-contents: read
 
-      - name: "Git Checkout"
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - uses: maxim-lobanov/setup-xcode@v1
+      - name: 🍎 Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: '26.3'
 
-      - name: "Install Flutter"
-        uses: subosito/flutter-action@v2
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
 
-      - name: "Disable Swift Package Manager"
+      - name: 🔧 Disable Swift Package Manager
         run: flutter config --no-enable-swift-package-manager
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         run: flutter pub global activate melos
 
-      - name: "Bootstrap Workspace"
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
+      - name: 💎 Setup Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           bundler-cache: true
           working-directory: sample_app/ios
 
-      - name: Setup Firebase Service Account
+      - name: 🔑 Setup Firebase Service Account
         working-directory: sample_app/ios
         run: echo "${{ secrets.SAMPLE_FIREBASE_UPLOAD_CREDENTIALS }}" | base64 --decode | jq > ./firebase-service-account.json
 
-      - name: Distribute to Firebase
+      - name: 🚀 Distribute to Firebase
         working-directory: sample_app/ios
         env:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
@@ -153,14 +165,15 @@ jobs:
         run: bundle exec fastlane distribute_to_firebase
 
   ios_testflight:
+    name: Distribute iOS to TestFlight Internal
     needs: determine_platforms
     if: ${{ needs.determine_platforms.outputs.run_ios == 'true' }}
-    runs-on: macos-15 # Requires xcode 15 or later
+    runs-on: { group: scaleway-macos }
     timeout-minutes: 30
     steps:
       - name: 🔑 Mint Certificates Token
         id: certs-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
@@ -169,38 +182,40 @@ jobs:
           repositories: ios-certificates
           permission-contents: read
 
-      - name: "Git Checkout"
-        uses: actions/checkout@v6
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - uses: maxim-lobanov/setup-xcode@v1
+      - name: 🍎 Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: '26.3'
 
-      - name: "Install Flutter"
-        uses: subosito/flutter-action@v2
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
 
-      - name: "Disable Swift Package Manager"
+      - name: 🔧 Disable Swift Package Manager
         run: flutter config --no-enable-swift-package-manager
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         run: flutter pub global activate melos
 
-      - name: "Bootstrap Workspace"
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
+      - name: 💎 Setup Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           bundler-cache: true
           working-directory: sample_app/ios
 
-      - name: Distribute to TestFlight Internal
+      - name: 🚀 Distribute to TestFlight Internal
         working-directory: sample_app/ios
         env:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
