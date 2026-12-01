@@ -1,9 +1,10 @@
 name: Setup Ruby
 description: >
-  Installs Ruby and the gems of a Gemfile, cached by its lockfile. Only runs on
-  a branch, such as master pushes and the nightly run, save the cache; others
-  restore it. A pull request's or tag's cache is readable by that ref alone,
-  so saving it would only evict the shared ones.
+  Installs Ruby and the gems of a Gemfile, cached by its lockfile, or by the
+  Gemfile where none is checked in. Only runs on a branch, such as master
+  pushes and the nightly run, save the cache; others restore it. A pull
+  request's or tag's cache is readable by that ref alone, so saving it would
+  only evict the shared ones.
 
 inputs:
   working-directory:
@@ -28,12 +29,12 @@ runs:
       working-directory: ${{ inputs.working-directory }}
       env:
         PREFIX: gems-${{ runner.os }}-${{ runner.arch }}-${{ inputs.working-directory }}
-        LOCKFILE: ${{ hashFiles(format('{0}/Gemfile.lock', inputs.working-directory)) }}
+        GEMS: ${{ hashFiles(format('{0}/Gemfile.lock', inputs.working-directory), format('{0}/Gemfile', inputs.working-directory)) }}
       run: |
         prefix="$PREFIX-${ImageOS:-self-hosted}-ruby-$(ruby -e 'print RUBY_VERSION')"
         {
           echo "prefix=$prefix-"
-          echo "key=$prefix-$LOCKFILE"
+          echo "key=$prefix-$GEMS"
         } >> "$GITHUB_OUTPUT"
 
     - name: 💾 Cache Gems
@@ -52,13 +53,16 @@ runs:
         key: ${{ steps.key.outputs.key }}
         restore-keys: ${{ steps.key.outputs.prefix }}
 
-    # The settings `bundler-cache: true` uses. `bundle clean` drops gems that an
-    # older lockfile's cache restored but this one no longer needs.
+    # The settings `bundler-cache: true` uses: deployment mode needs a checked-in
+    # lockfile. `bundle clean` drops gems that an older cache restored but the
+    # Gemfile no longer needs.
     - name: 💎 Install Gems
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
         bundle config set --local path vendor/bundle
-        bundle config set --local deployment true
+        if [ -f Gemfile.lock ]; then
+          bundle config set --local deployment true
+        fi
         bundle install --jobs 4
         bundle clean
