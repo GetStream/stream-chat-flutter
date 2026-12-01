@@ -26,7 +26,7 @@ void main() {
     );
   });
 
-  for (final url in ['https://example.com/a', 'http://example.com', 'mailto:team@example.com']) {
+  for (final url in ['https://example.com/a', 'http://example.com', 'mailto:team@example.com', 'tel:+123456']) {
     testWidgets('opens $url', (tester) async {
       final context = await _pumpContext(tester);
 
@@ -45,7 +45,7 @@ void main() {
     expect(launched, ['http://example.com/docs']);
   });
 
-  for (final url in ['tel:+123456', 'sms:+123456', 'myapp://pay?amount=1', 'intent://scan', 'javascript:alert(1)']) {
+  for (final url in ['sms:+123456', 'myapp://pay?amount=1', 'intent://scan', 'javascript:alert(1)']) {
     testWidgets('does not open $url', (tester) async {
       final context = await _pumpContext(tester);
 
@@ -59,15 +59,15 @@ void main() {
   testWidgets('opens the schemes it is given', (tester) async {
     final context = await _pumpContext(tester);
 
-    final opened = await const StreamLinkHandler(schemes: {'tel'}).open(context, Uri.parse('tel:+123456'));
+    final opened = await const StreamLinkHandler(schemes: {'sms'}).open(context, Uri.parse('sms:+123456'));
 
     expect(opened, isTrue);
-    expect(launched, ['tel:+123456']);
+    expect(launched, ['sms:+123456']);
   });
 
   testWidgets('keeps opening the default schemes when more are added to them', (tester) async {
     final context = await _pumpContext(tester);
-    const handler = StreamLinkHandler(schemes: {...StreamLinkHandler.defaultSchemes, 'tel'});
+    const handler = StreamLinkHandler(schemes: {...StreamLinkHandler.defaultSchemes, 'sms'});
 
     await handler.open(context, Uri.parse('https://example.com'));
 

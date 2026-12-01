@@ -33,13 +33,13 @@ class StreamLinkHandler {
   /// Creates a link handler that opens the links whose scheme is in [schemes].
   const StreamLinkHandler({this.schemes = defaultSchemes});
 
-  /// The schemes opened by default: `http`, `https` and `mailto`.
-  static const defaultSchemes = {'http', 'https', 'mailto'};
+  /// The schemes opened by default: `http`, `https`, `mailto` and `tel`.
+  static const defaultSchemes = {'http', 'https', 'mailto', 'tel'};
 
   /// The lowercase schemes of the links that are opened.
   ///
   /// Replaces [defaultSchemes]; to keep them, include them, as in
-  /// `{...StreamLinkHandler.defaultSchemes, 'tel'}`.
+  /// `{...StreamLinkHandler.defaultSchemes, 'sms'}`.
   final Set<String> schemes;
 
   /// Opens [uri], and returns whether it was opened.
