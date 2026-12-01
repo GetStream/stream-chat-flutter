@@ -1,5 +1,6 @@
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
@@ -16,7 +17,23 @@ final _voiceRecording = Attachment(
   extraData: const {'duration': 3},
 );
 
+/// The channel `stream_thumbnail` asks the platform for thumbnail bytes on.
+///
+/// The tests answer it, so a video's thumbnail is not left waiting on a
+/// platform that never replies until its time limit.
+const _thumbnailDataChannel = 'dev.flutter.pigeon.stream_thumbnail.StreamThumbnailHostApi.thumbnailData';
+
 void main() {
+  TestDefaultBinaryMessenger messenger() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  setUp(() {
+    messenger().setMockMessageHandler(
+      _thumbnailDataChannel,
+      (_) async => const StandardMessageCodec().encodeMessage(<Object?>[Uint8List(0)]),
+    );
+  });
+  tearDown(() => messenger().setMockMessageHandler(_thumbnailDataChannel, null));
+
   testWidgets('a voice message played by more than 99 members reads 99+', (tester) async {
     await tester.pumpWidget(_wrap(_item(_voiceMessage(playedBy: 100))));
     await tester.pumpAndSettle();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
@@ -8,8 +9,24 @@ import '../mocks.dart';
 final _currentUser = OwnUser(id: 'me', name: 'Luke Skywalker');
 final _otherUser = User(id: 'han', name: 'Han Solo');
 
+/// The channel `stream_thumbnail` asks the platform for thumbnail bytes on.
+///
+/// The tests answer it, so a video's thumbnail is not left waiting on a
+/// platform that never replies until its time limit.
+const _thumbnailDataChannel = 'dev.flutter.pigeon.stream_thumbnail.StreamThumbnailHostApi.thumbnailData';
+
 void main() {
+  TestDefaultBinaryMessenger messenger() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
   setUpAll(() => registerFallbackValue(Message()));
+
+  setUp(() {
+    messenger().setMockMessageHandler(
+      _thumbnailDataChannel,
+      (_) async => const StandardMessageCodec().encodeMessage(<Object?>[Uint8List(0)]),
+    );
+  });
+  tearDown(() => messenger().setMockMessageHandler(_thumbnailDataChannel, null));
 
   testWidgets('playing a video opened from a message marks it played', (tester) async {
     final channel = _channel();
