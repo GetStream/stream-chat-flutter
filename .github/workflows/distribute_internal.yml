@@ -77,6 +77,14 @@ jobs:
       - name: 🤖 Install Android NDK
         uses: ./.github/actions/install-android-ndk
 
+      # Shared with the sample app build that pull requests run.
+      - name: 💾 Restore SQLite
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: sample-app-android
+          projects: sample_app
+          step: restore
+
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
@@ -93,6 +101,13 @@ jobs:
       - name: 🚀 Distribute to Firebase
         working-directory: sample_app/android
         run: bundle exec fastlane distribute_to_firebase
+
+      - name: 💾 Save SQLite
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: sample-app-android
+          projects: sample_app
+          step: save
 
   ios:
     name: Distribute iOS to Firebase

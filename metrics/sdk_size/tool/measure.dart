@@ -149,11 +149,27 @@ Future<Directory> _createTemplate() async {
   return template;
 }
 
+/// A fresh copy of [template] for [variant].
+///
+/// Keeps the build hooks' shared outputs of the app it replaces, such as the
+/// SQLite library `package:sqlite3` downloads, so they aren't downloaded again.
 Future<Directory> _createApp(Directory template, String variant) async {
   final app = Directory('${_buildDir.path}/apps/$variant');
+  final hookOutputs = Directory('${app.path}/.dart_tool/hooks_runner/shared');
+  final keptHookOutputs = Directory('${_buildDir.path}/hooks_shared/$variant');
+  if (keptHookOutputs.existsSync()) keptHookOutputs.deleteSync(recursive: true);
+  if (hookOutputs.existsSync()) {
+    keptHookOutputs.parent.createSync(recursive: true);
+    hookOutputs.renameSync(keptHookOutputs.path);
+  }
   if (app.existsSync()) app.deleteSync(recursive: true);
   app.parent.createSync(recursive: true);
   await _run('cp', ['-R', template.path, app.path]);
+  if (keptHookOutputs.existsSync()) {
+    if (hookOutputs.existsSync()) hookOutputs.deleteSync(recursive: true);
+    hookOutputs.parent.createSync(recursive: true);
+    keptHookOutputs.renameSync(hookOutputs.path);
+  }
 
   final variantDir = '${_metricsDir.path}/variants/$variant';
   final dependencies = File(

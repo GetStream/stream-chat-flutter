@@ -1,0 +1,88 @@
+name: Cache SQLite
+description: >
+  Caches the SQLite library that package:sqlite3's build hook downloads from
+  GitHub releases, which fails now and then (e.g. "618 jwt:expired"). The hook
+  reuses a downloaded file whose sha256 matches, so a restored copy is never
+  trusted blindly. Run it with `step: restore` before the job builds or tests,
+  and with `step: save` after it. Saving keeps only complete downloads, so it
+  can run after a failed test. Only runs on a branch, such as master pushes and
+  the nightly run, save the cache.
+
+inputs:
+  name:
+    description: >
+      Names the cache. Jobs that build the same projects share a name, so a
+      pull request job reads what a branch job saved.
+    required: true
+  projects:
+    description: 'Newline-separated project directories the hook runs in. Globs are allowed.'
+    required: true
+  step:
+    description: '`restore` or `save`.'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: 💾 SQLite Cache Paths
+      id: paths
+      shell: bash
+      env:
+        PROJECTS: ${{ inputs.projects }}
+      run: |
+        {
+          echo "paths<<EOF"
+          while IFS= read -r project; do
+            [ -z "$project" ] && continue
+            echo "$project/.dart_tool/hooks_runner/shared/sqlite3/build/download-*/*"
+            echo "!$project/.dart_tool/hooks_runner/shared/sqlite3/build/download-*/*.tmp"
+          done <<< "$PROJECTS"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: 💾 Restore SQLite
+      if: inputs.step == 'restore'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.paths.outputs.paths }}
+        key: sqlite3-${{ runner.os }}-${{ inputs.name }}
+        restore-keys: sqlite3-${{ runner.os }}-${{ inputs.name }}-
+
+    # The key names the libraries the job ended up with, so a sqlite3 upgrade
+    # saves a new entry instead of matching the old one.
+    - name: 💾 SQLite Cache Key
+      id: key
+      if: inputs.step == 'save' && startsWith(github.ref, 'refs/heads/')
+      shell: bash
+      env:
+        PATHS: ${{ steps.paths.outputs.paths }}
+        PREFIX: sqlite3-${{ runner.os }}-${{ inputs.name }}
+      run: |
+        shopt -s nullglob
+        libraries=$(while IFS= read -r pattern; do
+          [[ "$pattern" == '!'* ]] && continue
+          for file in $pattern; do
+            [[ "$file" == *.tmp ]] || echo "$(basename "$(dirname "$file")")/$(basename "$file")"
+          done
+        done <<< "$PATHS" | sort -u)
+        if [ -z "$libraries" ]; then
+          echo "No SQLite library was downloaded; nothing to save"
+          exit 0
+        fi
+        echo "key=$PREFIX-$(sha256sum <<< "$libraries" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+    - name: 💾 Look Up the SQLite Cache
+      id: lookup
+      if: steps.key.outputs.key
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.paths.outputs.paths }}
+        key: ${{ steps.key.outputs.key }}
+        lookup-only: true
+
+    - name: 💾 Save SQLite
+      if: steps.key.outputs.key && steps.lookup.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.paths.outputs.paths }}
+        key: ${{ steps.key.outputs.key }}

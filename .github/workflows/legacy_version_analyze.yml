@@ -53,5 +53,20 @@ jobs:
         with:
           flutter-version: ${{ env.flutter_version }}
 
+      - name: 💾 Restore SQLite
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: legacy-versions
+          projects: packages/*
+          step: restore
+
       - name: 📊 Analyze and Test Packages
         uses: ./.github/actions/package_analysis
+
+      - name: 💾 Save SQLite
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: legacy-versions
+          projects: packages/*
+          step: save

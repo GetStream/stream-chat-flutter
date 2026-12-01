@@ -145,6 +145,14 @@ jobs:
       - name: 🤖 Install Android NDK
         uses: ./.github/actions/install-android-ndk
 
+      # Saved by the nightly run, as pull requests can't save a cache others read.
+      - name: 💾 Restore SQLite
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: e2e-app-android
+          projects: e2e_app
+          step: restore
+
       - name: ⚡ Enable KVM
         uses: ./.github/actions/enable-kvm
 

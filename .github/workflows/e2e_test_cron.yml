@@ -134,6 +134,13 @@ jobs:
       - name: 🤖 Install Android NDK
         uses: ./.github/actions/install-android-ndk
 
+      - name: 💾 Restore SQLite
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: e2e-app-android
+          projects: e2e_app
+          step: restore
+
       - name: ⚡ Enable KVM
         uses: ./.github/actions/enable-kvm
 
@@ -170,6 +177,15 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: cd e2e_app && bundle exec fastlane run_e2e_test device:emulator-5554 coverage:${{ matrix.coverage == true }} batch:${{ matrix.batch }} batch_count:${{ matrix.batch_count }} mock_server_branch:"$mock_server_branch"
+
+      # The build downloads SQLite before the tests run, so a failed test still saves it.
+      - name: 💾 Save SQLite
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: e2e-app-android
+          projects: e2e_app
+          step: save
 
       # A tarball, as upload-artifact rejects some characters a test name (the folder name) may hold.
       - name: 📦 Pack the Coverage

@@ -178,6 +178,13 @@ jobs:
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
+      - name: 💾 Restore SQLite
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: test-${{ matrix.package }}
+          projects: ${{ matrix.path }}
+          step: restore
+
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
@@ -210,6 +217,14 @@ jobs:
         with:
           path: ${{ matrix.path }}/coverage/lcov.info
           min_coverage: ${{ matrix.min-coverage }}
+
+      - name: 💾 Save SQLite
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: test-${{ matrix.package }}
+          projects: ${{ matrix.path }}
+          step: save
 
   # The required check. It fails when any selected package's tests fail or a
   # job before them fails, and passes when no package needed testing.
@@ -268,6 +283,15 @@ jobs:
       - name: 🤖 Install Android NDK
         if: matrix.platform == 'android'
         uses: ./.github/actions/install-android-ndk
+
+      # Pull requests are the only runs of this job, so it never saves; the
+      # internal distribution build on master saves this cache.
+      - name: 💾 Restore SQLite
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: sample-app-${{ matrix.platform }}
+          projects: sample_app
+          step: restore
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools

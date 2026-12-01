@@ -56,8 +56,22 @@ jobs:
       - name: 🤖 Install Android NDK
         uses: ./.github/actions/install-android-ndk
 
+      - name: 💾 Restore SQLite
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: sdk-size-android
+          projects: build/sdk_size/apps/*
+          step: restore
+
       - name: 📏 Measure App Size
         run: dart run metrics/sdk_size/tool/measure.dart --platform android
+
+      - name: 💾 Save SQLite
+        uses: ./.github/actions/cache-sqlite3
+        with:
+          name: sdk-size-android
+          projects: build/sdk_size/apps/*
+          step: save
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
