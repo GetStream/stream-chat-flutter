@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
 import '../audio/audio_playlist_controller.dart';
+import '../utils/playback_start_tracker.dart';
 
 /// Signature for decorating each voice recording item in a playlist.
 ///
@@ -65,6 +66,7 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
     this.separatorBuilder = _defaultVoiceRecordingPlaylistSeparatorBuilder,
     this.constraints,
     this.voiceRecordingTitle,
+    this.onPlaybackStarted,
   });
 
   /// The [Message] that the voice recordings are attached to.
@@ -86,7 +88,8 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
   /// [StreamVoiceRecordingAttachment] will be used.
   ///
   /// When provided, [itemDecorator] is ignored since the builder has full
-  /// control over the item widget.
+  /// control over the item widget. Playing a recording through a custom item
+  /// does not call [onPlaybackStarted].
   final IndexedWidgetBuilder? itemBuilder;
 
   /// Optional decorator that wraps each default voice recording item.
@@ -104,6 +107,9 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
   /// The title to use for each voice recording.
   final String? voiceRecordingTitle;
 
+  /// Called each time playback of one of the [voiceRecordings] starts.
+  final OnAttachmentPlaybackStarted? onPlaybackStarted;
+
   // Default separator builder for the voice recording playlist.
   static Widget _defaultVoiceRecordingPlaylistSeparatorBuilder(
     BuildContext context,
@@ -119,6 +125,10 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
 
 class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceRecordingAttachmentPlaylist>
     with WidgetsBindingObserver {
+  late final _playbackTracker = PlaybackStartTracker<Attachment>(
+    onStarted: _handlePlaybackStarted,
+  );
+
   late final _controller = StreamAudioPlaylistController(
     widget.voiceRecordings.toPlaylist(),
   );
@@ -127,7 +137,9 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _controller.initialize();
+    _controller
+      ..addListener(_handlePlaylistChanged)
+      ..initialize();
   }
 
   @override
@@ -148,6 +160,29 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
       // If the playlist have changed, update the playlist.
       _controller.updatePlaylist(newPlaylist);
     }
+  }
+
+  void _handlePlaylistChanged() {
+    if (!mounted) return;
+
+    final playing = _controller.value.tracks.firstWhereOrNull((it) => it.state.isPlaying);
+    // Each track is keyed by the attachment it plays.
+    final attachment = playing?.key;
+    _playbackTracker.handleUpdate(
+      playing: attachment is Attachment ? attachment : null,
+      position: playing?.position ?? Duration.zero,
+    );
+  }
+
+  void _handlePlaybackStarted(Attachment attachment) {
+    final onPlaybackStarted = widget.onPlaybackStarted;
+    if (onPlaybackStarted == null) return;
+
+    final details = AttachmentPlaybackStartedDetails(
+      message: widget.message,
+      attachment: attachment,
+    );
+    onPlaybackStarted(details);
   }
 
   @override
