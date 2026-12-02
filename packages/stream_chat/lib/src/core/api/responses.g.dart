@@ -97,14 +97,6 @@ QueryMessageMarksResponse _$QueryMessageMarksResponseFromJson(
       (json['marks'] as List<dynamic>?)?.map((e) => MessageMark.fromJson(e as Map<String, dynamic>)).toList() ?? []
   ..next = json['next'] as String?;
 
-UpdateUsersResponse _$UpdateUsersResponseFromJson(Map<String, dynamic> json) => UpdateUsersResponse()
-  ..duration = json['duration'] as String?
-  ..users =
-      (json['users'] as Map<String, dynamic>?)?.map(
-        (k, e) => MapEntry(k, User.fromJson(e as Map<String, dynamic>)),
-      ) ??
-      {};
-
 UpdateMessageResponse _$UpdateMessageResponseFromJson(
   Map<String, dynamic> json,
 ) => UpdateMessageResponse()
