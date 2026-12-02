@@ -47,10 +47,6 @@ jobs:
           java-version: "21"
 
       - name: 🐦 Setup Flutter
-        # The newest stable, like every other job, so they share one cached
-        # SDK. After a Flutter release, pull requests compare against a
-        # benchmark built on the previous one until the next master push
-        # stores a new benchmark.
         uses: ./.github/actions/setup-flutter
 
       - name: 🤖 Install Android NDK
@@ -105,10 +101,6 @@ jobs:
           xcode-version: "26.6"
 
       - name: 🐦 Setup Flutter
-        # The newest stable, like every other job, so they share one cached
-        # SDK. After a Flutter release, pull requests compare against a
-        # benchmark built on the previous one until the next master push
-        # stores a new benchmark.
         uses: ./.github/actions/setup-flutter
 
       - name: 📏 Measure App Size
