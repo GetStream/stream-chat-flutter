@@ -113,6 +113,7 @@ class _ChannelListPageState extends State<ChannelListPage> {
     return StreamScaffold(
       backgroundColor: colorScheme.backgroundApp,
       appBar: StreamChannelListHeader(
+        showConnectionStateTile: true,
         title: Text(selected.navItem.label, style: textTheme.headingSm),
         // Beside the channel, the drawer slides in over both panes.
         onUserAvatarPressed: isExpanded ? (_) => AdaptiveSplitView.openDrawerOf(context) : null,
@@ -215,7 +216,7 @@ class LeftDrawer extends StatelessWidget {
                   StreamUserAvatar(size: .xxl, user: user, showOnlineIndicator: false),
                   SizedBox(height: spacing.sm),
                   Text(
-                    user.name,
+                    user.nameOrId,
                     style: textTheme.headingMd.copyWith(color: colorScheme.textPrimary),
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,

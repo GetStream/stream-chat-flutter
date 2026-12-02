@@ -208,7 +208,7 @@ class _ScheduledMessageBody extends StatelessWidget {
         switch (loadedChannel) {
           final loaded? => StreamChannelAvatar(channel: loaded, size: .xl),
           null => StreamAvatar(
-            imageUrl: summary?.extraData['image'].safeCast<String>(),
+            imageUrl: summary?.custom['image'].safeCast<String>(),
             size: .xl,
             placeholder: (context) => Icon(context.streamIcons.users),
           ),
@@ -314,7 +314,7 @@ class _ScheduledMessagePreview extends StatelessWidget {
     final prefix = switch (message) {
       Message(parentId: _?) => translations.scheduledThreadReplyPrefixText,
       Message(quotedMessageId: _?) => translations.scheduledQuoteReplyPrefixText(
-        name: message.quotedMessage?.user?.name,
+        name: message.quotedMessage?.user?.nameOrId,
       ),
       _ => null,
     };

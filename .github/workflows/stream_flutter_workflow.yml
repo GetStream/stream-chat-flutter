@@ -10,9 +10,10 @@ on:
   push:
     branches:
       - master
+      - v11
 
-# Each master push gets its own group, so no run is cancelled or replaced
-# while pending: every master commit needs a full Codecov upload for pull
+# Each push gets its own group, so no run is cancelled or replaced while
+# pending: every commit on a base branch needs a full Codecov upload for pull
 # requests to carry skipped packages' coverage from.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
@@ -23,7 +24,7 @@ permissions:
 
 jobs:
   # A gate rather than `on.paths`: a skipped job reports success, a skipped
-  # workflow leaves its required check pending. Master pushes and a failed
+  # workflow leaves its required check pending. Base branch pushes and a failed
   # gate run everything; drafts run nothing.
   gate:
     name: Check Changes
@@ -90,7 +91,7 @@ jobs:
         run: ./.github/workflows/scripts/validate-formatting.sh
 
   # Picks the packages to test, with their minimum coverage: on pull requests
-  # the changed packages and their dependents, on master pushes every package.
+  # the changed packages and their dependents, on base branch pushes every package.
   select-packages:
     name: Select Packages
     needs: gate

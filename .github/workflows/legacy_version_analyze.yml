@@ -8,11 +8,13 @@ on:
   push:
     branches:
       - master
+      - v11
   pull_request:
     # ready_for_review: re-check a draft once it's marked ready.
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - master
+      - v11
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

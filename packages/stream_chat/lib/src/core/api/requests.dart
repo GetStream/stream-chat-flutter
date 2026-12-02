@@ -146,32 +146,6 @@ class PaginationParams extends Equatable {
   ];
 }
 
-/// Request model for the [client.partialUpdateUser] api call.
-@JsonSerializable(createFactory: false)
-class PartialUpdateUserRequest extends Equatable {
-  /// Creates a new PartialUpdateUserRequest instance.
-  const PartialUpdateUserRequest({
-    required this.id,
-    this.set,
-    this.unset,
-  });
-
-  /// User ID.
-  final String id;
-
-  /// Fields to set.
-  final Map<String, Object?>? set;
-
-  /// Fields to unset.
-  final List<String>? unset;
-
-  /// Serialize model to json
-  Map<String, dynamic> toJson() => _$PartialUpdateUserRequestToJson(this);
-
-  @override
-  List<Object?> get props => [id, set, unset];
-}
-
 /// {@template threadOptions}
 /// Options for querying threads.
 /// {@endtemplate}
@@ -266,32 +240,4 @@ final class MessageMarksQuery extends Equatable {
 
   @override
   List<Object?> get props => [messageId, type, limit, next];
-}
-
-/// Payload for updating a member.
-@JsonSerializable(createFactory: false, includeIfNull: false)
-class MemberUpdatePayload {
-  /// Creates a new MemberUpdatePayload instance.
-  const MemberUpdatePayload({
-    this.archived,
-    this.pinned,
-  });
-
-  /// Set to true to archive the channel for a user.
-  final bool? archived;
-
-  /// Set to true to pin the channel for a user.
-  final bool? pinned;
-
-  /// Serialize model to json
-  Map<String, dynamic> toJson() => _$MemberUpdatePayloadToJson(this);
-}
-
-/// Type of member update to unset.
-enum MemberUpdateType {
-  /// Unset the archived flag.
-  archived,
-
-  /// Unset the pinned flag.
-  pinned,
 }

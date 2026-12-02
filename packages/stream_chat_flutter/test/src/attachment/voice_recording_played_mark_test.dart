@@ -37,7 +37,13 @@ void main() {
     final channel = _channel();
     when(
       () => channel.markMessage(any(), any()),
-    ).thenAnswer((_) async => throw StreamChatNetworkError(ChatErrorCode.internalSystemError));
+    ).thenAnswer(
+      (_) async => throw const StreamApiException(
+        code: StreamErrorCode.internalError,
+        message: 'internal error',
+        statusCode: 500,
+      ),
+    );
     final message = _voiceMessage();
     await tester.pumpWidget(_wrap(channel, _item(message)));
     await tester.pump();
