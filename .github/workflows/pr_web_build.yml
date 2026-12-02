@@ -1,11 +1,7 @@
 name: pr_web_build
 
-# Deploys the sample app of a pull request labeled `build` to
-# https://flutter.getstream.io/chat/pr/<number>/ and comments the link,
-# through the shared actions in stream-core-flutter. Every push deploys again;
-# removing the label or closing the pull request removes the build. Builds left
-# behind are removed after 30 days by distribute_web. Fork pull requests are
-# skipped: their runs get no identity token.
+# Deploys a pull request labeled `build` to flutter.getstream.io/chat/pr/<number>/
+# and comments the link; unlabeling or closing removes it. Forks get no identity token, so are skipped.
 
 on:
   pull_request:
@@ -17,9 +13,7 @@ permissions:
 jobs:
   deploy:
     name: Build and Deploy
-    # Any label change starts this workflow, so a `labeled` run only builds
-    # when the label added is `build`. A closed pull request gets no build:
-    # no `closed` event would come to remove it.
+    # Only when `build` is the label added, and never on a closed PR: nothing would remove it.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.state == 'open' &&
@@ -27,41 +21,43 @@ jobs:
       github.event.action != 'unlabeled' &&
       contains(github.event.pull_request.labels.*.name, 'build') &&
       (github.event.action != 'labeled' || github.event.label.name == 'build')
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     timeout-minutes: 30
-    # On the jobs rather than the workflow, so a run that skips both (another
-    # label added) leaves a running deploy alone.
+    # Per job, so a run for another label leaves a running deploy alone.
     concurrency:
       group: pr-web-build-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     environment:
       name: flutter-web-pr
       url: ${{ steps.target.outputs.url }}
+    outputs:
+      url: ${{ steps.target.outputs.url }}
     permissions:
       contents: read
       id-token: write
-      pull-requests: write
     steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: "Bootstrap Workspace"
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: Target
+      - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@932fb06e4555b3556f211147f8915ce8a6bd0a6c
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
         with:
           app: chat
           flavor: pr
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: sample_app
         env:
           BUILD_ARGS: ${{ steps.target.outputs.build-args }}
@@ -69,18 +65,31 @@ jobs:
           read -ra args <<< "$BUILD_ARGS"
           flutter build web --release "${args[@]}"
 
-      - name: Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@932fb06e4555b3556f211147f8915ce8a6bd0a6c
+      - name: 🚀 Deploy
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
           build-dir: sample_app/build/web
 
-      - name: Comment the link
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@932fb06e4555b3556f211147f8915ce8a6bd0a6c
+  comment:
+    name: Comment the Link
+    needs: deploy
+    # Queued with remove_comment, so a late link can't overwrite "removed".
+    concurrency:
+      group: pr-web-comment-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    runs-on:
+      group: github-public-amd64
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: 💬 Comment the Link
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
         with:
           app: chat
-          url: ${{ steps.target.outputs.url }}
+          url: ${{ needs.deploy.outputs.url }}
 
   remove:
     name: Remove Build
@@ -88,8 +97,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       ((github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'build')) ||
       (github.event.action == 'unlabeled' && github.event.label.name == 'build'))
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     # Shares the deploy's group, so it stops a deploy that is still running.
     concurrency:
@@ -99,22 +107,33 @@ jobs:
       name: flutter-web-pr
     permissions:
       id-token: write
-      pull-requests: write
     steps:
-      - name: Target
+      - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@932fb06e4555b3556f211147f8915ce8a6bd0a6c
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
         with:
           app: chat
           flavor: pr
 
-      - name: Remove
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-remove@932fb06e4555b3556f211147f8915ce8a6bd0a6c
+      - name: 🗑️ Remove
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-remove@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
 
-      - name: Update the comment
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@932fb06e4555b3556f211147f8915ce8a6bd0a6c
+  remove_comment:
+    name: Update the Comment
+    needs: remove
+    concurrency:
+      group: pr-web-comment-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    runs-on:
+      group: github-public-amd64
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: 💬 Update the Comment
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
         with:
           app: chat

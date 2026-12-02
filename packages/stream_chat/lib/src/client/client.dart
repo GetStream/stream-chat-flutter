@@ -57,6 +57,7 @@ import '../core/models/draft_message.dart';
 import '../core/models/location.dart';
 import '../core/models/member.dart';
 import '../core/models/message.dart';
+import '../core/models/message_mark.dart';
 import '../core/models/message_reminder.dart';
 import '../core/models/own_user.dart';
 import '../core/models/poll.dart';
@@ -2084,6 +2085,28 @@ class StreamChatClient {
     sort: sort,
     pagination: pagination,
   );
+
+  /// Marks the message [messageId] with [type].
+  ///
+  /// A user marks a message at most once per type. Marking it again, or
+  /// marking a message the user wrote, changes nothing and returns
+  /// [SendMessageMarkResponse.created] as false.
+  ///
+  /// The returned future completes with a [StreamApiException] unless the
+  /// channel allows the type in [ChannelConfig.markTypes] and the user has
+  /// [ChannelCapability.sendMessageMark].
+  Future<SendMessageMarkResponse> sendMessageMark(
+    String messageId,
+    MessageMarkType type,
+  ) => _chatApi.message.sendMessageMark(messageId, type);
+
+  /// Returns the page of marks the [query] asks for, newest first.
+  ///
+  /// Only the author of the message can query its marks; for anyone else the
+  /// returned future completes with a [StreamApiException].
+  Future<QueryMessageMarksResponse> queryMessageMarks(
+    MessageMarksQuery query,
+  ) => _chatApi.message.queryMessageMarks(query);
 
   /// Update the given message
   Future<UpdateMessageResponse> updateMessage(
