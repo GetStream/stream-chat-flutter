@@ -26,10 +26,10 @@ permissions:
 jobs:
   version_label:
     name: Version Label
-    uses: GetStream/stream-core-flutter/.github/workflows/pr_version_labels.yml@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+    uses: GetStream/stream-core-flutter/.github/workflows/pr_version_labels.yml@d38708dbb2d2578fb14f7ca58aafa9486603cf0b # main
     with:
       version-file: packages/stream_chat/pubspec.yaml
 
   review_labels:
     name: Review Labels
-    uses: GetStream/stream-core-flutter/.github/workflows/pr_review_labels.yml@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+    uses: GetStream/stream-core-flutter/.github/workflows/pr_review_labels.yml@d38708dbb2d2578fb14f7ca58aafa9486603cf0b # main
