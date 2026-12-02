@@ -11,7 +11,6 @@
 
 - Overrides of the channel query methods on `Channel` and `StreamChatClient` must add the new `includeScheduledMessages` parameter.
 - Attachment uploads go through the client's attachment file uploader, set with `attachmentFileUploaderProvider`, instead of `Channel.sendImage` and `Channel.sendFile`.
-- A voice recording's transcript is read from `Attachment.voiceTranscript` instead of `Attachment.extraData['voice_transcript']`.
 
 🐞 Fixed
 
