@@ -68,6 +68,18 @@ module E2ELog
       accounted - results(log).map(&:last).uniq
     end
 
+    def passed_test_names(log)
+      results(log).select { |status, _| status == 'passed' }.map(&:last).uniq
+    end
+
+    # Unlike the result markers, also covers a test that failed after its body passed.
+    def runner_failed_test_names(log)
+      read(log).scan(/^(?:::group::)?❌ (.+)$/).flatten
+               .map { |name| name.delete_suffix(POST_COMPLETION_SUFFIX).delete_suffix(FAILED_SUFFIX).strip }
+               .reject { |name| name.match?(LOAD_FAILURE) }
+               .uniq
+    end
+
     # The tests that ran far enough to report a result, whatever its status.
     def reported_test_names(log)
       results(log).map(&:last).uniq
