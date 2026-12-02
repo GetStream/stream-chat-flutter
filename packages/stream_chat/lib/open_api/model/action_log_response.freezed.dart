@@ -13,6 +13,7 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ActionLogResponse {
+  AgentRecommendationResponse? get agentRecommendation;
   List<String> get aiProviders;
   DateTime get createdAt;
   Map<String, Object?> get custom;
@@ -40,6 +41,8 @@ mixin _$ActionLogResponse {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ActionLogResponse &&
+            (identical(other.agentRecommendation, agentRecommendation) ||
+                other.agentRecommendation == agentRecommendation) &&
             const DeepCollectionEquality().equals(
               other.aiProviders,
               aiProviders,
@@ -60,6 +63,7 @@ mixin _$ActionLogResponse {
   @override
   int get hashCode => Object.hash(
     runtimeType,
+    agentRecommendation,
     const DeepCollectionEquality().hash(aiProviders),
     createdAt,
     const DeepCollectionEquality().hash(custom),
@@ -76,7 +80,7 @@ mixin _$ActionLogResponse {
 
   @override
   String toString() {
-    return 'ActionLogResponse(aiProviders: $aiProviders, createdAt: $createdAt, custom: $custom, id: $id, reason: $reason, reporterType: $reporterType, reviewQueueItem: $reviewQueueItem, targetUser: $targetUser, targetUserId: $targetUserId, type: $type, user: $user, userId: $userId)';
+    return 'ActionLogResponse(agentRecommendation: $agentRecommendation, aiProviders: $aiProviders, createdAt: $createdAt, custom: $custom, id: $id, reason: $reason, reporterType: $reporterType, reviewQueueItem: $reviewQueueItem, targetUser: $targetUser, targetUserId: $targetUserId, type: $type, user: $user, userId: $userId)';
   }
 }
 
@@ -88,6 +92,7 @@ abstract mixin class $ActionLogResponseCopyWith<$Res> {
   ) = _$ActionLogResponseCopyWithImpl;
   @useResult
   $Res call({
+    AgentRecommendationResponse? agentRecommendation,
     List<String> aiProviders,
     DateTime createdAt,
     Map<String, Object?> custom,
@@ -115,6 +120,7 @@ class _$ActionLogResponseCopyWithImpl<$Res> implements $ActionLogResponseCopyWit
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? agentRecommendation = freezed,
     Object? aiProviders = null,
     Object? createdAt = null,
     Object? custom = null,
@@ -130,6 +136,10 @@ class _$ActionLogResponseCopyWithImpl<$Res> implements $ActionLogResponseCopyWit
   }) {
     return _then(
       ActionLogResponse(
+        agentRecommendation: freezed == agentRecommendation
+            ? _self.agentRecommendation
+            : agentRecommendation // ignore: cast_nullable_to_non_nullable
+                  as AgentRecommendationResponse?,
         aiProviders: null == aiProviders
             ? _self.aiProviders
             : aiProviders // ignore: cast_nullable_to_non_nullable

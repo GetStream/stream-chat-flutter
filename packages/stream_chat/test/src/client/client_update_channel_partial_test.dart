@@ -171,6 +171,7 @@ void main() {
     expect(config.skipLastMsgUpdateForSystemMsgs, isFalse);
     expect(config.userMessageReminders, isTrue);
     expect(config.markMessagesPending, isFalse);
+    expect(config.markTypes, [MessageMarkType.played]);
     expect(config.deliveryEvents, isTrue);
     expect(config.sharedLocations, isFalse);
     expect(config.scheduledMessagesMaxPerChannel, 20);
@@ -347,6 +348,7 @@ api.ChannelResponse _channelResponse({
       'user': ['read-channel'],
     },
     markMessagesPending: false,
+    markTypes: const ['played'],
     maxMessageLength: 5000,
     messageRetention: 'infinite',
     mutes: false,
@@ -373,6 +375,7 @@ api.ChannelResponse _channelResponse({
     uploads: false,
     urlEnrichment: true,
     userMessageReminders: true,
+    voiceTranscription: false,
   ),
   cooldown: cooldown,
   createdAt: DateTime.utc(2026),

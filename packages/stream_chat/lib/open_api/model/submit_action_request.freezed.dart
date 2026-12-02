@@ -14,6 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SubmitActionRequest {
   SubmitActionRequestActionType get actionType;
+  AgentRecommendationPayload? get agentRecommendation;
   String? get appealId;
   BanActionRequestPayload? get ban;
   BlockActionRequestPayload? get block;
@@ -54,6 +55,8 @@ mixin _$SubmitActionRequest {
         (other.runtimeType == runtimeType &&
             other is SubmitActionRequest &&
             (identical(other.actionType, actionType) || other.actionType == actionType) &&
+            (identical(other.agentRecommendation, agentRecommendation) ||
+                other.agentRecommendation == agentRecommendation) &&
             (identical(other.appealId, appealId) || other.appealId == appealId) &&
             (identical(other.ban, ban) || other.ban == ban) &&
             (identical(other.block, block) || other.block == block) &&
@@ -84,6 +87,7 @@ mixin _$SubmitActionRequest {
   int get hashCode => Object.hashAll([
     runtimeType,
     actionType,
+    agentRecommendation,
     appealId,
     ban,
     block,
@@ -111,7 +115,7 @@ mixin _$SubmitActionRequest {
 
   @override
   String toString() {
-    return 'SubmitActionRequest(actionType: $actionType, appealId: $appealId, ban: $ban, block: $block, bypass: $bypass, custom: $custom, deleteActivity: $deleteActivity, deleteComment: $deleteComment, deleteMessage: $deleteMessage, deletePoll: $deletePoll, deletePollAnswer: $deletePollAnswer, deletePollOption: $deletePollOption, deleteReaction: $deleteReaction, deleteUser: $deleteUser, deleteUserMessages: $deleteUserMessages, escalate: $escalate, flag: $flag, itemId: $itemId, markReviewed: $markReviewed, rejectAppeal: $rejectAppeal, restore: $restore, shadowBlock: $shadowBlock, unban: $unban, unblock: $unblock)';
+    return 'SubmitActionRequest(actionType: $actionType, agentRecommendation: $agentRecommendation, appealId: $appealId, ban: $ban, block: $block, bypass: $bypass, custom: $custom, deleteActivity: $deleteActivity, deleteComment: $deleteComment, deleteMessage: $deleteMessage, deletePoll: $deletePoll, deletePollAnswer: $deletePollAnswer, deletePollOption: $deletePollOption, deleteReaction: $deleteReaction, deleteUser: $deleteUser, deleteUserMessages: $deleteUserMessages, escalate: $escalate, flag: $flag, itemId: $itemId, markReviewed: $markReviewed, rejectAppeal: $rejectAppeal, restore: $restore, shadowBlock: $shadowBlock, unban: $unban, unblock: $unblock)';
   }
 }
 
@@ -124,6 +128,7 @@ abstract mixin class $SubmitActionRequestCopyWith<$Res> {
   @useResult
   $Res call({
     SubmitActionRequestActionType actionType,
+    AgentRecommendationPayload? agentRecommendation,
     String? appealId,
     BanActionRequestPayload? ban,
     BlockActionRequestPayload? block,
@@ -163,6 +168,7 @@ class _$SubmitActionRequestCopyWithImpl<$Res> implements $SubmitActionRequestCop
   @override
   $Res call({
     Object? actionType = null,
+    Object? agentRecommendation = freezed,
     Object? appealId = freezed,
     Object? ban = freezed,
     Object? block = freezed,
@@ -193,6 +199,10 @@ class _$SubmitActionRequestCopyWithImpl<$Res> implements $SubmitActionRequestCop
             ? _self.actionType
             : actionType // ignore: cast_nullable_to_non_nullable
                   as SubmitActionRequestActionType,
+        agentRecommendation: freezed == agentRecommendation
+            ? _self.agentRecommendation
+            : agentRecommendation // ignore: cast_nullable_to_non_nullable
+                  as AgentRecommendationPayload?,
         appealId: freezed == appealId
             ? _self.appealId
             : appealId // ignore: cast_nullable_to_non_nullable

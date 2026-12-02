@@ -24,6 +24,7 @@ class ChatMessageResponse with _$ChatMessageResponse {
     required this.createdAt,
     required this.custom,
     this.deletedAt,
+    this.deletedBy,
     this.deletedForMe,
     required this.deletedReplyCount,
     this.draft,
@@ -32,6 +33,7 @@ class ChatMessageResponse with _$ChatMessageResponse {
     required this.id,
     this.imageLabels,
     required this.latestReactions,
+    this.markGroups,
     this.member,
     required this.mentionedChannel,
     this.mentionedGroupIds,
@@ -42,6 +44,7 @@ class ChatMessageResponse with _$ChatMessageResponse {
     this.messageTextUpdatedAt,
     this.mml,
     this.moderation,
+    this.ownMarks,
     required this.ownReactions,
     this.parentId,
     this.pinExpires,
@@ -96,6 +99,10 @@ class ChatMessageResponse with _$ChatMessageResponse {
   final DateTime? deletedAt;
 
   @override
+  @JsonKey(name: 'deleted_by')
+  final UserResponse? deletedBy;
+
+  @override
   @JsonKey(name: 'deleted_for_me')
   final bool? deletedForMe;
 
@@ -126,6 +133,10 @@ class ChatMessageResponse with _$ChatMessageResponse {
   @override
   @JsonKey(name: 'latest_reactions')
   final List<ChatReactionResponse> latestReactions;
+
+  @override
+  @JsonKey(name: 'mark_groups')
+  final Map<String, ChatMarkGroupResponse>? markGroups;
 
   @override
   @JsonKey(name: 'member')
@@ -167,6 +178,10 @@ class ChatMessageResponse with _$ChatMessageResponse {
   @override
   @JsonKey(name: 'moderation')
   final ChatModerationV2Response? moderation;
+
+  @override
+  @JsonKey(name: 'own_marks')
+  final List<ChatOwnMarkResponse>? ownMarks;
 
   @override
   @JsonKey(name: 'own_reactions')

@@ -35,6 +35,7 @@ mixin _$Attachment {
   String? get title;
   String? get titleLink;
   String? get type;
+  AttachmentTranscriptResponse? get voiceTranscript;
 
   /// Create a copy of Attachment
   /// with the given fields replaced by the non-null parameter values.
@@ -68,7 +69,8 @@ mixin _$Attachment {
             (identical(other.thumbUrl, thumbUrl) || other.thumbUrl == thumbUrl) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.titleLink, titleLink) || other.titleLink == titleLink) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.type, type) || other.type == type) &&
+            (identical(other.voiceTranscript, voiceTranscript) || other.voiceTranscript == voiceTranscript));
   }
 
   @override
@@ -96,11 +98,12 @@ mixin _$Attachment {
     title,
     titleLink,
     type,
+    voiceTranscript,
   ]);
 
   @override
   String toString() {
-    return 'Attachment(actions: $actions, assetUrl: $assetUrl, authorIcon: $authorIcon, authorLink: $authorLink, authorName: $authorName, color: $color, custom: $custom, fallback: $fallback, fields: $fields, footer: $footer, footerIcon: $footerIcon, giphy: $giphy, imageUrl: $imageUrl, ogScrapeUrl: $ogScrapeUrl, originalHeight: $originalHeight, originalWidth: $originalWidth, pretext: $pretext, text: $text, thumbUrl: $thumbUrl, title: $title, titleLink: $titleLink, type: $type)';
+    return 'Attachment(actions: $actions, assetUrl: $assetUrl, authorIcon: $authorIcon, authorLink: $authorLink, authorName: $authorName, color: $color, custom: $custom, fallback: $fallback, fields: $fields, footer: $footer, footerIcon: $footerIcon, giphy: $giphy, imageUrl: $imageUrl, ogScrapeUrl: $ogScrapeUrl, originalHeight: $originalHeight, originalWidth: $originalWidth, pretext: $pretext, text: $text, thumbUrl: $thumbUrl, title: $title, titleLink: $titleLink, type: $type, voiceTranscript: $voiceTranscript)';
   }
 }
 
@@ -134,6 +137,7 @@ abstract mixin class $AttachmentCopyWith<$Res> {
     String? title,
     String? titleLink,
     String? type,
+    AttachmentTranscriptResponse? voiceTranscript,
   });
 }
 
@@ -171,6 +175,7 @@ class _$AttachmentCopyWithImpl<$Res> implements $AttachmentCopyWith<$Res> {
     Object? title = freezed,
     Object? titleLink = freezed,
     Object? type = freezed,
+    Object? voiceTranscript = freezed,
   }) {
     return _then(
       Attachment(
@@ -262,6 +267,10 @@ class _$AttachmentCopyWithImpl<$Res> implements $AttachmentCopyWith<$Res> {
             ? _self.type
             : type // ignore: cast_nullable_to_non_nullable
                   as String?,
+        voiceTranscript: freezed == voiceTranscript
+            ? _self.voiceTranscript
+            : voiceTranscript // ignore: cast_nullable_to_non_nullable
+                  as AttachmentTranscriptResponse?,
       ),
     );
   }

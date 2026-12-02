@@ -22,6 +22,7 @@ class SubmitActionResponse with _$SubmitActionResponse {
     this.autoRestoreWarning,
     required this.duration,
     this.item,
+    this.itemId,
   });
 
   @override
@@ -39,6 +40,10 @@ class SubmitActionResponse with _$SubmitActionResponse {
   @override
   @JsonKey(name: 'item')
   final ReviewQueueItemResponse? item;
+
+  @override
+  @JsonKey(name: 'item_id')
+  final String? itemId;
 
   Map<String, dynamic> toJson() => _$SubmitActionResponseToJson(this);
 

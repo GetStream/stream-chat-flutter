@@ -21,6 +21,7 @@ class UnreadCountsChannel with _$UnreadCountsChannel {
     required this.channelId,
     required this.hasUnread,
     required this.lastRead,
+    this.softUnread,
     required this.unreadCount,
   });
 
@@ -36,6 +37,10 @@ class UnreadCountsChannel with _$UnreadCountsChannel {
   @StreamDateTimeConverter()
   @JsonKey(name: 'last_read')
   final DateTime lastRead;
+
+  @override
+  @JsonKey(name: 'soft_unread')
+  final bool? softUnread;
 
   @override
   @JsonKey(name: 'unread_count')

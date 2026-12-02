@@ -21,6 +21,7 @@ class AIImageConfig with _$AIImageConfig {
     this.async,
     required this.enabled,
     required this.ocrRules,
+    this.ocrSeverityRules,
     required this.rules,
   });
 
@@ -35,6 +36,10 @@ class AIImageConfig with _$AIImageConfig {
   @override
   @JsonKey(name: 'ocr_rules')
   final List<OCRRule> ocrRules;
+
+  @override
+  @JsonKey(name: 'ocr_severity_rules')
+  final List<BodyguardRule>? ocrSeverityRules;
 
   @override
   @JsonKey(name: 'rules')
