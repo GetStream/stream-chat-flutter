@@ -457,48 +457,44 @@ class _AvatarPickerSheet extends StatelessWidget {
     void emit(_AvatarPickerAction action) => Navigator.of(context).pop(action);
 
     return SafeArea(
-      child: IconTheme.merge(
-        data: const IconThemeData(size: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            StreamSheetHeader(title: const Text('Edit Group Picture')),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: spacing.xxs),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _PickerTile(
-                    icon: Icon(icons.camera),
-                    label: const Text('Take Photo'),
-                    onTap: () => emit(_AvatarPickerAction.takePhoto),
-                  ),
-                  _PickerTile(
-                    icon: Icon(icons.image),
-                    label: const Text('Choose Image'),
-                    onTap: () => emit(_AvatarPickerAction.chooseImage),
-                  ),
-                  _PickerTile(
-                    icon: Icon(icons.delete),
-                    label: const Text('Reset Picture'),
-                    destructive: true,
-                    onTap: () => emit(_AvatarPickerAction.resetPicture),
-                  ),
-                ],
-              ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StreamSheetHeader(title: const Text('Edit Group Picture')),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.xxs),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _PickerTile(
+                  icon: Icon(icons.camera),
+                  label: const Text('Take Photo'),
+                  onTap: () => emit(_AvatarPickerAction.takePhoto),
+                ),
+                _PickerTile(
+                  icon: Icon(icons.image),
+                  label: const Text('Choose Image'),
+                  onTap: () => emit(_AvatarPickerAction.chooseImage),
+                ),
+                _PickerTile(
+                  icon: Icon(icons.delete),
+                  label: const Text('Reset Picture'),
+                  destructive: true,
+                  onTap: () => emit(_AvatarPickerAction.resetPicture),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// A single tappable row in [_AvatarPickerSheet]. Mirrors the `_Tile` shape
-/// used by `GroupInfoScreen` / `ChatInfoScreen` — same min tap target and
-/// content padding, with a [destructive] flag that flips the icon and
-/// label to [StreamColorScheme.accentError] via a local
-/// [StreamListTileTheme] override.
+// A tappable row of [_AvatarPickerSheet].
+//
+// If [destructive] is true, the icon and label use
+// [StreamColorScheme.accentError].
 class _PickerTile extends StatelessWidget {
   const _PickerTile({
     required this.icon,
@@ -514,15 +510,12 @@ class _PickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
     final colorScheme = context.streamColorScheme;
 
     return StreamListTileTheme(
       data: StreamListTileThemeData(
         iconColor: destructive ? .all(colorScheme.accentError) : null,
         titleColor: destructive ? .all(colorScheme.accentError) : null,
-        minTileHeight: 44,
-        contentPadding: .symmetric(horizontal: spacing.sm),
       ),
       child: StreamListTile(
         leading: icon,
