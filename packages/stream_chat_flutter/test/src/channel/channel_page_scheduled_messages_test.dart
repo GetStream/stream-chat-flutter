@@ -25,6 +25,18 @@ void main() {
     expect(list.bottom, greaterThan(bannerPill(tester).top));
   });
 
+  testWidgets('keeps the scheduled messages banner clear of the side safe area', (tester) async {
+    tester.view.padding = const FakeViewPadding(left: 120, right: 120);
+    addTearDown(tester.view.resetPadding);
+    await pumpChannelPage(tester, scheduledMessages: [scheduledMessage()]);
+
+    final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    final insetLeft = 120 / tester.view.devicePixelRatio;
+    final banner = bannerPill(tester);
+    expect(banner.left, greaterThanOrEqualTo(insetLeft));
+    expect(banner.right, lessThanOrEqualTo(width - insetLeft));
+  });
+
   testWidgets('adds no space above the composer without scheduled messages', (tester) async {
     await pumpChannelPage(tester);
 

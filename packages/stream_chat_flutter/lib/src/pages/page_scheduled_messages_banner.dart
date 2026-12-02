@@ -45,10 +45,15 @@ class PageScheduledMessagesBanner extends StatelessWidget {
       listenable: controller,
       builder: (context, banner) => controller.isEditing ? const SizedBox.shrink() : banner!,
       // Built once, so typing doesn't rebuild it.
-      child: StreamScheduledMessagesBanner(
-        parentId: parentId,
-        onTap: onTap,
-        margin: EdgeInsetsDirectional.fromSTEB(spacing.md, 0, spacing.md, bottom),
+      // Clears the side insets, like the composer below it.
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: StreamScheduledMessagesBanner(
+          parentId: parentId,
+          onTap: onTap,
+          margin: EdgeInsetsDirectional.fromSTEB(spacing.md, 0, spacing.md, bottom),
+        ),
       ),
     );
   }
