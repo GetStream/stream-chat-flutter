@@ -133,27 +133,24 @@ class _ScheduleTimeSheetState extends State<_ScheduleTimeSheet> {
                     padding: contentPadding,
                     child: StreamInlineNotification(type: .error, title: Text(errorText)),
                   ),
-                IconTheme.merge(
-                  data: const IconThemeData(size: 20),
-                  child: Padding(
-                    padding: .symmetric(horizontal: spacing.xxs),
-                    child: Column(
-                      mainAxisSize: .min,
-                      children: [
-                        _SchedulePickerRow(
-                          icon: Icon(icons.calendar),
-                          label: Text(translations.dateLabel),
-                          value: Text(date, style: valueStyle),
-                          onTap: _pickDate,
-                        ),
-                        _SchedulePickerRow(
-                          icon: Icon(icons.clock),
-                          label: Text(translations.timeLabel),
-                          value: Text(time, style: valueStyle),
-                          onTap: _pickTime,
-                        ),
-                      ],
-                    ),
+                Padding(
+                  padding: .symmetric(horizontal: spacing.xxs),
+                  child: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      _SchedulePickerRow(
+                        icon: Icon(icons.calendar),
+                        label: Text(translations.dateLabel),
+                        value: Text(date, style: valueStyle),
+                        onTap: _pickDate,
+                      ),
+                      _SchedulePickerRow(
+                        icon: Icon(icons.clock),
+                        label: Text(translations.timeLabel),
+                        value: Text(time, style: valueStyle),
+                        onTap: _pickTime,
+                      ),
+                    ],
                   ),
                 ),
                 Padding(
@@ -278,15 +275,7 @@ class _SchedulePickerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
-
-    return StreamListTileTheme(
-      data: StreamListTileThemeData(
-        minTileHeight: 48,
-        contentPadding: .symmetric(horizontal: spacing.sm),
-      ),
-      child: StreamListTile(leading: icon, title: label, trailing: value, onTap: onTap),
-    );
+    return StreamListTile(leading: icon, title: label, trailing: value, onTap: onTap);
   }
 }
 
