@@ -25,6 +25,11 @@
 ✅ Added
 
 - Added a `databaseNamePrefix` parameter to `StreamChatPersistenceClient` to keep the offline data of apps that share storage apart, such as two web apps on one origin.
+- Message marks are now kept in the local cache.
+
+🐞 Fixed
+
+- Removed the `sqlite3_flutter_libs` dependency, which conflicted with `drift_flutter` 0.3 and bundled a second copy of SQLite.
 
 ## 10.7.0
 

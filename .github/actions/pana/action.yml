@@ -1,28 +1,23 @@
 name: Pana Workflow
-description: 'Run pana package analysis and verify the score meets the minimum threshold'
+description: Scores a package with pana and fails below a minimum.
 
 inputs:
   min_score:
+    description: The lowest acceptable pana score.
     required: false
-    type: number
-    default: 100
-  pana_version:
-    required: false
-    type: string
-  runs_on:
-    required: false
-    type: string
-    default: "ubuntu-latest"
+    default: "100"
   working_directory:
+    description: The package to score, relative to the repository root.
     required: false
-    type: string
     default: "."
 
 runs:
   using: "composite"
   steps:
-    - name: Temporary Override Local Dependencies
-      uses: mikefarah/yq@master
+    # Pana resolves the package on its own, so a dependency on a sibling package would come from pub.dev and miss
+    # the changes in this checkout. Point it at the sibling's directory instead.
+    - name: 🔗 Resolve Sibling Packages From The Checkout
+      uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
       with:
         cmd: |
           yq eval '.dependencies.stream_chat_flutter = {"path": "../stream_chat_flutter"}' -i packages/stream_chat_localizations/pubspec.yaml
@@ -30,19 +25,22 @@ runs:
           yq eval '.dependencies.stream_chat_flutter_core = {"path": "../stream_chat_flutter_core"}' -i packages/stream_chat_flutter/pubspec.yaml
           yq eval '.dependencies.stream_chat = {"path": "../stream_chat"}' -i packages/stream_chat_persistence/pubspec.yaml
 
-    - name: Install Flutter
+    - name: 🐦 Setup Flutter
       uses: ./.github/actions/setup-flutter
 
-    - name: Install Pana
-      working-directory: ${{ inputs.working_directory }}
+    # The latest, as pub.dev scores with it.
+    - name: 📦 Install Pana
       shell: bash
-      run: flutter pub global activate pana ${{inputs.pana_version}}
+      run: flutter pub global activate pana
 
-    - name: Verify Pana Score
+    - name: 📊 Verify Pana Score
       working-directory: ${{ inputs.working_directory }}
       shell: bash
+      env:
+        MIN_SCORE: ${{ inputs.min_score }}
+        PROJECT_ROOT: ${{ github.workspace }}
       run: |
-        PANA=$(pana . --no-warning --project-root "${{ github.workspace }}"); PANA_SCORE=$(echo $PANA | sed -n "s/.*Points: \([0-9]*\)\/\([0-9]*\)./\1\/\2/p")
+        PANA=$(pana . --no-warning --project-root "$PROJECT_ROOT"); PANA_SCORE=$(echo $PANA | sed -n "s/.*Points: \([0-9]*\)\/\([0-9]*\)./\1\/\2/p")
         echo "Score: $PANA_SCORE"
         IFS='/'; read -a SCORE_ARR <<< "$PANA_SCORE"; SCORE=SCORE_ARR[0];
-        if (( $SCORE < ${{inputs.min_score}} )); then echo "The minimum score of ${{inputs.min_score}} was not met!"; exit 1; fi
+        if (( $SCORE < MIN_SCORE )); then echo "The minimum score of $MIN_SCORE was not met!"; exit 1; fi
