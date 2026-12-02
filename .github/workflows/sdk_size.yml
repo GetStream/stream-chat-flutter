@@ -98,7 +98,7 @@ jobs:
       - name: 🍎 Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
-          xcode-version: "26.6"
+          xcode-version: "26.3"
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
