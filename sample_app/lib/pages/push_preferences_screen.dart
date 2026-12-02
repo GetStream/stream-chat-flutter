@@ -154,7 +154,7 @@ class _PushPreferencesScreenState extends State<PushPreferencesScreen> {
                 if (schedule.quietHours.length < _maxQuietHoursRules)
                   StreamListTile(
                     enabled: enabled,
-                    leading: Icon(icons.plus, size: 24),
+                    leading: Icon(icons.plus),
                     title: const Text('Add quiet hours'),
                     onTap: () => _editRule(context, schedule),
                   ),

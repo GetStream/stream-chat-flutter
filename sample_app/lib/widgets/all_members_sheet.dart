@@ -199,46 +199,43 @@ class ContactDetailSheet extends StatelessWidget {
     void emit(ContactDetailAction action) => Navigator.of(context).pop(action);
 
     return SafeArea(
-      child: IconTheme.merge(
-        data: const IconThemeData(size: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: spacing.xl, horizontal: spacing.sm),
-              child: _ContactDetailHeader(user: user),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: spacing.xl, horizontal: spacing.sm),
+            child: _ContactDetailHeader(user: user),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.xxs),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ActionTile(
+                  icon: Icon(icons.messageBubble),
+                  label: const Text('Send Direct Message'),
+                  onTap: () => emit(SendDirectMessage(user: user)),
+                ),
+                // Reactively flip Mute / Unmute as the global mute list
+                // updates — emits MuteUser when not yet muted.
+                BetterStreamBuilder<bool>(
+                  stream: client.userMutedStream(user.id),
+                  initialData: client.isUserMuted(user.id),
+                  builder: (context, isMuted) => _ActionTile(
+                    icon: Icon(isMuted ? icons.audio : icons.mute),
+                    label: Text(isMuted ? 'Unmute User' : 'Mute User'),
+                    onTap: () => emit(isMuted ? UnmuteUser(user: user) : MuteUser(user: user)),
+                  ),
+                ),
+                _ActionTile(
+                  icon: Icon(icons.noSign),
+                  label: const Text('Block User'),
+                  onTap: () => emit(BlockUser(user: user)),
+                ),
+              ],
             ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: spacing.xxs),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _ActionTile(
-                    icon: Icon(icons.messageBubble),
-                    label: const Text('Send Direct Message'),
-                    onTap: () => emit(SendDirectMessage(user: user)),
-                  ),
-                  // Reactively flip Mute / Unmute as the global mute list
-                  // updates — emits MuteUser when not yet muted.
-                  BetterStreamBuilder<bool>(
-                    stream: client.userMutedStream(user.id),
-                    initialData: client.isUserMuted(user.id),
-                    builder: (context, isMuted) => _ActionTile(
-                      icon: Icon(isMuted ? icons.audio : icons.mute),
-                      label: Text(isMuted ? 'Unmute User' : 'Mute User'),
-                      onTap: () => emit(isMuted ? UnmuteUser(user: user) : MuteUser(user: user)),
-                    ),
-                  ),
-                  _ActionTile(
-                    icon: Icon(icons.noSign),
-                    label: const Text('Block User'),
-                    onTap: () => emit(BlockUser(user: user)),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -295,18 +292,10 @@ class _ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
-
-    return StreamListTileTheme(
-      data: StreamListTileThemeData(
-        minTileHeight: 44, // Matches the design's tap target size for action rows
-        contentPadding: .symmetric(horizontal: spacing.sm),
-      ),
-      child: StreamListTile(
-        leading: icon,
-        title: label,
-        onTap: onTap,
-      ),
+    return StreamListTile(
+      leading: icon,
+      title: label,
+      onTap: onTap,
     );
   }
 }

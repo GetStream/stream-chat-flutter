@@ -241,8 +241,7 @@ class LeftDrawer extends StatelessWidget {
               child: Column(
                 children: [
                   StreamListTile(
-                    contentPadding: EdgeInsets.symmetric(horizontal: spacing.sm, vertical: spacing.xxxs),
-                    leading: Icon(icons.edit, size: 24),
+                    leading: Icon(icons.edit),
                     title: const Text('New direct message'),
                     onTap: () {
                       Navigator.of(context).pop();
@@ -250,8 +249,7 @@ class LeftDrawer extends StatelessWidget {
                     },
                   ),
                   StreamListTile(
-                    contentPadding: EdgeInsets.symmetric(horizontal: spacing.sm, vertical: spacing.xxxs),
-                    leading: Icon(icons.users, size: 24),
+                    leading: Icon(icons.users),
                     title: const Text('New group'),
                     onTap: () {
                       Navigator.of(context).pop();
@@ -272,10 +270,9 @@ class LeftDrawer extends StatelessWidget {
               child: Column(
                 children: [
                   StreamListTile(
-                    contentPadding: EdgeInsets.symmetric(horizontal: spacing.sm, vertical: spacing.xxxs),
-                    leading: Icon(icons.bell, size: 24),
+                    leading: Icon(icons.bell),
                     title: const Text('Notifications'),
-                    trailing: Icon(icons.chevronRight, size: 20, color: colorScheme.textTertiary),
+                    trailing: Icon(icons.chevronRight, color: colorScheme.textTertiary),
                     onTap: () {
                       Navigator.of(context).pop();
                       Navigator.of(context).push(
@@ -284,10 +281,9 @@ class LeftDrawer extends StatelessWidget {
                     },
                   ),
                   StreamListTile(
-                    contentPadding: EdgeInsets.symmetric(horizontal: spacing.sm, vertical: spacing.xxxs),
-                    leading: Icon(icons.settings, size: 24),
+                    leading: Icon(icons.settings),
                     title: const Text('Configuration'),
-                    trailing: Icon(icons.chevronRight, size: 20, color: colorScheme.textTertiary),
+                    trailing: Icon(icons.chevronRight, color: colorScheme.textTertiary),
                     onTap: () {
                       Navigator.of(context).pop();
                       Navigator.of(context).push(
@@ -308,19 +304,20 @@ class LeftDrawer extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: StreamListTile(
-                      contentPadding: EdgeInsets.symmetric(horizontal: spacing.sm, vertical: spacing.xxxs),
-                      leading: Icon(icons.leave, size: 24, color: colorScheme.accentError),
-                      title: Text(
-                        'Sign out',
-                        style: textTheme.bodyDefault.copyWith(color: colorScheme.accentError),
+                    child: StreamListTileTheme(
+                      data: StreamListTileThemeData(
+                        iconColor: .all(colorScheme.accentError),
+                        titleColor: .all(colorScheme.accentError),
                       ),
-                      titleTextStyle: textTheme.bodyDefault.copyWith(color: colorScheme.accentError),
-                      onTap: () async {
-                        final router = GoRouter.of(context);
-                        await authController.disconnect();
-                        router.goNamed(Routes.CHOOSE_USER.name);
-                      },
+                      child: StreamListTile(
+                        leading: Icon(icons.leave),
+                        title: const Text('Sign out'),
+                        onTap: () async {
+                          final router = GoRouter.of(context);
+                          await authController.disconnect();
+                          router.goNamed(Routes.CHOOSE_USER.name);
+                        },
+                      ),
                     ),
                   ),
                   IconButton(

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../stream_chat_flutter.dart';
+import '../../utils/playback_start_tracker.dart';
 
 /// Plays a chat video attachment inside a [StreamMediaGalleryPreview].
 ///
@@ -42,10 +43,12 @@ class StreamVideoPlayer extends StatelessWidget {
     required Attachment attachment,
     required int pageIndex,
     bool autoplay = false,
+    OnPlaybackStarted? onPlaybackStarted,
   }) : props = StreamVideoPlayerProps(
          attachment: attachment,
          pageIndex: pageIndex,
          autoplay: autoplay,
+         onPlaybackStarted: onPlaybackStarted,
        );
 
   /// The properties that configure this video player.
@@ -75,6 +78,7 @@ class StreamVideoPlayerProps {
     required this.attachment,
     required this.pageIndex,
     this.autoplay = false,
+    this.onPlaybackStarted,
   });
 
   /// The video attachment to play.
@@ -90,6 +94,13 @@ class StreamVideoPlayerProps {
   /// Whether playback should auto-start the first time this page becomes
   /// active. Already-paused-by-user state is preserved on re-activation.
   final bool autoplay;
+
+  /// Called each time playback starts.
+  ///
+  /// Covers playback started from the controls and from [autoplay]. A custom
+  /// player built through [StreamComponentFactory] must call it, with
+  /// [attachment] in the [PlaybackStartedDetails], to mark its videos played.
+  final OnPlaybackStarted? onPlaybackStarted;
 }
 
 /// Video player used on Android, iOS, macOS, and web inside a
@@ -129,8 +140,9 @@ class _StreamVideoPlayerDefaultState extends State<DefaultStreamVideoPlayer>
     with
         StreamVideoPlayerActivityMixin<DefaultStreamVideoPlayer>,
         AutomaticKeepAliveClientMixin<DefaultStreamVideoPlayer> {
-  final _player = _ChewieVideoPlayer();
   Object? _error;
+  late final _player = _ChewieVideoPlayer(onChanged: _handlePlayerChanged);
+  late final _playbackTracker = PlaybackStartTracker<Attachment>(onStarted: _handlePlaybackStarted);
 
   @override
   int get pageIndex => widget.pageIndex;
@@ -175,6 +187,22 @@ class _StreamVideoPlayerDefaultState extends State<DefaultStreamVideoPlayer>
     }
   }
 
+  void _handlePlayerChanged() {
+    final playing = _player.isPlaying ? widget.attachment : null;
+    _playbackTracker.handleUpdate(
+      playing: playing,
+      position: _player.position,
+    );
+  }
+
+  void _handlePlaybackStarted(Attachment attachment) {
+    final onPlaybackStarted = widget.props.onPlaybackStarted;
+    if (onPlaybackStarted == null) return;
+
+    final details = PlaybackStartedDetails(attachment: attachment);
+    onPlaybackStarted(details);
+  }
+
   @override
   void dispose() {
     _player.dispose();
@@ -196,6 +224,11 @@ class _StreamVideoPlayerDefaultState extends State<DefaultStreamVideoPlayer>
 /// [controller] is the public ready signal — non-null once [open]
 /// resolves successfully, null while loading or after [dispose].
 class _ChewieVideoPlayer {
+  _ChewieVideoPlayer({required this.onChanged});
+
+  /// Called whenever the video's position or playing state changes.
+  final VoidCallback onChanged;
+
   VideoPlayerController? _video;
   ChewieController? _chewie;
   bool _disposed = false;
@@ -209,6 +242,9 @@ class _ChewieVideoPlayer {
 
   /// Whether the underlying video player is currently playing.
   bool get isPlaying => _video?.value.isPlaying ?? false;
+
+  /// The current playback position, or zero until [open] resolves.
+  Duration get position => _video?.value.position ?? Duration.zero;
 
   /// Initialises the controller pair for [attachment]. Throws when there
   /// is no usable source URL.
@@ -233,6 +269,7 @@ class _ChewieVideoPlayer {
     }
 
     _video = video;
+    _video?.addListener(onChanged);
     _chewie = ChewieController(
       videoPlayerController: video,
       autoInitialize: true,
@@ -249,6 +286,7 @@ class _ChewieVideoPlayer {
   /// Releases both controllers.
   void dispose() {
     _disposed = true;
+    _video?.removeListener(onChanged);
     _chewie?.dispose();
     _video?.dispose();
   }

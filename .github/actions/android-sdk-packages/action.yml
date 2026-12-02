@@ -37,7 +37,7 @@ runs:
   steps:
     # The emulator the E2E batches run on and the snapshot is saved for. One place, so the batches and
     # the job that saves the snapshot can't drift apart and silently miss it.
-    - name: Emulator config
+    - name: 📱 Emulator Config
       id: config
       shell: bash
       env:
@@ -50,7 +50,8 @@ runs:
           echo "cores=4"
           echo "emulator-options=-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-metrics"
         } >> "$GITHUB_OUTPUT"
-    - name: Install the emulator and the system image
+
+    - name: 📱 Install the Emulator and the System Image
       shell: bash
       env:
         API_LEVEL: ${{ steps.config.outputs.api-level }}
@@ -66,7 +67,8 @@ runs:
         done
         echo "::error::Could not install ${packages[*]}"
         exit 1
-    - name: AVD cache key
+
+    - name: 📱 AVD Cache Key
       id: key
       shell: bash
       env:

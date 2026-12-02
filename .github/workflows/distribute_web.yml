@@ -26,10 +26,6 @@ on:
           - beta
           - prod
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -42,7 +38,7 @@ jobs:
     outputs:
       flavor: ${{ steps.flavor.outputs.flavor }}
     steps:
-      - name: Pick Flavor
+      - name: 🎯 Pick Flavor
         id: flavor
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,9 +76,12 @@ jobs:
     name: Deploy to flutter.getstream.io
     needs: flavor
     if: needs.flavor.outputs.flavor != ''
-    runs-on:
-      group: github-public-amd64
+    runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Per flavor, and never cancelled: a cancelled rsync leaves that flavor half-uploaded.
+    concurrency:
+      group: ${{ github.workflow }}-${{ needs.flavor.outputs.flavor }}
+      cancel-in-progress: false
     environment:
       name: flutter-web
       url: ${{ steps.target.outputs.url }}
@@ -90,25 +89,28 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
 
-      - name: "Install Tools"
+      - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: "Bootstrap Workspace"
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - name: Target
+      - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@932fb06e4555b3556f211147f8915ce8a6bd0a6c
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
         with:
           app: chat
           flavor: ${{ needs.flavor.outputs.flavor }}
 
-      - name: Build
+      - name: 🏗️ Build
         working-directory: sample_app
         env:
           BUILD_ARGS: ${{ steps.target.outputs.build-args }}
@@ -116,8 +118,8 @@ jobs:
           read -ra args <<< "$BUILD_ARGS"
           flutter build web --release "${args[@]}"
 
-      - name: Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@932fb06e4555b3556f211147f8915ce8a6bd0a6c
+      - name: 🚀 Deploy
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}

@@ -38,6 +38,7 @@ ChannelConfig _$ChannelConfigFromJson(Map<String, dynamic> json) => ChannelConfi
   deliveryEvents: json['delivery_events'] as bool? ?? false,
   sharedLocations: json['shared_locations'] as bool? ?? false,
   voiceTranscription: json['voice_transcription'] as bool? ?? false,
+  markTypes: (json['mark_types'] as List<dynamic>?)?.map((e) => e as MessageMarkType).toList() ?? const [],
   scheduledMessagesMaxPerChannel: (json['scheduled_messages_max_per_channel'] as num?)?.toInt(),
   scheduledMessagesMaxPerUser: (json['scheduled_messages_max_per_user'] as num?)?.toInt(),
   scheduledMessagesMinLeadTime: _$JsonConverterFromJson<num, Duration>(
@@ -76,6 +77,7 @@ Map<String, dynamic> _$ChannelConfigToJson(ChannelConfig instance) => <String, d
   'delivery_events': instance.deliveryEvents,
   'shared_locations': instance.sharedLocations,
   'voice_transcription': instance.voiceTranscription,
+  'mark_types': instance.markTypes,
   'scheduled_messages_max_per_channel': instance.scheduledMessagesMaxPerChannel,
   'scheduled_messages_max_per_user': instance.scheduledMessagesMaxPerUser,
   'scheduled_messages_min_lead_time_seconds': _$JsonConverterToJson<num, Duration>(
