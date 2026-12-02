@@ -4379,6 +4379,79 @@ void main() {
       verify(() => client.translateMessage(messageId, language)).called(1);
     });
 
+    group('`.transcribeMessage`', () {
+      const transcribed = AttachmentTranscript(
+        status: TranscriptStatus.completed,
+        text: 'Hi',
+      );
+
+      final message = Message(
+        id: 'test-message-id',
+        attachments: [
+          Attachment(id: 'untranscribed', type: AttachmentType.voiceRecording),
+          Attachment(
+            id: 'transcribed',
+            type: AttachmentType.voiceRecording,
+            voiceTranscript: transcribed,
+          ),
+          Attachment(id: 'image', type: AttachmentType.image),
+        ],
+      );
+
+      List<AttachmentTranscript?> transcriptsInState() {
+        final stored = channel.state!.messages.firstWhere(
+          (it) => it.id == message.id,
+        );
+
+        return [...stored.attachments.map((it) => it.voiceTranscript)];
+      }
+
+      test('marks the recordings without a transcript as pending', () async {
+        final request = Completer<EmptyResponse>();
+        when(() => client.transcribeMessage(message.id)).thenAnswer(
+          (_) => request.future,
+        );
+
+        final response = channel.transcribeMessage(message);
+
+        expect(transcriptsInState(), [
+          const AttachmentTranscript(status: TranscriptStatus.pending),
+          transcribed,
+          null,
+        ]);
+
+        request.complete(EmptyResponse());
+        await response;
+
+        verify(() => client.transcribeMessage(message.id)).called(1);
+      });
+
+      test('restores the message if the request fails', () async {
+        when(() => client.transcribeMessage(message.id)).thenThrow(
+          StreamChatNetworkError(ChatErrorCode.inputError),
+        );
+
+        await expectLater(
+          channel.transcribeMessage(message),
+          throwsA(isA<StreamChatNetworkError>()),
+        );
+
+        expect(transcriptsInState(), [null, transcribed, null]);
+      });
+
+      test('leaves the state alone when every recording has a transcript', () async {
+        final done = message.copyWith(attachments: [message.attachments[1]]);
+        when(() => client.transcribeMessage(done.id)).thenAnswer(
+          (_) async => EmptyResponse(),
+        );
+
+        await channel.transcribeMessage(done);
+
+        expect(channel.state!.messages, isNot(contains(done)));
+        verify(() => client.transcribeMessage(done.id)).called(1);
+      });
+    });
+
     group('`.query`', () {
       test('should work fine', () async {
         final channelState = _generateChannelState(channelId, channelType);

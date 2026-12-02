@@ -2141,6 +2141,40 @@ class Channel {
     return response;
   }
 
+  /// Transcribes the voice recordings in [message].
+  ///
+  /// {@macro transcribeMessage}
+  ///
+  /// The recordings without a transcript are marked as pending in this
+  /// channel's state right away, and [message] is restored if the request
+  /// fails.
+  Future<EmptyResponse> transcribeMessage(Message message) async {
+    _checkInitialized();
+
+    bool isUntranscribed(Attachment attachment) {
+      if (attachment.type != AttachmentType.voiceRecording) return false;
+      return attachment.voiceTranscript == null;
+    }
+
+    const pending = AttachmentTranscript(status: TranscriptStatus.pending);
+    final marksPending = message.attachments.any(isUntranscribed);
+    if (marksPending) {
+      final attachments = message.attachments.map((attachment) {
+        if (!isUntranscribed(attachment)) return attachment;
+        return attachment.copyWith(voiceTranscript: pending);
+      }).toList();
+
+      state?.updateMessage(message.copyWith(attachments: attachments));
+    }
+
+    try {
+      return await _client.transcribeMessage(message.id);
+    } catch (_) {
+      if (marksPending) state?.replaceMessage(message);
+      rethrow;
+    }
+  }
+
   /// Creates a new channel.
   Future<ChannelState> create() => query(state: false);
 

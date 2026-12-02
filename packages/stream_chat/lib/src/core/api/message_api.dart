@@ -1,3 +1,6 @@
+/// @docImport '../models/attachment.dart';
+library;
+
 import 'dart:convert';
 
 import '../http/stream_http_client.dart';
@@ -289,6 +292,18 @@ class MessageApi {
       data: {'language': language},
     );
     return TranslateMessageResponse.fromJson(response.data);
+  }
+
+  /// Transcribes the voice recordings in message [messageId].
+  ///
+  /// {@template transcribeMessage}
+  /// Completes before the transcripts are ready, which later arrive on each
+  /// recording's [Attachment.voiceTranscript]. Recordings that already have a
+  /// transcript are skipped.
+  /// {@endtemplate}
+  Future<EmptyResponse> transcribeMessage(String messageId) async {
+    final response = await _client.post('/messages/$messageId/transcribe');
+    return EmptyResponse.fromJson(response.data);
   }
 
   /// Lists all the message replies for the [parentId]

@@ -41,6 +41,7 @@ export 'src/core/models/app_settings.dart';
 export 'src/core/models/attachment.dart';
 export 'src/core/models/attachment_file.dart';
 export 'src/core/models/attachment_giphy_info.dart';
+export 'src/core/models/attachment_transcript.dart';
 export 'src/core/models/banned_user.dart';
 export 'src/core/models/channel_config.dart';
 export 'src/core/models/channel_model.dart';

@@ -8,6 +8,7 @@ import '../api/responses.dart';
 import '../util/serializer.dart';
 import 'action.dart';
 import 'attachment_file.dart';
+import 'attachment_transcript.dart';
 
 part 'attachment.g.dart';
 
@@ -37,6 +38,7 @@ class Attachment extends Equatable {
     this.actions = const [],
     this.originalWidth,
     this.originalHeight,
+    this.voiceTranscript,
     Map<String, Object?> extraData = const {},
     this.file,
     this.uploadState = const UploadState.preparing(),
@@ -148,6 +150,11 @@ class Attachment extends Equatable {
   /// The original height of the attached image.
   final int? originalHeight;
 
+  /// The transcript of this voice recording.
+  ///
+  /// Null until transcription of the recording starts.
+  final AttachmentTranscript? voiceTranscript;
+
   final Uri? localUri;
 
   /// The file present inside this attachment.
@@ -200,6 +207,7 @@ class Attachment extends Equatable {
     'actions',
     'original_width',
     'original_height',
+    'voice_transcript',
   ];
 
   /// Known db specific top level fields.
@@ -245,6 +253,7 @@ class Attachment extends Equatable {
     List<Action>? actions,
     int? originalWidth,
     int? originalHeight,
+    AttachmentTranscript? voiceTranscript,
     AttachmentFile? file,
     UploadState? uploadState,
     Map<String, Object?>? extraData,
@@ -270,6 +279,7 @@ class Attachment extends Equatable {
     actions: actions ?? this.actions,
     originalWidth: originalWidth ?? this.originalWidth,
     originalHeight: originalHeight ?? this.originalHeight,
+    voiceTranscript: voiceTranscript ?? this.voiceTranscript,
     file: file ?? this.file,
     uploadState: uploadState ?? this.uploadState,
     extraData: extraData ?? this.extraData,
@@ -298,6 +308,7 @@ class Attachment extends Equatable {
       actions: other.actions,
       originalWidth: other.originalWidth,
       originalHeight: other.originalHeight,
+      voiceTranscript: other.voiceTranscript,
       file: other.file,
       uploadState: other.uploadState,
       extraData: other.extraData,
@@ -327,6 +338,7 @@ class Attachment extends Equatable {
     actions,
     originalWidth,
     originalHeight,
+    voiceTranscript,
     file,
     uploadState,
     extraData,

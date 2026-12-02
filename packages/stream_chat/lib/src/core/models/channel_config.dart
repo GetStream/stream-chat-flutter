@@ -38,6 +38,7 @@ class ChannelConfig {
     this.markMessagesPending = false,
     this.deliveryEvents = false,
     this.sharedLocations = false,
+    this.voiceTranscription = false,
     this.scheduledMessagesMaxPerChannel,
     this.scheduledMessagesMaxPerUser,
     this.scheduledMessagesMinLeadTime,
@@ -133,6 +134,9 @@ class ChannelConfig {
 
   /// True if shared locations are enabled for this channel.
   final bool sharedLocations;
+
+  /// Whether voice recordings in this channel are transcribed automatically.
+  final bool voiceTranscription;
 
   /// The limit on the current user's scheduled messages in each channel.
   ///
