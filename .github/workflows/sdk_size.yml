@@ -48,10 +48,6 @@ jobs:
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
-        with:
-          # Pinned, so a Flutter release doesn't change the sizes. Bump it on
-          # purpose; the next push to master then stores a new benchmark.
-          flutter-version: "3.50.0"
 
       - name: 🤖 Install Android NDK
         uses: ./.github/actions/install-android-ndk
@@ -106,10 +102,6 @@ jobs:
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
-        with:
-          # Pinned, so a Flutter release doesn't change the sizes. Bump it on
-          # purpose; the next push to master then stores a new benchmark.
-          flutter-version: "3.50.0"
 
       - name: 📏 Measure App Size
         run: dart run metrics/sdk_size/tool/measure.dart --platform ios
