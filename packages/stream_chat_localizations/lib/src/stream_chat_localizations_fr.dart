@@ -831,6 +831,32 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String translatedFromLanguageText(String languageCode) => 'Traduit de ${_languageNameFr(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transcription';
+
+  @override
+  String get transcribeLabel => 'Transcrire';
+
+  @override
+  String get transcribingLabel => 'Transcription en cours…';
+
+  @override
+  String get noSpeechDetectedLabel => 'Aucune parole détectée';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transcription indisponible';
+
+  @override
+  String get viewFullTranscriptLabel => 'Voir la transcription complète';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transcrit en ${languageCodes.map(_languageNameFr).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'Impossible de transcrire le message vocal';
+
+  @override
   String get createPollPromptLabel => 'Créez un sondage et laissez tout le monde voter !';
 
   @override

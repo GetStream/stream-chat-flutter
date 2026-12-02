@@ -828,6 +828,32 @@ Não é possível adicionar mais de $limit arquivos de uma vez
   String translatedFromLanguageText(String languageCode) => 'Traduzido de ${_languageNamePt(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transcrição';
+
+  @override
+  String get transcribeLabel => 'Transcrever';
+
+  @override
+  String get transcribingLabel => 'Transcrevendo…';
+
+  @override
+  String get noSpeechDetectedLabel => 'Nenhuma fala detectada';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transcrição indisponível';
+
+  @override
+  String get viewFullTranscriptLabel => 'Ver transcrição completa';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transcrito em ${languageCodes.map(_languageNamePt).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'Não foi possível transcrever a mensagem de voz';
+
+  @override
   String get createPollPromptLabel => 'Crie uma enquete e deixe todos votarem!';
 
   @override

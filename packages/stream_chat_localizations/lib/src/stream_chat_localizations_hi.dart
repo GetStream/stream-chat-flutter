@@ -827,6 +827,32 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => '${_languageNameHi(languageCode)} से अनुवादित';
 
   @override
+  String get transcriptLabel => 'ट्रांसक्रिप्ट';
+
+  @override
+  String get transcribeLabel => 'ट्रांसक्राइब करें';
+
+  @override
+  String get transcribingLabel => 'ट्रांसक्राइब हो रहा है…';
+
+  @override
+  String get noSpeechDetectedLabel => 'कोई आवाज़ नहीं मिली';
+
+  @override
+  String get transcriptUnavailableLabel => 'ट्रांसक्रिप्ट उपलब्ध नहीं है';
+
+  @override
+  String get viewFullTranscriptLabel => 'पूरा ट्रांसक्रिप्ट देखें';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return '${languageCodes.map(_languageNameHi).join(', ')} में ट्रांसक्राइब किया गया';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'वॉइस मैसेज ट्रांसक्राइब नहीं हो सका';
+
+  @override
   String get createPollPromptLabel => 'पोल बनाएं और सबको वोट करने दें!';
 
   @override

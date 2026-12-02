@@ -1094,6 +1094,62 @@ void main() {
       );
 
       testWidgets(
+        'keeps what is typed when a transcript arrives for the message being edited',
+        (tester) async {
+          Message voiceNote({required String url, AttachmentTranscript? transcript}) {
+            return Message(
+              id: 'editing-msg-id',
+              text: 'Caption',
+              user: User(id: 'user-id'),
+              attachments: [
+                Attachment(
+                  type: AttachmentType.voiceRecording,
+                  assetUrl: url,
+                  uploadState: const UploadState.success(),
+                  voiceTranscript: transcript,
+                ),
+              ],
+            );
+          }
+
+          final controller = StreamMessageComposerController()
+            ..editMessage(voiceNote(url: 'https://cdn.example.com/voice.m4a?Signature=a'));
+          addTearDown(controller.dispose);
+
+          await tester.pumpWidget(
+            MaterialApp(
+              home: StreamChat(
+                client: client,
+                child: StreamChannel(
+                  channel: channel,
+                  child: Scaffold(
+                    bottomNavigationBar: StreamMessageComposer(
+                      messageComposerController: controller,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          controller.text = 'Caption, edited';
+          eventController.add(
+            Event(
+              type: EventType.messageUpdated,
+              message: voiceNote(
+                url: 'https://cdn.example.com/voice.m4a?Signature=b',
+                transcript: const AttachmentTranscript(status: TranscriptStatus.completed, text: 'Hi'),
+              ),
+            ),
+          );
+          await tester.pump();
+
+          expect(controller.message.text, 'Caption, edited');
+        },
+      );
+
+      testWidgets(
         'cancels edit on message.deleted event',
         (tester) async {
           final existingMessage = Message(

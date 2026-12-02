@@ -826,6 +826,32 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => 'Übersetzt aus ${_languageNameDe(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transkript';
+
+  @override
+  String get transcribeLabel => 'Transkribieren';
+
+  @override
+  String get transcribingLabel => 'Wird transkribiert…';
+
+  @override
+  String get noSpeechDetectedLabel => 'Keine Sprache erkannt';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transkript nicht verfügbar';
+
+  @override
+  String get viewFullTranscriptLabel => 'Vollständiges Transkript anzeigen';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transkribiert auf ${languageCodes.map(_languageNameDe).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'Die Sprachnachricht konnte nicht transkribiert werden';
+
+  @override
   String get createPollPromptLabel => 'Erstelle eine Umfrage und lass alle abstimmen!';
 
   @override

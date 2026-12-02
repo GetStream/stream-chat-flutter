@@ -13,13 +13,15 @@
 - Added marking another user's voice recording or video as played once the current user plays it from a message.
 - Added `onPlaybackStarted` to `StreamVoiceRecordingAttachmentPlaylist`, `StreamMediaGalleryPreview`, `StreamMediaGalleryPreviewItem` and `StreamVideoPlayer`, and `onAttachmentPlaybackStarted` to `VoiceRecordingAttachmentPlaylistBuilder`, called when an attachment starts playing. A custom video player or gallery preview calls it for its videos to be marked played.
 - Added `StreamLinkHandler` and `StreamChatConfigurationData.linkHandler`, which open the links tapped in messages, link previews, file attachments and AI replies.
+- Added voice message transcripts under the player, and a "Transcribe" link where the user can ask for one, shown with `StreamVoiceTranscript`.
+- Added `StreamVoiceRecordingAttachmentThemeData.transcriptStyle`, and `showTranscriptLanguages` on `StreamVoiceRecordingAttachmentPlaylist` and `VoiceRecordingAttachmentPlaylistBuilder`.
 
 🔄 Changed
 
 - A video attachment's thumbnail is generated from its local file when it has one, and otherwise from its `asset_url`, which is only fetched over `http` or `https`.
 - `StreamChannelPage` and `StreamThreadPage` show the scheduled messages banner above their composer, and schedule the message, uploading its attachments first, on a long press of send, in channels where the user can schedule messages. Turn both off with `StreamChatConfigurationData.scheduledMessagesEnabled`.
 - A class that implements or directly extends `Translations` or `AccessibilityTranslations` must add the scheduled message strings; extending `DefaultTranslations` or `DefaultAccessibilityTranslations` provides them.
-- A class that implements or directly extends `Translations`, `StreamChatLocalizations` or `GlobalStreamChatLocalizations` must add `messagePlayedLabel` and `messagePlayedByLabel`; extending `DefaultTranslations` provides them.
+- A class that implements or directly extends `Translations`, `StreamChatLocalizations` or `GlobalStreamChatLocalizations` must add `messagePlayedLabel`, `messagePlayedByLabel` and the voice message transcript strings; extending `DefaultTranslations` provides them.
 - `StreamMessageComposer` keeps its content when its draft is updated on another device while it is open.
 - The current user's messages show "Edited" before the delivery status and timestamp, mirroring other users' messages.
 - Text in Stream components follows the app's font family.
@@ -33,6 +35,7 @@
 
 🐞 Fixed
 
+- Fixed a playing voice recording stopping when its message is updated with the same recording.
 - Fixed dark sheets turning lighter with elevation.
 - Fixed link previews opening a different link than the one they show.
 - Fixed `StreamMessageComposer` refilling a cleared or edited draft when the server's copy of the earlier draft arrived late.

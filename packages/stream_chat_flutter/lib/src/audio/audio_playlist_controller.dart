@@ -183,11 +183,28 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
     return play();
   }
 
-  /// Updates the playlist with the given tracks.
+  /// Replaces the playlist with [tracks].
   ///
-  /// Note: This will stop the player if it is currently playing.
+  /// When [tracks] play the same files in the same order, only their details
+  /// are updated and playback carries on. Otherwise the player stops.
   Future<void> updatePlaylist(List<PlaylistTrack> tracks) async {
     if (tracks.isEmpty) return; // No tracks to update
+
+    if (_playsSameFiles(tracks)) {
+      value = value.copyWith(
+        tracks: [
+          for (final (index, track) in tracks.indexed)
+            value.tracks[index].copyWith(
+              key: track.key,
+              uri: track.uri,
+              title: track.title,
+              duration: track.duration,
+              waveform: track.waveform,
+            ),
+        ],
+      );
+      return;
+    }
 
     unawaited(_player.stop());
 
@@ -196,6 +213,22 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
       speed: value.speed,
       loopMode: value.loopMode,
     );
+  }
+
+  // Whether [tracks] point at the files already in the playlist, in order.
+  //
+  // URLs are compared without their query, which can change between reads of
+  // the same message.
+  bool _playsSameFiles(List<PlaylistTrack> tracks) {
+    final current = value.tracks;
+    if (current.length != tracks.length) return false;
+
+    Uri file(Uri uri) => uri.replace(query: '');
+    for (final (index, track) in tracks.indexed) {
+      if (file(track.uri) != file(current[index].uri)) return false;
+    }
+
+    return true;
   }
 
   @override

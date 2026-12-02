@@ -132,6 +132,36 @@ void main() {
         verify(() => mockPlayer.stop()).called(1);
       });
 
+      test('updatePlaylist keeps playing when only the URL is re-signed', () async {
+        final playing = controller.value.copyWith(
+          currentIndex: 0,
+          tracks: [
+            PlaylistTrack(
+              key: 'old',
+              uri: Uri.parse('https://cdn.example.com/voice.m4a?Signature=a'),
+              position: const Duration(seconds: 3),
+              state: TrackState.playing,
+            ),
+          ],
+        );
+        controller.value = playing;
+
+        await controller.updatePlaylist([
+          PlaylistTrack(
+            key: 'new',
+            uri: Uri.parse('https://cdn.example.com/voice.m4a?Signature=b'),
+          ),
+        ]);
+
+        final track = controller.value.tracks.single;
+        expect(track.key, 'new');
+        expect(track.uri, Uri.parse('https://cdn.example.com/voice.m4a?Signature=b'));
+        expect(track.state, TrackState.playing);
+        expect(track.position, const Duration(seconds: 3));
+        expect(controller.value.currentIndex, 0);
+        verifyNever(() => mockPlayer.stop());
+      });
+
       test('setLoopMode updates playlist loop configuration', () async {
         await controller.setLoopMode(PlaylistLoopMode.all);
         expect(controller.value.loopMode, equals(PlaylistLoopMode.all));

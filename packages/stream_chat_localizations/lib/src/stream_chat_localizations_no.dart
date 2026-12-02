@@ -810,6 +810,32 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => 'Oversatt fra ${_languageNameNo(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transkripsjon';
+
+  @override
+  String get transcribeLabel => 'Transkriber';
+
+  @override
+  String get transcribingLabel => 'Transkriberer…';
+
+  @override
+  String get noSpeechDetectedLabel => 'Ingen tale oppdaget';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transkripsjon utilgjengelig';
+
+  @override
+  String get viewFullTranscriptLabel => 'Vis hele transkripsjonen';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transkribert på ${languageCodes.map(_languageNameNo).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'Kunne ikke transkribere talemeldingen';
+
+  @override
   String get createPollPromptLabel => 'Lag en avstemning og la alle stemme!';
 
   @override

@@ -45,6 +45,7 @@ class StreamVoiceRecordingAttachment extends StatelessWidget {
     BoxConstraints constraints = const BoxConstraints(),
     bool showTitle = false,
     String? title,
+    Widget? transcript,
   }) : props = .new(
          track: track,
          speed: speed,
@@ -58,6 +59,7 @@ class StreamVoiceRecordingAttachment extends StatelessWidget {
          constraints: constraints,
          showTitle: showTitle,
          title: title,
+         transcript: transcript,
        );
 
   /// The properties that configure this attachment.
@@ -96,6 +98,7 @@ class StreamVoiceRecordingAttachmentProps {
     this.constraints = const BoxConstraints(),
     this.showTitle = false,
     this.title,
+    this.transcript,
   });
 
   /// The audio track to display.
@@ -136,6 +139,10 @@ class StreamVoiceRecordingAttachmentProps {
   ///
   /// Defaults to `false`.
   final bool showTitle;
+
+  /// The transcript shown under the player, such as a
+  /// [StreamVoiceTranscript].
+  final Widget? transcript;
 }
 
 /// The default implementation of [StreamVoiceRecordingAttachment].
@@ -173,8 +180,10 @@ class DefaultStreamVoiceRecordingAttachment extends StatelessWidget {
     final effectiveSpeedToggleStyle = theme.speedToggleStyle ?? defaults.speedToggleStyle;
     final effectiveControlButtonStyle = theme.controlButtonStyle ?? defaults.controlButtonStyle;
 
-    return Padding(
-      padding: .all(spacing.xs),
+    final transcript = props.transcript;
+    final playerBottomSpacing = transcript == null ? spacing.xs : spacing.xxxs;
+    final player = Padding(
+      padding: .fromLTRB(spacing.xs, spacing.xs, spacing.xs, playerBottomSpacing),
       child: Row(
         spacing: spacing.xs,
         crossAxisAlignment: .center,
@@ -234,6 +243,14 @@ class DefaultStreamVoiceRecordingAttachment extends StatelessWidget {
           ),
         ],
       ),
+    );
+
+    if (transcript == null) return player;
+
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [player, transcript],
     );
   }
 }

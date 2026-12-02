@@ -807,6 +807,32 @@ class StreamChatLocalizationsJa extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => '${_languageNameJa(languageCode)}から翻訳済み';
 
   @override
+  String get transcriptLabel => '文字起こし';
+
+  @override
+  String get transcribeLabel => '文字起こしする';
+
+  @override
+  String get transcribingLabel => '文字起こし中…';
+
+  @override
+  String get noSpeechDetectedLabel => '音声が検出されませんでした';
+
+  @override
+  String get transcriptUnavailableLabel => '文字起こしを利用できません';
+
+  @override
+  String get viewFullTranscriptLabel => '文字起こしをすべて表示';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return '${languageCodes.map(_languageNameJa).join('、')}で文字起こし';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'ボイスメッセージを文字起こしできませんでした';
+
+  @override
   String get createPollPromptLabel => '投票を作成してみんなに投票してもらおう！';
 
   @override

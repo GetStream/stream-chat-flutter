@@ -158,6 +158,7 @@ class PlaylistTrack {
   /// Creates a copy of this [PlaylistTrack] but with the given fields replaced
   /// by the new values.
   PlaylistTrack copyWith({
+    Object? key,
     Uri? uri,
     String? title,
     Duration? duration,
@@ -166,7 +167,7 @@ class PlaylistTrack {
     TrackState? state,
   }) {
     return PlaylistTrack(
-      key: key,
+      key: key ?? this.key,
       uri: uri ?? this.uri,
       title: title ?? this.title,
       duration: duration ?? this.duration,
@@ -178,7 +179,7 @@ class PlaylistTrack {
 
   @override
   int get hashCode {
-    return Object.hash(uri, title, duration, Object.hashAll(waveform), position, state);
+    return Object.hash(key, uri, title, duration, Object.hashAll(waveform), position, state);
   }
 
   @override
@@ -186,6 +187,7 @@ class PlaylistTrack {
       identical(this, other) ||
       other is PlaylistTrack &&
           runtimeType == other.runtimeType &&
+          key == other.key &&
           uri == other.uri &&
           title == other.title &&
           duration == other.duration &&

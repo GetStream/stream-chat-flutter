@@ -16,6 +16,7 @@ class VoiceRecordingAttachmentPlaylistBuilder extends StreamAttachmentWidgetBuil
     this.constraints,
     this.onAttachmentTap,
     this.onAttachmentPlaybackStarted,
+    this.showTranscriptLanguages = false,
   });
 
   /// The style of the container around each voice recording.
@@ -32,6 +33,11 @@ class VoiceRecordingAttachmentPlaylistBuilder extends StreamAttachmentWidgetBuil
   /// A builder constructed directly marks nothing unless this calls
   /// [Channel.markMessage].
   final OnAttachmentPlaybackStarted? onAttachmentPlaybackStarted;
+
+  /// Whether each transcript lists the languages detected in it.
+  ///
+  /// Defaults to `false`.
+  final bool showTranscriptLanguages;
 
   @override
   bool canHandle(
@@ -59,6 +65,7 @@ class VoiceRecordingAttachmentPlaylistBuilder extends StreamAttachmentWidgetBuil
         voiceRecordings: playlist,
         constraints: constraints,
         onPlaybackStarted: onAttachmentPlaybackStarted,
+        showTranscriptLanguages: showTranscriptLanguages,
         itemDecorator: (context, index, child) {
           return StreamMessageAttachment(style: style, child: child);
         },

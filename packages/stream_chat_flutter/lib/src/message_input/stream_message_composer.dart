@@ -763,8 +763,38 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
     }
 
     if (_isEditing && _effectiveController.message.id == updatedMessage.id) {
+      final beingEdited = _effectiveController.messageBeingEdited;
+      if (beingEdited != null && _onlyTranscriptsChanged(beingEdited, updatedMessage)) return;
+
       _effectiveController.editMessage(updatedMessage);
     }
+  }
+
+  // Whether [updated] differs from [original] only in its recordings'
+  // transcripts. URLs are compared without their query, which can change
+  // between reads of the same message.
+  bool _onlyTranscriptsChanged(Message original, Message updated) {
+    if (original.text != updated.text) return false;
+
+    final before = original.attachments;
+    final after = updated.attachments;
+    if (before.length != after.length) return false;
+
+    String? file(Attachment it) {
+      final url = it.assetUrl;
+      if (url == null) return null;
+      return Uri.tryParse(url)?.replace(query: '').toString();
+    }
+
+    var transcriptChanged = false;
+    for (final (index, attachment) in before.indexed) {
+      final other = after[index];
+      if (attachment.type != other.type) return false;
+      if (file(attachment) != file(other)) return false;
+      if (attachment.voiceTranscript != other.voiceTranscript) transcriptChanged = true;
+    }
+
+    return transcriptChanged;
   }
 
   void _onMessageDeleted(Event event) {

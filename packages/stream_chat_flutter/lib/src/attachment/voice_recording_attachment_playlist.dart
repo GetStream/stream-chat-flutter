@@ -67,6 +67,7 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
     this.constraints,
     this.voiceRecordingTitle,
     this.onPlaybackStarted,
+    this.showTranscriptLanguages = false,
   });
 
   /// The [Message] that the voice recordings are attached to.
@@ -109,6 +110,11 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
 
   /// Called each time playback of one of the [voiceRecordings] starts.
   final OnAttachmentPlaybackStarted? onPlaybackStarted;
+
+  /// Whether each transcript lists the languages detected in it.
+  ///
+  /// Defaults to `false`.
+  final bool showTranscriptLanguages;
 
   // Default separator builder for the voice recording playlist.
   static Widget _defaultVoiceRecordingPlaylistSeparatorBuilder(
@@ -154,12 +160,10 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
     covariant StreamVoiceRecordingAttachmentPlaylist oldWidget,
   ) {
     super.didUpdateWidget(oldWidget);
-    final newPlaylist = widget.voiceRecordings.toPlaylist();
-    final oldPlaylist = oldWidget.voiceRecordings.toPlaylist();
-    if (!const ListEquality().equals(newPlaylist, oldPlaylist)) {
-      // If the playlist have changed, update the playlist.
-      _controller.updatePlaylist(newPlaylist);
-    }
+    final recordings = widget.voiceRecordings;
+    if (const ListEquality<Attachment>().equals(recordings, oldWidget.voiceRecordings)) return;
+
+    _controller.updatePlaylist(recordings.toPlaylist());
   }
 
   void _handlePlaylistChanged() {
@@ -216,8 +220,10 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
 
               final track = state.tracks[index];
 
+              final recording = track.key;
               final child = StreamVoiceRecordingAttachment(
                 track: track,
+                transcript: recording is Attachment ? _buildTranscript(recording) : null,
                 speed: state.speed,
                 showTitle: false,
                 title: widget.voiceRecordingTitle,
@@ -257,5 +263,45 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
         );
       },
     );
+  }
+
+  // The transcript shown under [recording], or null when it shows nothing.
+  Widget? _buildTranscript(Attachment recording) {
+    final transcript = recording.voiceTranscript;
+    final onTranscribe = transcript == null ? _transcribeCallback(recording) : null;
+    if (!StreamVoiceTranscript.isVisible(transcript: transcript, onTranscribe: onTranscribe)) return null;
+
+    return StreamVoiceTranscript(
+      transcript: transcript,
+      onTranscribe: onTranscribe,
+      showLanguages: widget.showTranscriptLanguages,
+    );
+  }
+
+  // Asking for a transcript is offered only for a sent message in a channel
+  // that doesn't transcribe on its own, to a user who is allowed to ask.
+  VoidCallback? _transcribeCallback(Attachment recording) {
+    final channel = StreamChannel.maybeOf(context)?.channel;
+    if (channel == null) return null;
+    if (channel.config?.voiceTranscription ?? false) return null;
+    if (!channel.canTranscribeVoiceMessage) return null;
+
+    final message = widget.message;
+    if (!message.state.isCompleted) return null;
+    if (![MessageType.regular, MessageType.reply].contains(message.type)) return null;
+    if (!recording.uploadState.isSuccess) return null;
+
+    return () => _transcribe(channel, message);
+  }
+
+  Future<void> _transcribe(Channel channel, Message message) async {
+    try {
+      await channel.transcribeMessage(message);
+    } catch (_) {
+      if (!mounted) return;
+      final messenger = StreamSnackbarMessenger.maybeOf(context);
+      final error = context.translations.transcribeVoiceMessageError;
+      messenger?.show(StreamSnackbar(message: Text(error), variant: .error), replace: true);
+    }
   }
 }

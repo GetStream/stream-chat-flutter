@@ -387,6 +387,14 @@ void main() {
       expect(localizations.translatedFromLanguageText('es'), isNotNull);
       // unknown language code, falls back to the uppercased code itself
       expect(localizations.translatedFromLanguageText('xx'), contains('XX'));
+      expect(localizations.transcriptLabel, isNotNull);
+      expect(localizations.transcribeLabel, isNotNull);
+      expect(localizations.transcribingLabel, isNotNull);
+      expect(localizations.noSpeechDetectedLabel, isNotNull);
+      expect(localizations.transcriptUnavailableLabel, isNotNull);
+      expect(localizations.viewFullTranscriptLabel, isNotNull);
+      expect(localizations.transcribedInLanguagesText(['es', 'xx']), contains('XX'));
+      expect(localizations.transcribeVoiceMessageError, isNotNull);
       expect(localizations.createPollPromptLabel, isNotNull);
       expect(localizations.takePhotoAndShareLabel, isNotNull);
       expect(localizations.takeVideoAndShareLabel, isNotNull);

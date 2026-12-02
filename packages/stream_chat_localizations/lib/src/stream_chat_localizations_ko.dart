@@ -810,6 +810,32 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => '${_languageNameKo(languageCode)}에서 번역됨';
 
   @override
+  String get transcriptLabel => '텍스트 변환';
+
+  @override
+  String get transcribeLabel => '텍스트로 변환';
+
+  @override
+  String get transcribingLabel => '텍스트로 변환 중…';
+
+  @override
+  String get noSpeechDetectedLabel => '음성이 감지되지 않았습니다';
+
+  @override
+  String get transcriptUnavailableLabel => '텍스트 변환을 사용할 수 없음';
+
+  @override
+  String get viewFullTranscriptLabel => '전체 텍스트 보기';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return '${languageCodes.map(_languageNameKo).join(', ')}(으)로 변환됨';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => '음성 메시지를 텍스트로 변환할 수 없습니다';
+
+  @override
   String get createPollPromptLabel => '투표를 만들고 모두에게 투표하게 하세요!';
 
   @override

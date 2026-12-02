@@ -834,6 +834,32 @@ Attenzione: il limite massimo di $limit file è stato superato.
   String translatedFromLanguageText(String languageCode) => 'Tradotto da ${_languageNameIt(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Trascrizione';
+
+  @override
+  String get transcribeLabel => 'Trascrivi';
+
+  @override
+  String get transcribingLabel => 'Trascrizione in corso…';
+
+  @override
+  String get noSpeechDetectedLabel => 'Nessun parlato rilevato';
+
+  @override
+  String get transcriptUnavailableLabel => 'Trascrizione non disponibile';
+
+  @override
+  String get viewFullTranscriptLabel => 'Visualizza la trascrizione completa';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Trascritto in ${languageCodes.map(_languageNameIt).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'Impossibile trascrivere il messaggio vocale';
+
+  @override
   String get createPollPromptLabel => 'Crea un sondaggio e fai votare tutti!';
 
   @override
