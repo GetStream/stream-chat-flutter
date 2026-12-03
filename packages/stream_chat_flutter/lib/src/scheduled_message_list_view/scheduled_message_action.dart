@@ -17,7 +17,9 @@ typedef ScheduledMessageActionsBuilder =
 
 /// An action on a scheduled message, chosen from the scheduled message
 /// actions sheet.
-sealed class ScheduledMessageAction {
+///
+/// More actions may be added, so a `switch` on it needs a default case.
+abstract final class ScheduledMessageAction {
   /// Creates a scheduled message action.
   const ScheduledMessageAction({required this.scheduledMessage});
 
