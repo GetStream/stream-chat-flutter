@@ -364,11 +364,11 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `MessageReminderResponse` | — | `removed` | The shared base class of the create and update responses |
 | `MessageReminder.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages and events still read reminders |
 | `MessageReminder extends Equatable`, `MessageReminder.props` | `MessageReminder` (value `==`) | `removed` | Equality and `merge` are unchanged; `props` is gone and `MessageReminder` is no longer an `Equatable` |
-| `Location.copyWith` / `MessageReminder.copyWith` / `Reaction.copyWith` / `ReactionGroup.copyWith` keeping a field passed as `null` | freezed's `copyWith` | `retyped` | `null` clears a nullable field and resets `createdAt`, `updatedAt`, `firstReactionAt` and `lastReactionAt` to now; `MessageReminder.remindAt` already cleared |
+| `Location.copyWith` / `MessageReminder.copyWith` / `Reaction.copyWith` / `ReactionGroup.copyWith` keeping a field passed as `null` | `copyWith` that clears a field passed as `null` | `retyped` | `null` clears a nullable field and resets `createdAt`, `updatedAt`, `firstReactionAt` and `lastReactionAt` to now; `MessageReminder.remindAt` already cleared |
 | `StreamChatApi.reminders` (`RemindersApi`) | `StreamChatClient` reminder methods | `removed` | The endpoints moved to the generated client |
 | `Message.extraData` / `Attachment.extraData` / `Reaction.extraData` / `DraftMessage.extraData` | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` | `renamed` | The wire's name for it; also the constructor and `copyWith` arguments |
 | `Channel.sendStaticLocation(extraData: …)` / `startLiveLocationSharing(extraData: …)` | `sendStaticLocation(custom: …)` / `startLiveLocationSharing(custom: …)` | `renamed` | The message's custom data |
-| `message.extraData['cid']` / `['html']` / `['mml']` / `['deleted_reply_count']` | `Message.cid` / `html` / `mml` / `deletedReplyCount` | `retyped` | Fields now, not custom data; `toJson` does not write them, so a message can no longer be sent with markup |
+| `message.extraData['cid']` / `['html']` / `['mml']` / `['deleted_reply_count']` | `Message.cid` / `html` / `mml` / `deletedReplyCount` | `retyped` | Fields now, not custom data; `toJson` writes only `mml`, so an edit keeps the message's markup |
 | `attachment.extraData['giphy']` | `Attachment.giphy` | `retyped` | A field now, not custom data |
 | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` entry named like one of the model's own fields | the same entry, as custom data | `retyped` | Kept as the API returns it; left out when the model is sent, so it cannot overwrite the field |
 | `Reaction.topLevelFields` | — | `removed` | It listed the JSON keys of a model that no longer has JSON |
@@ -1157,8 +1157,8 @@ final duration = attachment.custom['duration'];
 
 **A message's channel id, HTML, markup and deleted reply count are fields**, `Message.cid`, `html`, `mml` and
 `deletedReplyCount`, and so are an attachment's Giphy renditions, `Attachment.giphy`. `custom` no longer holds
-their keys, and an entry with one of those names in `custom` no longer sets the field. `Message.toJson` does not
-write any of them, so a message can no longer be sent with markup.
+their keys, and an entry with one of those names in `custom` no longer sets the field. `Message.toJson` writes only
+`mml`, so an edit keeps the message's markup.
 
 ```dart
 // v10
@@ -1169,7 +1169,7 @@ final html = message.html;
 ```
 
 **An entry of `custom` named like one of the model's own fields stays in `custom`** and leaves the field alone; it
-is left out when the model is sent, so it cannot overwrite the field. A reaction on a reminder's message keeps its emoji code in its `custom` as well as in `Reaction.emojiCode`.
+is left out when the model is sent, so it cannot overwrite the field.
 
 > **Why:** the API calls it `custom`, and every migrated model takes that name.
 
@@ -1449,7 +1449,7 @@ await client.queryReminders(limit: 10, next: cursor);
 `CreateReminderResponse(duration: '0ms', reminder: reminder)` where v10 wrote
 `CreateReminderResponse()..reminder = reminder`. `Message.reminder` and the reminder events still decode from the
 same keys. `MessageReminder` is no longer an `Equatable`: equality and `merge` are unchanged, and `props` is
-gone. Its `copyWith` is freezed's: `null` clears a nullable field and resets a date to now.
+gone. Its `copyWith` clears a nullable field passed as `null` and resets a date passed as `null` to now.
 
 **`StreamChatApi.reminders` is removed.** Call the reminder methods on `StreamChatClient` or `Channel` instead.
 
@@ -1510,8 +1510,8 @@ holding them follows suit.
 
 **`Reaction` and `Location` are plain classes.** Neither decodes from or encodes to JSON any more, and neither is an
 `Equatable`; equality is unchanged, as is `Reaction.merge`. Messages, events, channel states, `sendReaction` and
-the live location calls still carry them as before. `copyWith` on `Reaction`, `Location` and `ReactionGroup` is
-freezed's: `null` clears a nullable field and resets a date to now.
+the live location calls still carry them as before. `copyWith` on `Reaction`, `Location` and `ReactionGroup` clears
+a nullable field passed as `null` and resets a date passed as `null` to now.
 
 ```dart
 // v10
@@ -1521,7 +1521,8 @@ final moderation = Moderation.fromJson(json);
 const moderation = Moderation(action: ModerationAction.flag, originalText: 'original text');
 ```
 
-> **Why:** the public models stop being wire shapes, so the API payload can change without changing the type a
+> caller holds.
+
 > caller holds.
 ### Channel Truncation
 

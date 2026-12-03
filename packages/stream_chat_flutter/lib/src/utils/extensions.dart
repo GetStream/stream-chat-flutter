@@ -719,7 +719,7 @@ extension VoiceRecordingAttachmentExtension on Attachment {
   /// Returns the duration of the voice recording attachment if available else
   /// returns [Duration.zero].
   Duration get duration {
-    final duration = custom['duration'] as num?;
+    final duration = custom['duration'].safeCast<num>();
     if (duration == null) return Duration.zero;
 
     return Duration(milliseconds: (duration * 1000).round());
@@ -728,7 +728,7 @@ extension VoiceRecordingAttachmentExtension on Attachment {
   /// Returns the waveform data of the voice recording attachment if available
   /// else returns an empty list.
   List<double> get waveform {
-    final waveform = custom['waveform_data'] as List<dynamic>?;
+    final waveform = custom['waveform_data'].safeCast<List<dynamic>>();
     if (waveform == null) return [];
 
     return [...waveform.map((e) => double.tryParse(e.toString())).nonNulls];

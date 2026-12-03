@@ -124,8 +124,6 @@
 - `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `MessageReminder` no longer decode from or encode to JSON.
 - `Moderation`, `ReactionGroup`, `Reaction`, `Location` and `MessageReminder` no longer extend `Equatable`, so `props` is removed; they still compare by value.
 - `Action` compares by value instead of by identity.
-- `Moderation` and `Action` gain `copyWith`.
-- `ReactionGroup` gains `fromData` and `toData`, for the offline cache only.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
 - `StreamChatClient.updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing.
 - `StreamChatClient.partialUpdateUser` and `partialUpdateUsers` are renamed `updateUserPartial` and `updateUsersPartial`, and return a `Result<UpdateUsersResponse>` instead of throwing.
@@ -153,7 +151,7 @@
 - `extraData` is renamed `custom` on `Message`, `Attachment`, `Reaction` and `DraftMessage`, and on `Channel.sendStaticLocation` and `startLiveLocationSharing`.
 - A custom entry named like one of the model's own fields is no longer sent.
 - A message's channel id, HTML, markup and deleted reply count, and an attachment's Giphy renditions, are fields instead of custom data.
-- `Message.toJson` no longer writes the message's channel id, HTML, markup or deleted reply count.
+- `Message.toJson` no longer writes the message's channel id, HTML or deleted reply count.
 - `Reaction.topLevelFields` is removed.
 
 - `ChannelClientState.truncate` now truncates the channel at an optional `truncatedAt` instead of emptying the loaded messages; use `clearMessages` for that.
@@ -211,8 +209,8 @@
 - Added `User.deactivatedAt`, `deletedAt`, `shadowBanned`, `blockedUserIds` and `nameOrId`; the constructors and `copyWith` accept the new fields.
 - Added `ChannelModel.muted`, `blocked`, `truncatedBy`, `autoTranslationEnabled` and `autoTranslationLanguage`, and `Member.notificationsMuted`, `status`, `banFromFutureChannels`, `futureChannelBanExpires` and `deletedAt`; the constructors and `copyWith` accept the new fields.
 - Added `Message.cid`, `html`, `mml` and `deletedReplyCount`, and `Attachment.giphy`.
-- Added a `prev` cursor to `QueryRemindersResponse`.
-- Added a `prev` argument to `queryPolls` and `queryPollVotes`, and a `prev` cursor on their responses, for paging backwards.
+- Added `copyWith` to `Moderation` and `Action`.
+- Added a `prev` argument to `queryPolls`, `queryPollVotes` and `queryReminders`, and a `prev` cursor on their responses, for paging backwards.
 
 🔒 Security
 

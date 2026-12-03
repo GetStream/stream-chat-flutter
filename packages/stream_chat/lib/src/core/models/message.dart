@@ -379,8 +379,7 @@ class Message extends Equatable {
   @JsonKey(name: 'extra_data')
   final Map<String, Object?> custom;
 
-  /// The id of the channel this message belongs to, such as
-  /// `messaging:general`.
+  /// The full id of this message's channel, such as `messaging:general`.
   @JsonKey(includeToJson: false)
   final String? cid;
 
@@ -389,7 +388,7 @@ class Message extends Equatable {
   final String? html;
 
   /// The message markup language (MML) source of this message.
-  @JsonKey(includeToJson: false)
+  @JsonKey(includeIfNull: false)
   final String? mml;
 
   /// The number of replies to this message that were deleted.

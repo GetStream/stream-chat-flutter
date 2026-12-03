@@ -72,7 +72,7 @@ void main() {
   });
 
   test(
-    'StreamChatClient.createReminder sends the message id and returns the reminder with reaction groups built from the counts',
+    "StreamChatClient.createReminder builds the reaction groups of the reminder's message from its counts",
     () async {
       const request = api.CreateReminderRequest();
 

@@ -11,10 +11,6 @@
 - `StreamChannelListController.deleteChannel` returns a `Result<DeleteChannelResponse>` instead of throwing.
 - `StreamPollController.addOption` and `updateOption` take the option's custom data as `custom` instead of `extraData`.
 
-🔄 Changed
-
-- `StreamMessageReminderListController` pages with the `limit` and `next` cursor `queryReminders` now takes; its own API is unchanged.
-
 🐞 Fixed
 
 - A list controller sorted each loaded page with an unstable sort, so rows it called equal — members sharing a `created_at`, say — were reordered on every page append. They keep the order they arrived in now.

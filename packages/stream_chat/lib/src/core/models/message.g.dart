@@ -100,6 +100,7 @@ Map<String, dynamic> _$MessageToJson(Message instance) => <String, dynamic>{
     const LocationV1JsonConverter().toJson,
   ),
   'extra_data': instance.custom,
+  'mml': ?instance.mml,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(Object? json, Value? Function(Json json) fromJson) =>

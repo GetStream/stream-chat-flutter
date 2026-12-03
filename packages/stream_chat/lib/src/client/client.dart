@@ -2471,22 +2471,27 @@ class StreamChatClient {
     );
   }
 
-  /// Fetches one page of the current user's reminders matching [filter],
-  /// ordered by [sort].
+  /// Fetches one page of the current user's reminders matching [filter].
   ///
-  /// Up to [limit] reminders are returned. The next page is fetched by passing
-  /// a response's [QueryRemindersResponse.next] as [next], and the previous
-  /// page by passing its [QueryRemindersResponse.prev] as [prev]. At most one
-  /// of [next] and [prev] may be given.
+  /// Reminders are ordered by [sort], and up to [limit] are returned. The next
+  /// page is fetched by passing a response's [QueryRemindersResponse.next] as
+  /// [next], and the previous page by passing its [QueryRemindersResponse.prev]
+  /// as [prev]. At most one of [next] and [prev] may be given.
   Future<Result<QueryRemindersResponse>> queryReminders({
     MessageReminderFilter? filter,
     List<MessageReminderSort>? sort,
     int limit = 10,
     String? next,
     String? prev,
-  }) => _remindersRepository.queryReminders(filter: filter, sort: sort, limit: limit, next: next, prev: prev);
+  }) => _remindersRepository.queryReminders(
+    filter: filter,
+    sort: sort,
+    limit: limit,
+    next: next,
+    prev: prev,
+  );
 
-  /// Creates a reminder on the message with the id [messageId].
+  /// Creates a reminder on message [messageId].
   ///
   /// The reminder is due at [remindAt]. Without it, the reminder is a bookmark,
   /// which is never due.
@@ -2495,7 +2500,7 @@ class StreamChatClient {
     DateTime? remindAt,
   }) => _remindersRepository.createReminder(messageId, remindAt: remindAt);
 
-  /// Updates the reminder on the message with the id [messageId].
+  /// Updates the reminder on message [messageId].
   ///
   /// The reminder becomes due at [remindAt]. Without it, the reminder becomes a
   /// bookmark, which is never due.
@@ -2504,9 +2509,10 @@ class StreamChatClient {
     DateTime? remindAt,
   }) => _remindersRepository.updateReminder(messageId, remindAt: remindAt);
 
-  /// Deletes the reminder on the message with the id [messageId].
-  Future<Result<DeleteReminderResponse>> deleteReminder(String messageId) =>
-      _remindersRepository.deleteReminder(messageId);
+  /// Deletes the reminder on message [messageId].
+  Future<Result<DeleteReminderResponse>> deleteReminder(String messageId) {
+    return _remindersRepository.deleteReminder(messageId);
+  }
 
   /// {@macro scheduledMessages.query}
   ///

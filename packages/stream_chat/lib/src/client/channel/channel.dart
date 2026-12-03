@@ -1662,7 +1662,7 @@ class Channel {
     );
   }
 
-  /// Creates a reminder on the message with the id [messageId].
+  /// Creates a reminder on message [messageId].
   ///
   /// The reminder is due at [remindAt]. Without it, the reminder is a bookmark,
   /// which is never due.
@@ -1679,7 +1679,7 @@ class Channel {
     );
   }
 
-  /// Updates the reminder on the message with the id [messageId].
+  /// Updates the reminder on message [messageId].
   ///
   /// The reminder becomes due at [remindAt]. Without it, the reminder becomes a
   /// bookmark, which is never due.
@@ -1696,7 +1696,7 @@ class Channel {
     );
   }
 
-  /// Deletes the reminder on the message with the id [messageId].
+  /// Deletes the reminder on message [messageId].
   ///
   /// Throws a [StateError] if this channel is not initialized.
   Future<Result<DeleteReminderResponse>> deleteReminder(String messageId) {

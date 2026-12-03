@@ -4,14 +4,8 @@ import 'package:stream_chat/stream_chat.dart';
 import '../fakes.dart';
 import 'poll_fixtures.dart';
 
-// Fixtures shared by the client tests whose responses carry messages. The
-// generated message carries a value in every field, including the ones the SDK
-// models leave out, so a field the mapping drops changes the compared object;
-// its users are the minimal ones from fakes.dart. No two fields of a type hold
-// the same value in all three messages (the message, the one it quotes and the
-// leaf ones nested deeper), so a field mapped into the wrong slot changes it
-// too. The quoted message carries minimal nested payloads that leave out their
-// optional fields, to compare the defaults.
+// Message fixtures for client tests. Every field holds a distinct value, so a
+// field the mapping drops or misroutes changes the compared message.
 
 /// A generated message with every field set, nesting one level of messages.
 final generatedMessage = api.MessageResponse(

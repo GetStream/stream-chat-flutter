@@ -2,8 +2,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'action.freezed.dart';
 
-/// An interactive control attached to a message, such as the Send, Shuffle and
-/// Cancel buttons of a giphy preview.
+/// A choice offered with a message, such as sending, shuffling or cancelling
+/// a giphy command.
 @freezed
 class Action with _$Action {
   /// Creates a new [Action].
@@ -19,11 +19,11 @@ class Action with _$Action {
   @override
   final String name;
 
-  /// The visual style of the action, such as `primary` or `default`.
+  /// The style of the action, such as `primary` or `default`.
   @override
   final String style;
 
-  /// The label shown for the action.
+  /// The human-readable text of the action.
   @override
   final String text;
 

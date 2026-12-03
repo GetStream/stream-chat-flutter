@@ -180,11 +180,10 @@ class Attachment extends Equatable {
   @JsonKey(includeToJson: false, includeFromJson: false)
   String? get mimeType => custom['mime_type'] as String?;
 
-  /// The renditions of this Giphy attachment, keyed by name, such as `original`
-  /// or `fixed_height`.
+  /// The renditions of this Giphy attachment, keyed by name.
   ///
-  /// Each rendition holds its `url`, `width`, `height`, `size` and `frames`, as
-  /// strings.
+  /// Names include `original` and `fixed_height`. Each rendition holds its
+  /// `url`, `width`, `height`, `size` and `frames`, as strings.
   final Map<String, Object?>? giphy;
 
   /// Known top level fields.
