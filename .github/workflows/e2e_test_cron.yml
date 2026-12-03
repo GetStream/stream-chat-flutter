@@ -266,7 +266,7 @@ jobs:
   ios:
     name: E2E iOS (${{ matrix.ios }}, ${{ matrix.device }})
     if: ${{ (inputs.mock_server_branch || 'main') == 'main' }}
-    runs-on: { group: scaleway-macos }
+    runs-on: macos-26
     timeout-minutes: 360
     strategy:
       fail-fast: false
