@@ -31,6 +31,7 @@ class ScheduledMessageContentResponse with _$ScheduledMessageContentResponse {
     this.pinExpires,
     this.pinned,
     this.pollId,
+    this.quotedMessage,
     this.quotedMessageId,
     this.restrictedVisibility,
     this.sharedLocation,
@@ -92,6 +93,10 @@ class ScheduledMessageContentResponse with _$ScheduledMessageContentResponse {
   @override
   @JsonKey(name: 'poll_id')
   final String? pollId;
+
+  @override
+  @JsonKey(name: 'quoted_message')
+  final MessageResponse? quotedMessage;
 
   @override
   @JsonKey(name: 'quoted_message_id')

@@ -12,6 +12,7 @@ UnbanActionRequestPayload _$UnbanActionRequestPayloadFromJson(
   channelCid: json['channel_cid'] as String?,
   decisionReason: json['decision_reason'] as String?,
   removeFutureChannelsBan: json['remove_future_channels_ban'] as bool?,
+  restoreShadowedMessages: json['restore_shadowed_messages'] as bool?,
   targetUserId: json['target_user_id'] as String?,
 );
 
@@ -21,5 +22,6 @@ Map<String, dynamic> _$UnbanActionRequestPayloadToJson(
   'channel_cid': instance.channelCid,
   'decision_reason': instance.decisionReason,
   'remove_future_channels_ban': instance.removeFutureChannelsBan,
+  'restore_shadowed_messages': instance.restoreShadowedMessages,
   'target_user_id': instance.targetUserId,
 };

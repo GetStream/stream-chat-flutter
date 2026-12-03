@@ -13,7 +13,7 @@ final _voiceRecording = Attachment(
   type: AttachmentType.voiceRecording,
   title: 'voice.m4a',
   file: AttachmentFile(size: 10000, path: 'voice_recordings/voice.m4a'),
-  extraData: {
+  custom: {
     'duration': 300,
     'waveform_data': List.filled(50, 0.5),
   },

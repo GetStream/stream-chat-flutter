@@ -15,6 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$ClosedCaptionRuleParameters {
   List<String>? get harmLabels;
   Map<String, String>? get llmHarmLabels;
+  List<String>? get severities;
   String? get severity;
   int? get threshold;
   String? get timeWindow;
@@ -42,6 +43,10 @@ mixin _$ClosedCaptionRuleParameters {
               other.llmHarmLabels,
               llmHarmLabels,
             ) &&
+            const DeepCollectionEquality().equals(
+              other.severities,
+              severities,
+            ) &&
             (identical(other.severity, severity) || other.severity == severity) &&
             (identical(other.threshold, threshold) || other.threshold == threshold) &&
             (identical(other.timeWindow, timeWindow) || other.timeWindow == timeWindow));
@@ -52,6 +57,7 @@ mixin _$ClosedCaptionRuleParameters {
     runtimeType,
     const DeepCollectionEquality().hash(harmLabels),
     const DeepCollectionEquality().hash(llmHarmLabels),
+    const DeepCollectionEquality().hash(severities),
     severity,
     threshold,
     timeWindow,
@@ -59,7 +65,7 @@ mixin _$ClosedCaptionRuleParameters {
 
   @override
   String toString() {
-    return 'ClosedCaptionRuleParameters(harmLabels: $harmLabels, llmHarmLabels: $llmHarmLabels, severity: $severity, threshold: $threshold, timeWindow: $timeWindow)';
+    return 'ClosedCaptionRuleParameters(harmLabels: $harmLabels, llmHarmLabels: $llmHarmLabels, severities: $severities, severity: $severity, threshold: $threshold, timeWindow: $timeWindow)';
   }
 }
 
@@ -73,6 +79,7 @@ abstract mixin class $ClosedCaptionRuleParametersCopyWith<$Res> {
   $Res call({
     List<String>? harmLabels,
     Map<String, String>? llmHarmLabels,
+    List<String>? severities,
     String? severity,
     int? threshold,
     String? timeWindow,
@@ -93,6 +100,7 @@ class _$ClosedCaptionRuleParametersCopyWithImpl<$Res> implements $ClosedCaptionR
   $Res call({
     Object? harmLabels = freezed,
     Object? llmHarmLabels = freezed,
+    Object? severities = freezed,
     Object? severity = freezed,
     Object? threshold = freezed,
     Object? timeWindow = freezed,
@@ -107,6 +115,10 @@ class _$ClosedCaptionRuleParametersCopyWithImpl<$Res> implements $ClosedCaptionR
             ? _self.llmHarmLabels
             : llmHarmLabels // ignore: cast_nullable_to_non_nullable
                   as Map<String, String>?,
+        severities: freezed == severities
+            ? _self.severities
+            : severities // ignore: cast_nullable_to_non_nullable
+                  as List<String>?,
         severity: freezed == severity
             ? _self.severity
             : severity // ignore: cast_nullable_to_non_nullable

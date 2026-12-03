@@ -22,6 +22,7 @@ class ReadStateResponse with _$ReadStateResponse {
     this.lastDeliveredMessageId,
     required this.lastRead,
     this.lastReadMessageId,
+    this.softUnread,
     required this.unreadMessages,
     required this.user,
   });
@@ -43,6 +44,10 @@ class ReadStateResponse with _$ReadStateResponse {
   @override
   @JsonKey(name: 'last_read_message_id')
   final String? lastReadMessageId;
+
+  @override
+  @JsonKey(name: 'soft_unread')
+  final bool? softUnread;
 
   @override
   @JsonKey(name: 'unread_messages')

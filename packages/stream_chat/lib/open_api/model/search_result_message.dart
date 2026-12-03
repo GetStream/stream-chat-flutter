@@ -33,6 +33,7 @@ class SearchResultMessage with _$SearchResultMessage {
     required this.id,
     this.imageLabels,
     required this.latestReactions,
+    this.markGroups,
     this.member,
     required this.mentionedChannel,
     this.mentionedChannelMembers,
@@ -44,6 +45,7 @@ class SearchResultMessage with _$SearchResultMessage {
     this.messageTextUpdatedAt,
     this.mml,
     this.moderation,
+    this.ownMarks,
     required this.ownReactions,
     this.parentId,
     this.pinExpires,
@@ -134,6 +136,10 @@ class SearchResultMessage with _$SearchResultMessage {
   final List<ReactionResponse> latestReactions;
 
   @override
+  @JsonKey(name: 'mark_groups')
+  final Map<String, MarkGroupResponse>? markGroups;
+
+  @override
   @JsonKey(name: 'member')
   final ChannelMemberPartialResponse? member;
 
@@ -177,6 +183,10 @@ class SearchResultMessage with _$SearchResultMessage {
   @override
   @JsonKey(name: 'moderation')
   final ModerationV2Response? moderation;
+
+  @override
+  @JsonKey(name: 'own_marks')
+  final List<OwnMarkResponse>? ownMarks;
 
   @override
   @JsonKey(name: 'own_reactions')

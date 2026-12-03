@@ -33,7 +33,7 @@ void main() {
     expect(message.markGroups, {
       MessageMarkType.played: MarkGroup(count: 2, latestBy: [second, first]),
     });
-    expect(message.extraData, isEmpty);
+    expect(message.custom, isEmpty);
   });
 
   test("a message reads the current user's marks on it", () {
@@ -49,7 +49,7 @@ void main() {
       createdAt: DateTime.utc(2026, 11, 20, 10),
     );
     expect(message.ownMarks, [ownMark]);
-    expect(message.extraData, isEmpty);
+    expect(message.custom, isEmpty);
   });
 
   test('a message does not send its marks', () {

@@ -27,6 +27,11 @@ ScheduledMessageContentResponse _$ScheduledMessageContentResponseFromJson(
   ),
   pinned: json['pinned'] as bool?,
   pollId: json['poll_id'] as String?,
+  quotedMessage: json['quoted_message'] == null
+      ? null
+      : MessageResponse.fromJson(
+          json['quoted_message'] as Map<String, dynamic>,
+        ),
   quotedMessageId: json['quoted_message_id'] as String?,
   restrictedVisibility: (json['restricted_visibility'] as List<dynamic>?)?.map((e) => e as String).toList(),
   sharedLocation: json['shared_location'] == null
@@ -59,6 +64,7 @@ Map<String, dynamic> _$ScheduledMessageContentResponseToJson(
   ),
   'pinned': instance.pinned,
   'poll_id': instance.pollId,
+  'quoted_message': instance.quotedMessage?.toJson(),
   'quoted_message_id': instance.quotedMessageId,
   'restricted_visibility': instance.restrictedVisibility,
   'shared_location': instance.sharedLocation?.toJson(),

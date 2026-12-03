@@ -6,6 +6,7 @@ import '../../core/models/channel_model.dart';
 import '../../core/models/chat_preferences.dart';
 import '../../core/models/command.dart';
 import '../../core/models/member.dart';
+import '../../core/models/message_mark.dart';
 import '../../core/models/push_level.dart';
 import '../../core/models/request/message_delivery.dart';
 import '../../core/models/response/delete_channel_response.dart';
@@ -85,6 +86,7 @@ extension ChannelConfigWithInfoMapper on api.ChannelConfigWithInfo {
     skipLastMsgUpdateForSystemMsgs: skipLastMsgUpdateForSystemMsgs,
     userMessageReminders: userMessageReminders,
     markMessagesPending: markMessagesPending,
+    markTypes: [...?markTypes?.map(MessageMarkType.new)],
     deliveryEvents: deliveryEvents,
     sharedLocations: sharedLocations,
     scheduledMessagesMaxPerChannel: scheduledMessagesMaxPerChannel,
