@@ -44,20 +44,6 @@ abstract class StreamAttachmentHandlerBase {
     throw UnimplementedError('pickAudio is not implemented');
   }
 
-  /// Saves the [attachmentFile] to the temporary directory.
-  Future<String> saveAttachmentFile({
-    required AttachmentFile attachmentFile,
-  }) {
-    throw UnimplementedError('saveFile is not implemented');
-  }
-
-  /// Deletes the [attachmentFile] from the temporary directory.
-  Future<void> deleteAttachmentFile({
-    required AttachmentFile attachmentFile,
-  }) {
-    throw UnimplementedError('deleteAttachmentFile is not implemented');
-  }
-
   /// Downloads the [attachment] to the device and returns
   /// the path to the file.
   Future<String?> downloadAttachment(

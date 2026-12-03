@@ -21,10 +21,20 @@ void main() {
   testWidgets('hides the scheduled messages banner while a message is edited', (tester) async {
     await pumpThreadPage(tester, scheduledMessages: [scheduledMessage(parentId: 'parent-id')]);
 
-    composerController(tester).editMessage(
+    composerController(tester).edit(
       Message(id: 'message-id', text: 'Hello', createdAt: DateTime.utc(2026, 10, 29)),
     );
     await tester.pumpAndSettle();
+
+    expect(find.byType(StreamScheduledMessagesBanner), findsNothing);
+  });
+
+  testWidgets('shows no scheduled messages banner when scheduled messages are turned off', (tester) async {
+    await pumpThreadPage(
+      tester,
+      scheduledMessages: [scheduledMessage(parentId: 'parent-id')],
+      configData: StreamChatConfigurationData(scheduledMessagesEnabled: false),
+    );
 
     expect(find.byType(StreamScheduledMessagesBanner), findsNothing);
   });

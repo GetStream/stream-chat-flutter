@@ -14,23 +14,20 @@ class StreamChatMessageInput extends StatefulWidget {
   /// [onSendPressed] is the callback for when the send button is pressed.
   /// [onAttachmentButtonPressed] is the callback for when the attachment button is pressed.
   /// [focusNode] is the focus node for the message composer.
-  /// [currentUserId] is the current user id.
   /// [placeholder] is the placeholder text of the message composer.
   const StreamChatMessageInput({
     super.key,
-    this.controller,
+    required this.controller,
     required this.onSendPressed,
     this.onSendLongPress,
     this.onAttachmentButtonPressed,
     this.isPickerOpen = false,
     this.focusNode,
-    this.currentUserId,
     this.placeholder,
     this.audioRecorderController,
     this.sendVoiceRecordingAutomatically = false,
     this.feedback = const AudioRecorderFeedback(),
     this.canAlsoSendToChannel = false,
-    this.onQuotedMessageCleared,
     this.textInputAction,
     this.keyboardType,
     this.textCapitalization = TextCapitalization.sentences,
@@ -41,7 +38,7 @@ class StreamChatMessageInput extends StatefulWidget {
   });
 
   /// The controller for the message composer.
-  final StreamMessageComposerController? controller;
+  final StreamMessageComposerController controller;
 
   /// The callback for when the send button is pressed.
   final VoidCallback onSendPressed;
@@ -59,9 +56,6 @@ class StreamChatMessageInput extends StatefulWidget {
 
   /// The focus node for the message composer.
   final FocusNode? focusNode;
-
-  /// The current user id.
-  final String? currentUserId;
 
   /// The placeholder text of the message composer.
   ///
@@ -84,9 +78,6 @@ class StreamChatMessageInput extends StatefulWidget {
   /// Whether to show the "also send to channel" checkbox.
   /// Usually used in threads.
   final bool canAlsoSendToChannel;
-
-  /// Callback for when the quoted message is cleared.
-  final VoidCallback? onQuotedMessageCleared;
 
   /// The type of action button to use for the keyboard.
   final TextInputAction? textInputAction;
@@ -118,12 +109,11 @@ class StreamChatMessageInput extends StatefulWidget {
 }
 
 class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
-  late StreamMessageComposerController _controller;
+  StreamMessageComposerController get _controller => widget.controller;
 
   @override
   void initState() {
     super.initState();
-    _initController();
     widget.audioRecorderController?.addListener(_onAudioRecorderChanged);
     // Update the snackbar based on the initial state of the audio recorder controller
     // after the first frame is rendered, to ensure that the BuildContext is fully available for showing the snackbar.
@@ -133,10 +123,6 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
   @override
   void didUpdateWidget(StreamChatMessageInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.controller != oldWidget.controller) {
-      if (oldWidget.controller == null) _controller.dispose();
-      _initController();
-    }
     if (widget.audioRecorderController != oldWidget.audioRecorderController) {
       oldWidget.audioRecorderController?.removeListener(_onAudioRecorderChanged);
       widget.audioRecorderController?.addListener(_onAudioRecorderChanged);
@@ -147,12 +133,7 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
   @override
   void dispose() {
     widget.audioRecorderController?.removeListener(_onAudioRecorderChanged);
-    if (widget.controller == null) _controller.dispose();
     super.dispose();
-  }
-
-  void _initController() {
-    _controller = widget.controller ?? StreamMessageComposerController();
   }
 
   // Listens to changes in the audio recorder controller and shows/hides a snackbar
@@ -245,25 +226,25 @@ class _StreamChatMessageInputContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
 
-    return ValueListenableBuilder(
-      valueListenable: inputController,
-      builder: (context, value, child) {
-        final cooldownTimeOut = inputController.isSlowModeActive ? inputController.cooldownTimeOut : null;
-
+    // The countdown and the capabilities do not notify the controller's own
+    // listeners, so they are merged in; typing does not rebuild this.
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        inputController.content,
+        inputController.capabilities,
+        inputController.cooldown,
+      ]),
+      builder: (context, child) {
         final componentProps = MessageComposerComponentProps(
           controller: inputController,
           isFloating: widget.isFloating,
-          currentUserId: widget.currentUserId,
           onSendPressed: widget.onSendPressed,
-          // An edit has no new message to send.
-          onSendLongPress: inputController.isEditing ? null : widget.onSendLongPress,
+          onSendLongPress: inputController.value.mode is ComposingMode ? widget.onSendLongPress : null,
           voiceRecordingCallback: _createVoiceRecordingCallback(context),
           onAttachmentButtonPressed: widget.onAttachmentButtonPressed,
           isPickerOpen: widget.isPickerOpen,
           audioRecorderState: audioRecorderState,
           focusNode: widget.focusNode,
-          onQuotedMessageCleared: widget.onQuotedMessageCleared,
-          cooldownTimeOut: cooldownTimeOut,
         );
 
         final inputProps = MessageComposerInputProps.from(
@@ -319,11 +300,8 @@ class _StreamChatMessageInputContent extends StatelessWidget {
           await widget.feedback.onRecordFinish(context);
           final audio = await audioRecorderController.finishRecord();
           if (audio != null) {
-            inputController.addAttachment(audio);
+            await inputController.addAttachment(audio);
           }
-
-          // Once the recording is finished, cancel the recorder.
-          audioRecorderController.cancelRecord(discardTrack: false);
 
           // Send the message if the user has enabled the option to
           // send the voice recording automatically.

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../stream_chat_flutter.dart';
-import 'page_composer.dart';
+import 'page_composer_with_banner.dart';
 
 /// Signature for a tap on a page's [StreamScheduledMessagesBanner].
 ///
@@ -35,7 +35,7 @@ typedef StreamScheduledMessagesBannerTapCallback =
 ///       ),
 ///       // Applies to this page's composer.
 ///       messageComposer: (context, props) => DefaultStreamMessageComposer(
-///         props: props.copyWith(disableAttachments: true),
+///         props: props.copyWith(enableAttachments: false),
 ///       ),
 ///     ),
 ///   ),
@@ -106,17 +106,31 @@ class StreamChannelPage extends StatefulWidget {
 
 class _StreamChannelPageState extends State<StreamChannelPage> {
   late final FocusNode _focusNode = FocusNode();
-  late final StreamMessageComposerController _messageComposerController = StreamMessageComposerController();
+  StreamMessageComposerController? _composer;
+  StreamMessageComposerController get _messageComposerController => _composer!;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final channel = StreamChannel.of(context, listen: true).channel;
+    if (_composer?.channel == channel) return;
+    // Disposing saves what was written as the old channel's draft.
+    _composer?.dispose();
+    _composer = StreamMessageComposerController(
+      channel: channel,
+      config: StreamChatConfiguration.of(context).composerConfig,
+    );
+  }
 
   @override
   void dispose() {
     _focusNode.dispose();
-    _messageComposerController.dispose();
+    _composer?.dispose();
     super.dispose();
   }
 
   void _reply(Message message) {
-    _messageComposerController.quotedMessage = message;
+    _messageComposerController.quote(message);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _focusNode.requestFocus();
@@ -124,7 +138,7 @@ class _StreamChannelPageState extends State<StreamChannelPage> {
   }
 
   void _editMessage(Message message) {
-    _messageComposerController.editMessage(message);
+    _messageComposerController.edit(message);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _focusNode.requestFocus();
@@ -149,14 +163,12 @@ class _StreamChannelPageState extends State<StreamChannelPage> {
       onChannelAvatarPressed: (channel) => widget.onChannelAvatarPressed?.call(context, channel),
     );
 
-    final composer = PageComposer(
+    final composer = PageComposerWithBanner(
       controller: _messageComposerController,
-      onScheduledMessagesBannerTap: _onScheduledMessagesBannerTap(),
-      builder: (context, onSendLongPress) => StreamMessageComposer(
+      onBannerTap: _onScheduledMessagesBannerTap(),
+      composer: StreamMessageComposer(
         focusNode: _focusNode,
-        messageComposerController: _messageComposerController,
-        onQuotedMessageCleared: _messageComposerController.clearQuotedMessage,
-        onSendLongPress: onSendLongPress,
+        controller: _messageComposerController,
         enableVoiceRecording: true,
       ),
     );

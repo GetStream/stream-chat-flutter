@@ -141,6 +141,7 @@
 - A message no longer stays sending, updating or deleting forever when the app is closed before its request finishes; the interrupted request is retried.
 - Deleting a message that was already deleted no longer fails and offers a retry that can never succeed.
 
+- A thread draft whose parent message isn't loaded no longer overwrites or clears the channel's draft.
 - `connectGuestUser` no longer copies the user's online status, ban, unread counts, devices and push preferences into the created guest's `extraData`.
 - `Channel.custom` no longer returns the data the channel was created with once the channel's custom data is empty.
 
@@ -156,6 +157,7 @@
 
 🔄 Changed
 
+- `Channel.createDraft` and `deleteDraft` update the channel's state as soon as they succeed, rather than when the draft event arrives.
 - Failed messages now retry on server errors. The retry policy is now explicit: retry a request that never reached the server, a 5xx, a 429 and a 408; never another 4xx, a cancelled request, broken credentials, or anything the server marked unrecoverable. Previously only failures without a parseable error body retried, so a 500 or a 429 did not.
 - `SystemEnvironment` is a different type with the same constructor and fields, so existing usage keeps working.
 - Most SDK logging moved off `info`. It now carries only client and connection lifecycle — client created and disposed, user set and disconnected, connection opening, established and closing — and per-operation, per-event and per-timer records are `debug` or `verbose`. Raising the priority to `info` to debug a problem no longer buries it under a health check every 20 seconds and a line per WebSocket frame.
@@ -165,6 +167,7 @@
 
 - Added `ChannelClientState.clearMessages`, which empties the loaded messages.
 - Added `MessageState.settled`, the failed state a message is left in when its request never finished.
+- Added `MessageMentionsX.removeMentionsIfNotIncluded`, which drops the mentions whose `@` text is no longer in a message's text. The client already applies it when it sends a message.
 - Log records from the HTTP and token layers now reach the configured handler.
 - Added `MessageSearchSortField.relevance`, which sorts a message search by match quality.
 - Added `MessageReminderSortField.messageId`, the field the API breaks reminder ties on.

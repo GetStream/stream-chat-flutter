@@ -7,11 +7,6 @@ final class LocationPickerType extends CustomAttachmentPickerType {
   const LocationPickerType();
 }
 
-final class LocationPicked extends CustomAttachmentPickerResult {
-  const LocationPicked({required this.location});
-  final LocationPickerResult location;
-}
-
 class LocationPicker extends StatelessWidget {
   const LocationPicker({
     super.key,

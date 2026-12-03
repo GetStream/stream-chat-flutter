@@ -221,8 +221,22 @@ class ChannelPage extends StatefulWidget {
 }
 
 class _ChannelPageState extends State<ChannelPage> {
-  late final messageComposerController = StreamMessageComposerController();
+  StreamMessageComposerController? _composer;
+  StreamMessageComposerController get messageComposerController => _composer!;
   final focusNode = FocusNode();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The composer controller is bound to the channel it writes to.
+    final channel = StreamChannel.of(context).channel;
+    if (_composer?.channel == channel) return;
+    _composer?.dispose();
+    _composer = StreamMessageComposerController(
+      channel: channel,
+      config: StreamChatConfiguration.of(context).composerConfig,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -274,9 +288,8 @@ class _ChannelPageState extends State<ChannelPage> {
           ),
           StreamMessageComposer(
             enableVoiceRecording: true,
-            onQuotedMessageCleared: messageComposerController.clearQuotedMessage,
             focusNode: focusNode,
-            messageComposerController: messageComposerController,
+            controller: messageComposerController,
           ),
         ],
       ),
@@ -284,7 +297,7 @@ class _ChannelPageState extends State<ChannelPage> {
   }
 
   void reply(Message message) {
-    messageComposerController.quotedMessage = message;
+    messageComposerController.quote(message);
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       focusNode.requestFocus();
     });
@@ -293,18 +306,44 @@ class _ChannelPageState extends State<ChannelPage> {
   @override
   void dispose() {
     focusNode.dispose();
-    messageComposerController.dispose();
+    _composer?.dispose();
     super.dispose();
   }
 }
 
-class ThreadPage extends StatelessWidget {
+class ThreadPage extends StatefulWidget {
   const ThreadPage({
     super.key,
     required this.parent,
   });
 
   final Message parent;
+
+  @override
+  State<ThreadPage> createState() => _ThreadPageState();
+}
+
+class _ThreadPageState extends State<ThreadPage> {
+  StreamMessageComposerController? _composer;
+
+  Message get parent => widget.parent;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Messages written here go to the parent's thread.
+    _composer ??= StreamMessageComposerController(
+      channel: StreamChannel.of(context).channel,
+      parentId: parent.id,
+      config: StreamChatConfiguration.of(context).composerConfig,
+    );
+  }
+
+  @override
+  void dispose() {
+    _composer?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -321,9 +360,7 @@ class ThreadPage extends StatelessWidget {
           ),
           StreamMessageComposer(
             enableVoiceRecording: true,
-            messageComposerController: StreamMessageComposerController(
-              message: Message(parentId: parent.id),
-            ),
+            controller: _composer,
           ),
         ],
       ),

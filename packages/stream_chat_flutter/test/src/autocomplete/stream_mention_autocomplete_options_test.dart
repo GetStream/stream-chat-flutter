@@ -49,7 +49,6 @@ Widget _buildMentionOptionsBody({
         body: StreamMentionAutocompleteOptions(
           query: query,
           channel: channel,
-          client: mentionAllAppUsers ? client : null,
           mentionAllAppUsers: mentionAllAppUsers,
         ),
       ),

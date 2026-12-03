@@ -304,7 +304,7 @@ extension on SampleAppConfigData {
   /// Maps chat-relevant flags to a [StreamChatConfigurationData].
   StreamChatConfigurationData toStreamChatConfigurationData() {
     return StreamChatConfigurationData(
-      draftMessagesEnabled: draftMessagesEnabled,
+      composerConfig: StreamMessageComposerConfig(draftsEnabled: draftMessagesEnabled),
       scheduledMessagesEnabled: enableScheduledMessages,
       enforceUniqueReactions: enforceUniqueReactions,
       reactionType: reactionType,

@@ -117,8 +117,8 @@ class ComposerAttachmentAnnouncer extends StatelessWidget {
     }
 
     return StreamSemanticsTransitionAnnouncer(
-      listenable: controller,
-      snapshot: () => controller.attachments,
+      listenable: controller.content,
+      snapshot: () => controller.value.attachments,
       resolveMessage: resolveMessage,
       assertiveness: assertiveness,
       child: child,

@@ -1,51 +1,94 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
-import '../mocks.dart';
+import '../fakes.dart';
 import 'message_composer_harness.dart';
 
 void main() {
-  // Verifies [channel] was asked to send or update nothing.
-  void verifyNothingSent(MockChannel channel) {
-    verifyNever(() => channel.sendMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl')));
-    verifyNever(() => channel.updateMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl')));
-  }
-
-  testWidgets('hands the controller to onSendMessage instead of sending when send is tapped', (tester) async {
+  testWidgets("doesn't report a send that ends after the composer is gone", (tester) async {
     useFakeRecordPlatform();
-    final controller = composerController();
-    StreamMessageComposerController? sent;
-
-    final channel = await pumpComposer(
+    final channel = composerChannel();
+    final response = Completer<SendMessageResponse>();
+    when(() => channel.sendMessage(any())).thenAnswer((_) => response.future);
+    final controller = composerController(channel: channel)..text = 'Hello';
+    MessageSentDetails? sent;
+    await pumpComposer(
       tester,
+      channel: channel,
       composer: StreamMessageComposer(
-        messageComposerController: controller,
+        controller: controller,
         enableVoiceRecording: false,
-        onSendMessage: (context, controller) => sent = controller,
+        onMessageSent: (context, details) => sent = details,
       ),
     );
-    await tester.enterText(find.byType(EditableText), 'Hello');
-    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('send_key')));
     await tester.pump();
 
-    expect(sent, same(controller));
-    verifyNothingSent(channel);
+    await tester.pumpWidget(const SizedBox());
+    response.complete(SendMessageResponse()..message = Message(text: 'Hello'));
+    await tester.pump();
+
+    expect(sent, isNull);
   });
 
-  testWidgets('leaves the composer as it is when onSendMessage is set', (tester) async {
+  testWidgets('reports a sent message to onMessageSent', (tester) async {
     useFakeRecordPlatform();
-    final controller = composerController();
+    final channel = composerChannel();
+    final controller = composerController(channel: channel)..text = 'Hello';
+    MessageSentDetails? sent;
 
     await pumpComposer(
       tester,
+      channel: channel,
       composer: StreamMessageComposer(
-        messageComposerController: controller,
+        controller: controller,
         enableVoiceRecording: false,
-        onSendMessage: (_, _) {},
+        onMessageSent: (context, details) => sent = details,
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('send_key')));
+    await tester.pump();
+
+    expect(sent?.result, isA<SendSucceeded>());
+  });
+
+  testWidgets('reports a message queued to retry to onMessageSent', (tester) async {
+    useFakeRecordPlatform();
+    final channel = composerChannel();
+    when(() => channel.sendMessage(any())).thenThrow(const StreamNetworkException(message: 'offline'));
+    final controller = composerController(channel: channel)..text = 'Hello';
+    MessageSentDetails? sent;
+
+    await pumpComposer(
+      tester,
+      channel: channel,
+      composer: StreamMessageComposer(
+        controller: controller,
+        enableVoiceRecording: false,
+        onMessageSent: (context, details) => sent = details,
+        onError: (_, _) {},
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('send_key')));
+    await tester.pump();
+
+    expect(sent?.result, isA<SendFailedButQueued>());
+  });
+
+  testWidgets('keeps focus after a message is sent by default', (tester) async {
+    useFakeRecordPlatform();
+    final channel = composerChannel();
+
+    await pumpComposer(
+      tester,
+      channel: channel,
+      composer: StreamMessageComposer(
+        controller: composerController(channel: channel),
+        enableVoiceRecording: false,
       ),
     );
     await tester.enterText(find.byType(EditableText), 'Hello');
@@ -53,160 +96,103 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('send_key')));
     await tester.pump();
 
+    verify(() => channel.sendMessage(any())).called(1);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isTrue);
+  });
+
+  testWidgets('releases focus after a message is sent with FocusAfterSend.release', (tester) async {
+    useFakeRecordPlatform();
+    final channel = composerChannel();
+
+    await pumpComposer(
+      tester,
+      channel: channel,
+      composer: StreamMessageComposer(
+        controller: composerController(channel: channel),
+        enableVoiceRecording: false,
+        focusAfterSend: FocusAfterSend.release,
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), 'Hello');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('send_key')));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isFalse);
+  });
+
+  testWidgets('runs the app-wide interceptors', (tester) async {
+    useFakeRecordPlatform();
+    final interceptor = RecordingInterceptor();
+    final channel = composerChannel();
+
+    await pumpComposer(
+      tester,
+      channel: channel,
+      configData: StreamChatConfigurationData(
+        composerConfig: StreamMessageComposerConfig(interceptors: [interceptor]),
+      ),
+      composer: StreamMessageComposer(enableVoiceRecording: false),
+    );
+    await tester.enterText(find.byType(EditableText), 'Hello');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('send_key')));
+    await tester.pump();
+
+    expect(interceptor.sentTexts, ['Hello']);
+  });
+
+  testWidgets('calls onSendMessage in place of sending', (tester) async {
+    useFakeRecordPlatform();
+    final channel = composerChannel();
+    final controller = composerController(channel: channel)..text = 'Hello';
+    var pressed = 0;
+
+    await pumpComposer(
+      tester,
+      channel: channel,
+      composer: StreamMessageComposer(
+        controller: controller,
+        enableVoiceRecording: false,
+        onSendMessage: () => pressed++,
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('send_key')));
+    await tester.pump();
+
+    expect(pressed, 1);
     expect(controller.text, 'Hello');
+    verifyNever(() => channel.sendMessage(any()));
   });
 
-  testWidgets('calls onSendMessage instead of sending on the send key', (tester) async {
+  testWidgets('sends with the controller without onSendMessage', (tester) async {
     useFakeRecordPlatform();
-    final controller = composerController();
-    var sends = 0;
+    final channel = composerChannel();
+    final controller = composerController(channel: channel)..text = 'Hello';
 
-    final channel = await pumpComposer(
+    await pumpComposer(
       tester,
-      composer: StreamMessageComposer(
-        messageComposerController: controller,
-        enableVoiceRecording: false,
-        sendMessageKeyPredicate: (_, event) => event.logicalKey == LogicalKeyboardKey.enter && event is KeyDownEvent,
-        onSendMessage: (_, _) => sends += 1,
-      ),
-    );
-    await tester.enterText(find.byType(EditableText), 'Hello');
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-
-    expect(sends, 1);
-    verifyNothingSent(channel);
-  });
-
-  testWidgets('calls onSendMessage instead of updating when an edit is saved', (tester) async {
-    useFakeRecordPlatform();
-    final edited = Message(
-      id: 'message-id',
-      text: 'Hello',
-      createdAt: DateTime.utc(2026, 10, 29),
-    );
-    final controller = composerController()..editMessage(edited);
-    StreamMessageComposerController? saved;
-
-    final channel = await pumpComposer(
-      tester,
-      composer: StreamMessageComposer(
-        messageComposerController: controller,
-        enableVoiceRecording: false,
-        onSendMessage: (context, controller) => saved = controller,
-      ),
+      channel: channel,
+      composer: StreamMessageComposer(controller: controller, enableVoiceRecording: false),
     );
     await tester.tap(find.byKey(const ValueKey('send_key')));
     await tester.pump();
 
-    expect(saved, same(controller));
-    expect(saved?.isEditing, isTrue);
-    verifyNothingSent(channel);
+    final [message] = verify(() => channel.sendMessage(captureAny())).captured;
+    expect((message as Message).text, 'Hello');
   });
 
-  testWidgets("doesn't call onSendMessage while the message can't be sent", (tester) async {
+  testWidgets("doesn't offer the long press to a custom trailing while a message is edited", (tester) async {
     useFakeRecordPlatform();
-    var sends = 0;
-
-    await pumpComposer(
-      tester,
-      composer: StreamMessageComposer(
-        messageComposerController: composerController(),
-        enableVoiceRecording: false,
-        onSendMessage: (_, _) => sends += 1,
-      ),
-    );
-    await tester.tap(find.byKey(const ValueKey('send_key')), warnIfMissed: false);
-    await tester.pump();
-
-    expect(sends, 0);
-  });
-
-  testWidgets("doesn't call onSendMessage while slow mode is active", (tester) async {
-    useFakeRecordPlatform();
-    final controller = composerController();
-    var sends = 0;
-
-    await pumpComposer(
-      tester,
-      composer: StreamMessageComposer(
-        messageComposerController: controller,
-        enableVoiceRecording: false,
-        onSendMessage: (_, _) => sends += 1,
-      ),
-    );
-    await tester.enterText(find.byType(EditableText), 'Hello');
-    controller.startCooldown(10);
-    // Cleaned up in the test, as the timer is checked before teardown runs.
-    try {
-      await tester.pump();
-      final composer = tester.state<DefaultStreamMessageComposerState>(find.byType(DefaultStreamMessageComposer));
-      await composer.sendMessage();
-
-      expect(sends, 0);
-    } finally {
-      controller.cancelCooldown();
-    }
-  });
-
-  testWidgets('reports an error onSendMessage throws to onError', (tester) async {
-    useFakeRecordPlatform();
-    final error = StateError('Could not save');
-    Object? reported;
-
-    await pumpComposer(
-      tester,
-      composer: StreamMessageComposer(
-        messageComposerController: composerController(),
-        enableVoiceRecording: false,
-        onSendMessage: (_, _) => throw error,
-        onError: (error, _) => reported = error,
-      ),
-    );
-    await tester.enterText(find.byType(EditableText), 'Hello');
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('send_key')));
-    await tester.pump();
-
-    expect(reported, same(error));
-  });
-
-  testWidgets('reports an error onSendLongPress throws to onError', (tester) async {
-    useFakeRecordPlatform();
-    final error = StateError('Could not schedule');
-    Object? reported;
-
-    await pumpComposer(
-      tester,
-      composer: StreamMessageComposer(
-        messageComposerController: composerController(),
-        enableVoiceRecording: false,
-        onSendLongPress: (_, _) => throw error,
-        onError: (error, _) => reported = error,
-      ),
-    );
-    await tester.enterText(find.byType(EditableText), 'Hello');
-    await tester.pump();
-    tester.widget<StreamButton>(find.byKey(const ValueKey('send_key'))).props.onLongPress!();
-    await tester.pump();
-
-    expect(reported, same(error));
-  });
-
-  testWidgets("doesn't offer onSendLongPress to a custom trailing while a message is edited", (tester) async {
-    useFakeRecordPlatform();
+    final channel = schedulingChannel();
     final edited = Message(id: 'message-id', text: 'Hello', createdAt: DateTime.utc(2026, 10, 29));
-    final controller = composerController()..editMessage(edited);
+    final controller = composerController(channel: channel)..edit(edited);
     final longPresses = <VoidCallback?>[];
 
     await pumpComposer(
       tester,
-      composer: StreamMessageComposer(
-        messageComposerController: controller,
-        enableVoiceRecording: false,
-        onSendLongPress: (_, _) {},
-      ),
+      channel: channel,
+      composer: StreamMessageComposer(controller: controller, enableVoiceRecording: false),
       componentBuilders: StreamComponentBuilders(
         extensions: streamChatComponentBuilders(
           messageComposerInputTrailing: (_, props) {

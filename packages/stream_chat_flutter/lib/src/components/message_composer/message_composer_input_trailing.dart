@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import '../../../stream_chat_flutter.dart';
+import '../../message_input/stream_message_composer.dart' show ComposerWriteAccessX;
+import '../../misc/empty_widget.dart';
 
 /// A widget that shows the input trailing of the message composer.
 /// Uses the factory to show custom components or the default implementation.
@@ -37,23 +40,28 @@ class DefaultStreamMessageComposerInputTrailing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: _controller,
-      builder: (context, value, child) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        _controller,
+        _controller.capabilities,
+        _controller.cooldown,
+      ]),
+      builder: (context, child) {
+        final value = _controller.value;
         if (props.isAudioRecordingFlowLocked || props.isAudioRecordingFlowStopped) {
-          return const SizedBox.shrink();
+          return const Empty();
         }
 
-        if (props.isSlowModeActive) {
+        if (_controller.isHeldBySlowMode) {
           return _SlowModeCountdownButton(
             key: _slowModeKey,
-            cooldownTimeOut: props.cooldownTimeOut!,
+            cooldown: props.controller.cooldown,
           );
         }
 
+        final isEditing = value.mode is! ComposingMode;
         final canSend = _controller.canSend;
-        final isEditing = _controller.isEditing;
-        final hasCommand = _controller.message.command != null;
+        final hasCommand = value.command != null;
         var buttonState = _ButtonState.microphone;
         if (props.isAudioRecordingFlowActive) {
           buttonState = _ButtonState.voiceRecordingActive;
@@ -113,19 +121,29 @@ enum _ButtonState {
   voiceRecordingActive,
 }
 
+// The seconds left of the slow mode wait, counting down on its own.
 class _SlowModeCountdownButton extends StatelessWidget {
-  const _SlowModeCountdownButton({super.key, required this.cooldownTimeOut});
+  const _SlowModeCountdownButton({
+    super.key,
+    required this.cooldown,
+  });
 
-  final int cooldownTimeOut;
+  final ValueListenable<Duration> cooldown;
 
   @override
   Widget build(BuildContext context) {
     final a11y = context.translations.accessibility;
-    return StreamButton.icon(
-      icon: Text('$cooldownTimeOut'),
-      tooltip: a11y.slowModeTooltip(seconds: cooldownTimeOut),
-      style: StreamButtonStyle.secondary,
-      size: StreamButtonSize.small,
+    return ValueListenableBuilder(
+      valueListenable: cooldown,
+      builder: (context, cooldown, _) {
+        final seconds = cooldown.inSeconds;
+        return StreamButton.icon(
+          icon: Text('$seconds'),
+          tooltip: a11y.slowModeTooltip(seconds: seconds),
+          style: StreamButtonStyle.secondary,
+          size: StreamButtonSize.small,
+        );
+      },
     );
   }
 }

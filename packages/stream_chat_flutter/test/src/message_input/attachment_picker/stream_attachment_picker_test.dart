@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+// Imported from src: StreamGalleryPicker is not exported.
 import 'package:stream_chat_flutter/src/message_input/attachment_picker/options/stream_gallery_picker.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+import '../../composer_controller.dart';
 
 void main() {
   group('tabbedAttachmentPickerBuilder', () {
@@ -12,8 +14,7 @@ void main() {
           var builderCalled = false;
           int? defaultOptionsCount;
 
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -49,8 +50,7 @@ void main() {
         (tester) async {
           int? defaultOptionsCount;
 
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -86,8 +86,7 @@ void main() {
       testWidgets(
         'should throw ArgumentError when wrong option types are provided',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -123,8 +122,7 @@ void main() {
       testWidgets(
         'should allow adding a custom option without a title',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -171,8 +169,7 @@ void main() {
       testWidgets(
         'should filter options based on allowedTypes',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -209,8 +206,7 @@ void main() {
       testWidgets(
         'should keep the gallery option when only images are allowed',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -232,8 +228,7 @@ void main() {
       testWidgets(
         'should drop the options supporting none of the allowed types',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -258,8 +253,7 @@ void main() {
       testWidgets(
         'should load only images in the gallery when videos are not allowed',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -281,8 +275,7 @@ void main() {
       testWidgets(
         'should load only videos in the gallery when images are not allowed',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -304,8 +297,7 @@ void main() {
       testWidgets(
         'should load images and videos in the gallery when both are allowed',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -327,8 +319,7 @@ void main() {
       testWidgets(
         'should keep a custom option declaring no supported type',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -379,8 +370,7 @@ void main() {
         (tester) async {
           var builderCalled = false;
 
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -412,8 +402,7 @@ void main() {
       testWidgets(
         'should allow adding custom system picker options',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -449,8 +438,7 @@ void main() {
       testWidgets(
         'should throw ArgumentError when wrong option types are provided',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -487,8 +475,7 @@ void main() {
       testWidgets(
         'should filter options based on allowedTypes',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -522,8 +509,7 @@ void main() {
       testWidgets(
         'should keep a custom option declaring no supported type',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -566,7 +552,7 @@ final class _TestPickerType extends CustomAttachmentPickerType {
 
 Future<void> _pumpTabbedPicker(
   WidgetTester tester, {
-  required StreamAttachmentPickerController controller,
+  required StreamMessageComposerController controller,
   required List<AttachmentPickerType> allowedTypes,
 }) async {
   await tester.pumpWidget(

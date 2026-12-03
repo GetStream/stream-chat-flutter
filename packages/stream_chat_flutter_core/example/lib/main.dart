@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 
+import 'composer/pages.dart';
+
 Future<void> main() async {
   /// Create a new instance of [StreamChatClient] passing the apikey obtained
   /// from your project dashboard.
@@ -63,6 +65,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  // Wide windows show the selected channel next to the list.
+  static const _twoPaneMinWidth = 840.0;
+
+  Channel? _selected;
+
   /// Controller used for loading more data and controlling pagination in
   /// [StreamChannelListController].
   late final channelListController = StreamChannelListController(
@@ -85,9 +92,58 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  void _open(Channel channel, {required bool twoPane}) {
+    if (twoPane) return setState(() => _selected = channel);
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => StreamChannel(
+          channel: channel,
+          child: ChannelPage(channel: channel),
+        ),
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Channels')),
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final twoPane = constraints.maxWidth >= _twoPaneMinWidth;
+        final list = _buildList(twoPane: twoPane);
+        if (!twoPane) return list;
+
+        final selected = _selected;
+        return Row(
+          children: [
+            SizedBox(width: 360, child: list),
+            const VerticalDivider(width: 1),
+            Expanded(
+              child: selected == null
+                  ? const Scaffold(body: Center(child: Text('Pick a channel')))
+                  // Keyed by channel, so switching disposes the old page's
+                  // composer (saving its draft) and builds a new one for the
+                  // next channel (restoring its draft). A composer is never
+                  // reused across channels.
+                  : StreamChannel(
+                      key: ValueKey(selected.cid),
+                      channel: selected,
+                      child: ChannelPage(channel: selected),
+                    ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildList({required bool twoPane}) => Scaffold(
+    appBar: AppBar(title: const Text('Channels'), actions: const [HooksSwitch()]),
+    floatingActionButton: FloatingActionButton.extended(
+      key: const Key('new-chat'),
+      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NewChatPage())),
+      icon: const Icon(Icons.edit),
+      label: const Text('New chat'),
+    ),
     body: PagedValueListenableBuilder<int, Channel>(
       valueListenable: channelListController,
       builder: (context, value, child) {
@@ -125,28 +181,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     initialData: _item.state!.lastMessage,
                     builder: (context, snapshot) {
                       if (snapshot.hasData) {
-                        return Text(snapshot.data!.text!);
+                        return Text(snapshot.data!.text ?? '', maxLines: 1);
                       }
 
                       return const SizedBox();
                     },
                   ),
-                  onTap: () {
-                    /// Display a list of messages when the user taps on
-                    /// an item. We can use [StreamChannel] to wrap our
-                    /// [MessageScreen] screen with the selected channel.
-                    ///
-                    /// This allows us to use a built-in inherited widget
-                    /// for accessing our `channel` later on.
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => StreamChannel(
-                          channel: _item,
-                          child: const MessageScreen(),
-                        ),
-                      ),
-                    );
-                  },
+                  selected: twoPane && _item.cid == _selected?.cid,
+                  onTap: () => _open(_item, twoPane: twoPane),
                 );
               },
             ),
@@ -168,174 +210,4 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     ),
   );
-}
-
-/// A list of messages sent in the current channel.
-/// When a user taps on a channel in [HomeScreen], a navigator push
-/// [MessageScreen] to display the list of messages in the selected channel.
-///
-/// This is implemented using [MessageListCore], a convenience builder with
-/// callbacks for building UIs based on different api results.
-class MessageScreen extends StatefulWidget {
-  /// Build a MessageScreen
-  const MessageScreen({super.key});
-
-  @override
-  _MessageScreenState createState() => _MessageScreenState();
-}
-
-class _MessageScreenState extends State<MessageScreen> {
-  final StreamMessageComposerController messageComposerController = StreamMessageComposerController();
-  late final ScrollController _scrollController;
-  final messageListController = MessageListController();
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController = ScrollController();
-  }
-
-  @override
-  void dispose() {
-    messageComposerController.dispose();
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _updateList() {
-    _scrollController.animateTo(
-      0,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    /// To access the current channel, we can use the `.of()` method on
-    /// [StreamChannel] to fetch the closest instance.
-    final channel = StreamChannel.of(context).channel;
-    return Scaffold(
-      appBar: AppBar(
-        title: StreamBuilder<Iterable<User>>(
-          initialData: channel.state?.typingEvents.keys,
-          stream: channel.state?.typingEventsStream.map((it) => it.keys),
-          builder: (context, snapshot) {
-            if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-              return Text('${snapshot.data!.first.name} is typing...');
-            }
-            return const SizedBox();
-          },
-        ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: LazyLoadScrollView(
-                onEndOfPage: () async {
-                  messageListController.paginateData!();
-                },
-                child: MessageListCore(
-                  messageListController: messageListController,
-                  emptyBuilder: (BuildContext context) => const Center(child: Text('Nothing here yet')),
-                  loadingBuilder: (BuildContext context) => const Center(
-                    child: SizedBox(
-                      height: 100,
-                      width: 100,
-                      child: CircularProgressIndicator(),
-                    ),
-                  ),
-                  messageListBuilder: (BuildContext context, List<Message> messages) => ListView.builder(
-                    controller: _scrollController,
-                    itemCount: messages.length,
-                    reverse: true,
-                    itemBuilder: (BuildContext context, int index) {
-                      final item = messages[index];
-                      final client = StreamChatCore.of(context).client;
-                      if (item.user!.id == client.uid) {
-                        return Align(
-                          alignment: Alignment.centerRight,
-                          child: Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: Text(item.text!),
-                          ),
-                        );
-                      } else {
-                        return Align(
-                          alignment: Alignment.centerLeft,
-                          child: Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: Text(item.text!),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                  errorBuilder: (BuildContext context, error) {
-                    print(error.toString());
-                    return const Center(
-                      child: SizedBox(
-                        height: 100,
-                        width: 100,
-                        child: Text(
-                          'Oh no, an error occured. Please see logs.',
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: messageComposerController.textFieldController,
-                      decoration: const InputDecoration(
-                        hintText: 'Enter your message',
-                      ),
-                    ),
-                  ),
-                  Material(
-                    type: MaterialType.circle,
-                    color: Colors.blue,
-                    clipBehavior: Clip.hardEdge,
-                    child: InkWell(
-                      onTap: () async {
-                        if (messageComposerController.text.isNotEmpty) {
-                          await channel.sendMessage(
-                            messageComposerController.message,
-                          );
-                          messageComposerController.clear();
-                          if (mounted) {
-                            _updateList();
-                          }
-                        }
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Center(
-                          child: Icon(Icons.send, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Extensions can be used to add functionality to the SDK. In the example
-/// below, we add a simple extensions to the [StreamChatClient].
-extension on StreamChatClient {
-  /// Fetches the current user id.
-  String get uid => state.currentUser!.id;
 }

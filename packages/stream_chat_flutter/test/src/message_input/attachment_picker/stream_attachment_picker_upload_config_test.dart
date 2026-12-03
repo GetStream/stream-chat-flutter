@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+import '../../composer_controller.dart';
 
 void main() {
   testWidgets(
@@ -35,8 +36,7 @@ void main() {
     'tabbedAttachmentPickerBuilder offers any file when no extension allow-list is set',
     (tester) async {
       final filePicker = _useFakeFilePicker();
-      final controller = StreamAttachmentPickerController();
-      addTearDown(controller.dispose);
+      final controller = mockComposerController();
 
       await _pumpTabbedFilePicker(tester, controller: controller);
 
@@ -64,8 +64,7 @@ void main() {
     'systemAttachmentPickerBuilder offers any file when no extension allow-list is set',
     (tester) async {
       final filePicker = _useFakeFilePicker();
-      final controller = StreamAttachmentPickerController();
-      addTearDown(controller.dispose);
+      final controller = mockComposerController();
 
       await _tapSystemOption(tester, controller: controller, key: 'file-picker');
 
@@ -90,19 +89,17 @@ void main() {
   );
 }
 
-StreamAttachmentPickerController _controllerAllowing(List<String> fileExtensions) {
-  final controller = StreamAttachmentPickerController(
+StreamMessageComposerController _controllerAllowing(List<String> fileExtensions) {
+  return mockComposerController(
     validator: StreamAttachmentValidator(
       fileUploadConfig: UploadConfig(allowedFileExtensions: fileExtensions),
     ),
   );
-  addTearDown(controller.dispose);
-  return controller;
 }
 
 Future<void> _pumpTabbedFilePicker(
   WidgetTester tester, {
-  required StreamAttachmentPickerController controller,
+  required StreamMessageComposerController controller,
 }) async {
   await tester.pumpWidget(
     _wrapWithStreamChatApp(
@@ -126,7 +123,7 @@ Future<void> _pumpTabbedFilePicker(
 
 Future<void> _tapSystemOption(
   WidgetTester tester, {
-  required StreamAttachmentPickerController controller,
+  required StreamMessageComposerController controller,
   required String key,
 }) async {
   await tester.pumpWidget(

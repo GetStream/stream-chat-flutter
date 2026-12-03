@@ -674,7 +674,7 @@ class _ChannelLastMessageWithStatusState extends State<_ChannelLastMessageWithSt
         final (draft, messages) = data;
 
         final config = StreamChatConfiguration.maybeOf(context);
-        final draftMessagesEnabled = config?.draftMessagesEnabled == true;
+        final draftMessagesEnabled = config?.composerConfig.draftsEnabled ?? false;
 
         // If there's a draft, show only the draft preview (no delivery status).
         if (draft?.message case final draftMessage? when draftMessagesEnabled) {

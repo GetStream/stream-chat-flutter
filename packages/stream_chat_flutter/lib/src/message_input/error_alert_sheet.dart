@@ -10,11 +10,11 @@ class ErrorAlertSheet extends StatelessWidget {
   /// {@macro errorAlertSheet}
   const ErrorAlertSheet({
     super.key,
-    required this.errorDescription,
+    this.errorDescription,
   });
 
-  /// The description of the error.
-  final String errorDescription;
+  /// The description of the error, if any, shown under the title.
+  final String? errorDescription;
 
   @override
   Widget build(BuildContext context) {
@@ -41,13 +41,14 @@ class ErrorAlertSheet extends StatelessWidget {
         const SizedBox(
           height: 7,
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            errorDescription,
-            textAlign: TextAlign.center,
+        if (errorDescription case final description?)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              description,
+              textAlign: TextAlign.center,
+            ),
           ),
-        ),
         const SizedBox(
           height: 36,
         ),

@@ -186,10 +186,13 @@ Future<List<DateTime?>> showMessageSheet(
 
 /// Opens the custom time sheet for [channel] and returns the list its result
 /// is added to once the sheet resolves.
+///
+/// With [onSchedule], the sheet schedules the picked time with it.
 Future<List<DateTime?>> showTimeSheet(
   WidgetTester tester,
   MockChannel channel, {
   DateTime? initialScheduledAt,
+  StreamScheduleMessageCallback? onSchedule,
 }) async {
   final results = <DateTime?>[];
   final button = openButton(
@@ -198,6 +201,7 @@ Future<List<DateTime?>> showTimeSheet(
       channel: channel,
       message: messageToSchedule(),
       initialScheduledAt: initialScheduledAt,
+      onSchedule: onSchedule,
     ).then(results.add),
   );
 

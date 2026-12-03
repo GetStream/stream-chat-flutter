@@ -224,11 +224,8 @@ void main() {
   });
 }
 
-class _CustomMention extends StreamMention {
+final class _CustomMention extends StreamMention {
   const _CustomMention();
-
-  @override
-  StreamMentionType get type => StreamMentionType.user;
 
   @override
   String get display => 'custom-display';

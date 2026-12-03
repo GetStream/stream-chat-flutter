@@ -126,14 +126,13 @@ extension PlatformFileX on PlatformFile {
 extension XFileX on XFile {
   /// Converts the [PlatformFile] into [AttachmentFile]
   Future<AttachmentFile> get toAttachmentFile async {
+    // A file on disk is read when it uploads, rather than held in memory now.
+    if (!CurrentPlatform.isWeb && path.isNotEmpty) {
+      return AttachmentFile(path: path, name: name, size: await length());
+    }
+
     final bytes = await readAsBytes();
-    return AttachmentFile(
-      // Path is not supported on web.
-      path: CurrentPlatform.isWeb ? null : path,
-      name: name,
-      size: bytes.length,
-      bytes: bytes,
-    );
+    return AttachmentFile(name: name, size: bytes.length, bytes: bytes);
   }
 
   /// Converts the [XFile] to a [Attachment].

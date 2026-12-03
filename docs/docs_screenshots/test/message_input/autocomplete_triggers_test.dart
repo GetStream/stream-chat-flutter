@@ -112,7 +112,8 @@ void main() {
 
       when(() => channelState.watchers).thenReturn([]);
 
-      final messageComposerController = StreamMessageComposerController()..message = Message(text: 'Hello @');
+      final messageComposerController = StreamMessageComposerController(channel: channel)..text = 'Hello @';
+      addTearDown(messageComposerController.dispose);
 
       return StreamChat(
         client: client,
@@ -128,7 +129,7 @@ void main() {
                   query: '',
                   channel: channel,
                 ),
-                StreamMessageComposer(messageComposerController: messageComposerController),
+                StreamMessageComposer(controller: messageComposerController),
               ],
             ),
           ),
@@ -186,7 +187,8 @@ void main() {
         ),
       );
 
-      final messageComposerController = StreamMessageComposerController()..message = Message(text: 'Hello @c');
+      final messageComposerController = StreamMessageComposerController(channel: channel)..text = 'Hello @c';
+      addTearDown(messageComposerController.dispose);
 
       return StreamChat(
         client: client,
@@ -202,7 +204,7 @@ void main() {
                   query: 'c',
                   channel: channel,
                 ),
-                StreamMessageComposer(messageComposerController: messageComposerController),
+                StreamMessageComposer(controller: messageComposerController),
               ],
             ),
           ),
@@ -255,7 +257,8 @@ void main() {
         ),
       );
 
-      final messageComposerController = StreamMessageComposerController()..message = Message(text: '/');
+      final messageComposerController = StreamMessageComposerController(channel: channel)..text = '/';
+      addTearDown(messageComposerController.dispose);
 
       return StreamChat(
         client: client,
@@ -271,7 +274,7 @@ void main() {
                   query: '',
                   channel: channel,
                 ),
-                StreamMessageComposer(messageComposerController: messageComposerController),
+                StreamMessageComposer(controller: messageComposerController),
               ],
             ),
           ),
@@ -297,7 +300,8 @@ void main() {
         channelState: channelState,
       );
 
-      final messageComposerController = StreamMessageComposerController()..message = Message(text: 'Hello :smile');
+      final messageComposerController = StreamMessageComposerController(channel: channel)..text = 'Hello :smile';
+      addTearDown(messageComposerController.dispose);
 
       return StreamChat(
         client: client,
@@ -314,7 +318,7 @@ void main() {
                   onEmojiSelected: (_) {},
                 ),
                 StreamMessageComposer(
-                  messageComposerController: messageComposerController,
+                  controller: messageComposerController,
                   customAutocompleteTriggers: [
                     StreamAutocompleteTrigger(
                       trigger: ':',

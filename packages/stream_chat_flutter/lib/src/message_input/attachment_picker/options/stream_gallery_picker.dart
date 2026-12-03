@@ -2,16 +2,16 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 import 'package:photo_manager/photo_manager.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
+import 'package:stream_core/stream_core.dart' show runSafely;
 import 'package:stream_core_flutter/chat.dart';
 
 import '../../../scroll_view/photo_gallery/stream_photo_gallery.dart';
 import '../../../scroll_view/photo_gallery/stream_photo_gallery_controller.dart';
 import '../../../utils/utils.dart';
 import '../stream_attachment_picker.dart';
-import '../stream_attachment_picker_controller.dart';
 import '../stream_attachment_picker_option.dart';
 
 /// Max image resolution which can be resized by the CDN.
@@ -59,12 +59,11 @@ class StreamGalleryPicker extends StatefulWidget {
 
 class _StreamGalleryPickerState extends State<StreamGalleryPicker> {
   Future<PermissionState>? requestPermission;
-  late StreamPhotoGalleryController _controller;
+  late var _controller = _createController();
 
   @override
   void initState() {
     super.initState();
-    _controller = _createController();
     requestPermission = runInPermissionRequestLock(PhotoManager.requestPermissionExtend);
   }
 
@@ -150,7 +149,6 @@ class _StreamGalleryPickerState extends State<StreamGalleryPicker> {
                 removeTop: true,
                 removeBottom: true,
                 child: StreamPhotoGallery(
-                  shrinkWrap: true,
                   controller: _controller,
                   onMediaTap: widget.onMediaItemSelected,
                   loadMoreTriggerIndex: 10,
@@ -258,83 +256,74 @@ class GalleryPickerConfig {
   final double mediaThumbnailScale;
 }
 
-///
-extension StreamImagePickerX on StreamAttachmentPickerController {
+/// Adds the media a [StreamGalleryPicker] picks to the composer.
+extension StreamImagePickerX on StreamMessageComposerController {
+  /// Adds [asset] to the message.
   ///
-  Future<void> addAssetAttachment(AssetEntity asset) async {
-    final mediaFile = await asset.originFile;
+  /// An image over [maxCDNImageResolution] pixels is resized down to it first.
+  ///
+  /// Returns what was added, which is nothing for an asset with no file.
+  /// Fails with the [StreamAttachmentValidationError] that refuses it, or the
+  /// error reading the asset threw.
+  Future<Result<AttachmentsResult>> addAssetAttachment(AssetEntity asset) {
+    return runSafely(() async {
+      final mediaFile = await asset.originFile;
+      if (mediaFile == null) return const AttachmentsResult();
 
-    if (mediaFile == null) return;
+      final resized = await _resizedIfTooLarge(asset, mediaFile);
+      final file =
+          resized ??
+          AttachmentFile(
+            path: mediaFile.path,
+            size: await mediaFile.length(),
+          );
 
-    var cachedFile = mediaFile;
+      final mimeType = file.mediaType?.mimeType;
+      final isVideo = asset.type == AssetType.video;
+      final attachment = Attachment(
+        id: asset.id,
+        file: file,
+        type: asset.type.toAttachmentType(),
+        extraData: {
+          'mime_type': ?mimeType,
+          'file_size': ?file.size,
+          if (isVideo) 'duration': asset.videoDuration.inSeconds,
+        },
+      );
 
-    final type = asset.type;
-    if (type == AssetType.image) {
-      // Resize image if it's resolution is greater than the
-      // [maxCDNImageResolution].
-      final imageResolution = asset.width * asset.height;
-      if (imageResolution > maxCDNImageResolution) {
-        final aspect = imageResolution / maxCDNImageResolution;
-        final updatedSize = asset.size / (math.sqrt(aspect));
-        final resizedImage = await asset.thumbnailDataWithSize(
-          ThumbnailSize(
-            updatedSize.width.floor(),
-            updatedSize.height.floor(),
-          ),
-          quality: 70,
-        );
-
-        final tempDir = await getTemporaryDirectory();
-        cachedFile = await File(
-          '${tempDir.path}/${mediaFile.path.split('/').last}',
-        ).create().then((it) => it.writeAsBytes(resizedImage!));
-      }
-    }
-
-    final file = AttachmentFile(
-      path: cachedFile.path,
-      size: await cachedFile.length(),
-      bytes: cachedFile.readAsBytesSync(),
-    );
-
-    final extraDataMap = <String, Object>{};
-
-    final mimeType = file.mediaType?.mimeType;
-
-    if (mimeType != null) {
-      extraDataMap['mime_type'] = mimeType;
-    }
-
-    extraDataMap['file_size'] = file.size!;
-
-    if (type == AssetType.video) {
-      extraDataMap['duration'] = asset.videoDuration.inSeconds;
-    }
-
-    final attachment = Attachment(
-      id: asset.id,
-      file: file,
-      type: asset.type.toAttachmentType(),
-      extraData: extraDataMap,
-    );
-
-    return addAttachment(attachment);
+      final result = await addAttachment(attachment);
+      if (result.rejected.firstOrNull case final rejected?) throw rejected.reason;
+      return result;
+    });
   }
 
-  ///
-  Future<void> removeAssetAttachment(AssetEntity asset) async {
-    if (asset.type == AssetType.image) {
-      final image = await asset.originFile;
-      if (image != null) {
-        final tempDir = await getTemporaryDirectory();
-        final cachedFile = File('${tempDir.path}/${image.path.split('/').last}');
-        if (cachedFile.existsSync()) {
-          cachedFile.deleteSync();
-        }
-      }
-    }
-    return removeAttachmentById(asset.id);
+  // An image larger than the CDN serves, resized down to it.
+  Future<AttachmentFile?> _resizedIfTooLarge(
+    AssetEntity asset,
+    File mediaFile,
+  ) async {
+    if (asset.type != AssetType.image) return null;
+
+    final imageResolution = asset.width * asset.height;
+    if (imageResolution <= maxCDNImageResolution) return null;
+
+    final aspect = imageResolution / maxCDNImageResolution;
+    final updatedSize = asset.size / math.sqrt(aspect);
+    final resized = await asset.thumbnailDataWithSize(
+      ThumbnailSize(updatedSize.width.floor(), updatedSize.height.floor()),
+      quality: 70,
+    );
+    if (resized == null) return null;
+
+    return AttachmentFile(
+      name: p.basename(mediaFile.path),
+      size: resized.length,
+      bytes: resized,
+    );
   }
+
+  /// Removes [asset] from the message, and the copy of its file.
+  void removeAssetAttachment(AssetEntity asset) => removeAttachment(asset.id);
 }
 
 ///

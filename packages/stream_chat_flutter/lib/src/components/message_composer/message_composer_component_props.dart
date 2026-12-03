@@ -28,7 +28,7 @@ class VoiceRecordingCallback {
 /// Properties to build any of the sub-components.
 /// These properties are all the same, so features such as 'add attachment',
 /// can be added to any of the sub-components.
-class MessageComposerComponentProps {
+final class MessageComposerComponentProps {
   /// Creates a new instance of [MessageComposerComponentProps].
   /// [controller] is the controller for the message composer component.
   /// [isFloating] is whether the message composer is floating.
@@ -36,7 +36,6 @@ class MessageComposerComponentProps {
   /// [onMicrophonePressed] is the callback for when the microphone button is pressed.
   /// [onAttachmentButtonPressed] is the callback for when the attachment button is pressed.
   /// [focusNode] is the focus node for the message composer component.
-  /// [currentUserId] is the current user id.
   const MessageComposerComponentProps({
     required this.controller,
     this.isFloating = false,
@@ -46,10 +45,7 @@ class MessageComposerComponentProps {
     this.onAttachmentButtonPressed,
     this.isPickerOpen = false,
     this.focusNode,
-    this.currentUserId,
     required this.audioRecorderState,
-    this.onQuotedMessageCleared,
-    this.cooldownTimeOut,
   });
 
   /// The controller for the message composer component.
@@ -81,25 +77,8 @@ class MessageComposerComponentProps {
   /// The focus node for the message composer component.
   final FocusNode? focusNode;
 
-  /// The current user id.
-  final String? currentUserId;
-
   /// Whether the audio recording flow is active.
   final AudioRecorderState audioRecorderState;
-
-  /// Callback for when the quoted message is cleared.
-  final VoidCallback? onQuotedMessageCleared;
-
-  /// Remaining slow-mode cooldown in seconds, or `null` when slow mode is not
-  /// active for the current user.
-  ///
-  /// Non-null (even if zero is never emitted) means the composer should be
-  /// locked: text input disabled, attachment button disabled, border dimmed,
-  /// and the send button replaced by a countdown indicator.
-  final int? cooldownTimeOut;
-
-  /// Whether slow mode is currently active for the current user.
-  bool get isSlowModeActive => cooldownTimeOut != null;
 
   /// Whether the audio recording flow is active.
   bool get isAudioRecordingFlowActive => audioRecorderState is RecordStateRecording || isAudioRecordingFlowStopped;
@@ -112,7 +91,7 @@ class MessageComposerComponentProps {
 }
 
 /// Properties for building the leading component of the message composer.
-class MessageComposerLeadingProps extends MessageComposerComponentProps {
+final class MessageComposerLeadingProps extends MessageComposerComponentProps {
   const MessageComposerLeadingProps._({
     required super.controller,
     required super.isFloating,
@@ -122,10 +101,7 @@ class MessageComposerLeadingProps extends MessageComposerComponentProps {
     required super.onAttachmentButtonPressed,
     required super.isPickerOpen,
     required super.focusNode,
-    required super.currentUserId,
     required super.audioRecorderState,
-    required super.onQuotedMessageCleared,
-    required super.cooldownTimeOut,
   }) : super();
 
   /// Creates a new instance of [MessageComposerLeadingProps] from a [MessageComposerComponentProps].
@@ -139,16 +115,13 @@ class MessageComposerLeadingProps extends MessageComposerComponentProps {
       onAttachmentButtonPressed: props.onAttachmentButtonPressed,
       isPickerOpen: props.isPickerOpen,
       focusNode: props.focusNode,
-      currentUserId: props.currentUserId,
       audioRecorderState: props.audioRecorderState,
-      onQuotedMessageCleared: props.onQuotedMessageCleared,
-      cooldownTimeOut: props.cooldownTimeOut,
     );
   }
 }
 
 /// Properties for building the trailing component of the message composer.
-class MessageComposerTrailingProps extends MessageComposerComponentProps {
+final class MessageComposerTrailingProps extends MessageComposerComponentProps {
   const MessageComposerTrailingProps._({
     required super.controller,
     required super.isFloating,
@@ -158,10 +131,7 @@ class MessageComposerTrailingProps extends MessageComposerComponentProps {
     required super.onAttachmentButtonPressed,
     required super.isPickerOpen,
     required super.focusNode,
-    required super.currentUserId,
     required super.audioRecorderState,
-    required super.onQuotedMessageCleared,
-    required super.cooldownTimeOut,
   }) : super();
 
   /// Creates a new instance of [MessageComposerTrailingProps] from a [MessageComposerComponentProps].
@@ -175,16 +145,13 @@ class MessageComposerTrailingProps extends MessageComposerComponentProps {
       onAttachmentButtonPressed: props.onAttachmentButtonPressed,
       isPickerOpen: props.isPickerOpen,
       focusNode: props.focusNode,
-      currentUserId: props.currentUserId,
       audioRecorderState: props.audioRecorderState,
-      onQuotedMessageCleared: props.onQuotedMessageCleared,
-      cooldownTimeOut: props.cooldownTimeOut,
     );
   }
 }
 
 /// Properties for building the input container component of the message composer.
-class MessageComposerInputProps extends MessageComposerComponentProps {
+final class MessageComposerInputProps extends MessageComposerComponentProps {
   const MessageComposerInputProps._({
     required super.controller,
     required super.isFloating,
@@ -194,10 +161,7 @@ class MessageComposerInputProps extends MessageComposerComponentProps {
     required super.onAttachmentButtonPressed,
     required super.isPickerOpen,
     required super.focusNode,
-    required super.currentUserId,
     required super.audioRecorderState,
-    required super.onQuotedMessageCleared,
-    required super.cooldownTimeOut,
     this.placeholder,
     this.textInputAction,
     this.keyboardType,
@@ -236,10 +200,7 @@ class MessageComposerInputProps extends MessageComposerComponentProps {
       onAttachmentButtonPressed: props.onAttachmentButtonPressed,
       isPickerOpen: props.isPickerOpen,
       focusNode: props.focusNode,
-      currentUserId: props.currentUserId,
       audioRecorderState: props.audioRecorderState,
-      onQuotedMessageCleared: props.onQuotedMessageCleared,
-      cooldownTimeOut: props.cooldownTimeOut,
       placeholder: placeholder,
       textInputAction: textInputAction,
       keyboardType: keyboardType,
@@ -289,7 +250,7 @@ class MessageComposerInputProps extends MessageComposerComponentProps {
 }
 
 /// Properties for building the center content of the message composer input.
-class MessageComposerInputCenterProps extends MessageComposerComponentProps {
+final class MessageComposerInputCenterProps extends MessageComposerComponentProps {
   const MessageComposerInputCenterProps._({
     required super.controller,
     required super.isFloating,
@@ -299,10 +260,7 @@ class MessageComposerInputCenterProps extends MessageComposerComponentProps {
     required super.onAttachmentButtonPressed,
     required super.isPickerOpen,
     required super.focusNode,
-    required super.currentUserId,
     required super.audioRecorderState,
-    required super.onQuotedMessageCleared,
-    required super.cooldownTimeOut,
     this.placeholder,
     this.textInputAction,
     this.keyboardType,
@@ -328,10 +286,7 @@ class MessageComposerInputCenterProps extends MessageComposerComponentProps {
       onAttachmentButtonPressed: inputProps.onAttachmentButtonPressed,
       isPickerOpen: inputProps.isPickerOpen,
       focusNode: inputProps.focusNode,
-      currentUserId: inputProps.currentUserId,
       audioRecorderState: inputProps.audioRecorderState,
-      onQuotedMessageCleared: inputProps.onQuotedMessageCleared,
-      cooldownTimeOut: inputProps.cooldownTimeOut,
       placeholder: inputProps.placeholder,
       textInputAction: inputProps.textInputAction,
       keyboardType: inputProps.keyboardType,
@@ -381,7 +336,7 @@ class MessageComposerInputCenterProps extends MessageComposerComponentProps {
 }
 
 /// Properties for building the input leading component of the message composer.
-class MessageComposerInputLeadingProps extends MessageComposerComponentProps {
+final class MessageComposerInputLeadingProps extends MessageComposerComponentProps {
   const MessageComposerInputLeadingProps._({
     required super.controller,
     required super.isFloating,
@@ -391,10 +346,7 @@ class MessageComposerInputLeadingProps extends MessageComposerComponentProps {
     required super.onAttachmentButtonPressed,
     required super.isPickerOpen,
     required super.focusNode,
-    required super.currentUserId,
     required super.audioRecorderState,
-    required super.onQuotedMessageCleared,
-    required super.cooldownTimeOut,
   }) : super();
 
   /// Creates a new instance of [MessageComposerInputLeadingProps] from a [MessageComposerComponentProps].
@@ -408,16 +360,13 @@ class MessageComposerInputLeadingProps extends MessageComposerComponentProps {
       onAttachmentButtonPressed: props.onAttachmentButtonPressed,
       isPickerOpen: props.isPickerOpen,
       focusNode: props.focusNode,
-      currentUserId: props.currentUserId,
       audioRecorderState: props.audioRecorderState,
-      onQuotedMessageCleared: props.onQuotedMessageCleared,
-      cooldownTimeOut: props.cooldownTimeOut,
     );
   }
 }
 
 /// Properties for building the input header component of the message composer.
-class MessageComposerInputHeaderProps extends MessageComposerComponentProps {
+final class MessageComposerInputHeaderProps extends MessageComposerComponentProps {
   const MessageComposerInputHeaderProps._({
     required super.controller,
     required super.isFloating,
@@ -427,10 +376,7 @@ class MessageComposerInputHeaderProps extends MessageComposerComponentProps {
     required super.onAttachmentButtonPressed,
     required super.isPickerOpen,
     required super.focusNode,
-    required super.currentUserId,
     required super.audioRecorderState,
-    required super.onQuotedMessageCleared,
-    required super.cooldownTimeOut,
   }) : super();
 
   /// Creates a new instance of [MessageComposerInputHeaderProps] from a [MessageComposerComponentProps].
@@ -444,16 +390,13 @@ class MessageComposerInputHeaderProps extends MessageComposerComponentProps {
       onAttachmentButtonPressed: props.onAttachmentButtonPressed,
       isPickerOpen: props.isPickerOpen,
       focusNode: props.focusNode,
-      currentUserId: props.currentUserId,
       audioRecorderState: props.audioRecorderState,
-      onQuotedMessageCleared: props.onQuotedMessageCleared,
-      cooldownTimeOut: props.cooldownTimeOut,
     );
   }
 }
 
 /// Properties for building the input trailing component of the message composer.
-class MessageComposerInputTrailingProps extends MessageComposerComponentProps {
+final class MessageComposerInputTrailingProps extends MessageComposerComponentProps {
   const MessageComposerInputTrailingProps._({
     required super.controller,
     required super.isFloating,
@@ -463,10 +406,7 @@ class MessageComposerInputTrailingProps extends MessageComposerComponentProps {
     required super.onAttachmentButtonPressed,
     required super.isPickerOpen,
     required super.focusNode,
-    required super.currentUserId,
     required super.audioRecorderState,
-    required super.onQuotedMessageCleared,
-    required super.cooldownTimeOut,
   }) : super();
 
   /// Creates a new instance of [MessageComposerInputTrailingProps] from a [MessageComposerComponentProps].
@@ -480,10 +420,7 @@ class MessageComposerInputTrailingProps extends MessageComposerComponentProps {
       onAttachmentButtonPressed: props.onAttachmentButtonPressed,
       isPickerOpen: props.isPickerOpen,
       focusNode: props.focusNode,
-      currentUserId: props.currentUserId,
       audioRecorderState: props.audioRecorderState,
-      onQuotedMessageCleared: props.onQuotedMessageCleared,
-      cooldownTimeOut: props.cooldownTimeOut,
     );
   }
 }

@@ -22,6 +22,7 @@ environment:
   flutter: ">=3.44.0"
 
 dependencies:
+  clock: ^1.1.2
   collection: ^1.19.1
   connectivity_plus: ^7.1.1
   device_info_plus: ">=12.4.0 <14.0.0"
@@ -44,7 +45,7 @@ dependencies:
     # ignore: invalid_dependency
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
-      ref: 340e010f186c5fc221b31d8e9b4102ba1530a2ef
+      ref: d38708dbb2d2578fb14f7ca58aafa9486603cf0b
       path: packages/stream_core
 
 dev_dependencies:

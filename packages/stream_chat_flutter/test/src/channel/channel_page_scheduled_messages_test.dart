@@ -29,7 +29,7 @@ void main() {
   testWidgets('hides the scheduled messages banner while a message is edited', (tester) async {
     await pumpChannelPage(tester, scheduledMessages: [scheduledMessage()]);
 
-    composerController(tester).editMessage(
+    composerController(tester).edit(
       Message(id: 'message-id', text: 'Hello', createdAt: DateTime.utc(2026, 10, 29)),
     );
     await tester.pumpAndSettle();

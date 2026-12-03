@@ -42,10 +42,10 @@ AppSettings _makeAppSettings({
   );
 }
 
-Future<void> pumpComposerWithSettings(
+// Pumps a composer on a mock channel and returns its controller.
+Future<StreamMessageComposerController> pumpComposerWithSettings(
   WidgetTester tester, {
   required AppSettings appSettings,
-  StreamMessageComposerController? controller,
 }) async {
   final client = MockClient();
   final clientState = MockClientState();
@@ -58,7 +58,6 @@ Future<void> pumpComposerWithSettings(
   when(() => client.appSettings).thenReturn(appSettings);
   when(() => channel.state).thenReturn(channelState);
   when(() => channel.client).thenReturn(client);
-  when(channel.getRemainingCooldown).thenReturn(0);
   when(() => channel.lastMessageAt).thenReturn(DateTime.parse('2020-06-22 12:00:00'));
   when(() => channel.custom).thenReturn({'name': 'test'});
   when(() => channel.customStream).thenAnswer((_) => Stream.value({'name': 'test'}));
@@ -81,6 +80,9 @@ Future<void> pumpComposerWithSettings(
   when(() => channelState.draft).thenReturn(null);
   when(() => channelState.draftStream).thenAnswer((_) => Stream.value(null));
 
+  final controller = StreamMessageComposerController(channel: channel);
+  addTearDown(controller.dispose);
+
   await tester.pumpWidget(
     MaterialApp(
       home: StreamChat(
@@ -89,7 +91,7 @@ Future<void> pumpComposerWithSettings(
           channel: channel,
           child: Scaffold(
             body: StreamMessageComposer(
-              messageComposerController: controller,
+              controller: controller,
             ),
           ),
         ),
@@ -98,6 +100,7 @@ Future<void> pumpComposerWithSettings(
   );
 
   await tester.pumpAndSettle();
+  return controller;
 }
 
 void main() {
@@ -107,13 +110,9 @@ void main() {
 
   group('Fix 4 — DropTarget routes through appSettings validation', () {
     testWidgets('blocked extension → error dialog is shown, attachment not added', (tester) async {
-      final composerController = StreamMessageComposerController();
-      addTearDown(composerController.dispose);
-
-      await pumpComposerWithSettings(
+      final composerController = await pumpComposerWithSettings(
         tester,
         appSettings: _makeAppSettings(blockedExtensions: ['.exe']),
-        controller: composerController,
       );
 
       final dropTarget = tester.widget<DropTarget>(find.byType(DropTarget));
@@ -131,18 +130,14 @@ void main() {
       // Error sheet must appear.
       expect(find.byType(BottomSheet), findsOneWidget);
       // Attachment must NOT have been added to the composer.
-      expect(composerController.attachments, isEmpty);
+      expect(composerController.value.attachments, isEmpty);
     });
 
     testWidgets('file exceeding size limit → error dialog is shown, attachment not added', (tester) async {
-      final composerController = StreamMessageComposerController();
-      addTearDown(composerController.dispose);
-
       // Limit = 50 bytes; dropped file = 100 bytes.
-      await pumpComposerWithSettings(
+      final composerController = await pumpComposerWithSettings(
         tester,
         appSettings: _makeAppSettings(sizeLimit: 50),
-        controller: composerController,
       );
 
       final dropTarget = tester.widget<DropTarget>(find.byType(DropTarget));
@@ -158,7 +153,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BottomSheet), findsOneWidget);
-      expect(composerController.attachments, isEmpty);
+      expect(composerController.value.attachments, isEmpty);
     });
   });
 }

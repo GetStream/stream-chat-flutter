@@ -1521,6 +1521,12 @@ void main() {
           ),
         ).called(1);
       });
+
+      test('should put the saved draft in the state before its event', () async {
+        await channel.createDraft(draftMessage);
+
+        expect(channel.state?.draft?.message, draftMessage);
+      });
     });
 
     group('`.createDraft` while offline', () {
@@ -1633,6 +1639,38 @@ void main() {
             parentId: any(named: 'parentId'),
           ),
         ).thenAnswer((_) async => EmptyResponse());
+      });
+
+      test('should remove the draft from the state before its event', () async {
+        channel.state?.updateDraft(
+          Draft(
+            channelCid: channelCid,
+            createdAt: DateTime.now(),
+            message: DraftMessage(text: 'gone'),
+          ),
+        );
+
+        await channel.deleteDraft();
+        await pumpEventQueue();
+
+        expect(channel.state?.draft, isNull);
+      });
+
+      test('should count a draft already deleted elsewhere as deleted', () async {
+        when(
+          () => client.deleteDraft(channelId, channelType, parentId: any(named: 'parentId')),
+        ).thenAnswer((_) async => throw apiException(statusCode: 404, message: 'draft not found'));
+        channel.state?.updateDraft(
+          Draft(
+            channelCid: channelCid,
+            createdAt: DateTime.now(),
+            message: DraftMessage(text: 'gone'),
+          ),
+        );
+
+        await channel.deleteDraft();
+
+        expect(channel.state?.draft, isNull);
       });
 
       test('should call client.deleteDraft', () async {

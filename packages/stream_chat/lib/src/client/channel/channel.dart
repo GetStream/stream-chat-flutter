@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:synchronized/synchronized.dart';
@@ -358,7 +359,7 @@ class Channel {
 
     if (canSkipSlowMode) return 0;
 
-    final currentTime = DateTime.timestamp();
+    final currentTime = clock.now();
     final elapsedTime = currentTime.difference(userLastMessageAt).inSeconds;
 
     return math.max(0, cooldownDuration - elapsedTime);
@@ -1298,7 +1299,7 @@ class Channel {
   /// Updates the draft in [state] right away, even if the request fails.
   Future<CreateDraftResponse> createDraft(
     DraftMessage draft,
-  ) {
+  ) async {
     _checkInitialized();
     final localDraft = Draft(
       channelCid: cid!,
@@ -1325,17 +1326,23 @@ class Channel {
   /// Optionally, provide a [parentId] to delete the draft for a specific
   /// thread.
   ///
-  /// Removes the draft from [state], even if the request fails.
+  /// Removes the draft from [state], even if the request fails. A draft
+  /// already deleted elsewhere counts as deleted.
   Future<EmptyResponse> deleteDraft({
     String? parentId,
-  }) {
+  }) async {
     _checkInitialized();
     final draft = switch (parentId) {
       final parentId? => state!.threadDraft(parentId),
       null => state!.draft,
     };
     if (draft != null) state!.deleteDraft(draft);
-    return _client.deleteDraft(id!, type, parentId: parentId);
+    try {
+      return await _client.deleteDraft(id!, type, parentId: parentId);
+    } on StreamApiException catch (error) {
+      if (error.statusCode != 404) rethrow;
+      return EmptyResponse();
+    }
   }
 
   /// Sends a static location to this channel.

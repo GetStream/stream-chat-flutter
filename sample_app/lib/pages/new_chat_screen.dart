@@ -356,11 +356,7 @@ class _NewChatScreenState extends State<NewChatScreen> {
                   ),
                   StreamMessageComposer(
                     focusNode: _messageInputFocusNode,
-                    preMessageSending: (message) async {
-                      await channel!.watch();
-                      return message;
-                    },
-                    onMessageSent: (m) {
+                    onMessageSent: (context, _) {
                       GoRouter.of(context).goNamed(
                         Routes.CHANNEL_PAGE.name,
                         pathParameters: Routes.CHANNEL_PAGE.params(channel!),

@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
 import 'schedule_message_bounds.dart';
+import 'schedule_message_result.dart';
 import 'scheduled_message_counts.dart';
+
+/// Signature for scheduling a message at [scheduledAt].
+///
+/// Returns how the scheduling ended.
+typedef StreamScheduleMessageCallback = Future<MessageComposerSendResult> Function(DateTime scheduledAt);
 
 /// Shows a sheet of the times [message] can be scheduled for in [channel].
 ///
@@ -12,11 +18,16 @@ import 'scheduled_message_counts.dart';
 /// disabled, and none can be picked once the channel or the user holds its
 /// limit.
 ///
+/// When [onSchedule] is given, a picked time is scheduled with it before the
+/// sheet closes; a refused or failed schedule keeps the sheet open, showing
+/// why.
+///
 /// Returns the chosen time, or null when the sheet is dismissed.
 Future<DateTime?> showStreamScheduleMessageSheet({
   required BuildContext context,
   required Channel channel,
   required Message message,
+  StreamScheduleMessageCallback? onSchedule,
 }) {
   return showStreamSheet<DateTime>(
     context: context,
@@ -24,6 +35,7 @@ Future<DateTime?> showStreamScheduleMessageSheet({
     builder: (_, _) => _ScheduleMessageSheet(
       channel: channel,
       message: message,
+      onSchedule: onSchedule,
     ),
   );
 }
@@ -31,17 +43,28 @@ Future<DateTime?> showStreamScheduleMessageSheet({
 // A sheet of the times a message can be scheduled for. A preset closes it with
 // that time; "Custom time" opens the time sheet on top, and closes this one
 // with the time picked there.
-class _ScheduleMessageSheet extends StatelessWidget {
+class _ScheduleMessageSheet extends StatefulWidget {
   const _ScheduleMessageSheet({
     required this.channel,
     required this.message,
+    this.onSchedule,
   });
 
   final Channel channel;
   final Message message;
+  final StreamScheduleMessageCallback? onSchedule;
+
+  @override
+  State<_ScheduleMessageSheet> createState() => _ScheduleMessageSheetState();
+}
+
+class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
+  var _isScheduling = false;
+  String? _resultErrorText;
 
   @override
   Widget build(BuildContext context) {
+    final channel = widget.channel;
     final icons = context.streamIcons;
     final spacing = context.streamSpacing;
     final translations = context.translations;
@@ -72,6 +95,11 @@ class _ScheduleMessageSheet extends StatelessWidget {
           mainAxisSize: .min,
           children: [
             StreamSheetHeader(title: Text(title)),
+            if (_resultErrorText case final errorText?)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: spacing.md),
+                child: StreamInlineNotification(type: .error, title: Text(errorText)),
+              ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: spacing.xxs),
               child: Column(
@@ -82,13 +110,13 @@ class _ScheduleMessageSheet extends StatelessWidget {
                       label: Text(_presetLabel(context, preset)),
                       // Shown, but can't be picked, when the channel doesn't
                       // allow it.
-                      enabled: !isLimitReached && bounds.contains(preset),
-                      onTap: () => Navigator.of(context).pop(preset),
+                      enabled: !_isScheduling && !isLimitReached && bounds.contains(preset),
+                      onTap: () => _schedule(preset),
                     ),
                   _ScheduleOptionRow(
                     label: Text(translations.customTimeLabel),
                     trailing: Icon(icons.chevronRight),
-                    enabled: !isLimitReached,
+                    enabled: !_isScheduling && !isLimitReached,
                     onTap: () => _pickCustomTime(context),
                   ),
                 ],
@@ -109,13 +137,34 @@ class _ScheduleMessageSheet extends StatelessWidget {
         : translations.scheduleWeekdayText(scheduledAt: preset, use24HourFormat: use24HourFormat);
   }
 
+  // Closes the sheet with [scheduledAt], once scheduled with onSchedule if
+  // given; a refusal keeps it open, showing why.
+  Future<void> _schedule(DateTime scheduledAt) async {
+    final onSchedule = widget.onSchedule;
+    if (onSchedule == null) return Navigator.of(context).pop(scheduledAt);
+
+    setState(() => _isScheduling = true);
+    final result = await runScheduleMessage(onSchedule, scheduledAt);
+    if (!mounted) return;
+
+    final errorText = scheduleResultErrorText(context, widget.channel, result);
+    if (errorText == null) return Navigator.of(context).pop(scheduledAt);
+    setState(() {
+      _isScheduling = false;
+      _resultErrorText = errorText;
+    });
+  }
+
+  // The time sheet schedules the custom time itself, so this sheet only
+  // closes with it.
   Future<void> _pickCustomTime(BuildContext context) async {
     final navigator = Navigator.of(context);
 
     final scheduledAt = await showStreamScheduleTimeSheet(
       context: context,
-      channel: channel,
-      message: message,
+      channel: widget.channel,
+      message: widget.message,
+      onSchedule: widget.onSchedule,
     );
 
     if (scheduledAt == null) return;

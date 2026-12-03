@@ -31,30 +31,36 @@ class _DefaultStreamMessageComposerInputHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The header does not show the text, so typing does not rebuild it.
     return ValueListenableBuilder(
-      valueListenable: props.controller,
-      builder: (context, _, __) => _buildContent(context),
+      valueListenable: controller.content,
+      builder: (context, _, _) => _buildContent(context, controller.value),
     );
   }
 
-  Widget _buildContent(BuildContext context) {
-    final isEditing = controller.isEditing;
-    final quotedMessage = !isEditing ? controller.message.quotedMessage : null;
-    final ogAttachment = controller.ogAttachment;
-    final nonOGAttachments = controller.attachments
-        .where((it) {
-          return it.ogScrapeUrl == null && it.type != AttachmentType.voiceRecording;
-        })
+  Widget _buildContent(BuildContext context, MessageComposerValue value) {
+    final editingMessage = value.messageBeingEdited;
+    final isEditing = editingMessage != null;
+    final quotedMessage = value.quotedMessage;
+    final ogAttachment = value.linkPreview;
+    final nonOGAttachments = value.attachments
+        .where((it) => it.type != AttachmentType.voiceRecording)
         .toList(growable: false);
-    final voiceRecordings = controller.attachments
+    final voiceRecordings = value.attachments
         .where((it) {
           return it.type == AttachmentType.voiceRecording;
         })
         .toList(growable: false);
 
     final hasAttachments = nonOGAttachments.isNotEmpty;
+    final location = isEditing ? null : value.sharedLocation;
     final hasContent =
-        isEditing || quotedMessage != null || hasAttachments || ogAttachment != null || voiceRecordings.isNotEmpty;
+        isEditing ||
+        quotedMessage != null ||
+        hasAttachments ||
+        ogAttachment != null ||
+        voiceRecordings.isNotEmpty ||
+        location != null;
 
     final spacing = context.streamSpacing;
     final contentPadding = EdgeInsets.only(
@@ -72,12 +78,12 @@ class _DefaultStreamMessageComposerInputHeader extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (isEditing)
+            if (editingMessage != null)
               Padding(
                 padding: contentPadding,
                 child: _EditMessageInHeader(
-                  message: controller.messageBeingEdited ?? controller.message,
-                  onRemovePressed: controller.cancelEditMessage,
+                  message: editingMessage,
+                  onRemovePressed: controller.cancelEdit,
                 ),
               )
             else if (quotedMessage != null)
@@ -85,11 +91,8 @@ class _DefaultStreamMessageComposerInputHeader extends StatelessWidget {
                 padding: contentPadding,
                 child: _QuotedMessageInHeader(
                   quotedMessage: quotedMessage,
-                  onRemovePressed: () {
-                    controller.clearQuotedMessage();
-                    props.onQuotedMessageCleared?.call();
-                  },
-                  currentUserId: props.currentUserId,
+                  onRemovePressed: controller.clearQuote,
+                  currentUserId: controller.channel.client.state.currentUser?.id,
                 ),
               ),
             if (voiceRecordings.isNotEmpty)
@@ -98,7 +101,7 @@ class _DefaultStreamMessageComposerInputHeader extends StatelessWidget {
                 child: StreamVoiceRecordingAttachmentPlaylist(
                   voiceRecordings: voiceRecordings,
                   voiceRecordingTitle: context.translations.voiceRecordingText,
-                  message: props.controller.message,
+                  message: value.toMessage(),
                   itemDecorator: (context, index, child) {
                     final attachment = voiceRecordings.elementAtOrNull(index);
                     if (attachment == null) return child;
@@ -134,7 +137,16 @@ class _DefaultStreamMessageComposerInputHeader extends StatelessWidget {
                     final imageUrl? when imageUrl.isNotEmpty => core.StreamNetworkImage(imageUrl, fit: .cover),
                     _ => null,
                   },
-                  onRemovePressed: () => controller.clearOGAttachment(dismissed: true),
+                  onRemovePressed: controller.dismissLinkPreview,
+                ),
+              ),
+            if (location != null)
+              Padding(
+                padding: contentPadding,
+                child: core.StreamMessageComposerLinkPreviewAttachment(
+                  title: Text(context.translations.locationLabel(isLive: location.endAt != null)),
+                  thumbnail: Icon(context.streamIcons.location),
+                  onRemovePressed: controller.removeSharedLocation,
                 ),
               ),
           ],
@@ -144,17 +156,8 @@ class _DefaultStreamMessageComposerInputHeader extends StatelessWidget {
   }
 
   // Default callback for removing an attachment.
-  Future<void> _onAttachmentRemovePressed(Attachment attachment) async {
-    final file = attachment.file;
-    final uploadState = attachment.uploadState;
-
-    if (file != null && !uploadState.isSuccess && !isWeb) {
-      await StreamAttachmentHandler.instance.deleteAttachmentFile(
-        attachmentFile: file,
-      );
-    }
-
-    controller.removeAttachmentById(attachment.id);
+  void _onAttachmentRemovePressed(Attachment attachment) {
+    controller.removeAttachment(attachment.id);
   }
 }
 

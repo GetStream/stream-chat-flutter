@@ -10,6 +10,21 @@
 - `StreamChannelListController.muteChannel` and `unmuteChannel` return a `Result` instead of throwing.
 - `StreamChannelListController.deleteChannel` returns a `Result<DeleteChannelResponse>` instead of throwing.
 - `StreamPollController.addOption` and `updateOption` take the option's custom data as `custom` instead of `extraData`.
+- `StreamMessageComposerController` takes the channel it writes to and sends, edits, saves drafts and follows slow mode itself; its value is a `MessageComposerValue`. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `StreamMessageComposerController` is a `base class`: extend it rather than implement it, including in test doubles.
+- The composer validator moves to `StreamMessageComposerConfig.validator` and returns why a message can't be sent, a `SendBlockedReason`, or `null` when it can, instead of a `bool`.
+- Mentions are added with `addMention` and removed with `removeMention`, taking a `StreamMention`, which moves to this package; `StreamRoleMention` holds the role's name.
+
+✅ Added
+
+- Added `StreamMessageComposerConfig`, the composer controller's settings, including `typingEventsEnabled`, and `StreamAttachmentValidator` with its errors, including `AttachmentUploadNotAllowedError`.
+- Added `StreamMessageComposerInterceptor`, which changes what a composer sends and saves, and what it fills itself with from a draft or an edit.
+- Added `StreamMessageComposerAutocompleteSource`, with `StreamMentionAutocompleteSource` and `StreamCommandAutocompleteSource`, which find the mentions and commands to offer while typing.
+- Added `StreamMessageComposerFileStore`, which keeps the files of picked attachments readable until they are uploaded, and `StreamMessageComposerFileStore.none()`, which keeps no copies.
+- Added `LinkPreviewConfig`, which sets which links the composer previews and when.
+- Added `StreamMessageComposerController.scheduleMessage` and `editScheduled`, which schedule what is written and edit a scheduled message.
+- Added `ValueListenable.select`, which listens to one part of a value and notifies only when that part changes.
+- Added `listen` to `StreamChannel.of`/`maybeOf` and `StreamStateScope.of`/`maybeOf`, and `StreamStateScope.dependency`, to rebuild the caller when given a different channel or dependency.
 
 🐞 Fixed
 

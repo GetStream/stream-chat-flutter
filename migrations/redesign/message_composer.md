@@ -122,7 +122,7 @@ For a custom error UI, supply an `onError` callback to `StreamMessageComposer`. 
 StreamMessageComposer(
   onError: (error, stackTrace) {
     final message = switch (error) {
-      AttachmentLimitReachedError(:final maxCount) =>
+      AttachmentLimitExceededError(:final maxCount) =>
         'Too many attachments ($maxCount max)',
       AttachmentTooLargeError(:final maxSize) =>
         'Attachment exceeds $maxSize bytes',
@@ -371,7 +371,7 @@ The default builder now renders dedicated placeholders for Stream's built-in use
 
 `commandUsernameLabel` is a new translation key — see the [Localizations migration guide](localizations.md) if you have a custom `Translations` subclass.
 
-> **Note:** The previous default fell back to `Command.args` (the server-provided argument template, e.g. `[@username] [text]`) for unknown commands. The new default uses `writeAMessageLabel`. If you want command-aware placeholders for backend-defined custom commands, override `placeholderBuilder` and pattern-match on `CommandPlaceholder.command`.
+> **Note:** The previous default fell back to `Command.args` (the server-provided argument template, e.g. `[@username] [text]`) for unknown commands. The new default uses `writeAMessageLabel`. If you want command-aware placeholders for backend-defined custom commands, override `placeholderBuilder` and pattern-match on `CommandPlaceholder.command`, which also carries `Command.args`.
 
 ### Behavior change: default placeholder for pending attachments
 
@@ -394,9 +394,9 @@ Each case carries the contextual data relevant to that input state. Pattern-matc
 | Case                      | Field             | Type               | Description                                                                                                                                        |
 | ------------------------- | ----------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `WriteMessagePlaceholder` | `isEditing`       | `bool`             | `true` when the input is editing an existing message instead of composing a new one. Useful for swapping the placeholder while editing.            |
-| `SlowModePlaceholder`     | `cooldownTimeOut` | `int`              | Remaining slow-mode cooldown in seconds. Mirrors `StreamMessageComposerController.cooldownTimeOut`.                                                |
+| `SlowModePlaceholder`     | `cooldownTimeOut` | `int`              | Remaining slow-mode cooldown in seconds. Mirrors `StreamMessageComposerController.cooldown`.                                                |
 | `SlowModePlaceholder`     | `cooldown`        | `Duration`         | Convenience getter wrapping `cooldownTimeOut` for formatting timer strings.                                                                        |
-| `CommandPlaceholder`      | `command`         | `String`           | Active command name (e.g. `'giphy'`, `'mute'`, `'ban'`, or any backend-defined command).                                                           |
+| `CommandPlaceholder`      | `command`         | `Command`          | The active command, with its `name`, `args` and `set` (e.g. `/giphy`, `/mute`, or any backend-defined command).                                   |
 | `AttachmentsPlaceholder`  | `attachments`     | `List<Attachment>` | Pending attachments held by the input. OG link previews are still included — filter via `Attachment.ogScrapeUrl` if you only want user-added ones. |
 
 Example using the new fields (note that the sealed type forces an exhaustive switch — every case must be handled):
@@ -408,8 +408,8 @@ StreamMessageComposer(
     return switch (placeholder) {
       SlowModePlaceholder(:final cooldownTimeOut) =>
         translations.slowModeOnLabel(cooldownTimeOut),
-      CommandPlaceholder(command: 'giphy') => translations.searchGifLabel,
-      CommandPlaceholder(command: 'mute' || 'unmute' || 'ban' || 'unban') =>
+      CommandPlaceholder(command: Command(name: 'giphy')) => translations.searchGifLabel,
+      CommandPlaceholder(command: Command(name: 'mute' || 'unmute' || 'ban' || 'unban')) =>
         translations.commandUsernameLabel,
       CommandPlaceholder() => translations.writeAMessageLabel,
       AttachmentsPlaceholder(:final attachments)
@@ -451,9 +451,9 @@ StreamMessageComposer(
   placeholderBuilder: (context, placeholder) {
     return switch (placeholder) {
       SlowModePlaceholder() => 'Slow mode is on',
-      CommandPlaceholder(command: 'giphy') => 'Search a GIF',
-      CommandPlaceholder(command: 'mute' || 'ban') => '@username',
-      CommandPlaceholder() => 'Type a message',
+      CommandPlaceholder(command: Command(name: 'giphy')) => 'Search a GIF',
+      CommandPlaceholder(command: Command(name: 'mute' || 'ban')) => '@username',
+      CommandPlaceholder(:final command) => command.args,
       AttachmentsPlaceholder() => 'Add a comment...',
       WriteMessagePlaceholder() => 'Write a message',
     };
@@ -470,11 +470,11 @@ StreamMessageComposer(
     return switch (placeholder) {
       SlowModePlaceholder(:final cooldownTimeOut) =>
         translations.slowModeOnLabel(cooldownTimeOut),
-      CommandPlaceholder(command: 'weather') => 'Type a city name',
-      CommandPlaceholder(command: 'tip') => 'Type @user amount',
-      CommandPlaceholder(command: 'poll') => 'Type your question',
-      CommandPlaceholder(command: 'giphy') => translations.searchGifLabel,
-      CommandPlaceholder(command: 'mute' || 'unmute' || 'ban' || 'unban') =>
+      CommandPlaceholder(command: Command(name: 'weather')) => 'Type a city name',
+      CommandPlaceholder(command: Command(name: 'tip')) => 'Type @user amount',
+      CommandPlaceholder(command: Command(name: 'poll')) => 'Type your question',
+      CommandPlaceholder(command: Command(name: 'giphy')) => translations.searchGifLabel,
+      CommandPlaceholder(command: Command(name: 'mute' || 'unmute' || 'ban' || 'unban')) =>
         translations.commandUsernameLabel,
       CommandPlaceholder() => translations.writeAMessageLabel,
       AttachmentsPlaceholder() => translations.addACommentOrSendLabel,

@@ -37,13 +37,15 @@ KeyboardInsertedContent _content({
   );
 }
 
-Future<void> _pumpComposer(
+// Pumps a composer on a mock channel and returns its controller.
+Future<StreamMessageComposerController> _pumpComposer(
   WidgetTester tester, {
-  required StreamMessageComposerController controller,
   AppSettings? appSettings,
-  bool disableAttachments = false,
+  bool enableAttachments = true,
   List<AttachmentPickerType> allowedAttachmentPickerTypes = AttachmentPickerType.values,
   List<ChannelCapability> ownCapabilities = const [ChannelCapability.sendMessage, ChannelCapability.uploadFile],
+  ErrorListener? onError,
+  StreamMessageComposerFileStore? fileStore,
 }) async {
   final client = MockClient();
   final clientState = MockClientState();
@@ -60,7 +62,6 @@ Future<void> _pumpComposer(
   when(() => client.appSettings).thenReturn(appSettings ?? _appSettings());
   when(() => channel.state).thenReturn(channelState);
   when(() => channel.client).thenReturn(client);
-  when(channel.getRemainingCooldown).thenReturn(0);
   when(() => channel.lastMessageAt).thenReturn(DateTime.parse('2020-06-22 12:00:00'));
   when(() => channel.custom).thenReturn({'name': 'test'});
   when(() => channel.customStream).thenAnswer((_) => Stream.value({'name': 'test'}));
@@ -71,6 +72,12 @@ Future<void> _pumpComposer(
   when(() => channelState.draft).thenReturn(null);
   when(() => channelState.draftStream).thenAnswer((_) => Stream.value(null));
 
+  final controller = StreamMessageComposerController(
+    channel: channel,
+    config: StreamMessageComposerConfig(fileStore: fileStore),
+  );
+  addTearDown(controller.dispose);
+
   await tester.pumpWidget(
     MaterialApp(
       home: StreamChat(
@@ -79,9 +86,10 @@ Future<void> _pumpComposer(
           channel: channel,
           child: Scaffold(
             body: StreamMessageComposer(
-              messageComposerController: controller,
-              disableAttachments: disableAttachments,
+              controller: controller,
+              enableAttachments: enableAttachments,
               allowedAttachmentPickerTypes: allowedAttachmentPickerTypes,
+              onError: onError,
             ),
           ),
         ),
@@ -90,6 +98,7 @@ Future<void> _pumpComposer(
   );
 
   await tester.pumpAndSettle();
+  return controller;
 }
 
 EditableText _editableText(WidgetTester tester) => tester.widget<EditableText>(find.byType(EditableText));
@@ -103,13 +112,9 @@ void main() {
   setUp(() => RecordPlatform.instance = FakeRecordPlatform());
   tearDown(() => RecordPlatform.instance = originalRecordPlatform);
 
-  late StreamMessageComposerController controller;
-  setUp(() => controller = StreamMessageComposerController());
-  tearDown(() => controller.dispose());
-
   group('StreamMessageComposer keyboard content insertion', () {
     testWidgets('accepts the default image MIME types, including GIFs', (tester) async {
-      await _pumpComposer(tester, controller: controller);
+      await _pumpComposer(tester);
 
       final config = _editableText(tester).contentInsertionConfiguration;
       expect(config, isNotNull);
@@ -117,40 +122,50 @@ void main() {
     });
 
     testWidgets('adds an inserted GIF as an image attachment', (tester) async {
-      await _pumpComposer(tester, controller: controller);
+      final controller = await _pumpComposer(tester);
 
       _insert(tester, _content());
       await tester.pumpAndSettle();
 
-      final attachment = controller.attachments.single;
+      final attachment = controller.value.attachments.single;
       expect(attachment.type, AttachmentType.image);
       expect(attachment.file?.name, 'cat.gif');
       expect(attachment.file?.size, _gifBytes.length);
       expect(attachment.extraData['mime_type'], 'image/gif');
     });
 
+    testWidgets('copies an inserted image before adding it', (tester) async {
+      final fileStore = FakeFileStore();
+      final controller = await _pumpComposer(tester, fileStore: fileStore);
+
+      _insert(tester, _content());
+      await tester.pumpAndSettle();
+
+      expect(fileStore.staged, [controller.value.attachments.single.id]);
+    });
+
     testWidgets('names the file from the MIME type when the URI has no extension', (tester) async {
-      await _pumpComposer(tester, controller: controller);
+      final controller = await _pumpComposer(tester);
 
       _insert(tester, _content(mimeType: 'image/webp', uri: 'content://keyboard/images/42'));
       await tester.pumpAndSettle();
 
-      final attachment = controller.attachments.single;
+      final attachment = controller.value.attachments.single;
       expect(attachment.file?.name, endsWith('.webp'));
       expect(attachment.extraData['mime_type'], 'image/webp');
     });
 
     testWidgets('ignores content the keyboard handed over without data', (tester) async {
-      await _pumpComposer(tester, controller: controller);
+      final controller = await _pumpComposer(tester);
 
       _insert(tester, _content(hasData: false));
       await tester.pumpAndSettle();
 
-      expect(controller.attachments, isEmpty);
+      expect(controller.value.attachments, isEmpty);
     });
 
     testWidgets('ignores content the keyboard handed over as empty data', (tester) async {
-      await _pumpComposer(tester, controller: controller);
+      final controller = await _pumpComposer(tester);
 
       _insert(
         tester,
@@ -158,43 +173,54 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(controller.attachments, isEmpty);
+      expect(controller.value.attachments, isEmpty);
     });
 
     testWidgets('rejects an image over the upload size limit, like the picker does', (tester) async {
-      await _pumpComposer(tester, controller: controller, appSettings: _appSettings(imageSizeLimit: 10));
+      final controller = await _pumpComposer(tester, appSettings: _appSettings(imageSizeLimit: 10));
 
       _insert(tester, _content());
       await tester.pumpAndSettle();
 
       expect(find.byType(BottomSheet), findsOneWidget);
-      expect(controller.attachments, isEmpty);
+      expect(controller.value.attachments, isEmpty);
     });
 
-    testWidgets('ignores an image inserted when attachments are disabled', (tester) async {
-      await _pumpComposer(tester, controller: controller, disableAttachments: true);
-
-      _insert(tester, _content());
-      await tester.pumpAndSettle();
-
-      expect(controller.attachments, isEmpty);
-    });
-
-    testWidgets('ignores an image inserted when images are not an allowed picker type', (tester) async {
+    testWidgets('passes an image over the upload size limit to onError instead of an alert', (tester) async {
+      final errors = <Object>[];
       await _pumpComposer(
         tester,
-        controller: controller,
-        allowedAttachmentPickerTypes: [AttachmentPickerType.files],
+        appSettings: _appSettings(imageSizeLimit: 10),
+        onError: (error, _) => errors.add(error),
       );
 
       _insert(tester, _content());
       await tester.pumpAndSettle();
 
-      expect(controller.attachments, isEmpty);
+      expect(errors.single, isA<AttachmentTooLargeError>());
+      expect(find.byType(BottomSheet), findsNothing);
+    });
+
+    testWidgets('ignores an image inserted when attachments are disabled', (tester) async {
+      final controller = await _pumpComposer(tester, enableAttachments: false);
+
+      _insert(tester, _content());
+      await tester.pumpAndSettle();
+
+      expect(controller.value.attachments, isEmpty);
+    });
+
+    testWidgets('ignores an image inserted when images are not an allowed picker type', (tester) async {
+      final controller = await _pumpComposer(tester, allowedAttachmentPickerTypes: [AttachmentPickerType.files]);
+
+      _insert(tester, _content());
+      await tester.pumpAndSettle();
+
+      expect(controller.value.attachments, isEmpty);
     });
 
     testWidgets('stays on while a command is active', (tester) async {
-      await _pumpComposer(tester, controller: controller);
+      final controller = await _pumpComposer(tester);
 
       controller.setCommand(Command(name: 'giphy'));
       await tester.pumpAndSettle();
@@ -203,36 +229,32 @@ void main() {
     });
 
     testWidgets('ignores an image inserted while a command is active', (tester) async {
-      await _pumpComposer(tester, controller: controller);
+      final controller = await _pumpComposer(tester);
       controller.setCommand(Command(name: 'giphy'));
       await tester.pumpAndSettle();
 
       _insert(tester, _content());
       await tester.pumpAndSettle();
 
-      expect(controller.attachments, isEmpty);
+      expect(controller.value.attachments, isEmpty);
     });
 
     testWidgets('ignores an image inserted when the user cannot upload files', (tester) async {
-      await _pumpComposer(
-        tester,
-        controller: controller,
-        ownCapabilities: [ChannelCapability.sendMessage],
-      );
+      final controller = await _pumpComposer(tester, ownCapabilities: [ChannelCapability.sendMessage]);
 
       _insert(tester, _content());
       await tester.pumpAndSettle();
 
-      expect(controller.attachments, isEmpty);
+      expect(controller.value.attachments, isEmpty);
     });
 
     testWidgets('names the file from the MIME type when the URI extension disagrees', (tester) async {
-      await _pumpComposer(tester, controller: controller);
+      final controller = await _pumpComposer(tester);
 
       _insert(tester, _content(uri: 'content://keyboard/cache/1695812.0'));
       await tester.pumpAndSettle();
 
-      final attachment = controller.attachments.single;
+      final attachment = controller.value.attachments.single;
       expect(attachment.file?.name, endsWith('.gif'));
       expect(attachment.extraData['mime_type'], 'image/gif');
     });

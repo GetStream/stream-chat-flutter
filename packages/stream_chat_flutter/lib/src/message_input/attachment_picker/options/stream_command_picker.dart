@@ -15,7 +15,7 @@ class StreamCommandPicker extends StatelessWidget {
   /// Resolves whether a command is available in the current composer state.
   ///
   /// Returns `null` when the command is enabled and selectable. A non-null
-  /// [CommandUnavailableReason] marks the row as dimmed; the row is still
+  /// [CommandBlockedReason] marks the row as dimmed; the row is still
   /// tappable so [onCommandSelected] can decide what to do.
   ///
   /// When `null`, all commands are treated as enabled.

@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart' show FileType;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:stream_core/stream_core.dart' show runSafely;
 
 import '../../../stream_chat_flutter.dart';
 import '../../misc/empty_widget.dart';
@@ -22,7 +23,7 @@ typedef AttachmentPickerOptionsBuilder<T extends AttachmentPickerOption> =
 /// Inline widget for the system attachment picker interface.
 ///
 /// Shows a list of options that launch native platform dialogs.
-/// Selections are applied in real-time via the [controller].
+/// What is picked is added to the composer's [controller] right away.
 class StreamSystemAttachmentPicker extends StatelessWidget {
   /// Creates a new instance of [StreamSystemAttachmentPicker].
   const StreamSystemAttachmentPicker({
@@ -34,16 +35,16 @@ class StreamSystemAttachmentPicker extends StatelessWidget {
   /// The list of options.
   final Set<SystemAttachmentPickerOption> options;
 
-  /// The controller of the attachment picker.
-  final StreamAttachmentPickerController controller;
+  /// The composer the picked attachments are added to.
+  final StreamMessageComposerController controller;
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: controller,
-      builder: (context, value, child) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([controller, controller.capabilities]),
+      builder: (context, child) {
         final spacing = context.streamSpacing;
-        final enabledTypes = value.filterEnabledTypes(options: options);
+        final enabledTypes = controller.filterEnabledTypes(options: options);
 
         final firstEnabledOption = options.firstWhereOrNull(
           (option) => enabledTypes.any(option.supportedTypes.contains),
@@ -90,8 +91,8 @@ const _kCompactHeightBreakpoint = 480.0;
 /// types (gallery, camera, files, etc.). Each tab shows a specialized
 /// interface for selecting that type of attachment.
 ///
-/// Selections are applied in real-time via the [controller] rather than
-/// through a modal result pattern.
+/// What is picked is added to the composer's [controller] right away, rather
+/// than returned when the picker closes.
 class StreamTabbedAttachmentPicker extends StatefulWidget {
   /// Creates a new instance of [StreamTabbedAttachmentPicker].
   const StreamTabbedAttachmentPicker({
@@ -110,8 +111,8 @@ class StreamTabbedAttachmentPicker extends StatefulWidget {
   /// selected instead.
   final TabbedAttachmentPickerOption? initialOption;
 
-  /// The controller of the attachment picker.
-  final StreamAttachmentPickerController controller;
+  /// The composer the picked attachments are added to.
+  final StreamMessageComposerController controller;
 
   @override
   State<StreamTabbedAttachmentPicker> createState() => _StreamTabbedAttachmentPickerState();
@@ -123,8 +124,7 @@ class _StreamTabbedAttachmentPickerState extends State<StreamTabbedAttachmentPic
     final options = widget.options;
     if (widget.initialOption case final option? when options.contains(option)) return option;
 
-    final currentValue = widget.controller.value;
-    final enabledTypes = currentValue.filterEnabledTypes(options: options);
+    final enabledTypes = widget.controller.filterEnabledTypes(options: options);
 
     if (enabledTypes.isEmpty) return options.first;
 
@@ -147,7 +147,7 @@ class _StreamTabbedAttachmentPickerState extends State<StreamTabbedAttachmentPic
   Widget build(BuildContext context) {
     if (widget.options.isEmpty) return const Empty();
 
-    return ValueListenableBuilder<AttachmentPickerValue>(
+    return ValueListenableBuilder<MessageComposerValue>(
       valueListenable: widget.controller,
       builder: (context, value, _) {
         final pickerHeight = switch (MediaQuery.sizeOf(context)) {
@@ -194,7 +194,7 @@ class _TabbedAttachmentPickerOptions extends StatelessWidget {
 
   final Iterable<TabbedAttachmentPickerOption> options;
   final TabbedAttachmentPickerOption currentOption;
-  final StreamAttachmentPickerController controller;
+  final StreamMessageComposerController controller;
   final ValueSetter<TabbedAttachmentPickerOption>? onOptionSelected;
 
   @override
@@ -203,10 +203,10 @@ class _TabbedAttachmentPickerOptions extends StatelessWidget {
     final localizations = MaterialLocalizations.of(context);
     final optionsList = options.toList();
 
-    return ValueListenableBuilder<AttachmentPickerValue>(
-      valueListenable: controller,
-      builder: (context, value, __) {
-        final enabledTypes = value.filterEnabledTypes(options: optionsList);
+    return ListenableBuilder(
+      listenable: Listenable.merge([controller, controller.capabilities]),
+      builder: (context, _) {
+        final enabledTypes = controller.filterEnabledTypes(options: optionsList);
 
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -394,6 +394,23 @@ class OptionDrawer extends StatelessWidget {
   }
 }
 
+/// A command was picked that cannot run with the message being written.
+///
+/// See also:
+///
+///  * [StreamMessageComposerController.validateCommand], which gives the
+///    [reason].
+final class CommandUnavailableError implements Exception {
+  /// Creates an error for a command refused because of [reason].
+  const CommandUnavailableError(this.reason);
+
+  /// Why the command cannot run.
+  final CommandBlockedReason reason;
+
+  @override
+  String toString() => 'CommandUnavailableError: $reason';
+}
+
 /// Builds a tabbed attachment picker with custom interfaces for different
 /// attachment types.
 ///
@@ -402,24 +419,23 @@ class OptionDrawer extends StatelessWidget {
 /// attachment. Tabs get enabled or disabled based on what you've already
 /// selected.
 ///
-/// Selections are applied in real-time via the [controller].
+/// What is picked is added to the composer's [controller] right away.
 ///
 /// The [onError] callback is invoked when an error occurs during attachment
-/// selection (e.g., file too large or attachment limit reached).
+/// selection (e.g., file too large or attachment limit reached), and with a
+/// [CommandUnavailableError] when a command that cannot run is picked.
+/// [onPollNotSent] is called with the result of a poll that did not reach
+/// the channel, while its creator stays open; without it, a failure goes to
+/// [onError].
 ///
-/// The [onPollCreated] callback is invoked when a poll is created, allowing
-/// the caller to handle poll-specific logic.
 Widget tabbedAttachmentPickerBuilder({
   required BuildContext context,
-  required StreamAttachmentPickerController controller,
-  PollConfig? pollConfig,
+  required StreamMessageComposerController controller,
   GalleryPickerConfig? galleryPickerConfig,
   List<AttachmentPickerType> allowedTypes = AttachmentPickerType.values,
   AttachmentPickerOptionsBuilder? optionsBuilder,
-  ValueSetter<AttachmentPickerError>? onError,
-  ValueSetter<Poll>? onPollCreated,
-  CommandValidator? commandValidator,
-  ValueSetter<Command>? onCommandSelected,
+  ErrorListener? onError,
+  ValueSetter<MessageComposerSendResult>? onPollNotSent,
 }) {
   final defaultOptions = <TabbedAttachmentPickerOption>[
     TabbedAttachmentPickerOption(
@@ -437,16 +453,10 @@ Widget tabbedAttachmentPickerBuilder({
           mediaType: galleryTypes.toRequestType(),
           selectedMediaItems: selectedIds,
           onMediaItemSelected: (media) async {
-            try {
-              if (selectedIds.contains(media.id)) {
-                return await controller.removeAssetAttachment(media);
-              }
-              return await controller.addAssetAttachment(media);
-            } catch (e, stk) {
-              onError?.call(
-                AttachmentPickerError(error: e, stackTrace: stk),
-              );
+            if (selectedIds.contains(media.id)) {
+              return controller.removeAssetAttachment(media);
             }
+            _report(await controller.addAssetAttachment(media), onError);
           },
         );
       },
@@ -458,13 +468,7 @@ Widget tabbedAttachmentPickerBuilder({
       supportedTypes: [AttachmentPickerType.images],
       optionViewBuilder: (context, controller) => StreamImagePicker(
         onImagePicked: (image) async {
-          try {
-            if (image != null) await controller.addAttachment(image);
-          } catch (e, stk) {
-            onError?.call(
-              AttachmentPickerError(error: e, stackTrace: stk),
-            );
-          }
+          _report(await _addPicked(controller, image), onError);
         },
       ),
     ),
@@ -475,13 +479,7 @@ Widget tabbedAttachmentPickerBuilder({
       supportedTypes: [AttachmentPickerType.videos],
       optionViewBuilder: (context, controller) => StreamVideoPicker(
         onVideoPicked: (video) async {
-          try {
-            if (video != null) await controller.addAttachment(video);
-          } catch (e, stk) {
-            onError?.call(
-              AttachmentPickerError(error: e, stackTrace: stk),
-            );
-          }
+          _report(await _addPicked(controller, video), onError);
         },
       ),
     ),
@@ -491,7 +489,8 @@ Widget tabbedAttachmentPickerBuilder({
       title: context.translations.uploadAFileLabel,
       supportedTypes: [AttachmentPickerType.files],
       optionViewBuilder: (context, controller) {
-        final fileConfig = controller.validator.fileUploadConfig;
+        final validator = controller.resolveAttachmentValidator();
+        final fileConfig = validator.fileUploadConfig;
         final extensions = _filePickerExtensions(fileConfig);
         final type = extensions == null ? FileType.any : FileType.custom;
 
@@ -499,13 +498,7 @@ Widget tabbedAttachmentPickerBuilder({
           type: type,
           allowedExtensions: extensions,
           onFilePicked: (file) async {
-            try {
-              if (file != null) await controller.addAttachment(file);
-            } catch (e, stk) {
-              onError?.call(
-                AttachmentPickerError(error: e, stackTrace: stk),
-              );
-            }
+            _report(await _addPicked(controller, file), onError);
           },
         );
       },
@@ -515,18 +508,18 @@ Widget tabbedAttachmentPickerBuilder({
       icon: context.streamIcons.poll,
       title: context.translations.createPollLabel(isNew: true),
       supportedTypes: [AttachmentPickerType.poll],
-      optionViewBuilder: (context, controller) {
-        final initialPoll = controller.value.poll;
-        return StreamPollCreator(
-          poll: initialPoll,
-          config: pollConfig,
-          onPollCreated: (poll) {
-            if (poll == null) return;
-            controller.poll = poll;
-            onPollCreated?.call(poll);
-          },
-        );
-      },
+      optionViewBuilder: (context, controller) => StreamPollCreator(
+        config: controller.config.pollConfig,
+        onCreate: (poll) => _sendPoll(
+          controller,
+          poll,
+          onError: onError,
+          onNotSent: onPollNotSent,
+        ),
+        onPollCreated: (poll) {
+          if (poll != null) Navigator.maybePop(context).ignore();
+        },
+      ),
     ),
     TabbedAttachmentPickerOption(
       key: 'command-picker',
@@ -534,8 +527,16 @@ Widget tabbedAttachmentPickerBuilder({
       title: context.translations.instantCommandsLabel,
       supportedTypes: [AttachmentPickerType.command],
       optionViewBuilder: (context, controller) => StreamCommandPicker(
-        commandValidator: commandValidator,
-        onCommandSelected: onCommandSelected,
+        commandValidator: controller.validateCommand,
+        onCommandSelected: (command) {
+          if (controller.validateCommand(command) case final reason?) {
+            final error = CommandUnavailableError(reason);
+            return onError?.call(error, StackTrace.current);
+          }
+
+          controller.setCommand(command);
+          Navigator.maybePop(context);
+        },
       ),
     ),
   ];
@@ -570,36 +571,31 @@ Widget tabbedAttachmentPickerBuilder({
 /// built-in file browser, camera app, or other native tools instead of
 /// custom interfaces.
 ///
-/// Selections are applied in real-time via the [controller].
+/// What is picked is added to the composer's [controller] right away.
 ///
 /// The [onError] callback is invoked when an error occurs during attachment
-/// selection.
-///
-/// The [onPollCreated] callback is invoked when a poll is created.
+/// selection. [onPollNotSent] is called as in [tabbedAttachmentPickerBuilder].
 Widget systemAttachmentPickerBuilder({
   required BuildContext context,
-  required StreamAttachmentPickerController controller,
-  PollConfig? pollConfig = const PollConfig(),
-  GalleryPickerConfig? galleryPickerConfig = const GalleryPickerConfig(),
+  required StreamMessageComposerController controller,
   List<AttachmentPickerType> allowedTypes = AttachmentPickerType.values,
   AttachmentPickerOptionsBuilder? optionsBuilder,
-  ValueSetter<AttachmentPickerError>? onError,
-  ValueSetter<Poll>? onPollCreated,
+  ErrorListener? onError,
+  ValueSetter<MessageComposerSendResult>? onPollNotSent,
 }) {
   Future<void> pickSystemFile(
-    StreamAttachmentPickerController controller,
+    StreamMessageComposerController controller,
     FileType type, {
     List<String>? allowedExtensions,
   }) async {
-    try {
-      final file = await StreamAttachmentHandler.instance.pickFile(
+    final picked = await runSafely(
+      () => StreamAttachmentHandler.instance.pickFile(
         type: type,
         allowedExtensions: allowedExtensions,
-      );
-      if (file != null) await controller.addAttachment(file);
-    } catch (e, stk) {
-      onError?.call(AttachmentPickerError(error: e, stackTrace: stk));
-    }
+      ),
+    );
+    final added = await picked.flatMapAsync((it) => _addPicked(controller, it));
+    _report(added, onError);
   }
 
   final defaultOptions = <SystemAttachmentPickerOption>[
@@ -627,7 +623,8 @@ Widget systemAttachmentPickerBuilder({
       icon: context.streamIcons.file,
       title: context.translations.uploadAFileLabel,
       onTap: (context, controller) async {
-        final fileConfig = controller.validator.fileUploadConfig;
+        final validator = controller.resolveAttachmentValidator();
+        final fileConfig = validator.fileUploadConfig;
         final extensions = _filePickerExtensions(fileConfig);
         final type = extensions == null ? FileType.any : FileType.custom;
 
@@ -640,16 +637,19 @@ Widget systemAttachmentPickerBuilder({
       icon: context.streamIcons.poll,
       title: context.translations.createPollLabel(isNew: true),
       onTap: (context, controller) async {
-        final initialPoll = controller.value.poll;
         final poll = await showStreamPollCreatorSheet(
           context: context,
-          poll: initialPoll,
-          config: pollConfig,
+          config: controller.config.pollConfig,
+          onCreate: (poll) => _sendPoll(
+            controller,
+            poll,
+            onError: onError,
+            onNotSent: onPollNotSent,
+          ),
         );
 
-        if (poll == null) return;
-        controller.poll = poll;
-        onPollCreated?.call(poll);
+        if (poll == null || !context.mounted) return;
+        Navigator.maybePop(context).ignore();
       },
     ),
   ];
@@ -676,6 +676,25 @@ Widget systemAttachmentPickerBuilder({
       ),
     },
   );
+}
+
+// Sends [poll] through [controller], and says whether the poll creator
+// closes: it does once the poll is in the channel. Otherwise it stays open,
+// and the result goes to [onNotSent], or a failure to [onError].
+Future<bool> _sendPoll(
+  StreamMessageComposerController controller,
+  Poll poll, {
+  ErrorListener? onError,
+  ValueSetter<MessageComposerSendResult>? onNotSent,
+}) async {
+  final result = await controller.sendPoll(poll);
+  if (result case SendSucceeded() || SendFailedButQueued()) return true;
+  if (onNotSent != null) {
+    onNotSent(result);
+  } else if (result case SendFailed(:final error, :final stackTrace)) {
+    onError?.call(error, stackTrace);
+  }
+  return false;
 }
 
 extension _AttachmentPickerTypesX on Iterable<AttachmentPickerType> {
@@ -723,4 +742,24 @@ List<String>? _filePickerExtensions(UploadConfig config) {
   }
 
   return extensions.isEmpty ? null : extensions;
+}
+
+// Adds the [attachment] a picker picked, if any. Fails with the error that
+// refuses it.
+Future<Result<void>> _addPicked(
+  StreamMessageComposerController controller,
+  Attachment? attachment,
+) {
+  return runSafely(() async {
+    if (attachment == null) return;
+    final result = await controller.addAttachment(attachment);
+    if (result.rejected.firstOrNull case final rejected?) throw rejected.reason;
+  });
+}
+
+// Passes the error [result] failed with, if any, to [onError].
+void _report(Result<void> result, ErrorListener? onError) {
+  result.onFailure((error, stackTrace) {
+    onError?.call(error, stackTrace ?? StackTrace.current);
+  });
 }

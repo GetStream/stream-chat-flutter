@@ -7,6 +7,7 @@ import '../../../stream_chat_flutter.dart';
 import '../../utils/channel_name.dart';
 import 'schedule_message_bounds.dart';
 import 'schedule_message_picker_theme.dart';
+import 'schedule_message_result.dart';
 import 'scheduled_message_counts.dart';
 
 /// Shows a sheet to pick when [message] is sent in [channel].
@@ -17,12 +18,17 @@ import 'scheduled_message_counts.dart';
 /// [initialScheduledAt] set, the sheet reschedules a message: it is headed for
 /// rescheduling, and the channel's and user's limits aren't checked.
 ///
+/// When [onSchedule] is given, the picked time is scheduled with it before
+/// the sheet closes; a refused or failed schedule keeps the sheet open,
+/// showing why.
+///
 /// Returns the picked time, or null when dismissed.
 Future<DateTime?> showStreamScheduleTimeSheet({
   required BuildContext context,
   required Channel channel,
   required Message message,
   DateTime? initialScheduledAt,
+  StreamScheduleMessageCallback? onSchedule,
 }) {
   return showStreamSheet<DateTime>(
     context: context,
@@ -31,6 +37,7 @@ Future<DateTime?> showStreamScheduleTimeSheet({
       channel: channel,
       message: message,
       initialScheduledAt: initialScheduledAt,
+      onSchedule: onSchedule,
     ),
   );
 }
@@ -42,11 +49,13 @@ class _ScheduleTimeSheet extends StatefulWidget {
     required this.channel,
     required this.message,
     this.initialScheduledAt,
+    this.onSchedule,
   });
 
   final Channel channel;
   final Message message;
   final DateTime? initialScheduledAt;
+  final StreamScheduleMessageCallback? onSchedule;
 
   @override
   State<_ScheduleTimeSheet> createState() => _ScheduleTimeSheetState();
@@ -54,6 +63,8 @@ class _ScheduleTimeSheet extends StatefulWidget {
 
 class _ScheduleTimeSheetState extends State<_ScheduleTimeSheet> {
   late var _scheduledAt = _initialScheduledAt();
+  var _isScheduling = false;
+  String? _resultErrorText;
 
   // A sheet that starts at a time moves a message that is already scheduled.
   bool get _isRescheduling => widget.initialScheduledAt != null;
@@ -72,8 +83,8 @@ class _ScheduleTimeSheetState extends State<_ScheduleTimeSheet> {
     final bounds = ScheduleMessageBounds.fromConfig(channel.config);
     final scheduledMessages = channel.client.state.scheduledMessages;
     final counts = ScheduledMessageCounts.of(scheduledMessages, cid: channel.cid!);
-    final errorText = _errorText(bounds, counts);
-    final canSchedule = errorText == null;
+    final errorText = _errorText(bounds, counts) ?? _resultErrorText;
+    final canSchedule = !_isScheduling && _errorText(bounds, counts) == null;
 
     final previewTitle = switch (widget.initialScheduledAt) {
       final scheduledAt? => translations.scheduledMessageScheduledForText(
@@ -199,7 +210,10 @@ class _ScheduleTimeSheetState extends State<_ScheduleTimeSheet> {
     if (date == null || !mounted) return;
 
     final time = _scheduledAt;
-    setState(() => _scheduledAt = DateTime(date.year, date.month, date.day, time.hour, time.minute));
+    setState(() {
+      _scheduledAt = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      _resultErrorText = null;
+    });
   }
 
   Future<void> _pickTime() async {
@@ -213,12 +227,16 @@ class _ScheduleTimeSheetState extends State<_ScheduleTimeSheet> {
     if (time == null || !mounted) return;
 
     final date = _scheduledAt;
-    setState(() => _scheduledAt = DateTime(date.year, date.month, date.day, time.hour, time.minute));
+    setState(() {
+      _scheduledAt = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      _resultErrorText = null;
+    });
   }
 
   // Picks the time, unless the sheet stayed open until it was no longer
-  // allowed; a rebuild then shows why.
-  void _confirm() {
+  // allowed; a rebuild then shows why. With onSchedule, the time is
+  // scheduled first, and a refusal keeps the sheet open, showing why.
+  Future<void> _confirm() async {
     final channel = widget.channel;
     final bounds = ScheduleMessageBounds.fromConfig(channel.config);
     final scheduledMessages = channel.client.state.scheduledMessages;
@@ -229,7 +247,20 @@ class _ScheduleTimeSheetState extends State<_ScheduleTimeSheet> {
       return;
     }
 
-    Navigator.of(context).pop(_scheduledAt);
+    final scheduledAt = _scheduledAt;
+    final onSchedule = widget.onSchedule;
+    if (onSchedule == null) return Navigator.of(context).pop(scheduledAt);
+
+    setState(() => _isScheduling = true);
+    final result = await runScheduleMessage(onSchedule, scheduledAt);
+    if (!mounted) return;
+
+    final resultErrorText = scheduleResultErrorText(context, channel, result);
+    if (resultErrorText == null) return Navigator.of(context).pop(scheduledAt);
+    setState(() {
+      _isScheduling = false;
+      _resultErrorText = resultErrorText;
+    });
   }
 
   // Why the picked time can't be scheduled, or null when it can.

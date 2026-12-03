@@ -97,7 +97,8 @@ void main() {
       type: AttachmentType.image,
       file: AttachmentFile(size: 1, path: 'image.png'),
     );
-    composerController(tester).addAttachment(attachment);
+    final controller = composerController(tester);
+    controller.value = controller.value.copyWith(attachments: [attachment]);
     await tester.pumpAndSettle();
 
     await _scheduleWithPreset(tester);
@@ -115,13 +116,13 @@ void main() {
     stubSchedule(channel, () async => throw const ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused'));
     final maya = User(id: 'maya', name: 'Maya');
     await _type(tester, 'Hi @Maya');
-    final controller = composerController(tester)..addMentionedUser(maya);
+    final controller = composerController(tester)..addMention(StreamUserMention(user: maya));
     await tester.pumpAndSettle();
 
     await _scheduleWithPreset(tester);
 
     expect(controller.text, 'Hi @Maya');
-    expect(controller.mentionedUsers, [maya]);
+    expect(controller.value.mentions, [StreamUserMention(user: maya)]);
     expect(find.text(DefaultTranslations.instance.scheduleCommandRefusedError), findsOneWidget);
   });
 
@@ -287,17 +288,20 @@ void main() {
     final channel = await pumpChannelPage(tester);
     stubSchedule(channel, () async => ScheduleMessageResponse()..message = Message());
     await _type(tester, 'Hello');
-    final controller = composerController(tester)
-      ..attachments = [
-        Attachment(type: AttachmentType.image, imageUrl: 'https://example.com/a.png', uploadState: const .success()),
-      ]
-      ..quotedMessage = Message(id: 'quoted-id', text: 'Earlier');
+    final controller = composerController(tester);
+    controller
+      ..value = controller.value.copyWith(
+        attachments: [
+          Attachment(type: AttachmentType.image, imageUrl: 'https://example.com/a.png', uploadState: const .success()),
+        ],
+      )
+      ..quote(Message(id: 'quoted-id', text: 'Earlier'));
     await tester.pumpAndSettle();
 
     await _scheduleWithPreset(tester);
 
-    expect(controller.attachments, isEmpty);
-    expect(controller.message.quotedMessage, isNull);
+    expect(controller.value.attachments, isEmpty);
+    expect(controller.value.quotedMessage, isNull);
   });
 
   testWidgets('offers the long press once the user can schedule', (tester) async {

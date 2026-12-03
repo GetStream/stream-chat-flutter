@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
 import '../misc/empty_widget.dart';
-import 'user_mention_search.dart';
 
 // Caps the card height so a long mention list scrolls internally
 // instead of pushing the composer / header off the screen.
@@ -13,25 +12,17 @@ const _kMaxHeight = 176.0;
 /// {@endtemplate}
 class StreamMentionAutocompleteOptions extends StatefulWidget {
   /// Constructor for creating a [StreamMentionAutocompleteOptions].
-  StreamMentionAutocompleteOptions({
+  const StreamMentionAutocompleteOptions({
     super.key,
     required this.query,
     required this.channel,
-    this.client,
     this.limit = 10,
     this.mentionAllAppUsers = false,
     @Deprecated('Use mentionItemBuilder instead') this.mentionsTileBuilder,
     this.mentionItemBuilder,
-    this.onMentionChannelTap,
-    this.onMentionHereTap,
-    this.onMentionRoleTap,
-    this.onMentionUserGroupTap,
-    this.onMentionUserTap,
+    this.onMentionTap,
     this.style = AutocompleteOptionsStyle.fixed,
-  }) : assert(
-         channel.state != null,
-         'Channel ${channel.cid} is not yet initialized',
-       );
+  });
 
   /// Query for searching users.
   final String query;
@@ -41,11 +32,6 @@ class StreamMentionAutocompleteOptions extends StatefulWidget {
 
   /// The channel to search for users.
   final Channel channel;
-
-  /// The client used to search all app users when [mentionAllAppUsers] is true.
-  ///
-  /// Defaults to the [channel]'s client.
-  final StreamChatClient? client;
 
   /// When enabled mentions search users across the entire app.
   ///
@@ -68,20 +54,10 @@ class StreamMentionAutocompleteOptions extends StatefulWidget {
   /// is used as a fallback.
   final StreamMentionItemBuilder? mentionItemBuilder;
 
-  /// Callback called when the "@channel" broadcast mention is selected.
-  final VoidCallback? onMentionChannelTap;
-
-  /// Callback called when the "@here" broadcast mention is selected.
-  final VoidCallback? onMentionHereTap;
-
-  /// Callback called when a role mention is selected.
-  final ValueSetter<Role>? onMentionRoleTap;
-
-  /// Callback called when a user group mention is selected.
-  final ValueSetter<UserGroup>? onMentionUserGroupTap;
-
-  /// Callback called when a user is selected.
-  final ValueSetter<User>? onMentionUserTap;
+  /// Called with the mention picked.
+  ///
+  /// It is a user, role, group, `@here` or `@channel`.
+  final ValueSetter<StreamMention>? onMentionTap;
 
   /// The visual style of the autocomplete options overlay.
   ///
@@ -93,12 +69,12 @@ class StreamMentionAutocompleteOptions extends StatefulWidget {
 }
 
 class _StreamMentionAutocompleteOptionsState extends State<StreamMentionAutocompleteOptions> {
-  late Future<List<_MentionOption>> mentionsFuture;
+  Future<List<StreamMention>>? _mentions;
 
   @override
   void initState() {
     super.initState();
-    mentionsFuture = queryMentions(widget.query);
+    _mentions = _search();
   }
 
   @override
@@ -108,50 +84,49 @@ class _StreamMentionAutocompleteOptionsState extends State<StreamMentionAutocomp
         widget.query != oldWidget.query ||
         widget.mentionAllAppUsers != oldWidget.mentionAllAppUsers ||
         widget.limit != oldWidget.limit) {
-      mentionsFuture = queryMentions(widget.query);
+      _mentions = _search();
     }
+  }
+
+  Future<List<StreamMention>> _search() async {
+    final source = StreamMentionAutocompleteSource(
+      limit: widget.limit,
+      includesAllAppUsers: widget.mentionAllAppUsers,
+    );
+    final options = await source.search(
+      StreamMessageComposerAutocompleteQuery(
+        text: widget.query,
+        channel: widget.channel,
+        value: const MessageComposerValue(),
+      ),
+    );
+    return [for (final it in options.whereType<MentionOption>()) it.mention];
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<_MentionOption>>(
-      future: mentionsFuture,
+    return FutureBuilder<List<StreamMention>>(
+      future: _mentions,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const Empty();
-        final mentions = snapshot.data!;
-        if (mentions.isEmpty) return const Empty();
+        final mentions = snapshot.data;
+        if (mentions == null || mentions.isEmpty) return const Empty();
 
         final colorScheme = context.streamColorScheme;
         final (:elevation, :margin, :shape) = widget.style.resolve(colorScheme.borderDefault);
 
-        return StreamAutocompleteOptions<_MentionOption>(
+        return StreamAutocompleteOptions<StreamMention>(
           options: mentions,
           maxHeight: _kMaxHeight,
           elevation: elevation,
           margin: margin,
           shape: shape,
-          optionBuilder: (context, option) => switch (option) {
-            _ChannelMention() => _buildTile(
-              context,
-              const StreamChannelMention(),
-              widget.onMentionChannelTap,
-            ),
-            _HereMention() => _buildTile(
-              context,
-              const StreamHereMention(),
-              widget.onMentionHereTap,
-            ),
-            _RoleMention(role: final role) => _buildTile(
-              context,
-              StreamRoleMention(role: role.name),
-              widget.onMentionRoleTap == null ? null : () => widget.onMentionRoleTap!(role),
-            ),
-            _UserGroupMention(userGroup: final userGroup) => _buildTile(
-              context,
-              StreamGroupMention(userGroup: userGroup),
-              widget.onMentionUserGroupTap == null ? null : () => widget.onMentionUserGroupTap!(userGroup),
-            ),
-            _UserMention(user: final user) => _buildUserTile(context, user),
+          optionBuilder: (context, mention) {
+            final onTap = widget.onMentionTap;
+            final tap = onTap == null ? null : () => onTap(mention);
+            if (mention case StreamUserMention(:final user)) {
+              return _buildUserTile(context, mention, user, tap);
+            }
+            return _buildTile(context, mention, tap);
           },
         );
       },
@@ -165,8 +140,12 @@ class _StreamMentionAutocompleteOptionsState extends State<StreamMentionAutocomp
     return StreamMentionItem.fromProps(props: props);
   }
 
-  Widget _buildUserTile(BuildContext context, User user) {
-    final tap = widget.onMentionUserTap == null ? null : () => widget.onMentionUserTap!(user);
+  Widget _buildUserTile(
+    BuildContext context,
+    StreamUserMention mention,
+    User user,
+    VoidCallback? onTap,
+  ) {
     // Deprecated legacy builder: honoured only for user mentions.
     // ignore: deprecated_member_use_from_same_package
     final legacy = widget.mentionsTileBuilder;
@@ -174,142 +153,11 @@ class _StreamMentionAutocompleteOptionsState extends State<StreamMentionAutocomp
       return Material(
         color: context.streamColorScheme.backgroundElevation1,
         child: InkWell(
-          onTap: tap,
+          onTap: onTap,
           child: legacy(context, user),
         ),
       );
     }
-    return _buildTile(context, StreamUserMention(user: user), tap);
+    return _buildTile(context, mention, onTap);
   }
-
-  List<User> get membersAndWatchers {
-    final state = widget.channel.state!;
-    return {
-      ...state.watchers,
-      ...state.members.map((it) => it.user),
-    }.whereType<User>().toList(growable: false);
-  }
-
-  Future<List<_MentionOption>> queryMentions(String query) async {
-    final broadcasts = _broadcastMentions(query);
-    final rolesFuture = _fetchRoles(query);
-    final groupsFuture = _fetchUserGroups(query);
-    final usersFuture = _fetchUsers(query);
-
-    final (roles, groups, users) = await (rolesFuture, groupsFuture, usersFuture).wait;
-
-    return [
-      ...broadcasts,
-      ...roles.map(_RoleMention.new),
-      ...groups.map(_UserGroupMention.new),
-      ...users.map(_UserMention.new),
-    ];
-  }
-
-  List<_MentionOption> _broadcastMentions(String query) {
-    final channel = widget.channel;
-    final normalized = query.toLowerCase();
-    final showChannel = channel.canNotifyChannel && (query.isEmpty || 'channel'.startsWith(normalized));
-    final showHere = channel.canNotifyHere && (query.isEmpty || 'here'.startsWith(normalized));
-    return [
-      if (showChannel) const _ChannelMention(),
-      if (showHere) const _HereMention(),
-    ];
-  }
-
-  Future<List<Role>> _fetchRoles(String query) async {
-    if (query.isEmpty || !widget.channel.canNotifyRole) return const [];
-    final result = await widget.channel.client.searchRoles(query);
-    return result.map((it) => it.roles).getOrDefault(const []);
-  }
-
-  Future<List<UserGroup>> _fetchUserGroups(String query) async {
-    if (query.isEmpty || !widget.channel.canNotifyGroup) return const [];
-    final result = await widget.channel.client.searchUserGroups(query, teamId: widget.channel.team);
-    return result.map((it) => it.userGroups).getOrDefault(const []);
-  }
-
-  Future<List<User>> _fetchUsers(String query) async {
-    try {
-      if (widget.mentionAllAppUsers) {
-        return await _queryUsers(query);
-      }
-
-      final channelState = widget.channel.state!;
-      final memberCount = widget.channel.memberCount;
-      final allMembersCached = memberCount != null && memberCount == channelState.members.length;
-
-      // When every channel member is already cached locally we can match
-      // against the in-memory member + watcher set instead of hitting
-      // queryMembers.
-      if (allMembersCached) {
-        return searchUsersForMention(membersAndWatchers, query);
-      }
-
-      final result = await _queryMembers(query);
-      return result.map((it) => it.user).whereType<User>().toList(growable: false);
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  Future<List<Member>> _queryMembers(String query) async {
-    final response = await widget.channel.queryMembers(
-      pagination: PaginationParams(limit: widget.limit),
-      filter: query.isEmpty ? null : MemberFilter.autoComplete(MemberFilterField.name, query),
-    );
-    return response.members;
-  }
-
-  Future<List<User>> _queryUsers(String query) async {
-    final client = widget.client ?? widget.channel.client;
-    final response = await client.queryUsers(
-      pagination: PaginationParams(limit: widget.limit),
-      filter: query.isEmpty
-          ? null
-          : UserFilter.or([
-              UserFilter.autoComplete(UserFilterField.id, query),
-              UserFilter.autoComplete(UserFilterField.name, query),
-            ]),
-      sort: [UserSort.asc(UserSortField.id)],
-    );
-    return response.users;
-  }
-}
-
-/// Represents a single entry in the mention autocomplete list.
-sealed class _MentionOption {
-  const _MentionOption();
-}
-
-/// Broadcast mention that notifies all members of the channel.
-class _ChannelMention extends _MentionOption {
-  const _ChannelMention();
-}
-
-/// Broadcast mention that notifies all online members of the channel.
-class _HereMention extends _MentionOption {
-  const _HereMention();
-}
-
-/// Role mention backed by a [Role] returned from the search endpoint.
-class _RoleMention extends _MentionOption {
-  const _RoleMention(this.role);
-
-  final Role role;
-}
-
-/// User group mention backed by a [UserGroup] returned from the search
-/// endpoint.
-class _UserGroupMention extends _MentionOption {
-  const _UserGroupMention(this.userGroup);
-
-  final UserGroup userGroup;
-}
-
-/// User mention backed by a [User] from channel membership or user search.
-class _UserMention extends _MentionOption {
-  const _UserMention(this.user);
-
-  final User user;
 }

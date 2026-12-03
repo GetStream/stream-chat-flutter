@@ -26,9 +26,10 @@ void main() {
   });
 
   testWidgets('selects a command on a tap on a suggestion', (tester) async {
-    final controller = StreamMessageComposerController();
+    final channel = _commandChannel();
+    final controller = StreamMessageComposerController(channel: channel);
     addTearDown(controller.dispose);
-    await _pumpComposer(tester, controller: controller);
+    await _pumpComposer(tester, channel: channel, controller: controller);
     await _typeText(tester, '/');
 
     // Hold the press for a frame, so a tap outside on pointer down would have
@@ -39,7 +40,7 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
 
-    expect(controller.message.command, 'giphy');
+    expect(controller.value.command?.name, 'giphy');
   });
 
   testWidgets('shows the command suggestions again on the next keystroke', (tester) async {
@@ -88,7 +89,8 @@ Future<void> _typeText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _pumpComposer(WidgetTester tester, {StreamMessageComposerController? controller}) async {
+// A channel that offers the giphy command.
+MockChannel _commandChannel() {
   final client = MockClient();
   final clientState = MockClientState();
   final channel = MockChannel(ownCapabilities: const [ChannelCapability.sendMessage]);
@@ -111,19 +113,28 @@ Future<void> _pumpComposer(WidgetTester tester, {StreamMessageComposerController
   when(() => channelState.messagesStream).thenAnswer((_) => Stream.value([]));
   when(() => channelState.draft).thenReturn(null);
   when(() => channelState.draftStream).thenAnswer((_) => Stream.value(null));
+  return channel;
+}
+
+Future<void> _pumpComposer(
+  WidgetTester tester, {
+  MockChannel? channel,
+  StreamMessageComposerController? controller,
+}) async {
+  final composerChannel = channel ?? _commandChannel();
 
   await tester.pumpWidget(
     MaterialApp(
       home: StreamChat(
-        client: client,
+        client: composerChannel.client,
         connectivityStream: Stream.value([ConnectivityResult.mobile]),
         child: StreamChannel(
-          channel: channel,
+          channel: composerChannel,
           child: Scaffold(
             body: Column(
               children: [
                 const Expanded(child: SizedBox.expand()),
-                StreamMessageComposer(messageComposerController: controller),
+                StreamMessageComposer(controller: controller),
               ],
             ),
           ),

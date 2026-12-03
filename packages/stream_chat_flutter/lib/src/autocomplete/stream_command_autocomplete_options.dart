@@ -14,7 +14,7 @@ const _kMaxHeight = 208.0;
 /// Modeled on [FormFieldValidator]: returning `null` means "ok", returning a
 /// non-null value carries the reason for the failure so callers can act on
 /// it (e.g. surface an explanation).
-typedef CommandValidator = CommandUnavailableReason? Function(Command command);
+typedef CommandValidator = CommandBlockedReason? Function(Command command);
 
 /// {@template commands_overlay}
 /// Overlay for displaying commands that can be used

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../stream_chat_flutter.dart';
-import 'page_composer.dart';
+import 'page_composer_with_banner.dart';
 
 /// A page that displays a thread of messages for a given parent message.
 ///
@@ -71,19 +71,44 @@ class StreamThreadPage extends StatefulWidget {
 
 class _StreamThreadPageState extends State<StreamThreadPage> {
   late final FocusNode _focusNode = FocusNode();
-  late final StreamMessageComposerController _messageComposerController = StreamMessageComposerController(
-    message: Message(parentId: widget.parent.id),
-  );
+  StreamMessageComposerController? _composer;
+  StreamMessageComposerController get _messageComposerController => _composer!;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _bindComposer();
+  }
+
+  @override
+  void didUpdateWidget(StreamThreadPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.parent.id != widget.parent.id) _bindComposer();
+  }
+
+  // Creates the composer for this channel and thread, unless it has one.
+  void _bindComposer() {
+    final channel = StreamChannel.of(context, listen: true).channel;
+    final composer = _composer;
+    if (composer != null && composer.channel == channel && composer.parentId == widget.parent.id) return;
+    // Disposing saves what was written as the old thread's draft.
+    composer?.dispose();
+    _composer = StreamMessageComposerController(
+      channel: channel,
+      parentId: widget.parent.id,
+      config: StreamChatConfiguration.of(context).composerConfig,
+    );
+  }
 
   @override
   void dispose() {
     _focusNode.dispose();
-    _messageComposerController.dispose();
+    _composer?.dispose();
     super.dispose();
   }
 
   void _reply(Message message) {
-    _messageComposerController.quotedMessage = message;
+    _messageComposerController.quote(message);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _focusNode.requestFocus();
@@ -91,7 +116,7 @@ class _StreamThreadPageState extends State<StreamThreadPage> {
   }
 
   void _editMessage(Message message) {
-    _messageComposerController.editMessage(message);
+    _messageComposerController.edit(message);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _focusNode.requestFocus();
@@ -119,14 +144,13 @@ class _StreamThreadPageState extends State<StreamThreadPage> {
 
     final canReply = !widget.parent.isDeleted || (widget.parent.replyCount ?? 0) > 0;
     final composer = canReply
-        ? PageComposer(
+        ? PageComposerWithBanner(
             controller: _messageComposerController,
             parentId: widget.parent.id,
-            onScheduledMessagesBannerTap: _onScheduledMessagesBannerTap(),
-            builder: (context, onSendLongPress) => StreamMessageComposer(
+            onBannerTap: _onScheduledMessagesBannerTap(),
+            composer: StreamMessageComposer(
               focusNode: _focusNode,
-              messageComposerController: _messageComposerController,
-              onSendLongPress: onSendLongPress,
+              controller: _messageComposerController,
               enableVoiceRecording: true,
             ),
           )

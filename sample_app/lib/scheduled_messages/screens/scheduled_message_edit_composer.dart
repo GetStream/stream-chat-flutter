@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
-import '../scheduled_messages_strings.dart';
-import '../scheduled_messages_utils.dart';
-
 /// A composer that edits [scheduledMessage], in the channel of the enclosing
 /// [StreamChannel].
 ///
@@ -27,116 +24,41 @@ class ScheduledMessageEditComposer extends StatefulWidget {
 }
 
 class _ScheduledMessageEditComposerState extends State<ScheduledMessageEditComposer> {
-  late final _controller = StreamMessageComposerController()..editMessage(widget.scheduledMessage.message);
+  StreamMessageComposerController? _composer;
+
+  StreamMessageComposerController get _controller => _composer!;
 
   @override
-  void initState() {
-    super.initState();
-    // ✕ ends the edit without saving.
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_composer != null) return;
+    // This composer only edits, so it neither restores nor saves the
+    // channel's draft.
+    final config = StreamChatConfiguration.of(context).composerConfig;
+    _composer = StreamMessageComposerController(
+      channel: StreamChannel.of(context).channel,
+      config: config.copyWith(draftsEnabled: false),
+    )..editScheduled(widget.scheduledMessage);
+    // ✕ or a save ends the edit.
     _controller.addListener(() {
-      if (!_controller.isEditing) widget.onClose();
+      if (!_controller.isEditingScheduled) widget.onClose();
     });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _composer?.dispose();
     super.dispose();
-  }
-
-  // The edit closes right away, and the list shows how saving it goes.
-  Future<void> _save() async {
-    final client = StreamChat.of(context).client;
-    final channel = StreamChannel.of(context).channel;
-    final messenger = StreamSnackbarMessenger.of(context);
-    final texts = scheduleErrorTexts(context);
-    final scheduledMessage = widget.scheduledMessage;
-    final edited = _controller.value;
-
-    final quotesDeletedMessage = ScheduledMessageRules.quotesDeletedMessage(edited, channel);
-
-    // A failed one can't be changed, unless only its edit failed, so the edit
-    // is scheduled again as a new message and the failed one is deleted.
-    final isEditFailed = scheduledMessage.failure is ScheduledMessageUpdatingFailed;
-    final isScheduledAgain = scheduledMessage.status == .failed && !isEditFailed;
-
-    // Refused before the composer closes, so the text can still be fixed.
-    void showRefusal(String refusal) {
-      messenger.show(StreamSnackbar(message: Text(refusal), variant: .error));
-    }
-
-    if (ScheduledMessageRules.isCommand(edited, channel)) {
-      showRefusal(texts.commandRefused);
-      return;
-    }
-
-    // A message scheduled again leaves a deleted quote out instead, as the
-    // composer can't remove it while editing.
-    if (quotesDeletedMessage && !isScheduledAgain) {
-      showRefusal(texts.quotedMessageDeleted);
-      return;
-    }
-
-    if (!isScheduledAgain) {
-      widget.onClose();
-      try {
-        // A failed reschedule left its new time on it, so saving retries the
-        // move too. Any other keeps the time the list has for it now.
-        final listed = client.state.scheduledMessages.where((it) => it.id == scheduledMessage.id).firstOrNull;
-        final scheduledAt = switch (listed) {
-          final it? when it.failure is ScheduledMessageUpdatingFailed => it.scheduledAt,
-          _ => null,
-        };
-        await client.updateScheduledMessage(scheduledMessage.id, edited, scheduledAt: scheduledAt);
-      } catch (error) {
-        showScheduleError(messenger, error, texts);
-      }
-      return;
-    }
-
-    final scheduledAt = await showStreamScheduleTimeSheet(context: context, channel: channel, message: edited);
-    if (scheduledAt == null || !mounted) return;
-
-    widget.onClose();
-    // A new message, with a new ID, that keeps the failed one's content. A
-    // failed message can't be changed, only deleted, which happens once this
-    // is scheduled.
-    final message = edited.copyWith(
-      id: const Uuid().v4(),
-      quotedMessage: quotesDeletedMessage ? null : edited.quotedMessage,
-      quotedMessageId: quotesDeletedMessage ? null : edited.quotedMessageId,
-    );
-
-    try {
-      await channel.scheduleMessage(message, scheduledAt: scheduledAt);
-    } catch (error) {
-      showScheduleError(messenger, error, texts);
-      return;
-    }
-
-    try {
-      await client.deleteScheduledMessage(scheduledMessage.id);
-    } catch (_) {
-      const notRemoved = Text(ScheduledMessagesStrings.failedOneNotRemoved);
-      messenger.show(StreamSnackbar(message: notRemoved, variant: .error));
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Canceling restores the empty message from before the edit, which would
-    // otherwise delete the channel's draft as the composer goes away.
-    final config = StreamChatConfiguration.of(context).copyWith(draftMessagesEnabled: false);
-
-    return StreamChatConfiguration(
-      data: config,
-      child: StreamMessageComposer(
-        messageComposerController: _controller,
-        autofocus: true,
-        onSendMessage: (_, _) => _save(),
-        // Attachments upload on send, which saving doesn't do.
-        disableAttachments: true,
-      ),
+    return StreamMessageComposer(
+      controller: _controller,
+      autofocus: true,
+      enableScheduling: false,
+      // Attachments upload on send, which saving doesn't do.
+      enableAttachments: false,
     );
   }
 }

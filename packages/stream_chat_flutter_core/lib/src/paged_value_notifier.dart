@@ -42,6 +42,36 @@ mixin DisposeAwareValueNotifier<T> on ValueNotifier<T> {
   }
 }
 
+/// A mixin for [ChangeNotifier]s whose async methods may notify after the
+/// notifier has already been disposed.
+///
+/// Without this guard, the inherited [ChangeNotifier.notifyListeners] throws
+/// an assertion error in debug mode when called on a disposed instance.
+///
+/// After the notifier is disposed, [notifyListeners] does nothing. Use the
+/// [disposed] getter to also skip other side effects that follow an async
+/// operation. For a [ValueNotifier], use [DisposeAwareValueNotifier] instead,
+/// which also keeps [ValueNotifier.value] as it was when disposed.
+@internal
+mixin DisposeAwareChangeNotifier on ChangeNotifier {
+  bool _disposed = false;
+
+  /// Whether [dispose] has been called on this notifier.
+  bool get disposed => _disposed;
+
+  @override
+  void notifyListeners() {
+    if (_disposed) return;
+    super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
+
 /// Default initial page size multiplier.
 const defaultInitialPagedLimitMultiplier = 3;
 

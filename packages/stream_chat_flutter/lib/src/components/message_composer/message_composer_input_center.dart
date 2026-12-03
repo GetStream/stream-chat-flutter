@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../stream_chat_flutter.dart';
 import '../../message_input/dm_checkbox_list_tile.dart';
+import '../../message_input/stream_message_composer.dart' show ComposerWriteAccessX;
 import 'message_composer_recording_locked.dart';
 import 'message_composer_recording_ongoing.dart';
 
@@ -48,14 +49,14 @@ class DefaultStreamMessageComposerInputCenter extends StatelessWidget {
         RecordStateRecordingLocked() => MessageComposerRecordingLocked(
           audioRecorderController: recorder,
           feedback: props.feedback,
-          messageComposerController: props.controller,
+          controller: props.controller,
           sendMessageCallback: sendMessageCallback,
           state: audioState,
         ),
         RecordStateStopped() => MessageComposerRecordingStopped(
           audioRecorderController: recorder,
           feedback: props.feedback,
-          messageComposerController: props.controller,
+          controller: props.controller,
           sendMessageCallback: sendMessageCallback,
           recordingState: audioState,
         ),
@@ -75,30 +76,30 @@ class DefaultStreamMessageComposerInputCenter extends StatelessWidget {
       children: [
         StreamAccessibilityAutofocus(
           child: StreamMessageComposerInputField(
-            controller: controller.textFieldController,
+            controller: controller.textEditingController,
             placeholder: props.placeholder,
             focusNode: props.focusNode,
-            command: controller.message.command?.toUpperCase(),
+            command: controller.value.command?.name.toUpperCase(),
             onDismissCommand: controller.clearCommand,
             textInputAction: props.textInputAction,
             keyboardType: props.keyboardType,
             textCapitalization: props.textCapitalization,
             autofocus: props.autofocus,
             autocorrect: props.autocorrect,
-            enabled: !props.isSlowModeActive,
+            enabled: !props.controller.isHeldBySlowMode,
             contentInsertionConfiguration: props.contentInsertionConfiguration,
           ),
         ),
         if (props.canAlsoSendToChannel)
           DmCheckboxListTile(
-            value: controller.showInChannel,
+            value: controller.value.alsoSendToChannel,
             // height of list tile is 34px, height of checkbox is 16px, so we need to subtract 8px to make the spacing correct.
             contentPadding: EdgeInsets.only(
               right: context.streamSpacing.md,
               left: context.streamSpacing.md,
               bottom: context.streamSpacing.md - 8,
             ),
-            onChanged: props.isSlowModeActive ? null : (value) => controller.showInChannel = value,
+            onChanged: props.controller.isHeldBySlowMode ? null : (value) => controller.alsoSendToChannel = value,
           ),
       ],
     );

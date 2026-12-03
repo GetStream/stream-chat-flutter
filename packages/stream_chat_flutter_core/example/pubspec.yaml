@@ -25,6 +25,12 @@ dependencies:
     sdk: flutter
   stream_chat_flutter_core: ^10.7.0
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
 dependency_overrides:
   stream_chat:
     path: ../../stream_chat

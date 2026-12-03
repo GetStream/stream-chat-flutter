@@ -75,8 +75,8 @@ void main() {
 
       // Real-flow cooldown: derived from the timestamp the LLC stream emits.
       // null (no send yet) → 0, recent timestamp (current user just sent) → cooldownSeconds.
-      when(() => channel.getRemainingCooldown(lastMessageAt: any(named: 'lastMessageAt'))).thenAnswer((i) {
-        return i.namedArguments[#lastMessageAt] != null ? cooldownSeconds : 0;
+      when(channel.getRemainingCooldown).thenAnswer((_) {
+        return lastMessageAtSubject.value != null ? cooldownSeconds : 0;
       });
     });
 
@@ -202,14 +202,13 @@ void main() {
 
       when(() => channel.state).thenReturn(channelState);
       when(() => channel.client).thenReturn(client);
-      when(channel.getRemainingCooldown).thenReturn(0);
       when(() => channelState.isUpToDate).thenReturn(true);
     });
 
     testWidgets(
       'should send message when Enter key is pressed on desktop',
       (tester) async {
-        when(() => channel.sendMessage(any())).thenAnswer(
+        when(() => channel.sendMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl'))).thenAnswer(
           (i) async => SendMessageResponse()
             ..message = Message(
               text: 'Hello world',
@@ -243,14 +242,14 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify that the message was sent
-        verify(() => channel.sendMessage(any())).called(1);
+        verify(() => channel.sendMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl'))).called(1);
       },
     );
 
     testWidgets(
       'should not send message when Shift+Enter key is pressed on desktop',
       (tester) async {
-        when(() => channel.sendMessage(any())).thenAnswer(
+        when(() => channel.sendMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl'))).thenAnswer(
           (_) async => SendMessageResponse()
             ..message = Message(
               text: 'Hello world',
@@ -288,21 +287,17 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify that the message was not sent.
-        verifyNever(() => channel.sendMessage(any()));
+        verifyNever(() => channel.sendMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl')));
       },
     );
 
     testWidgets(
       'should clear quoted message when Esc key is pressed on desktop',
       (tester) async {
-        final quotedMessage = Message(text: 'I am a quoted message');
-        final initialMessage = Message(quotedMessage: quotedMessage);
+        final quotedMessage = Message(id: 'quoted', text: 'I am a quoted message');
 
-        final messageInputController = StreamMessageComposerController(
-          message: initialMessage,
-        );
-
-        var onQuotedMessageClearedCalled = false;
+        final messageInputController = StreamMessageComposerController(channel: channel)..quote(quotedMessage);
+        addTearDown(messageInputController.dispose);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -312,10 +307,7 @@ void main() {
                 channel: channel,
                 child: Scaffold(
                   bottomNavigationBar: StreamMessageComposer(
-                    messageComposerController: messageInputController,
-                    onQuotedMessageCleared: () {
-                      onQuotedMessageClearedCalled = true;
-                    },
+                    controller: messageInputController,
                   ),
                 ),
               ),
@@ -335,22 +327,18 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Verify that the onQuotedMessageCleared callback was called
-        expect(onQuotedMessageClearedCalled, isTrue);
+        // The quote is gone.
+        expect(messageInputController.value.quotedMessage, isNull);
       },
     );
 
     testWidgets(
       'should not clear quoted message contains text and Esc key is pressed on desktop',
       (tester) async {
-        final quotedMessage = Message(text: 'I am a quoted message');
-        final initialMessage = Message(quotedMessage: quotedMessage);
+        final quotedMessage = Message(id: 'quoted', text: 'I am a quoted message');
 
-        final messageInputController = StreamMessageComposerController(
-          message: initialMessage,
-        );
-
-        var onQuotedMessageClearedCalled = false;
+        final messageInputController = StreamMessageComposerController(channel: channel)..quote(quotedMessage);
+        addTearDown(messageInputController.dispose);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -360,10 +348,7 @@ void main() {
                 channel: channel,
                 child: Scaffold(
                   bottomNavigationBar: StreamMessageComposer(
-                    messageComposerController: messageInputController,
-                    onQuotedMessageCleared: () {
-                      onQuotedMessageClearedCalled = true;
-                    },
+                    controller: messageInputController,
                   ),
                 ),
               ),
@@ -383,8 +368,11 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Verify that the onQuotedMessageCleared callback was not called
-        expect(onQuotedMessageClearedCalled, isFalse);
+        // The quote stays.
+        expect(messageInputController.value.quotedMessage, isNotNull);
+
+        // Lets the link preview check that typing started run out.
+        await tester.pump(const Duration(seconds: 1));
       },
     );
   });
@@ -413,7 +401,7 @@ void main() {
             child: StreamChannel(
               channel: channel,
               child: Scaffold(
-                bottomNavigationBar: StreamMessageComposer(messageComposerController: controller),
+                bottomNavigationBar: StreamMessageComposer(controller: controller),
               ),
             ),
           ),
@@ -436,14 +424,20 @@ void main() {
         deletedAt: DateTime(2026, 8, 26, 15),
       );
 
-      await pumpComposer(tester, StreamMessageComposerController(message: Message(quotedMessage: quotedMessage)));
+      final controller = StreamMessageComposerController(
+        channel: channel,
+        value: MessageComposerValue(quotedMessage: quotedMessage),
+      );
+      addTearDown(controller.dispose);
+
+      await pumpComposer(tester, controller);
 
       expect(previewIcon(tester).size, 12);
     });
 
     testWidgets('shows the edited message icons at 12 pixels', (tester) async {
-      final controller = StreamMessageComposerController()
-        ..editMessage(
+      final controller = StreamMessageComposerController(channel: channel)
+        ..edit(
           Message(
             id: 'poll-message',
             user: User(id: 'user-id'),
@@ -456,6 +450,7 @@ void main() {
             ),
           ),
         );
+      addTearDown(controller.dispose);
 
       await pumpComposer(tester, controller);
 
@@ -466,7 +461,13 @@ void main() {
   group('Edit message routing', () {
     final client = MockClient();
     final clientState = MockClientState();
-    final channel = MockChannel();
+    final channel = MockChannel(
+      ownCapabilities: const [
+        ChannelCapability.sendMessage,
+        ChannelCapability.uploadFile,
+        ChannelCapability.updateAnyMessage,
+      ],
+    );
     final channelState = MockChannelState();
 
     setUp(() {
@@ -480,7 +481,6 @@ void main() {
 
       when(() => channel.state).thenReturn(channelState);
       when(() => channel.client).thenReturn(client);
-      when(channel.getRemainingCooldown).thenReturn(0);
       when(() => channel.isMuted).thenReturn(false);
       when(() => channel.isMutedStream).thenAnswer((_) => Stream.value(false));
       when(() => channel.custom).thenReturn({'name': 'test'});
@@ -507,7 +507,7 @@ void main() {
     testWidgets(
       'calls updateMessage when controller is in edit state',
       (tester) async {
-        when(() => channel.updateMessage(any())).thenAnswer(
+        when(() => channel.updateMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl'))).thenAnswer(
           (_) async => UpdateMessageResponse()..message = Message(id: 'msg-1', text: 'Edited text'),
         );
 
@@ -517,7 +517,7 @@ void main() {
           createdAt: DateTime.now(),
         );
 
-        final messageInputController = StreamMessageComposerController()..editMessage(existingMessage);
+        final messageInputController = StreamMessageComposerController(channel: channel)..edit(existingMessage);
         addTearDown(messageInputController.dispose);
 
         final key = GlobalKey<DefaultStreamMessageComposerState>();
@@ -532,7 +532,7 @@ void main() {
                   bottomNavigationBar: DefaultStreamMessageComposer(
                     key: key,
                     props: MessageComposerProps(
-                      messageComposerController: messageInputController,
+                      controller: messageInputController,
                     ),
                   ),
                 ),
@@ -547,20 +547,21 @@ void main() {
         // Pump past the debounce/throttle timers (350ms)
         await tester.pump(const Duration(seconds: 1));
 
-        verify(() => channel.updateMessage(any())).called(1);
-        verifyNever(() => channel.sendMessage(any()));
+        verify(() => channel.updateMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl'))).called(1);
+        verifyNever(() => channel.sendMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl')));
       },
     );
 
     testWidgets(
       'calls sendMessage when controller is in normal (non-edit) state',
       (tester) async {
-        when(() => channel.sendMessage(any())).thenAnswer(
+        when(() => channel.sendMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl'))).thenAnswer(
           (_) async => SendMessageResponse()..message = Message(text: 'Hello'),
         );
 
         final messageInputController = StreamMessageComposerController(
-          message: Message(text: 'Hello'),
+          channel: channel,
+          value: const MessageComposerValue(text: 'Hello'),
         );
         addTearDown(messageInputController.dispose);
 
@@ -576,7 +577,7 @@ void main() {
                   bottomNavigationBar: DefaultStreamMessageComposer(
                     key: key,
                     props: MessageComposerProps(
-                      messageComposerController: messageInputController,
+                      controller: messageInputController,
                     ),
                   ),
                 ),
@@ -591,8 +592,8 @@ void main() {
         // Pump past the debounce/throttle timers (350ms)
         await tester.pump(const Duration(seconds: 1));
 
-        verify(() => channel.sendMessage(any())).called(1);
-        verifyNever(() => channel.updateMessage(any()));
+        verify(() => channel.sendMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl'))).called(1);
+        verifyNever(() => channel.updateMessage(any(), skipEnrichUrl: any(named: 'skipEnrichUrl')));
       },
     );
   });
@@ -614,7 +615,6 @@ void main() {
 
       when(() => channel.state).thenReturn(channelState);
       when(() => channel.client).thenReturn(client);
-      when(channel.getRemainingCooldown).thenReturn(0);
       when(() => channelState.isUpToDate).thenReturn(true);
       when(() => channelState.messages).thenReturn([
         Message(
@@ -643,7 +643,7 @@ void main() {
                 channel: channel,
                 child: Scaffold(
                   bottomNavigationBar: StreamMessageComposer(
-                    canAlsoSendToChannelFromThread: false,
+                    enableAlsoSendToChannel: false,
                   ),
                 ),
               ),
@@ -685,7 +685,8 @@ void main() {
       (tester) async {
         // Set up a message controller with a parent message ID (thread)
         final messageInputController = StreamMessageComposerController(
-          message: Message(parentId: 'parent-message-id'),
+          channel: channel,
+          parentId: 'parent-message-id',
         );
 
         await tester.pumpWidget(
@@ -696,7 +697,7 @@ void main() {
                 channel: channel,
                 child: Scaffold(
                   bottomNavigationBar: StreamMessageComposer(
-                    messageComposerController: messageInputController,
+                    controller: messageInputController,
                   ),
                 ),
               ),
@@ -715,13 +716,14 @@ void main() {
       (tester) async {
         // Set up a message controller with a parent message ID (thread)
         final messageInputController = StreamMessageComposerController(
-          message: Message(parentId: 'parent-message-id'),
+          channel: channel,
+          parentId: 'parent-message-id',
         );
 
         addTearDown(messageInputController.dispose);
 
         // Initial value should be false
-        expect(messageInputController.showInChannel, false);
+        expect(messageInputController.value.alsoSendToChannel, false);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -731,7 +733,7 @@ void main() {
                 channel: channel,
                 child: Scaffold(
                   bottomNavigationBar: StreamMessageComposer(
-                    messageComposerController: messageInputController,
+                    controller: messageInputController,
                   ),
                 ),
               ),
@@ -746,438 +748,16 @@ void main() {
         await tester.pumpAndSettle();
 
         // Value should now be true
-        expect(messageInputController.showInChannel, true);
+        expect(messageInputController.value.alsoSendToChannel, true);
 
         // Tap again to toggle it back to false
         await tester.tap(find.byType(DmCheckboxListTile));
         await tester.pumpAndSettle();
 
         // Value should now be false again
-        expect(messageInputController.showInChannel, false);
+        expect(messageInputController.value.alsoSendToChannel, false);
       },
     );
-  });
-
-  group('Composer sync with remote events', () {
-    late MockClient client;
-    late MockClientState clientState;
-    late MockChannel channel;
-    late MockChannelState channelState;
-    late StreamController<Event> eventController;
-
-    setUp(() {
-      registerFallbackValue(Message());
-
-      eventController = StreamController<Event>.broadcast();
-
-      client = MockClient();
-      clientState = MockClientState();
-      channel = MockChannel(eventStream: eventController.stream);
-      channelState = MockChannelState();
-
-      when(() => client.state).thenReturn(clientState);
-      when(() => clientState.currentUser).thenReturn(OwnUser(id: 'user-id'));
-      when(() => clientState.currentUserStream).thenAnswer(
-        (_) => Stream.value(OwnUser(id: 'user-id')),
-      );
-
-      when(() => channel.state).thenReturn(channelState);
-      when(() => channel.client).thenReturn(client);
-      when(channel.getRemainingCooldown).thenReturn(0);
-      when(() => channelState.isUpToDate).thenReturn(true);
-      when(() => channelState.members).thenReturn([]);
-      when(() => channelState.membersStream).thenAnswer((_) => Stream.value([]));
-      when(() => channelState.messages).thenReturn([]);
-      when(() => channelState.messagesStream).thenAnswer((_) => Stream.value([]));
-    });
-
-    tearDown(() => eventController.close());
-
-    group('quoted message', () {
-      testWidgets(
-        'clears quoted message on message.deleted event',
-        (tester) async {
-          final quotedMessage = Message(
-            id: 'quoted-msg-id',
-            text: 'Original message',
-            user: User(id: 'other-user'),
-          );
-          final controller = StreamMessageComposerController(
-            message: Message(
-              quotedMessage: quotedMessage,
-              quotedMessageId: quotedMessage.id,
-            ),
-          );
-          addTearDown(controller.dispose);
-
-          var onQuotedMessageClearedCalled = false;
-
-          await tester.pumpWidget(
-            MaterialApp(
-              home: StreamChat(
-                client: client,
-                child: StreamChannel(
-                  channel: channel,
-                  child: Scaffold(
-                    bottomNavigationBar: StreamMessageComposer(
-                      messageComposerController: controller,
-                      onQuotedMessageCleared: () {
-                        onQuotedMessageClearedCalled = true;
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          expect(controller.message.quotedMessageId, 'quoted-msg-id');
-
-          eventController.add(
-            Event(
-              type: EventType.messageDeleted,
-              message: Message(id: 'quoted-msg-id'),
-            ),
-          );
-          await tester.pump();
-
-          expect(onQuotedMessageClearedCalled, isTrue);
-        },
-      );
-
-      testWidgets(
-        'does not clear quoted message when a different message is deleted',
-        (tester) async {
-          final quotedMessage = Message(
-            id: 'quoted-msg-id',
-            text: 'Original message',
-            user: User(id: 'other-user'),
-          );
-          final controller = StreamMessageComposerController(
-            message: Message(
-              quotedMessage: quotedMessage,
-              quotedMessageId: quotedMessage.id,
-            ),
-          );
-          addTearDown(controller.dispose);
-
-          var onQuotedMessageClearedCalled = false;
-
-          await tester.pumpWidget(
-            MaterialApp(
-              home: StreamChat(
-                client: client,
-                child: StreamChannel(
-                  channel: channel,
-                  child: Scaffold(
-                    bottomNavigationBar: StreamMessageComposer(
-                      messageComposerController: controller,
-                      onQuotedMessageCleared: () {
-                        onQuotedMessageClearedCalled = true;
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          eventController.add(
-            Event(
-              type: EventType.messageDeleted,
-              message: Message(id: 'some-other-msg-id'),
-            ),
-          );
-          await tester.pump();
-
-          expect(controller.message.quotedMessageId, 'quoted-msg-id');
-          expect(controller.message.quotedMessage, isNotNull);
-          expect(onQuotedMessageClearedCalled, isFalse);
-        },
-      );
-
-      testWidgets(
-        'updates quoted message on message.updated event',
-        (tester) async {
-          final quotedMessage = Message(
-            id: 'quoted-msg-id',
-            text: 'Original text',
-            user: User(id: 'other-user'),
-          );
-          final controller = StreamMessageComposerController(
-            message: Message(
-              quotedMessage: quotedMessage,
-              quotedMessageId: quotedMessage.id,
-            ),
-          );
-          addTearDown(controller.dispose);
-
-          await tester.pumpWidget(
-            MaterialApp(
-              home: StreamChat(
-                client: client,
-                child: StreamChannel(
-                  channel: channel,
-                  child: Scaffold(
-                    bottomNavigationBar: StreamMessageComposer(
-                      messageComposerController: controller,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          expect(controller.message.quotedMessage?.text, 'Original text');
-
-          eventController.add(
-            Event(
-              type: EventType.messageUpdated,
-              message: Message(
-                id: 'quoted-msg-id',
-                text: 'Edited text',
-                user: User(id: 'other-user'),
-              ),
-            ),
-          );
-          await tester.pump();
-
-          expect(controller.message.quotedMessageId, 'quoted-msg-id');
-          expect(controller.message.quotedMessage?.text, 'Edited text');
-        },
-      );
-
-      testWidgets(
-        'does not update quoted message when a different message is updated',
-        (tester) async {
-          final quotedMessage = Message(
-            id: 'quoted-msg-id',
-            text: 'Original text',
-            user: User(id: 'other-user'),
-          );
-          final controller = StreamMessageComposerController(
-            message: Message(
-              quotedMessage: quotedMessage,
-              quotedMessageId: quotedMessage.id,
-            ),
-          );
-          addTearDown(controller.dispose);
-
-          await tester.pumpWidget(
-            MaterialApp(
-              home: StreamChat(
-                client: client,
-                child: StreamChannel(
-                  channel: channel,
-                  child: Scaffold(
-                    bottomNavigationBar: StreamMessageComposer(
-                      messageComposerController: controller,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          eventController.add(
-            Event(
-              type: EventType.messageUpdated,
-              message: Message(
-                id: 'some-other-msg-id',
-                text: 'Edited text',
-                user: User(id: 'other-user'),
-              ),
-            ),
-          );
-          await tester.pump();
-
-          expect(controller.message.quotedMessage?.text, 'Original text');
-        },
-      );
-    });
-
-    group('editing message', () {
-      testWidgets(
-        'refreshes editing message on message.updated event',
-        (tester) async {
-          final existingMessage = Message(
-            id: 'editing-msg-id',
-            text: 'Original text',
-            user: User(id: 'user-id'),
-          );
-          final controller = StreamMessageComposerController()..editMessage(existingMessage);
-          addTearDown(controller.dispose);
-
-          await tester.pumpWidget(
-            MaterialApp(
-              home: StreamChat(
-                client: client,
-                child: StreamChannel(
-                  channel: channel,
-                  child: Scaffold(
-                    bottomNavigationBar: StreamMessageComposer(
-                      messageComposerController: controller,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          expect(controller.message.id, 'editing-msg-id');
-          expect(controller.message.text, 'Original text');
-
-          eventController.add(
-            Event(
-              type: EventType.messageUpdated,
-              message: Message(
-                id: 'editing-msg-id',
-                text: 'Updated by another device',
-                user: User(id: 'user-id'),
-              ),
-            ),
-          );
-          await tester.pump();
-
-          expect(controller.message.id, 'editing-msg-id');
-          expect(controller.message.text, 'Updated by another device');
-        },
-      );
-
-      testWidgets(
-        'does not refresh editing message when a different message is updated',
-        (tester) async {
-          final existingMessage = Message(
-            id: 'editing-msg-id',
-            text: 'Original text',
-            user: User(id: 'user-id'),
-          );
-          final controller = StreamMessageComposerController()..editMessage(existingMessage);
-          addTearDown(controller.dispose);
-
-          await tester.pumpWidget(
-            MaterialApp(
-              home: StreamChat(
-                client: client,
-                child: StreamChannel(
-                  channel: channel,
-                  child: Scaffold(
-                    bottomNavigationBar: StreamMessageComposer(
-                      messageComposerController: controller,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          eventController.add(
-            Event(
-              type: EventType.messageUpdated,
-              message: Message(
-                id: 'some-other-msg-id',
-                text: 'Edited text',
-                user: User(id: 'other-user'),
-              ),
-            ),
-          );
-          await tester.pump();
-
-          expect(controller.message.text, 'Original text');
-        },
-      );
-
-      testWidgets(
-        'cancels edit on message.deleted event',
-        (tester) async {
-          final existingMessage = Message(
-            id: 'editing-msg-id',
-            text: 'Being edited',
-            user: User(id: 'user-id'),
-          );
-          final controller = StreamMessageComposerController()..editMessage(existingMessage);
-          addTearDown(controller.dispose);
-
-          await tester.pumpWidget(
-            MaterialApp(
-              home: StreamChat(
-                client: client,
-                child: StreamChannel(
-                  channel: channel,
-                  child: Scaffold(
-                    bottomNavigationBar: StreamMessageComposer(
-                      messageComposerController: controller,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          expect(controller.message.id, 'editing-msg-id');
-          expect(controller.message.state.isUpdating, isTrue);
-
-          eventController.add(
-            Event(
-              type: EventType.messageDeleted,
-              message: Message(id: 'editing-msg-id'),
-            ),
-          );
-          await tester.pump();
-
-          expect(controller.message.id, isNot('editing-msg-id'));
-          expect(controller.message.state.isInitial, isTrue);
-        },
-      );
-
-      testWidgets(
-        'does not cancel edit when a different message is deleted',
-        (tester) async {
-          final existingMessage = Message(
-            id: 'editing-msg-id',
-            text: 'Being edited',
-            user: User(id: 'user-id'),
-          );
-          final controller = StreamMessageComposerController()..editMessage(existingMessage);
-          addTearDown(controller.dispose);
-
-          await tester.pumpWidget(
-            MaterialApp(
-              home: StreamChat(
-                client: client,
-                child: StreamChannel(
-                  channel: channel,
-                  child: Scaffold(
-                    bottomNavigationBar: StreamMessageComposer(
-                      messageComposerController: controller,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-
-          eventController.add(
-            Event(
-              type: EventType.messageDeleted,
-              message: Message(id: 'some-other-msg-id'),
-            ),
-          );
-          await tester.pump();
-
-          expect(controller.message.id, 'editing-msg-id');
-          expect(controller.message.state.isUpdating, isTrue);
-        },
-      );
-    });
   });
 
   group('StreamChatMessageInput hold-to-record snackbar', () {
@@ -1205,8 +785,9 @@ void main() {
       'long-press cancel on mic shows the hold-to-record snackbar',
       (WidgetTester tester) async {
         await tester.pumpWidget(
-          buildWidget(
-            StreamChatMessageInput(
+          buildWidgetWith(
+            (channel) => StreamChatMessageInput(
+              controller: _composerOn(channel),
               onSendPressed: () {},
               audioRecorderController: audioRecorderController,
             ),
@@ -1235,8 +816,9 @@ void main() {
         final feedback = _RecordingFeedbackSpy();
 
         await tester.pumpWidget(
-          buildWidget(
-            StreamChatMessageInput(
+          buildWidgetWith(
+            (channel) => StreamChatMessageInput(
+              controller: _composerOn(channel),
               onSendPressed: () {},
               audioRecorderController: audioRecorderController,
               feedback: feedback,
@@ -1258,8 +840,9 @@ void main() {
       'rapid cancels do not enqueue duplicate snackbars',
       (WidgetTester tester) async {
         await tester.pumpWidget(
-          buildWidget(
-            StreamChatMessageInput(
+          buildWidgetWith(
+            (channel) => StreamChatMessageInput(
+              controller: _composerOn(channel),
               onSendPressed: () {},
               audioRecorderController: audioRecorderController,
             ),
@@ -1286,8 +869,9 @@ void main() {
         when(() => mockRecorder.start(config, path: any(named: 'path'))).thenAnswer((_) async {});
 
         await tester.pumpWidget(
-          buildWidget(
-            StreamChatMessageInput(
+          buildWidgetWith(
+            (channel) => StreamChatMessageInput(
+              controller: _composerOn(channel),
               onSendPressed: () {},
               audioRecorderController: audioRecorderController,
             ),
@@ -1317,8 +901,9 @@ void main() {
       'composer subtree resolves a StreamSnackbarMessenger via context',
       (WidgetTester tester) async {
         await tester.pumpWidget(
-          buildWidget(
-            StreamChatMessageInput(
+          buildWidgetWith(
+            (channel) => StreamChatMessageInput(
+              controller: _composerOn(channel),
               onSendPressed: () {},
               audioRecorderController: audioRecorderController,
             ),
@@ -1335,8 +920,9 @@ void main() {
       'swiping the snackbar away clears the recorder state.message',
       (WidgetTester tester) async {
         await tester.pumpWidget(
-          buildWidget(
-            StreamChatMessageInput(
+          buildWidgetWith(
+            (channel) => StreamChatMessageInput(
+              controller: _composerOn(channel),
               onSendPressed: () {},
               audioRecorderController: audioRecorderController,
             ),
@@ -1444,7 +1030,10 @@ class _RecordingFeedbackSpy extends AudioRecorderFeedback {
   }
 }
 
-MaterialApp buildWidget(Widget input) {
+MaterialApp buildWidget(Widget input) => buildWidgetWith((_) => input);
+
+// Builds the input on a mock channel, for inputs that need it.
+MaterialApp buildWidgetWith(Widget Function(Channel channel) builder) {
   final client = MockClient();
   final clientState = MockClientState();
   final channel = MockChannel();
@@ -1456,7 +1045,6 @@ MaterialApp buildWidget(Widget input) {
   when(() => channel.lastMessageAt).thenReturn(lastMessageAt);
   when(() => channel.state).thenReturn(channelState);
   when(() => channel.client).thenReturn(client);
-  when(channel.getRemainingCooldown).thenReturn(0);
   when(() => channel.isMuted).thenReturn(false);
   when(() => channel.isMutedStream).thenAnswer((i) => Stream.value(false));
   when(() => channel.customStream).thenAnswer(
@@ -1502,10 +1090,17 @@ MaterialApp buildWidget(Widget input) {
       connectivityStream: Stream.value([ConnectivityResult.mobile]),
       child: StreamChannel(
         channel: channel,
-        child: Scaffold(body: input),
+        child: Scaffold(body: builder(channel)),
       ),
     ),
   );
+}
+
+// A composer controller on [channel], disposed when the test ends.
+StreamMessageComposerController _composerOn(Channel channel) {
+  final controller = StreamMessageComposerController(channel: channel);
+  addTearDown(controller.dispose);
+  return controller;
 }
 
 // Helper function to simulate key press events

@@ -8,6 +8,7 @@ class StreamPollCreator extends StatelessWidget {
     super.key,
     this.poll,
     this.config,
+    this.onCreate,
     this.onPollCreated,
   });
 
@@ -16,6 +17,11 @@ class StreamPollCreator extends StatelessWidget {
 
   /// The configuration used to validate the poll.
   final PollConfig? config;
+
+  /// Called with the poll when the user confirms it.
+  ///
+  /// It works as [StreamPollCreatorSheet.onCreate] does.
+  final Future<bool> Function(Poll poll)? onCreate;
 
   /// Callback called when a poll is created.
   final ValueSetter<Poll?>? onPollCreated;
@@ -31,6 +37,7 @@ class StreamPollCreator extends StatelessWidget {
         context: context,
         poll: poll,
         config: config,
+        onCreate: onCreate,
       );
 
       return onPollCreated?.call(result);

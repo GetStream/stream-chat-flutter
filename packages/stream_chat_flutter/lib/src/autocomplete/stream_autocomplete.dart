@@ -1,14 +1,15 @@
 // ignore_for_file: no-empty-block
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_portal/flutter_portal.dart';
+
 import '../../stream_chat_flutter.dart';
 
 export 'stream_command_autocomplete_options.dart';
 export 'stream_mention_autocomplete_options.dart';
 
-/// Positions the [AutocompleteTrigger] options around the [TextField] or
-/// [TextFormField] that triggered the autocomplete.
+/// Where [StreamAutocomplete] shows a trigger's options, relative to its field.
 enum OptionsAlignment {
   /// The options are displayed below the field.
   below,
@@ -18,78 +19,81 @@ enum OptionsAlignment {
   /// This is the default.
   above;
 
-  Anchor _toAnchor() {
-    switch (this) {
-      case OptionsAlignment.below:
-        return const Aligned(
-          widthFactor: 1,
-          follower: Alignment.topCenter,
-          target: Alignment.bottomCenter,
-        );
-      case OptionsAlignment.above:
-        return const Aligned(
-          widthFactor: 1,
-          follower: Alignment.bottomCenter,
-          target: Alignment.topCenter,
-        );
-    }
-  }
+  Anchor _toAnchor() => switch (this) {
+    OptionsAlignment.below => const Aligned(
+      widthFactor: 1,
+      follower: Alignment.topCenter,
+      target: Alignment.bottomCenter,
+    ),
+    OptionsAlignment.above => const Aligned(
+      widthFactor: 1,
+      follower: Alignment.bottomCenter,
+      target: Alignment.topCenter,
+    ),
+  };
 }
 
-/// The type of the Autocomplete callback which returns the widget that
-/// contains the input [TextField] or [TextFormField].
+/// Signature for building the field [StreamAutocomplete] completes.
+///
+/// It takes the [StreamMessageComposerController.textEditingController] of
+/// [controller], and [focusNode].
 ///
 /// See also:
 ///
-///   * [StreamAutocomplete.fieldViewBuilder], which is of this type.
+///  * [StreamAutocomplete.fieldViewBuilder], which is of this type.
 typedef StreamAutocompleteFieldViewBuilder =
     Widget Function(
       BuildContext context,
-      StreamMessageComposerController messageComposerController,
+      StreamMessageComposerController controller,
       FocusNode focusNode,
     );
 
-/// The type of the [StreamAutocompleteTrigger] callback which returns a
-/// [Widget] that displays the specified [options].
+/// Signature for building the options of an [autocompleteQuery].
+///
+/// The query is the one a [StreamAutocompleteTrigger] started. The options act
+/// on the composer through [controller], for example adding the mention picked.
 ///
 /// See also:
 ///
-///   * [StreamAutocompleteTrigger.optionsViewBuilder], which is of this type.
+///  * [StreamAutocompleteTrigger.optionsViewBuilder], which is of this type.
 typedef StreamAutocompleteOptionsViewBuilder =
     Widget Function(
       BuildContext context,
       StreamAutocompleteQuery autocompleteQuery,
-      StreamMessageComposerController messageComposerController,
+      StreamMessageComposerController controller,
     );
 
-/// The query to determine the autocomplete options.
-class StreamAutocompleteQuery {
-  /// Creates a [StreamAutocompleteQuery] with the specified [query] and
-  /// [selection].
+/// The text typed after a trigger, which its options are looked up for.
+final class StreamAutocompleteQuery {
+  /// Creates a query for [query], typed at [selection].
   const StreamAutocompleteQuery({
     required this.query,
     required this.selection,
   });
 
-  /// The query string.
+  /// The text typed after the trigger.
   final String query;
 
-  /// The selection in the text field.
+  /// Where [query] is in the field's text.
   final TextSelection selection;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) {
+      return true;
+    }
+    return other is StreamAutocompleteQuery && other.query == query && other.selection == selection;
+  }
+
+  @override
+  int get hashCode => Object.hash(query, selection);
 }
 
-class _StreamAutocompleteInvokedTriggerWithQuery {
-  const _StreamAutocompleteInvokedTriggerWithQuery(this.trigger, this.query);
-
-  final StreamAutocompleteTrigger trigger;
-  final StreamAutocompleteQuery query;
-}
-
-/// The class responsible for triggering autocomplete suggestions and
-/// displaying the options.
-class StreamAutocompleteTrigger {
-  /// Creates a [StreamAutocompleteTrigger] which can be used to trigger
-  /// autocomplete suggestions.
+/// Text that starts an autocomplete query, such as `@`.
+///
+/// The trigger also builds the options shown for the query.
+final class StreamAutocompleteTrigger {
+  /// Creates a trigger that starts a query at [trigger].
   const StreamAutocompleteTrigger({
     required this.trigger,
     required this.optionsViewBuilder,
@@ -98,51 +102,48 @@ class StreamAutocompleteTrigger {
     this.minimumRequiredCharacters = 0,
   });
 
-  /// The trigger character.
-  ///
-  /// eg. '@', '#', ':'
+  /// The text that starts a query, such as `@`, `#` or `:`.
   final String trigger;
 
-  /// Whether the [trigger] should only be recognised at the start of the input.
+  /// Whether a query starts only at the very start of the text.
   final bool triggerOnlyAtStart;
 
-  /// Whether the [trigger] should only be recognised after a space.
+  /// Whether a query starts only at the start of the text or after whitespace.
   final bool triggerOnlyAfterSpace;
 
-  /// The minimum required characters for the [trigger] to start recognising
-  /// a autocomplete options.
+  /// The fewest characters a query needs after [trigger].
   final int minimumRequiredCharacters;
 
-  /// Builds the widget responsible for querying and displaying the
-  /// autocomplete options.
+  /// Builds the options for a query this trigger started.
+  ///
+  /// It is not part of the trigger's equality: two triggers that start
+  /// queries the same way are the same trigger.
   ///
   /// See also:
+  ///
   ///  * [StreamAutocompleteOptions], which helps in displaying the options.
   final StreamAutocompleteOptionsViewBuilder optionsViewBuilder;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StreamAutocompleteTrigger &&
-          runtimeType == other.runtimeType &&
-          trigger == other.trigger &&
-          triggerOnlyAtStart == other.triggerOnlyAtStart &&
-          triggerOnlyAfterSpace == other.triggerOnlyAfterSpace &&
-          minimumRequiredCharacters == other.minimumRequiredCharacters;
+  bool operator ==(Object other) {
+    if (identical(other, this)) {
+      return true;
+    }
+    return other is StreamAutocompleteTrigger &&
+        other.trigger == trigger &&
+        other.triggerOnlyAtStart == triggerOnlyAtStart &&
+        other.triggerOnlyAfterSpace == triggerOnlyAfterSpace &&
+        other.minimumRequiredCharacters == minimumRequiredCharacters;
+  }
 
   @override
-  int get hashCode =>
-      trigger.hashCode ^
-      triggerOnlyAtStart.hashCode ^
-      triggerOnlyAfterSpace.hashCode ^
-      minimumRequiredCharacters.hashCode;
+  int get hashCode => Object.hash(trigger, triggerOnlyAtStart, triggerOnlyAfterSpace, minimumRequiredCharacters);
 
-  /// Checks if the user is invoking the recognising [trigger] and returns
-  /// the autocomplete query if so.
-  StreamAutocompleteQuery? invokingTrigger(
-    Message message,
-    TextEditingValue textEditingValue,
-  ) {
+  /// The query this trigger starts at the cursor of [textEditingValue], if any.
+  StreamAutocompleteQuery? invokingTrigger(TextEditingValue textEditingValue) {
+    // Text set without a cursor, such as while unfocused, invokes nothing.
+    if (!textEditingValue.selection.isValid) return null;
+
     final text = textEditingValue.text;
     final cursorPosition = textEditingValue.selection.baseOffset;
 
@@ -158,13 +159,12 @@ class StreamAutocompleteTrigger {
       return null;
     }
 
-    // Only show typing suggestions after a space, or at the start of the input
-    // valid examples: "@user", "Hello @user"
+    // Only show typing suggestions after whitespace, or at the start of the
+    // input. valid examples: "@user", "Hello @user", "Hello\n@user"
     // invalid examples: "Hello@user"
     final textBeforeTrigger = text.substring(0, firstTriggerIndexBeforeCursor);
-    if (triggerOnlyAfterSpace && textBeforeTrigger.isNotEmpty && !textBeforeTrigger.endsWith(' ')) {
-      return null;
-    }
+    final afterWhitespace = textBeforeTrigger.isEmpty || _endsWithWhitespace.hasMatch(textBeforeTrigger);
+    if (triggerOnlyAfterSpace && !afterWhitespace) return null;
 
     // The suggestion range. Protect against invalid ranges.
     final suggestionStart = firstTriggerIndexBeforeCursor + trigger.length;
@@ -177,8 +177,7 @@ class StreamAutocompleteTrigger {
     final suggestionText = text.substring(suggestionStart, suggestionEnd);
     if (suggestionText.contains(' ')) return null;
 
-    // A minimum number of characters can be provided to only show
-    // suggestions after the customer has input enough characters.
+    // Suggestions can wait until enough characters are typed.
     if (suggestionText.length < minimumRequiredCharacters) return null;
 
     return StreamAutocompleteQuery(
@@ -191,29 +190,33 @@ class StreamAutocompleteTrigger {
   }
 }
 
-/// A widget that provides a text field with autocomplete functionality.
+final _endsWithWhitespace = RegExp(r'\s$');
+
+/// A text field that offers options while a trigger, such as `@`, is typed.
+///
+/// See also:
+///
+///  * [StreamAutocompleteState], which picks and closes the options.
 class StreamAutocomplete extends StatefulWidget {
-  /// Create an instance of StreamAutocomplete.
-  ///
-  /// [displayStringForOption], [optionsBuilder] and [optionsViewBuilder] must
-  /// not be null.
+  /// Creates a field that offers the options of [autocompleteTriggers].
   const StreamAutocomplete({
     super.key,
     this.focusNode,
-    this.messageComposerController,
+    required this.controller,
     required this.autocompleteTriggers,
     this.fieldViewBuilder = _defaultFieldViewBuilder,
     this.optionsAlignment = OptionsAlignment.above,
     this.debounceDuration = const Duration(milliseconds: 300),
-  }) : assert((focusNode == null) == (messageComposerController == null), '');
+  });
 
   /// The triggers that trigger autocomplete.
   final Iterable<StreamAutocompleteTrigger> autocompleteTriggers;
 
   /// Builds the field whose input is used to get the options.
   ///
-  /// Pass the provided [StreamMessageComposerController] to the field built
-  /// here so that StreamAutocomplete can listen for changes.
+  /// Pass the provided controller's
+  /// [StreamMessageComposerController.textEditingController] to the field
+  /// built here, so that StreamAutocomplete follows what is typed.
   final StreamAutocompleteFieldViewBuilder fieldViewBuilder;
 
   /// The [FocusNode] that is used for the text field.
@@ -223,57 +226,78 @@ class StreamAutocomplete extends StatefulWidget {
   /// field built by [fieldViewBuilder]. For example, it may be desirable to
   /// place the text field in the AppBar and the options below in the main body.
   ///
-  /// When following this pattern, [fieldViewBuilder] can return
-  /// `EmptyWidget()` so that nothing is drawn where the text field would
-  /// normally be. A separate text field can be created elsewhere, and a
-  /// FocusNode and StreamMessageComposerController can be passed both to that
-  /// text field and to StreamAutocomplete.
+  /// When following this pattern, [fieldViewBuilder] can return an empty
+  /// widget so that nothing is drawn where the text field would normally be.
+  /// A separate text field can be created elsewhere, and a [FocusNode] and
+  /// the [controller]'s text editing controller can be passed both to that
+  /// text field and to [StreamAutocomplete].
   ///
-  /// If this parameter is not null, then [messageComposerController] must also
-  /// be not null.
+  /// When null, one is created for the field [fieldViewBuilder] builds.
   final FocusNode? focusNode;
 
-  /// The [StreamMessageComposerController] that is used for the text field.
+  /// The composer whose text is completed.
   ///
-  /// If this parameter is not null, then [focusNode] must also be not null.
-  final StreamMessageComposerController? messageComposerController;
+  /// Its text is followed as it changes, and it is handed to the options so
+  /// they can act on the composer.
+  final StreamMessageComposerController controller;
 
-  /// The alignment of the options.
+  /// Where the options show relative to the field.
   ///
-  /// The default value is [OptionsAlignment.above].
+  /// Defaults to [OptionsAlignment.above].
   final OptionsAlignment optionsAlignment;
 
-  /// The duration of the debounce period for the
-  /// [StreamMessageComposerController].
+  /// How long typing has to pause before the options are looked up.
   ///
-  /// The default value is [300ms].
+  /// Defaults to 300 milliseconds.
   final Duration debounceDuration;
 
   static Widget _defaultFieldViewBuilder(
     BuildContext context,
-    StreamMessageComposerController messageComposerController,
+    StreamMessageComposerController controller,
     FocusNode focusNode,
   ) {
-    return _StreamAutocompleteField(
+    return TextField(
       focusNode: focusNode,
-      messageComposerController: messageComposerController,
+      controller: controller.textEditingController,
     );
   }
 
-  /// Returns the nearest [StreamAutocomplete] ancestor of the given context.
-  static _StreamAutocompleteState of(BuildContext context) {
-    final state = context.findAncestorStateOfType<_StreamAutocompleteState>();
+  /// The state of the nearest [StreamAutocomplete] around [context].
+  ///
+  /// Returns `null` if there is none.
+  ///
+  /// See also:
+  ///
+  ///  * [of], which requires one.
+  static StreamAutocompleteState? maybeOf(BuildContext context) {
+    return context.findAncestorStateOfType<StreamAutocompleteState>();
+  }
+
+  /// The state of the nearest [StreamAutocomplete] around [context].
+  ///
+  /// It is found from the field and the options it builds.
+  static StreamAutocompleteState of(BuildContext context) {
+    final state = context.findAncestorStateOfType<StreamAutocompleteState>();
     assert(state != null, 'StreamAutocomplete not found in the widget tree');
     return state!;
   }
 
   @override
-  _StreamAutocompleteState createState() => _StreamAutocompleteState();
+  StreamAutocompleteState createState() => StreamAutocompleteState();
 }
 
-class _StreamAutocompleteState extends State<StreamAutocomplete> {
-  late StreamMessageComposerController _messageComposerController;
-  late FocusNode _focusNode;
+/// The state of a [StreamAutocomplete], which picks and closes its options.
+///
+/// Obtained with [StreamAutocomplete.of].
+class StreamAutocompleteState extends State<StreamAutocomplete> {
+  FocusNode? _internalFocusNode;
+  FocusNode get _focusNode {
+    if (widget.focusNode case final focusNode?) return focusNode;
+    if (_internalFocusNode case final focusNode?) return focusNode;
+
+    final focusNode = FocusNode()..addListener(_onChangedFocus);
+    return _internalFocusNode = focusNode;
+  }
 
   StreamAutocompleteQuery? _currentQuery;
   StreamAutocompleteTrigger? _currentTrigger;
@@ -284,11 +308,6 @@ class _StreamAutocompleteState extends State<StreamAutocomplete> {
   // A tap on the options is not a tap outside the field.
   final _tapRegionGroupId = Object();
 
-  // True if the state indicates that the options should be visible.
-  bool get _shouldShowOptions {
-    return !_hideOptions && _focusNode.hasFocus && _currentQuery != null && _currentTrigger != null;
-  }
-
   /// Accepts and replaces the current query with the given [option] and closes
   /// the suggested options.
   ///
@@ -297,17 +316,17 @@ class _StreamAutocompleteState extends State<StreamAutocomplete> {
     String option, {
     bool keepTrigger = true,
   }) {
-    if (option.isEmpty) return;
+    if (!mounted || option.isEmpty) return;
 
     final query = _currentQuery;
     final trigger = _currentTrigger;
     if (query == null || trigger == null) return;
 
     final querySelection = query.selection;
-    final text = _messageComposerController.text;
+    final text = widget.controller.text;
 
     var start = querySelection.baseOffset;
-    if (!keepTrigger) start -= 1;
+    if (!keepTrigger) start -= trigger.trigger.length;
 
     final end = querySelection.extentOffset;
 
@@ -324,7 +343,7 @@ class _StreamAutocompleteState extends State<StreamAutocomplete> {
     final newText = text.replaceRange(start, end, option);
     final newSelection = TextSelection.collapsed(offset: selectionOffset);
 
-    _messageComposerController.textEditingValue = TextEditingValue(
+    widget.controller.textEditingValue = TextEditingValue(
       text: newText,
       selection: newSelection,
     );
@@ -357,25 +376,21 @@ class _StreamAutocompleteState extends State<StreamAutocomplete> {
 
   // Checks if there is any invoked autocomplete trigger and returns the first
   // one along with the query that matches the current input.
-  _StreamAutocompleteInvokedTriggerWithQuery? _getInvokedTriggerWithQuery(
-    Message messageValue,
+  (StreamAutocompleteTrigger, StreamAutocompleteQuery)? _getInvokedTriggerWithQuery(
     TextEditingValue textEditingValue,
   ) {
     final autocompleteTriggers = widget.autocompleteTriggers.toSet();
     for (final trigger in autocompleteTriggers) {
-      final query = trigger.invokingTrigger(messageValue, textEditingValue);
-      if (query != null) {
-        return _StreamAutocompleteInvokedTriggerWithQuery(trigger, query);
-      }
+      final query = trigger.invokingTrigger(textEditingValue);
+      if (query != null) return (trigger, query);
     }
     return null;
   }
 
-  // Called when _messageComposerController changes.
+  // Called when the composer's controller changes.
   late final _onChangedField = debounce(
     () {
-      final messageValue = _messageComposerController.message;
-      final textEditingValue = _messageComposerController.textEditingValue;
+      final textEditingValue = widget.controller.textEditingValue;
 
       // If the content has not changed, then there is nothing to do.
       if (textEditingValue.text == _lastFieldText) return;
@@ -388,21 +403,10 @@ class _StreamAutocompleteState extends State<StreamAutocomplete> {
       // If the text field is empty, then there is no need to do anything.
       if (textEditingValue.text.isEmpty) return closeSuggestions();
 
-      // If the text field is not empty, then we need to check if the
-      // text field contains a trigger.
-      final _triggerWithQuery = _getInvokedTriggerWithQuery(
-        messageValue,
-        textEditingValue,
-      );
+      final invoked = _getInvokedTriggerWithQuery(textEditingValue);
+      if (invoked == null) return closeSuggestions();
 
-      // If the text field does not contain a trigger, then there is no need
-      // to do anything.
-      if (_triggerWithQuery == null) return closeSuggestions();
-
-      // If the text field contains a trigger, then we need to open the
-      // portal.
-      final trigger = _triggerWithQuery.trigger;
-      final query = _triggerWithQuery.query;
+      final (trigger, query) = invoked;
       return showSuggestions(query, trigger);
     },
     widget.debounceDuration,
@@ -415,84 +419,53 @@ class _StreamAutocompleteState extends State<StreamAutocomplete> {
     if (mounted) setState(() {});
   }
 
-  // Handle a potential change in messageComposerController by properly
-  // disposing of the old one and setting up the new one, if needed.
-  void _updateTextEditingController(
-    StreamMessageComposerController? old,
-    StreamMessageComposerController? current,
-  ) {
-    if ((old == null && current == null) || old == current) {
-      return;
-    }
-    if (old == null) {
-      _messageComposerController
-        ..removeListener(_onChangedField)
-        ..dispose();
-      _messageComposerController = current!;
-    } else if (current == null) {
-      _messageComposerController.removeListener(_onChangedField);
-      _messageComposerController = StreamMessageComposerController();
-    } else {
-      _messageComposerController.removeListener(_onChangedField);
-      _messageComposerController = current;
-    }
-    _messageComposerController.addListener(_onChangedField);
-  }
-
-  // Handle a potential change in focusNode by properly disposing of the old one
-  // and setting up the new one, if needed.
-  void _updateFocusNode(FocusNode? old, FocusNode? current) {
-    if ((old == null && current == null) || old == current) {
-      return;
-    }
-    if (old == null) {
-      _focusNode
-        ..removeListener(_onChangedFocus)
-        ..dispose();
-      _focusNode = current!;
-    } else if (current == null) {
-      _focusNode.removeListener(_onChangedFocus);
-      _focusNode = FocusNode();
-    } else {
-      _focusNode.removeListener(_onChangedFocus);
-      _focusNode = current;
-    }
-    _focusNode.addListener(_onChangedFocus);
-  }
-
   @override
   void initState() {
     super.initState();
-    _messageComposerController = widget.messageComposerController ?? StreamMessageComposerController();
-    _messageComposerController.addListener(_onChangedField);
-    _focusNode = widget.focusNode ?? FocusNode();
-    _focusNode.addListener(_onChangedFocus);
+    widget.controller.addListener(_onChangedField);
+    widget.focusNode?.addListener(_onChangedFocus);
   }
 
   @override
   void didUpdateWidget(StreamAutocomplete oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _updateTextEditingController(
-      oldWidget.messageComposerController,
-      widget.messageComposerController,
-    );
-    _updateFocusNode(oldWidget.focusNode, widget.focusNode);
+    if (!identical(oldWidget.controller, widget.controller)) {
+      oldWidget.controller.removeListener(_onChangedField);
+      widget.controller.addListener(_onChangedField);
+    }
+    if (!identical(oldWidget.focusNode, widget.focusNode)) {
+      oldWidget.focusNode?.removeListener(_onChangedFocus);
+      if (oldWidget.focusNode == null) {
+        _internalFocusNode?.dispose();
+        _internalFocusNode = null;
+      }
+      widget.focusNode?.addListener(_onChangedFocus);
+    }
   }
 
   @override
   void dispose() {
-    _messageComposerController.removeListener(_onChangedField);
-    if (widget.messageComposerController == null) {
-      _messageComposerController.dispose();
-    }
-    _focusNode.removeListener(_onChangedFocus);
-    if (widget.focusNode == null) {
-      _focusNode.dispose();
-    }
+    widget.controller.removeListener(_onChangedField);
+    widget.focusNode?.removeListener(_onChangedFocus);
+    _internalFocusNode?.dispose();
     _onChangedField.cancel();
-    _currentQuery = null;
-    _currentTrigger = null;
     super.dispose();
+  }
+
+  // The options for the current query, or null when none show.
+  Widget? _buildOptionsView(BuildContext context) {
+    if (_hideOptions) return null;
+    if (!_focusNode.hasFocus) return null;
+
+    // The trigger as the widget has it now, so its builder is the latest.
+    final trigger = widget.autocompleteTriggers.firstWhereOrNull((it) => it == _currentTrigger);
+    if (trigger == null) return null;
+
+    final query = _currentQuery;
+    if (query == null) return null;
+
+    final options = trigger.optionsViewBuilder(context, query, widget.controller);
+    return TextFieldTapRegion(child: options);
   }
 
   @override
@@ -501,58 +474,26 @@ class _StreamAutocompleteState extends State<StreamAutocomplete> {
     return Builder(
       builder: (context) {
         final anchor = widget.optionsAlignment._toAnchor();
-        final shouldShowOptions = _shouldShowOptions;
-        final optionViewBuilder = shouldShowOptions
-            ? TapRegion(
-                groupId: _tapRegionGroupId,
-                child: TextFieldTapRegion(
-                  child: _currentTrigger!.optionsViewBuilder(
-                    context,
-                    _currentQuery!,
-                    _messageComposerController,
-                  ),
-                ),
-              )
-            : null;
+        final optionsView = _buildOptionsView(context);
+        final showOptions = optionsView != null;
 
         return PortalTarget(
           anchor: anchor,
-          visible: shouldShowOptions,
-          portalFollower: optionViewBuilder,
+          visible: showOptions,
+          portalFollower: switch (optionsView) {
+            final view? => TapRegion(groupId: _tapRegionGroupId, child: view),
+            null => null,
+          },
           child: TapRegion(
             groupId: _tapRegionGroupId,
-            enabled: shouldShowOptions,
+            enabled: showOptions,
             // Hide the options the way losing focus does, for a touch outside
             // that keeps the field focused.
             onTapOutside: (_) => setState(() => _hideOptions = true),
-            child: widget.fieldViewBuilder(
-              context,
-              _messageComposerController,
-              _focusNode,
-            ),
+            child: widget.fieldViewBuilder(context, widget.controller, _focusNode),
           ),
         );
       },
-    );
-  }
-}
-
-// The default Material-style Autocomplete text field.
-class _StreamAutocompleteField extends StatelessWidget {
-  const _StreamAutocompleteField({
-    required this.focusNode,
-    required this.messageComposerController,
-  });
-
-  final FocusNode focusNode;
-
-  final StreamMessageComposerController messageComposerController;
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamMessageTextField(
-      controller: messageComposerController,
-      focusNode: focusNode,
     );
   }
 }

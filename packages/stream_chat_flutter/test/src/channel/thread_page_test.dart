@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
+import '../fakes.dart';
+import '../mocks.dart';
 import 'thread_page_harness.dart';
 
 void main() {
@@ -26,7 +29,7 @@ void main() {
 
     await pumpThreadPage(tester, parent: parent);
 
-    expect(composerController(tester).message.parentId, 'parent-id');
+    expect(composerController(tester).parentId, 'parent-id');
   });
 
   testWidgets('hides the composer when the deleted parent message has no replies', (tester) async {
@@ -60,7 +63,7 @@ void main() {
     messageListView(tester).onReplyTap!(message);
     await tester.pumpAndSettle();
 
-    expect(composerController(tester).message.quotedMessage, message);
+    expect(composerController(tester).value.quotedMessage, message);
   });
 
   testWidgets('replying to a message focuses the composer', (tester) async {
@@ -80,7 +83,7 @@ void main() {
     messageListView(tester).onEditMessageTap!(message);
     await tester.pumpAndSettle();
 
-    expect(composerController(tester).messageBeingEdited, message);
+    expect(composerController(tester).value.messageBeingEdited, message);
   });
 
   testWidgets('editing a message focuses the composer', (tester) async {
@@ -196,6 +199,59 @@ void main() {
 
     // A disposed ChangeNotifier throws when listened to again.
     expect(() => controller.addListener(() {}), throwsFlutterError);
+  });
+
+  testWidgets('runs the app-wide interceptors', (tester) async {
+    final interceptor = RecordingInterceptor();
+    await pumpThreadPage(
+      tester,
+      configData: StreamChatConfigurationData(
+        composerConfig: StreamMessageComposerConfig(interceptors: [interceptor]),
+      ),
+    );
+    final controller = composerController(tester)..text = 'Hello';
+
+    await controller.sendMessage();
+
+    expect(interceptor.sentTexts, ['Hello']);
+  });
+
+  testWidgets("swapping the channel saves the old thread's draft", (tester) async {
+    final swap = ValueNotifier<MockChannel?>(null);
+    addTearDown(swap.dispose);
+    final first = await pumpThreadPage(tester, channelSwap: swap);
+    await tester.enterText(find.byType(EditableText), 'My draft');
+    await tester.pumpAndSettle();
+
+    swap.value = stubThreadChannel(first.client as MockClient, Message(id: 'parent-id'));
+    await tester.pumpAndSettle();
+
+    final [saved] = verify(() => first.createDraft(captureAny())).captured;
+    expect((saved as DraftMessage).text, 'My draft');
+  });
+
+  testWidgets("swapping the channel restores the new channel's thread draft", (tester) async {
+    final swap = ValueNotifier<MockChannel?>(null);
+    addTearDown(swap.dispose);
+    final first = await pumpThreadPage(tester, channelSwap: swap);
+    final second = stubThreadChannel(first.client as MockClient, Message(id: 'parent-id'));
+    stubThreadDraft(second, 'parent-id', 'Their draft');
+
+    swap.value = second;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Their draft'), findsOneWidget);
+  });
+
+  testWidgets('a new parent message swaps the composer to that thread', (tester) async {
+    final parentSwap = ValueNotifier<Message?>(null);
+    addTearDown(parentSwap.dispose);
+    await pumpThreadPage(tester, parentSwap: parentSwap);
+
+    parentSwap.value = Message(id: 'other-parent-id', text: 'Another thread');
+    await tester.pump();
+
+    expect(composerController(tester).parentId, 'other-parent-id');
   });
 }
 

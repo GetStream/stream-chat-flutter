@@ -282,7 +282,6 @@ Future<void> _pumpComposer(
   when(() => clientState.currentUserStream).thenAnswer((_) => Stream.value(OwnUser(id: 'user-id')));
   when(() => channel.state).thenReturn(channelState);
   when(() => channel.client).thenReturn(client);
-  when(channel.getRemainingCooldown).thenReturn(0);
   when(() => channel.lastMessageAt).thenReturn(null);
   when(() => channel.custom).thenReturn({'name': 'test'});
   when(() => channel.customStream).thenAnswer((_) => Stream.value({'name': 'test'}));

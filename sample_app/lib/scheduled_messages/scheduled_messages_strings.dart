@@ -23,7 +23,6 @@ abstract final class ScheduledMessagesStrings {
   static const alreadySent = "Already sent. It's in the channel now.";
   static const canceled = 'This message was deleted';
   static const sentOrDeleted = 'This message was already sent or deleted';
-  static const failedOneNotRemoved = 'Scheduled. Delete the failed copy';
 
   static String deleteDescription(String? name) => switch (name) {
     final name? => "This message to $name won't be sent. This can't be undone.",

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
+import '../../message_input/stream_message_composer.dart' show ComposerWriteAccessX;
 import 'message_composer_input_center.dart';
 import 'message_composer_input_header.dart';
 import 'message_composer_input_leading.dart';
@@ -47,7 +48,7 @@ class DefaultStreamMessageComposerInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFloating = props.isFloating;
-    final borderColor = props.isSlowModeActive
+    final borderColor = props.controller.isHeldBySlowMode
         ? context.streamColorScheme.borderDisabled
         : context.streamColorScheme.borderDefault;
 

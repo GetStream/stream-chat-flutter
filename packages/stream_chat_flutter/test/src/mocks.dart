@@ -6,23 +6,37 @@ class MockClient extends Mock implements StreamChatClient {
   MockClient() {
     when(() => connectionStatus).thenReturn(ConnectionStatus.connected);
     when(() => connectionStatusStream).thenAnswer((_) => Stream.value(ConnectionStatus.connected));
-    when(() => state).thenReturn(MockClientState());
+    // Built outside the stub, since its constructor stubs too.
+    final clientState = MockClientState();
+    when(() => state).thenReturn(clientState);
+    when(() => appSettings).thenReturn(const AppSettings());
   }
 }
 
-class MockClientState extends Mock implements ClientState {}
+class MockClientState extends Mock implements ClientState {
+  MockClientState() {
+    // A composer waits on the client's channels for a channel that has not
+    // been created yet.
+    when(() => channelsStream).thenAnswer((_) => const Stream.empty());
+  }
+}
 
 class MockChannel extends Mock implements Channel {
   MockChannel({
     this.type = 'test-channel-type',
     this.id = 'test-channel-id',
-    this.ownCapabilities = const [
+    List<ChannelCapability> ownCapabilities = const [
       ChannelCapability.sendMessage,
+      ChannelCapability.sendReply,
       ChannelCapability.uploadFile,
     ],
     Stream<Event>? eventStream,
-    this.capabilitiesUpdates,
-  }) : _eventStream = eventStream ?? const Stream.empty() {
+    Stream<List<ChannelCapability>>? capabilitiesUpdates,
+  }) : _ownCapabilities = ownCapabilities, // ignore: prefer_initializing_formals
+       _eventStream = eventStream ?? const Stream.empty(),
+       capabilitiesUpdates = capabilitiesUpdates?.asBroadcastStream() {
+    // Followed here, so [ownCapabilities] reads the updates even unheard.
+    this.capabilitiesUpdates?.listen((it) => _ownCapabilities = it);
     registerFallbackValue(DraftMessage());
     when(() => createDraft(any())).thenAnswer((_) async => CreateDraftResponse());
     when(deleteDraft).thenAnswer((_) async => EmptyResponse());
@@ -30,6 +44,10 @@ class MockChannel extends Mock implements Channel {
     when(() => currentUserLastMessageAtStream).thenAnswer((_) => Stream.value(null));
     when(() => isGroup).thenReturn(false);
     when(() => isOneToOne).thenReturn(false);
+    // What a composer controller reads for its status and slow mode.
+    when(() => frozen).thenReturn(false);
+    when(() => cooldown).thenReturn(0);
+    when(getRemainingCooldown).thenReturn(0);
   }
 
   @override
@@ -44,8 +62,10 @@ class MockChannel extends Mock implements Channel {
     return null;
   }
 
+  List<ChannelCapability> _ownCapabilities;
+
   @override
-  final List<ChannelCapability> ownCapabilities;
+  List<ChannelCapability> get ownCapabilities => _ownCapabilities;
 
   /// The capabilities [ownCapabilitiesStream] emits, when a test changes them.
   final Stream<List<ChannelCapability>>? capabilitiesUpdates;
@@ -75,6 +95,9 @@ class MockChannel extends Mock implements Channel {
     return;
   }
 
+  @override
+  Future<void> stopTyping([String? parentId]) async {}
+
   final Stream<Event> _eventStream;
 
   @override
@@ -99,6 +122,8 @@ class MockChannelState extends Mock implements ChannelClientState {
     when(() => read).thenReturn([]);
     when(() => draftStream).thenAnswer((_) => Stream.value(null));
     when(() => threadDraftStream(any())).thenAnswer((_) => Stream.value(null));
+    when(() => channelStateStream).thenAnswer((_) => const Stream.empty());
+    when(() => membersStream).thenAnswer((_) => const Stream.empty());
   }
 }
 

@@ -16,6 +16,39 @@ void main() {
 
     expect(find.descendant(of: _mentionSuggestions, matching: find.text('Alice')), findsOneWidget);
   });
+
+  testWidgets('suggests the members a channel not created yet will be created with', (tester) async {
+    final client = MockClient();
+    final clientState = MockClientState();
+    final jane = User(id: 'jane-id', name: 'Jane');
+    final channel = MockChannel();
+    when(() => client.state).thenReturn(clientState);
+    when(() => clientState.currentUser).thenReturn(OwnUser(id: 'user-id'));
+    when(() => clientState.currentUserStream).thenAnswer((_) => Stream.value(OwnUser(id: 'user-id')));
+    when(() => clientState.users).thenReturn({jane.id: jane});
+    when(() => channel.client).thenReturn(client);
+    when(() => channel.state).thenReturn(null);
+    when(() => channel.custom).thenReturn({
+      'members': [jane.id],
+    });
+    when(channel.getRemainingCooldown).thenReturn(0);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StreamChat(
+          client: client,
+          child: StreamChannel(
+            channel: channel,
+            showLoading: false,
+            child: Scaffold(body: StreamMessageComposer(enableVoiceRecording: false)),
+          ),
+        ),
+      ),
+    );
+    await _typeText(tester, '@ja');
+
+    expect(find.descendant(of: _mentionSuggestions, matching: find.text('Jane')), findsOneWidget);
+  });
 }
 
 final _mentionSuggestions = find.byType(StreamMentionAutocompleteOptions);

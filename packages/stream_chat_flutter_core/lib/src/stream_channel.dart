@@ -125,25 +125,24 @@ class StreamChannel extends StatefulWidget {
     return builder(context, error, stackTrace);
   }
 
-  /// Finds the [StreamChannelState] from the closest [StreamChannel] ancestor
-  /// that encloses the given [context].
+  /// The [StreamChannelState] of the closest [StreamChannel] above [context].
   ///
-  /// This will throw a [FlutterError] if no [StreamChannel] is found in the
-  /// widget tree above the given context.
-  ///
-  /// Typical usage:
+  /// Throws a [FlutterError] if there is none; [maybeOf] returns `null`
+  /// instead. To call it from the `build` that creates the [StreamChannel],
+  /// consider a [Builder] to obtain a context below it.
   ///
   /// ```dart
   /// final channelState = StreamChannel.of(context);
   /// ```
   ///
-  /// If you're calling this in the same `build()` method that creates the
-  /// `StreamChannel`, consider using a `Builder` or refactoring into a separate
-  /// widget to obtain a context below the [StreamChannel].
-  ///
-  /// If you want to return null instead of throwing, use [maybeOf].
-  static StreamChannelState of(BuildContext context) {
-    final result = maybeOf(context);
+  /// If [listen] is true, [context] rebuilds when that [StreamChannel] is
+  /// given a different [Channel], but not when the same channel updates. The
+  /// lookup then cannot be made from `initState`.
+  static StreamChannelState of(
+    BuildContext context, {
+    bool listen = false,
+  }) {
+    final result = maybeOf(context, listen: listen);
     if (result != null) return result;
 
     throw FlutterError.fromParts(<DiagnosticsNode>[
@@ -177,15 +176,25 @@ class StreamChannel extends StatefulWidget {
     ]);
   }
 
-  /// Finds the [StreamChannelState] from the closest [StreamChannel] ancestor
-  /// that encloses the given context.
+  /// The [StreamChannelState] of the closest [StreamChannel] above [context].
   ///
-  /// Returns null if no such ancestor exists.
+  /// Returns `null` if there is none.
+  ///
+  /// If [listen] is true, [context] rebuilds when that [StreamChannel] is
+  /// given a different [Channel], but not when the same channel updates. The
+  /// lookup then cannot be made from `initState`.
   ///
   /// See also:
+  ///
   ///  * [of], which throws if no [StreamChannel] is found.
-  static StreamChannelState? maybeOf(BuildContext context) {
-    return StreamStateScope.maybeOf<StreamChannelState>(context);
+  static StreamChannelState? maybeOf(
+    BuildContext context, {
+    bool listen = false,
+  }) {
+    return StreamStateScope.maybeOf<StreamChannelState>(
+      context,
+      listen: listen,
+    );
   }
 
   @override
@@ -952,6 +961,7 @@ class StreamChannelState extends State<StreamChannel> {
   Widget build(BuildContext context) {
     return StreamStateScope(
       state: this,
+      dependency: widget.channel,
       child: FutureBuilder<void>(
         future: _channelInitFuture,
         builder: (context, snapshot) {

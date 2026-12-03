@@ -1,20 +1,40 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'stream_attachment_picker_controller.dart';
+import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 
 /// Function signature for building the attachment picker option view.
+///
+/// Picked attachments are added to, and removed from, the composer's
+/// [controller].
 typedef AttachmentPickerOptionViewBuilder =
     Widget Function(
       BuildContext context,
-      StreamAttachmentPickerController controller,
+      StreamMessageComposerController controller,
     );
 
 /// Function signature for system attachment picker option callback.
+///
+/// Picked attachments are added to the composer's [controller].
 typedef OnSystemAttachmentPickerOptionTap =
     Future<void> Function(
       BuildContext context,
-      StreamAttachmentPickerController controller,
+      StreamMessageComposerController controller,
     );
+
+/// What [AttachmentPickerOption.isEnabled] decides from.
+final class AttachmentPickerOptionEnabledDetails {
+  /// Creates the details for [value] and [capabilities].
+  const AttachmentPickerOptionEnabledDetails({
+    required this.value,
+    required this.capabilities,
+  });
+
+  /// The message being written.
+  final MessageComposerValue value;
+
+  /// What the current user may write in the channel.
+  final MessageComposerCapabilities capabilities;
+}
 
 /// Base class for attachment picker options.
 abstract class AttachmentPickerOption {
@@ -39,11 +59,11 @@ abstract class AttachmentPickerOption {
   /// The supported types of the option.
   final Iterable<AttachmentPickerType> supportedTypes;
 
-  /// Determines if this option is enabled based on the current value.
+  /// Whether this option is enabled for the message being written.
   ///
   /// If not provided, defaults to always returning true.
-  final bool Function(AttachmentPickerValue value) isEnabled;
-  static bool _defaultIsEnabled(AttachmentPickerValue value) => true;
+  final bool Function(AttachmentPickerOptionEnabledDetails details) isEnabled;
+  static bool _defaultIsEnabled(AttachmentPickerOptionEnabledDetails details) => true;
 
   @override
   bool operator ==(Object other) {
@@ -75,6 +95,27 @@ abstract class AttachmentPickerOption {
 ///
 /// This option is used when the attachment picker displays a tabbed interface
 /// (typically on mobile when useSystemAttachmentPicker is false).
+///
+/// The view works on the composer's controller: it adds attachments with
+/// [StreamMessageComposerController.addAttachments], or stages something of
+/// its own, such as a location with
+/// [StreamMessageComposerController.shareLocation]. To close the picker
+/// after, call `Navigator.maybePop(context)`; the composer closes the
+/// picker rather than leaving the page.
+///
+/// ```dart
+/// TabbedAttachmentPickerOption(
+///   key: 'location-picker',
+///   icon: Icons.location_on,
+///   supportedTypes: [const LocationPickerType()],
+///   optionViewBuilder: (context, controller) => LocationPicker(
+///     onLocationPicked: (location) {
+///       Navigator.maybePop(context);
+///       controller.shareLocation(location);
+///     },
+///   ),
+/// )
+/// ```
 class TabbedAttachmentPickerOption extends AttachmentPickerOption {
   /// Creates a new instance of [TabbedAttachmentPickerOption].
   const TabbedAttachmentPickerOption({
@@ -112,15 +153,19 @@ class SystemAttachmentPickerOption extends AttachmentPickerOption {
   final OnSystemAttachmentPickerOptionTap onTap;
 }
 
-/// Helpful extensions for [StreamAttachmentPickerController].
-extension AttachmentPickerOptionTypeX on AttachmentPickerValue {
-  /// Returns the list of enabled picker types.
+/// Helpful extensions for the composer an attachment picker adds to.
+extension AttachmentPickerOptionTypeX on StreamMessageComposerController {
+  /// Returns the picker types the enabled [options] support.
   Set<AttachmentPickerType> filterEnabledTypes({
     required Iterable<AttachmentPickerOption> options,
   }) {
+    final details = AttachmentPickerOptionEnabledDetails(
+      value: value,
+      capabilities: capabilities.value,
+    );
     final enabledTypes = <AttachmentPickerType>{};
     for (final option in options) {
-      if (option.isEnabled.call(this)) {
+      if (option.isEnabled(details)) {
         enabledTypes.addAll(option.supportedTypes);
       }
     }

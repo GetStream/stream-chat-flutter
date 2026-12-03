@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+import '../../composer_controller.dart';
 
 void main() {
   // The tabs that show a prompt and a button until their picker opens.
@@ -36,8 +37,7 @@ Future<List<FlutterErrorDetails>> _pumpPickerTab(
     ..physicalSize = Size(900, screenHeight);
   addTearDown(tester.view.reset);
 
-  final controller = StreamAttachmentPickerController();
-  addTearDown(controller.dispose);
+  final controller = mockComposerController();
 
   final errors = <FlutterErrorDetails>[];
   final onError = FlutterError.onError;

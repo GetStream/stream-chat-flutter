@@ -645,6 +645,9 @@ class Message extends Equatable {
       poll: other.poll?.withTranslationsOf(poll) ?? poll,
       sharedLocation: other.sharedLocation ?? sharedLocation,
       ownReactions: other.ownReactions ?? ownReactions,
+      // A thread's draft is the current user's, which other users' updates of
+      // the message do not carry; it goes only when the draft is deleted.
+      draft: other.draft ?? draft,
       // Recursively merge so nested enrichment survives a stripped payload.
       quotedMessage: switch ((other.quotedMessage, quotedMessage)) {
         // Same target — merge to preserve local enrichment.
@@ -1097,13 +1100,14 @@ extension MessageModerationHelper on Message {
   bool get isBouncedWithError => isBounced && isError;
 }
 
-extension on Message {
-  /// Removes mentions from the message if they are not included in the text.
+/// Mention helpers for [Message].
+extension MessageMentionsX on Message {
+  /// A copy of this message without the mentions missing from its text.
   ///
-  /// This is useful for cleaning up the list of mentioned users, broadcast
-  /// flags, roles, and user groups before sending the message. Fields that
-  /// were never set stay untouched — only stale mention state set via the
-  /// composer is downgraded.
+  /// A mention is kept while its `@` text is in the message: a user's id or
+  /// name, a role, a group's name, `here` or `channel`.
+  ///
+  /// Fields that were never set stay untouched.
   Message removeMentionsIfNotIncluded() {
     final text = this.text;
     if (text == null) return this;

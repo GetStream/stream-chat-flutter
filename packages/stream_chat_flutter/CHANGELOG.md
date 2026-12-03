@@ -2,12 +2,36 @@
 
 🛑️ Breaking
 
-- `errorBuilder` on the paged scroll views (`StreamChannelListView`, `StreamUserListView`, `StreamMemberListView`, `StreamThreadListView`, `StreamPollVoteListView`, `StreamReactionListView`, `StreamMessageSearchListView`, `StreamScheduledMessageListView`, `StreamPhotoGallery` and the grid variants) now receives a `StreamChatException` instead of a `StreamChatError`.
-- `AttachmentLimitReachedError`, `AttachmentTooLargeError` and `AttachmentBlockedError` now extend the sealed `AttachmentValidationError` rather than `StreamChatError`, and `StreamAttachmentValidator.validate` and `validateCount` return one. A refused attachment is not a failed call, so it is no longer one of the `StreamException` kinds.
+- `errorBuilder` on the paged scroll views (`StreamChannelListView`, `StreamUserListView`, `StreamMemberListView`, `StreamThreadListView`, `StreamPollVoteListView`, `StreamReactionListView`, `StreamMessageSearchListView`, `StreamPhotoGallery` and the grid variants) now receives a `StreamChatException` instead of a `StreamChatError`.
+- `AttachmentLimitReachedError` is renamed `AttachmentLimitExceededError`; it, `AttachmentTooLargeError` and `AttachmentBlockedError` extend `StreamAttachmentValidationError` instead of `StreamChatError`, and `StreamAttachmentValidator.validate` returns an `AttachmentsResult`. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `StreamChatConfigurationData.draftMessagesEnabled` is removed. Drafts are switched with `composerConfig: StreamMessageComposerConfig(draftsEnabled: …)`, which also decides whether the channel list shows draft previews.
+- `StreamAudioRecorderController.finishRecord` now ends the session and goes back to `RecordStateIdle`, keeping the track.
+- `StreamMessageComposer` takes its controller as `controller`, and its send hook, poll config, link preview filter and attachment limit move to `StreamMessageComposerConfig`. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `StreamAttachmentPickerController` and `CustomAttachmentPickerResult` are removed. Attachment picker options receive the composer's `StreamMessageComposerController` and add attachments, or stage a location or poll, through it.
+- `StreamMentionAutocompleteOptions` reports the picked mention through one `onMentionTap(StreamMention)`, replacing the per-kind `onMention…Tap` callbacks; its `client` and `StreamMention.type` are removed.
+- The composer's builders and callbacks that changed take a details object: `onMessageSent` takes a `MessageSentDetails` and also reports a message queued to retry, and `isEnabled` an `AttachmentPickerOptionEnabledDetails`; `shouldKeepFocusAfterMessage` becomes `focusAfterSend`. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `StreamAutocompleteTrigger`, `StreamAutocompleteQuery`, `MessageComposerProps`, the composer component props and the built-in mentions can no longer be implemented or extended; `StreamMention` and `StreamAttachmentValidator` can only be extended.
+- `StreamPollCreatorSheet` and `showStreamPollCreatorSheet` take their `padding` as an `EdgeInsetsGeometry`.
+
+✅ Added
+
+- Added `StreamChatConfigurationData.composerConfig`, the `StreamMessageComposerConfig` the app's message composers use.
+- Added `CommandUnavailableError`, reported when a picked command cannot run with the message being written.
+- `StreamAutocompleteState` is public, so a custom trigger can accept or close suggestions.
 
 🔄 Changed
 
 - The default channel error state keys its copy off the failure kind rather than a transport enum, so "slow connection" now covers every timeout and "no internet" covers every other failure to reach the server.
+- `StreamMessageComposer` also saves its unsent message as a draft when the app goes to the background, not only when it is closed.
+- The mention picker no longer suggests the current user.
+- `StreamMessageComposer` schedules on a long press of send, following `StreamChatConfigurationData.scheduledMessagesEnabled`; `enableScheduling` overrides it. `onScheduleMessage` replaces the scheduling step, and `onSendMessage` the send.
+
+🐞 Fixed
+
+- A web address written without a scheme, such as `youtube.com`, is now a link in messages and gets a preview in the composer.
+- The attachment error sheet now says why a file was rejected, such as too large or an unsupported type, instead of always "Something went wrong".
+- Fixed `StreamAudioRecorderController` counting the duration after a recording was canceled, starting twice when tapped again while starting, and recording after it was disposed.
+- Fixed a `StreamAutocompleteTrigger` with `triggerOnlyAfterSpace` offering nothing for a trigger typed at the start of a new line.
 
 ## Upcoming
 

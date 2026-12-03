@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -27,7 +28,7 @@ StreamMessageListView messageListView(WidgetTester tester) {
 
 /// The controller the page created and handed to its composer.
 StreamMessageComposerController composerController(WidgetTester tester) {
-  return tester.widget<StreamChatMessageInput>(find.byType(StreamChatMessageInput)).controller!;
+  return tester.widget<StreamChatMessageInput>(find.byType(StreamChatMessageInput)).controller;
 }
 
 /// The focus node the page created and handed to its composer.
@@ -35,53 +36,21 @@ FocusNode composerFocusNode(WidgetTester tester) {
   return tester.widget<StreamChatMessageInput>(find.byType(StreamChatMessageInput)).focusNode!;
 }
 
-/// Pumps a [StreamThreadPage] for [parent], in a channel holding
-/// [scheduledMessages], and returns the channel.
-Future<MockChannel> pumpThreadPage(
-  WidgetTester tester, {
-  Message? parent,
-  StreamSurfaceStyle surfaceStyle = StreamSurfaceStyle.regular,
-  StreamSurfaceStyle? headerSurfaceStyle,
-  void Function(Message message)? onViewInChannelTap,
-  bool automaticallyImplyLeading = true,
-  VoidCallback? onBackPressed,
-  bool pushOntoARoute = false,
-  List<ScheduledMessage> scheduledMessages = const [],
-  StreamScheduledMessagesBannerTapCallback? onScheduledMessagesBannerTap,
-  StreamChatConfigurationData? configData,
-}) async {
-  final originalRecordPlatform = RecordPlatform.instance;
-  RecordPlatform.instance = FakeRecordPlatform();
-  addTearDown(() => RecordPlatform.instance = originalRecordPlatform);
-
-  final client = MockClient();
-  final clientState = MockClientState();
+/// A loaded channel of [client] with the thread of [parent], in which the
+/// current user can reply and schedule messages.
+MockChannel stubThreadChannel(MockClient client, Message parent) {
   final channel = MockChannel(
     ownCapabilities: [
       ChannelCapability.sendMessage,
+      ChannelCapability.sendReply,
       ChannelCapability.uploadFile,
       ChannelCapability.scheduleMessage,
     ],
   );
   final channelState = MockChannelState();
-  final currentUser = OwnUser(id: 'user-id');
-  final parentMessage = parent ?? Message(id: 'parent-id', text: 'Hello world!');
-
   // The thread is loaded — an empty reply list, not a missing one, is what
   // takes the message list out of its skeleton-loading state.
-  final threads = {parentMessage.id: <Message>[]};
-
-  when(() => client.state).thenReturn(clientState);
-  when(() => clientState.currentUser).thenReturn(currentUser);
-  when(() => clientState.currentUserStream).thenAnswer((_) => Stream.value(currentUser));
-  when(() => clientState.totalUnreadCount).thenReturn(0);
-  when(() => clientState.totalUnreadCountStream).thenAnswer((_) => Stream.value(0));
-  // Keyed by cid so the header's back button can resolve the channel's unread
-  // count. Without it StreamUnreadIndicator.channels gets a null stream and
-  // renders nothing, which silently makes the back button untappable.
-  final channelsById = {channel.cid!: channel};
-  when(() => clientState.channels).thenReturn(channelsById);
-  when(() => clientState.channelsStream).thenAnswer((_) => Stream.value(channelsById));
+  final threads = {parent.id: <Message>[]};
 
   when(() => channel.client).thenReturn(client);
   when(() => channel.state).thenReturn(channelState);
@@ -115,18 +84,82 @@ Future<MockChannel> pumpThreadPage(
   when(() => channelState.readStream).thenAnswer((_) => Stream.value([]));
   when(() => channelState.currentUserRead).thenReturn(null);
   when(() => channelState.currentUserReadStream).thenAnswer((_) => const Stream.empty());
+  return channel;
+}
+
+/// Gives the thread of [parentId] in [channel] a saved draft of [text].
+void stubThreadDraft(MockChannel channel, String parentId, String text) {
+  final channelState = channel.state! as MockChannelState;
+  final draft = Draft(
+    channelCid: channel.cid!,
+    createdAt: DateTime(2026, 12),
+    parentId: parentId,
+    message: DraftMessage(text: text, parentId: parentId),
+  );
+  when(() => channelState.threadDraft(parentId)).thenReturn(draft);
+  when(() => channelState.threadDraftStream(parentId)).thenAnswer((_) => Stream.value(draft));
+}
+
+/// Pumps a [StreamThreadPage] for [parent], in a channel holding
+/// [scheduledMessages], and returns the channel.
+Future<MockChannel> pumpThreadPage(
+  WidgetTester tester, {
+  Message? parent,
+  StreamSurfaceStyle surfaceStyle = StreamSurfaceStyle.regular,
+  StreamSurfaceStyle? headerSurfaceStyle,
+  void Function(Message message)? onViewInChannelTap,
+  bool automaticallyImplyLeading = true,
+  VoidCallback? onBackPressed,
+  bool pushOntoARoute = false,
+  List<ScheduledMessage> scheduledMessages = const [],
+  StreamScheduledMessagesBannerTapCallback? onScheduledMessagesBannerTap,
+  StreamChatConfigurationData? configData,
+  ValueListenable<MockChannel?>? channelSwap,
+  ValueListenable<Message?>? parentSwap,
+}) async {
+  final originalRecordPlatform = RecordPlatform.instance;
+  RecordPlatform.instance = FakeRecordPlatform();
+  addTearDown(() => RecordPlatform.instance = originalRecordPlatform);
+
+  final client = MockClient();
+  final clientState = MockClientState();
+  final currentUser = OwnUser(id: 'user-id');
+  final parentMessage = parent ?? Message(id: 'parent-id', text: 'Hello world!');
+  final channel = stubThreadChannel(client, parentMessage);
+
+  when(() => client.state).thenReturn(clientState);
+  when(() => clientState.currentUser).thenReturn(currentUser);
+  when(() => clientState.currentUserStream).thenAnswer((_) => Stream.value(currentUser));
+  when(() => clientState.totalUnreadCount).thenReturn(0);
+  when(() => clientState.totalUnreadCountStream).thenAnswer((_) => Stream.value(0));
+  // Keyed by cid so the header's back button can resolve the channel's unread
+  // count. Without it StreamUnreadIndicator.channels gets a null stream and
+  // renders nothing, which silently makes the back button untappable.
+  final channelsById = {channel.cid!: channel};
+  when(() => clientState.channels).thenReturn(channelsById);
+  when(() => clientState.channelsStream).thenAnswer((_) => Stream.value(channelsById));
+
   when(() => clientState.scheduledMessages).thenReturn(scheduledMessages);
   when(
     () => clientState.scheduledMessagesStream,
   ).thenAnswer((_) => Stream.value(scheduledMessages));
 
-  final page = StreamThreadPage(
-    parent: parentMessage,
+  StreamThreadPage buildPage(Message parent) => StreamThreadPage(
+    parent: parent,
     onViewInChannelTap: onViewInChannelTap,
     automaticallyImplyLeading: automaticallyImplyLeading,
     onBackPressed: onBackPressed,
     onScheduledMessagesBannerTap: onScheduledMessagesBannerTap,
   );
+  // A parent swap rebuilds the page with that parent, as a parent widget
+  // opening another thread would.
+  final page = switch (parentSwap) {
+    final swap? => ValueListenableBuilder(
+      valueListenable: swap,
+      builder: (context, swapped, _) => buildPage(swapped ?? parentMessage),
+    ),
+    null => buildPage(parentMessage),
+  };
 
   await tester.pumpWidget(
     MaterialApp(
@@ -141,7 +174,13 @@ Future<MockChannel> pumpThreadPage(
           ),
           _ => null,
         },
-        child: StreamChannel(channel: channel, child: child!),
+        child: switch (channelSwap) {
+          final swap? => ValueListenableBuilder(
+            valueListenable: swap,
+            builder: (context, swapped, _) => StreamChannel(channel: swapped ?? channel, child: child!),
+          ),
+          null => StreamChannel(channel: channel, child: child!),
+        },
       ),
       // '/thread' seeds the stack with '/' underneath it, giving the back
       // button something to pop to.
