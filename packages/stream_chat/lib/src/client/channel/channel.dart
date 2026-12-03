@@ -2196,34 +2196,53 @@ class Channel {
   ///
   /// {@macro transcribeMessage}
   ///
-  /// The recordings without a transcript are marked as pending in this
-  /// channel's state right away, and [message] is restored if the request
-  /// fails.
+  /// When [message] is loaded in this channel's state, its recordings without
+  /// a transcript are marked as pending there right away, and cleared again if
+  /// the request fails.
   Future<EmptyResponse> transcribeMessage(Message message) async {
     _checkInitialized();
 
-    bool isUntranscribed(Attachment attachment) {
-      if (attachment.type != AttachmentType.voiceRecording) return false;
-      return attachment.voiceTranscript == null;
-    }
+    final loaded = state == null ? null : _findMessageInLocalState(message.id);
+    final untranscribed = {
+      for (final attachment in [...?loaded?.attachments])
+        if (attachment.type == AttachmentType.voiceRecording && attachment.voiceTranscript == null)
+          attachment.id: attachment,
+    };
 
-    const pending = AttachmentTranscript(status: TranscriptStatus.pending);
-    final marksPending = message.attachments.any(isUntranscribed);
-    if (marksPending) {
-      final attachments = message.attachments.map((attachment) {
-        if (!isUntranscribed(attachment)) return attachment;
-        return attachment.copyWith(voiceTranscript: pending);
-      }).toList();
+    if (loaded != null && untranscribed.isNotEmpty) {
+      const pending = AttachmentTranscript(status: TranscriptStatus.pending);
+      final attachments = loaded.attachments.map((it) {
+        if (!untranscribed.containsKey(it.id)) return it;
+        return it.copyWith(voiceTranscript: pending);
+      });
 
-      state?.updateMessage(message.copyWith(attachments: attachments));
+      state?.updateMessage(loaded.copyWith(attachments: [...attachments]), upsert: false);
     }
 
     try {
       return await _client.transcribeMessage(message.id);
     } catch (_) {
-      if (marksPending) state?.replaceMessage(message);
+      _clearPendingTranscripts(message.id, untranscribed);
       rethrow;
     }
+  }
+
+  // Puts back [untranscribed], the recordings of [messageId] as they were
+  // before being marked pending, where they are still pending. Anything else
+  // that changed on the message meanwhile is kept.
+  void _clearPendingTranscripts(String messageId, Map<String, Attachment> untranscribed) {
+    if (untranscribed.isEmpty) return;
+
+    final current = state == null ? null : _findMessageInLocalState(messageId);
+    if (current == null) return;
+
+    final attachments = current.attachments.map((it) {
+      if (it.voiceTranscript?.isPending != true) return it;
+      return untranscribed[it.id] ?? it;
+    });
+
+    // Replaced, not merged: a merge keeps the pending transcript.
+    state?.replaceMessage(current.copyWith(attachments: [...attachments]));
   }
 
   /// Creates a new channel.

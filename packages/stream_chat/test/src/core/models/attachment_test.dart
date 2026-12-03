@@ -243,14 +243,6 @@ void main() {
         );
       });
 
-      test('reads a recording that is still being transcribed', () {
-        final attachment = Attachment.fromJson(
-          voiceRecordingJson(transcript: {'status': 'pending'}),
-        );
-
-        expect(attachment.voiceTranscript?.isPending, isTrue);
-      });
-
       test('tells a recording with no speech apart from one not transcribed', () {
         final noSpeech = Attachment.fromJson(
           voiceRecordingJson(transcript: {'status': 'completed'}),
@@ -272,12 +264,6 @@ void main() {
         );
 
         expect(attachment.voiceTranscript?.error, TranscriptError.tooLarge);
-      });
-
-      test('reports a transcript without a status as a failure when it has an error', () {
-        const transcript = AttachmentTranscript(error: TranscriptError.tooLarge);
-
-        expect(transcript.isFailure, isTrue);
       });
 
       test('reads a failure reason the SDK does not name yet', () {

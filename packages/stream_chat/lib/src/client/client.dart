@@ -2159,7 +2159,7 @@ class StreamChatClient {
     language,
   );
 
-  /// Transcribes the voice recordings in message [messageId].
+  /// Transcribes the voice recordings in the message with [messageId].
   ///
   /// {@macro transcribeMessage}
   Future<EmptyResponse> transcribeMessage(String messageId) => _chatApi.message.transcribeMessage(messageId);

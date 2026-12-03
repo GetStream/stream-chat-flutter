@@ -9,7 +9,7 @@ part of 'attachment_transcript.dart';
 AttachmentTranscript _$AttachmentTranscriptFromJson(
   Map<String, dynamic> json,
 ) => AttachmentTranscript(
-  status: json['status'] as TranscriptStatus?,
+  status: _readStatus(json, 'status') as TranscriptStatus,
   text: json['text'] as String?,
   languages:
       (json['languages'] as List<dynamic>?)
@@ -22,7 +22,7 @@ AttachmentTranscript _$AttachmentTranscriptFromJson(
 Map<String, dynamic> _$AttachmentTranscriptToJson(
   AttachmentTranscript instance,
 ) => <String, dynamic>{
-  'status': ?instance.status,
+  'status': instance.status,
   'text': ?instance.text,
   'languages': instance.languages.map((e) => e.toJson()).toList(),
   'error': ?instance.error,

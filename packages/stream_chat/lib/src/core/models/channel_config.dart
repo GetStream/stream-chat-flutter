@@ -139,6 +139,7 @@ class ChannelConfig {
 
   /// Whether voice recordings in this channel are transcribed automatically.
   final bool voiceTranscription;
+
   /// The types of marks members can put on messages in this channel.
   ///
   /// Empty when message marks are off for this channel.
