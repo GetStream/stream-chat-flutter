@@ -8,10 +8,9 @@ part 'attachment_transcript.g.dart';
 
 /// The transcript of a voice recording.
 ///
-/// A pending transcript has no other fields yet. A completed one holds what
-/// was said in [text] and [languages], with no [text] for a recording without
-/// speech, and a failed one holds an [error]. Only a pending transcript
-/// changes.
+/// A pending transcript has no other fields yet and is the only one that
+/// changes. A completed one holds what was said in [text] and [languages],
+/// and a failed one holds an [error].
 ///
 /// See also:
 ///
@@ -33,8 +32,8 @@ class AttachmentTranscript extends Equatable {
 
   /// The stage the transcription is at.
   ///
-  /// A transcript received without a stage is final: failed if it has an
-  /// [error], completed otherwise.
+  /// A final transcript is [TranscriptStatus.failed] when it has an [error],
+  /// and [TranscriptStatus.completed] otherwise.
   @JsonKey(readValue: _readStatus)
   final TranscriptStatus status;
 
@@ -65,7 +64,8 @@ class AttachmentTranscript extends Equatable {
   List<Object?> get props => [status, text, languages, error];
 }
 
-// Transcripts stored before the status existed have none, and are final.
+// A transcript without a status is final: failed with an error, completed
+// otherwise.
 Object? _readStatus(Map<dynamic, dynamic> json, String key) {
   if (json[key] case final Object status) return status;
   return json['error'] == null ? TranscriptStatus.completed : TranscriptStatus.failed;

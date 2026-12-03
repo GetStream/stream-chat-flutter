@@ -4457,7 +4457,7 @@ void main() {
         expect(transcriptsInState(message.id), [null, transcribed, null]);
       });
 
-      test('marks and clears the pending transcripts of a thread reply', () async {
+      test('marks the recordings of a loaded thread reply as pending', () async {
         final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
         channel.state!.updateMessage(reply);
         final request = Completer<EmptyResponse>();
@@ -4466,10 +4466,24 @@ void main() {
         );
 
         final response = channel.transcribeMessage(reply);
+
         expect(transcriptsInState(reply.id), [pending, transcribed, null]);
 
-        request.completeError(StreamChatNetworkError(ChatErrorCode.inputError));
-        await expectLater(response, throwsA(isA<StreamChatNetworkError>()));
+        request.complete(EmptyResponse());
+        await response;
+      });
+
+      test('clears the pending transcripts of a thread reply if the request fails', () async {
+        final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
+        channel.state!.updateMessage(reply);
+        when(() => client.transcribeMessage(reply.id)).thenThrow(
+          StreamChatNetworkError(ChatErrorCode.inputError),
+        );
+
+        await expectLater(
+          channel.transcribeMessage(reply),
+          throwsA(isA<StreamChatNetworkError>()),
+        );
 
         expect(transcriptsInState(reply.id), [null, transcribed, null]);
       });

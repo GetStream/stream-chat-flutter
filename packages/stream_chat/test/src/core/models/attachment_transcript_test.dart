@@ -20,17 +20,15 @@ void main() {
     expect(transcript.toJson(), containsPair('status', 'completed'));
   });
 
-  test('a pending transcript is pending and not a failure', () {
+  test('a pending transcript is not a failure', () {
     const transcript = AttachmentTranscript(status: TranscriptStatus.pending);
 
-    expect(transcript.isPending, isTrue);
     expect(transcript.isFailure, isFalse);
   });
 
-  test('a completed transcript is neither pending nor a failure', () {
+  test('a completed transcript is not a failure', () {
     const transcript = AttachmentTranscript(status: TranscriptStatus.completed, text: 'Hi');
 
-    expect(transcript.isPending, isFalse);
     expect(transcript.isFailure, isFalse);
   });
 

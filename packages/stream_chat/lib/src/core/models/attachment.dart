@@ -152,8 +152,8 @@ class Attachment extends Equatable {
 
   /// The transcript of this voice recording.
   ///
-  /// Null when no transcript has arrived yet, including while a requested
-  /// transcription is running.
+  /// Null until a transcript arrives. On a message loaded in a channel's
+  /// state, `Channel.transcribeMessage` sets a pending one right away.
   final AttachmentTranscript? voiceTranscript;
 
   final Uri? localUri;
