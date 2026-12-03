@@ -28,7 +28,7 @@ class StreamVoiceTranscript extends StatelessWidget {
     this.maxLength = defaultMaxLength,
   });
 
-  /// The recording's transcript, or null if none was requested.
+  /// The transcript to show, or null to show none.
   final AttachmentTranscript? transcript;
 
   /// Called when the "Transcribe" link is tapped.
@@ -57,7 +57,7 @@ class StreamVoiceTranscript extends StatelessWidget {
   /// Whether a transcript with these values shows anything.
   ///
   /// A transcript in a stage this SDK doesn't know shows only when it has
-  /// text or failed, so it is never mistaken for one without speech.
+  /// text or an error, so it is never mistaken for one without speech.
   static bool isVisible({
     required AttachmentTranscript? transcript,
     VoidCallback? onTranscribe,
@@ -65,14 +65,13 @@ class StreamVoiceTranscript extends StatelessWidget {
     if (transcript == null) return onTranscribe != null;
 
     const knownStages = [
-      null,
       TranscriptStatus.pending,
       TranscriptStatus.completed,
       TranscriptStatus.failed,
     ];
     if (knownStages.contains(transcript.status)) return true;
 
-    return transcript.isFailure || transcript.text != null;
+    return transcript.error != null || transcript.text != null;
   }
 
   @override
@@ -102,11 +101,11 @@ class StreamVoiceTranscript extends StatelessWidget {
           style: style.headerTextStyle!,
         ),
       ),
-      _ when transcript.isFailure => _TranscriptLine(
+      _ when transcript.isFailure || transcript.error != null => _TranscriptLine(
         label: translations.transcriptUnavailableLabel,
         style: style.statusTextStyle!,
       ),
-      AttachmentTranscript(:final text?) when text.trim().isNotEmpty => _TranscriptText(
+      AttachmentTranscript(:final text?) when !transcript.hasNoSpeech => _TranscriptText(
         transcript: transcript,
         text: text,
         languages: [if (showLanguages) ...transcript.languages.map((it) => it.code)],
