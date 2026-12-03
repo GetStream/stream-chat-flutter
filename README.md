@@ -30,6 +30,8 @@ V10 brings a modern redesign, a unified design system shared across all Stream S
 
 - [Register](https://getstream.io/chat/trial/) to get an API key for Stream Chat
 - [Flutter Chat SDK Tutorial](https://getstream.io/chat/flutter/tutorial/)
+- [AI Agent Skills](https://getstream.io/agent-skills/docs/skills/stream-flutter/) for Claude Code, Cursor, and Codex
+- [MCP Server](https://mcp.getstream.io/mcp)
 - [Documentation](https://getstream.io/chat/docs/sdk/flutter/)
 - [Sample app](sample_app)
 
