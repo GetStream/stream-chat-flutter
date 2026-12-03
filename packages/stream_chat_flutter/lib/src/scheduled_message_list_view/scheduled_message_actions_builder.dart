@@ -107,8 +107,18 @@ class StreamScheduledMessageActionsBuilder {
   }
 }
 
-/// A row of the scheduled message actions sheet that closes the sheet with
-/// its [value] when tapped.
+/// A row of the scheduled message actions sheet.
+///
+/// When tapped, it closes the sheet with its [value], then calls [onTap]. An
+/// app adds its own action with an [onTap] and no [value]:
+///
+/// ```dart
+/// StreamScheduledMessageActionTile(
+///   label: const Text('Share'),
+///   leading: const Icon(Icons.share),
+///   onTap: () => share(scheduledMessage),
+/// )
+/// ```
 ///
 /// See also:
 ///
@@ -117,27 +127,33 @@ class StreamScheduledMessageActionTile extends StatelessWidget {
   /// Creates a scheduled message action row.
   const StreamScheduledMessageActionTile({
     super.key,
-    required this.value,
+    this.value,
     required this.label,
     this.leading,
+    this.onTap,
   }) : isDestructive = false;
 
   /// Creates a scheduled message action row painted with the error color.
   const StreamScheduledMessageActionTile.destructive({
     super.key,
-    required this.value,
+    this.value,
     required this.label,
     this.leading,
+    this.onTap,
   }) : isDestructive = true;
 
-  /// The action the sheet resolves to when this row is tapped.
-  final ScheduledMessageAction value;
+  /// The action the sheet resolves to when this row is tapped, or null to
+  /// resolve to null.
+  final ScheduledMessageAction? value;
 
   /// The label of the action.
   final Widget label;
 
   /// The icon before the [label].
   final Widget? leading;
+
+  /// Called when this row is tapped, after the sheet closes.
+  final VoidCallback? onTap;
 
   /// Whether the action destroys something, such as deleting the message.
   final bool isDestructive;
@@ -154,7 +170,11 @@ class StreamScheduledMessageActionTile extends StatelessWidget {
       child: StreamListTile(
         leading: leading,
         title: label,
-        onTap: () => Navigator.of(context).pop(value),
+        onTap: () {
+          // Closed first, so onTap can push a route of its own.
+          Navigator.of(context).pop(value);
+          onTap?.call();
+        },
       ),
     );
   }

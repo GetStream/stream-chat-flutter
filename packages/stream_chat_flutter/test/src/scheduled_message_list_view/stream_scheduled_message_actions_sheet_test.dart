@@ -80,6 +80,27 @@ void main() {
     },
   );
 
+  testWidgets('StreamScheduledMessageActionTile without a value closes the sheet and calls onTap', (tester) async {
+    var taps = 0;
+    final results = await showActions(
+      tester,
+      fakeScheduledMessage(),
+      actionsBuilder: (context, defaultActions) => [
+        ...defaultActions,
+        StreamScheduledMessageActionTile(
+          label: const Text('Share'),
+          onTap: () => taps++,
+        ),
+      ],
+    );
+
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+
+    expect(results, [null]);
+    expect(taps, 1);
+  });
+
   testWidgets('showStreamScheduledMessageActionsSheet resolves null when the sheet is dismissed', (tester) async {
     final results = await showActions(tester, fakeScheduledMessage());
 
