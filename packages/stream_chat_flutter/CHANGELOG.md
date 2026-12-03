@@ -26,6 +26,7 @@
 - Reaction detail sheet and system attachment picker rows are shorter, with 20px icons, matching the design.
 - Allowed `gal` 3.x alongside 2.x (`>=2.3.2 <4.0.0`). gal 3 requires iOS 13 and Android API 24.
 - Tapping a link opens only `http`, `https`, `mailto` and `tel` links by default, and shows the "can't open" snack bar for others. To open more, pass `StreamLinkHandler(schemes: {...StreamLinkHandler.defaultSchemes, 'sms'})` as `linkHandler`.
+- `stream_core_flutter` now resolves to 0.5.5 or later (`^0.5.5`), and `stream_thumbnail` to 0.3.0 or later (`^0.3.0`).
 
 ⚠️ Deprecated
 
@@ -37,6 +38,7 @@
 - Fixed link previews opening a different link than the one they show.
 - Fixed `StreamMessageComposer` refilling a cleared or edited draft when the server's copy of the earlier draft arrived late.
 - Fixed `StreamMessageComposer` and `StreamMentionAutocompleteOptions` showing no user suggestions when `mentionAllAppUsers` is enabled without a `client`.
+- Fixed network images being decoded larger than they are shown.
 
 ## 10.7.0
 
