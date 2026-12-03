@@ -3,8 +3,7 @@
 ✅ Added
 
 - Added `StreamScheduledMessageListView` to list the current user's scheduled messages.
-- Added `showStreamScheduledMessageActionsSheet` to act on a scheduled message. More `ScheduledMessageAction`s may be
-  added, so a `switch` on the one it returns needs a default case.
+- Added `showStreamScheduledMessageActionsSheet` to act on a scheduled message. `ScheduledMessageAction` isn't exhaustive.
 - Added `showStreamScheduleMessageSheet` and `showStreamScheduleTimeSheet`, to pick when a message is sent.
 - Added `StreamScheduledMessagesBanner`, which counts a channel's or thread's scheduled messages, themed with `StreamScheduledMessagesBannerTheme` and `StreamScheduledMessagesBannerThemeData`, and replaceable through the `scheduledMessagesBanner` component builder.
 - Added `onScheduledMessagesBannerTap` to `StreamChannelPage` and `StreamThreadPage`.
