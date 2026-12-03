@@ -27,7 +27,7 @@ void main() {
   testWidgets('showStreamScheduledMessageActionsSheet paints the delete row with the error color', (tester) async {
     await showActions(tester, fakeScheduledMessage());
 
-    final colorScheme = tester.element(find.byType(StreamScheduledMessageActionTile).first).streamColorScheme;
+    final colorScheme = tester.element(find.byType(StreamScheduledMessageAction).first).streamColorScheme;
     expect(_labelColor(tester, 'Delete'), colorScheme.accentError);
     expect(_labelColor(tester, 'Edit Message'), isNot(colorScheme.accentError));
   });
@@ -80,14 +80,14 @@ void main() {
     },
   );
 
-  testWidgets('StreamScheduledMessageActionTile without a value closes the sheet and calls onTap', (tester) async {
+  testWidgets('StreamScheduledMessageAction calls onTap when tapped', (tester) async {
     var taps = 0;
-    final results = await showActions(
+    await showActions(
       tester,
       fakeScheduledMessage(),
       actionsBuilder: (context, defaultActions) => [
         ...defaultActions,
-        StreamScheduledMessageActionTile(
+        StreamScheduledMessageAction(
           label: const Text('Share'),
           onTap: () => taps++,
         ),
@@ -97,8 +97,29 @@ void main() {
     await tester.tap(find.text('Share'));
     await tester.pumpAndSettle();
 
-    expect(results, [null]);
     expect(taps, 1);
+  });
+
+  testWidgets("StreamScheduledMessageAction can't be tapped when disabled", (tester) async {
+    var taps = 0;
+    await showActions(
+      tester,
+      fakeScheduledMessage(),
+      actionsBuilder: (context, defaultActions) => [
+        ...defaultActions,
+        StreamScheduledMessageAction(
+          label: const Text('Share'),
+          enabled: false,
+          onTap: () => taps++,
+        ),
+      ],
+    );
+
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+
+    expect(taps, 0);
+    expect(find.text('Share'), findsOneWidget);
   });
 
   testWidgets('showStreamScheduledMessageActionsSheet resolves null when the sheet is dismissed', (tester) async {
@@ -107,7 +128,7 @@ void main() {
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
 
-    expect(find.byType(StreamScheduledMessageActionTile), findsNothing);
+    expect(find.byType(StreamScheduledMessageAction), findsNothing);
     expect(results, [null]);
   });
 
