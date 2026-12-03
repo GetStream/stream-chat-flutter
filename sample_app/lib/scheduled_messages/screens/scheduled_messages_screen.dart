@@ -157,6 +157,7 @@ Future<void> _onScheduledMessageAction(
     SendScheduledMessageNow() => _sendNow(context, action.scheduledMessage),
     CopyScheduledMessageText() => _copyText(context, action.scheduledMessage),
     DeleteScheduledMessage() => _maybeDelete(context, action.scheduledMessage),
+    _ => null,
   };
 }
 
