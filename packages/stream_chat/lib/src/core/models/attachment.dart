@@ -152,7 +152,8 @@ class Attachment extends Equatable {
 
   /// The transcript of this voice recording.
   ///
-  /// Null until transcription of the recording starts.
+  /// Null when no transcript has arrived yet, including while a requested
+  /// transcription is running.
   final AttachmentTranscript? voiceTranscript;
 
   final Uri? localUri;

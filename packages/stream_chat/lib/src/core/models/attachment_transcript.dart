@@ -9,8 +9,9 @@ part 'attachment_transcript.g.dart';
 /// The transcript of a voice recording.
 ///
 /// A pending transcript has no other fields yet. A completed one holds what
-/// was said in [text] and [languages], empty for a recording without speech,
-/// and a failed one holds an [error]. Only a pending transcript changes.
+/// was said in [text] and [languages], with no [text] for a recording without
+/// speech, and a failed one holds an [error]. Only a pending transcript
+/// changes.
 ///
 /// See also:
 ///
@@ -21,7 +22,7 @@ part 'attachment_transcript.g.dart';
 class AttachmentTranscript extends Equatable {
   /// Creates a new attachment transcript.
   const AttachmentTranscript({
-    this.status,
+    required this.status,
     this.text,
     this.languages = const [],
     this.error,
@@ -30,17 +31,19 @@ class AttachmentTranscript extends Equatable {
   /// Creates an [AttachmentTranscript] from [json].
   factory AttachmentTranscript.fromJson(Map<String, dynamic> json) => _$AttachmentTranscriptFromJson(json);
 
-  /// The stage the transcription is at, or null if unknown.
+  /// The stage the transcription is at.
   ///
-  /// A transcript without a stage is final, and failed only if [error] is set.
-  final TranscriptStatus? status;
+  /// A transcript received without a stage is final: failed if it has an
+  /// [error], completed otherwise.
+  @JsonKey(readValue: _readStatus)
+  final TranscriptStatus status;
 
   /// The words spoken in the recording.
   ///
   /// Null while pending, after a failure, or when nothing was said.
   final String? text;
 
-  /// The languages detected in the recording, most prominent first.
+  /// The languages detected in the recording.
   final List<TranscriptLanguage> languages;
 
   /// Why the recording could not be transcribed, or null when it was.
@@ -50,13 +53,22 @@ class AttachmentTranscript extends Equatable {
   bool get isPending => status == TranscriptStatus.pending;
 
   /// Whether the recording could not be transcribed.
-  bool get isFailure => status == TranscriptStatus.failed || error != null;
+  bool get isFailure => status == TranscriptStatus.failed;
+
+  /// Whether the recording was transcribed without any speech in it.
+  bool get hasNoSpeech => status == TranscriptStatus.completed && (text?.trim().isEmpty ?? true);
 
   /// Serializes this transcript to JSON.
   Map<String, dynamic> toJson() => _$AttachmentTranscriptToJson(this);
 
   @override
   List<Object?> get props => [status, text, languages, error];
+}
+
+// Transcripts stored before the status existed have none, and are final.
+Object? _readStatus(Map<dynamic, dynamic> json, String key) {
+  if (json[key] case final Object status) return status;
+  return json['error'] == null ? TranscriptStatus.completed : TranscriptStatus.failed;
 }
 
 /// A language detected in a transcribed recording.

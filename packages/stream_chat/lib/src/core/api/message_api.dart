@@ -318,12 +318,15 @@ class MessageApi {
     return TranslateMessageResponse.fromJson(response.data);
   }
 
-  /// Transcribes the voice recordings in message [messageId].
+  /// Transcribes the voice recordings in the message with [messageId].
   ///
   /// {@template transcribeMessage}
   /// Completes before the transcripts are ready, which later arrive on each
   /// recording's [Attachment.voiceTranscript]. Recordings that already have a
-  /// transcript are skipped.
+  /// transcript, including a failed one, are skipped.
+  ///
+  /// Throws if voice transcription is not enabled for the app, or if the
+  /// message is not a regular message or reply with a voice recording.
   /// {@endtemplate}
   Future<EmptyResponse> transcribeMessage(String messageId) async {
     final response = await _client.post('/messages/$messageId/transcribe');
