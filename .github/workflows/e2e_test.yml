@@ -113,7 +113,7 @@ jobs:
     # Always on pull_request; opt-out via the checkbox on workflow_dispatch.
     if: (github.event_name != 'workflow_dispatch' || inputs.android) && needs.select.outputs.e2e_batches != '[]'
     needs: [select, allure_launch_android]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -295,7 +295,7 @@ jobs:
   # the per-batch job names come and go.
   result:
     name: E2E result
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     if: ${{ always() }}
     needs: [select, allure_launch_android, allure_launch_ios, android, ios]

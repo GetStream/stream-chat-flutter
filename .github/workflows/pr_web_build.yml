@@ -21,7 +21,7 @@ jobs:
       github.event.action != 'unlabeled' &&
       contains(github.event.pull_request.labels.*.name, 'build') &&
       (github.event.action != 'labeled' || github.event.label.name == 'build')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     # Per job, so a run for another label leaves a running deploy alone.
     concurrency:
@@ -52,7 +52,7 @@ jobs:
 
       - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           app: chat
           flavor: pr
@@ -66,7 +66,7 @@ jobs:
           flutter build web --release "${args[@]}"
 
       - name: 🚀 Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
@@ -86,7 +86,7 @@ jobs:
       pull-requests: write
     steps:
       - name: 💬 Comment the Link
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           app: chat
           url: ${{ needs.deploy.outputs.url }}
@@ -97,7 +97,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       ((github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'build')) ||
       (github.event.action == 'unlabeled' && github.event.label.name == 'build'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     # Shares the deploy's group, so it stops a deploy that is still running.
     concurrency:
@@ -110,13 +110,13 @@ jobs:
     steps:
       - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           app: chat
           flavor: pr
 
       - name: 🗑️ Remove
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-remove@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-remove@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
@@ -134,6 +134,6 @@ jobs:
       pull-requests: write
     steps:
       - name: 💬 Update the Comment
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-pr-comment@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           app: chat

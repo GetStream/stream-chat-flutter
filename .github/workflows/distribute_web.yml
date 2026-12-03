@@ -76,7 +76,7 @@ jobs:
     name: Deploy to flutter.getstream.io
     needs: flavor
     if: needs.flavor.outputs.flavor != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     # Per flavor, and never cancelled: a cancelled rsync leaves that flavor half-uploaded.
     concurrency:
@@ -105,7 +105,7 @@ jobs:
 
       - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           app: chat
           flavor: ${{ needs.flavor.outputs.flavor }}
@@ -119,7 +119,7 @@ jobs:
           flutter build web --release "${args[@]}"
 
       - name: 🚀 Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
