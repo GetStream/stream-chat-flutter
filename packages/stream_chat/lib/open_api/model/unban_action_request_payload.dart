@@ -21,6 +21,7 @@ class UnbanActionRequestPayload with _$UnbanActionRequestPayload {
     this.channelCid,
     this.decisionReason,
     this.removeFutureChannelsBan,
+    this.restoreShadowedMessages,
     this.targetUserId,
   });
 
@@ -35,6 +36,10 @@ class UnbanActionRequestPayload with _$UnbanActionRequestPayload {
   @override
   @JsonKey(name: 'remove_future_channels_ban')
   final bool? removeFutureChannelsBan;
+
+  @override
+  @JsonKey(name: 'restore_shadowed_messages')
+  final bool? restoreShadowedMessages;
 
   @override
   @JsonKey(name: 'target_user_id')

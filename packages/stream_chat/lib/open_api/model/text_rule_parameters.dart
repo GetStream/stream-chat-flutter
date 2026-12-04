@@ -24,6 +24,7 @@ class TextRuleParameters with _$TextRuleParameters {
     this.llmHarmLabels,
     this.semanticFilterMinThreshold,
     this.semanticFilterNames,
+    this.severities,
     this.severity,
     this.threshold,
     this.timeWindow,
@@ -52,6 +53,10 @@ class TextRuleParameters with _$TextRuleParameters {
   @override
   @JsonKey(name: 'semantic_filter_names')
   final List<String>? semanticFilterNames;
+
+  @override
+  @JsonKey(name: 'severities')
+  final List<String>? severities;
 
   @override
   @JsonKey(name: 'severity')

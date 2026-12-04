@@ -19,6 +19,7 @@ part 'query_appeals_request.freezed.dart';
 class QueryAppealsRequest with _$QueryAppealsRequest {
   const QueryAppealsRequest({
     this.filter,
+    this.includeCount,
     this.limit,
     this.next,
     this.prev,
@@ -28,6 +29,10 @@ class QueryAppealsRequest with _$QueryAppealsRequest {
   @override
   @JsonKey(name: 'filter')
   final Map<String, Object?>? filter;
+
+  @override
+  @JsonKey(name: 'include_count')
+  final bool? includeCount;
 
   @override
   @JsonKey(name: 'limit')

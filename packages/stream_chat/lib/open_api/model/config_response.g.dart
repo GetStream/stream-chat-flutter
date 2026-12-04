@@ -62,6 +62,11 @@ ConfigResponse _$ConfigResponseFromJson(
   createdAt: const StreamDateTimeConverter().fromJson(
     json['created_at'] as Object,
   ),
+  engine: json['engine'] == null
+      ? null
+      : ModerationEngineConfigResponse.fromJson(
+          json['engine'] as Map<String, dynamic>,
+        ),
   floodConfig: json['flood_config'] == null ? null : FloodConfig.fromJson(json['flood_config'] as Map<String, dynamic>),
   intentConfig: json['intent_config'] == null
       ? null
@@ -70,6 +75,7 @@ ConfigResponse _$ConfigResponseFromJson(
         ),
   key: json['key'] as String,
   llmConfig: json['llm_config'] == null ? null : LLMConfig.fromJson(json['llm_config'] as Map<String, dynamic>),
+  publishedVersion: (json['published_version'] as num?)?.toInt(),
   supportedVideoCallHarmTypes: (json['supported_video_call_harm_types'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
@@ -103,10 +109,12 @@ Map<String, dynamic> _$ConfigResponseToJson(ConfigResponse instance) => <String,
   'available_bodyguard_profiles': instance.availableBodyguardProfiles?.map((e) => e.toJson()).toList(),
   'block_list_config': instance.blockListConfig?.toJson(),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
+  'engine': instance.engine?.toJson(),
   'flood_config': instance.floodConfig?.toJson(),
   'intent_config': instance.intentConfig?.toJson(),
   'key': instance.key,
   'llm_config': instance.llmConfig?.toJson(),
+  'published_version': instance.publishedVersion,
   'supported_video_call_harm_types': instance.supportedVideoCallHarmTypes,
   'team': instance.team,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
