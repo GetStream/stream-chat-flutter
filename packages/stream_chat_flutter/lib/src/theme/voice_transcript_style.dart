@@ -13,6 +13,7 @@ part 'voice_transcript_style.g.theme.dart';
 ///
 /// See also:
 ///
+///  * [StreamVoiceTranscript], which it styles.
 ///  * [StreamVoiceRecordingAttachmentThemeData.transcriptStyle], which embeds
 ///    this style.
 @themeGen
@@ -29,7 +30,7 @@ class StreamVoiceTranscriptStyle with _$StreamVoiceTranscriptStyle {
     this.transcribingHighlightColor,
   });
 
-  /// The text style for the "Transcript" header and the "Transcribing…" label.
+  /// The text style for the "Transcript" and "Transcribing…" labels.
   ///
   /// Its color is also used for their icon. If null, defaults to
   /// [StreamTextTheme.metadataEmphasis] in the bubble's text color.
@@ -49,8 +50,9 @@ class StreamVoiceTranscriptStyle with _$StreamVoiceTranscriptStyle {
 
   /// The text style for the "Transcribe" and "View full transcript" actions.
   ///
-  /// Its color is also used for the icon next to it. If null, defaults to
-  /// [StreamTextTheme.metadataDefault] in [StreamColorScheme.textLink].
+  /// Its color is also used for the icon before "Transcribe". If null,
+  /// defaults to [StreamTextTheme.metadataDefault] in
+  /// [StreamColorScheme.textLink].
   final TextStyle? actionTextStyle;
 
   /// The text style for the languages detected in the transcript.
@@ -69,7 +71,7 @@ class StreamVoiceTranscriptStyle with _$StreamVoiceTranscriptStyle {
   /// If null, defaults to the bubble's text color.
   final Color? transcribingHighlightColor;
 
-  /// Linearly interpolate between two [StreamVoiceTranscriptStyle] objects.
+  /// Linearly interpolates between two [StreamVoiceTranscriptStyle] objects.
   static StreamVoiceTranscriptStyle? lerp(
     StreamVoiceTranscriptStyle? a,
     StreamVoiceTranscriptStyle? b,

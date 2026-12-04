@@ -35,6 +35,7 @@ class StreamVoiceRecordingAttachment extends StatelessWidget {
     super.key,
     required PlaylistTrack track,
     required StreamPlaybackSpeed speed,
+    AttachmentTranscript? transcript,
     VoidCallback? onTrackPause,
     VoidCallback? onTrackPlay,
     VoidCallback? onTrackReplay,
@@ -42,13 +43,15 @@ class StreamVoiceRecordingAttachment extends StatelessWidget {
     ValueChanged<double>? onTrackSeekChanged,
     ValueChanged<double>? onTrackSeekEnd,
     ValueChanged<StreamPlaybackSpeed>? onChangeSpeed,
+    VoidCallback? onTranscribe,
+    VoidCallback? onViewFullTranscript,
     BoxConstraints constraints = const BoxConstraints(),
     bool showTitle = false,
     String? title,
-    Widget? transcript,
   }) : props = .new(
          track: track,
          speed: speed,
+         transcript: transcript,
          onTrackPause: onTrackPause,
          onTrackPlay: onTrackPlay,
          onTrackReplay: onTrackReplay,
@@ -56,10 +59,11 @@ class StreamVoiceRecordingAttachment extends StatelessWidget {
          onTrackSeekChanged: onTrackSeekChanged,
          onTrackSeekEnd: onTrackSeekEnd,
          onChangeSpeed: onChangeSpeed,
+         onTranscribe: onTranscribe,
+         onViewFullTranscript: onViewFullTranscript,
          constraints: constraints,
          showTitle: showTitle,
          title: title,
-         transcript: transcript,
        );
 
   /// The properties that configure this attachment.
@@ -88,6 +92,7 @@ class StreamVoiceRecordingAttachmentProps {
   const StreamVoiceRecordingAttachmentProps({
     required this.track,
     required this.speed,
+    this.transcript,
     this.onTrackPause,
     this.onTrackPlay,
     this.onTrackReplay,
@@ -95,10 +100,11 @@ class StreamVoiceRecordingAttachmentProps {
     this.onTrackSeekChanged,
     this.onTrackSeekEnd,
     this.onChangeSpeed,
+    this.onTranscribe,
+    this.onViewFullTranscript,
     this.constraints = const BoxConstraints(),
     this.showTitle = false,
     this.title,
-    this.transcript,
   });
 
   /// The audio track to display.
@@ -106,6 +112,11 @@ class StreamVoiceRecordingAttachmentProps {
 
   /// The current playback speed of the audio track.
   final StreamPlaybackSpeed speed;
+
+  /// The transcript of the recording, shown under the player.
+  ///
+  /// If null, a "Transcribe" link shows instead when [onTranscribe] is set.
+  final AttachmentTranscript? transcript;
 
   /// Callback when the track is paused.
   final VoidCallback? onTrackPause;
@@ -128,6 +139,14 @@ class StreamVoiceRecordingAttachmentProps {
   /// Callback when the playback speed is changed.
   final ValueChanged<StreamPlaybackSpeed>? onChangeSpeed;
 
+  /// Called when the "Transcribe" link is tapped.
+  final VoidCallback? onTranscribe;
+
+  /// Called when the "View full transcript" link is tapped.
+  ///
+  /// If null, the full transcript opens with [showStreamVoiceTranscriptSheet].
+  final VoidCallback? onViewFullTranscript;
+
   /// The constraints to use when displaying the voice recording.
   final BoxConstraints constraints;
 
@@ -139,10 +158,6 @@ class StreamVoiceRecordingAttachmentProps {
   ///
   /// Defaults to `false`.
   final bool showTitle;
-
-  /// The transcript shown under the player, such as a
-  /// [StreamVoiceTranscript].
-  final Widget? transcript;
 }
 
 /// The default implementation of [StreamVoiceRecordingAttachment].
@@ -180,8 +195,9 @@ class DefaultStreamVoiceRecordingAttachment extends StatelessWidget {
     final effectiveSpeedToggleStyle = theme.speedToggleStyle ?? defaults.speedToggleStyle;
     final effectiveControlButtonStyle = theme.controlButtonStyle ?? defaults.controlButtonStyle;
 
-    final transcript = props.transcript;
-    final playerBottomSpacing = transcript == null ? spacing.xs : spacing.xxxs;
+    final showsTranscript = props.transcript != null || props.onTranscribe != null;
+
+    final playerBottomSpacing = showsTranscript ? spacing.xxxs : spacing.xs;
     final player = Padding(
       padding: .fromLTRB(spacing.xs, spacing.xs, spacing.xs, playerBottomSpacing),
       child: Row(
@@ -245,12 +261,27 @@ class DefaultStreamVoiceRecordingAttachment extends StatelessWidget {
       ),
     );
 
-    if (transcript == null) return player;
+    if (!showsTranscript) return player;
+
+    final config = StreamChatConfiguration.maybeOf(context)?.voiceTranscript;
+    final options = config ?? const StreamVoiceTranscriptConfiguration();
 
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
-      children: [player, transcript],
+      children: [
+        player,
+        Padding(
+          padding: .fromSTEB(spacing.sm, spacing.xxs, spacing.sm, spacing.sm),
+          child: StreamVoiceTranscript(
+            transcript: props.transcript,
+            onTranscribe: props.onTranscribe,
+            onViewFullTranscript: props.onViewFullTranscript,
+            showLanguages: options.showLanguages,
+            characterLimit: options.characterLimit,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1412,9 +1412,8 @@ class _AccessibilityTranslationsJa extends AccessibilityTranslations {
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`). Falls back to the uppercased code
-// itself for anything unrecognized.
+// Display name for a language code, such as `es`. Falls back to the
+// uppercased code itself for anything unrecognized.
 String _languageNameJa(String code) => _languageNamesJa[code] ?? code.toUpperCase();
 
 const _languageNamesJa = <String, String>{

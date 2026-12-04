@@ -1,17 +1,25 @@
 import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
+import '../misc/empty_widget.dart';
 
 /// The transcript of a voice recording, shown under its player.
 ///
 /// What it shows depends on [transcript]:
 ///
 ///  * null: a "Transcribe" link when [onTranscribe] is set, or nothing.
-///  * pending: "Transcribing…".
 ///  * failed: "Transcript unavailable".
 ///  * with text: the text, cut at [characterLimit] characters on a word, with a
 ///    "View full transcript" link when it was cut.
-///  * without text: "No speech detected".
+///  * completed without text: "No speech detected".
+///  * otherwise, such as pending: "Transcribing…".
+///
+/// ```dart
+/// StreamVoiceTranscript(
+///   transcript: attachment.voiceTranscript,
+///   onTranscribe: () => channel.transcribeMessage(message),
+/// )
+/// ```
 ///
 /// See also:
 ///
@@ -26,9 +34,9 @@ class StreamVoiceTranscript extends StatelessWidget {
     this.onViewFullTranscript,
     this.showLanguages = false,
     this.characterLimit = defaultCharacterLimit,
-  });
+  }) : assert(characterLimit >= 0, 'characterLimit must not be negative');
 
-  /// The transcript to show, or null to show none.
+  /// The transcript to show, or null when the recording has none yet.
   final AttachmentTranscript? transcript;
 
   /// Called when the "Transcribe" link is tapped.
@@ -38,7 +46,7 @@ class StreamVoiceTranscript extends StatelessWidget {
 
   /// Called when the "View full transcript" link is tapped.
   ///
-  /// If null, the full transcript opens in a sheet.
+  /// If null, the full transcript opens with [showStreamVoiceTranscriptSheet].
   final VoidCallback? onViewFullTranscript;
 
   /// Whether to list the languages detected in the transcript.
@@ -54,47 +62,21 @@ class StreamVoiceTranscript extends StatelessWidget {
   /// The default [characterLimit].
   static const int defaultCharacterLimit = 400;
 
-  /// Whether a transcript with these values shows anything.
-  ///
-  /// A transcript in a stage this SDK doesn't know shows only when it has
-  /// text or an error, so it is never mistaken for one without speech.
-  static bool isVisible({
-    required AttachmentTranscript? transcript,
-    VoidCallback? onTranscribe,
-  }) {
-    if (transcript == null) return onTranscribe != null;
-
-    // A stage this SDK doesn't know shows only what it carries, so it is
-    // never mistaken for a recording without speech.
-    return transcript.isPending || transcript.status == .completed || transcript.isFailure || transcript.text != null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final transcript = this.transcript;
-    if (!isVisible(transcript: transcript, onTranscribe: onTranscribe)) {
-      return const SizedBox.shrink();
-    }
+    if (transcript == null && onTranscribe == null) return const Empty();
 
-    final spacing = context.streamSpacing;
     final translations = context.translations;
     final theme = StreamVoiceRecordingAttachmentTheme.of(context);
     final style = _StreamVoiceTranscriptDefaults(context).merge(theme.transcriptStyle);
 
-    final content = switch (transcript) {
+    return switch (transcript) {
       null => _TranscriptAction(
         label: translations.transcribeLabel,
         style: style.actionTextStyle!,
         showIcon: true,
         onTap: onTranscribe,
-      ),
-      _ when transcript.isPending => StreamSkeletonLoading(
-        baseColor: style.transcribingBaseColor,
-        highlightColor: style.transcribingHighlightColor,
-        child: _TranscriptLine(
-          label: translations.transcribingLabel,
-          style: style.headerTextStyle!,
-        ),
       ),
       _ when transcript.isFailure => _TranscriptLine(
         label: translations.transcriptUnavailableLabel,
@@ -108,22 +90,29 @@ class StreamVoiceTranscript extends StatelessWidget {
         characterLimit: characterLimit,
         onViewFullTranscript: onViewFullTranscript,
       ),
-      _ => _TranscriptLine(
+      _ when transcript.hasNoSpeech => _TranscriptLine(
         label: translations.noSpeechDetectedLabel,
         style: style.statusTextStyle!,
       ),
+      // Pending, or a stage this SDK doesn't know yet.
+      _ => StreamSkeletonLoading(
+        baseColor: style.transcribingBaseColor,
+        highlightColor: style.transcribingHighlightColor,
+        child: _TranscriptLine(
+          label: translations.transcribingLabel,
+          style: style.headerTextStyle!,
+        ),
+      ),
     };
-
-    return Padding(
-      padding: .fromSTEB(spacing.sm, spacing.xxs, spacing.sm, spacing.sm),
-      child: content,
-    );
   }
 }
 
 // A sparkle followed by a one-line label, both in the color of [style].
 class _TranscriptLine extends StatelessWidget {
-  const _TranscriptLine({required this.label, required this.style});
+  const _TranscriptLine({
+    required this.label,
+    required this.style,
+  });
 
   final String label;
   final TextStyle style;
@@ -209,11 +198,12 @@ class _TranscriptText extends StatelessWidget {
     final translations = context.translations;
 
     final shortened = _shortenTranscript(text, characterLimit: characterLimit);
+    final languageCodes = [...transcript.languages.map((it) => it.code)];
 
     return Column(
       spacing: spacing.xxs,
       mainAxisSize: .min,
-      crossAxisAlignment: .start,
+      crossAxisAlignment: .stretch,
       children: [
         MergeSemantics(
           child: Column(
@@ -221,14 +211,17 @@ class _TranscriptText extends StatelessWidget {
             mainAxisSize: .min,
             crossAxisAlignment: .start,
             children: [
-              _TranscriptLine(label: translations.transcriptLabel, style: style.headerTextStyle!),
+              _TranscriptLine(
+                label: translations.transcriptLabel,
+                style: style.headerTextStyle!,
+              ),
               Text(shortened ?? text, style: style.textStyle),
             ],
           ),
         ),
-        if (showLanguages && transcript.languages.isNotEmpty)
+        if (showLanguages && languageCodes.isNotEmpty)
           Text(
-            translations.transcribedInLanguagesText([...transcript.languages.map((it) => it.code)]),
+            translations.transcribedInLanguagesText(languageCodes),
             style: style.languageTextStyle,
           ),
         if (shortened != null)
@@ -237,7 +230,10 @@ class _TranscriptText extends StatelessWidget {
             style: style.actionTextStyle!,
             onTap: switch (onViewFullTranscript) {
               final onViewFullTranscript? => onViewFullTranscript,
-              null => () => showStreamVoiceTranscriptSheet(context: context, transcript: transcript),
+              null => () => showStreamVoiceTranscriptSheet(
+                context: context,
+                transcript: transcript,
+              ),
             },
           ),
       ],
@@ -245,16 +241,25 @@ class _TranscriptText extends StatelessWidget {
   }
 }
 
+final _whitespace = RegExp(r'\s');
+
 // Cuts [text] to at most [characterLimit] characters, ending on a whole
-// word, or returns null when it fits. Text without spaces, such as Japanese,
-// is cut at [characterLimit] characters.
-String? _shortenTranscript(String text, {required int characterLimit}) {
-  final characters = text.characters;
+// word, or returns null when it fits. Only a space in the second half ends a
+// word, so text with few spaces, such as Japanese, is cut at the limit.
+String? _shortenTranscript(
+  String text, {
+  required int characterLimit,
+}) {
+  // Reads one character past the limit, not the whole transcript.
+  final characters = text.characters.take(characterLimit + 1);
   if (characters.length <= characterLimit) return null;
 
-  final head = characters.take(characterLimit).string;
-  final wordEnd = head.lastIndexOf(RegExp(r'\s'));
-  final cut = wordEnd > 0 ? head.substring(0, wordEnd) : head;
+  final head = characters.skipLast(1).string;
+  final limitFallsBetweenWords = characters.last.trim().isEmpty;
+  if (limitFallsBetweenWords) return '${head.trimRight()}…';
+
+  final wordEnd = head.lastIndexOf(_whitespace);
+  final cut = wordEnd > head.length ~/ 2 ? head.substring(0, wordEnd) : head;
 
   return '${cut.trimRight()}…';
 }
@@ -278,7 +283,10 @@ Future<void> showStreamVoiceTranscriptSheet({
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
           children: [
-            StreamSheetHeader(title: Text(context.translations.transcriptLabel)),
+            StreamSheetHeader(
+              title: Text(context.translations.transcriptLabel),
+              automaticallyImplyLeading: false,
+            ),
             Flexible(
               child: SingleChildScrollView(
                 controller: scrollController,

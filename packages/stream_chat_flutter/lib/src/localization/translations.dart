@@ -806,9 +806,9 @@ abstract class Translations {
 
   /// The line listing the languages detected in a transcript.
   ///
-  /// [languageCodes] are ISO 639-1 codes, most prominent first.
-  /// Implementations resolve them to localized display names, producing
-  /// something like "Transcribed in English, Spanish".
+  /// [languageCodes] are language codes such as `es` or `yue`, most prominent
+  /// first. Implementations show them as localized display names, such as
+  /// "Transcribed in English, Spanish".
   String transcribedInLanguagesText(List<String> languageCodes);
 
   /// The error shown when asking for a transcript fails.

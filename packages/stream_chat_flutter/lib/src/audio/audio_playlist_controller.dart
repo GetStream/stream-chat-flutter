@@ -169,9 +169,13 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
       initialPosition: seekPosition,
     );
 
+    // The playlist may have been updated while the track loaded.
+    final loaded = value.tracks.elementAtOrNull(index);
+    if (loaded == null || _file(loaded.uri) != _file(track.uri)) return;
+
     value = value.copyWith(
       tracks: [
-        ...tracks.mapIndexed((i, track) {
+        ...value.tracks.mapIndexed((i, track) {
           if (i != index) return track;
           // Prefer the larger of the two to guard against tiny clock jitter
           // between what was stored and what the decoder reports.
@@ -191,15 +195,16 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
     if (tracks.isEmpty) return; // No tracks to update
 
     if (_playsSameFiles(tracks)) {
+      final current = value.tracks;
       value = value.copyWith(
         tracks: [
           for (final (index, track) in tracks.indexed)
-            value.tracks[index].copyWith(
-              key: track.key,
-              uri: track.uri,
-              title: track.title,
-              duration: track.duration,
-              waveform: track.waveform,
+            // Keeps what the player knows: where it is, whether it plays,
+            // and the duration it loaded.
+            track.copyWith(
+              duration: [track.duration, current[index].duration].max,
+              position: current[index].position,
+              state: current[index].state,
             ),
         ],
       );
@@ -216,20 +221,20 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
   }
 
   // Whether [tracks] point at the files already in the playlist, in order.
-  //
-  // URLs are compared without their query, which can change between reads of
-  // the same message.
   bool _playsSameFiles(List<PlaylistTrack> tracks) {
     final current = value.tracks;
     if (current.length != tracks.length) return false;
 
-    Uri file(Uri uri) => uri.replace(query: '');
     for (final (index, track) in tracks.indexed) {
-      if (file(track.uri) != file(current[index].uri)) return false;
+      if (_file(track.uri) != _file(current[index].uri)) return false;
     }
 
     return true;
   }
+
+  // The file [uri] points at. The query is left out, as it can change between
+  // reads of the same message.
+  Uri _file(Uri uri) => uri.replace(query: '');
 
   @override
   void dispose() {

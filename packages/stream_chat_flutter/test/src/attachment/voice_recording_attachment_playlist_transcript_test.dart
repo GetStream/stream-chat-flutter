@@ -10,7 +10,7 @@ final _currentUser = OwnUser(id: 'me', name: 'Luke Skywalker');
 void main() {
   setUpAll(() => registerFallbackValue(Message()));
 
-  testWidgets('offers to transcribe a recording without a transcript', (tester) async {
+  testWidgets('asks for a transcript when Transcribe is tapped', (tester) async {
     final channel = _channel();
     final message = _voiceMessage();
     await tester.pumpWidget(_wrap(channel, _playlist(message)));
@@ -32,6 +32,15 @@ void main() {
       matchesSemantics(label: 'Transcribe', isButton: true, hasTapAction: true),
     );
     handle.dispose();
+  });
+
+  testWidgets('does not offer to transcribe in a channel that has not loaded', (tester) async {
+    final channel = _channel();
+    when(() => channel.state).thenReturn(null);
+    await tester.pumpWidget(_wrap(channel, _playlist(_voiceMessage())));
+    await tester.pump();
+
+    expect(find.text('Transcribe'), findsNothing);
   });
 
   testWidgets('does not offer to transcribe in a channel that transcribes on its own', (tester) async {
@@ -125,25 +134,13 @@ void main() {
 
       expect(find.text('Transcribed in Spanish'), findsOneWidget);
     });
-
-    testWidgets('lets the playlist override whether languages are listed', (tester) async {
-      final configData = StreamChatConfigurationData(
-        voiceTranscript: const StreamVoiceTranscriptConfiguration(showLanguages: true),
-      );
-      final body = _playlist(_voiceMessage(transcript: transcript), showTranscriptLanguages: false);
-      await tester.pumpWidget(_wrap(_channel(), body, configData: configData));
-      await tester.pump();
-
-      expect(find.text('Transcribed in Spanish'), findsNothing);
-    });
   });
 }
 
-Widget _playlist(Message message, {bool? showTranscriptLanguages}) {
+Widget _playlist(Message message) {
   return StreamVoiceRecordingAttachmentPlaylist(
     message: message,
     voiceRecordings: message.attachments,
-    showTranscriptLanguages: showTranscriptLanguages,
   );
 }
 
@@ -182,11 +179,17 @@ MockChannel _channel({
   when(() => clientState.currentUserStream).thenAnswer((_) => Stream.value(_currentUser));
   when(() => channel.client).thenReturn(client);
   when(() => channel.config).thenReturn(config);
+  final channelState = MockChannelState();
+  when(() => channel.state).thenReturn(channelState);
   when(() => channel.transcribeMessage(any())).thenAnswer((_) async => EmptyResponse());
   return channel;
 }
 
-Widget _wrap(MockChannel channel, Widget body, {StreamChatConfigurationData? configData}) {
+Widget _wrap(
+  MockChannel channel,
+  Widget body, {
+  StreamChatConfigurationData? configData,
+}) {
   return MaterialApp(
     home: StreamChat(
       client: channel.client,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
 import '../audio/audio_playlist_controller.dart';
+import '../audio/audio_playlist_state.dart';
 import '../utils/playback_start_tracker.dart';
 
 /// Signature for decorating each voice recording item in a playlist.
@@ -67,7 +68,6 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
     this.constraints,
     this.voiceRecordingTitle,
     this.onPlaybackStarted,
-    this.showTranscriptLanguages,
   });
 
   /// The [Message] that the voice recordings are attached to.
@@ -111,12 +111,6 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
   /// Called each time playback of one of the [voiceRecordings] starts.
   final OnAttachmentPlaybackStarted? onPlaybackStarted;
 
-  /// Whether each transcript lists the languages detected in it.
-  ///
-  /// If null, [StreamVoiceTranscriptConfiguration.showLanguages] of
-  /// [StreamChatConfigurationData.voiceTranscript] is used.
-  final bool? showTranscriptLanguages;
-
   // Default separator builder for the voice recording playlist.
   static Widget _defaultVoiceRecordingPlaylistSeparatorBuilder(
     BuildContext context,
@@ -132,7 +126,8 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
 
 class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceRecordingAttachmentPlaylist>
     with WidgetsBindingObserver {
-  late final _playbackTracker = PlaybackStartTracker<Attachment>(
+  // Tracks the playing index, which stays put when its attachment updates.
+  late final _playbackTracker = PlaybackStartTracker<int>(
     onStarted: _handlePlaybackStarted,
   );
 
@@ -161,33 +156,43 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
     covariant StreamVoiceRecordingAttachmentPlaylist oldWidget,
   ) {
     super.didUpdateWidget(oldWidget);
-    final recordings = widget.voiceRecordings;
-    if (const ListEquality<Attachment>().equals(recordings, oldWidget.voiceRecordings)) return;
-
-    _controller.updatePlaylist(recordings.toPlaylist());
+    final newPlaylist = widget.voiceRecordings.toPlaylist();
+    final oldPlaylist = oldWidget.voiceRecordings.toPlaylist();
+    if (!const ListEquality().equals(newPlaylist, oldPlaylist)) {
+      // If the playlist have changed, update the playlist.
+      _controller.updatePlaylist(newPlaylist);
+    }
   }
 
   void _handlePlaylistChanged() {
     if (!mounted) return;
 
-    final playing = _controller.value.tracks.firstWhereOrNull((it) => it.state.isPlaying);
-    // Each track is keyed by the attachment it plays.
-    final attachment = playing?.key;
+    final tracks = _controller.value.tracks;
+    final index = tracks.indexWhere((it) => it.state.isPlaying);
     _playbackTracker.handleUpdate(
-      playing: attachment is Attachment ? attachment : null,
-      position: playing?.position ?? Duration.zero,
+      playing: index == -1 ? null : index,
+      position: index == -1 ? Duration.zero : tracks[index].position,
     );
   }
 
-  void _handlePlaybackStarted(Attachment attachment) {
+  void _handlePlaybackStarted(int index) {
     final onPlaybackStarted = widget.onPlaybackStarted;
     if (onPlaybackStarted == null) return;
+
+    final attachment = _attachmentOf(_controller.value.tracks[index]);
+    if (attachment == null) return;
 
     final details = AttachmentPlaybackStartedDetails(
       message: widget.message,
       attachment: attachment,
     );
     onPlaybackStarted(details);
+  }
+
+  // Each track is keyed by the attachment it plays.
+  Attachment? _attachmentOf(PlaylistTrack track) {
+    final key = track.key;
+    return key is Attachment ? key : null;
   }
 
   @override
@@ -221,10 +226,11 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
 
               final track = state.tracks[index];
 
-              final recording = track.key;
+              final attachment = _attachmentOf(track);
               final child = StreamVoiceRecordingAttachment(
                 track: track,
-                transcript: recording is Attachment ? _buildTranscript(recording) : null,
+                transcript: attachment?.voiceTranscript,
+                onTranscribe: attachment != null ? _transcribeCallback(attachment) : null,
                 speed: state.speed,
                 showTitle: false,
                 title: widget.voiceRecordingTitle,
@@ -266,28 +272,13 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
     );
   }
 
-  // The transcript shown under [recording], or null when it shows nothing.
-  Widget? _buildTranscript(Attachment recording) {
-    final transcript = recording.voiceTranscript;
-    final onTranscribe = transcript == null ? _transcribeCallback(recording) : null;
-    if (!StreamVoiceTranscript.isVisible(transcript: transcript, onTranscribe: onTranscribe)) return null;
-
-    final config = StreamChatConfiguration.maybeOf(context)?.voiceTranscript;
-    final options = config ?? const StreamVoiceTranscriptConfiguration();
-
-    return StreamVoiceTranscript(
-      transcript: transcript,
-      onTranscribe: onTranscribe,
-      showLanguages: widget.showTranscriptLanguages ?? options.showLanguages,
-      characterLimit: options.characterLimit,
-    );
-  }
-
-  // Asking for a transcript is offered only for a sent message in a channel
-  // that doesn't transcribe on its own, to a user who is allowed to ask.
+  // Asking for a transcript is offered only for a sent recording without one,
+  // in a channel that doesn't transcribe on its own, to a user who may ask.
   VoidCallback? _transcribeCallback(Attachment recording) {
+    if (recording.voiceTranscript != null) return null;
+
     final channel = StreamChannel.maybeOf(context)?.channel;
-    if (channel == null) return null;
+    if (channel == null || channel.state == null) return null;
     if (channel.config?.voiceTranscription ?? false) return null;
     if (!channel.canTranscribeVoiceMessage) return null;
 
@@ -306,7 +297,7 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
       if (!mounted) return;
       final messenger = StreamSnackbarMessenger.maybeOf(context);
       final error = context.translations.transcribeVoiceMessageError;
-      messenger?.show(StreamSnackbar(message: Text(error), variant: .error), replace: true);
+      messenger?.show(StreamSnackbar(message: Text(error), variant: .error));
     }
   }
 }

@@ -58,8 +58,8 @@ class AttachmentTranscript extends Equatable {
 
   /// Whether the recording could not be transcribed.
   ///
-  /// True for a [TranscriptStatus.failed] transcript, and for one in a stage
-  /// this SDK doesn't know that carries an [error].
+  /// True for a [TranscriptStatus.failed] transcript, and for any transcript
+  /// that carries an [error].
   bool get isFailure => status == .failed || error != null;
 
   /// Whether the recording was transcribed without any speech in it.

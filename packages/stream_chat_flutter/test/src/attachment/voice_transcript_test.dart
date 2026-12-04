@@ -10,6 +10,11 @@ void main() {
 
     expect(find.text('Transcript'), findsOneWidget);
     expect(find.text('See you at noon'), findsOneWidget);
+  });
+
+  testWidgets('offers no full transcript when the text fits', (tester) async {
+    await tester.pumpWidget(_wrap(_transcript(text: 'See you at noon')));
+
     expect(find.text('View full transcript'), findsNothing);
   });
 
@@ -23,6 +28,18 @@ void main() {
     await tester.pumpWidget(_wrap(_transcript(text: '明日の正午に会いましょう', characterLimit: 5)));
 
     expect(find.text('明日の正午…'), findsOneWidget);
+  });
+
+  testWidgets('keeps the last word when the limit falls right after it', (tester) async {
+    await tester.pumpWidget(_wrap(_transcript(text: 'aaaa bbbb cccc', characterLimit: 9)));
+
+    expect(find.text('aaaa bbbb…'), findsOneWidget);
+  });
+
+  testWidgets('cuts at the limit when the only space is early on', (tester) async {
+    await tester.pumpWidget(_wrap(_transcript(text: 'OK 明日の正午に会いましょう', characterLimit: 8)));
+
+    expect(find.text('OK 明日の正午…'), findsOneWidget);
   });
 
   testWidgets('never splits a character made of several code points', (tester) async {
@@ -41,6 +58,25 @@ void main() {
     expect(find.text(text), findsOneWidget);
   });
 
+  testWidgets('calls onViewFullTranscript instead of opening the sheet', (tester) async {
+    var opened = 0;
+    final text = List.filled(120, 'word').join(' ');
+    await tester.pumpWidget(
+      _wrap(
+        StreamVoiceTranscript(
+          transcript: AttachmentTranscript(status: .completed, text: text),
+          onViewFullTranscript: () => opened += 1,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('View full transcript'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+    expect(find.text(text), findsNothing);
+  });
+
   testWidgets('shows a transcript that is on its way as transcribing', (tester) async {
     const pending = AttachmentTranscript(status: .pending);
     await tester.pumpWidget(_wrap(const StreamVoiceTranscript(transcript: pending)));
@@ -55,19 +91,25 @@ void main() {
     expect(find.text('Transcript unavailable'), findsOneWidget);
   });
 
-  testWidgets('shows a recording without speech as such', (tester) async {
+  testWidgets('shows a recording without speech as no speech detected', (tester) async {
     const noSpeech = AttachmentTranscript(status: .completed);
     await tester.pumpWidget(_wrap(const StreamVoiceTranscript(transcript: noSpeech)));
 
     expect(find.text('No speech detected'), findsOneWidget);
   });
 
-  testWidgets('shows nothing for a stage it does not know yet', (tester) async {
+  testWidgets('shows a stage it does not know yet as transcribing', (tester) async {
     const unknown = AttachmentTranscript(status: TranscriptStatus('queued'));
     await tester.pumpWidget(_wrap(const StreamVoiceTranscript(transcript: unknown)));
 
-    final content = find.descendant(of: find.byType(StreamVoiceTranscript), matching: find.byType(Text));
-    expect(content, findsNothing);
+    expect(find.text('Transcribing…'), findsOneWidget);
+  });
+
+  testWidgets('shows the text of a stage it does not know yet', (tester) async {
+    const unknown = AttachmentTranscript(status: TranscriptStatus('queued'), text: 'See you at noon');
+    await tester.pumpWidget(_wrap(const StreamVoiceTranscript(transcript: unknown)));
+
+    expect(find.text('See you at noon'), findsOneWidget);
   });
 
   testWidgets('lists the detected languages when asked to', (tester) async {

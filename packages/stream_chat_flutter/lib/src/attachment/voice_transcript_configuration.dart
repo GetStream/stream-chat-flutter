@@ -1,9 +1,11 @@
+import 'package:equatable/equatable.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// {@template streamVoiceTranscriptConfiguration}
-/// Configures how the transcripts of voice recordings show in messages.
+/// Options for how the transcripts of voice recordings show in messages.
 ///
-/// Pass an instance to [StreamChatConfigurationData.voiceTranscript]:
+/// An instance is set on [StreamChatConfigurationData.voiceTranscript]:
 ///
 /// ```dart
 /// StreamChat(
@@ -17,7 +19,12 @@ import '../../stream_chat_flutter.dart';
 /// )
 /// ```
 /// {@endtemplate}
-class StreamVoiceTranscriptConfiguration {
+///
+/// See also:
+///
+///  * [StreamVoiceTranscript], which shows a transcript with these options.
+///  * [StreamChatConfigurationData.voiceTranscript], which holds it.
+class StreamVoiceTranscriptConfiguration extends Equatable {
   /// {@macro streamVoiceTranscriptConfiguration}
   const StreamVoiceTranscriptConfiguration({
     this.characterLimit = StreamVoiceTranscript.defaultCharacterLimit,
@@ -26,13 +33,12 @@ class StreamVoiceTranscriptConfiguration {
 
   /// The number of characters of a transcript shown in a message.
   ///
-  /// A longer transcript is cut at the last whole word within the limit, with
-  /// a link that opens the full transcript. Defaults to
+  /// A longer transcript is cut, on a word boundary where it has one, with a
+  /// link that opens the full transcript. Defaults to
   /// [StreamVoiceTranscript.defaultCharacterLimit].
   final int characterLimit;
 
-  /// Whether the languages detected in a transcript are listed under its
-  /// text.
+  /// Whether a transcript lists the languages detected in it.
   ///
   /// Defaults to `false`.
   final bool showLanguages;
@@ -47,4 +53,7 @@ class StreamVoiceTranscriptConfiguration {
       showLanguages: showLanguages ?? this.showLanguages,
     );
   }
+
+  @override
+  List<Object?> get props => [characterLimit, showLanguages];
 }

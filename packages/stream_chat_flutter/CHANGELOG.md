@@ -2,13 +2,13 @@
 
 ✅ Added
 
-- Added voice message transcripts under the player, and a "Transcribe" link where the user can ask for one, shown with `StreamVoiceTranscript`.
+- Added voice message transcripts under the player, and a "Transcribe" link where the user can ask for one, shown with `StreamVoiceTranscript` and opened in full with `showStreamVoiceTranscriptSheet`.
 - Added `StreamChatConfigurationData.voiceTranscript` (`StreamVoiceTranscriptConfiguration`) for a transcript's character limit and whether it lists the detected languages.
-- Added `StreamVoiceRecordingAttachmentThemeData.transcriptStyle`, and `showTranscriptLanguages` on `StreamVoiceRecordingAttachmentPlaylist` and `VoiceRecordingAttachmentPlaylistBuilder`.
+- Added `StreamVoiceRecordingAttachmentThemeData.transcriptStyle` (`StreamVoiceTranscriptStyle`) for styling voice message transcripts.
 
 🔄 Changed
 
-- A class that implements or directly extends `Translations`, `StreamChatLocalizations` or `GlobalStreamChatLocalizations` must add the voice message transcript strings; extending `DefaultTranslations` provides them.
+- A class that implements or directly extends `Translations` or `StreamChatLocalizations` must add the voice message transcript strings; extending `DefaultTranslations` provides them.
 
 🐞 Fixed
 
