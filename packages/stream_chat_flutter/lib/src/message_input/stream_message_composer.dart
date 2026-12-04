@@ -1257,7 +1257,6 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
 
     _commandUnavailableSnackbarController = messenger.show(
       StreamSnackbar(message: Text(message), variant: .error),
-      replace: true,
     );
   }
 

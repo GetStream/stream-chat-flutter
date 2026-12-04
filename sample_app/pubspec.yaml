@@ -1,7 +1,7 @@
 name: sample_app
 description: A new Flutter project.
 publish_to: "none"
-version: 10.7.0
+version: 10.8.0
 
 # Note: The environment configuration and dependency versions are managed by Melos.
 #
@@ -44,9 +44,9 @@ dependencies:
   marionette_flutter: ^0.6.0
   path_provider_android: ">=2.2.5 <2.3.0"
   rxdart: ^0.28.0
-  stream_chat_flutter: ^10.7.0
-  stream_chat_localizations: ^10.7.0
-  stream_chat_persistence: ^10.7.0
+  stream_chat_flutter: ^10.8.0
+  stream_chat_localizations: ^10.8.0
+  stream_chat_persistence: ^10.8.0
   streaming_shared_preferences: ^2.0.0
   video_player: ^2.11.1
   yaml: ^3.1.2
