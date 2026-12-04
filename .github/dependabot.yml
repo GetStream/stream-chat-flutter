@@ -11,9 +11,9 @@ updates:
       - "/.github/actions/*"
     schedule:
       interval: "weekly"
-    # A release must be a week old before it is proposed, so a compromised one has time to be caught.
+    # A release must be four days old before it is proposed, so a compromised one has time to be caught.
     cooldown:
-      default-days: 7
+      default-days: 4
     groups:
       all-actions:
         patterns: ["*"]
@@ -28,9 +28,9 @@ updates:
     target-branch: "v11"
     schedule:
       interval: "weekly"
-    # A release must be a week old before it is proposed, so a compromised one has time to be caught.
+    # A release must be four days old before it is proposed, so a compromised one has time to be caught.
     cooldown:
-      default-days: 7
+      default-days: 4
     groups:
       all-actions:
         patterns: ["*"]
@@ -45,9 +45,9 @@ updates:
     target-branch: "v9"
     schedule:
       interval: "weekly"
-    # A release must be a week old before it is proposed, so a compromised one has time to be caught.
+    # A release must be four days old before it is proposed, so a compromised one has time to be caught.
     cooldown:
-      default-days: 7
+      default-days: 4
     groups:
       all-actions:
         patterns: ["*"]
@@ -64,7 +64,7 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 7
+      default-days: 4
     open-pull-requests-limit: 10
     groups:
       all-dependencies:

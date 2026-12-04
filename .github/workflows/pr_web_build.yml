@@ -21,7 +21,7 @@ jobs:
       github.event.action != 'unlabeled' &&
       contains(github.event.pull_request.labels.*.name, 'build') &&
       (github.event.action != 'labeled' || github.event.label.name == 'build')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     # Per job, so a run for another label leaves a running deploy alone.
     concurrency:
@@ -97,7 +97,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       ((github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'build')) ||
       (github.event.action == 'unlabeled' && github.event.label.name == 'build'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     # Shares the deploy's group, so it stops a deploy that is still running.
     concurrency:
