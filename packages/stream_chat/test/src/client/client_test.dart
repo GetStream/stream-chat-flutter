@@ -5068,6 +5068,21 @@ void main() {
       verifyNoMoreInteractions(api.message);
     });
 
+    test('transcribeMessage forwards the message id to the message API', () async {
+      const messageId = 'test-message-id';
+
+      when(() => api.message.transcribeMessage(messageId)).thenAnswer(
+        (_) async => EmptyResponse(),
+      );
+
+      final res = await client.transcribeMessage(messageId);
+
+      expect(res, isA<EmptyResponse>());
+
+      verify(() => api.message.transcribeMessage(messageId)).called(1);
+      verifyNoMoreInteractions(api.message);
+    });
+
     test('`.partialUpdateMessage`', () async {
       const messageId = 'test-message-id';
       final message = Message(id: messageId);

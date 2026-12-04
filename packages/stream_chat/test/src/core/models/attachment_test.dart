@@ -2,6 +2,7 @@ import 'package:stream_chat/src/core/api/responses.dart';
 import 'package:stream_chat/src/core/models/action.dart';
 import 'package:stream_chat/src/core/models/attachment.dart';
 import 'package:stream_chat/src/core/models/attachment_file.dart';
+import 'package:stream_chat/src/core/models/attachment_transcript.dart';
 import 'package:test/test.dart';
 
 import '../../utils.dart';
@@ -209,6 +210,110 @@ void main() {
 
         expect(attachment.type, AttachmentType.urlPreview);
         expect(attachment.toJson(), isNot(contains('type')));
+      });
+    });
+
+    group('voiceTranscript', () {
+      Map<String, Object?> voiceRecordingJson({Object? transcript}) => {
+        'type': 'voiceRecording',
+        'asset_url': 'https://cdn.example.com/voice.m4a',
+        'voice_transcript': ?transcript,
+      };
+
+      test('reads the text and languages of a transcribed recording', () {
+        final attachment = Attachment.fromJson(
+          voiceRecordingJson(
+            transcript: {
+              'status': 'completed',
+              'text': 'See you at noon',
+              'languages': [
+                {'code': 'en'},
+              ],
+            },
+          ),
+        );
+
+        expect(
+          attachment.voiceTranscript,
+          const AttachmentTranscript(
+            status: .completed,
+            text: 'See you at noon',
+            languages: [TranscriptLanguage(code: 'en')],
+          ),
+        );
+      });
+
+      test('tells a recording with no speech apart from one not transcribed', () {
+        final noSpeech = Attachment.fromJson(
+          voiceRecordingJson(transcript: {'status': 'completed'}),
+        );
+        final notTranscribed = Attachment.fromJson(voiceRecordingJson());
+
+        expect(
+          noSpeech.voiceTranscript,
+          const AttachmentTranscript(status: .completed),
+        );
+        expect(notTranscribed.voiceTranscript, isNull);
+      });
+
+      test('reads why a recording could not be transcribed', () {
+        final attachment = Attachment.fromJson(
+          voiceRecordingJson(
+            transcript: {'status': 'failed', 'error': 'too_large'},
+          ),
+        );
+
+        expect(attachment.voiceTranscript?.error, TranscriptError.tooLarge);
+      });
+
+      test('reads a failure reason the SDK does not name yet', () {
+        final attachment = Attachment.fromJson(
+          voiceRecordingJson(
+            transcript: {'status': 'failed', 'error': 'quota_exceeded'},
+          ),
+        );
+
+        expect(attachment.voiceTranscript?.error, 'quota_exceeded');
+      });
+
+      test('does not put the transcript in extraData', () {
+        final attachment = Attachment.fromJson(
+          voiceRecordingJson(transcript: {'status': 'completed', 'text': 'Hi'}),
+        );
+
+        expect(attachment.extraData, isNot(contains('voice_transcript')));
+      });
+
+      test('keeps the transcript through a database round trip', () {
+        final attachment = Attachment(
+          type: AttachmentType.voiceRecording,
+          assetUrl: 'https://cdn.example.com/voice.m4a',
+          voiceTranscript: const AttachmentTranscript(
+            status: .completed,
+            text: 'Hi',
+            languages: [TranscriptLanguage(code: 'en')],
+          ),
+        );
+
+        final restored = Attachment.fromData(attachment.toData());
+
+        expect(restored.voiceTranscript, attachment.voiceTranscript);
+      });
+
+      test('takes the transcript of the attachment merged in', () {
+        final untranscribed = Attachment(id: 'voice', type: AttachmentType.voiceRecording);
+        final transcribed = Attachment(
+          id: 'voice',
+          type: AttachmentType.voiceRecording,
+          voiceTranscript: const AttachmentTranscript(
+            status: .completed,
+            text: 'Hi',
+          ),
+        );
+
+        final merged = untranscribed.merge(transcribed);
+
+        expect(merged.voiceTranscript, transcribed.voiceTranscript);
       });
     });
   });

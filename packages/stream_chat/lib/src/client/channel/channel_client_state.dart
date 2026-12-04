@@ -256,7 +256,9 @@ class ChannelClientState {
   /// state — [message] is used as-is. Useful for local rollbacks of an
   /// optimistic update, where the caller has the full prior snapshot and
   /// doesn't want the merge falling back to the optimistic values.
-  void replaceMessage(Message message) => _updateMessages([message], update: MessageMerging.replaceUpdate);
+  void replaceMessage(Message message) {
+    return _updateMessages([message], update: MessageMerging.replaceUpdate, upsert: false);
+  }
 
   /// Cleans up all the stale error messages which requires no action.
   void cleanUpStaleErrorMessages() {

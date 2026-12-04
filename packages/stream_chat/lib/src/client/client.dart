@@ -2159,6 +2159,11 @@ class StreamChatClient {
     language,
   );
 
+  /// Transcribes the voice recordings in the message with [messageId].
+  ///
+  /// {@macro transcribeMessage}
+  Future<EmptyResponse> transcribeMessage(String messageId) => _chatApi.message.transcribeMessage(messageId);
+
   /// Creates a draft for the given [channelId] of type [channelType].
   Future<CreateDraftResponse> createDraft(
     DraftMessage draft,

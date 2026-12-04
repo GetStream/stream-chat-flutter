@@ -258,6 +258,35 @@ void main() {
     expect(fetchedMessage!.id, insertedMessages.first.id);
   });
 
+  test('keeps the transcript of a voice recording', () async {
+    const cid = 'test:Cid';
+    const transcript = AttachmentTranscript(
+      status: .completed,
+      text: 'See you at noon',
+      languages: [TranscriptLanguage(code: 'en')],
+    );
+    final message = Message(
+      id: 'testVoiceMessageId',
+      user: User(id: 'testUserId'),
+      attachments: [
+        Attachment(
+          type: AttachmentType.voiceRecording,
+          assetUrl: 'https://cdn.example.com/voice.m4a',
+          voiceTranscript: transcript,
+        ),
+      ],
+    );
+    await database.userDao.updateUsers([message.user!]);
+    await database.channelDao.updateChannels([ChannelModel(cid: cid)]);
+    await messageDao.bulkUpdateMessages({
+      cid: [message],
+    });
+
+    final fetchedMessage = await messageDao.getMessageById(message.id);
+
+    expect(fetchedMessage?.attachments.single.voiceTranscript, transcript);
+  });
+
   test('getThreadMessages', () async {
     const cid = 'test:Cid';
 
