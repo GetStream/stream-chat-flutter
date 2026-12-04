@@ -261,7 +261,7 @@ void main() {
   test('keeps the transcript of a voice recording', () async {
     const cid = 'test:Cid';
     const transcript = AttachmentTranscript(
-      status: TranscriptStatus.completed,
+      status: .completed,
       text: 'See you at noon',
       languages: [TranscriptLanguage(code: 'en')],
     );

@@ -30,11 +30,16 @@ class AttachmentTranscript extends Equatable {
   /// Creates an [AttachmentTranscript] from [json].
   factory AttachmentTranscript.fromJson(Map<String, dynamic> json) => _$AttachmentTranscriptFromJson(json);
 
+  static Object? _statusReadValue(Map<Object?, Object?> json, String key) {
+    if (json[key] case final Object status) return status;
+    return json['error'] == null ? TranscriptStatus.completed : TranscriptStatus.failed;
+  }
+
   /// The stage the transcription is at.
   ///
   /// A final transcript is [TranscriptStatus.failed] when it has an [error],
   /// and [TranscriptStatus.completed] otherwise.
-  @JsonKey(readValue: _readStatus)
+  @JsonKey(readValue: _statusReadValue)
   final TranscriptStatus status;
 
   /// The words spoken in the recording.
@@ -49,26 +54,19 @@ class AttachmentTranscript extends Equatable {
   final TranscriptError? error;
 
   /// Whether the recording is still being transcribed.
-  bool get isPending => status == TranscriptStatus.pending;
+  bool get isPending => status == .pending;
 
   /// Whether the recording could not be transcribed.
-  bool get isFailure => status == TranscriptStatus.failed;
+  bool get isFailure => status == .failed;
 
   /// Whether the recording was transcribed without any speech in it.
-  bool get hasNoSpeech => status == TranscriptStatus.completed && (text?.trim().isEmpty ?? true);
+  bool get hasNoSpeech => status == .completed && (text?.trim().isEmpty ?? true);
 
   /// Serializes this transcript to JSON.
   Map<String, dynamic> toJson() => _$AttachmentTranscriptToJson(this);
 
   @override
   List<Object?> get props => [status, text, languages, error];
-}
-
-// A transcript without a status is final: failed with an error, completed
-// otherwise.
-Object? _readStatus(Map<dynamic, dynamic> json, String key) {
-  if (json[key] case final Object status) return status;
-  return json['error'] == null ? TranscriptStatus.completed : TranscriptStatus.failed;
 }
 
 /// A language detected in a transcribed recording.

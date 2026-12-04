@@ -236,7 +236,7 @@ void main() {
         expect(
           attachment.voiceTranscript,
           const AttachmentTranscript(
-            status: TranscriptStatus.completed,
+            status: .completed,
             text: 'See you at noon',
             languages: [TranscriptLanguage(code: 'en')],
           ),
@@ -251,7 +251,7 @@ void main() {
 
         expect(
           noSpeech.voiceTranscript,
-          const AttachmentTranscript(status: TranscriptStatus.completed),
+          const AttachmentTranscript(status: .completed),
         );
         expect(notTranscribed.voiceTranscript, isNull);
       });
@@ -289,7 +289,7 @@ void main() {
           type: AttachmentType.voiceRecording,
           assetUrl: 'https://cdn.example.com/voice.m4a',
           voiceTranscript: const AttachmentTranscript(
-            status: TranscriptStatus.completed,
+            status: .completed,
             text: 'Hi',
             languages: [TranscriptLanguage(code: 'en')],
           ),
@@ -306,7 +306,7 @@ void main() {
           id: 'voice',
           type: AttachmentType.voiceRecording,
           voiceTranscript: const AttachmentTranscript(
-            status: TranscriptStatus.completed,
+            status: .completed,
             text: 'Hi',
           ),
         );
