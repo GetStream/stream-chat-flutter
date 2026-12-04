@@ -64,10 +64,9 @@ class StreamVoiceTranscript extends StatelessWidget {
   }) {
     if (transcript == null) return onTranscribe != null;
 
-    const knownStages = <TranscriptStatus>[.pending, .completed, .failed];
-    if (knownStages.contains(transcript.status)) return true;
-
-    return transcript.error != null || transcript.text != null;
+    // A stage this SDK doesn't know shows only what it carries, so it is
+    // never mistaken for a recording without speech.
+    return transcript.isPending || transcript.status == .completed || transcript.isFailure || transcript.text != null;
   }
 
   @override
@@ -87,7 +86,7 @@ class StreamVoiceTranscript extends StatelessWidget {
         label: translations.transcribeLabel,
         style: style.actionTextStyle!,
         showIcon: true,
-        onTap: onTranscribe!,
+        onTap: onTranscribe,
       ),
       _ when transcript.isPending => StreamSkeletonLoading(
         baseColor: style.transcribingBaseColor,
@@ -97,14 +96,14 @@ class StreamVoiceTranscript extends StatelessWidget {
           style: style.headerTextStyle!,
         ),
       ),
-      _ when transcript.isFailure || transcript.error != null => _TranscriptLine(
+      _ when transcript.isFailure => _TranscriptLine(
         label: translations.transcriptUnavailableLabel,
         style: style.statusTextStyle!,
       ),
       AttachmentTranscript(:final text?) when !transcript.hasNoSpeech => _TranscriptText(
         transcript: transcript,
         text: text,
-        languages: [if (showLanguages) ...transcript.languages.map((it) => it.code)],
+        showLanguages: showLanguages,
         style: style,
         characterLimit: characterLimit,
         onViewFullTranscript: onViewFullTranscript,
@@ -152,13 +151,13 @@ class _TranscriptAction extends StatelessWidget {
   const _TranscriptAction({
     required this.label,
     required this.style,
-    required this.onTap,
+    this.onTap,
     this.showIcon = false,
   });
 
   final String label;
   final TextStyle style;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool showIcon;
 
   @override
@@ -191,7 +190,7 @@ class _TranscriptText extends StatelessWidget {
   const _TranscriptText({
     required this.transcript,
     required this.text,
-    required this.languages,
+    required this.showLanguages,
     required this.style,
     required this.characterLimit,
     this.onViewFullTranscript,
@@ -199,7 +198,7 @@ class _TranscriptText extends StatelessWidget {
 
   final AttachmentTranscript transcript;
   final String text;
-  final List<String> languages;
+  final bool showLanguages;
   final StreamVoiceTranscriptStyle style;
   final int characterLimit;
   final VoidCallback? onViewFullTranscript;
@@ -227,17 +226,19 @@ class _TranscriptText extends StatelessWidget {
             ],
           ),
         ),
-        if (languages.isNotEmpty)
+        if (showLanguages && transcript.languages.isNotEmpty)
           Text(
-            translations.transcribedInLanguagesText(languages),
+            translations.transcribedInLanguagesText([...transcript.languages.map((it) => it.code)]),
             style: style.languageTextStyle,
           ),
         if (shortened != null)
           _TranscriptAction(
             label: translations.viewFullTranscriptLabel,
             style: style.actionTextStyle!,
-            onTap:
-                onViewFullTranscript ?? () => showStreamVoiceTranscriptSheet(context: context, transcript: transcript),
+            onTap: switch (onViewFullTranscript) {
+              final onViewFullTranscript? => onViewFullTranscript,
+              null => () => showStreamVoiceTranscriptSheet(context: context, transcript: transcript),
+            },
           ),
       ],
     );
@@ -302,19 +303,20 @@ class _StreamVoiceTranscriptDefaults extends StreamVoiceTranscriptStyle {
 
   final BuildContext _context;
 
+  late final _alignment = StreamMessageLayout.messageAlignmentOf(_context);
   late final StreamColorScheme _colorScheme = _context.streamColorScheme;
   late final StreamTextTheme _textTheme = _context.streamTextTheme;
 
-  late final Color _bubbleTextColor = switch (StreamMessageLayout.messageAlignmentOf(_context)) {
+  Color get _textColor => switch (_alignment) {
     .start => _colorScheme.textPrimary,
     .end => _colorScheme.brand.shade900,
   };
 
   @override
-  TextStyle get headerTextStyle => _textTheme.metadataEmphasis.copyWith(color: _bubbleTextColor);
+  TextStyle get headerTextStyle => _textTheme.metadataEmphasis.copyWith(color: _textColor);
 
   @override
-  TextStyle get textStyle => _textTheme.metadataDefault.copyWith(color: _bubbleTextColor);
+  TextStyle get textStyle => _textTheme.metadataDefault.copyWith(color: _textColor);
 
   @override
   TextStyle get statusTextStyle => _textTheme.metadataEmphasis.copyWith(color: _colorScheme.textTertiary);
@@ -326,8 +328,8 @@ class _StreamVoiceTranscriptDefaults extends StreamVoiceTranscriptStyle {
   TextStyle get languageTextStyle => _textTheme.metadataDefault.copyWith(color: _colorScheme.textTertiary);
 
   @override
-  Color get transcribingBaseColor => _bubbleTextColor.withValues(alpha: 0.4);
+  Color get transcribingBaseColor => _textColor.withValues(alpha: 0.4);
 
   @override
-  Color get transcribingHighlightColor => _bubbleTextColor;
+  Color get transcribingHighlightColor => _textColor;
 }
