@@ -96,12 +96,54 @@ void main() {
 
     expect(find.text('See you at noon'), findsOneWidget);
   });
+
+  group('with the voice transcript configuration', () {
+    const transcript = AttachmentTranscript(
+      status: TranscriptStatus.completed,
+      text: 'See you at noon',
+      languages: [TranscriptLanguage(code: 'es')],
+    );
+
+    testWidgets('cuts a transcript at the configured character limit', (tester) async {
+      final configData = StreamChatConfigurationData(
+        voiceTranscript: const StreamVoiceTranscriptConfiguration(characterLimit: 9),
+      );
+      final body = _playlist(_voiceMessage(transcript: transcript));
+      await tester.pumpWidget(_wrap(_channel(), body, configData: configData));
+      await tester.pump();
+
+      expect(find.text('See you…'), findsOneWidget);
+    });
+
+    testWidgets('lists the detected languages when configured to', (tester) async {
+      final configData = StreamChatConfigurationData(
+        voiceTranscript: const StreamVoiceTranscriptConfiguration(showLanguages: true),
+      );
+      final body = _playlist(_voiceMessage(transcript: transcript));
+      await tester.pumpWidget(_wrap(_channel(), body, configData: configData));
+      await tester.pump();
+
+      expect(find.text('Transcribed in Spanish'), findsOneWidget);
+    });
+
+    testWidgets('lets the playlist override whether languages are listed', (tester) async {
+      final configData = StreamChatConfigurationData(
+        voiceTranscript: const StreamVoiceTranscriptConfiguration(showLanguages: true),
+      );
+      final body = _playlist(_voiceMessage(transcript: transcript), showTranscriptLanguages: false);
+      await tester.pumpWidget(_wrap(_channel(), body, configData: configData));
+      await tester.pump();
+
+      expect(find.text('Transcribed in Spanish'), findsNothing);
+    });
+  });
 }
 
-Widget _playlist(Message message) {
+Widget _playlist(Message message, {bool? showTranscriptLanguages}) {
   return StreamVoiceRecordingAttachmentPlaylist(
     message: message,
     voiceRecordings: message.attachments,
+    showTranscriptLanguages: showTranscriptLanguages,
   );
 }
 
@@ -144,10 +186,11 @@ MockChannel _channel({
   return channel;
 }
 
-Widget _wrap(MockChannel channel, Widget body) {
+Widget _wrap(MockChannel channel, Widget body, {StreamChatConfigurationData? configData}) {
   return MaterialApp(
     home: StreamChat(
       client: channel.client,
+      configData: configData,
       connectivityStream: Stream.value(const [ConnectivityResult.mobile]),
       child: StreamChannel(
         channel: channel,

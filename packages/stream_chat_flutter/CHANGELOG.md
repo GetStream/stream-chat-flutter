@@ -14,6 +14,7 @@
 - Added `onPlaybackStarted` to `StreamVoiceRecordingAttachmentPlaylist`, `StreamMediaGalleryPreview`, `StreamMediaGalleryPreviewItem` and `StreamVideoPlayer`, and `onAttachmentPlaybackStarted` to `VoiceRecordingAttachmentPlaylistBuilder`, called when an attachment starts playing. A custom video player or gallery preview calls it for its videos to be marked played.
 - Added `StreamLinkHandler` and `StreamChatConfigurationData.linkHandler`, which open the links tapped in messages, link previews, file attachments and AI replies.
 - Added voice message transcripts under the player, and a "Transcribe" link where the user can ask for one, shown with `StreamVoiceTranscript`.
+- Added `StreamChatConfigurationData.voiceTranscript` (`StreamVoiceTranscriptConfiguration`) for a transcript's character limit and whether it lists the detected languages.
 - Added `StreamVoiceRecordingAttachmentThemeData.transcriptStyle`, and `showTranscriptLanguages` on `StreamVoiceRecordingAttachmentPlaylist` and `VoiceRecordingAttachmentPlaylistBuilder`.
 
 🔄 Changed

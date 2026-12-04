@@ -67,7 +67,7 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
     this.constraints,
     this.voiceRecordingTitle,
     this.onPlaybackStarted,
-    this.showTranscriptLanguages = false,
+    this.showTranscriptLanguages,
   });
 
   /// The [Message] that the voice recordings are attached to.
@@ -113,8 +113,9 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
 
   /// Whether each transcript lists the languages detected in it.
   ///
-  /// Defaults to `false`.
-  final bool showTranscriptLanguages;
+  /// If null, [StreamVoiceTranscriptConfiguration.showLanguages] of
+  /// [StreamChatConfigurationData.voiceTranscript] is used.
+  final bool? showTranscriptLanguages;
 
   // Default separator builder for the voice recording playlist.
   static Widget _defaultVoiceRecordingPlaylistSeparatorBuilder(
@@ -271,10 +272,14 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
     final onTranscribe = transcript == null ? _transcribeCallback(recording) : null;
     if (!StreamVoiceTranscript.isVisible(transcript: transcript, onTranscribe: onTranscribe)) return null;
 
+    final config = StreamChatConfiguration.maybeOf(context)?.voiceTranscript;
+    final options = config ?? const StreamVoiceTranscriptConfiguration();
+
     return StreamVoiceTranscript(
       transcript: transcript,
       onTranscribe: onTranscribe,
-      showLanguages: widget.showTranscriptLanguages,
+      showLanguages: widget.showTranscriptLanguages ?? options.showLanguages,
+      maxLength: options.characterLimit,
     );
   }
 
