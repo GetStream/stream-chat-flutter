@@ -1493,6 +1493,7 @@ const _languageNamesEs = <String, String>{
   'it': 'Italiano',
   'ja': 'Japonés',
   'jw': 'Javanés',
+  'jv': 'Javanés',
   'kn': 'Canarés',
   'kk': 'Kazajo',
   'km': 'Jemer',

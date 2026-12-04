@@ -1490,6 +1490,7 @@ const _languageNamesCa = <String, String>{
   'it': 'Italià',
   'ja': 'Japonès',
   'jw': 'Javanès',
+  'jv': 'Javanès',
   'kn': 'Kannada',
   'kk': 'Kazakh',
   'km': 'Khmer',

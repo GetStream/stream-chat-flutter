@@ -4,7 +4,7 @@
 
 - Added the scheduled message strings, including the schedule sheets, the scheduled messages banner and a failed attachment upload, for all supported locales.
 - Added the played mark strings for all supported locales.
-- Added the voice message transcript strings for all supported locales, with names for every language a transcript can be detected in.
+- Added the voice message transcript strings for all supported locales, with names for the languages transcripts report.
 
 🔄 Changed
 

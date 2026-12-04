@@ -1505,6 +1505,7 @@ const _languageNamesIt = <String, String>{
   'it': 'Italiano',
   'ja': 'Giapponese',
   'jw': 'Giavanese',
+  'jv': 'Giavanese',
   'kn': 'Kannada',
   'kk': 'Kazako',
   'km': 'Khmer',

@@ -1491,6 +1491,7 @@ const _languageNamesPt = <String, String>{
   'it': 'Italiano',
   'ja': 'Japonês',
   'jw': 'Javanês',
+  'jv': 'Javanês',
   'kn': 'Canarim',
   'kk': 'Cazaque',
   'km': 'Khmer',

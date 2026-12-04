@@ -1472,6 +1472,7 @@ const _languageNamesNo = <String, String>{
   'it': 'Italiensk',
   'ja': 'Japansk',
   'jw': 'Javanesisk',
+  'jv': 'Javanesisk',
   'kn': 'Kannada',
   'kk': 'Kasakhisk',
   'km': 'Khmer',

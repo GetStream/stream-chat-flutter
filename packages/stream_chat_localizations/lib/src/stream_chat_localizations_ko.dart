@@ -1467,6 +1467,7 @@ const _languageNamesKo = <String, String>{
   'it': '이탈리아어',
   'ja': '일본어',
   'jw': '자바어',
+  'jv': '자바어',
   'kn': '칸나다어',
   'kk': '카자흐어',
   'km': '크메르어',
