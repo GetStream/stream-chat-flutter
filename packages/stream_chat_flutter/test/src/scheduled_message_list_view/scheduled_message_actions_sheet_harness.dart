@@ -53,7 +53,7 @@ Future<List<ScheduledMessageAction?>> showActions(
 }
 
 List<String?> rowLabels(WidgetTester tester) {
-  final actions = tester.widgetList<StreamScheduledMessageActionTile>(find.byType(StreamScheduledMessageActionTile));
+  final actions = tester.widgetList<StreamScheduledMessageAction>(find.byType(StreamScheduledMessageAction));
   return [for (final action in actions) (action.label as Text).data];
 }
 

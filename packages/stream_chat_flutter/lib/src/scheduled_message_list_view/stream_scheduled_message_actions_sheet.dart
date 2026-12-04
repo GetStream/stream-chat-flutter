@@ -10,8 +10,9 @@ import '../../stream_chat_flutter.dart';
 ///
 /// [actionsBuilder] adds, removes or reorders the actions.
 ///
-/// Returns the chosen action, or null when the sheet is dismissed. Taking the
-/// action is up to the caller.
+/// Returns the chosen action, or null when the sheet is dismissed or a row
+/// without a [StreamScheduledMessageAction.value] is tapped. Taking the action
+/// is up to the caller.
 Future<ScheduledMessageAction?> showStreamScheduledMessageActionsSheet({
   required BuildContext context,
   required ScheduledMessage scheduledMessage,
