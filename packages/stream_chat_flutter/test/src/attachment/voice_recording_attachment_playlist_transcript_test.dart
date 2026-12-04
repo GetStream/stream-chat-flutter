@@ -51,7 +51,7 @@ void main() {
   });
 
   testWidgets('does not offer to transcribe a message that is still sending', (tester) async {
-    final message = _voiceMessage().copyWith(state: MessageState.sending);
+    final message = _voiceMessage().copyWith(state: .sending);
     await tester.pumpWidget(_wrap(_channel(), _playlist(message)));
     await tester.pump();
 
@@ -62,7 +62,7 @@ void main() {
     final channel = _channel();
     when(
       () => channel.transcribeMessage(any()),
-    ).thenAnswer((_) async => throw StreamChatNetworkError(ChatErrorCode.internalSystemError));
+    ).thenAnswer((_) async => throw StreamChatNetworkError(.internalSystemError));
     await tester.pumpWidget(_wrap(channel, _playlist(_voiceMessage())));
     await tester.pump();
 
@@ -74,7 +74,7 @@ void main() {
 
   testWidgets('shows the transcript of a transcribed recording', (tester) async {
     final message = _voiceMessage(
-      transcript: const AttachmentTranscript(status: TranscriptStatus.completed, text: 'See you at noon'),
+      transcript: const AttachmentTranscript(status: .completed, text: 'See you at noon'),
     );
     await tester.pumpWidget(_wrap(_channel(), _playlist(message)));
     await tester.pump();
@@ -89,7 +89,7 @@ void main() {
     await tester.pump();
 
     final transcribed = _voiceMessage(
-      transcript: const AttachmentTranscript(status: TranscriptStatus.completed, text: 'See you at noon'),
+      transcript: const AttachmentTranscript(status: .completed, text: 'See you at noon'),
     );
     await tester.pumpWidget(_wrap(channel, _playlist(transcribed)));
     await tester.pump();
@@ -99,7 +99,7 @@ void main() {
 
   group('with the voice transcript configuration', () {
     const transcript = AttachmentTranscript(
-      status: TranscriptStatus.completed,
+      status: .completed,
       text: 'See you at noon',
       languages: [TranscriptLanguage(code: 'es')],
     );
@@ -152,13 +152,13 @@ Message _voiceMessage({AttachmentTranscript? transcript}) {
     id: 'voice-note',
     createdAt: DateTime(2026, 12, 2, 9),
     user: User(id: 'han', name: 'Han Solo'),
-    state: MessageState.sent,
+    state: .sent,
     attachments: [
       Attachment(
         id: 'voice',
         type: AttachmentType.voiceRecording,
         assetUrl: 'https://cdn.example.com/voice.m4a',
-        uploadState: const UploadState.success(),
+        uploadState: const .success(),
         voiceTranscript: transcript,
         extraData: {
           'duration': 4,
@@ -171,7 +171,7 @@ Message _voiceMessage({AttachmentTranscript? transcript}) {
 
 MockChannel _channel({
   ChannelConfig? config,
-  List<ChannelCapability> ownCapabilities = const [ChannelCapability.transcribeVoiceMessage],
+  List<ChannelCapability> ownCapabilities = const [.transcribeVoiceMessage],
 }) {
   final client = MockClient();
   final clientState = MockClientState();

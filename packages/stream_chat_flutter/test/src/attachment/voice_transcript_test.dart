@@ -42,21 +42,21 @@ void main() {
   });
 
   testWidgets('shows a transcript that is on its way as transcribing', (tester) async {
-    const pending = AttachmentTranscript(status: TranscriptStatus.pending);
+    const pending = AttachmentTranscript(status: .pending);
     await tester.pumpWidget(_wrap(const StreamVoiceTranscript(transcript: pending)));
 
     expect(find.text('Transcribing…'), findsOneWidget);
   });
 
   testWidgets('shows a failed transcript as unavailable', (tester) async {
-    const failed = AttachmentTranscript(status: TranscriptStatus.failed, error: TranscriptError.tooLarge);
+    const failed = AttachmentTranscript(status: .failed, error: .tooLarge);
     await tester.pumpWidget(_wrap(const StreamVoiceTranscript(transcript: failed)));
 
     expect(find.text('Transcript unavailable'), findsOneWidget);
   });
 
   testWidgets('shows a recording without speech as such', (tester) async {
-    const noSpeech = AttachmentTranscript(status: TranscriptStatus.completed);
+    const noSpeech = AttachmentTranscript(status: .completed);
     await tester.pumpWidget(_wrap(const StreamVoiceTranscript(transcript: noSpeech)));
 
     expect(find.text('No speech detected'), findsOneWidget);
@@ -97,7 +97,7 @@ Widget _transcript({
 }) {
   return StreamVoiceTranscript(
     transcript: AttachmentTranscript(
-      status: TranscriptStatus.completed,
+      status: .completed,
       text: text,
       languages: [for (final code in languages) TranscriptLanguage(code: code)],
     ),

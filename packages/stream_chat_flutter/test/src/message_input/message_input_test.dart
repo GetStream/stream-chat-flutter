@@ -1105,7 +1105,7 @@ void main() {
                 Attachment(
                   type: AttachmentType.voiceRecording,
                   assetUrl: url,
-                  uploadState: const UploadState.success(),
+                  uploadState: const .success(),
                   voiceTranscript: transcript,
                 ),
               ],
@@ -1139,7 +1139,7 @@ void main() {
               type: EventType.messageUpdated,
               message: voiceNote(
                 url: 'https://cdn.example.com/voice.m4a?Signature=b',
-                transcript: const AttachmentTranscript(status: TranscriptStatus.completed, text: 'Hi'),
+                transcript: const AttachmentTranscript(status: .completed, text: 'Hi'),
               ),
             ),
           );

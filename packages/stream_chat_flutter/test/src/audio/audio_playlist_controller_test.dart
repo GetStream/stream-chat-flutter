@@ -140,7 +140,7 @@ void main() {
               key: 'old',
               uri: Uri.parse('https://cdn.example.com/voice.m4a?Signature=a'),
               position: const Duration(seconds: 3),
-              state: TrackState.playing,
+              state: .playing,
             ),
           ],
         );

@@ -64,11 +64,7 @@ class StreamVoiceTranscript extends StatelessWidget {
   }) {
     if (transcript == null) return onTranscribe != null;
 
-    const knownStages = [
-      TranscriptStatus.pending,
-      TranscriptStatus.completed,
-      TranscriptStatus.failed,
-    ];
+    const knownStages = <TranscriptStatus>[.pending, .completed, .failed];
     if (knownStages.contains(transcript.status)) return true;
 
     return transcript.error != null || transcript.text != null;
@@ -120,7 +116,7 @@ class StreamVoiceTranscript extends StatelessWidget {
     };
 
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(spacing.sm, spacing.xxs, spacing.sm, spacing.sm),
+      padding: .fromSTEB(spacing.sm, spacing.xxs, spacing.sm, spacing.sm),
       child: content,
     );
   }
@@ -285,7 +281,7 @@ Future<void> showStreamVoiceTranscriptSheet({
             Flexible(
               child: SingleChildScrollView(
                 controller: scrollController,
-                padding: EdgeInsetsDirectional.fromSTEB(spacing.md, 0, spacing.md, spacing.md),
+                padding: .fromSTEB(spacing.md, 0, spacing.md, spacing.md),
                 child: Text(
                   transcript.text ?? '',
                   style: textTheme.bodyDefault.copyWith(color: colorScheme.textPrimary),

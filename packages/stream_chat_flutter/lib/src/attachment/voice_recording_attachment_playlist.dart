@@ -293,7 +293,7 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
 
     final message = widget.message;
     if (!message.state.isCompleted) return null;
-    if (![MessageType.regular, MessageType.reply].contains(message.type)) return null;
+    if (!<MessageType>[.regular, .reply].contains(message.type)) return null;
     if (!recording.uploadState.isSuccess) return null;
 
     return () => _transcribe(channel, message);
