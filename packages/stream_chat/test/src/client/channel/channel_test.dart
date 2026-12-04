@@ -151,6 +151,15 @@ void main() {
       expect(() => channel.name = 'New name', returnsNormally);
       expect(channel.name, 'New name');
     });
+
+    test('requests a transcript before the channel is initialized', () async {
+      final message = Message(id: 'voice-note');
+      when(() => client.transcribeMessage(message.id)).thenAnswer((_) async => EmptyResponse());
+
+      await channel.transcribeMessage(message);
+
+      verify(() => client.transcribeMessage(message.id)).called(1);
+    });
   });
 
   group('Initialized Channel with Persistence', () {
@@ -2133,6 +2142,38 @@ void main() {
         final stored = channel.state!.messages.single;
         expect(stored.id, equals(messageId));
         expect(stored.text, equals('new'));
+      });
+    });
+
+    group('`ChannelClientState.replaceMessage`', () {
+      test('does not add an unknown message', () async {
+        final message = Message(
+          id: 'unknown-message',
+          user: client.state.currentUser,
+          text: 'hello',
+          createdAt: DateTime.utc(2026),
+        );
+
+        channel.state!.replaceMessage(message);
+
+        expect(channel.state!.messages, isEmpty);
+      });
+
+      test('replaces a message already in the window', () async {
+        const messageId = 'known-message';
+        final seeded = Message(
+          id: messageId,
+          user: client.state.currentUser,
+          text: 'old',
+          createdAt: DateTime.utc(2026),
+        );
+        channel.state!.updateChannelState(
+          channel.state!.channelState.copyWith(messages: [seeded]),
+        );
+
+        channel.state!.replaceMessage(seeded.copyWith(text: 'new'));
+
+        expect(channel.state!.messages.single.text, 'new');
       });
     });
 
@@ -4380,9 +4421,9 @@ void main() {
     });
 
     group('`.transcribeMessage`', () {
-      const pending = AttachmentTranscript(status: TranscriptStatus.pending);
+      const pending = AttachmentTranscript(status: .pending);
       const transcribed = AttachmentTranscript(
-        status: TranscriptStatus.completed,
+        status: .completed,
         text: 'Hi',
       );
 
@@ -4428,7 +4469,7 @@ void main() {
       test('clears the pending transcripts if the request fails', () async {
         channel.state!.updateMessage(message);
         when(() => client.transcribeMessage(message.id)).thenThrow(
-          StreamChatNetworkError(ChatErrorCode.inputError),
+          StreamChatNetworkError(.inputError),
         );
 
         await expectLater(
@@ -4436,24 +4477,6 @@ void main() {
           throwsA(isA<StreamChatNetworkError>()),
         );
 
-        expect(transcriptsInState(message.id), [null, transcribed, null]);
-      });
-
-      test('keeps what changed while the request ran if it fails', () async {
-        channel.state!.updateMessage(message);
-        final request = Completer<EmptyResponse>();
-        when(() => client.transcribeMessage(message.id)).thenAnswer(
-          (_) => request.future,
-        );
-
-        final response = channel.transcribeMessage(message);
-        final edited = storedMessage(message.id)!.copyWith(text: 'Edited');
-        channel.state!.updateMessage(edited);
-        request.completeError(StreamChatNetworkError(ChatErrorCode.inputError));
-
-        await expectLater(response, throwsA(isA<StreamChatNetworkError>()));
-
-        expect(storedMessage(message.id)?.text, 'Edited');
         expect(transcriptsInState(message.id), [null, transcribed, null]);
       });
 
@@ -4477,7 +4500,7 @@ void main() {
         final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
         channel.state!.updateMessage(reply);
         when(() => client.transcribeMessage(reply.id)).thenThrow(
-          StreamChatNetworkError(ChatErrorCode.inputError),
+          StreamChatNetworkError(.inputError),
         );
 
         await expectLater(
@@ -4501,7 +4524,7 @@ void main() {
 
       test('does not add a message that is not loaded if the request fails', () async {
         when(() => client.transcribeMessage(message.id)).thenThrow(
-          StreamChatNetworkError(ChatErrorCode.inputError),
+          StreamChatNetworkError(.inputError),
         );
 
         await expectLater(

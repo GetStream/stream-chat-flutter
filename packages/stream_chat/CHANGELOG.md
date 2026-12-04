@@ -4,6 +4,10 @@
 
 - Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`.
 
+🐞 Fixed
+
+- Fixed `ChannelClientState.replaceMessage` adding a message the state didn't have, which a failed reaction could do.
+
 ## 10.8.0
 
 ✅ Added
