@@ -100,6 +100,28 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('showStreamScheduledMessageActionsSheet closes and resolves null when an app action is tapped', (
+    tester,
+  ) async {
+    final results = await showActions(
+      tester,
+      fakeScheduledMessage(),
+      actionsBuilder: (context, defaultActions) => [
+        ...defaultActions,
+        StreamScheduledMessageAction(
+          label: const Text('Share'),
+          onTap: () {},
+        ),
+      ],
+    );
+
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StreamScheduledMessageAction), findsNothing);
+    expect(results, [null]);
+  });
+
   testWidgets("StreamScheduledMessageAction can't be tapped when disabled", (tester) async {
     var taps = 0;
     await showActions(

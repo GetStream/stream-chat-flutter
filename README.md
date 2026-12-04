@@ -24,7 +24,11 @@
   <sub>What each package adds to an empty release app: the arm64 APK on Android, the uncompressed <code>Runner.app</code> on iOS, so the two platforms aren't comparable. See <a href="metrics/sdk_size">metrics/sdk_size</a>.</sub>
 </p>
 
-V10 brings a modern redesign, a unified design system shared across all Stream SDK platforms, and improved developer experience.
+## Current Version
+
+**v10** is the current major version. It brings a modern redesign, a unified design system shared across all Stream SDK platforms, and improved developer experience. Read the [v10 documentation](https://getstream.io/chat/docs/sdk/flutter/), find the latest release on the [releases page](https://github.com/GetStream/stream-chat-flutter/releases), and follow the [migration guide](https://getstream.io/chat/docs/sdk/flutter/guides/migration-guide-10-0/) to upgrade from v9.
+
+Newer features include polls, pinned messages, voice messages, a thread list, drafts, message reminders, static and live location sharing, and AI assistant streaming responses. See [Features](#features) for the full list.
 
 **Quick Links**
 

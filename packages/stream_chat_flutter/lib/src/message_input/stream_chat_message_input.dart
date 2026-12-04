@@ -167,7 +167,6 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
     if (message == null || message.isEmpty) return messenger?.removeCurrent();
 
     final controller = messenger?.show(
-      replace: true,
       StreamSnackbar(
         message: Text(message),
         onVisible: () => StreamSemanticsAnnouncer.announce(context, message),

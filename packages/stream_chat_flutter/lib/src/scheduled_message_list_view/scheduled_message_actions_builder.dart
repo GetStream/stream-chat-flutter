@@ -109,9 +109,9 @@ class StreamScheduledMessageActionsBuilder {
 
 /// A row of the scheduled message actions sheet.
 ///
-/// Tapping it closes the sheet, which resolves to its [value], then calls
-/// [onTap]. An app's own action leaves [value] null and handles the tap in
-/// [onTap]:
+/// Tapping it closes the route it's in, so it only belongs in that sheet. The
+/// sheet resolves to [value], then [onTap] is called. An app's own action
+/// leaves [value] null and handles the tap in [onTap]:
 ///
 /// ```dart
 /// StreamScheduledMessageAction(
