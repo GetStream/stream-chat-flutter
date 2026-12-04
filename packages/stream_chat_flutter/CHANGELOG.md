@@ -2,8 +2,25 @@
 
 ✅ Added
 
+- Added voice message transcripts under the player, and a "Transcribe" link where the user can ask for one, shown with `StreamVoiceTranscript`.
+- Added `StreamChatConfigurationData.voiceTranscript` (`StreamVoiceTranscriptConfiguration`) for a transcript's character limit and whether it lists the detected languages.
+- Added `StreamVoiceRecordingAttachmentThemeData.transcriptStyle`, and `showTranscriptLanguages` on `StreamVoiceRecordingAttachmentPlaylist` and `VoiceRecordingAttachmentPlaylistBuilder`.
+
+🔄 Changed
+
+- A class that implements or directly extends `Translations`, `StreamChatLocalizations` or `GlobalStreamChatLocalizations` must add the voice message transcript strings; extending `DefaultTranslations` provides them.
+
+🐞 Fixed
+
+- Fixed a playing voice recording stopping when its message is updated with the same recording.
+
+## 10.8.0
+
+✅ Added
+
 - Added `StreamScheduledMessageListView` to list the current user's scheduled messages.
-- Added `showStreamScheduledMessageActionsSheet` to act on a scheduled message.
+- Added `showStreamScheduledMessageActionsSheet` to act on a scheduled message, with an app's own actions added as
+  `StreamScheduledMessageAction` rows.
 - Added `showStreamScheduleMessageSheet` and `showStreamScheduleTimeSheet`, to pick when a message is sent.
 - Added `StreamScheduledMessagesBanner`, which counts a channel's or thread's scheduled messages, themed with `StreamScheduledMessagesBannerTheme` and `StreamScheduledMessagesBannerThemeData`, and replaceable through the `scheduledMessagesBanner` component builder.
 - Added `onScheduledMessagesBannerTap` to `StreamChannelPage` and `StreamThreadPage`.
@@ -13,22 +30,21 @@
 - Added marking another user's voice recording or video as played once the current user plays it from a message.
 - Added `onPlaybackStarted` to `StreamVoiceRecordingAttachmentPlaylist`, `StreamMediaGalleryPreview`, `StreamMediaGalleryPreviewItem` and `StreamVideoPlayer`, and `onAttachmentPlaybackStarted` to `VoiceRecordingAttachmentPlaylistBuilder`, called when an attachment starts playing. A custom video player or gallery preview calls it for its videos to be marked played.
 - Added `StreamLinkHandler` and `StreamChatConfigurationData.linkHandler`, which open the links tapped in messages, link previews, file attachments and AI replies.
-- Added voice message transcripts under the player, and a "Transcribe" link where the user can ask for one, shown with `StreamVoiceTranscript`.
-- Added `StreamChatConfigurationData.voiceTranscript` (`StreamVoiceTranscriptConfiguration`) for a transcript's character limit and whether it lists the detected languages.
-- Added `StreamVoiceRecordingAttachmentThemeData.transcriptStyle`, and `showTranscriptLanguages` on `StreamVoiceRecordingAttachmentPlaylist` and `VoiceRecordingAttachmentPlaylistBuilder`.
 
 🔄 Changed
 
+- A new snackbar replaces the one showing instead of waiting behind it, and a snackbar's margin is 16 pixels, up from 12.
 - A video attachment's thumbnail is generated from its local file when it has one, and otherwise from its `asset_url`, which is only fetched over `http` or `https`.
-- `StreamChannelPage` and `StreamThreadPage` show the scheduled messages banner above their composer, and schedule the message, uploading its attachments first, on a long press of send, in channels where the user can schedule messages. Turn both off with `StreamChatConfigurationData.scheduledMessagesEnabled`.
+- `StreamChannelPage` and `StreamThreadPage` show the scheduled messages banner floating above their composer, and schedule the message, uploading its attachments first, on a long press of send, in channels where the user can schedule messages. Turn both off with `StreamChatConfigurationData.scheduledMessagesEnabled`.
 - A class that implements or directly extends `Translations` or `AccessibilityTranslations` must add the scheduled message strings; extending `DefaultTranslations` or `DefaultAccessibilityTranslations` provides them.
-- A class that implements or directly extends `Translations`, `StreamChatLocalizations` or `GlobalStreamChatLocalizations` must add `messagePlayedLabel`, `messagePlayedByLabel` and the voice message transcript strings; extending `DefaultTranslations` provides them.
+- A class that implements or directly extends `Translations`, `StreamChatLocalizations` or `GlobalStreamChatLocalizations` must add `messagePlayedLabel` and `messagePlayedByLabel`; extending `DefaultTranslations` provides them.
 - `StreamMessageComposer` keeps its content when its draft is updated on another device while it is open.
 - The current user's messages show "Edited" before the delivery status and timestamp, mirroring other users' messages.
 - Text in Stream components follows the app's font family.
 - Reaction detail sheet and system attachment picker rows are shorter, with 20px icons, matching the design.
 - Allowed `gal` 3.x alongside 2.x (`>=2.3.2 <4.0.0`). gal 3 requires iOS 13 and Android API 24.
 - Tapping a link opens only `http`, `https`, `mailto` and `tel` links by default, and shows the "can't open" snack bar for others. To open more, pass `StreamLinkHandler(schemes: {...StreamLinkHandler.defaultSchemes, 'sms'})` as `linkHandler`.
+- `stream_core_flutter` now resolves to 0.5.5 or later (`^0.5.5`), and `stream_thumbnail` to 0.3.0 or later (`^0.3.0`).
 
 ⚠️ Deprecated
 
@@ -36,11 +52,11 @@
 
 🐞 Fixed
 
-- Fixed a playing voice recording stopping when its message is updated with the same recording.
 - Fixed dark sheets turning lighter with elevation.
 - Fixed link previews opening a different link than the one they show.
 - Fixed `StreamMessageComposer` refilling a cleared or edited draft when the server's copy of the earlier draft arrived late.
 - Fixed `StreamMessageComposer` and `StreamMentionAutocompleteOptions` showing no user suggestions when `mentionAllAppUsers` is enabled without a `client`.
+- Fixed network images being decoded larger than they are shown.
 
 ## 10.7.0
 

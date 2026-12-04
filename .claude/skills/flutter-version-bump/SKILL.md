@@ -3,7 +3,7 @@ name: flutter-version-bump
 description: >
   Adopt a new Flutter stable release in this monorepo — diagnose and fix the analyze, format, golden, and build
   failures a new toolchain introduces, then raise the published minimum Flutter/Dart floor to the SDK's
-  "latest stable − 1" policy. Use when CI suddenly goes red after a Flutter release, when
+  "latest stable − 1" policy. Use when a new Flutter stable is out and CI should move to it, when
   `dart analyze --fatal-infos` reports diagnostics that did not exist before, when goldens drift after upgrading,
   or when asked to "support Flutter X" or "bump the min Flutter version".
 allowed-tools:
@@ -22,7 +22,7 @@ they produce different diffs, different review burdens, and only one of them is 
 
 | Track | Goal | Scope | Consumer impact | Reference PR |
 |---|---|---|---|---|
-| **A — Compat** (first) | Make CI green on the new stable | Source fixes, lint config, goldens, CI/Android/iOS floors | None | [#2667](https://github.com/GetStream/stream-chat-flutter/pull/2667) |
+| **A — Compat** (first) | Move CI to the new stable and make it green | The `setup-flutter` pin, source fixes, lint config, goldens, CI/Android/iOS floors | None | [#2667](https://github.com/GetStream/stream-chat-flutter/pull/2667) |
 | **B — Floor raise** (policy-driven) | Move the minimum to latest − 1 | 13 pubspecs + `.fvmrc` + `legacy_version_analyze.yml` + 5 CHANGELOGs + newly-activated lints | Apps below the floor stop resolving | [#2721](https://github.com/GetStream/stream-chat-flutter/pull/2721) |
 
 The repo does **not** treat a floor raise as a breaking change: no `!` in the commit/PR title, and the CHANGELOG
@@ -47,19 +47,14 @@ Three version knobs move together on a floor raise, and they are all the *floor*
 | `.fvmrc` | the new floor — local dev builds against the minimum, so newer APIs get caught |
 | `legacy_version_analyze.yml` `flutter_version` | the new floor — this job *is* the floor's regression test |
 
-## Why CI breaks the day a Flutter stable ships
+## How CI adopts a new stable
 
-`.github/actions/setup-flutter/action.yml` pins:
-
-```yaml
-flutter-version: "3.x"
-channel: stable
-```
-
-Every job that uses it — `analyze`, `format`, `test`, `build` in `stream_flutter_workflow.yml`, plus both jobs in
-`update_goldens.yml` — **auto-adopts the new stable within hours of release**. `.fvmrc` (local) and
-`legacy_version_analyze.yml` (the N-1 canary) do *not* follow it. So the first symptom is always "CI went red and
-nobody changed anything", while every local machine still passes.
+The `flutter-version` default in `.github/actions/setup-flutter/action.yml` pins the stable every job runs.
+Every job that uses it — `analyze`, `format`, `test`, `build` in `stream_flutter_workflow.yml`, both jobs in
+`update_goldens.yml`, and the SDK size jobs — stays on that version until a pull request moves it. A new stable
+never turns CI red on its own: Track A *is* the pull request that moves the pin, so its failures, its golden
+diffs and its size report all belong to the upgrade alone. Only `beta_version_analyze.yml` (the newest beta) and
+`legacy_version_analyze.yml` (the floor) set their own version; `.fvmrc` (local) is the floor too.
 
 `melos run analyze` runs `dart analyze --fatal-infos`. New SDKs ship new diagnostics as **infos and warnings**,
 which `--fatal-infos` turns into hard failures. That is why an SDK bump hurts here more than in a typical repo.
@@ -97,6 +92,9 @@ Never branch a toolchain bump off a feature branch. Bootstrap rewrites lockfiles
 git fetch origin
 git checkout -b chore/flutter-<version> origin/master
 ```
+
+Then move the pin: set `flutter-version` in `.github/actions/setup-flutter/action.yml` to the new stable. Every
+job on the branch, `update_goldens.yml` included, runs whatever that file says.
 
 ## Step 2 — Install the new SDK side by side
 
@@ -308,7 +306,8 @@ git pull    # pick up the bot's "chore: Update Goldens" commit
 ```
 
 Use `target=docs` for `docs/**` (macOS runner, `goldens/macos/`) and `target=both` when both moved. The workflow
-installs Flutter via `flutter-version: "3.x"`, so it regenerates against the **new** stable automatically.
+installs Flutter from the branch's `setup-flutter` pin, so it regenerates against the **new** stable once Step 1
+moved it.
 
 Two consequences to state plainly when you report:
 

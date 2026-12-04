@@ -2,13 +2,22 @@
 
 ✅ Added
 
-- Added the scheduled message strings, including the schedule sheets, the scheduled messages banner and a failed attachment upload, for all supported locales.
-- Added the played mark strings for all supported locales.
 - Added the voice message transcript strings for all supported locales, with names for the languages transcripts report.
 
 🔄 Changed
 
-- A language added by subclassing `GlobalStreamChatLocalizations` must add the scheduled message, played mark and voice message transcript strings.
+- A language added by subclassing `GlobalStreamChatLocalizations` must add the voice message transcript strings.
+
+## 10.8.0
+
+✅ Added
+
+- Added the scheduled message strings, including the schedule sheets, the scheduled messages banner and a failed attachment upload, for all supported locales.
+- Added the played mark strings for all supported locales.
+
+🔄 Changed
+
+- A language added by subclassing `GlobalStreamChatLocalizations` must add the scheduled message and played mark strings.
 
 ## 10.7.0
 

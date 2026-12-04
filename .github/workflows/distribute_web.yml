@@ -105,7 +105,7 @@ jobs:
 
       - name: 🎯 Target
         id: target
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-target@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
         with:
           app: chat
           flavor: ${{ needs.flavor.outputs.flavor }}
@@ -119,7 +119,7 @@ jobs:
           flutter build web --release "${args[@]}"
 
       - name: 🚀 Deploy
-        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+        uses: GetStream/stream-core-flutter/.github/actions/flutter-web-deploy@2ef19f3cc854490fa15e6b59e52fe815b9e13141 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}

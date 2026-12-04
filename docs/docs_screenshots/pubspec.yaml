@@ -18,7 +18,7 @@ dependencies:
   flutter:
     sdk: flutter
   record: ">=6.2.0 <8.0.0"
-  stream_chat_flutter: ^10.7.0
+  stream_chat_flutter: ^10.8.0
   stream_core_flutter: ^0.5.5
 
 dev_dependencies:
