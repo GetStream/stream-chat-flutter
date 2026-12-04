@@ -279,7 +279,7 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
       transcript: transcript,
       onTranscribe: onTranscribe,
       showLanguages: widget.showTranscriptLanguages ?? options.showLanguages,
-      maxLength: options.characterLimit,
+      characterLimit: options.characterLimit,
     );
   }
 

@@ -9,7 +9,7 @@ import '../../stream_chat_flutter.dart';
 ///  * null: a "Transcribe" link when [onTranscribe] is set, or nothing.
 ///  * pending: "Transcribing…".
 ///  * failed: "Transcript unavailable".
-///  * with text: the text, cut at [maxLength] characters on a word, with a
+///  * with text: the text, cut at [characterLimit] characters on a word, with a
 ///    "View full transcript" link when it was cut.
 ///  * without text: "No speech detected".
 ///
@@ -25,7 +25,7 @@ class StreamVoiceTranscript extends StatelessWidget {
     this.onTranscribe,
     this.onViewFullTranscript,
     this.showLanguages = false,
-    this.maxLength = defaultMaxLength,
+    this.characterLimit = defaultCharacterLimit,
   });
 
   /// The transcript to show, or null to show none.
@@ -48,11 +48,11 @@ class StreamVoiceTranscript extends StatelessWidget {
 
   /// The number of characters shown before the transcript is cut.
   ///
-  /// Defaults to [defaultMaxLength].
-  final int maxLength;
+  /// Defaults to [defaultCharacterLimit].
+  final int characterLimit;
 
-  /// The default [maxLength].
-  static const int defaultMaxLength = 400;
+  /// The default [characterLimit].
+  static const int defaultCharacterLimit = 400;
 
   /// Whether a transcript with these values shows anything.
   ///
@@ -110,7 +110,7 @@ class StreamVoiceTranscript extends StatelessWidget {
         text: text,
         languages: [if (showLanguages) ...transcript.languages.map((it) => it.code)],
         style: style,
-        maxLength: maxLength,
+        characterLimit: characterLimit,
         onViewFullTranscript: onViewFullTranscript,
       ),
       _ => _TranscriptLine(
@@ -197,7 +197,7 @@ class _TranscriptText extends StatelessWidget {
     required this.text,
     required this.languages,
     required this.style,
-    required this.maxLength,
+    required this.characterLimit,
     this.onViewFullTranscript,
   });
 
@@ -205,7 +205,7 @@ class _TranscriptText extends StatelessWidget {
   final String text;
   final List<String> languages;
   final StreamVoiceTranscriptStyle style;
-  final int maxLength;
+  final int characterLimit;
   final VoidCallback? onViewFullTranscript;
 
   @override
@@ -213,7 +213,7 @@ class _TranscriptText extends StatelessWidget {
     final spacing = context.streamSpacing;
     final translations = context.translations;
 
-    final shortened = _shortenTranscript(text, maxLength: maxLength);
+    final shortened = _shortenTranscript(text, characterLimit: characterLimit);
 
     return Column(
       spacing: spacing.xxs,
@@ -231,6 +231,11 @@ class _TranscriptText extends StatelessWidget {
             ],
           ),
         ),
+        if (languages.isNotEmpty)
+          Text(
+            translations.transcribedInLanguagesText(languages),
+            style: style.languageTextStyle,
+          ),
         if (shortened != null)
           _TranscriptAction(
             label: translations.viewFullTranscriptLabel,
@@ -238,24 +243,19 @@ class _TranscriptText extends StatelessWidget {
             onTap:
                 onViewFullTranscript ?? () => showStreamVoiceTranscriptSheet(context: context, transcript: transcript),
           ),
-        if (languages.isNotEmpty)
-          Text(
-            translations.transcribedInLanguagesText(languages),
-            style: style.languageTextStyle,
-          ),
       ],
     );
   }
 }
 
-// Cuts [text] to at most [maxLength] characters, ending on a whole word, or
-// returns null when it fits. Text without spaces, such as Japanese, is cut at
-// [maxLength] characters.
-String? _shortenTranscript(String text, {required int maxLength}) {
+// Cuts [text] to at most [characterLimit] characters, ending on a whole
+// word, or returns null when it fits. Text without spaces, such as Japanese,
+// is cut at [characterLimit] characters.
+String? _shortenTranscript(String text, {required int characterLimit}) {
   final characters = text.characters;
-  if (characters.length <= maxLength) return null;
+  if (characters.length <= characterLimit) return null;
 
-  final head = characters.take(maxLength).string;
+  final head = characters.take(characterLimit).string;
   final wordEnd = head.lastIndexOf(RegExp(r'\s'));
   final cut = wordEnd > 0 ? head.substring(0, wordEnd) : head;
 

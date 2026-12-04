@@ -14,19 +14,19 @@ void main() {
   });
 
   testWidgets('cuts a long transcript after its last whole word', (tester) async {
-    await tester.pumpWidget(_wrap(_transcript(text: 'See you at noon', maxLength: 9)));
+    await tester.pumpWidget(_wrap(_transcript(text: 'See you at noon', characterLimit: 9)));
 
     expect(find.text('See you…'), findsOneWidget);
   });
 
   testWidgets('cuts a transcript without spaces at the limit', (tester) async {
-    await tester.pumpWidget(_wrap(_transcript(text: '明日の正午に会いましょう', maxLength: 5)));
+    await tester.pumpWidget(_wrap(_transcript(text: '明日の正午に会いましょう', characterLimit: 5)));
 
     expect(find.text('明日の正午…'), findsOneWidget);
   });
 
   testWidgets('never splits a character made of several code points', (tester) async {
-    await tester.pumpWidget(_wrap(_transcript(text: '👋🏽👋🏽👋🏽', maxLength: 2)));
+    await tester.pumpWidget(_wrap(_transcript(text: '👋🏽👋🏽👋🏽', characterLimit: 2)));
 
     expect(find.text('👋🏽👋🏽…'), findsOneWidget);
   });
@@ -77,13 +77,23 @@ void main() {
 
     expect(find.text('Transcribed in Spanish, English'), findsOneWidget);
   });
+
+  testWidgets('lists the languages above the link to the full transcript', (tester) async {
+    await tester.pumpWidget(
+      _wrap(_transcript(text: 'See you at noon', languages: ['en'], showLanguages: true, characterLimit: 9)),
+    );
+
+    final languages = tester.getTopLeft(find.text('Transcribed in English'));
+    final link = tester.getTopLeft(find.text('View full transcript'));
+    expect(languages.dy, lessThan(link.dy));
+  });
 }
 
 Widget _transcript({
   required String text,
   List<String> languages = const [],
   bool showLanguages = false,
-  int maxLength = StreamVoiceTranscript.defaultMaxLength,
+  int characterLimit = StreamVoiceTranscript.defaultCharacterLimit,
 }) {
   return StreamVoiceTranscript(
     transcript: AttachmentTranscript(
@@ -92,7 +102,7 @@ Widget _transcript({
       languages: [for (final code in languages) TranscriptLanguage(code: code)],
     ),
     showLanguages: showLanguages,
-    maxLength: maxLength,
+    characterLimit: characterLimit,
   );
 }
 

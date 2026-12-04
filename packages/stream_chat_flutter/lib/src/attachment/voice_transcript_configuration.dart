@@ -20,7 +20,7 @@ import '../../stream_chat_flutter.dart';
 class StreamVoiceTranscriptConfiguration {
   /// {@macro streamVoiceTranscriptConfiguration}
   const StreamVoiceTranscriptConfiguration({
-    this.characterLimit = StreamVoiceTranscript.defaultMaxLength,
+    this.characterLimit = StreamVoiceTranscript.defaultCharacterLimit,
     this.showLanguages = false,
   }) : assert(characterLimit >= 0, 'characterLimit must not be negative');
 
@@ -28,7 +28,7 @@ class StreamVoiceTranscriptConfiguration {
   ///
   /// A longer transcript is cut at the last whole word within the limit, with
   /// a link that opens the full transcript. Defaults to
-  /// [StreamVoiceTranscript.defaultMaxLength].
+  /// [StreamVoiceTranscript.defaultCharacterLimit].
   final int characterLimit;
 
   /// Whether the languages detected in a transcript are listed under its
