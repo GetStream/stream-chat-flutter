@@ -56,6 +56,11 @@ mixin _$StreamVoiceRecordingAttachmentThemeData {
         b.waveformStyle,
         t,
       ),
+      transcriptStyle: StreamVoiceTranscriptStyle.lerp(
+        a.transcriptStyle,
+        b.transcriptStyle,
+        t,
+      ),
     );
   }
 
@@ -66,6 +71,7 @@ mixin _$StreamVoiceRecordingAttachmentThemeData {
     StreamButtonThemeStyle? controlButtonStyle,
     StreamPlaybackSpeedToggleStyle? speedToggleStyle,
     StreamAudioWaveformThemeData? waveformStyle,
+    StreamVoiceTranscriptStyle? transcriptStyle,
   }) {
     final _this = (this as StreamVoiceRecordingAttachmentThemeData);
 
@@ -77,6 +83,7 @@ mixin _$StreamVoiceRecordingAttachmentThemeData {
       controlButtonStyle: controlButtonStyle ?? _this.controlButtonStyle,
       speedToggleStyle: speedToggleStyle ?? _this.speedToggleStyle,
       waveformStyle: waveformStyle ?? _this.waveformStyle,
+      transcriptStyle: transcriptStyle ?? _this.transcriptStyle,
     );
   }
 
@@ -112,6 +119,9 @@ mixin _$StreamVoiceRecordingAttachmentThemeData {
       waveformStyle:
           _this.waveformStyle?.merge(other.waveformStyle) ??
           other.waveformStyle,
+      transcriptStyle:
+          _this.transcriptStyle?.merge(other.transcriptStyle) ??
+          other.transcriptStyle,
     );
   }
 
@@ -133,7 +143,8 @@ mixin _$StreamVoiceRecordingAttachmentThemeData {
         _other.activeDurationTextStyle == _this.activeDurationTextStyle &&
         _other.controlButtonStyle == _this.controlButtonStyle &&
         _other.speedToggleStyle == _this.speedToggleStyle &&
-        _other.waveformStyle == _this.waveformStyle;
+        _other.waveformStyle == _this.waveformStyle &&
+        _other.transcriptStyle == _this.transcriptStyle;
   }
 
   @override
@@ -148,6 +159,7 @@ mixin _$StreamVoiceRecordingAttachmentThemeData {
       _this.controlButtonStyle,
       _this.speedToggleStyle,
       _this.waveformStyle,
+      _this.transcriptStyle,
     );
   }
 }

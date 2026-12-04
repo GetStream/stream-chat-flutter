@@ -810,6 +810,32 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => 'Oversatt fra ${_languageNameNo(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transkripsjon';
+
+  @override
+  String get transcribeLabel => 'Transkriber';
+
+  @override
+  String get transcribingLabel => 'Transkriberer…';
+
+  @override
+  String get noSpeechDetectedLabel => 'Ingen tale oppdaget';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transkripsjon utilgjengelig';
+
+  @override
+  String get viewFullTranscriptLabel => 'Vis hele transkripsjonen';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transkribert på ${languageCodes.map(_languageNameNo).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'Kunne ikke transkribere talemeldingen';
+
+  @override
   String get createPollPromptLabel => 'Lag en avstemning og la alle stemme!';
 
   @override
@@ -1394,9 +1420,8 @@ class _AccessibilityTranslationsNo extends AccessibilityTranslations {
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`). Falls back to the uppercased code
-// itself for anything unrecognized.
+// Display name for a language code, such as `es`. Falls back to the
+// uppercased code itself for anything unrecognized.
 String _languageNameNo(String code) => _languageNamesNo[code] ?? code.toUpperCase();
 
 const _languageNamesNo = <String, String>{
@@ -1404,10 +1429,19 @@ const _languageNamesNo = <String, String>{
   'sq': 'Albansk',
   'am': 'Amharisk',
   'ar': 'Arabisk',
+  'hy': 'Armensk',
+  'as': 'Assamesisk',
   'az': 'Aserbajdsjansk',
+  'ba': 'Basjkirsk',
+  'eu': 'Baskisk',
+  'be': 'Belarusisk',
   'bn': 'Bengali',
   'bs': 'Bosnisk',
+  'br': 'Bretonsk',
   'bg': 'Bulgarsk',
+  'my': 'Burmesisk',
+  'yue': 'Kantonesisk',
+  'ca': 'Katalansk',
   'zh': 'Kinesisk (forenklet)',
   'zh-TW': 'Kinesisk (tradisjonell)',
   'hr': 'Kroatisk',
@@ -1417,44 +1451,83 @@ const _languageNamesNo = <String, String>{
   'nl': 'Nederlandsk',
   'en': 'Engelsk',
   'et': 'Estisk',
+  'fo': 'Færøysk',
   'fi': 'Finsk',
   'fr': 'Fransk',
   'fr-CA': 'Fransk (Canada)',
+  'gl': 'Galisisk',
   'ka': 'Georgisk',
   'de': 'Tysk',
   'el': 'Gresk',
+  'gu': 'Gujarati',
   'ht': 'Haitisk kreolsk',
   'ha': 'Hausa',
+  'haw': 'Hawaiisk',
   'he': 'Hebraisk',
   'hi': 'Hindi',
   'hu': 'Ungarsk',
+  'is': 'Islandsk',
   'id': 'Indonesisk',
   'it': 'Italiensk',
   'ja': 'Japansk',
+  'jw': 'Javanesisk',
+  'jv': 'Javanesisk',
+  'kn': 'Kannada',
+  'kk': 'Kasakhisk',
+  'km': 'Khmer',
   'ko': 'Koreansk',
+  'lo': 'Laotisk',
+  'la': 'Latin',
   'lv': 'Latvisk',
+  'ln': 'Lingala',
   'lt': 'Litauisk',
+  'lb': 'Luxemburgsk',
+  'mk': 'Makedonsk',
+  'mg': 'Gassisk',
   'ms': 'Malayisk',
+  'ml': 'Malayalam',
+  'mt': 'Maltesisk',
+  'mi': 'Maori',
+  'mr': 'Marathi',
+  'mn': 'Mongolsk',
+  'ne': 'Nepali',
   'no': 'Norsk',
-  'fa': 'Persisk',
+  'nn': 'Norsk nynorsk',
+  'oc': 'Oksitansk',
   'ps': 'Pashto',
+  'fa': 'Persisk',
   'pl': 'Polsk',
   'pt': 'Portugisisk',
+  'pa': 'Panjabi',
   'ro': 'Rumensk',
   'ru': 'Russisk',
+  'sa': 'Sanskrit',
   'sr': 'Serbisk',
+  'sn': 'Shona',
+  'sd': 'Sindhi',
+  'si': 'Singalesisk',
   'sk': 'Slovakisk',
   'sl': 'Slovensk',
   'so': 'Somalisk',
   'es': 'Spansk',
   'es-MX': 'Spansk (Mexico)',
+  'su': 'Sundanesisk',
   'sw': 'Swahili',
   'sv': 'Svensk',
   'tl': 'Tagalog',
+  'tg': 'Tadsjikisk',
   'ta': 'Tamilsk',
+  'tt': 'Tatarisk',
+  'te': 'Telugu',
   'th': 'Thai',
+  'bo': 'Tibetansk',
   'tr': 'Tyrkisk',
+  'tk': 'Turkmensk',
   'uk': 'Ukrainsk',
   'ur': 'Urdu',
+  'uz': 'Usbekisk',
   'vi': 'Vietnamesisk',
+  'cy': 'Walisisk',
+  'yi': 'Jiddisk',
+  'yo': 'Joruba',
 };

@@ -829,6 +829,32 @@ No es posible añadir más de $limit archivos adjuntos
   String translatedFromLanguageText(String languageCode) => 'Traducido del ${_languageNameEs(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transcripción';
+
+  @override
+  String get transcribeLabel => 'Transcribir';
+
+  @override
+  String get transcribingLabel => 'Transcribiendo…';
+
+  @override
+  String get noSpeechDetectedLabel => 'No se detectó voz';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transcripción no disponible';
+
+  @override
+  String get viewFullTranscriptLabel => 'Ver transcripción completa';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transcrito en ${languageCodes.map(_languageNameEs).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'No se pudo transcribir el mensaje de voz';
+
+  @override
   String get createPollPromptLabel => '¡Crea una encuesta y deja que todos voten!';
 
   @override
@@ -1415,9 +1441,8 @@ class _AccessibilityTranslationsEs extends AccessibilityTranslations {
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`). Falls back to the uppercased code
-// itself for anything unrecognized.
+// Display name for a language code, such as `es`. Falls back to the
+// uppercased code itself for anything unrecognized.
 String _languageNameEs(String code) => _languageNamesEs[code] ?? code.toUpperCase();
 
 const _languageNamesEs = <String, String>{
@@ -1425,10 +1450,19 @@ const _languageNamesEs = <String, String>{
   'sq': 'Albanés',
   'am': 'Amárico',
   'ar': 'Árabe',
+  'hy': 'Armenio',
+  'as': 'Asamés',
   'az': 'Azerbaiyano',
+  'ba': 'Baskir',
+  'eu': 'Euskera',
+  'be': 'Bielorruso',
   'bn': 'Bengalí',
   'bs': 'Bosnio',
+  'br': 'Bretón',
   'bg': 'Búlgaro',
+  'my': 'Birmano',
+  'yue': 'Cantonés',
+  'ca': 'Catalán',
   'zh': 'Chino (simplificado)',
   'zh-TW': 'Chino (tradicional)',
   'hr': 'Croata',
@@ -1438,44 +1472,83 @@ const _languageNamesEs = <String, String>{
   'nl': 'Neerlandés',
   'en': 'Inglés',
   'et': 'Estonio',
+  'fo': 'Feroés',
   'fi': 'Finlandés',
   'fr': 'Francés',
   'fr-CA': 'Francés (Canadá)',
+  'gl': 'Gallego',
   'ka': 'Georgiano',
   'de': 'Alemán',
   'el': 'Griego',
+  'gu': 'Guyaratí',
   'ht': 'Criollo haitiano',
   'ha': 'Hausa',
+  'haw': 'Hawaiano',
   'he': 'Hebreo',
   'hi': 'Hindi',
   'hu': 'Húngaro',
+  'is': 'Islandés',
   'id': 'Indonesio',
   'it': 'Italiano',
   'ja': 'Japonés',
+  'jw': 'Javanés',
+  'jv': 'Javanés',
+  'kn': 'Canarés',
+  'kk': 'Kazajo',
+  'km': 'Jemer',
   'ko': 'Coreano',
+  'lo': 'Lao',
+  'la': 'Latín',
   'lv': 'Letón',
+  'ln': 'Lingala',
   'lt': 'Lituano',
+  'lb': 'Luxemburgués',
+  'mk': 'Macedonio',
+  'mg': 'Malgache',
   'ms': 'Malayo',
+  'ml': 'Malayálam',
+  'mt': 'Maltés',
+  'mi': 'Maorí',
+  'mr': 'Maratí',
+  'mn': 'Mongol',
+  'ne': 'Nepalí',
   'no': 'Noruego',
-  'fa': 'Persa',
+  'nn': 'Noruego nynorsk',
+  'oc': 'Occitano',
   'ps': 'Pastún',
+  'fa': 'Persa',
   'pl': 'Polaco',
   'pt': 'Portugués',
+  'pa': 'Panyabí',
   'ro': 'Rumano',
   'ru': 'Ruso',
+  'sa': 'Sánscrito',
   'sr': 'Serbio',
+  'sn': 'Shona',
+  'sd': 'Sindi',
+  'si': 'Cingalés',
   'sk': 'Eslovaco',
   'sl': 'Esloveno',
   'so': 'Somalí',
   'es': 'Español',
   'es-MX': 'Español (México)',
+  'su': 'Sundanés',
   'sw': 'Swahili',
   'sv': 'Sueco',
   'tl': 'Tagalo',
+  'tg': 'Tayiko',
   'ta': 'Tamil',
+  'tt': 'Tártaro',
+  'te': 'Telugu',
   'th': 'Tailandés',
+  'bo': 'Tibetano',
   'tr': 'Turco',
+  'tk': 'Turcomano',
   'uk': 'Ucraniano',
   'ur': 'Urdu',
+  'uz': 'Uzbeko',
   'vi': 'Vietnamita',
+  'cy': 'Galés',
+  'yi': 'Yidis',
+  'yo': 'Yoruba',
 };

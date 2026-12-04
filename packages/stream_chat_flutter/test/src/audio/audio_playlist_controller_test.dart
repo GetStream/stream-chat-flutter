@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
@@ -89,6 +91,24 @@ void main() {
         verify(() => mockPlayer.play()).called(1);
       });
 
+      test('skipToItem keeps a playlist update that arrives while the track loads', () async {
+        final loading = Completer<Duration?>();
+        when(_setAudioSource).thenAnswer((_) => loading.future);
+        when(() => mockPlayer.play()).thenAnswer((_) async {});
+
+        final skipping = controller.skipToItem(0);
+        await controller.updatePlaylist([
+          PlaylistTrack(key: 'updated', uri: fakeTrack1.uri, duration: fakeTrack1.duration),
+          fakeTrack2,
+        ]);
+        loading.complete(const Duration(seconds: 301));
+        await skipping;
+
+        final track = controller.value.tracks.first;
+        expect(track.key, 'updated');
+        expect(track.duration, const Duration(seconds: 301));
+      });
+
       test('skipToNext cycles through tracks', () async {
         when(_setAudioSource).thenAnswer((_) async => null);
         when(() => mockPlayer.play()).thenAnswer((_) async {});
@@ -130,6 +150,79 @@ void main() {
         expect(controller.value.currentIndex, isNull);
         expect(controller.value.tracks, equals(newTracks));
         verify(() => mockPlayer.stop()).called(1);
+      });
+
+      test('updatePlaylist keeps the track playing when only its URL query changes', () async {
+        controller.value = controller.value.copyWith(
+          currentIndex: 0,
+          tracks: [
+            PlaylistTrack(
+              key: 'old',
+              uri: Uri.parse('https://cdn.example.com/voice.m4a?Signature=a'),
+              position: const Duration(seconds: 3),
+              state: .playing,
+            ),
+          ],
+        );
+
+        await controller.updatePlaylist([
+          PlaylistTrack(
+            key: 'new',
+            uri: Uri.parse('https://cdn.example.com/voice.m4a?Signature=b'),
+          ),
+        ]);
+
+        final track = controller.value.tracks.single;
+        expect(track.state, TrackState.playing);
+        expect(track.position, const Duration(seconds: 3));
+        expect(controller.value.currentIndex, 0);
+        verifyNever(() => mockPlayer.stop());
+      });
+
+      test('updatePlaylist keeps the duration the player loaded when only the URL query changes', () async {
+        controller.value = controller.value.copyWith(
+          currentIndex: 0,
+          tracks: [
+            PlaylistTrack(
+              uri: Uri.parse('https://cdn.example.com/voice.m4a?Signature=a'),
+              duration: const Duration(seconds: 5),
+              state: .playing,
+            ),
+          ],
+        );
+
+        await controller.updatePlaylist([
+          PlaylistTrack(
+            uri: Uri.parse('https://cdn.example.com/voice.m4a?Signature=b'),
+            duration: const Duration(seconds: 4),
+          ),
+        ]);
+
+        expect(controller.value.tracks.single.duration, const Duration(seconds: 5));
+      });
+
+      test('updatePlaylist takes the new key and URL when only the URL query changes', () async {
+        controller.value = controller.value.copyWith(
+          currentIndex: 0,
+          tracks: [
+            PlaylistTrack(
+              key: 'old',
+              uri: Uri.parse('https://cdn.example.com/voice.m4a?Signature=a'),
+              state: .playing,
+            ),
+          ],
+        );
+
+        await controller.updatePlaylist([
+          PlaylistTrack(
+            key: 'new',
+            uri: Uri.parse('https://cdn.example.com/voice.m4a?Signature=b'),
+          ),
+        ]);
+
+        final track = controller.value.tracks.single;
+        expect(track.key, 'new');
+        expect(track.uri, Uri.parse('https://cdn.example.com/voice.m4a?Signature=b'));
       });
 
       test('setLoopMode updates playlist loop configuration', () async {
