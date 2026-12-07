@@ -18,6 +18,7 @@ mixin _$UpdateBlockListRequest {
   bool? get isPluralCheckEnabled;
   bool? get isSubstringMatchingEnabled;
   String? get team;
+  bool? get validate;
   List<String>? get words;
 
   /// Create a copy of UpdateBlockListRequest
@@ -50,6 +51,7 @@ mixin _$UpdateBlockListRequest {
                 ) ||
                 other.isSubstringMatchingEnabled == isSubstringMatchingEnabled) &&
             (identical(other.team, team) || other.team == team) &&
+            (identical(other.validate, validate) || other.validate == validate) &&
             const DeepCollectionEquality().equals(other.words, words));
   }
 
@@ -61,12 +63,13 @@ mixin _$UpdateBlockListRequest {
     isPluralCheckEnabled,
     isSubstringMatchingEnabled,
     team,
+    validate,
     const DeepCollectionEquality().hash(words),
   );
 
   @override
   String toString() {
-    return 'UpdateBlockListRequest(isConfusableFoldingEnabled: $isConfusableFoldingEnabled, isLeetCheckEnabled: $isLeetCheckEnabled, isPluralCheckEnabled: $isPluralCheckEnabled, isSubstringMatchingEnabled: $isSubstringMatchingEnabled, team: $team, words: $words)';
+    return 'UpdateBlockListRequest(isConfusableFoldingEnabled: $isConfusableFoldingEnabled, isLeetCheckEnabled: $isLeetCheckEnabled, isPluralCheckEnabled: $isPluralCheckEnabled, isSubstringMatchingEnabled: $isSubstringMatchingEnabled, team: $team, validate: $validate, words: $words)';
   }
 }
 
@@ -83,6 +86,7 @@ abstract mixin class $UpdateBlockListRequestCopyWith<$Res> {
     bool? isPluralCheckEnabled,
     bool? isSubstringMatchingEnabled,
     String? team,
+    bool? validate,
     List<String>? words,
   });
 }
@@ -104,6 +108,7 @@ class _$UpdateBlockListRequestCopyWithImpl<$Res> implements $UpdateBlockListRequ
     Object? isPluralCheckEnabled = freezed,
     Object? isSubstringMatchingEnabled = freezed,
     Object? team = freezed,
+    Object? validate = freezed,
     Object? words = freezed,
   }) {
     return _then(
@@ -128,6 +133,10 @@ class _$UpdateBlockListRequestCopyWithImpl<$Res> implements $UpdateBlockListRequ
             ? _self.team
             : team // ignore: cast_nullable_to_non_nullable
                   as String?,
+        validate: freezed == validate
+            ? _self.validate
+            : validate // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         words: freezed == words
             ? _self.words
             : words // ignore: cast_nullable_to_non_nullable

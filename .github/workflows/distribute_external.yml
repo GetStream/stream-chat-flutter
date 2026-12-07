@@ -15,7 +15,6 @@ on:
           - ios
           - both
 
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -25,13 +24,17 @@ permissions:
 
 jobs:
   determine_platforms:
+    name: Determine Platforms
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       run_ios: ${{ steps.set_matrix.outputs.run_ios }}
       run_android: ${{ steps.set_matrix.outputs.run_android }}
     steps:
-      - name: Determine platforms to build
+      - name: 🎯 Determine Platforms to Build
         id: set_matrix
+        env:
+          PLATFORM: ${{ github.event.inputs.platform }}
         run: |
           # Is this a release?
           is_release="${{ github.event_name == 'release' }}"
@@ -45,7 +48,7 @@ jobs:
           fi
 
           # For manual workflow dispatch, store platform in a variable
-          platform="${{ github.event.inputs.platform }}"
+          platform="$PLATFORM"
           echo "Selected platform: $platform"
 
           # Set outputs only if they should be true
@@ -53,22 +56,28 @@ jobs:
           [[ "$platform" == "android" || "$platform" == "both" ]] && echo "run_android=true" >> $GITHUB_OUTPUT || true
 
   android:
+    name: Distribute Android to S3
     needs: determine_platforms
     if: ${{ needs.determine_platforms.outputs.run_android == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: "Git Checkout"
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
 
-      - uses: ./.github/actions/install-android-ndk
+      - name: 🤖 Install Android NDK
+        uses: ./.github/actions/install-android-ndk
 
-      - uses: ./.github/actions/setup-ruby
+      - name: 💎 Setup Ruby
+        uses: ./.github/actions/setup-ruby
 
-      - name: Distribute to S3
+      - name: 🚀 Distribute to S3
         working-directory: sample_app/android
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -78,14 +87,16 @@ jobs:
         run: bundle exec fastlane distribute_to_s3
 
   ios:
+    name: Distribute iOS to TestFlight
     needs: determine_platforms
     if: ${{ needs.determine_platforms.outputs.run_ios == 'true' }}
-    runs-on: xcode-27
+    runs-on: { group: scaleway-macos }
+    timeout-minutes: 30
 
     steps:
       - name: 🔑 Mint Certificates Token
         id: certs-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
@@ -94,18 +105,22 @@ jobs:
           repositories: ios-certificates
           permission-contents: read
 
-      - name: "Git Checkout"
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - uses: ./.github/actions/setup-xcode
+      - name: 🍎 Setup Xcode
+        uses: ./.github/actions/setup-xcode
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
 
-      - uses: ./.github/actions/setup-ruby
+      - name: 💎 Setup Ruby
+        uses: ./.github/actions/setup-ruby
 
-      - name: Distribute to TestFlight
+      - name: 🚀 Distribute to TestFlight
         working-directory: sample_app/ios
         env:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}

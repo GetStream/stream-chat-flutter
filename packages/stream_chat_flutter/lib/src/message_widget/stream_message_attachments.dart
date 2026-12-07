@@ -6,6 +6,7 @@ import 'package:stream_core_flutter/chat.dart' as core;
 
 import '../../stream_chat_flutter.dart';
 import '../attachment/attachment_widget_catalog.dart';
+import '../utils/stream_link_handler.dart';
 
 /// {@template onAttachmentWidgetTap}
 /// A callback that is called when an attachment widget is tapped.
@@ -62,6 +63,11 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
 
   @override
   Widget? nullableBuild(BuildContext context) {
+    final channel = StreamChannel.maybeOf(context)?.channel;
+    void handlePlaybackStarted(AttachmentPlaybackStartedDetails details) {
+      channel?.markMessage(details.message, MessageMarkType.played).ignore();
+    }
+
     Future<void> effectiveOnAttachmentTap(
       Message message,
       Attachment attachment,
@@ -72,7 +78,12 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
       if (handled ?? false) return;
 
       // Otherwise, use the default handler for standard attachment types.
-      return _defaultAttachmentTapHandler(context, message, attachment);
+      return _defaultAttachmentTapHandler(
+        context,
+        message,
+        attachment,
+        onAttachmentPlaybackStarted: handlePlaybackStarted,
+      );
     }
 
     final config = StreamChatConfiguration.maybeOf(context);
@@ -82,6 +93,7 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
     final builders = StreamAttachmentWidgetBuilder.defaultBuilders(
       message: message,
       onAttachmentTap: effectiveOnAttachmentTap,
+      onAttachmentPlaybackStarted: handlePlaybackStarted,
       customAttachmentBuilders: effectiveAttachmentBuilder,
     );
 
@@ -92,18 +104,20 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
   Future<void> _defaultAttachmentTapHandler(
     BuildContext context,
     Message message,
-    Attachment attachment,
-  ) async {
-    // If the current attachment is a url preview attachment, open the url
-    // in the browser.
+    Attachment attachment, {
+    OnAttachmentPlaybackStarted? onAttachmentPlaybackStarted,
+  }) async {
     final isFile = attachment.type == AttachmentType.file;
     final isUrlPreview = attachment.type == AttachmentType.urlPreview;
     if (isFile || isUrlPreview) {
-      final url = attachment.assetUrl ?? attachment.ogScrapeUrl;
+      final url = switch (isUrlPreview) {
+        true => attachment.titleLink ?? attachment.ogScrapeUrl,
+        false => attachment.assetUrl ?? attachment.ogScrapeUrl,
+      };
       if (url == null) return;
 
       if (onLinkTap case final onTap?) return onTap(url);
-      return launchURL(context, url);
+      return openLink(context, url);
     }
 
     final isImage = attachment.type == AttachmentType.image;
@@ -136,6 +150,7 @@ class StreamMessageAttachments extends core.NullableStatelessWidget {
             child: StreamMediaGalleryPreview(
               attachments: attachments,
               initialIndex: math.max(0, initialIndex),
+              onPlaybackStarted: onAttachmentPlaybackStarted,
             ),
           ),
         ),

@@ -533,13 +533,19 @@ void main() {
     expect(json['priority'], 'high');
   });
 
-  test('Message.toJson leaves out the fields only fromJson reads', () {
-    final message = Message(cid: 'messaging:general', html: '<p>Hi</p>', mml: '<mml>Hi</mml>', deletedReplyCount: 2);
+  test('Message.toJson leaves out the channel id, HTML and deleted reply count', () {
+    final message = Message(cid: 'messaging:general', html: '<p>Hi</p>', deletedReplyCount: 2);
 
     expect(
       message.toJson().keys,
-      isNot(anyOf(contains('cid'), contains('html'), contains('mml'), contains('deleted_reply_count'))),
+      isNot(anyOf(contains('cid'), contains('html'), contains('deleted_reply_count'))),
     );
+  });
+
+  test('Message.toJson writes the markup', () {
+    final message = Message(mml: '<mml>Hi</mml>');
+
+    expect(message.toJson()['mml'], '<mml>Hi</mml>');
   });
 
   test('Message.copyWith keeps the channel id, HTML, markup and deleted reply count', () {

@@ -13,10 +13,12 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryAppealsResponse {
+  bool? get capped;
   String get duration;
   List<AppealItemResponse> get items;
   String? get next;
   String? get prev;
+  int? get total;
 
   /// Create a copy of QueryAppealsResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -33,24 +35,28 @@ mixin _$QueryAppealsResponse {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryAppealsResponse &&
+            (identical(other.capped, capped) || other.capped == capped) &&
             (identical(other.duration, duration) || other.duration == duration) &&
             const DeepCollectionEquality().equals(other.items, items) &&
             (identical(other.next, next) || other.next == next) &&
-            (identical(other.prev, prev) || other.prev == prev));
+            (identical(other.prev, prev) || other.prev == prev) &&
+            (identical(other.total, total) || other.total == total));
   }
 
   @override
   int get hashCode => Object.hash(
     runtimeType,
+    capped,
     duration,
     const DeepCollectionEquality().hash(items),
     next,
     prev,
+    total,
   );
 
   @override
   String toString() {
-    return 'QueryAppealsResponse(duration: $duration, items: $items, next: $next, prev: $prev)';
+    return 'QueryAppealsResponse(capped: $capped, duration: $duration, items: $items, next: $next, prev: $prev, total: $total)';
   }
 }
 
@@ -62,10 +68,12 @@ abstract mixin class $QueryAppealsResponseCopyWith<$Res> {
   ) = _$QueryAppealsResponseCopyWithImpl;
   @useResult
   $Res call({
+    bool? capped,
     String duration,
     List<AppealItemResponse> items,
     String? next,
     String? prev,
+    int? total,
   });
 }
 
@@ -81,13 +89,19 @@ class _$QueryAppealsResponseCopyWithImpl<$Res> implements $QueryAppealsResponseC
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? capped = freezed,
     Object? duration = null,
     Object? items = null,
     Object? next = freezed,
     Object? prev = freezed,
+    Object? total = freezed,
   }) {
     return _then(
       QueryAppealsResponse(
+        capped: freezed == capped
+            ? _self.capped
+            : capped // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         duration: null == duration
             ? _self.duration
             : duration // ignore: cast_nullable_to_non_nullable
@@ -104,6 +118,10 @@ class _$QueryAppealsResponseCopyWithImpl<$Res> implements $QueryAppealsResponseC
             ? _self.prev
             : prev // ignore: cast_nullable_to_non_nullable
                   as String?,
+        total: freezed == total
+            ? _self.total
+            : total // ignore: cast_nullable_to_non_nullable
+                  as int?,
       ),
     );
   }

@@ -96,8 +96,7 @@ class DraftMessage extends Equatable {
   @JsonKey(name: 'extra_data')
   final Map<String, Object?> custom;
 
-  /// The JSON keys [DraftMessage.fromJson] reads into named fields, or leaves
-  /// out.
+  /// The JSON keys [DraftMessage.fromJson] reads into named fields, or omits.
   ///
   /// Every other key is kept in [custom].
   static const topLevelFields = [

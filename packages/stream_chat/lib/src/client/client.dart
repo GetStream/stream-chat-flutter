@@ -57,6 +57,7 @@ import '../core/models/draft_message.dart';
 import '../core/models/location.dart';
 import '../core/models/member.dart';
 import '../core/models/message.dart';
+import '../core/models/message_mark.dart';
 import '../core/models/message_reminder.dart';
 import '../core/models/own_user.dart';
 import '../core/models/poll.dart';
@@ -120,7 +121,6 @@ import '../core/models/scheduled_message.dart';
 import '../core/models/thread.dart';
 import '../core/models/translation_language.dart';
 import '../core/models/user.dart';
-import '../core/models/user_block.dart';
 import '../core/util/event_controller.dart';
 import '../core/util/extension.dart';
 import '../core/util/immutable_collection_subjects.dart';
@@ -1966,8 +1966,9 @@ class StreamChatClient {
   /// Partially updates several users at once.
   ///
   /// Each of [updates] applies to the user it names.
-  Future<Result<UpdateUsersResponse>> updateUsersPartial(List<UpdateUserPartialRequest> updates) =>
-      _usersRepository.updateUsersPartial(updates);
+  Future<Result<UpdateUsersResponse>> updateUsersPartial(
+    List<UpdateUserPartialRequest> updates,
+  ) => _usersRepository.updateUsersPartial(updates);
 
   final _userBlockLock = Lock();
 
@@ -1977,15 +1978,7 @@ class StreamChatClient {
   /// [ClientState.currentUser]. A failure leaves it unchanged.
   Future<Result<BlockUserResponse>> blockUser(String userId) async {
     final result = await _userBlockLock.synchronized(() => _usersRepository.blockUser(userId));
-    return result
-        .onSuccess((response) => _addBlockedUserId(response.blockedUserId))
-        .onFailure((e, stk) => logger.e(() => 'Error blocking user', error: e, stackTrace: stk));
-  }
-
-  void _addBlockedUserId(String userId) {
-    final blockedUserIds = [...?state.currentUser?.blockedUserIds];
-    if (blockedUserIds.contains(userId)) return;
-    state.blockedUserIds = [...blockedUserIds, userId];
+    return result.onSuccess((response) => state.addBlockedUserId(response.blockedUserId));
   }
 
   /// Unblocks [userId] for the current user.
@@ -1994,15 +1987,7 @@ class StreamChatClient {
   /// [ClientState.currentUser]. A failure leaves it unchanged.
   Future<Result<UnblockUserResponse>> unblockUser(String userId) async {
     final result = await _userBlockLock.synchronized(() => _usersRepository.unblockUser(userId));
-    return result
-        .onSuccess((_) => _removeBlockedUserId(userId))
-        .onFailure((e, stk) => logger.e(() => 'Error unblocking user', error: e, stackTrace: stk));
-  }
-
-  void _removeBlockedUserId(String userId) {
-    final blockedUserIds = [...?state.currentUser?.blockedUserIds];
-    if (!blockedUserIds.remove(userId)) return;
-    state.blockedUserIds = blockedUserIds;
+    return result.onSuccess((_) => state.removeBlockedUserId(userId));
   }
 
   /// Gets the users the current user has blocked.
@@ -2012,13 +1997,9 @@ class StreamChatClient {
   /// unchanged.
   Future<Result<GetBlockedUsersResponse>> getBlockedUsers() async {
     final result = await _userBlockLock.synchronized(_usersRepository.getBlockedUsers);
-    return result
-        .onSuccess((response) => _replaceBlockedUserIds(response.blocks))
-        .onFailure((e, stk) => logger.e(() => 'Error getting blocked users', error: e, stackTrace: stk));
-  }
-
-  void _replaceBlockedUserIds(List<UserBlock> blocks) {
-    state.blockedUserIds = [for (final block in blocks) block.blockedUserId];
+    return result.onSuccess((response) {
+      state.blockedUserIds = [for (final block in response.blocks) block.blockedUserId];
+    });
   }
 
   /// Gets how many unread messages and threads the current user has.
@@ -2163,6 +2144,28 @@ class StreamChatClient {
     next: next,
     prev: prev,
   );
+
+  /// Marks the message [messageId] with [type].
+  ///
+  /// A user marks a message at most once per type. Marking it again, or
+  /// marking a message the user wrote, changes nothing and returns
+  /// [SendMessageMarkResponse.created] as false.
+  ///
+  /// The returned future completes with a [StreamApiException] unless the
+  /// channel allows the type in [ChannelConfig.markTypes] and the user has
+  /// [ChannelCapability.sendMessageMark].
+  Future<SendMessageMarkResponse> sendMessageMark(
+    String messageId,
+    MessageMarkType type,
+  ) => _chatApi.message.sendMessageMark(messageId, type);
+
+  /// Returns the page of marks the [query] asks for, newest first.
+  ///
+  /// Only the author of the message can query its marks; for anyone else the
+  /// returned future completes with a [StreamApiException].
+  Future<QueryMessageMarksResponse> queryMessageMarks(
+    MessageMarksQuery query,
+  ) => _chatApi.message.queryMessageMarks(query);
 
   /// Update the given message
   Future<UpdateMessageResponse> updateMessage(
@@ -2524,22 +2527,27 @@ class StreamChatClient {
     );
   }
 
-  /// Fetches one page of the current user's reminders matching [filter],
-  /// ordered by [sort].
+  /// Fetches one page of the current user's reminders matching [filter].
   ///
-  /// Up to [limit] reminders are returned. The next page is fetched by passing
-  /// a response's [QueryRemindersResponse.next] as [next], and the previous
-  /// page by passing its [QueryRemindersResponse.prev] as [prev]. At most one
-  /// of [next] and [prev] may be given.
+  /// Reminders are ordered by [sort], and up to [limit] are returned. The next
+  /// page is fetched by passing a response's [QueryRemindersResponse.next] as
+  /// [next], and the previous page by passing its [QueryRemindersResponse.prev]
+  /// as [prev]. At most one of [next] and [prev] may be given.
   Future<Result<QueryRemindersResponse>> queryReminders({
     MessageReminderFilter? filter,
     List<MessageReminderSort>? sort,
     int limit = 10,
     String? next,
     String? prev,
-  }) => _remindersRepository.queryReminders(filter: filter, sort: sort, limit: limit, next: next, prev: prev);
+  }) => _remindersRepository.queryReminders(
+    filter: filter,
+    sort: sort,
+    limit: limit,
+    next: next,
+    prev: prev,
+  );
 
-  /// Creates a reminder on the message with the id [messageId].
+  /// Creates a reminder on message [messageId].
   ///
   /// The reminder is due at [remindAt]. Without it, the reminder is a bookmark,
   /// which is never due.
@@ -2548,7 +2556,7 @@ class StreamChatClient {
     DateTime? remindAt,
   }) => _remindersRepository.createReminder(messageId, remindAt: remindAt);
 
-  /// Updates the reminder on the message with the id [messageId].
+  /// Updates the reminder on message [messageId].
   ///
   /// The reminder becomes due at [remindAt]. Without it, the reminder becomes a
   /// bookmark, which is never due.
@@ -2557,65 +2565,32 @@ class StreamChatClient {
     DateTime? remindAt,
   }) => _remindersRepository.updateReminder(messageId, remindAt: remindAt);
 
-  /// Deletes the reminder on the message with the id [messageId].
-  Future<Result<DeleteReminderResponse>> deleteReminder(String messageId) =>
-      _remindersRepository.deleteReminder(messageId);
+  /// Deletes the reminder on message [messageId].
+  Future<Result<DeleteReminderResponse>> deleteReminder(String messageId) {
+    return _remindersRepository.deleteReminder(messageId);
+  }
 
-  /// Queries one page of the current user's scheduled messages.
+  /// {@macro scheduledMessages.query}
   ///
-  /// The [query] picks the page, by default the first page of all of them.
-  ///
-  /// The page is added to [ClientState.scheduledMessages]; nothing is taken
-  /// away. [loadScheduledMessages] loads all of them.
-  ///
-  /// Throws a [StreamChatException] if the request fails.
+  /// The list is [ClientState.scheduledMessages], and [query] defaults to the
+  /// first page of all of them. [loadScheduledMessages] loads all of them.
   Future<QueryScheduledMessagesResponse> queryScheduledMessages({
     ScheduledMessagesQuery query = const ScheduledMessagesQuery(),
   }) {
     return _scheduledMessageManager.queryMessages(query);
   }
 
-  /// Loads all of the current user's scheduled messages.
+  /// {@macro scheduledMessages.load}
   ///
-  /// [ClientState.scheduledMessages] then lists all of them, and
-  /// [ScheduledMessageListState.hasLoadedAll] is true. The ones still being
-  /// scheduled, or whose request failed, are kept.
-  ///
-  /// Calling this again while they load returns the same result.
-  ///
-  /// Returns the [ClientState.scheduledMessageListState] once they are loaded.
-  ///
-  /// Throws a [StreamChatException] if a request fails. The ones loaded
-  /// before it are listed, and none is taken away.
+  /// The list is [ClientState.scheduledMessages], and its state
+  /// [ClientState.scheduledMessageListState].
   Future<ScheduledMessageListState> loadScheduledMessages() {
     return _scheduledMessageManager.loadMessages();
   }
 
-  /// Schedules [message] to be sent at [scheduledAt].
+  /// {@macro scheduledMessages.schedule}
   ///
-  /// The message goes to the channel [channelId] of [channelType]. Until it is
-  /// sent, it is not among the channel's messages, and
-  /// [ClientState.scheduledMessages] lists it instead.
-  ///
-  /// The [scheduledAt] is rounded up to a whole minute, at least
-  /// [ChannelConfig.scheduledMessagesMinLeadTime] from now. If it has passed by
-  /// the time the message is scheduled, the message is sent right away: it is
-  /// no longer listed, it arrives in its channel like any other message, and
-  /// [ScheduleMessageResponse.scheduledMessage] is null.
-  ///
-  /// [ClientState.scheduledMessages] lists it right away as
-  /// [ScheduledMessageStatus.preparingToSchedule]. If the request fails in a
-  /// way that can be retried, it stays there as failed with
-  /// [ScheduledMessageFailureReason.requestFailed], to retry with
-  /// [retryScheduledMessage] or delete with [deleteScheduledMessage].
-  ///
-  /// Each of these changes is also reported on [on] as a scheduled message
-  /// event with [Event.isLocal] true.
-  ///
-  /// Throws a [StreamChatException] if the request fails.
-  ///
-  /// Throws an [ArgumentError] if [scheduledAt] is not in the future, or if an
-  /// attachment of [message] is not uploaded yet. A message to send right
+  /// The list is [ClientState.scheduledMessages]. A message to send right
   /// away goes through [sendMessage].
   Future<ScheduleMessageResponse> scheduleMessage(
     Message message,
@@ -2635,126 +2610,50 @@ class StreamChatClient {
     );
   }
 
-  /// Schedules [scheduledMessage] again after its request failed.
+  /// {@macro scheduledMessages.resend}
   ///
-  /// It keeps its ID, so it is never scheduled twice. If its
-  /// [ScheduledMessage.scheduledAt] has passed, it is sent right away: it is
-  /// no longer listed, it arrives in its channel like any other message, and
-  /// [ScheduleMessageResponse.scheduledMessage] is null.
-  ///
-  /// Its [ScheduledMessage.failureReason] must be
-  /// [ScheduledMessageFailureReason.requestFailed].
-  ///
-  /// It is reported on [on] with local events, as for [scheduleMessage]. If
-  /// the first attempt had gone through and the message was sent, an
-  /// [EventType.scheduledMessageSent] event reports it; if it had been deleted
-  /// since, an [EventType.scheduledMessageDeleted] event does. Either way, it
-  /// is no longer listed.
-  ///
-  /// Throws a [StreamChatException] if the request fails, for example with
-  /// [ScheduledMessageErrorReason.scheduledMessageAlreadySent] or
-  /// [ScheduledMessageErrorReason.scheduledMessageCanceled].
-  ///
-  /// Throws an [ArgumentError] if an attachment of its message is not
-  /// uploaded yet.
-  Future<ScheduleMessageResponse> retryScheduledMessage(
-    ScheduledMessage scheduledMessage,
-  ) {
-    return _scheduledMessageManager.retryMessage(scheduledMessage);
+  /// The list is [ClientState.scheduledMessages].
+  Future<ScheduledMessage?> resendScheduledMessage(String id) {
+    return _scheduledMessageManager.resendMessage(id);
   }
 
-  /// Edits [scheduledMessage].
+  /// {@macro scheduledMessages.update}
   ///
-  /// Its message is replaced with [message]. If [scheduledAt] is given, it is
-  /// moved to that time, rounded up to a whole minute, at least
-  /// [ChannelConfig.scheduledMessagesMinLeadTime] from now.
-  ///
-  /// Mentioned users whose mention is no longer in the text are removed, as
-  /// with [updateMessage].
-  ///
-  /// A failed scheduled message can't be edited, only deleted.
-  ///
-  /// If the scheduled message no longer exists, an
-  /// [EventType.scheduledMessageDeleted] event reports it, so
-  /// [ClientState.scheduledMessages] stops listing it.
-  ///
-  /// Throws a [StreamChatException] if the request fails, including when
-  /// the scheduled message is already gone, or with
-  /// [ScheduledMessageErrorReason.scheduledAtTooSoon] for a [scheduledAt] that
-  /// is not in the future.
-  ///
-  /// Throws an [ArgumentError] if an attachment of [message] is not uploaded
-  /// yet.
+  /// The list is [ClientState.scheduledMessages].
   Future<UpdateScheduledMessageResponse> updateScheduledMessage(
-    ScheduledMessage scheduledMessage,
+    String id,
     Message message, {
     DateTime? scheduledAt,
   }) {
     return _scheduledMessageManager.updateMessage(
-      scheduledMessage,
+      id,
       message,
       scheduledAt: scheduledAt,
     );
   }
 
-  /// Moves [scheduledMessage] to [scheduledAt].
+  /// {@macro scheduledMessages.reschedule}
   ///
-  /// Its message stays as it is. The [scheduledAt] is rounded up to a whole
-  /// minute, at least [ChannelConfig.scheduledMessagesMinLeadTime] from now.
-  ///
-  /// A failed scheduled message can't be rescheduled, only deleted.
-  ///
-  /// If the scheduled message no longer exists, an
-  /// [EventType.scheduledMessageDeleted] event reports it, so
-  /// [ClientState.scheduledMessages] stops listing it.
-  ///
-  /// Throws a [StreamChatException] if the request fails, including when
-  /// the scheduled message is already gone, or with
-  /// [ScheduledMessageErrorReason.scheduledAtTooSoon] for a [scheduledAt] that
-  /// is not in the future.
+  /// The list is [ClientState.scheduledMessages].
   Future<UpdateScheduledMessageResponse> rescheduleMessage(
-    ScheduledMessage scheduledMessage, {
+    String id, {
     required DateTime scheduledAt,
   }) {
-    return _scheduledMessageManager.rescheduleMessage(
-      scheduledMessage,
-      scheduledAt: scheduledAt,
-    );
+    return _scheduledMessageManager.rescheduleMessage(id, scheduledAt: scheduledAt);
   }
 
-  /// Deletes [scheduledMessage] before it is sent.
+  /// {@macro scheduledMessages.delete}
   ///
-  /// Deleting is the only change a failed scheduled message allows. One whose
-  /// request failed in a way that can be retried is deleted even if
-  /// scheduling it never went through.
-  ///
-  /// [ClientState.scheduledMessages] stops listing it once it is deleted. If
-  /// it no longer exists, an [EventType.scheduledMessageDeleted] event reports
-  /// it, so it stops being listed too.
-  ///
-  /// Throws a [StreamChatException] if the request fails, unless it is
-  /// already gone and its own request had failed.
-  Future<DeleteScheduledMessageResponse> deleteScheduledMessage(
-    ScheduledMessage scheduledMessage,
-  ) {
-    return _scheduledMessageManager.deleteMessage(scheduledMessage);
+  /// The list is [ClientState.scheduledMessages].
+  Future<DeleteScheduledMessageResponse> deleteScheduledMessage(String id) {
+    return _scheduledMessageManager.deleteMessage(id);
   }
 
-  /// Sends [scheduledMessage] right away.
+  /// {@macro scheduledMessages.sendNow}
   ///
-  /// The returned scheduled message can still be waiting to go out. An
-  /// [EventType.scheduledMessageSent] event follows once it has been sent.
-  ///
-  /// If the scheduled message no longer exists, an
-  /// [EventType.scheduledMessageDeleted] event reports it, so
-  /// [ClientState.scheduledMessages] stops listing it.
-  ///
-  /// Throws a [StreamChatException] if the request fails, even when the
-  /// scheduled message is already gone.
-  Future<SendScheduledMessageNowResponse> sendScheduledMessageNow(
-    ScheduledMessage scheduledMessage,
-  ) {
-    return _scheduledMessageManager.sendMessageNow(scheduledMessage);
+  /// The list is [ClientState.scheduledMessages].
+  Future<SendScheduledMessageNowResponse> sendScheduledMessageNow(String id) {
+    return _scheduledMessageManager.sendMessageNow(id);
   }
 
   /// Lists user groups with cursor-based pagination.
@@ -3053,6 +2952,7 @@ class ClientState {
             unreadChannels: currentUser?.unreadChannels,
             unreadThreads: currentUser?.unreadThreads,
             pushPreferences: currentUser?.pushPreferences,
+            blockedUserIds: currentUser?.blockedUserIds,
           );
         }
 
@@ -3291,12 +3191,14 @@ class ClientState {
 
   /// The current user's unsent scheduled messages.
   ///
-  /// Failed ones last, each group earliest first, thread replies included.
+  /// Earliest first by the time each is sent, thread replies included.
   ///
   /// It lists the ones scheduled, loaded or changed on this device, each as of
   /// its latest change until it is sent or deleted. It is complete when
   /// [ScheduledMessageListState.hasLoadedAll] of [scheduledMessageListState]
   /// is true.
+  ///
+  /// The client's own scheduled message requests change it as they go.
   List<ScheduledMessage> get scheduledMessages => scheduledMessageListState.scheduledMessages;
 
   /// The [scheduledMessages] as they change.
@@ -3346,6 +3248,22 @@ class ClientState {
   @internal
   set blockedUserIds(List<String> blockedUserIds) {
     currentUser = currentUser?.copyWith(blockedUserIds: blockedUserIds);
+  }
+
+  /// Adds [userId] to the current user's blocked user ids.
+  @internal
+  void addBlockedUserId(String userId) {
+    final ids = currentUser?.blockedUserIds ?? const [];
+    if (ids.contains(userId)) return;
+    blockedUserIds = [...ids, userId];
+  }
+
+  /// Removes [userId] from the current user's blocked user ids.
+  @internal
+  void removeBlockedUserId(String userId) {
+    final ids = [...?currentUser?.blockedUserIds];
+    if (!ids.remove(userId)) return;
+    blockedUserIds = ids;
   }
 
   /// Used internally for optimistic update of unread count

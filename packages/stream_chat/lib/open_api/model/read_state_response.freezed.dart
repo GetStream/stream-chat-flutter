@@ -17,6 +17,7 @@ mixin _$ReadStateResponse {
   String? get lastDeliveredMessageId;
   DateTime get lastRead;
   String? get lastReadMessageId;
+  bool? get softUnread;
   int get unreadMessages;
   UserResponse get user;
 
@@ -39,6 +40,7 @@ mixin _$ReadStateResponse {
                 other.lastDeliveredMessageId == lastDeliveredMessageId) &&
             (identical(other.lastRead, lastRead) || other.lastRead == lastRead) &&
             (identical(other.lastReadMessageId, lastReadMessageId) || other.lastReadMessageId == lastReadMessageId) &&
+            (identical(other.softUnread, softUnread) || other.softUnread == softUnread) &&
             (identical(other.unreadMessages, unreadMessages) || other.unreadMessages == unreadMessages) &&
             (identical(other.user, user) || other.user == user));
   }
@@ -50,13 +52,14 @@ mixin _$ReadStateResponse {
     lastDeliveredMessageId,
     lastRead,
     lastReadMessageId,
+    softUnread,
     unreadMessages,
     user,
   );
 
   @override
   String toString() {
-    return 'ReadStateResponse(lastDeliveredAt: $lastDeliveredAt, lastDeliveredMessageId: $lastDeliveredMessageId, lastRead: $lastRead, lastReadMessageId: $lastReadMessageId, unreadMessages: $unreadMessages, user: $user)';
+    return 'ReadStateResponse(lastDeliveredAt: $lastDeliveredAt, lastDeliveredMessageId: $lastDeliveredMessageId, lastRead: $lastRead, lastReadMessageId: $lastReadMessageId, softUnread: $softUnread, unreadMessages: $unreadMessages, user: $user)';
   }
 }
 
@@ -72,6 +75,7 @@ abstract mixin class $ReadStateResponseCopyWith<$Res> {
     String? lastDeliveredMessageId,
     DateTime lastRead,
     String? lastReadMessageId,
+    bool? softUnread,
     int unreadMessages,
     UserResponse user,
   });
@@ -93,6 +97,7 @@ class _$ReadStateResponseCopyWithImpl<$Res> implements $ReadStateResponseCopyWit
     Object? lastDeliveredMessageId = freezed,
     Object? lastRead = null,
     Object? lastReadMessageId = freezed,
+    Object? softUnread = freezed,
     Object? unreadMessages = null,
     Object? user = null,
   }) {
@@ -114,6 +119,10 @@ class _$ReadStateResponseCopyWithImpl<$Res> implements $ReadStateResponseCopyWit
             ? _self.lastReadMessageId
             : lastReadMessageId // ignore: cast_nullable_to_non_nullable
                   as String?,
+        softUnread: freezed == softUnread
+            ? _self.softUnread
+            : softUnread // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         unreadMessages: null == unreadMessages
             ? _self.unreadMessages
             : unreadMessages // ignore: cast_nullable_to_non_nullable

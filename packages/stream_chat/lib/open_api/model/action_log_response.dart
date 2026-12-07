@@ -18,6 +18,7 @@ part 'action_log_response.freezed.dart';
 @JsonSerializable()
 class ActionLogResponse with _$ActionLogResponse {
   const ActionLogResponse({
+    this.agentRecommendation,
     required this.aiProviders,
     required this.createdAt,
     required this.custom,
@@ -31,6 +32,10 @@ class ActionLogResponse with _$ActionLogResponse {
     this.user,
     required this.userId,
   });
+
+  @override
+  @JsonKey(name: 'agent_recommendation')
+  final AgentRecommendationResponse? agentRecommendation;
 
   @override
   @JsonKey(name: 'ai_providers')

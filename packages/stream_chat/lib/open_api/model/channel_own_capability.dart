@@ -33,6 +33,7 @@ extension type const ChannelOwnCapability(String _) implements String {
   static const sendCustomEvents = ChannelOwnCapability('send-custom-events');
   static const sendLinks = ChannelOwnCapability('send-links');
   static const sendMessage = ChannelOwnCapability('send-message');
+  static const sendMessageMark = ChannelOwnCapability('send-message-mark');
   static const sendPoll = ChannelOwnCapability('send-poll');
   static const sendReaction = ChannelOwnCapability('send-reaction');
   static const sendReply = ChannelOwnCapability('send-reply');
@@ -42,6 +43,7 @@ extension type const ChannelOwnCapability(String _) implements String {
   static const shareLocation = ChannelOwnCapability('share-location');
   static const skipSlowMode = ChannelOwnCapability('skip-slow-mode');
   static const slowMode = ChannelOwnCapability('slow-mode');
+  static const transcribeVoiceMessage = ChannelOwnCapability('transcribe-voice-message');
   static const typingEvents = ChannelOwnCapability('typing-events');
   static const updateAnyMessage = ChannelOwnCapability('update-any-message');
   static const updateChannel = ChannelOwnCapability('update-channel');

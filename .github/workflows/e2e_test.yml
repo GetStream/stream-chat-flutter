@@ -21,70 +21,95 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_PR_NUM: ${{ github.event.pull_request.number }}
 
 jobs:
   select:
+    name: Select E2E Tests
     # Pull requests run the tests their changes can reach, per the nightly coverage map.
-    runs-on: ubuntu-latest
+    runs-on:
+      group: github-public-amd64
     timeout-minutes: 10
     permissions:
       contents: read
       actions: read # downloads the e2e-coverage-map artifact
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     outputs:
       e2e_batches: ${{ steps.select.outputs.e2e_batches }}
     steps:
-      - uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 2 # the pull request merge commit and its base
 
-      - uses: ./.github/actions/setup-ruby
+      - name: 💎 Setup Ruby
+        uses: ./.github/actions/setup-ruby
         with:
           working-directory: e2e_app
 
-      - name: Select e2e tests
+      - name: 🎯 Select E2E Tests
         id: select
         working-directory: e2e_app
         run: bundle exec fastlane select_e2e_tests
 
-      - uses: actions/upload-artifact@v7
+      - name: 📤 Upload e2e-selection
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-selection
           path: e2e_app/build/e2e_selection.json
 
   allure_launch_android:
+    name: Launch Allure (Android)
     needs: select
     if: (github.event_name != 'workflow_dispatch' || inputs.android) && needs.select.outputs.e2e_batches != '[]'
-    runs-on: ubuntu-latest
+    runs-on:
+      group: github-public-amd64
     timeout-minutes: 10
+    env:
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     outputs:
       launch_id: ${{ steps.launch.outputs.launch_id }}
     steps:
-      - uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/allure-launch
+      - name: 🧪 Launch Allure TestOps
+        uses: ./.github/actions/allure-launch
         id: launch
         with:
           working-directory: e2e_app
 
   allure_launch_ios:
+    name: Launch Allure (iOS)
     needs: select
     if: github.event_name == 'workflow_dispatch' && inputs.ios && needs.select.outputs.e2e_batches != '[]'
-    runs-on: ubuntu-latest
+    runs-on:
+      group: github-public-amd64
     timeout-minutes: 10
+    env:
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     outputs:
       launch_id: ${{ steps.launch.outputs.launch_id }}
     steps:
-      - uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/allure-launch
+      - name: 🧪 Launch Allure TestOps
+        uses: ./.github/actions/allure-launch
         id: launch
         with:
           working-directory: e2e_app
 
   android:
+    name: E2E Android (batch ${{ matrix.batch }})
     # Always on pull_request; opt-out via the checkbox on workflow_dispatch.
     if: (github.event_name != 'workflow_dispatch' || inputs.android) && needs.select.outputs.e2e_batches != '[]'
     needs: [select, allure_launch_android]
@@ -95,49 +120,61 @@ jobs:
       matrix:
         batch: ${{ fromJson(needs.select.outputs.e2e_batches) }}
     env:
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
       LAUNCH_ID: ${{ needs.allure_launch_android.outputs.launch_id }}
     steps:
-      - uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-java
+      - name: ☕ Setup Java
+        uses: ./.github/actions/setup-java
 
-      - uses: ./.github/actions/cache-gradle
+      - name: 💾 Cache Gradle
+        uses: ./.github/actions/cache-gradle
 
-      - uses: ./.github/actions/setup-ruby
+      - name: 💎 Setup Ruby
+        uses: ./.github/actions/setup-ruby
         with:
           working-directory: e2e_app
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
 
-      - uses: ./.github/actions/install-android-ndk
+      - name: 🤖 Install Android NDK
+        uses: ./.github/actions/install-android-ndk
 
-      - uses: ./.github/actions/enable-kvm
+      - name: ⚡ Enable KVM
+        uses: ./.github/actions/enable-kvm
 
-      - name: Install Tools
+      - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: Bootstrap
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
-      - uses: actions/download-artifact@v8
+      - name: 📥 Download e2e-selection
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: e2e-selection
           path: e2e_app/build
 
       # Saved by the nightly run. A miss (e.g. after an emulator update) cold boots as before.
-      - uses: ./.github/actions/android-sdk-packages
+      - name: 📱 Install Android SDK Packages
+        uses: ./.github/actions/android-sdk-packages
         id: sdk
 
-      - name: Restore the AVD
+      - name: 📱 Restore the AVD
         id: avd
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
           key: ${{ steps.sdk.outputs.avd-key }}
 
-      - name: Run e2e (Android emulator)
+      - name: 🧪 Run E2E (Android Emulator)
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           # So an emulator the run_e2e_test lane restarts boots from the snapshot too.
@@ -152,7 +189,7 @@ jobs:
           emulator-options: -no-snapshot-save ${{ steps.sdk.outputs.emulator-options }}
           script: cd e2e_app && bundle exec fastlane run_e2e_test device:emulator-5554 selection:build/e2e_selection.json batch:${{ matrix.batch }} batch_count:${{ strategy.job-total }}
 
-      - name: Attach videos to failed tests
+      - name: 🎥 Attach Videos to Failed Tests
         if: failure()
         # Videos only help debugging: a slow apt mirror (19 min once) must not hold the job.
         timeout-minutes: 5
@@ -162,17 +199,18 @@ jobs:
           sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
           bundle exec fastlane attach_videos
 
-      - name: Upload Allure results
+      - name: 📤 Upload Allure Results
         if: env.LAUNCH_ID != '' && (success() || failure())
         working-directory: e2e_app
-        run: bundle exec fastlane allure_upload launch_id:$LAUNCH_ID
+        run: bundle exec fastlane allure_upload launch_id:"$LAUNCH_ID"
 
-      - name: Allure TestOps Launch Removal
+      - name: 🧹 Allure TestOps Launch Removal
         if: env.LAUNCH_ID != '' && cancelled()
         working-directory: e2e_app
-        run: bundle exec fastlane allure_launch_removal launch_id:$LAUNCH_ID
+        run: bundle exec fastlane allure_launch_removal launch_id:"$LAUNCH_ID"
 
-      - uses: actions/upload-artifact@v7
+      - name: 📤 Upload e2e-android-logs-${{ matrix.batch }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: e2e-android-logs-${{ matrix.batch }}
@@ -181,10 +219,11 @@ jobs:
             e2e_app/build/e2e-test.log
 
   ios:
+    name: E2E iOS (batch ${{ matrix.batch }})
     # Only on workflow_dispatch, when the checkbox is ticked.
     if: github.event_name == 'workflow_dispatch' && inputs.ios && needs.select.outputs.e2e_batches != '[]'
     needs: [select, allure_launch_ios]
-    runs-on: macos-15
+    runs-on: { group: scaleway-macos }
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -193,49 +232,58 @@ jobs:
     env:
       IOS_SIMULATOR_VERSION: "26.2"
       IOS_SIMULATOR_DEVICE: "iPhone 17"
+      ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
       LAUNCH_ID: ${{ needs.allure_launch_ios.outputs.launch_id }}
     steps:
-      - uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-xcode
+      - name: 🍎 Setup Xcode
+        uses: ./.github/actions/setup-xcode
         with:
           # Pinned to match the simulator runtimes this job selects.
           xcode-version: '26.2'
 
-      - uses: ./.github/actions/setup-flutter
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
 
-      - uses: ./.github/actions/setup-ruby
+      - name: 💎 Setup Ruby
+        uses: ./.github/actions/setup-ruby
         with:
           working-directory: e2e_app
 
-      - name: Install Tools
+      - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: Bootstrap
+      - name: 🧩 Bootstrap Workspace
         run: |
           flutter precache --ios
           melos bootstrap
 
-      - uses: actions/download-artifact@v8
+      - name: 📥 Download e2e-selection
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: e2e-selection
           path: e2e_app/build
 
-      - name: Run e2e (iOS simulator)
+      - name: 🧪 Run E2E (iOS Simulator)
         working-directory: e2e_app
         run: bundle exec fastlane run_e2e_test platform:ios ios:"${{ env.IOS_SIMULATOR_VERSION }}" device:"${{ env.IOS_SIMULATOR_DEVICE }}" selection:build/e2e_selection.json batch:${{ matrix.batch }} batch_count:${{ strategy.job-total }}
 
-      - name: Upload Allure results
+      - name: 📤 Upload Allure Results
         if: env.LAUNCH_ID != '' && (success() || failure())
         working-directory: e2e_app
-        run: bundle exec fastlane allure_upload launch_id:$LAUNCH_ID
+        run: bundle exec fastlane allure_upload launch_id:"$LAUNCH_ID"
 
-      - name: Allure TestOps Launch Removal
+      - name: 🧹 Allure TestOps Launch Removal
         if: env.LAUNCH_ID != '' && cancelled()
         working-directory: e2e_app
-        run: bundle exec fastlane allure_launch_removal launch_id:$LAUNCH_ID
+        run: bundle exec fastlane allure_launch_removal launch_id:"$LAUNCH_ID"
 
-      - uses: actions/upload-artifact@v7
+      - name: 📤 Upload e2e-ios-logs-${{ matrix.batch }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: e2e-ios-logs-${{ matrix.batch }}
@@ -248,10 +296,11 @@ jobs:
   result:
     name: E2E result
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: ${{ always() }}
     needs: [select, allure_launch_android, allure_launch_ios, android, ios]
     permissions: {}
     steps:
-      - name: Fail if an E2E job failed or was cancelled
+      - name: 🚨 Fail if an E2E Job Failed or Was Cancelled
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: exit 1
