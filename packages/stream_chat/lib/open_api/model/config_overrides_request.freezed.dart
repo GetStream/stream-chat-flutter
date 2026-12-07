@@ -13,6 +13,7 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ConfigOverridesRequest {
+  AutoTranslationConfig? get autoTranslation;
   String? get blocklist;
   BlocklistBehavior? get blocklistBehavior;
   ChatPreferences? get chatPreferences;
@@ -29,6 +30,7 @@ mixin _$ConfigOverridesRequest {
   bool? get uploads;
   bool? get urlEnrichment;
   bool? get userMessageReminders;
+  bool? get voiceTranscription;
 
   /// Create a copy of ConfigOverridesRequest
   /// with the given fields replaced by the non-null parameter values.
@@ -45,6 +47,7 @@ mixin _$ConfigOverridesRequest {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ConfigOverridesRequest &&
+            (identical(other.autoTranslation, autoTranslation) || other.autoTranslation == autoTranslation) &&
             (identical(other.blocklist, blocklist) || other.blocklist == blocklist) &&
             (identical(other.blocklistBehavior, blocklistBehavior) || other.blocklistBehavior == blocklistBehavior) &&
             (identical(other.chatPreferences, chatPreferences) || other.chatPreferences == chatPreferences) &&
@@ -61,12 +64,15 @@ mixin _$ConfigOverridesRequest {
             (identical(other.uploads, uploads) || other.uploads == uploads) &&
             (identical(other.urlEnrichment, urlEnrichment) || other.urlEnrichment == urlEnrichment) &&
             (identical(other.userMessageReminders, userMessageReminders) ||
-                other.userMessageReminders == userMessageReminders));
+                other.userMessageReminders == userMessageReminders) &&
+            (identical(other.voiceTranscription, voiceTranscription) ||
+                other.voiceTranscription == voiceTranscription));
   }
 
   @override
   int get hashCode => Object.hash(
     runtimeType,
+    autoTranslation,
     blocklist,
     blocklistBehavior,
     chatPreferences,
@@ -83,11 +89,12 @@ mixin _$ConfigOverridesRequest {
     uploads,
     urlEnrichment,
     userMessageReminders,
+    voiceTranscription,
   );
 
   @override
   String toString() {
-    return 'ConfigOverridesRequest(blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, chatPreferences: $chatPreferences, commands: $commands, countMessages: $countMessages, grants: $grants, maxMessageLength: $maxMessageLength, pushLevel: $pushLevel, quotes: $quotes, reactions: $reactions, replies: $replies, sharedLocations: $sharedLocations, typingEvents: $typingEvents, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders)';
+    return 'ConfigOverridesRequest(autoTranslation: $autoTranslation, blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, chatPreferences: $chatPreferences, commands: $commands, countMessages: $countMessages, grants: $grants, maxMessageLength: $maxMessageLength, pushLevel: $pushLevel, quotes: $quotes, reactions: $reactions, replies: $replies, sharedLocations: $sharedLocations, typingEvents: $typingEvents, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders, voiceTranscription: $voiceTranscription)';
   }
 }
 
@@ -99,6 +106,7 @@ abstract mixin class $ConfigOverridesRequestCopyWith<$Res> {
   ) = _$ConfigOverridesRequestCopyWithImpl;
   @useResult
   $Res call({
+    AutoTranslationConfig? autoTranslation,
     String? blocklist,
     BlocklistBehavior? blocklistBehavior,
     ChatPreferences? chatPreferences,
@@ -115,6 +123,7 @@ abstract mixin class $ConfigOverridesRequestCopyWith<$Res> {
     bool? uploads,
     bool? urlEnrichment,
     bool? userMessageReminders,
+    bool? voiceTranscription,
   });
 }
 
@@ -130,6 +139,7 @@ class _$ConfigOverridesRequestCopyWithImpl<$Res> implements $ConfigOverridesRequ
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? autoTranslation = freezed,
     Object? blocklist = freezed,
     Object? blocklistBehavior = freezed,
     Object? chatPreferences = freezed,
@@ -146,9 +156,14 @@ class _$ConfigOverridesRequestCopyWithImpl<$Res> implements $ConfigOverridesRequ
     Object? uploads = freezed,
     Object? urlEnrichment = freezed,
     Object? userMessageReminders = freezed,
+    Object? voiceTranscription = freezed,
   }) {
     return _then(
       ConfigOverridesRequest(
+        autoTranslation: freezed == autoTranslation
+            ? _self.autoTranslation
+            : autoTranslation // ignore: cast_nullable_to_non_nullable
+                  as AutoTranslationConfig?,
         blocklist: freezed == blocklist
             ? _self.blocklist
             : blocklist // ignore: cast_nullable_to_non_nullable
@@ -212,6 +227,10 @@ class _$ConfigOverridesRequestCopyWithImpl<$Res> implements $ConfigOverridesRequ
         userMessageReminders: freezed == userMessageReminders
             ? _self.userMessageReminders
             : userMessageReminders // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        voiceTranscription: freezed == voiceTranscription
+            ? _self.voiceTranscription
+            : voiceTranscription // ignore: cast_nullable_to_non_nullable
                   as bool?,
       ),
     );

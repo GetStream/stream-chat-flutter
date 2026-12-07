@@ -6,6 +6,7 @@
 - The sort arguments on `getChannelStates`, `queryChannelStates` and `saveChannelQueries` are typed `List<ChannelSort>` rather than `SortOrder<ChannelState>`.
 - The filter arguments on `getChannelStates`, `queryChannelStates`, `updateChannelQueries` and `saveChannelQueries` are typed `ChannelFilter?` rather than an untyped `Filter`.
 - A predefined-filter query whose resolved filter is absent now stores no filter, rather than an empty one. The schema version is bumped for it, so the local cache is rebuilt once on upgrade.
+- The local cache now keeps a message's HTML, MML and deleted reply count. The schema version is bumped for it, so the local cache is rebuilt once on upgrade.
 
 🔄 Changed
 

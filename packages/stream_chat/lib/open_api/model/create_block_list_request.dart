@@ -35,6 +35,7 @@ class CreateBlockListRequest with _$CreateBlockListRequest {
     required this.name,
     this.team,
     this.type,
+    this.validate,
     required this.words,
   });
 
@@ -65,6 +66,10 @@ class CreateBlockListRequest with _$CreateBlockListRequest {
   @override
   @JsonKey(name: 'type')
   final CreateBlockListRequestType? type;
+
+  @override
+  @JsonKey(name: 'validate')
+  final bool? validate;
 
   @override
   @JsonKey(name: 'words')

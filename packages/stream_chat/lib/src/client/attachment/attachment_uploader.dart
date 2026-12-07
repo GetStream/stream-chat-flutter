@@ -74,7 +74,7 @@ final class ChannelAttachmentUploader {
       _channelType,
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,
-      extraData: attachment.extraData,
+      custom: attachment.custom,
     );
 
     switch (result) {

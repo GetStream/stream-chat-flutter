@@ -14,6 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$QueryAppealsRequest {
   Map<String, Object?>? get filter;
+  bool? get includeCount;
   int? get limit;
   String? get next;
   String? get prev;
@@ -35,6 +36,7 @@ mixin _$QueryAppealsRequest {
         (other.runtimeType == runtimeType &&
             other is QueryAppealsRequest &&
             const DeepCollectionEquality().equals(other.filter, filter) &&
+            (identical(other.includeCount, includeCount) || other.includeCount == includeCount) &&
             (identical(other.limit, limit) || other.limit == limit) &&
             (identical(other.next, next) || other.next == next) &&
             (identical(other.prev, prev) || other.prev == prev) &&
@@ -45,6 +47,7 @@ mixin _$QueryAppealsRequest {
   int get hashCode => Object.hash(
     runtimeType,
     const DeepCollectionEquality().hash(filter),
+    includeCount,
     limit,
     next,
     prev,
@@ -53,7 +56,7 @@ mixin _$QueryAppealsRequest {
 
   @override
   String toString() {
-    return 'QueryAppealsRequest(filter: $filter, limit: $limit, next: $next, prev: $prev, sort: $sort)';
+    return 'QueryAppealsRequest(filter: $filter, includeCount: $includeCount, limit: $limit, next: $next, prev: $prev, sort: $sort)';
   }
 }
 
@@ -66,6 +69,7 @@ abstract mixin class $QueryAppealsRequestCopyWith<$Res> {
   @useResult
   $Res call({
     Map<String, Object?>? filter,
+    bool? includeCount,
     int? limit,
     String? next,
     String? prev,
@@ -86,6 +90,7 @@ class _$QueryAppealsRequestCopyWithImpl<$Res> implements $QueryAppealsRequestCop
   @override
   $Res call({
     Object? filter = freezed,
+    Object? includeCount = freezed,
     Object? limit = freezed,
     Object? next = freezed,
     Object? prev = freezed,
@@ -97,6 +102,10 @@ class _$QueryAppealsRequestCopyWithImpl<$Res> implements $QueryAppealsRequestCop
             ? _self.filter
             : filter // ignore: cast_nullable_to_non_nullable
                   as Map<String, Object?>?,
+        includeCount: freezed == includeCount
+            ? _self.includeCount
+            : includeCount // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         limit: freezed == limit
             ? _self.limit
             : limit // ignore: cast_nullable_to_non_nullable

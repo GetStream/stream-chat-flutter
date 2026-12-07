@@ -30,6 +30,11 @@ GetOGResponse _$GetOGResponseFromJson(Map<String, dynamic> json) => GetOGRespons
   title: json['title'] as String?,
   titleLink: json['title_link'] as String?,
   type: json['type'] as String?,
+  voiceTranscript: json['voice_transcript'] == null
+      ? null
+      : AttachmentTranscriptResponse.fromJson(
+          json['voice_transcript'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$GetOGResponseToJson(GetOGResponse instance) => <String, dynamic>{
@@ -56,4 +61,5 @@ Map<String, dynamic> _$GetOGResponseToJson(GetOGResponse instance) => <String, d
   'title': instance.title,
   'title_link': instance.titleLink,
   'type': instance.type,
+  'voice_transcript': instance.voiceTranscript?.toJson(),
 };
