@@ -9,11 +9,12 @@ import '../../core/api/scheduled_messages_api.dart';
 import '../../core/error/stream_chat_exception.dart';
 import '../../core/models/attachment_file.dart';
 import '../../core/models/channel_state.dart';
+import '../../core/models/events/chat_event.dart';
+import '../../core/models/events/connection_events.dart';
 import '../../core/models/message.dart';
 import '../../core/models/scheduled_message.dart';
 import '../../core/util/scheduled_message_rules.dart';
 import '../../event_type.dart';
-import '../../ws/events/event.dart';
 import '../attachment/attachment_uploader.dart';
 import '../attachment/message_attachment_uploader.dart';
 import '../attachment/scheduled_message_attachment_uploader.dart';
@@ -40,7 +41,7 @@ class ScheduledMessageManager {
 
   final _stateNotifier = ScheduledMessageListStateNotifier();
   late final _eventHandler = ScheduledMessageEventHandler(state: _stateNotifier);
-  late final StreamSubscription<Event> _eventsSubscription;
+  late final StreamSubscription<ChatEvent> _eventsSubscription;
 
   // The load of the complete list, shared while it runs.
   var _loadCache = InFlightCache<String, ScheduledMessageListState>();
@@ -102,14 +103,14 @@ class ScheduledMessageManager {
     _stateNotifier.onChannelsQueried(channels);
   }
 
-  void _onEvent(Event event) {
+  void _onEvent(ChatEvent event) {
     _eventHandler.handleEvent(event);
 
-    if (event.type == EventType.connectionChanged && event.online == false) {
+    if (event case ConnectionChangedEvent(online: false)) {
       _onConnectionLost();
     }
 
-    if (event.type == EventType.connectionRecovered) {
+    if (event case ConnectionRecoveredEvent()) {
       _onConnectionRecovered().ignore();
     }
   }

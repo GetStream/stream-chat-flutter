@@ -23,14 +23,6 @@ Map<String, dynamic> _$ErrorResponseToJson(ErrorResponse instance) =>
       'more_info': instance.moreInfo,
     };
 
-SyncResponse _$SyncResponseFromJson(Map<String, dynamic> json) => SyncResponse()
-  ..duration = json['duration'] as String?
-  ..events =
-      (json['events'] as List<dynamic>?)
-          ?.map((e) => Event.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      [];
-
 QueryBannedUsersResponse _$QueryBannedUsersResponseFromJson(
   Map<String, dynamic> json,
 ) => QueryBannedUsersResponse()

@@ -1,3 +1,8 @@
+/// @docImport 'client/client.dart';
+/// @docImport 'core/models/events/chat_event.dart';
+/// @docImport 'core/models/scheduled_message.dart';
+library;
+
 /// This class defines some basic event types
 class EventType {
   /// Indicates any type of events
@@ -117,6 +122,9 @@ class EventType {
   /// Event sent when the user's mutes list is updated
   static const String notificationMutesUpdated = 'notification.mutes_updated';
 
+  /// Event sent when the current user's muted channels list is updated.
+  static const String notificationChannelMutesUpdated = 'notification.channel_mutes_updated';
+
   /// Event sent when the AI indicator is updated
   static const String aiIndicatorUpdate = 'ai_indicator.update';
 
@@ -125,9 +133,6 @@ class EventType {
 
   /// Event sent when the AI indicator is cleared
   static const String aiIndicatorClear = 'ai_indicator.clear';
-
-  /// Event sent when a new poll is created.
-  static const String pollCreated = 'poll.created';
 
   /// Event sent when a poll is updated.
   static const String pollUpdated = 'poll.updated';

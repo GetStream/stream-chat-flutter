@@ -50,4 +50,4 @@ dependency_overrides:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
       path: packages/stream_core
-      ref: 340e010f186c5fc221b31d8e9b4102ba1530a2ef
+      ref: a2307aca138ee4cc6753e3ead17cf42271058396

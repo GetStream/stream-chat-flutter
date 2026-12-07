@@ -17,7 +17,6 @@ const _viewed = MessageMarkType('acme.viewed');
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(FakeEvent());
     registerFallbackValue(MessageMarkType.played);
   });
 
@@ -207,13 +206,7 @@ void main() {
     addTearDown(channel.dispose);
 
     final edited = _voiceNote(author: _currentUser, text: 'edited');
-    client.addEvent(
-      Event(
-        cid: channel.cid,
-        type: EventType.messageUpdated,
-        message: edited,
-      ),
-    );
+    client.addEvent(MessageUpdatedEvent(cid: channel.cid, message: edited));
     await Future<void>.delayed(Duration.zero);
 
     final stored = channel.state!.messages.single;
@@ -280,15 +273,14 @@ MarkGroup _playedGroup(Message message) {
   return message.markGroups![MessageMarkType.played]!;
 }
 
-Event _markAdded(
+ChatEvent _markAdded(
   Channel channel, {
   required String by,
   String messageId = 'voice-note',
   String? parentId,
 }) {
-  return Event(
+  return MessageMarkAddedEvent(
     cid: channel.cid,
-    type: EventType.messageMarkAdded,
     messageId: messageId,
     parentId: parentId,
     mark: MessageMark(
