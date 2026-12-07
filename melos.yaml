@@ -100,11 +100,11 @@ command:
       responsive_builder: ^0.7.0
       rxdart: ^0.28.0
       share_plus: ">=12.0.2 <14.0.0"
-      stream_chat: ^10.7.0
-      stream_chat_flutter: ^10.7.0
-      stream_chat_flutter_core: ^10.7.0
-      stream_chat_localizations: ^10.7.0
-      stream_chat_persistence: ^10.7.0
+      stream_chat: ^10.8.0
+      stream_chat_flutter: ^10.8.0
+      stream_chat_flutter_core: ^10.8.0
+      stream_chat_localizations: ^10.8.0
+      stream_chat_persistence: ^10.8.0
       streaming_shared_preferences: ^2.0.0
       svg_icon_widget: ^0.0.1
       stream_core_flutter: ^0.5.5

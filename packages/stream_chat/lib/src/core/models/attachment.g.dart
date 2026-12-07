@@ -29,6 +29,11 @@ Attachment _$AttachmentFromJson(Map<String, dynamic> json) => Attachment(
       (json['actions'] as List<dynamic>?)?.map((e) => Action.fromJson(e as Map<String, dynamic>)).toList() ?? const [],
   originalWidth: (json['original_width'] as num?)?.toInt(),
   originalHeight: (json['original_height'] as num?)?.toInt(),
+  voiceTranscript: json['voice_transcript'] == null
+      ? null
+      : AttachmentTranscript.fromJson(
+          json['voice_transcript'] as Map<String, dynamic>,
+        ),
   extraData: json['extra_data'] as Map<String, dynamic>? ?? const {},
   file: json['file'] == null ? null : AttachmentFile.fromJson(json['file'] as Map<String, dynamic>),
   uploadState: json['upload_state'] == null
@@ -57,6 +62,7 @@ Map<String, dynamic> _$AttachmentToJson(Attachment instance) => <String, dynamic
   'actions': ?instance.actions?.map((e) => e.toJson()).toList(),
   'original_width': ?instance.originalWidth,
   'original_height': ?instance.originalHeight,
+  'voice_transcript': ?instance.voiceTranscript?.toJson(),
   'file': ?instance.file?.toJson(),
   'upload_state': instance.uploadState.toJson(),
   'extra_data': instance.extraData,

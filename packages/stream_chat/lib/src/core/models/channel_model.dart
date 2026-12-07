@@ -425,6 +425,9 @@ extension type const ChannelCapability(String capability) implements String {
   /// Ability to share location.
   static const shareLocation = ChannelCapability('share-location');
 
+  /// Ability to ask for a voice recording to be transcribed.
+  static const transcribeVoiceMessage = ChannelCapability('transcribe-voice-message');
+
   /// Ability to send an "@channel" mention that notifies all channel members.
   static const notifyChannel = ChannelCapability('notify-channel');
 

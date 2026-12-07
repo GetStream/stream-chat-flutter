@@ -642,6 +642,22 @@ void main() {
     verifyNoMoreInteractions(client);
   });
 
+  test('transcribeMessage asks for the message to be transcribed', () async {
+    const messageId = 'test-message-id';
+    const path = '/messages/$messageId/transcribe';
+
+    when(() => client.post(path)).thenAnswer(
+      (_) async => successResponse(path, data: <String, dynamic>{}),
+    );
+
+    final res = await messageApi.transcribeMessage(messageId);
+
+    expect(res, isA<EmptyResponse>());
+
+    verify(() => client.post(path)).called(1);
+    verifyNoMoreInteractions(client);
+  });
+
   test('deleteDraft', () async {
     const channelId = 'test-channel-id';
     const channelType = 'test-channel-type';

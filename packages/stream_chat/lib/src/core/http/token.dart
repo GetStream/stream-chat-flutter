@@ -36,7 +36,8 @@ class Token extends Equatable {
 
   /// Creates a [Token] instance from the provided [rawValue] if it's valid.
   factory Token.fromRawValue(String rawValue) {
-    final jwtBody = JsonWebToken.unverified(rawValue);
+    // Why: some tools pad the segments, which jose rejects but the API accepts.
+    final jwtBody = JsonWebToken.unverified(rawValue.replaceAll('=', ''));
     final userId = jwtBody.claims.getTyped('user_id');
     assert(
       userId != null,
@@ -56,7 +57,7 @@ class Token extends Equatable {
     const header = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
     final payload = json.encode({'user_id': userId});
     final payloadBytes = utf8.encode(payload);
-    final payloadB64 = base64.encode(payloadBytes);
+    final payloadB64 = base64Url.encode(payloadBytes).replaceAll('=', '');
     final jwt = '$header.$payloadB64.$devSignature';
     return Token._(rawValue: jwt, userId: userId, authType: AuthType.jwt);
   }
