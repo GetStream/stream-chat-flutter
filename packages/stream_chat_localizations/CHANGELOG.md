@@ -1,3 +1,13 @@
+## Upcoming
+
+✅ Added
+
+- Added the voice message transcript strings for all supported locales, with names for the languages transcripts report.
+
+🔄 Changed
+
+- A language added by subclassing `GlobalStreamChatLocalizations` must add the voice message transcript strings.
+
 ## 10.8.0
 
 ✅ Added
