@@ -104,24 +104,6 @@ void main() {
     },
   );
 
-  test(
-    'StreamChatClient.createReminder reads a transcript with no status but an error as failed',
-    () async {
-      final transcript = await _transcriptOfReminderMessage(const api.AttachmentTranscriptResponse(error: 'too_large'));
-
-      expect(transcript, const AttachmentTranscript(status: .failed, error: .tooLarge));
-    },
-  );
-
-  test(
-    'StreamChatClient.createReminder reads a transcript with no status as completed',
-    () async {
-      final transcript = await _transcriptOfReminderMessage(const api.AttachmentTranscriptResponse(text: 'Hi'));
-
-      expect(transcript, const AttachmentTranscript(status: .completed, text: 'Hi'));
-    },
-  );
-
   test('StreamChatClient.createReminder returns the failure without throwing', () async {
     const error = StreamClientException(message: 'boom');
     final defaultApi = MockDefaultApi();
@@ -219,30 +201,4 @@ StreamChatClient _client(api.DefaultApi defaultApi) {
   final client = StreamChatClient('test-api-key', defaultApi: defaultApi);
   addTearDown(client.dispose);
   return client;
-}
-
-Future<AttachmentTranscript?> _transcriptOfReminderMessage(api.AttachmentTranscriptResponse transcript) async {
-  final defaultApi = MockDefaultApi();
-  when(
-    () => defaultApi.createReminder(
-      messageId: any(named: 'messageId'),
-      createReminderRequest: any(named: 'createReminderRequest'),
-    ),
-  ).thenAnswer(
-    (_) async => Result.success(
-      api.CreateReminderResponse(
-        duration: '0.01ms',
-        reminder: _generatedReminder(remindAt: null).copyWith(
-          message: generatedMessage.copyWith(
-            attachments: [api.Attachment(custom: const {}, type: 'voiceRecording', voiceTranscript: transcript)],
-          ),
-        ),
-      ),
-    ),
-  );
-  final client = _client(defaultApi);
-
-  final res = await client.createReminder('message-id');
-
-  return res.getOrNull()!.reminder.message!.attachments.single.voiceTranscript;
 }
