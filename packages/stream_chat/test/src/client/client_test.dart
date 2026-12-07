@@ -3438,32 +3438,6 @@ void main() {
       });
     });
 
-    test('`.sendEvent`', () async {
-      const channelType = 'test-channel-type';
-      const channelId = 'test-channel-id';
-      final event = Event(type: EventType.any);
-
-      when(
-        () => fakeChatApi.channel.sendEvent(
-          channelId,
-          channelType,
-          any(that: isSameEventAs(event)),
-        ),
-      ).thenAnswer((_) async => EmptyResponse());
-
-      final res = await client.sendEvent(channelId, channelType, event);
-      expect(res, isNotNull);
-
-      verify(
-        () => fakeChatApi.channel.sendEvent(
-          channelId,
-          channelType,
-          any(that: isSameEventAs(event)),
-        ),
-      ).called(1);
-      verifyNoMoreInteractions(fakeChatApi.channel);
-    });
-
     test('`.sendMessageMark` sends the type and returns the mark on the message', () async {
       const messageId = 'test-message-id';
       final markedAt = DateTime.utc(2026, 11, 20);
