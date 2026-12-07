@@ -67,6 +67,21 @@ QueryRepliesResponse _$QueryRepliesResponseFromJson(
   ..messages =
       (json['messages'] as List<dynamic>?)?.map((e) => Message.fromJson(e as Map<String, dynamic>)).toList() ?? [];
 
+SendMessageMarkResponse _$SendMessageMarkResponseFromJson(
+  Map<String, dynamic> json,
+) => SendMessageMarkResponse()
+  ..duration = json['duration'] as String?
+  ..mark = MessageMark.fromJson(json['mark'] as Map<String, dynamic>)
+  ..created = json['created'] as bool;
+
+QueryMessageMarksResponse _$QueryMessageMarksResponseFromJson(
+  Map<String, dynamic> json,
+) => QueryMessageMarksResponse()
+  ..duration = json['duration'] as String?
+  ..marks =
+      (json['marks'] as List<dynamic>?)?.map((e) => MessageMark.fromJson(e as Map<String, dynamic>)).toList() ?? []
+  ..next = json['next'] as String?;
+
 UpdateMessageResponse _$UpdateMessageResponseFromJson(
   Map<String, dynamic> json,
 ) => UpdateMessageResponse()

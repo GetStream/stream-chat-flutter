@@ -8,6 +8,7 @@ import '../models/converters/v1_json_converters.dart';
 import '../models/location.dart';
 import '../models/member.dart';
 import '../models/message.dart';
+import '../models/message_mark.dart';
 import '../models/predefined_filter.dart';
 import '../models/push_preference.dart';
 import '../models/read.dart';
@@ -127,6 +128,41 @@ class QueryRepliesResponse extends _BaseResponse {
 
   /// Create a new instance from a json
   static QueryRepliesResponse fromJson(Map<String, dynamic> json) => _$QueryRepliesResponseFromJson(json);
+}
+
+/// The response of [StreamChatClient.sendMessageMark].
+@JsonSerializable(createToJson: false)
+final class SendMessageMarkResponse extends _BaseResponse {
+  /// The mark on the message.
+  ///
+  /// When the user had already marked the message with this type, this is the
+  /// existing mark.
+  late MessageMark mark;
+
+  /// Whether this call marked the message.
+  ///
+  /// False when the user had already marked the message with this type, or
+  /// when the user is its author.
+  late bool created;
+
+  /// Creates a new instance from [json].
+  static SendMessageMarkResponse fromJson(Map<String, dynamic> json) => _$SendMessageMarkResponseFromJson(json);
+}
+
+/// The response of [StreamChatClient.queryMessageMarks].
+@JsonSerializable(createToJson: false)
+final class QueryMessageMarksResponse extends _BaseResponse {
+  /// The marks on the message, newest first.
+  @JsonKey(defaultValue: [])
+  late List<MessageMark> marks;
+
+  /// The cursor for the next page of results.
+  ///
+  /// Will be `null` if there are no more results.
+  late String? next;
+
+  /// Creates a new instance from [json].
+  static QueryMessageMarksResponse fromJson(Map<String, dynamic> json) => _$QueryMessageMarksResponseFromJson(json);
 }
 
 /// Base Model response for message based api calls.

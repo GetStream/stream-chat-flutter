@@ -4,14 +4,8 @@ import 'package:stream_chat/stream_chat.dart';
 import '../fakes.dart';
 import 'poll_fixtures.dart';
 
-// Fixtures shared by the client tests whose responses carry messages. The
-// generated message carries a value in every field, including the ones the SDK
-// models leave out, so a field the mapping drops changes the compared object;
-// its users are the minimal ones from fakes.dart. No two fields of a type hold
-// the same value in all three messages (the message, the one it quotes and the
-// leaf ones nested deeper), so a field mapped into the wrong slot changes it
-// too. The quoted message carries minimal nested payloads that leave out their
-// optional fields, to compare the defaults.
+// Message fixtures for client tests. Every field holds a distinct value, so a
+// field the mapping drops or misroutes changes the compared message.
 
 /// A generated message with every field set, nesting one level of messages.
 final generatedMessage = api.MessageResponse(
@@ -31,6 +25,12 @@ final generatedMessage = api.MessageResponse(
     'cat.png': ['cat'],
   },
   latestReactions: [generatedReaction],
+  markGroups: {
+    'played': api.MarkGroupResponse(
+      count: 2,
+      latestBy: [api.MessageMarkerResponse(userId: 'listener', createdAt: DateTime.utc(2026, 1, 5))],
+    ),
+  },
   member: const api.ChannelMemberPartialResponse(channelRole: 'channel_moderator', notificationsMuted: true),
   mentionedChannel: true,
   mentionedChannelMembers: const {
@@ -76,6 +76,7 @@ final generatedMessage = api.MessageResponse(
     semanticFilterMatched: 'spam',
     textHarms: ['insult'],
   ),
+  ownMarks: [api.OwnMarkResponse(type: 'acme.viewed', createdAt: DateTime.utc(2026, 1, 6))],
   ownReactions: [_generatedOwnReaction],
   parentId: 'parent-id',
   pinExpires: DateTime.utc(2026, 2),
@@ -180,6 +181,13 @@ Message expectedMessageLike(Message actual) => Message(
   },
   latestReactions: [expectedReaction],
   ownReactions: [_expectedOwnReaction],
+  markGroups: {
+    MessageMarkType.played: MarkGroup(
+      count: 2,
+      latestBy: [MessageMarker(userId: 'listener', createdAt: DateTime.utc(2026, 1, 5))],
+    ),
+  },
+  ownMarks: [OwnMark(type: const MessageMarkType('acme.viewed'), createdAt: DateTime.utc(2026, 1, 6))],
   parentId: 'parent-id',
   quotedMessage: _expectedQuotedMessage(actual.quotedMessage!.attachments.single.id),
   quotedMessageId: 'quoted-id',

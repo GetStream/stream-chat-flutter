@@ -18,8 +18,13 @@ part 'mark_channels_read_request.freezed.dart';
 @JsonSerializable()
 class MarkChannelsReadRequest with _$MarkChannelsReadRequest {
   const MarkChannelsReadRequest({
+    this.filterConditions,
     this.readByChannel,
   });
+
+  @override
+  @JsonKey(name: 'filter_conditions')
+  final Map<String, Object?>? filterConditions;
 
   @override
   @JsonKey(name: 'read_by_channel')

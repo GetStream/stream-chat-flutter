@@ -37,6 +37,9 @@ SearchResultMessage _$SearchResultMessageFromJson(
   latestReactions: (json['latest_reactions'] as List<dynamic>)
       .map((e) => ReactionResponse.fromJson(e as Map<String, dynamic>))
       .toList(),
+  markGroups: (json['mark_groups'] as Map<String, dynamic>?)?.map(
+    (k, e) => MapEntry(k, MarkGroupResponse.fromJson(e as Map<String, dynamic>)),
+  ),
   member: json['member'] == null
       ? null
       : ChannelMemberPartialResponse.fromJson(
@@ -68,6 +71,9 @@ SearchResultMessage _$SearchResultMessageFromJson(
       : ModerationV2Response.fromJson(
           json['moderation'] as Map<String, dynamic>,
         ),
+  ownMarks: (json['own_marks'] as List<dynamic>?)
+      ?.map((e) => OwnMarkResponse.fromJson(e as Map<String, dynamic>))
+      .toList(),
   ownReactions: (json['own_reactions'] as List<dynamic>)
       .map((e) => ReactionResponse.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -138,6 +144,7 @@ Map<String, dynamic> _$SearchResultMessageToJson(
   'id': instance.id,
   'image_labels': instance.imageLabels,
   'latest_reactions': instance.latestReactions.map((e) => e.toJson()).toList(),
+  'mark_groups': instance.markGroups?.map((k, e) => MapEntry(k, e.toJson())),
   'member': instance.member?.toJson(),
   'mentioned_channel': instance.mentionedChannel,
   'mentioned_channel_members': instance.mentionedChannelMembers?.map(
@@ -154,6 +161,7 @@ Map<String, dynamic> _$SearchResultMessageToJson(
   ),
   'mml': instance.mml,
   'moderation': instance.moderation?.toJson(),
+  'own_marks': instance.ownMarks?.map((e) => e.toJson()).toList(),
   'own_reactions': instance.ownReactions.map((e) => e.toJson()).toList(),
   'parent_id': instance.parentId,
   'pin_expires': _$JsonConverterToJson<Object, DateTime>(

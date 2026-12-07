@@ -13,6 +13,11 @@ ReviewQueueItemResponse _$ReviewQueueItemResponseFromJson(
       .map((e) => ActionLogResponse.fromJson(e as Map<String, dynamic>))
       .toList(),
   activity: json['activity'] == null ? null : EnrichedActivity.fromJson(json['activity'] as Map<String, dynamic>),
+  agentReview: json['agent_review'] == null
+      ? null
+      : AgentReviewSummaryResponse.fromJson(
+          json['agent_review'] as Map<String, dynamic>,
+        ),
   aiTextSeverity: json['ai_text_severity'] as String,
   appeal: json['appeal'] == null ? null : AppealItemResponse.fromJson(json['appeal'] as Map<String, dynamic>),
   assignedTo: json['assigned_to'] == null ? null : UserResponse.fromJson(json['assigned_to'] as Map<String, dynamic>),
@@ -104,6 +109,7 @@ Map<String, dynamic> _$ReviewQueueItemResponseToJson(
 ) => <String, dynamic>{
   'actions': instance.actions.map((e) => e.toJson()).toList(),
   'activity': instance.activity?.toJson(),
+  'agent_review': instance.agentReview?.toJson(),
   'ai_text_severity': instance.aiTextSeverity,
   'appeal': instance.appeal?.toJson(),
   'assigned_to': instance.assignedTo?.toJson(),

@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import '../http/stream_http_client.dart';
 import '../models/message.dart';
+import '../models/message_mark.dart';
 import 'requests.dart';
 import 'responses.dart';
 
@@ -128,6 +131,29 @@ class MessageApi {
       },
     );
     return SendActionResponse.fromJson(response.data);
+  }
+
+  /// Marks the message [messageId] with [type].
+  Future<SendMessageMarkResponse> sendMessageMark(
+    String messageId,
+    MessageMarkType type,
+  ) async {
+    final response = await _client.post(
+      '/messages/$messageId/marks',
+      data: jsonEncode({'type': type}),
+    );
+    return SendMessageMarkResponse.fromJson(response.data);
+  }
+
+  /// Returns the page of marks the [query] asks for.
+  Future<QueryMessageMarksResponse> queryMessageMarks(
+    MessageMarksQuery query,
+  ) async {
+    final response = await _client.post(
+      '/messages/${query.messageId}/marks/query',
+      data: jsonEncode(query),
+    );
+    return QueryMessageMarksResponse.fromJson(response.data);
   }
 
   /// Translates the [messageId] in provided [language]

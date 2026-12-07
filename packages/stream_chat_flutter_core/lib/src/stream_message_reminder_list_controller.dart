@@ -105,7 +105,11 @@ class StreamMessageReminderListController extends PagedValueNotifier<String, Mes
       this.limit * defaultInitialPagedLimitMultiplier,
       _kDefaultBackendPaginationLimit,
     );
-    final result = await client.queryReminders(sort: _activeSort, filter: _activeFilter, limit: limit);
+    final result = await client.queryReminders(
+      sort: _activeSort,
+      filter: _activeFilter,
+      limit: limit,
+    );
 
     result.fold(
       onSuccess: (response) {
@@ -118,7 +122,10 @@ class StreamMessageReminderListController extends PagedValueNotifier<String, Mes
         if (disposed) return;
         _subscribeToReminderListEvents();
       },
-      onFailure: (error, _) => value = PagedValue.error(_chatException(error, 'Failed to load message reminders')),
+      onFailure: (error, _) {
+        const message = 'Failed to load message reminders';
+        value = PagedValue.error(_chatException(error, message));
+      },
     );
   }
 
@@ -142,13 +149,14 @@ class StreamMessageReminderListController extends PagedValueNotifier<String, Mes
         );
       },
       onFailure: (error, _) {
-        value = previousValue.copyWith(error: _chatException(error, 'Failed to load more message reminders'));
+        const message = 'Failed to load more message reminders';
+        value = previousValue.copyWith(error: _chatException(error, message));
       },
     );
   }
 
   StreamChatException _chatException(Object error, String message) => switch (error) {
-    final StreamChatException error => error,
+    StreamChatException() => error,
     _ => StreamClientException(message: message, cause: error),
   };
 

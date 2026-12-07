@@ -1,10 +1,12 @@
 import '../../../open_api/api.dart' as api;
 import '../../core/models/message.dart';
+import '../../core/models/message_mark.dart';
 import '../../core/models/moderation.dart';
 import '../../core/util/message_decoding.dart';
 import 'attachments_mapper.dart';
 import 'drafts_mapper.dart';
 import 'locations_mapper.dart';
+import 'marks_mapper.dart';
 import 'polls_mapper.dart';
 import 'reactions_mapper.dart';
 import 'reminders_mapper.dart';
@@ -38,6 +40,8 @@ extension MessageResponseMapper on api.MessageResponse {
         reactionGroupsFromCounts(reactionCounts, reactionScores),
     latestReactions: [for (final reaction in latestReactions) reaction.toModel()],
     ownReactions: [for (final reaction in ownReactions) reaction.toModel()],
+    markGroups: markGroups?.map((type, group) => MapEntry(MessageMarkType(type), group.toModel())),
+    ownMarks: ownMarks?.map((mark) => mark.toModel()).toList(),
     parentId: parentId,
     quotedMessage: quotedMessage?.toModel(),
     quotedMessageId: quotedMessageId,

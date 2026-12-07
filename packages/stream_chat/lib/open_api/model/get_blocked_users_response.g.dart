@@ -13,6 +13,7 @@ GetBlockedUsersResponse _$GetBlockedUsersResponseFromJson(
       .map((e) => BlockedUserResponse.fromJson(e as Map<String, dynamic>))
       .toList(),
   duration: json['duration'] as String,
+  next: json['next'] as String?,
 );
 
 Map<String, dynamic> _$GetBlockedUsersResponseToJson(
@@ -20,4 +21,5 @@ Map<String, dynamic> _$GetBlockedUsersResponseToJson(
 ) => <String, dynamic>{
   'blocks': instance.blocks.map((e) => e.toJson()).toList(),
   'duration': instance.duration,
+  'next': instance.next,
 };

@@ -19,6 +19,7 @@ mixin _$TextRuleParameters {
   Map<String, String>? get llmHarmLabels;
   double? get semanticFilterMinThreshold;
   List<String>? get semanticFilterNames;
+  List<String>? get severities;
   String? get severity;
   int? get threshold;
   String? get timeWindow;
@@ -59,6 +60,10 @@ mixin _$TextRuleParameters {
               other.semanticFilterNames,
               semanticFilterNames,
             ) &&
+            const DeepCollectionEquality().equals(
+              other.severities,
+              severities,
+            ) &&
             (identical(other.severity, severity) || other.severity == severity) &&
             (identical(other.threshold, threshold) || other.threshold == threshold) &&
             (identical(other.timeWindow, timeWindow) || other.timeWindow == timeWindow));
@@ -73,6 +78,7 @@ mixin _$TextRuleParameters {
     const DeepCollectionEquality().hash(llmHarmLabels),
     semanticFilterMinThreshold,
     const DeepCollectionEquality().hash(semanticFilterNames),
+    const DeepCollectionEquality().hash(severities),
     severity,
     threshold,
     timeWindow,
@@ -80,7 +86,7 @@ mixin _$TextRuleParameters {
 
   @override
   String toString() {
-    return 'TextRuleParameters(blocklistMatch: $blocklistMatch, containsUrl: $containsUrl, harmLabels: $harmLabels, llmHarmLabels: $llmHarmLabels, semanticFilterMinThreshold: $semanticFilterMinThreshold, semanticFilterNames: $semanticFilterNames, severity: $severity, threshold: $threshold, timeWindow: $timeWindow)';
+    return 'TextRuleParameters(blocklistMatch: $blocklistMatch, containsUrl: $containsUrl, harmLabels: $harmLabels, llmHarmLabels: $llmHarmLabels, semanticFilterMinThreshold: $semanticFilterMinThreshold, semanticFilterNames: $semanticFilterNames, severities: $severities, severity: $severity, threshold: $threshold, timeWindow: $timeWindow)';
   }
 }
 
@@ -98,6 +104,7 @@ abstract mixin class $TextRuleParametersCopyWith<$Res> {
     Map<String, String>? llmHarmLabels,
     double? semanticFilterMinThreshold,
     List<String>? semanticFilterNames,
+    List<String>? severities,
     String? severity,
     int? threshold,
     String? timeWindow,
@@ -122,6 +129,7 @@ class _$TextRuleParametersCopyWithImpl<$Res> implements $TextRuleParametersCopyW
     Object? llmHarmLabels = freezed,
     Object? semanticFilterMinThreshold = freezed,
     Object? semanticFilterNames = freezed,
+    Object? severities = freezed,
     Object? severity = freezed,
     Object? threshold = freezed,
     Object? timeWindow = freezed,
@@ -151,6 +159,10 @@ class _$TextRuleParametersCopyWithImpl<$Res> implements $TextRuleParametersCopyW
         semanticFilterNames: freezed == semanticFilterNames
             ? _self.semanticFilterNames
             : semanticFilterNames // ignore: cast_nullable_to_non_nullable
+                  as List<String>?,
+        severities: freezed == severities
+            ? _self.severities
+            : severities // ignore: cast_nullable_to_non_nullable
                   as List<String>?,
         severity: freezed == severity
             ? _self.severity

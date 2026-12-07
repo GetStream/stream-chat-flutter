@@ -40,6 +40,7 @@ class Attachment with _$Attachment {
     this.title,
     this.titleLink,
     this.type,
+    this.voiceTranscript,
   });
 
   @override
@@ -129,6 +130,10 @@ class Attachment with _$Attachment {
   @override
   @JsonKey(name: 'type')
   final String? type;
+
+  @override
+  @JsonKey(name: 'voice_transcript')
+  final AttachmentTranscriptResponse? voiceTranscript;
 
   Map<String, dynamic> toJson() => _$AttachmentToJson(this);
 
