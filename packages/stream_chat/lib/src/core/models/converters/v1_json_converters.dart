@@ -66,13 +66,19 @@ class AttachmentTranscriptV1JsonConverter implements JsonConverter<AttachmentTra
 
   @override
   AttachmentTranscript fromJson(Map<String, dynamic> json) {
+    final status = json['status'] as String?;
     final error = json['error'] as String?;
+    final languages = json['languages'] as List<dynamic>? ?? const [];
+
     return AttachmentTranscript(
-      status: TranscriptStatus(json['status'] as String? ?? (error == null ? 'completed' : 'failed')),
+      status: switch (status) {
+        String() => TranscriptStatus(status),
+        null => error == null ? .completed : .failed,
+      },
       text: json['text'] as String?,
       languages: [
-        for (final language in json['languages'] as List<dynamic>? ?? const [])
-          TranscriptLanguage(code: (language as Map<String, dynamic>)['code'] as String),
+        for (final language in languages.cast<Map<String, dynamic>>())
+          TranscriptLanguage(code: language['code'] as String),
       ],
       error: error == null ? null : TranscriptError(error),
     );

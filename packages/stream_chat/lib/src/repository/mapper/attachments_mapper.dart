@@ -52,24 +52,29 @@ extension ActionMapper on api.Action {
   );
 }
 
-/// Maps a generated [api.AttachmentTranscriptResponse] to an
-/// [AttachmentTranscript].
+/// Maps an [api.AttachmentTranscriptResponse] to an [AttachmentTranscript].
 extension AttachmentTranscriptResponseMapper on api.AttachmentTranscriptResponse {
   /// Converts this transcript into an [AttachmentTranscript].
   ///
   /// A transcript with no status is failed when it carries an error, and
   /// completed otherwise.
   AttachmentTranscript toModel() => AttachmentTranscript(
-    status: TranscriptStatus(status ?? (error == null ? 'completed' : 'failed')),
+    status: _transcriptStatus(status, error),
     text: text,
     languages: [...?languages?.map((language) => language.toModel())],
     error: error == null ? null : TranscriptError(error!),
   );
 }
 
-/// Maps a generated [api.TranscriptLanguageResponse] to a
-/// [TranscriptLanguage].
+/// Maps an [api.TranscriptLanguageResponse] to a [TranscriptLanguage].
 extension TranscriptLanguageResponseMapper on api.TranscriptLanguageResponse {
   /// Converts this language into a [TranscriptLanguage].
   TranscriptLanguage toModel() => TranscriptLanguage(code: code);
+}
+
+// A transcript with no status is failed when it carries an error, and
+// completed otherwise.
+TranscriptStatus _transcriptStatus(String? status, String? error) {
+  if (status != null) return TranscriptStatus(status);
+  return error == null ? .completed : .failed;
 }

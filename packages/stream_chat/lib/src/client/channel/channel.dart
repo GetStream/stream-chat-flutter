@@ -2288,7 +2288,9 @@ class Channel {
   /// When [message] is loaded in this channel's state, its recordings without
   /// a transcript are marked as pending there right away, and the message is
   /// put back to [message] if the request fails.
-  Future<Result<TranscribeMessageResponse>> transcribeMessage(Message message) async {
+  Future<Result<TranscribeMessageResponse>> transcribeMessage(
+    Message message,
+  ) async {
     final messageId = message.id;
 
     const pending = AttachmentTranscript(status: .pending);

@@ -12,7 +12,9 @@ class MessagesRepository {
   final api.DefaultApi _api;
 
   /// Asks for the voice recordings of message [messageId] to be transcribed.
-  Future<Result<TranscribeMessageResponse>> transcribeMessage(String messageId) async {
+  Future<Result<TranscribeMessageResponse>> transcribeMessage(
+    String messageId,
+  ) async {
     final result = await _api.transcribeMessage(id: messageId);
 
     return result.map((response) => response.toModel());

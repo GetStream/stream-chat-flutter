@@ -2204,7 +2204,9 @@ class StreamChatClient {
   /// Throws if voice transcription is not enabled for the app, or if the
   /// message is not a regular message or reply with a voice recording.
   /// {@endtemplate}
-  Future<Result<TranscribeMessageResponse>> transcribeMessage(String messageId) {
+  Future<Result<TranscribeMessageResponse>> transcribeMessage(
+    String messageId,
+  ) {
     return _messagesRepository.transcribeMessage(messageId);
   }
 

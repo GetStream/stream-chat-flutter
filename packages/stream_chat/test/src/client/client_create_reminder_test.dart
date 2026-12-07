@@ -105,8 +105,7 @@ void main() {
   );
 
   test(
-    "StreamChatClient.createReminder reads a transcript with no status on the reminder's message as failed when it "
-    'carries an error',
+    'StreamChatClient.createReminder reads a transcript with no status but an error as failed',
     () async {
       final transcript = await _transcriptOfReminderMessage(const api.AttachmentTranscriptResponse(error: 'too_large'));
 
@@ -115,7 +114,7 @@ void main() {
   );
 
   test(
-    "StreamChatClient.createReminder reads a transcript with no status on the reminder's message as completed",
+    'StreamChatClient.createReminder reads a transcript with no status as completed',
     () async {
       final transcript = await _transcriptOfReminderMessage(const api.AttachmentTranscriptResponse(text: 'Hi'));
 

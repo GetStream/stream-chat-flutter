@@ -91,9 +91,10 @@ extension ModerationV2ResponseMapper on api.ModerationV2Response {
   );
 }
 
-/// Maps a generated [api.TranscribeMessageResponse] to a
-/// [TranscribeMessageResponse].
+/// Maps an [api.TranscribeMessageResponse] to a [TranscribeMessageResponse].
 extension TranscribeMessageResponseMapper on api.TranscribeMessageResponse {
   /// Converts this response into a [TranscribeMessageResponse].
-  TranscribeMessageResponse toModel() => TranscribeMessageResponse(duration: duration);
+  TranscribeMessageResponse toModel() => TranscribeMessageResponse(
+    duration: duration,
+  );
 }
