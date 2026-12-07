@@ -23,14 +23,20 @@ extension QueryThreadsResponseMapper on api.QueryThreadsResponse {
 /// Maps a generated [api.GetThreadResponse] to a [GetThreadResponse].
 extension GetThreadResponseMapper on api.GetThreadResponse {
   /// Converts this response into a [GetThreadResponse].
-  GetThreadResponse toModel() => GetThreadResponse(duration: duration, thread: thread.toModel());
+  GetThreadResponse toModel() => GetThreadResponse(
+    duration: duration,
+    thread: thread.toModel(),
+  );
 }
 
 /// Maps a generated [api.UpdateThreadPartialResponse] to an
 /// [UpdateThreadPartialResponse].
 extension UpdateThreadPartialResponseMapper on api.UpdateThreadPartialResponse {
   /// Converts this response into an [UpdateThreadPartialResponse].
-  UpdateThreadPartialResponse toModel() => UpdateThreadPartialResponse(duration: duration, thread: thread.toModel());
+  UpdateThreadPartialResponse toModel() => UpdateThreadPartialResponse(
+    duration: duration,
+    thread: thread.toModel(),
+  );
 }
 
 /// Maps a generated [api.ThreadStateResponse] to a [Thread].
@@ -46,7 +52,9 @@ extension ThreadStateResponseMapper on api.ThreadStateResponse {
     createdBy: createdBy?.toModel(),
     replyCount: replyCount,
     participantCount: participantCount,
-    threadParticipants: threadParticipants?.map((participant) => participant.toModel()).toList() ?? const [],
+    threadParticipants: [
+      ...?threadParticipants?.map((participant) => participant.toModel()),
+    ],
     lastMessageAt: lastMessageAt,
     createdAt: createdAt,
     updatedAt: updatedAt,
@@ -73,7 +81,9 @@ extension ThreadResponseMapper on api.ThreadResponse {
     createdBy: createdBy?.toModel(),
     replyCount: replyCount,
     participantCount: participantCount,
-    threadParticipants: threadParticipants?.map((participant) => participant.toModel()).toList() ?? const [],
+    threadParticipants: [
+      ...?threadParticipants?.map((participant) => participant.toModel()),
+    ],
     lastMessageAt: lastMessageAt,
     createdAt: createdAt,
     updatedAt: updatedAt,

@@ -72,7 +72,7 @@ void main() {
         updatedAt: DateTime.utc(2024, 6, 2, 10),
         deletedAt: DateTime.utc(2024, 6, 3, 10),
         createdByUserId: 'creator-id',
-        createdBy: User.fromJson(const {...creatorJson}),
+        createdBy: User(id: 'creator-id'),
         title: 'Meeting point',
         parentMessageId: 'parent-id',
         parentMessage: Message.fromJson(const {...parentJson}),
@@ -87,7 +87,7 @@ void main() {
             leftThreadAt: DateTime.utc(2024, 6, 3, 12),
             threadId: 'parent-id',
             userId: 'participant-id',
-            user: User.fromJson(const {...participantJson}),
+            user: User(id: 'participant-id'),
           ),
         ],
         lastMessageAt: DateTime.utc(2024, 6, 2, 9),
@@ -96,7 +96,7 @@ void main() {
         ],
         read: [
           Read(
-            user: User.fromJson(const {...readerJson}),
+            user: User(id: 'reader-id'),
             lastRead: DateTime.utc(2024, 6, 2, 13),
             unreadMessages: 1,
             lastReadMessageId: 'reply-id',

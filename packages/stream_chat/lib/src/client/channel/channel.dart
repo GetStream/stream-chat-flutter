@@ -1314,10 +1314,10 @@ class Channel {
     return _client.createDraft(draft, id!, type);
   }
 
-  /// Fetches the current user's draft in this channel, or in the thread of the
-  /// message with the id [parentId].
+  /// Fetches the current user's draft in this channel.
   ///
-  /// A channel or thread without a draft comes back as a failure.
+  /// With a [parentId], it fetches the draft in the thread of that message
+  /// instead. A channel or thread without a draft comes back as a failure.
   ///
   /// Throws a [StateError] if the channel is not initialized.
   Future<Result<GetDraftResponse>> getDraft({
@@ -1327,11 +1327,11 @@ class Channel {
     return _client.getDraft(id!, type, parentId: parentId);
   }
 
-  /// Deletes the current user's draft in this channel, or in the thread of the
-  /// message with the id [parentId].
+  /// Deletes the current user's draft in this channel.
   ///
-  /// The draft is removed from [state] right away, even if the request
-  /// fails. A channel or thread without a draft comes back as a failure.
+  /// With a [parentId], it deletes the draft in the thread of that message
+  /// instead. The draft is removed from [state] right away, even if the
+  /// request fails, and a missing draft comes back as a failure.
   ///
   /// Throws a [StateError] if the channel is not initialized.
   Future<Result<void>> deleteDraft({

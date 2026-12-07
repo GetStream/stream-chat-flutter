@@ -2203,8 +2203,7 @@ class StreamChatClient {
     language,
   );
 
-  /// Saves [draft] as the current user's draft in the channel with the id
-  /// [channelId] and type [channelType].
+  /// Saves [draft] as the current user's draft in channel [channelId].
   ///
   /// It replaces the draft the user already has there, or in the thread of the
   /// message [DraftMessage.parentId] names.
@@ -2214,8 +2213,7 @@ class StreamChatClient {
     String channelType,
   ) => _messagesRepository.createDraft(channelId, channelType, draft);
 
-  /// Fetches the current user's draft in the channel with the id [channelId]
-  /// and type [channelType].
+  /// Fetches the current user's draft in channel [channelId].
   ///
   /// With a [parentId], it fetches the draft in the thread of that message
   /// instead. A channel or thread without a draft comes back as a failure.
@@ -2225,8 +2223,7 @@ class StreamChatClient {
     String? parentId,
   }) => _messagesRepository.getDraft(channelId, channelType, parentId: parentId);
 
-  /// Deletes the current user's draft in the channel with the id [channelId]
-  /// and type [channelType].
+  /// Deletes the current user's draft in channel [channelId].
   ///
   /// With a [parentId], it deletes the draft in the thread of that message
   /// instead. A channel or thread without a draft comes back as a failure.
@@ -2236,20 +2233,25 @@ class StreamChatClient {
     String? parentId,
   }) => _messagesRepository.deleteDraft(channelId, channelType, parentId: parentId);
 
-  /// Fetches one page of the current user's drafts matching [filter], ordered
-  /// by [sort].
+  /// Fetches one page of the current user's drafts.
   ///
-  /// Up to [limit] drafts are returned. The next page is fetched by passing a
-  /// response's [QueryDraftsResponse.next] as [next], and the previous page by
-  /// passing its [QueryDraftsResponse.prev] as [prev]. At most one of [next]
-  /// and [prev] may be given.
+  /// Up to [limit] drafts matching [filter] are returned, ordered by [sort].
+  /// The next page is fetched by passing a response's
+  /// [QueryDraftsResponse.next] as [next], and the previous one by passing its
+  /// [QueryDraftsResponse.prev] as [prev]. At most one of the two may be given.
   Future<Result<QueryDraftsResponse>> queryDrafts({
     DraftFilter? filter,
     List<DraftSort>? sort,
     int? limit,
     String? next,
     String? prev,
-  }) => _messagesRepository.queryDrafts(filter: filter, sort: sort, limit: limit, next: next, prev: prev);
+  }) => _messagesRepository.queryDrafts(
+    filter: filter,
+    sort: sort,
+    limit: limit,
+    next: next,
+    prev: prev,
+  );
 
   /// Retrieves all the active live locations of the current user.
   Future<GetActiveLiveLocationsResponse> getActiveLiveLocations() async {
@@ -2374,15 +2376,16 @@ class StreamChatClient {
   /// only needed to pick up changes made during an active session.
   Future<Result<AppSettingsResponse>> getAppSettings() => _appSettingsManager.refresh();
 
-  /// Fetches one page of the current user's threads matching [filter], ordered
-  /// by [sort].
+  /// Fetches one page of the current user's threads.
   ///
-  /// Up to [limit] threads are returned, and [options] decides how much of each
-  /// thread they carry and whether the current user starts watching them. The
-  /// next page is fetched by passing a response's [QueryThreadsResponse.next]
-  /// as [next], and the previous page by passing its
-  /// [QueryThreadsResponse.prev] as [prev]. At most one of [next] and [prev]
-  /// may be given.
+  /// Up to [limit] threads matching [filter] are returned, ordered by [sort],
+  /// and [options] decides how much of each they carry and whether the current
+  /// user starts watching them.
+  ///
+  /// The next page is fetched by passing a response's
+  /// [QueryThreadsResponse.next] as [next], and the previous one by passing
+  /// its [QueryThreadsResponse.prev] as [prev]. At most one of the two may be
+  /// given.
   Future<Result<QueryThreadsResponse>> queryThreads({
     ThreadFilter? filter,
     List<ThreadSort>? sort,

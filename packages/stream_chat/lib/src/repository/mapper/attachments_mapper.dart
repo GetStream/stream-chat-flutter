@@ -92,9 +92,9 @@ extension ActionRequestMapper on Action {
 
 // A key missing from a field reads as its empty value.
 List<api.Field>? _fieldsToRequest(Object? fields) => switch (fields) {
-  final List<Object?> fields => [
+  List<Object?>() => [
     for (final field in fields)
-      if (field case final Map<String, Object?> field)
+      if (field is Map<String, Object?>)
         api.Field(
           title: _stringOrEmpty(field['title']),
           value: _stringOrEmpty(field['value']),
@@ -137,6 +137,6 @@ api.Images _imagesToRequest(Map<String, Object?> giphy) {
 }
 
 String _stringOrEmpty(Object? value) => switch (value) {
-  final String value => value,
+  String() => value,
   _ => '',
 };

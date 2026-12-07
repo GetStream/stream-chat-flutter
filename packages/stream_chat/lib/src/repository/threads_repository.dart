@@ -47,9 +47,11 @@ class ThreadsRepository {
     return result.map((response) => response.toModel());
   }
 
-  /// Fetches the thread of the message with the id [messageId], shaped by
-  /// [options].
-  Future<Result<GetThreadResponse>> getThread(String messageId, {ThreadOptions options = const ThreadOptions()}) async {
+  /// Fetches the thread of message [messageId], shaped by [options].
+  Future<Result<GetThreadResponse>> getThread(
+    String messageId, {
+    ThreadOptions options = const ThreadOptions(),
+  }) async {
     final result = await _api.getThread(
       messageId: messageId,
       watch: options.watch,
