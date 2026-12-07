@@ -23,6 +23,7 @@ class TextContentParameters with _$TextContentParameters {
     this.harmLabels,
     this.labelOperator,
     this.llmHarmLabels,
+    this.severities,
     this.severity,
     this.textLength,
     this.textLengthOperator,
@@ -47,6 +48,10 @@ class TextContentParameters with _$TextContentParameters {
   @override
   @JsonKey(name: 'llm_harm_labels')
   final Map<String, String>? llmHarmLabels;
+
+  @override
+  @JsonKey(name: 'severities')
+  final List<String>? severities;
 
   @override
   @JsonKey(name: 'severity')

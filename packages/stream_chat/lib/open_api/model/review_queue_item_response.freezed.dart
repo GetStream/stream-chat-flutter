@@ -15,6 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$ReviewQueueItemResponse {
   List<ActionLogResponse> get actions;
   EnrichedActivity? get activity;
+  AgentReviewSummaryResponse? get agentReview;
   String get aiTextSeverity;
   AppealItemResponse? get appeal;
   UserResponse? get assignedTo;
@@ -74,6 +75,7 @@ mixin _$ReviewQueueItemResponse {
             other is ReviewQueueItemResponse &&
             const DeepCollectionEquality().equals(other.actions, actions) &&
             (identical(other.activity, activity) || other.activity == activity) &&
+            (identical(other.agentReview, agentReview) || other.agentReview == agentReview) &&
             (identical(other.aiTextSeverity, aiTextSeverity) || other.aiTextSeverity == aiTextSeverity) &&
             (identical(other.appeal, appeal) || other.appeal == appeal) &&
             (identical(other.assignedTo, assignedTo) || other.assignedTo == assignedTo) &&
@@ -130,6 +132,7 @@ mixin _$ReviewQueueItemResponse {
     runtimeType,
     const DeepCollectionEquality().hash(actions),
     activity,
+    agentReview,
     aiTextSeverity,
     appeal,
     assignedTo,
@@ -175,7 +178,7 @@ mixin _$ReviewQueueItemResponse {
 
   @override
   String toString() {
-    return 'ReviewQueueItemResponse(actions: $actions, activity: $activity, aiTextSeverity: $aiTextSeverity, appeal: $appeal, assignedTo: $assignedTo, bans: $bans, call: $call, completedAt: $completedAt, confidenceScore: $confidenceScore, configKey: $configKey, countryCode: $countryCode, countryCodes: $countryCodes, createdAt: $createdAt, entityCreator: $entityCreator, entityCreatorId: $entityCreatorId, entityId: $entityId, entityType: $entityType, escalated: $escalated, escalatedAt: $escalatedAt, escalatedBy: $escalatedBy, escalationMetadata: $escalationMetadata, falsePositiveFlags: $falsePositiveFlags, feedsV2Activity: $feedsV2Activity, feedsV2Reaction: $feedsV2Reaction, feedsV3Activity: $feedsV3Activity, feedsV3Comment: $feedsV3Comment, flags: $flags, flagsCount: $flagsCount, id: $id, languages: $languages, latestModeratorAction: $latestModeratorAction, mediaDisplay: $mediaDisplay, message: $message, moderationPayload: $moderationPayload, poll: $poll, reaction: $reaction, recommendedAction: $recommendedAction, reviewedAt: $reviewedAt, reviewedBy: $reviewedBy, severity: $severity, status: $status, teams: $teams, updatedAt: $updatedAt)';
+    return 'ReviewQueueItemResponse(actions: $actions, activity: $activity, agentReview: $agentReview, aiTextSeverity: $aiTextSeverity, appeal: $appeal, assignedTo: $assignedTo, bans: $bans, call: $call, completedAt: $completedAt, confidenceScore: $confidenceScore, configKey: $configKey, countryCode: $countryCode, countryCodes: $countryCodes, createdAt: $createdAt, entityCreator: $entityCreator, entityCreatorId: $entityCreatorId, entityId: $entityId, entityType: $entityType, escalated: $escalated, escalatedAt: $escalatedAt, escalatedBy: $escalatedBy, escalationMetadata: $escalationMetadata, falsePositiveFlags: $falsePositiveFlags, feedsV2Activity: $feedsV2Activity, feedsV2Reaction: $feedsV2Reaction, feedsV3Activity: $feedsV3Activity, feedsV3Comment: $feedsV3Comment, flags: $flags, flagsCount: $flagsCount, id: $id, languages: $languages, latestModeratorAction: $latestModeratorAction, mediaDisplay: $mediaDisplay, message: $message, moderationPayload: $moderationPayload, poll: $poll, reaction: $reaction, recommendedAction: $recommendedAction, reviewedAt: $reviewedAt, reviewedBy: $reviewedBy, severity: $severity, status: $status, teams: $teams, updatedAt: $updatedAt)';
   }
 }
 
@@ -189,6 +192,7 @@ abstract mixin class $ReviewQueueItemResponseCopyWith<$Res> {
   $Res call({
     List<ActionLogResponse> actions,
     EnrichedActivity? activity,
+    AgentReviewSummaryResponse? agentReview,
     String aiTextSeverity,
     AppealItemResponse? appeal,
     UserResponse? assignedTo,
@@ -247,6 +251,7 @@ class _$ReviewQueueItemResponseCopyWithImpl<$Res> implements $ReviewQueueItemRes
   $Res call({
     Object? actions = null,
     Object? activity = freezed,
+    Object? agentReview = freezed,
     Object? aiTextSeverity = null,
     Object? appeal = freezed,
     Object? assignedTo = freezed,
@@ -299,6 +304,10 @@ class _$ReviewQueueItemResponseCopyWithImpl<$Res> implements $ReviewQueueItemRes
             ? _self.activity
             : activity // ignore: cast_nullable_to_non_nullable
                   as EnrichedActivity?,
+        agentReview: freezed == agentReview
+            ? _self.agentReview
+            : agentReview // ignore: cast_nullable_to_non_nullable
+                  as AgentReviewSummaryResponse?,
         aiTextSeverity: null == aiTextSeverity
             ? _self.aiTextSeverity
             : aiTextSeverity // ignore: cast_nullable_to_non_nullable

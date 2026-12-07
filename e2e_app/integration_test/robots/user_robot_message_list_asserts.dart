@@ -1,12 +1,12 @@
 import 'package:e2e_app/pages/reminders_tab.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart' hide AttachmentType;
 
 import '../mock_server/data_types.dart';
 import '../pages/channel_list_page.dart';
 import '../pages/message_list_page.dart';
+import '../support/clipboard_recorder.dart';
 import '../support/widget_test_extensions.dart';
 import 'backend_robot.dart';
 import 'participant_robot.dart';
@@ -341,13 +341,11 @@ extension UserRobotMessageListAsserts on UserRobot {
 
   Future<UserRobot> assertMessageCopied(String text) async {
     final end = DateTime.now().add(const Duration(seconds: 5));
-    String? copied;
-    while (DateTime.now().isBefore(end)) {
-      copied = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
-      if (copied == text) break;
+    while (ClipboardRecorder.lastCopiedText != text && DateTime.now().isBefore(end)) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(copied, text);
+    expect(ClipboardRecorder.lastCopiedText, text);
+    ClipboardRecorder.clear();
     return this;
   }
 

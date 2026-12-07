@@ -55,6 +55,7 @@ Event _$EventFromJson(Map<String, dynamic> json) => Event(
     json['reminder'],
     const MessageReminderV1JsonConverter().fromJson,
   ),
+  mark: json['mark'] == null ? null : MessageMark.fromJson(json['mark'] as Map<String, dynamic>),
   scheduledMessage: json['scheduled_message'] == null
       ? null
       : ScheduledMessage.fromJson(json['scheduled_message'] as Map<String, dynamic>),
@@ -117,6 +118,7 @@ Map<String, dynamic> _$EventToJson(Event instance) => <String, dynamic>{
     instance.reminder,
     const MessageReminderV1JsonConverter().toJson,
   ),
+  'mark': ?instance.mark?.toJson(),
   'push_preference': ?instance.pushPreference?.toJson(),
   'channel_push_preference': ?instance.channelPushPreference?.toJson(),
   'channel_member_count': ?instance.channelMemberCount,

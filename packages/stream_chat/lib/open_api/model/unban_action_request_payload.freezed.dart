@@ -16,6 +16,7 @@ mixin _$UnbanActionRequestPayload {
   String? get channelCid;
   String? get decisionReason;
   bool? get removeFutureChannelsBan;
+  bool? get restoreShadowedMessages;
   String? get targetUserId;
 
   /// Create a copy of UnbanActionRequestPayload
@@ -40,6 +41,11 @@ mixin _$UnbanActionRequestPayload {
                   removeFutureChannelsBan,
                 ) ||
                 other.removeFutureChannelsBan == removeFutureChannelsBan) &&
+            (identical(
+                  other.restoreShadowedMessages,
+                  restoreShadowedMessages,
+                ) ||
+                other.restoreShadowedMessages == restoreShadowedMessages) &&
             (identical(other.targetUserId, targetUserId) || other.targetUserId == targetUserId));
   }
 
@@ -49,12 +55,13 @@ mixin _$UnbanActionRequestPayload {
     channelCid,
     decisionReason,
     removeFutureChannelsBan,
+    restoreShadowedMessages,
     targetUserId,
   );
 
   @override
   String toString() {
-    return 'UnbanActionRequestPayload(channelCid: $channelCid, decisionReason: $decisionReason, removeFutureChannelsBan: $removeFutureChannelsBan, targetUserId: $targetUserId)';
+    return 'UnbanActionRequestPayload(channelCid: $channelCid, decisionReason: $decisionReason, removeFutureChannelsBan: $removeFutureChannelsBan, restoreShadowedMessages: $restoreShadowedMessages, targetUserId: $targetUserId)';
   }
 }
 
@@ -69,6 +76,7 @@ abstract mixin class $UnbanActionRequestPayloadCopyWith<$Res> {
     String? channelCid,
     String? decisionReason,
     bool? removeFutureChannelsBan,
+    bool? restoreShadowedMessages,
     String? targetUserId,
   });
 }
@@ -88,6 +96,7 @@ class _$UnbanActionRequestPayloadCopyWithImpl<$Res> implements $UnbanActionReque
     Object? channelCid = freezed,
     Object? decisionReason = freezed,
     Object? removeFutureChannelsBan = freezed,
+    Object? restoreShadowedMessages = freezed,
     Object? targetUserId = freezed,
   }) {
     return _then(
@@ -103,6 +112,10 @@ class _$UnbanActionRequestPayloadCopyWithImpl<$Res> implements $UnbanActionReque
         removeFutureChannelsBan: freezed == removeFutureChannelsBan
             ? _self.removeFutureChannelsBan
             : removeFutureChannelsBan // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        restoreShadowedMessages: freezed == restoreShadowedMessages
+            ? _self.restoreShadowedMessages
+            : restoreShadowedMessages // ignore: cast_nullable_to_non_nullable
                   as bool?,
         targetUserId: freezed == targetUserId
             ? _self.targetUserId

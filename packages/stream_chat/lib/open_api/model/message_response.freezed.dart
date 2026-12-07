@@ -27,6 +27,7 @@ mixin _$MessageResponse {
   String get id;
   Map<String, List<String>>? get imageLabels;
   List<ReactionResponse> get latestReactions;
+  Map<String, MarkGroupResponse>? get markGroups;
   ChannelMemberPartialResponse? get member;
   bool get mentionedChannel;
   Map<String, ChannelMemberPartialResponse>? get mentionedChannelMembers;
@@ -38,6 +39,7 @@ mixin _$MessageResponse {
   DateTime? get messageTextUpdatedAt;
   String? get mml;
   ModerationV2Response? get moderation;
+  List<OwnMarkResponse>? get ownMarks;
   List<ReactionResponse> get ownReactions;
   String? get parentId;
   DateTime? get pinExpires;
@@ -101,6 +103,10 @@ mixin _$MessageResponse {
               other.latestReactions,
               latestReactions,
             ) &&
+            const DeepCollectionEquality().equals(
+              other.markGroups,
+              markGroups,
+            ) &&
             (identical(other.member, member) || other.member == member) &&
             (identical(other.mentionedChannel, mentionedChannel) || other.mentionedChannel == mentionedChannel) &&
             const DeepCollectionEquality().equals(
@@ -128,6 +134,7 @@ mixin _$MessageResponse {
                 other.messageTextUpdatedAt == messageTextUpdatedAt) &&
             (identical(other.mml, mml) || other.mml == mml) &&
             (identical(other.moderation, moderation) || other.moderation == moderation) &&
+            const DeepCollectionEquality().equals(other.ownMarks, ownMarks) &&
             const DeepCollectionEquality().equals(
               other.ownReactions,
               ownReactions,
@@ -190,6 +197,7 @@ mixin _$MessageResponse {
     id,
     const DeepCollectionEquality().hash(imageLabels),
     const DeepCollectionEquality().hash(latestReactions),
+    const DeepCollectionEquality().hash(markGroups),
     member,
     mentionedChannel,
     const DeepCollectionEquality().hash(mentionedChannelMembers),
@@ -201,6 +209,7 @@ mixin _$MessageResponse {
     messageTextUpdatedAt,
     mml,
     moderation,
+    const DeepCollectionEquality().hash(ownMarks),
     const DeepCollectionEquality().hash(ownReactions),
     parentId,
     pinExpires,
@@ -230,7 +239,7 @@ mixin _$MessageResponse {
 
   @override
   String toString() {
-    return 'MessageResponse(attachments: $attachments, cid: $cid, command: $command, createdAt: $createdAt, custom: $custom, deletedAt: $deletedAt, deletedForMe: $deletedForMe, deletedReplyCount: $deletedReplyCount, draft: $draft, html: $html, i18n: $i18n, id: $id, imageLabels: $imageLabels, latestReactions: $latestReactions, member: $member, mentionedChannel: $mentionedChannel, mentionedChannelMembers: $mentionedChannelMembers, mentionedGroupIds: $mentionedGroupIds, mentionedGroups: $mentionedGroups, mentionedHere: $mentionedHere, mentionedRoles: $mentionedRoles, mentionedUsers: $mentionedUsers, messageTextUpdatedAt: $messageTextUpdatedAt, mml: $mml, moderation: $moderation, ownReactions: $ownReactions, parentId: $parentId, pinExpires: $pinExpires, pinned: $pinned, pinnedAt: $pinnedAt, pinnedBy: $pinnedBy, poll: $poll, pollId: $pollId, quotedMessage: $quotedMessage, quotedMessageId: $quotedMessageId, reactionCounts: $reactionCounts, reactionGroups: $reactionGroups, reactionScores: $reactionScores, reminder: $reminder, replyCount: $replyCount, restrictedVisibility: $restrictedVisibility, shadowed: $shadowed, sharedLocation: $sharedLocation, showInChannel: $showInChannel, silent: $silent, text: $text, threadParticipants: $threadParticipants, type: $type, updatedAt: $updatedAt, user: $user)';
+    return 'MessageResponse(attachments: $attachments, cid: $cid, command: $command, createdAt: $createdAt, custom: $custom, deletedAt: $deletedAt, deletedForMe: $deletedForMe, deletedReplyCount: $deletedReplyCount, draft: $draft, html: $html, i18n: $i18n, id: $id, imageLabels: $imageLabels, latestReactions: $latestReactions, markGroups: $markGroups, member: $member, mentionedChannel: $mentionedChannel, mentionedChannelMembers: $mentionedChannelMembers, mentionedGroupIds: $mentionedGroupIds, mentionedGroups: $mentionedGroups, mentionedHere: $mentionedHere, mentionedRoles: $mentionedRoles, mentionedUsers: $mentionedUsers, messageTextUpdatedAt: $messageTextUpdatedAt, mml: $mml, moderation: $moderation, ownMarks: $ownMarks, ownReactions: $ownReactions, parentId: $parentId, pinExpires: $pinExpires, pinned: $pinned, pinnedAt: $pinnedAt, pinnedBy: $pinnedBy, poll: $poll, pollId: $pollId, quotedMessage: $quotedMessage, quotedMessageId: $quotedMessageId, reactionCounts: $reactionCounts, reactionGroups: $reactionGroups, reactionScores: $reactionScores, reminder: $reminder, replyCount: $replyCount, restrictedVisibility: $restrictedVisibility, shadowed: $shadowed, sharedLocation: $sharedLocation, showInChannel: $showInChannel, silent: $silent, text: $text, threadParticipants: $threadParticipants, type: $type, updatedAt: $updatedAt, user: $user)';
   }
 }
 
@@ -256,6 +265,7 @@ abstract mixin class $MessageResponseCopyWith<$Res> {
     String id,
     Map<String, List<String>>? imageLabels,
     List<ReactionResponse> latestReactions,
+    Map<String, MarkGroupResponse>? markGroups,
     ChannelMemberPartialResponse? member,
     bool mentionedChannel,
     Map<String, ChannelMemberPartialResponse>? mentionedChannelMembers,
@@ -267,6 +277,7 @@ abstract mixin class $MessageResponseCopyWith<$Res> {
     DateTime? messageTextUpdatedAt,
     String? mml,
     ModerationV2Response? moderation,
+    List<OwnMarkResponse>? ownMarks,
     List<ReactionResponse> ownReactions,
     String? parentId,
     DateTime? pinExpires,
@@ -321,6 +332,7 @@ class _$MessageResponseCopyWithImpl<$Res> implements $MessageResponseCopyWith<$R
     Object? id = null,
     Object? imageLabels = freezed,
     Object? latestReactions = null,
+    Object? markGroups = freezed,
     Object? member = freezed,
     Object? mentionedChannel = null,
     Object? mentionedChannelMembers = freezed,
@@ -332,6 +344,7 @@ class _$MessageResponseCopyWithImpl<$Res> implements $MessageResponseCopyWith<$R
     Object? messageTextUpdatedAt = freezed,
     Object? mml = freezed,
     Object? moderation = freezed,
+    Object? ownMarks = freezed,
     Object? ownReactions = null,
     Object? parentId = freezed,
     Object? pinExpires = freezed,
@@ -416,6 +429,10 @@ class _$MessageResponseCopyWithImpl<$Res> implements $MessageResponseCopyWith<$R
             ? _self.latestReactions
             : latestReactions // ignore: cast_nullable_to_non_nullable
                   as List<ReactionResponse>,
+        markGroups: freezed == markGroups
+            ? _self.markGroups
+            : markGroups // ignore: cast_nullable_to_non_nullable
+                  as Map<String, MarkGroupResponse>?,
         member: freezed == member
             ? _self.member
             : member // ignore: cast_nullable_to_non_nullable
@@ -460,6 +477,10 @@ class _$MessageResponseCopyWithImpl<$Res> implements $MessageResponseCopyWith<$R
             ? _self.moderation
             : moderation // ignore: cast_nullable_to_non_nullable
                   as ModerationV2Response?,
+        ownMarks: freezed == ownMarks
+            ? _self.ownMarks
+            : ownMarks // ignore: cast_nullable_to_non_nullable
+                  as List<OwnMarkResponse>?,
         ownReactions: null == ownReactions
             ? _self.ownReactions
             : ownReactions // ignore: cast_nullable_to_non_nullable

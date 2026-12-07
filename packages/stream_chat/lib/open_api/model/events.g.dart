@@ -954,6 +954,46 @@ Map<String, dynamic> _$MessageDeliveredEventToJson(
   'user': instance.user?.toJson(),
 };
 
+MessageMarkAddedEvent _$MessageMarkAddedEventFromJson(
+  Map<String, dynamic> json,
+) => MessageMarkAddedEvent(
+  channelId: json['channel_id'] as String?,
+  channelType: json['channel_type'] as String?,
+  cid: json['cid'] as String?,
+  createdAt: const StreamDateTimeConverter().fromJson(
+    json['created_at'] as Object,
+  ),
+  custom: json['custom'] as Map<String, dynamic>,
+  mark: MessageMarkResponse.fromJson(json['mark'] as Map<String, dynamic>),
+  messageId: json['message_id'] as String,
+  parentId: json['parent_id'] as String?,
+  receivedAt: _$JsonConverterFromJson<Object, DateTime>(
+    json['received_at'],
+    const StreamDateTimeConverter().fromJson,
+  ),
+  type: json['type'] as String,
+  user: json['user'] == null ? null : UserResponseCommonFields.fromJson(json['user'] as Map<String, dynamic>),
+);
+
+Map<String, dynamic> _$MessageMarkAddedEventToJson(
+  MessageMarkAddedEvent instance,
+) => <String, dynamic>{
+  'channel_id': instance.channelId,
+  'channel_type': instance.channelType,
+  'cid': instance.cid,
+  'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
+  'custom': instance.custom,
+  'mark': instance.mark.toJson(),
+  'message_id': instance.messageId,
+  'parent_id': instance.parentId,
+  'received_at': _$JsonConverterToJson<Object, DateTime>(
+    instance.receivedAt,
+    const StreamDateTimeConverter().toJson,
+  ),
+  'type': instance.type,
+  'user': instance.user?.toJson(),
+};
+
 MessageNewEvent _$MessageNewEventFromJson(
   Map<String, dynamic> json,
 ) => MessageNewEvent(
@@ -1781,6 +1821,7 @@ NotificationMarkUnreadEvent _$NotificationMarkUnreadEventFromJson(
     json['received_at'],
     const StreamDateTimeConverter().fromJson,
   ),
+  softUnread: json['soft_unread'] as bool?,
   team: json['team'] as String?,
   threadId: json['thread_id'] as String?,
   totalUnreadCount: (json['total_unread_count'] as num?)?.toInt(),
@@ -1816,6 +1857,7 @@ Map<String, dynamic> _$NotificationMarkUnreadEventToJson(
     instance.receivedAt,
     const StreamDateTimeConverter().toJson,
   ),
+  'soft_unread': instance.softUnread,
   'team': instance.team,
   'thread_id': instance.threadId,
   'total_unread_count': instance.totalUnreadCount,
@@ -2871,6 +2913,7 @@ Map<String, dynamic> _$TypingStopEventToJson(TypingStopEvent instance) => <Strin
 };
 
 UserBannedEvent _$UserBannedEventFromJson(Map<String, dynamic> json) => UserBannedEvent(
+  banFromFutureChannels: json['ban_from_future_channels'] as bool?,
   channelCustom: json['channel_custom'] as Map<String, dynamic>?,
   channelId: json['channel_id'] as String?,
   channelMemberCount: (json['channel_member_count'] as num?)?.toInt(),
@@ -2906,6 +2949,7 @@ UserBannedEvent _$UserBannedEventFromJson(Map<String, dynamic> json) => UserBann
 );
 
 Map<String, dynamic> _$UserBannedEventToJson(UserBannedEvent instance) => <String, dynamic>{
+  'ban_from_future_channels': instance.banFromFutureChannels,
   'channel_custom': instance.channelCustom,
   'channel_id': instance.channelId,
   'channel_member_count': instance.channelMemberCount,

@@ -20,6 +20,7 @@ class ReviewQueueItemResponse with _$ReviewQueueItemResponse {
   const ReviewQueueItemResponse({
     required this.actions,
     this.activity,
+    this.agentReview,
     required this.aiTextSeverity,
     this.appeal,
     this.assignedTo,
@@ -70,6 +71,10 @@ class ReviewQueueItemResponse with _$ReviewQueueItemResponse {
   @override
   @JsonKey(name: 'activity')
   final EnrichedActivity? activity;
+
+  @override
+  @JsonKey(name: 'agent_review')
+  final AgentReviewSummaryResponse? agentReview;
 
   @override
   @JsonKey(name: 'ai_text_severity')

@@ -16,6 +16,7 @@ ReadStateResponse _$ReadStateResponseFromJson(Map<String, dynamic> json) => Read
     json['last_read'] as Object,
   ),
   lastReadMessageId: json['last_read_message_id'] as String?,
+  softUnread: json['soft_unread'] as bool?,
   unreadMessages: (json['unread_messages'] as num).toInt(),
   user: UserResponse.fromJson(json['user'] as Map<String, dynamic>),
 );
@@ -28,6 +29,7 @@ Map<String, dynamic> _$ReadStateResponseToJson(ReadStateResponse instance) => <S
   'last_delivered_message_id': instance.lastDeliveredMessageId,
   'last_read': const StreamDateTimeConverter().toJson(instance.lastRead),
   'last_read_message_id': instance.lastReadMessageId,
+  'soft_unread': instance.softUnread,
   'unread_messages': instance.unreadMessages,
   'user': instance.user.toJson(),
 };

@@ -16,6 +16,7 @@ mixin _$AIImageConfig {
   bool? get async;
   bool get enabled;
   List<OCRRule> get ocrRules;
+  List<BodyguardRule>? get ocrSeverityRules;
   List<AWSRekognitionRule> get rules;
 
   /// Create a copy of AIImageConfig
@@ -35,6 +36,10 @@ mixin _$AIImageConfig {
             (identical(other.async, async) || other.async == async) &&
             (identical(other.enabled, enabled) || other.enabled == enabled) &&
             const DeepCollectionEquality().equals(other.ocrRules, ocrRules) &&
+            const DeepCollectionEquality().equals(
+              other.ocrSeverityRules,
+              ocrSeverityRules,
+            ) &&
             const DeepCollectionEquality().equals(other.rules, rules));
   }
 
@@ -44,12 +49,13 @@ mixin _$AIImageConfig {
     async,
     enabled,
     const DeepCollectionEquality().hash(ocrRules),
+    const DeepCollectionEquality().hash(ocrSeverityRules),
     const DeepCollectionEquality().hash(rules),
   );
 
   @override
   String toString() {
-    return 'AIImageConfig(async: $async, enabled: $enabled, ocrRules: $ocrRules, rules: $rules)';
+    return 'AIImageConfig(async: $async, enabled: $enabled, ocrRules: $ocrRules, ocrSeverityRules: $ocrSeverityRules, rules: $rules)';
   }
 }
 
@@ -64,6 +70,7 @@ abstract mixin class $AIImageConfigCopyWith<$Res> {
     bool? async,
     bool enabled,
     List<OCRRule> ocrRules,
+    List<BodyguardRule>? ocrSeverityRules,
     List<AWSRekognitionRule> rules,
   });
 }
@@ -83,6 +90,7 @@ class _$AIImageConfigCopyWithImpl<$Res> implements $AIImageConfigCopyWith<$Res> 
     Object? async = freezed,
     Object? enabled = null,
     Object? ocrRules = null,
+    Object? ocrSeverityRules = freezed,
     Object? rules = null,
   }) {
     return _then(
@@ -99,6 +107,10 @@ class _$AIImageConfigCopyWithImpl<$Res> implements $AIImageConfigCopyWith<$Res> 
             ? _self.ocrRules
             : ocrRules // ignore: cast_nullable_to_non_nullable
                   as List<OCRRule>,
+        ocrSeverityRules: freezed == ocrSeverityRules
+            ? _self.ocrSeverityRules
+            : ocrSeverityRules // ignore: cast_nullable_to_non_nullable
+                  as List<BodyguardRule>?,
         rules: null == rules
             ? _self.rules
             : rules // ignore: cast_nullable_to_non_nullable

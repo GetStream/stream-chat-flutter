@@ -20,6 +20,7 @@ class BanRequest with _$BanRequest {
   const BanRequest({
     this.banFromFutureChannels,
     this.channelCid,
+    this.channelType,
     this.deleteMessages,
     this.deleteReactions,
     this.ipBan,
@@ -36,6 +37,10 @@ class BanRequest with _$BanRequest {
   @override
   @JsonKey(name: 'channel_cid')
   final String? channelCid;
+
+  @override
+  @JsonKey(name: 'channel_type')
+  final String? channelType;
 
   @override
   @JsonKey(name: 'delete_messages')

@@ -80,6 +80,12 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/moderation/review_queue/count')
+  Future<Result<CountReviewQueueResponse>> countReviewQueue({
+    @Body() CountReviewQueueRequest? countReviewQueueRequest,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/blocklists')
   Future<Result<CreateBlockListResponse>> createBlockList({
     @Body() required CreateBlockListRequest createBlockListRequest,
@@ -103,6 +109,13 @@ abstract interface class DefaultApi {
   @POST('/api/v2/guest')
   Future<Result<CreateGuestResponse>> createGuest({
     @Body() required CreateGuestRequest createGuestRequest,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/chat/messages/{id}/marks')
+  Future<Result<CreateMessageMarkResponse>> createMessageMark({
+    @Path('id') required String id,
+    @Body() required CreateMessageMarkRequest createMessageMarkRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -317,7 +330,10 @@ abstract interface class DefaultApi {
 
   @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/users/block')
-  Future<Result<GetBlockedUsersResponse>> getBlockedUsers();
+  Future<Result<GetBlockedUsersResponse>> getBlockedUsers({
+    @Query('limit') int? limit,
+    @Query('next') String? next,
+  });
 
   @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/chat/channels/{type}/{id}')
@@ -343,11 +359,25 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
+  @GET('/api/v2/moderation/config/{key}/versions/{version}')
+  Future<Result<GetConfigVersionResponse>> getConfigVersion({
+    @Path('key') required String key,
+    @Path('version') required int version,
+    @Query('team') String? team,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/chat/channels/{type}/{id}/draft')
   Future<Result<GetDraftResponse>> getDraft({
     @Path('type') required String type,
     @Path('id') required String id,
     @Query('parent_id') String? parentId,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @GET('/api/v2/hook/events')
+  Future<Result<GetHookEventsResponse>> getHookEvents({
+    @Query('product') List<String>? product,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -550,6 +580,13 @@ abstract interface class DefaultApi {
   });
 
   @UseCallAdapter(_ResultCallAdapter)
+  @GET('/api/v2/moderation/config/{key}/versions')
+  Future<Result<ListConfigVersionsResponse>> listConfigVersions({
+    @Path('key') required String key,
+    @Query('team') String? team,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
   @GET('/api/v2/devices')
   Future<Result<ListDevicesResponse>> listDevices();
 
@@ -619,6 +656,14 @@ abstract interface class DefaultApi {
   @POST('/api/v2/chat/moderation/mute/channel')
   Future<Result<MuteChannelResponse>> muteChannel({
     @Body() MuteChannelRequest? muteChannelRequest,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/moderation/config/{key}/versions/{version}/publish')
+  Future<Result<PublishConfigVersionResponse>> publishConfigVersion({
+    @Path('key') required String key,
+    @Path('version') required int version,
+    @Body() PublishConfigVersionRequest? publishConfigVersionRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -693,6 +738,13 @@ abstract interface class DefaultApi {
   @GET('/api/v2/chat/moderation/flags/message')
   Future<Result<QueryMessageFlagsResponse>> _queryMessageFlags({
     @Query('payload') _JsonQuery? payload,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/chat/messages/{id}/marks/query')
+  Future<Result<QueryMessageMarksResponse>> queryMessageMarks({
+    @Path('id') required String id,
+    @Body() QueryMessageMarksRequest? queryMessageMarksRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -785,6 +837,12 @@ abstract interface class DefaultApi {
     @Body() required MessageActionRequest messageActionRequest,
   });
 
+  @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/moderation/config/versions')
+  Future<Result<SaveConfigVersionResponse>> saveConfigVersion({
+    @Body() required SaveConfigVersionRequest saveConfigVersionRequest,
+  });
+
   Future<Result<SearchResponse>> search({
     SearchPayload? payload,
   }) => _search(
@@ -795,6 +853,12 @@ abstract interface class DefaultApi {
   @GET('/api/v2/chat/search')
   Future<Result<SearchResponse>> _search({
     @Query('payload') _JsonQuery? payload,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/chat/search/all')
+  Future<Result<SearchAllResponse>> searchAll({
+    @Body() SearchAllRequest? searchAllRequest,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -871,7 +935,14 @@ abstract interface class DefaultApi {
   Future<Result<SyncResponse>> sync({
     @Query('with_inaccessible_cids') bool? withInaccessibleCids,
     @Query('watch') bool? watch,
+    @Query('max_events') int? maxEvents,
     @Body() required SyncRequest syncRequest,
+  });
+
+  @UseCallAdapter(_ResultCallAdapter)
+  @POST('/api/v2/chat/messages/{id}/transcribe')
+  Future<Result<TranscribeMessageResponse>> transcribeMessage({
+    @Path('id') required String id,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -894,6 +965,8 @@ abstract interface class DefaultApi {
   Future<Result<UnbanResponse>> unban({
     @Query('target_user_id') required String targetUserId,
     @Query('channel_cid') String? channelCid,
+    @Query('remove_future_channels_ban') bool? removeFutureChannelsBan,
+    @Query('channel_type') String? channelType,
   });
 
   @UseCallAdapter(_ResultCallAdapter)

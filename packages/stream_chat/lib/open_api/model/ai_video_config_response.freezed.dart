@@ -14,7 +14,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AIVideoConfigResponse {
   bool? get async;
+  AIAudioConfigResponse? get audioConfig;
   bool get enabled;
+  List<OCRRule>? get ocrRules;
+  List<BodyguardRule>? get ocrSeverityRules;
   List<AWSRekognitionRule> get rules;
 
   /// Create a copy of AIVideoConfigResponse
@@ -33,7 +36,13 @@ mixin _$AIVideoConfigResponse {
         (other.runtimeType == runtimeType &&
             other is AIVideoConfigResponse &&
             (identical(other.async, async) || other.async == async) &&
+            (identical(other.audioConfig, audioConfig) || other.audioConfig == audioConfig) &&
             (identical(other.enabled, enabled) || other.enabled == enabled) &&
+            const DeepCollectionEquality().equals(other.ocrRules, ocrRules) &&
+            const DeepCollectionEquality().equals(
+              other.ocrSeverityRules,
+              ocrSeverityRules,
+            ) &&
             const DeepCollectionEquality().equals(other.rules, rules));
   }
 
@@ -41,13 +50,16 @@ mixin _$AIVideoConfigResponse {
   int get hashCode => Object.hash(
     runtimeType,
     async,
+    audioConfig,
     enabled,
+    const DeepCollectionEquality().hash(ocrRules),
+    const DeepCollectionEquality().hash(ocrSeverityRules),
     const DeepCollectionEquality().hash(rules),
   );
 
   @override
   String toString() {
-    return 'AIVideoConfigResponse(async: $async, enabled: $enabled, rules: $rules)';
+    return 'AIVideoConfigResponse(async: $async, audioConfig: $audioConfig, enabled: $enabled, ocrRules: $ocrRules, ocrSeverityRules: $ocrSeverityRules, rules: $rules)';
   }
 }
 
@@ -58,7 +70,14 @@ abstract mixin class $AIVideoConfigResponseCopyWith<$Res> {
     $Res Function(AIVideoConfigResponse) _then,
   ) = _$AIVideoConfigResponseCopyWithImpl;
   @useResult
-  $Res call({bool? async, bool enabled, List<AWSRekognitionRule> rules});
+  $Res call({
+    bool? async,
+    AIAudioConfigResponse? audioConfig,
+    bool enabled,
+    List<OCRRule>? ocrRules,
+    List<BodyguardRule>? ocrSeverityRules,
+    List<AWSRekognitionRule> rules,
+  });
 }
 
 /// @nodoc
@@ -74,7 +93,10 @@ class _$AIVideoConfigResponseCopyWithImpl<$Res> implements $AIVideoConfigRespons
   @override
   $Res call({
     Object? async = freezed,
+    Object? audioConfig = freezed,
     Object? enabled = null,
+    Object? ocrRules = freezed,
+    Object? ocrSeverityRules = freezed,
     Object? rules = null,
   }) {
     return _then(
@@ -83,10 +105,22 @@ class _$AIVideoConfigResponseCopyWithImpl<$Res> implements $AIVideoConfigRespons
             ? _self.async
             : async // ignore: cast_nullable_to_non_nullable
                   as bool?,
+        audioConfig: freezed == audioConfig
+            ? _self.audioConfig
+            : audioConfig // ignore: cast_nullable_to_non_nullable
+                  as AIAudioConfigResponse?,
         enabled: null == enabled
             ? _self.enabled
             : enabled // ignore: cast_nullable_to_non_nullable
                   as bool,
+        ocrRules: freezed == ocrRules
+            ? _self.ocrRules
+            : ocrRules // ignore: cast_nullable_to_non_nullable
+                  as List<OCRRule>?,
+        ocrSeverityRules: freezed == ocrSeverityRules
+            ? _self.ocrSeverityRules
+            : ocrSeverityRules // ignore: cast_nullable_to_non_nullable
+                  as List<BodyguardRule>?,
         rules: null == rules
             ? _self.rules
             : rules // ignore: cast_nullable_to_non_nullable

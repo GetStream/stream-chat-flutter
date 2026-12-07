@@ -13,6 +13,7 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallCustomPropertyParameters {
+  Object? get expectedValue;
   String? get operator;
   String? get propertyKey;
 
@@ -31,16 +32,25 @@ mixin _$CallCustomPropertyParameters {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallCustomPropertyParameters &&
+            const DeepCollectionEquality().equals(
+              other.expectedValue,
+              expectedValue,
+            ) &&
             (identical(other.operator, operator) || other.operator == operator) &&
             (identical(other.propertyKey, propertyKey) || other.propertyKey == propertyKey));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, operator, propertyKey);
+  int get hashCode => Object.hash(
+    runtimeType,
+    const DeepCollectionEquality().hash(expectedValue),
+    operator,
+    propertyKey,
+  );
 
   @override
   String toString() {
-    return 'CallCustomPropertyParameters(operator: $operator, propertyKey: $propertyKey)';
+    return 'CallCustomPropertyParameters(expectedValue: $expectedValue, operator: $operator, propertyKey: $propertyKey)';
   }
 }
 
@@ -51,7 +61,7 @@ abstract mixin class $CallCustomPropertyParametersCopyWith<$Res> {
     $Res Function(CallCustomPropertyParameters) _then,
   ) = _$CallCustomPropertyParametersCopyWithImpl;
   @useResult
-  $Res call({String? operator, String? propertyKey});
+  $Res call({Object? expectedValue, String? operator, String? propertyKey});
 }
 
 /// @nodoc
@@ -65,9 +75,14 @@ class _$CallCustomPropertyParametersCopyWithImpl<$Res> implements $CallCustomPro
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? operator = freezed, Object? propertyKey = freezed}) {
+  $Res call({
+    Object? expectedValue = freezed,
+    Object? operator = freezed,
+    Object? propertyKey = freezed,
+  }) {
     return _then(
       CallCustomPropertyParameters(
+        expectedValue: freezed == expectedValue ? _self.expectedValue : expectedValue,
         operator: freezed == operator
             ? _self.operator
             : operator // ignore: cast_nullable_to_non_nullable
