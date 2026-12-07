@@ -20,6 +20,7 @@ class GetBlockedUsersResponse with _$GetBlockedUsersResponse {
   const GetBlockedUsersResponse({
     required this.blocks,
     required this.duration,
+    this.next,
   });
 
   @override
@@ -29,6 +30,10 @@ class GetBlockedUsersResponse with _$GetBlockedUsersResponse {
   @override
   @JsonKey(name: 'duration')
   final String duration;
+
+  @override
+  @JsonKey(name: 'next')
+  final String? next;
 
   Map<String, dynamic> toJson() => _$GetBlockedUsersResponseToJson(this);
 

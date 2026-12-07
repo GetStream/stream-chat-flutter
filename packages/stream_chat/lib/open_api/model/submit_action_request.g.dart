@@ -10,6 +10,11 @@ SubmitActionRequest _$SubmitActionRequestFromJson(
   Map<String, dynamic> json,
 ) => SubmitActionRequest(
   actionType: json['action_type'] as SubmitActionRequestActionType,
+  agentRecommendation: json['agent_recommendation'] == null
+      ? null
+      : AgentRecommendationPayload.fromJson(
+          json['agent_recommendation'] as Map<String, dynamic>,
+        ),
   appealId: json['appeal_id'] as String?,
   ban: json['ban'] == null ? null : BanActionRequestPayload.fromJson(json['ban'] as Map<String, dynamic>),
   block: json['block'] == null
@@ -107,6 +112,7 @@ Map<String, dynamic> _$SubmitActionRequestToJson(
   SubmitActionRequest instance,
 ) => <String, dynamic>{
   'action_type': instance.actionType,
+  'agent_recommendation': instance.agentRecommendation?.toJson(),
   'appeal_id': instance.appealId,
   'ban': instance.ban?.toJson(),
   'block': instance.block?.toJson(),

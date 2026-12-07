@@ -338,6 +338,45 @@ class _DefaultApi extends DefaultApi {
     );
   }
 
+  Future<CountReviewQueueResponse> _countReviewQueue({
+    CountReviewQueueRequest? countReviewQueueRequest,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(countReviewQueueRequest?.toJson() ?? <String, dynamic>{});
+    final _options = _setStreamType<Result<CountReviewQueueResponse>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/moderation/review_queue/count',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late CountReviewQueueResponse _value;
+    try {
+      _value = CountReviewQueueResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<CountReviewQueueResponse>> countReviewQueue({
+    CountReviewQueueRequest? countReviewQueueRequest,
+  }) {
+    return _ResultCallAdapter<CountReviewQueueResponse>().adapt(
+      () => _countReviewQueue(countReviewQueueRequest: countReviewQueueRequest),
+    );
+  }
+
   Future<CreateBlockListResponse> _createBlockList({
     required CreateBlockListRequest createBlockListRequest,
   }) async {
@@ -495,6 +534,49 @@ class _DefaultApi extends DefaultApi {
   }) {
     return _ResultCallAdapter<CreateGuestResponse>().adapt(
       () => _createGuest(createGuestRequest: createGuestRequest),
+    );
+  }
+
+  Future<CreateMessageMarkResponse> _createMessageMark({
+    required String id,
+    required CreateMessageMarkRequest createMessageMarkRequest,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(createMessageMarkRequest.toJson());
+    final _options = _setStreamType<Result<CreateMessageMarkResponse>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/chat/messages/${id}/marks',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late CreateMessageMarkResponse _value;
+    try {
+      _value = CreateMessageMarkResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<CreateMessageMarkResponse>> createMessageMark({
+    required String id,
+    required CreateMessageMarkRequest createMessageMarkRequest,
+  }) {
+    return _ResultCallAdapter<CreateMessageMarkResponse>().adapt(
+      () => _createMessageMark(
+        id: id,
+        createMessageMarkRequest: createMessageMarkRequest,
+      ),
     );
   }
 
@@ -1712,9 +1794,13 @@ class _DefaultApi extends DefaultApi {
     );
   }
 
-  Future<GetBlockedUsersResponse> _getBlockedUsers() async {
+  Future<GetBlockedUsersResponse> _getBlockedUsers({
+    int? limit,
+    String? next,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'limit': limit, r'next': next};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<Result<GetBlockedUsersResponse>>(
@@ -1739,9 +1825,12 @@ class _DefaultApi extends DefaultApi {
   }
 
   @override
-  Future<Result<GetBlockedUsersResponse>> getBlockedUsers() {
+  Future<Result<GetBlockedUsersResponse>> getBlockedUsers({
+    int? limit,
+    String? next,
+  }) {
     return _ResultCallAdapter<GetBlockedUsersResponse>().adapt(
-      () => _getBlockedUsers(),
+      () => _getBlockedUsers(limit: limit, next: next),
     );
   }
 
@@ -1865,6 +1954,48 @@ class _DefaultApi extends DefaultApi {
     );
   }
 
+  Future<GetConfigVersionResponse> _getConfigVersion({
+    required String key,
+    required int version,
+    String? team,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'team': team};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<Result<GetConfigVersionResponse>>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/moderation/config/${key}/versions/${version}',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late GetConfigVersionResponse _value;
+    try {
+      _value = GetConfigVersionResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<GetConfigVersionResponse>> getConfigVersion({
+    required String key,
+    required int version,
+    String? team,
+  }) {
+    return _ResultCallAdapter<GetConfigVersionResponse>().adapt(
+      () => _getConfigVersion(key: key, version: version, team: team),
+    );
+  }
+
   Future<GetDraftResponse> _getDraft({
     required String type,
     required String id,
@@ -1904,6 +2035,40 @@ class _DefaultApi extends DefaultApi {
   }) {
     return _ResultCallAdapter<GetDraftResponse>().adapt(
       () => _getDraft(type: type, id: id, parentId: parentId),
+    );
+  }
+
+  Future<GetHookEventsResponse> _getHookEvents({List<String>? product}) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'product': product};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<Result<GetHookEventsResponse>>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/hook/events',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late GetHookEventsResponse _value;
+    try {
+      _value = GetHookEventsResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<GetHookEventsResponse>> getHookEvents({List<String>? product}) {
+    return _ResultCallAdapter<GetHookEventsResponse>().adapt(
+      () => _getHookEvents(product: product),
     );
   }
 
@@ -2699,6 +2864,46 @@ class _DefaultApi extends DefaultApi {
     );
   }
 
+  Future<ListConfigVersionsResponse> _listConfigVersions({
+    required String key,
+    String? team,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'team': team};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<Result<ListConfigVersionsResponse>>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/moderation/config/${key}/versions',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ListConfigVersionsResponse _value;
+    try {
+      _value = ListConfigVersionsResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<ListConfigVersionsResponse>> listConfigVersions({
+    required String key,
+    String? team,
+  }) {
+    return _ResultCallAdapter<ListConfigVersionsResponse>().adapt(
+      () => _listConfigVersions(key: key, team: team),
+    );
+  }
+
   Future<ListDevicesResponse> _listDevices() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -3084,6 +3289,53 @@ class _DefaultApi extends DefaultApi {
     );
   }
 
+  Future<PublishConfigVersionResponse> _publishConfigVersion({
+    required String key,
+    required int version,
+    PublishConfigVersionRequest? publishConfigVersionRequest,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(publishConfigVersionRequest?.toJson() ?? <String, dynamic>{});
+    final _options = _setStreamType<Result<PublishConfigVersionResponse>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/moderation/config/${key}/versions/${version}/publish',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late PublishConfigVersionResponse _value;
+    try {
+      _value = PublishConfigVersionResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<PublishConfigVersionResponse>> publishConfigVersion({
+    required String key,
+    required int version,
+    PublishConfigVersionRequest? publishConfigVersionRequest,
+  }) {
+    return _ResultCallAdapter<PublishConfigVersionResponse>().adapt(
+      () => _publishConfigVersion(
+        key: key,
+        version: version,
+        publishConfigVersionRequest: publishConfigVersionRequest,
+      ),
+    );
+  }
+
   Future<QueryAppealsResponse> _queryAppeals({
     QueryAppealsRequest? queryAppealsRequest,
   }) async {
@@ -3393,6 +3645,50 @@ class _DefaultApi extends DefaultApi {
   }) {
     return _ResultCallAdapter<QueryMessageFlagsResponse>().adapt(
       () => __queryMessageFlags(payload: payload),
+    );
+  }
+
+  Future<QueryMessageMarksResponse> _queryMessageMarks({
+    required String id,
+    QueryMessageMarksRequest? queryMessageMarksRequest,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(queryMessageMarksRequest?.toJson() ?? <String, dynamic>{});
+    final _options = _setStreamType<Result<QueryMessageMarksResponse>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/chat/messages/${id}/marks/query',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late QueryMessageMarksResponse _value;
+    try {
+      _value = QueryMessageMarksResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<QueryMessageMarksResponse>> queryMessageMarks({
+    required String id,
+    QueryMessageMarksRequest? queryMessageMarksRequest,
+  }) {
+    return _ResultCallAdapter<QueryMessageMarksResponse>().adapt(
+      () => _queryMessageMarks(
+        id: id,
+        queryMessageMarksRequest: queryMessageMarksRequest,
+      ),
     );
   }
 
@@ -3926,6 +4222,46 @@ class _DefaultApi extends DefaultApi {
     );
   }
 
+  Future<SaveConfigVersionResponse> _saveConfigVersion({
+    required SaveConfigVersionRequest saveConfigVersionRequest,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(saveConfigVersionRequest.toJson());
+    final _options = _setStreamType<Result<SaveConfigVersionResponse>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/moderation/config/versions',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late SaveConfigVersionResponse _value;
+    try {
+      _value = SaveConfigVersionResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<SaveConfigVersionResponse>> saveConfigVersion({
+    required SaveConfigVersionRequest saveConfigVersionRequest,
+  }) {
+    return _ResultCallAdapter<SaveConfigVersionResponse>().adapt(
+      () => _saveConfigVersion(
+        saveConfigVersionRequest: saveConfigVersionRequest,
+      ),
+    );
+  }
+
   Future<SearchResponse> __search({_JsonQuery? payload}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'payload': payload?.toJson()};
@@ -3957,6 +4293,45 @@ class _DefaultApi extends DefaultApi {
   Future<Result<SearchResponse>> _search({_JsonQuery? payload}) {
     return _ResultCallAdapter<SearchResponse>().adapt(
       () => __search(payload: payload),
+    );
+  }
+
+  Future<SearchAllResponse> _searchAll({
+    SearchAllRequest? searchAllRequest,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(searchAllRequest?.toJson() ?? <String, dynamic>{});
+    final _options = _setStreamType<Result<SearchAllResponse>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/chat/search/all',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late SearchAllResponse _value;
+    try {
+      _value = SearchAllResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<SearchAllResponse>> searchAll({
+    SearchAllRequest? searchAllRequest,
+  }) {
+    return _ResultCallAdapter<SearchAllResponse>().adapt(
+      () => _searchAll(searchAllRequest: searchAllRequest),
     );
   }
 
@@ -4360,12 +4735,14 @@ class _DefaultApi extends DefaultApi {
   Future<SyncResponse> _sync({
     bool? withInaccessibleCids,
     bool? watch,
+    int? maxEvents,
     required SyncRequest syncRequest,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'with_inaccessible_cids': withInaccessibleCids,
       r'watch': watch,
+      r'max_events': maxEvents,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
@@ -4396,14 +4773,53 @@ class _DefaultApi extends DefaultApi {
   Future<Result<SyncResponse>> sync({
     bool? withInaccessibleCids,
     bool? watch,
+    int? maxEvents,
     required SyncRequest syncRequest,
   }) {
     return _ResultCallAdapter<SyncResponse>().adapt(
       () => _sync(
         withInaccessibleCids: withInaccessibleCids,
         watch: watch,
+        maxEvents: maxEvents,
         syncRequest: syncRequest,
       ),
+    );
+  }
+
+  Future<TranscribeMessageResponse> _transcribeMessage({
+    required String id,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<Result<TranscribeMessageResponse>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v2/chat/messages/${id}/transcribe',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late TranscribeMessageResponse _value;
+    try {
+      _value = TranscribeMessageResponse.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<Result<TranscribeMessageResponse>> transcribeMessage({
+    required String id,
+  }) {
+    return _ResultCallAdapter<TranscribeMessageResponse>().adapt(
+      () => _transcribeMessage(id: id),
     );
   }
 
@@ -4500,11 +4916,15 @@ class _DefaultApi extends DefaultApi {
   Future<UnbanResponse> _unban({
     required String targetUserId,
     String? channelCid,
+    bool? removeFutureChannelsBan,
+    String? channelType,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'target_user_id': targetUserId,
       r'channel_cid': channelCid,
+      r'remove_future_channels_ban': removeFutureChannelsBan,
+      r'channel_type': channelType,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
@@ -4534,9 +4954,16 @@ class _DefaultApi extends DefaultApi {
   Future<Result<UnbanResponse>> unban({
     required String targetUserId,
     String? channelCid,
+    bool? removeFutureChannelsBan,
+    String? channelType,
   }) {
     return _ResultCallAdapter<UnbanResponse>().adapt(
-      () => _unban(targetUserId: targetUserId, channelCid: channelCid),
+      () => _unban(
+        targetUserId: targetUserId,
+        channelCid: channelCid,
+        removeFutureChannelsBan: removeFutureChannelsBan,
+        channelType: channelType,
+      ),
     );
   }
 

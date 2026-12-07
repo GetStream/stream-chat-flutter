@@ -70,11 +70,9 @@ class MessageReminder with _$MessageReminder {
 
   /// A copy of this reminder updated with the fields [other] carries.
   ///
-  /// A nullable field [other] leaves null keeps its value here, except
-  /// [remindAt]: a null one clears it.
-  ///
-  /// Every other field takes the value of [other]. If [other] is null, this
-  /// reminder is returned unchanged.
+  /// A field [other] leaves null keeps its value here, except [remindAt],
+  /// which [other] always overrides. If [other] is null, this reminder is
+  /// returned unchanged.
   MessageReminder merge(MessageReminder? other) {
     if (other == null) return this;
     return copyWith(

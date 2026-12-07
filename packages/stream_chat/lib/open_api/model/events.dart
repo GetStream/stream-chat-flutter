@@ -34,6 +34,7 @@ part 'member_removed_event.dart';
 part 'member_updated_event.dart';
 part 'message_deleted_event.dart';
 part 'message_delivered_event.dart';
+part 'message_mark_added_event.dart';
 part 'message_new_event.dart';
 part 'message_read_event.dart';
 part 'message_undeleted_event.dart';
@@ -136,6 +137,7 @@ sealed class WSClientEvent implements core.WsEvent {
       'member.updated' => MemberUpdatedEvent.fromJson(json),
       'message.deleted' => MessageDeletedEvent.fromJson(json),
       'message.delivered' => MessageDeliveredEvent.fromJson(json),
+      'message.mark_added' => MessageMarkAddedEvent.fromJson(json),
       'message.new' => MessageNewEvent.fromJson(json),
       'message.pending' => PendingMessageEvent.fromJson(json),
       'message.read' => MessageReadEvent.fromJson(json),
@@ -252,6 +254,7 @@ sealed class WSEvent implements core.WsEvent {
       'member.updated' => MemberUpdatedEvent.fromJson(json),
       'message.deleted' => MessageDeletedEvent.fromJson(json),
       'message.delivered' => MessageDeliveredEvent.fromJson(json),
+      'message.mark_added' => MessageMarkAddedEvent.fromJson(json),
       'message.new' => MessageNewEvent.fromJson(json),
       'message.pending' => PendingMessageEvent.fromJson(json),
       'message.read' => MessageReadEvent.fromJson(json),

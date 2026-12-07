@@ -367,6 +367,8 @@ api.ChannelStateResponse _channelStateResponse({
       channel: const api.ScheduledMessageChannelResponse(
         cid: 'messaging:general',
         id: 'general',
+        memberCount: 0,
+        members: [],
         type: 'messaging',
         name: 'General',
       ),

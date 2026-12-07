@@ -3925,6 +3925,167 @@ class _$MessageDeliveredEventCopyWithImpl<$Res> implements $MessageDeliveredEven
 }
 
 /// @nodoc
+mixin _$MessageMarkAddedEvent {
+  String? get channelId;
+  String? get channelType;
+  String? get cid;
+  DateTime get createdAt;
+  Map<String, Object?> get custom;
+  MessageMarkResponse get mark;
+  String get messageId;
+  String? get parentId;
+  DateTime? get receivedAt;
+  String get type;
+  UserResponseCommonFields? get user;
+
+  /// Create a copy of MessageMarkAddedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $MessageMarkAddedEventCopyWith<MessageMarkAddedEvent> get copyWith =>
+      _$MessageMarkAddedEventCopyWithImpl<MessageMarkAddedEvent>(
+        this as MessageMarkAddedEvent,
+        _$identity,
+      );
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is MessageMarkAddedEvent &&
+            (identical(other.channelId, channelId) || other.channelId == channelId) &&
+            (identical(other.channelType, channelType) || other.channelType == channelType) &&
+            (identical(other.cid, cid) || other.cid == cid) &&
+            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, custom) &&
+            (identical(other.mark, mark) || other.mark == mark) &&
+            (identical(other.messageId, messageId) || other.messageId == messageId) &&
+            (identical(other.parentId, parentId) || other.parentId == parentId) &&
+            (identical(other.receivedAt, receivedAt) || other.receivedAt == receivedAt) &&
+            (identical(other.type, type) || other.type == type) &&
+            (identical(other.user, user) || other.user == user));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    channelId,
+    channelType,
+    cid,
+    createdAt,
+    const DeepCollectionEquality().hash(custom),
+    mark,
+    messageId,
+    parentId,
+    receivedAt,
+    type,
+    user,
+  );
+
+  @override
+  String toString() {
+    return 'MessageMarkAddedEvent(channelId: $channelId, channelType: $channelType, cid: $cid, createdAt: $createdAt, custom: $custom, mark: $mark, messageId: $messageId, parentId: $parentId, receivedAt: $receivedAt, type: $type, user: $user)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $MessageMarkAddedEventCopyWith<$Res> {
+  factory $MessageMarkAddedEventCopyWith(
+    MessageMarkAddedEvent value,
+    $Res Function(MessageMarkAddedEvent) _then,
+  ) = _$MessageMarkAddedEventCopyWithImpl;
+  @useResult
+  $Res call({
+    String? channelId,
+    String? channelType,
+    String? cid,
+    DateTime createdAt,
+    Map<String, Object?> custom,
+    MessageMarkResponse mark,
+    String messageId,
+    String? parentId,
+    DateTime? receivedAt,
+    String type,
+    UserResponseCommonFields? user,
+  });
+}
+
+/// @nodoc
+class _$MessageMarkAddedEventCopyWithImpl<$Res> implements $MessageMarkAddedEventCopyWith<$Res> {
+  _$MessageMarkAddedEventCopyWithImpl(this._self, this._then);
+
+  final MessageMarkAddedEvent _self;
+  final $Res Function(MessageMarkAddedEvent) _then;
+
+  /// Create a copy of MessageMarkAddedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? channelId = freezed,
+    Object? channelType = freezed,
+    Object? cid = freezed,
+    Object? createdAt = null,
+    Object? custom = null,
+    Object? mark = null,
+    Object? messageId = null,
+    Object? parentId = freezed,
+    Object? receivedAt = freezed,
+    Object? type = null,
+    Object? user = freezed,
+  }) {
+    return _then(
+      MessageMarkAddedEvent(
+        channelId: freezed == channelId
+            ? _self.channelId
+            : channelId // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        channelType: freezed == channelType
+            ? _self.channelType
+            : channelType // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        cid: freezed == cid
+            ? _self.cid
+            : cid // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        createdAt: null == createdAt
+            ? _self.createdAt
+            : createdAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime,
+        custom: null == custom
+            ? _self.custom
+            : custom // ignore: cast_nullable_to_non_nullable
+                  as Map<String, Object?>,
+        mark: null == mark
+            ? _self.mark
+            : mark // ignore: cast_nullable_to_non_nullable
+                  as MessageMarkResponse,
+        messageId: null == messageId
+            ? _self.messageId
+            : messageId // ignore: cast_nullable_to_non_nullable
+                  as String,
+        parentId: freezed == parentId
+            ? _self.parentId
+            : parentId // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        receivedAt: freezed == receivedAt
+            ? _self.receivedAt
+            : receivedAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        type: null == type
+            ? _self.type
+            : type // ignore: cast_nullable_to_non_nullable
+                  as String,
+        user: freezed == user
+            ? _self.user
+            : user // ignore: cast_nullable_to_non_nullable
+                  as UserResponseCommonFields?,
+      ),
+    );
+  }
+}
+
+/// @nodoc
 mixin _$MessageNewEvent {
   ChannelResponse? get channel;
   Map<String, Object?>? get channelCustom;
@@ -7191,6 +7352,7 @@ mixin _$NotificationMarkUnreadEvent {
   DateTime? get lastReadAt;
   String? get lastReadMessageId;
   DateTime? get receivedAt;
+  bool? get softUnread;
   String? get team;
   String? get threadId;
   int? get totalUnreadCount;
@@ -7240,6 +7402,7 @@ mixin _$NotificationMarkUnreadEvent {
             (identical(other.lastReadAt, lastReadAt) || other.lastReadAt == lastReadAt) &&
             (identical(other.lastReadMessageId, lastReadMessageId) || other.lastReadMessageId == lastReadMessageId) &&
             (identical(other.receivedAt, receivedAt) || other.receivedAt == receivedAt) &&
+            (identical(other.softUnread, softUnread) || other.softUnread == softUnread) &&
             (identical(other.team, team) || other.team == team) &&
             (identical(other.threadId, threadId) || other.threadId == threadId) &&
             (identical(other.totalUnreadCount, totalUnreadCount) || other.totalUnreadCount == totalUnreadCount) &&
@@ -7270,6 +7433,7 @@ mixin _$NotificationMarkUnreadEvent {
     lastReadAt,
     lastReadMessageId,
     receivedAt,
+    softUnread,
     team,
     threadId,
     totalUnreadCount,
@@ -7284,7 +7448,7 @@ mixin _$NotificationMarkUnreadEvent {
 
   @override
   String toString() {
-    return 'NotificationMarkUnreadEvent(channel: $channel, channelCustom: $channelCustom, channelId: $channelId, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, channelType: $channelType, cid: $cid, createdAt: $createdAt, custom: $custom, firstUnreadMessageId: $firstUnreadMessageId, groupedUnreadChannels: $groupedUnreadChannels, lastReadAt: $lastReadAt, lastReadMessageId: $lastReadMessageId, receivedAt: $receivedAt, team: $team, threadId: $threadId, totalUnreadCount: $totalUnreadCount, type: $type, unreadChannels: $unreadChannels, unreadCount: $unreadCount, unreadMessages: $unreadMessages, unreadThreadMessages: $unreadThreadMessages, unreadThreads: $unreadThreads, user: $user)';
+    return 'NotificationMarkUnreadEvent(channel: $channel, channelCustom: $channelCustom, channelId: $channelId, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, channelType: $channelType, cid: $cid, createdAt: $createdAt, custom: $custom, firstUnreadMessageId: $firstUnreadMessageId, groupedUnreadChannels: $groupedUnreadChannels, lastReadAt: $lastReadAt, lastReadMessageId: $lastReadMessageId, receivedAt: $receivedAt, softUnread: $softUnread, team: $team, threadId: $threadId, totalUnreadCount: $totalUnreadCount, type: $type, unreadChannels: $unreadChannels, unreadCount: $unreadCount, unreadMessages: $unreadMessages, unreadThreadMessages: $unreadThreadMessages, unreadThreads: $unreadThreads, user: $user)';
   }
 }
 
@@ -7310,6 +7474,7 @@ abstract mixin class $NotificationMarkUnreadEventCopyWith<$Res> {
     DateTime? lastReadAt,
     String? lastReadMessageId,
     DateTime? receivedAt,
+    bool? softUnread,
     String? team,
     String? threadId,
     int? totalUnreadCount,
@@ -7349,6 +7514,7 @@ class _$NotificationMarkUnreadEventCopyWithImpl<$Res> implements $NotificationMa
     Object? lastReadAt = freezed,
     Object? lastReadMessageId = freezed,
     Object? receivedAt = freezed,
+    Object? softUnread = freezed,
     Object? team = freezed,
     Object? threadId = freezed,
     Object? totalUnreadCount = freezed,
@@ -7418,6 +7584,10 @@ class _$NotificationMarkUnreadEventCopyWithImpl<$Res> implements $NotificationMa
             ? _self.receivedAt
             : receivedAt // ignore: cast_nullable_to_non_nullable
                   as DateTime?,
+        softUnread: freezed == softUnread
+            ? _self.softUnread
+            : softUnread // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         team: freezed == team
             ? _self.team
             : team // ignore: cast_nullable_to_non_nullable
@@ -11548,6 +11718,7 @@ class _$TypingStopEventCopyWithImpl<$Res> implements $TypingStopEventCopyWith<$R
 
 /// @nodoc
 mixin _$UserBannedEvent {
+  bool? get banFromFutureChannels;
   Map<String, Object?>? get channelCustom;
   String? get channelId;
   int? get channelMemberCount;
@@ -11581,6 +11752,8 @@ mixin _$UserBannedEvent {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is UserBannedEvent &&
+            (identical(other.banFromFutureChannels, banFromFutureChannels) ||
+                other.banFromFutureChannels == banFromFutureChannels) &&
             const DeepCollectionEquality().equals(
               other.channelCustom,
               channelCustom,
@@ -11607,8 +11780,9 @@ mixin _$UserBannedEvent {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
+    banFromFutureChannels,
     const DeepCollectionEquality().hash(channelCustom),
     channelId,
     channelMemberCount,
@@ -11627,11 +11801,11 @@ mixin _$UserBannedEvent {
     totalBans,
     type,
     user,
-  );
+  ]);
 
   @override
   String toString() {
-    return 'UserBannedEvent(channelCustom: $channelCustom, channelId: $channelId, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, channelType: $channelType, cid: $cid, createdAt: $createdAt, createdBy: $createdBy, custom: $custom, expiration: $expiration, reason: $reason, receivedAt: $receivedAt, reviewQueueItemId: $reviewQueueItemId, shadow: $shadow, team: $team, totalBans: $totalBans, type: $type, user: $user)';
+    return 'UserBannedEvent(banFromFutureChannels: $banFromFutureChannels, channelCustom: $channelCustom, channelId: $channelId, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, channelType: $channelType, cid: $cid, createdAt: $createdAt, createdBy: $createdBy, custom: $custom, expiration: $expiration, reason: $reason, receivedAt: $receivedAt, reviewQueueItemId: $reviewQueueItemId, shadow: $shadow, team: $team, totalBans: $totalBans, type: $type, user: $user)';
   }
 }
 
@@ -11643,6 +11817,7 @@ abstract mixin class $UserBannedEventCopyWith<$Res> {
   ) = _$UserBannedEventCopyWithImpl;
   @useResult
   $Res call({
+    bool? banFromFutureChannels,
     Map<String, Object?>? channelCustom,
     String? channelId,
     int? channelMemberCount,
@@ -11676,6 +11851,7 @@ class _$UserBannedEventCopyWithImpl<$Res> implements $UserBannedEventCopyWith<$R
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? banFromFutureChannels = freezed,
     Object? channelCustom = freezed,
     Object? channelId = freezed,
     Object? channelMemberCount = freezed,
@@ -11697,6 +11873,10 @@ class _$UserBannedEventCopyWithImpl<$Res> implements $UserBannedEventCopyWith<$R
   }) {
     return _then(
       UserBannedEvent(
+        banFromFutureChannels: freezed == banFromFutureChannels
+            ? _self.banFromFutureChannels
+            : banFromFutureChannels // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         channelCustom: freezed == channelCustom
             ? _self.channelCustom
             : channelCustom // ignore: cast_nullable_to_non_nullable

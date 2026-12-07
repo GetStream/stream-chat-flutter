@@ -24,10 +24,13 @@ permissions:
 
 jobs:
   conventional_pr_title:
-    runs-on: ubuntu-latest
+    runs-on:
+      group: github-public-amd64
+    timeout-minutes: 5
     steps:
-      - uses: amannn/action-semantic-pull-request@v6.1.1
-        with: 
+      - name: 🏷️ Check PR Title
+        uses: amannn/action-semantic-pull-request@c5e23b7e584519ee15caa684cf60d056aa9f035f # v6.1.3
+        with:
           scopes: |
             llc
             ui
@@ -44,9 +47,12 @@ jobs:
 
   semantic_changelog_update:
     needs: conventional_pr_title # Trigger after the [conventional_pr_title] completes
-    runs-on: ubuntu-latest
+    runs-on:
+      group: github-public-amd64
+    timeout-minutes: 5
     steps:
-      - uses: GetStream/verify-semantic-changelog-update@v1.1.0
+      - name: 📝 Check Changelog Update
+        uses: GetStream/verify-semantic-changelog-update@566b49e5ce5f180280336053428f7e2338a4d496 # v1.1.0
         with:
           scopes: |
             {
@@ -64,9 +70,13 @@ jobs:
   # rather than into a section for a version that is already published. Version
   # headings published from master count as released, so v11 can carry them.
   changelog_placement:
-    runs-on: ubuntu-latest
+    name: Check Changelog Placement
+    runs-on:
+      group: github-public-amd64
+    timeout-minutes: 5
     steps:
-      - uses: GetStream/verify-semantic-changelog-update/placement@v1.1.0
+      - name: 📝 Check Changelog Placement
+        uses: GetStream/verify-semantic-changelog-update/placement@566b49e5ce5f180280336053428f7e2338a4d496 # v1.1.0
         with:
           upcoming-heading: 'Upcoming( Beta)?'
           released-from: master

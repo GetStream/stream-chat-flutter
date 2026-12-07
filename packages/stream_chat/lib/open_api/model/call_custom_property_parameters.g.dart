@@ -9,6 +9,7 @@ part of 'call_custom_property_parameters.dart';
 CallCustomPropertyParameters _$CallCustomPropertyParametersFromJson(
   Map<String, dynamic> json,
 ) => CallCustomPropertyParameters(
+  expectedValue: json['expected_value'],
   operator: json['operator'] as String?,
   propertyKey: json['property_key'] as String?,
 );
@@ -16,6 +17,7 @@ CallCustomPropertyParameters _$CallCustomPropertyParametersFromJson(
 Map<String, dynamic> _$CallCustomPropertyParametersToJson(
   CallCustomPropertyParameters instance,
 ) => <String, dynamic>{
+  'expected_value': instance.expectedValue,
   'operator': instance.operator,
   'property_key': instance.propertyKey,
 };

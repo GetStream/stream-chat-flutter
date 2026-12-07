@@ -16,6 +16,7 @@ mixin _$UnreadCountsChannel {
   String get channelId;
   bool get hasUnread;
   DateTime get lastRead;
+  bool? get softUnread;
   int get unreadCount;
 
   /// Create a copy of UnreadCountsChannel
@@ -36,15 +37,23 @@ mixin _$UnreadCountsChannel {
             (identical(other.channelId, channelId) || other.channelId == channelId) &&
             (identical(other.hasUnread, hasUnread) || other.hasUnread == hasUnread) &&
             (identical(other.lastRead, lastRead) || other.lastRead == lastRead) &&
+            (identical(other.softUnread, softUnread) || other.softUnread == softUnread) &&
             (identical(other.unreadCount, unreadCount) || other.unreadCount == unreadCount));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, channelId, hasUnread, lastRead, unreadCount);
+  int get hashCode => Object.hash(
+    runtimeType,
+    channelId,
+    hasUnread,
+    lastRead,
+    softUnread,
+    unreadCount,
+  );
 
   @override
   String toString() {
-    return 'UnreadCountsChannel(channelId: $channelId, hasUnread: $hasUnread, lastRead: $lastRead, unreadCount: $unreadCount)';
+    return 'UnreadCountsChannel(channelId: $channelId, hasUnread: $hasUnread, lastRead: $lastRead, softUnread: $softUnread, unreadCount: $unreadCount)';
   }
 }
 
@@ -59,6 +68,7 @@ abstract mixin class $UnreadCountsChannelCopyWith<$Res> {
     String channelId,
     bool hasUnread,
     DateTime lastRead,
+    bool? softUnread,
     int unreadCount,
   });
 }
@@ -78,6 +88,7 @@ class _$UnreadCountsChannelCopyWithImpl<$Res> implements $UnreadCountsChannelCop
     Object? channelId = null,
     Object? hasUnread = null,
     Object? lastRead = null,
+    Object? softUnread = freezed,
     Object? unreadCount = null,
   }) {
     return _then(
@@ -94,6 +105,10 @@ class _$UnreadCountsChannelCopyWithImpl<$Res> implements $UnreadCountsChannelCop
             ? _self.lastRead
             : lastRead // ignore: cast_nullable_to_non_nullable
                   as DateTime,
+        softUnread: freezed == softUnread
+            ? _self.softUnread
+            : softUnread // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         unreadCount: null == unreadCount
             ? _self.unreadCount
             : unreadCount // ignore: cast_nullable_to_non_nullable
