@@ -8,7 +8,6 @@ import '../models/converters/v1_json_converters.dart';
 import '../models/location.dart';
 import '../models/member.dart';
 import '../models/message.dart';
-import '../models/message_mark.dart';
 import '../models/predefined_filter.dart';
 import '../models/push_preference.dart';
 import '../models/read.dart';
@@ -112,61 +111,6 @@ class QueryBannedUsersResponse extends _BaseResponse {
   static QueryBannedUsersResponse fromJson(Map<String, dynamic> json) => _$QueryBannedUsersResponseFromJson(json);
 }
 
-/// The response of [StreamChatClient.sendMessageMark].
-@JsonSerializable(createToJson: false)
-final class SendMessageMarkResponse extends _BaseResponse {
-  /// The mark on the message.
-  ///
-  /// When the user had already marked the message with this type, this is the
-  /// existing mark.
-  late MessageMark mark;
-
-  /// Whether this call marked the message.
-  ///
-  /// False when the user had already marked the message with this type, or
-  /// when the user is its author.
-  late bool created;
-
-  /// Creates a new instance from [json].
-  static SendMessageMarkResponse fromJson(Map<String, dynamic> json) => _$SendMessageMarkResponseFromJson(json);
-}
-
-/// The response of [StreamChatClient.queryMessageMarks].
-@JsonSerializable(createToJson: false)
-final class QueryMessageMarksResponse extends _BaseResponse {
-  /// The marks on the message, newest first.
-  @JsonKey(defaultValue: [])
-  late List<MessageMark> marks;
-
-  /// The cursor for the next page of results.
-  ///
-  /// Will be `null` if there are no more results.
-  late String? next;
-
-  /// Creates a new instance from [json].
-  static QueryMessageMarksResponse fromJson(Map<String, dynamic> json) => _$QueryMessageMarksResponseFromJson(json);
-}
-
-/// Base Model response for message based api calls.
-class MessageResponse extends _BaseResponse {
-  /// Message returned by the api call
-  late Message message;
-}
-
-/// Model response for [StreamChatClient.updateMessage] api call
-@JsonSerializable(createToJson: false)
-class UpdateMessageResponse extends MessageResponse {
-  /// Create a new instance from a json
-  static UpdateMessageResponse fromJson(Map<String, dynamic> json) => _$UpdateMessageResponseFromJson(json);
-}
-
-/// Model response for [Channel.sendMessage] api call
-@JsonSerializable(createToJson: false)
-class SendMessageResponse extends MessageResponse {
-  /// Create a new instance from a json
-  static SendMessageResponse fromJson(Map<String, dynamic> json) => _$SendMessageResponseFromJson(json);
-}
-
 /// Model response for [Channel.update] api call
 @JsonSerializable(createToJson: false)
 class UpdateChannelResponse extends _BaseResponse {
@@ -215,16 +159,6 @@ class RemoveMembersResponse extends _BaseResponse {
 
   /// Create a new instance from a json
   static RemoveMembersResponse fromJson(Map<String, dynamic> json) => _$RemoveMembersResponseFromJson(json);
-}
-
-/// Model response for [Channel.sendAction] api call
-@JsonSerializable(createToJson: false)
-class SendActionResponse extends _BaseResponse {
-  /// Message returned by the api call
-  Message? message;
-
-  /// Create a new instance from a json
-  static SendActionResponse fromJson(Map<String, dynamic> json) => _$SendActionResponseFromJson(json);
 }
 
 /// Model response for [Channel.addMembers] api call
@@ -330,7 +264,10 @@ final class QueryScheduledMessagesResponse extends _BaseResponse {
 
 /// Model response for the [StreamChatClient.scheduleMessage] API call.
 @JsonSerializable(createToJson: false)
-final class ScheduleMessageResponse extends MessageResponse {
+final class ScheduleMessageResponse extends _BaseResponse {
+  /// The message that was scheduled, or sent right away.
+  late Message message;
+
   /// The scheduled message created.
   ///
   /// Null when the message was sent right away. When set, [message] is a

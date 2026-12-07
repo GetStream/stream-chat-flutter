@@ -231,15 +231,19 @@ Message _voiceMessage() {
 }
 
 // A response for a played mark the server created.
-SendMessageMarkResponse _markResponse() {
-  return SendMessageMarkResponse()
-    ..mark = MessageMark(
-      type: MessageMarkType.played,
-      messageId: 'voice-note',
-      userId: _currentUser.id,
-      createdAt: DateTime(2026, 11, 20),
-    )
-    ..created = true;
+Result<SendMessageMarkResponse> _markResponse() {
+  return Result.success(
+    SendMessageMarkResponse(
+      duration: '0ms',
+      mark: MessageMark(
+        type: MessageMarkType.played,
+        messageId: 'voice-note',
+        userId: _currentUser.id,
+        createdAt: DateTime(2026, 11, 20),
+      ),
+      created: true,
+    ),
+  );
 }
 
 MockChannel _channel() {

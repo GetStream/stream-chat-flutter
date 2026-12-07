@@ -1733,20 +1733,27 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
     required Channel channel,
     required bool skipEnrichUrl,
   }) async {
+    Result<Message> result;
     try {
       // A message is considered fresh if it doesn't have a remoteCreatedAt.
       final isFreshMessage = message.remoteCreatedAt == null;
 
       // Note: edited messages which are bounced back with an error needs to be
       // sent as new messages as the backend doesn't store them.
-      final resp = await switch (!isFreshMessage && !message.isBouncedWithError) {
-        true => channel.updateMessage(message, skipEnrichUrl: skipEnrichUrl),
-        false => channel.sendMessage(message, skipEnrichUrl: skipEnrichUrl),
+      result = switch (!isFreshMessage && !message.isBouncedWithError) {
+        true => (await channel.updateMessage(message, skipEnrichUrl: skipEnrichUrl)).map((it) => it.message),
+        false => (await channel.sendMessage(message, skipEnrichUrl: skipEnrichUrl)).map((it) => it.message),
       };
-
-      widget.props.onMessageSent?.call(resp.message);
     } catch (error, stackTrace) {
-      _reportSendError(error, stackTrace);
+      // The channel throws when it is not initialized.
+      result = Result.failure(error, stackTrace);
+    }
+
+    switch (result) {
+      case Success(data: final sent):
+        widget.props.onMessageSent?.call(sent);
+      case Failure(:final error, :final stackTrace):
+        _reportSendError(error, stackTrace ?? StackTrace.current);
     }
   }
 

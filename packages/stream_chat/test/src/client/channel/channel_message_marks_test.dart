@@ -121,7 +121,7 @@ void main() {
   test("marks another user's message played once", () async {
     final (client, channel) = _channel(author: _otherUser);
     addTearDown(channel.dispose);
-    when(() => client.sendMessageMark(any(), any())).thenAnswer((_) async => _markResponse());
+    when(() => client.sendMessageMark(any(), any())).thenAnswer((_) async => Result.success(_markResponse()));
     final message = channel.state!.messages.single;
 
     expect(await channel.markMessage(message, MessageMarkType.played), isNotNull);
@@ -133,13 +133,13 @@ void main() {
   test('skips the message while the same mark is in flight', () async {
     final (client, channel) = _channel(author: _otherUser);
     addTearDown(channel.dispose);
-    final response = Completer<SendMessageMarkResponse>();
+    final response = Completer<Result<SendMessageMarkResponse>>();
     when(() => client.sendMessageMark(any(), any())).thenAnswer((_) => response.future);
     final message = channel.state!.messages.single;
 
     final first = channel.markMessage(message, MessageMarkType.played);
     expect(await channel.markMessage(message, MessageMarkType.played), isNull);
-    response.complete(_markResponse());
+    response.complete(Result.success(_markResponse()));
     expect(await first, isNotNull);
 
     verify(() => client.sendMessageMark(any(), any())).called(1);
@@ -150,10 +150,12 @@ void main() {
     addTearDown(channel.dispose);
     when(
       () => client.sendMessageMark(any(), any()),
-    ).thenAnswer((_) async => throw apiException(code: StreamErrorCode.internalError, statusCode: 500));
+    ).thenAnswer(
+      (_) async => Result.failure(apiException(code: StreamErrorCode.internalError, statusCode: 500), StackTrace.empty),
+    );
     final message = channel.state!.messages.single;
 
-    await expectLater(channel.markMessage(message, MessageMarkType.played), throwsA(isA<StreamApiException>()));
+    expect(await channel.markMessage(message, MessageMarkType.played), isA<Failure>());
   });
 
   test('tries again after a failed mark', () async {
@@ -161,11 +163,13 @@ void main() {
     addTearDown(channel.dispose);
     when(
       () => client.sendMessageMark(any(), any()),
-    ).thenAnswer((_) async => throw apiException(code: StreamErrorCode.internalError, statusCode: 500));
+    ).thenAnswer(
+      (_) async => Result.failure(apiException(code: StreamErrorCode.internalError, statusCode: 500), StackTrace.empty),
+    );
     final message = channel.state!.messages.single;
-    await expectLater(channel.markMessage(message, MessageMarkType.played), throwsA(isA<StreamApiException>()));
+    expect(await channel.markMessage(message, MessageMarkType.played), isA<Failure>());
 
-    when(() => client.sendMessageMark(any(), any())).thenAnswer((_) async => _markResponse());
+    when(() => client.sendMessageMark(any(), any())).thenAnswer((_) async => Result.success(_markResponse()));
 
     expect(await channel.markMessage(message, MessageMarkType.played), isNotNull);
   });
@@ -173,7 +177,7 @@ void main() {
   test('marks a message with another type after a played mark', () async {
     final (client, channel) = _channel(author: _otherUser);
     addTearDown(channel.dispose);
-    when(() => client.sendMessageMark(any(), any())).thenAnswer((_) async => _markResponse());
+    when(() => client.sendMessageMark(any(), any())).thenAnswer((_) async => Result.success(_markResponse()));
     final message = channel.state!.messages.single;
 
     await channel.markMessage(message, MessageMarkType.played);
@@ -298,12 +302,14 @@ Event _markAdded(
 
 // A response for a played mark the server created.
 SendMessageMarkResponse _markResponse() {
-  return SendMessageMarkResponse()
-    ..mark = MessageMark(
+  return SendMessageMarkResponse(
+    duration: '0ms',
+    mark: MessageMark(
       type: MessageMarkType.played,
       messageId: 'voice-note',
       userId: _currentUserId,
       createdAt: _markedAt,
-    )
-    ..created = true;
+    ),
+    created: true,
+  );
 }
