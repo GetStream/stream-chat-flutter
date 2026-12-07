@@ -1143,28 +1143,51 @@ GROUPS = [
         match=owns('/api/v2/push_preferences'),
         goal='Migrate the one method group 02 left behind — last, because its dependencies are group 11\'s, '
              'not group 02\'s.',
-        decisions=[
-            '**Whether the spec can express a push-preference map the server only partly fills.** The generated '
-            '`UpsertPushPreferencesResponse.userPreferences` is `Map<String, PushPreferencesResponse>` with '
-            'non-nullable values, but our `_userPreferencesFromJson` (`responses.dart`) exists specifically to '
-            'drop `null` entries — its doc comment states the server returns `null` for users the upsert did '
-            'not touch, and `responses_test.dart` pins it. Adopting the generated type as it stands would turn '
-            'a routine channel-only upsert into a decode failure. Resolve it with a live capture of a '
-            'channel-only upsert **before** writing code; if the server does send `null`, the fix belongs in '
-            'the spec (`user_preferences` wants nullable `additionalProperties`) and is `openapi-codegen` '
-            'work, not a hand-rolled decoder here.',
-            'Whether `setPushPreferences` keeps reading its response into client state and emitting '
-            '`EventType.pushPreferenceUpdated` from the api layer, or that moves up.',
-        ],
+        decisions=[],
+        taken=textwrap.dedent("""\
+            - **The server sends `null` where the spec does not allow it, and the SDK does not work around it.**
+              Captured live on both the v1 and v2 paths: a channel-only upsert answers
+              `"user_preferences":{"<user>":null}`. The handler lists every user named in the request
+              (`upsert_push_preferences.go`, `AllUserIDs()`) and writes `NewPushPreferencesResponse(nil)` for a user
+              who sent only channel preferences. The spec is right: `user_preferences` is meant to always hold the
+              user's current preferences. The backend team acknowledged it as a server bug and will return the stored
+              preferences, or `{}` when none are stored, with no spec change. Until that is deployed, a channel-only
+              `setPushPreferences` returns a `Failure(StreamClientException)` caused by a `TypeError`, after the
+              server applied the write. A response interceptor that dropped the `null` entries was written and
+              live-tested, then removed at the user's request to keep it out of the history; re-test a channel-only
+              update once the fix is deployed. `{}` decodes to a `PushPreference` with every field null.
+            - **`callLevel` is removed** from `PushPreferenceInput` and `PushPreference`, with `CallLevel`.
+              `call_level` is tagged `openapi:"products=video"` on both payloads, so the chat spec has it on
+              neither, and the connect path stopped filling it with the WebSocket v2 move. Keeping the field
+              would silently send nothing. A break, approved.
+            - **The client keeps applying the response to its own state,** on success only, as v10 did:
+              `PushPreferenceUpdatedEvent` for the current user's preferences and a
+              `ChannelPushPreferenceUpdatedEvent` per changed channel, through `handleEvent`. The repository only
+              maps. Approved.
+            - **`UpsertPushPreferencesResponse` keeps its name** (the spec's too) as a `@freezed` envelope with a
+              non-null `duration` and both maps defaulting to empty.
+            - **`PushPreferenceInput` moves to `request/`** as `@Freezed(copyWith: false)`: it loses `toJson`
+              (README rule 2) and gains value equality, and keeps both constructors. `copyWith` stays off because
+              the unnamed constructor fixes `channelCid` to null and the channel one fixes `schedule` and
+              `removeSchedule`, so freezed cannot generate one.
+            - **The empty-list `ArgumentError` is gone, and no guard replaces it.** Whether an empty list is an
+              error is the API's call: today it answers 400 (checked live), which arrives as a `Failure`, and if
+              that is ever relaxed the SDK needs no change. Approved.
+            - **A snooze in local time is fixed.** v10 encoded `disabledUntil` with `toIso8601String()`, which
+              leaves out the zone of a local `DateTime`; the API rejected it with a 400 (reproduced live on
+              v10.8.0). The generated request converts to UTC first. It also needs fixing on v10.
+            - **`PushPreference`, `ChannelPushPreference`, `PushSchedule`, `QuietHoursRule` and `ChatPreferences`
+              keep their JSON** for now: `OwnUser` (group 09) and `ChannelConfig` (group 11) still decode and
+              persist them, and making them plain belongs to those groups.
+            """),
         risks=[
-            '`ChannelConfig.chatPreferences` **is** persisted, inside the `channels.config` JSON blob. Deleting '
-            '`chat_preferences.dart` retypes it and touches `channel_mapper_test.dart`, dragging '
-            '`ChannelConfig` — a group 11 model — along. No schema change, but it is a persistence change, and '
-            'it is why this group sorts after 11 rather than beside devices.',
+            '`ChannelConfig.chatPreferences` **is** persisted, inside the `channels.config` JSON blob, which is why '
+            '`ChatPreferences` keeps its JSON here and moves with group 11.',
             '`PushPreference` / `ChannelPushPreference` ride on `Event`, `OwnUser.pushPreferences` and '
-            '`ChannelState.pushPreferences`, so adopting them reaches into the event and channel-state layers.',
+            '`ChannelState.pushPreferences`; this group only drops `callLevel` from the first.',
             '`ChannelState.pushPreferences` is **not** persisted — checked, no entity, DAO or mapper.',
         ],
+        done=DONE.replace('- [ ]', '- [x]'),
     ),
     dict(
         num='14', slug='banned-users', title='Banned Users',

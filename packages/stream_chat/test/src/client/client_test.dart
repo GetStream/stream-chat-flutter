@@ -1472,63 +1472,9 @@ void main() {
       expect(res.exceptionOrNull(), error);
     });
 
-    test('`.setPushPreferences`', () async {
-      const pushPreferenceInput = PushPreferenceInput(
-        chatLevel: ChatLevel.mentions,
-      );
-
-      const channelCid = 'messaging:123';
-      const channelPreferenceInput = PushPreferenceInput.channel(
-        channelCid: channelCid,
-        chatLevel: ChatLevel.mentions,
-      );
-
-      const preferences = [pushPreferenceInput, channelPreferenceInput];
-
-      final currentUser = client.state.currentUser;
-      when(() => fakeChatApi.pushPreferences.setPushPreferences(preferences)).thenAnswer(
-        (_) async => UpsertPushPreferencesResponse()
-          ..userPreferences = {
-            '${currentUser?.id}': PushPreference(
-              chatLevel: pushPreferenceInput.chatLevel,
-            ),
-          }
-          ..userChannelPreferences = {
-            '${currentUser?.id}': {
-              channelCid: ChannelPushPreference(
-                chatLevel: channelPreferenceInput.chatLevel,
-              ),
-            },
-          },
-      );
-
-      expect(
-        client.eventStream,
-        emitsInOrder([
-          isA<ChatEvent>().having(
-            (e) => e.type,
-            'push_preference.updated event',
-            EventType.pushPreferenceUpdated,
-          ),
-          isA<ChatEvent>().having(
-            (e) => e.type,
-            'channel.push_preference.updated event',
-            EventType.channelPushPreferenceUpdated,
-          ),
-        ]),
-      );
-
-      final res = await client.setPushPreferences(preferences);
-      expect(res, isNotNull);
-
-      verify(() => fakeChatApi.pushPreferences.setPushPreferences(preferences)).called(1);
-      verifyNoMoreInteractions(fakeChatApi.pushPreferences);
-    });
-
     test('should handle push_preference.updated event', () async {
       final pushPreference = PushPreference(
         chatLevel: ChatLevel.mentions,
-        callLevel: CallLevel.all,
         disabledUntil: DateTime.now().add(const Duration(hours: 1)),
       );
 
@@ -1549,7 +1495,6 @@ void main() {
       final pushPreferences = client.state.currentUser?.pushPreferences;
       expect(pushPreferences, isNotNull);
       expect(pushPreferences?.chatLevel, ChatLevel.mentions);
-      expect(pushPreferences?.callLevel, CallLevel.all);
       expect(pushPreferences?.disabledUntil, pushPreference.disabledUntil);
     });
 

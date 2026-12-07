@@ -6,21 +6,7 @@ part of 'push_preference.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-Map<String, dynamic> _$PushPreferenceInputToJson(
-  PushPreferenceInput instance,
-) => <String, dynamic>{
-  'channel_cid': ?instance.channelCid,
-  'call_level': ?instance.callLevel,
-  'chat_level': ?instance.chatLevel,
-  'chat_preferences': ?instance.chatPreferences?.toJson(),
-  'disabled_until': ?instance.disabledUntil?.toIso8601String(),
-  'remove_disable': ?instance.removeDisable,
-  'schedule': ?instance.schedule?.toJson(),
-  'remove_schedule': ?instance.removeSchedule,
-};
-
 PushPreference _$PushPreferenceFromJson(Map<String, dynamic> json) => PushPreference(
-  callLevel: json['call_level'] as CallLevel?,
   chatLevel: json['chat_level'] as ChatLevel?,
   chatPreferences: json['chat_preferences'] == null
       ? null
@@ -32,7 +18,6 @@ PushPreference _$PushPreferenceFromJson(Map<String, dynamic> json) => PushPrefer
 );
 
 Map<String, dynamic> _$PushPreferenceToJson(PushPreference instance) => <String, dynamic>{
-  'call_level': ?instance.callLevel,
   'chat_level': ?instance.chatLevel,
   'chat_preferences': ?instance.chatPreferences?.toJson(),
   'disabled_until': ?instance.disabledUntil?.toIso8601String(),

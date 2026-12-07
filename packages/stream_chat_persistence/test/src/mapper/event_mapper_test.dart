@@ -24,6 +24,19 @@ void main() {
     expect(user.unreadChannels, ownUser.unreadChannels);
   });
 
+  test('toOwnUser reads push preferences stored with a call level, without it', () {
+    const entity = ConnectionEventEntity(
+      id: 3,
+      type: 'dummy.type',
+      ownUser: {
+        'id': 'testUserId',
+        'push_preferences': {'call_level': 'none', 'chat_level': 'direct_mentions'},
+      },
+    );
+
+    expect(entity.toOwnUser()?.pushPreferences, const PushPreference(chatLevel: ChatLevel.directMentions));
+  });
+
   test('toOwnUser should return null when the entity stores no user', () {
     const entity = ConnectionEventEntity(id: 3, type: 'dummy.type');
 

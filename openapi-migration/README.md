@@ -27,7 +27,7 @@ generated operations in scope, the decisions that group has to make, its risks, 
 | [10c](10c-message-writes.md) | Message Writes — split out of 10 | 0 | 5 | ☑ |
 | [11](11-channels-and-members.md) | Channels, Members & Sync | 13 | 14 | ☐ |
 | [12](12-uploads-cdn.md) | Uploads (CDN) | 8 | 8 | ☑ |
-| [13](13-push-preferences.md) | Push Preferences | 1 | 1 | ☐ |
+| [13](13-push-preferences.md) | Push Preferences | 0 | 1 | ☑ |
 | [14](14-banned-users.md) | Banned Users — split out of 08 | 0 | 1 | ☑ |
 | [15](15-partial-updates.md) | Partial Updates — split out of 11 | 0 | 2 | ☑ |
 | [16](16-channel-lifecycle.md) | Channel Lifecycle — split out of 11 | 0 | 3 | ☑ |

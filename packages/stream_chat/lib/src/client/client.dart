@@ -76,12 +76,12 @@ import '../core/models/own_user.dart';
 import '../core/models/poll.dart';
 import '../core/models/poll_option.dart';
 import '../core/models/poll_vote.dart';
-import '../core/models/push_preference.dart';
 import '../core/models/push_provider.dart';
 import '../core/models/reaction.dart';
 import '../core/models/request/channel_member_data.dart';
 import '../core/models/request/create_channel_data.dart';
 import '../core/models/request/message_delivery.dart';
+import '../core/models/request/push_preference_input.dart';
 import '../core/models/request/scheduled_messages_query.dart';
 import '../core/models/request/thread_options.dart';
 import '../core/models/request/update_channel_data.dart';
@@ -155,6 +155,7 @@ import '../core/models/response/update_scheduled_message_response.dart';
 import '../core/models/response/update_thread_partial_response.dart';
 import '../core/models/response/update_user_group_response.dart';
 import '../core/models/response/update_users_response.dart';
+import '../core/models/response/upsert_push_preferences_response.dart';
 import '../core/models/role_type.dart';
 import '../core/models/scheduled_message.dart';
 import '../core/models/thread.dart';
@@ -173,6 +174,7 @@ import '../repository/mapper/events_mapper.dart';
 import '../repository/messages_repository.dart';
 import '../repository/moderation_repository.dart';
 import '../repository/polls_repository.dart';
+import '../repository/push_preferences_repository.dart';
 import '../repository/reminders_repository.dart';
 import '../repository/roles_repository.dart';
 import '../repository/scheduled_messages_repository.dart';
@@ -288,6 +290,7 @@ class StreamChatClient {
     _messagesRepository = MessagesRepository(api);
     _generalRepository = GeneralRepository(api);
     _moderationRepository = ModerationRepository(api);
+    _pushPreferencesRepository = PushPreferencesRepository(api);
     _channelsRepository = ChannelsRepository(api);
     _appSettingsManager = AppSettingsManager(AppSettingsRepository(api));
 
@@ -342,6 +345,7 @@ class StreamChatClient {
   late final MessagesRepository _messagesRepository;
   late final GeneralRepository _generalRepository;
   late final ModerationRepository _moderationRepository;
+  late final PushPreferencesRepository _pushPreferencesRepository;
   late final ChannelsRepository _channelsRepository;
   late final AppSettingsManager _appSettingsManager;
 
@@ -1544,81 +1548,56 @@ class StreamChatClient {
   /// Removes a registered device, stopping push notifications to it.
   Future<Result<void>> removeDevice(String id) => _devicesRepository.removeDevice(id);
 
-  /// Set push preferences for the current user.
+  /// Applies every change in [preferences] to the current user's push
+  /// preferences.
   ///
-  /// This method allows you to configure push notification settings
-  /// at both global and channel-specific levels.
+  /// A [PushPreferenceInput] changes the user's own preferences, and a
+  /// [PushPreferenceInput.channel] changes them for one channel.
   ///
-  /// [preferences] - List of push preferences to apply
+  /// When the call succeeds, the new preferences are also applied to
+  /// [ClientState.currentUser] and to each changed channel the client has
+  /// loaded. A failure leaves both as they were.
   ///
-  /// Returns [UpsertPushPreferencesResponse] with the updated preferences.
+  /// Returns the resulting preferences of everything that changed.
   ///
-  /// Example:
   /// ```dart
-  /// // Set global push preferences
+  /// // Only notify about direct mentions, everywhere.
   /// await client.setPushPreferences([
-  ///   const PushPreferenceInput(
-  ///     chatLevel: ChatLevelPushPreference.mentions,
-  ///     callLevel: CallLevelPushPreference.all,
-  ///   ),
+  ///   const PushPreferenceInput(chatLevel: ChatLevel.directMentions),
   /// ]);
   ///
-  /// // Set channel-specific preferences
+  /// // Mute one channel and keep every other one as it is.
   /// await client.setPushPreferences([
   ///   const PushPreferenceInput.channel(
   ///     channelCid: 'messaging:general',
-  ///     chatLevel: ChatLevelPushPreference.none,
-  ///   ),
-  ///   const PushPreferenceInput.channel(
-  ///     channelCid: 'messaging:support',
-  ///     chatLevel: ChatLevelPushPreference.mentions,
-  ///   ),
-  /// ]);
-  ///
-  /// // Mix global and channel-specific preferences
-  /// await client.setPushPreferences([
-  ///   const PushPreferenceInput(
-  ///     chatLevel: ChatLevelPushPreference.all,
-  ///   ), // Global default
-  ///   const PushPreferenceInput.channel(
-  ///     channelCid: 'messaging:spam',
-  ///     chatLevel: ChatLevelPushPreference.none,
+  ///     chatLevel: ChatLevel.none,
   ///   ),
   /// ]);
   /// ```
-  Future<UpsertPushPreferencesResponse> setPushPreferences(
+  Future<Result<UpsertPushPreferencesResponse>> setPushPreferences(
     List<PushPreferenceInput> preferences,
   ) async {
-    final res = await _chatApi.pushPreferences.setPushPreferences(preferences);
+    final result = await _pushPreferencesRepository.setPushPreferences(preferences);
+    return result.onSuccess(_applyPushPreferences);
+  }
 
-    final currentUser = state.currentUser;
-    final currentUserId = currentUser?.id;
-    if (currentUserId == null) return res;
+  void _applyPushPreferences(UpsertPushPreferencesResponse response) {
+    final currentUserId = state.currentUser?.id;
+    if (currentUserId == null) return;
 
-    // Emit events for updated preferences
-    final updatedPushPreference = res.userPreferences[currentUserId];
-    if (updatedPushPreference != null) {
-      final pushPreferenceUpdatedEvent = PushPreferenceUpdatedEvent(
-        pushPreference: updatedPushPreference,
+    if (response.userPreferences[currentUserId] case final pushPreference?) {
+      handleEvent(PushPreferenceUpdatedEvent(pushPreference: pushPreference));
+    }
+
+    final channelPreferences = response.userChannelPreferences[currentUserId] ?? const {};
+    for (final MapEntry(key: cid, value: channelPushPreference) in channelPreferences.entries) {
+      handleEvent(
+        ChannelPushPreferenceUpdatedEvent(
+          cid: cid,
+          channelPushPreference: channelPushPreference,
+        ),
       );
-
-      handleEvent(pushPreferenceUpdatedEvent);
     }
-
-    // Emit events for updated channel-specific preferences
-    final channelPushPreferences = res.userChannelPreferences[currentUserId];
-    if (channelPushPreferences != null) {
-      for (final MapEntry(:key, :value) in channelPushPreferences.entries) {
-        final pushPreferenceUpdatedEvent = ChannelPushPreferenceUpdatedEvent(
-          cid: key,
-          channelPushPreference: value,
-        );
-
-        handleEvent(pushPreferenceUpdatedEvent);
-      }
-    }
-
-    return res;
   }
 
   /// Returns a channel client of [type] with the id [id].
