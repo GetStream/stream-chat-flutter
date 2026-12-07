@@ -1230,14 +1230,14 @@ class StreamChatClient {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.sendFile(
     file,
     channelId,
     channelType,
     onSendProgress: onSendProgress,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Uploads [image] to the channel [channelId] of type [channelType].
@@ -1249,14 +1249,14 @@ class StreamChatClient {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.sendImage(
     image,
     channelId,
     channelType,
     onSendProgress: onSendProgress,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Deletes the file at [url] from the channel [channelId] of type [channelType].
@@ -1265,13 +1265,13 @@ class StreamChatClient {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.deleteFile(
     url,
     channelId,
     channelType,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Deletes the image at [url] from the channel [channelId] of type [channelType].
@@ -1280,13 +1280,13 @@ class StreamChatClient {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.deleteImage(
     url,
     channelId,
     channelType,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Uploads [image] outside of any channel.

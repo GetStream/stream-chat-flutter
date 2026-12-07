@@ -1409,7 +1409,7 @@ class Channel {
     AttachmentFile file, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) {
     _checkInitialized();
     return _client.sendFile(
@@ -1418,7 +1418,7 @@ class Channel {
       type,
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,
-      extraData: extraData,
+      custom: custom,
     );
   }
 
@@ -1427,7 +1427,7 @@ class Channel {
     AttachmentFile file, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) {
     _checkInitialized();
     return _client.sendImage(
@@ -1436,7 +1436,7 @@ class Channel {
       type,
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,
-      extraData: extraData,
+      custom: custom,
     );
   }
 
@@ -1461,7 +1461,7 @@ class Channel {
   Future<Result<void>> deleteFile(
     String url, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) {
     _checkInitialized();
     return _client.deleteFile(
@@ -1469,7 +1469,7 @@ class Channel {
       id!,
       type,
       cancelToken: cancelToken,
-      extraData: extraData,
+      custom: custom,
     );
   }
 
@@ -1477,7 +1477,7 @@ class Channel {
   Future<Result<void>> deleteImage(
     String url, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) {
     _checkInitialized();
     return _client.deleteImage(
@@ -1485,7 +1485,7 @@ class Channel {
       id!,
       type,
       cancelToken: cancelToken,
-      extraData: extraData,
+      custom: custom,
     );
   }
 

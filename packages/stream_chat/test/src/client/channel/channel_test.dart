@@ -797,7 +797,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => sendImageResult);
 
@@ -808,7 +808,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => sendFileResult);
 
@@ -924,7 +924,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).called(2);
 
@@ -935,7 +935,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).called(1);
 
@@ -963,7 +963,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => const Result.success(UploadedFile(fileUrl: 'image-url')));
         when(() => client.sendMessage(any(), channelId, channelType)).thenAnswer(
@@ -991,7 +991,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer(
           (_) async => const Result.success(UploadedFile(fileUrl: 'clip-url', thumbUrl: 'thumb-url')),
@@ -1026,7 +1026,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => const Result.failure(StreamClientException(message: 'boom')));
 
@@ -1068,7 +1068,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) => upload.future);
         addTearDown(
@@ -1109,7 +1109,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) => upload.future);
         addTearDown(
@@ -1146,7 +1146,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           ).thenAnswer(
             (_) async => const Result.failure(StreamNetworkException(message: 'Request cancelled', isCancelled: true)),
@@ -1164,7 +1164,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           );
 
@@ -1196,7 +1196,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           ).thenAnswer(
             (_) async => const Result.failure(StreamNetworkException(message: 'Request cancelled', isCancelled: true)),
@@ -1228,7 +1228,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           );
 
@@ -1269,7 +1269,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           ).thenAnswer(
             (_) async => const Result.failure(StreamNetworkException(message: 'Request cancelled', isCancelled: true)),
@@ -1301,7 +1301,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           );
 
@@ -1337,7 +1337,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           ).thenAnswer(
             (_) async => const Result.failure(StreamNetworkException(message: 'Request cancelled', isCancelled: true)),
@@ -1369,7 +1369,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           );
 
@@ -1810,7 +1810,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => sendImageResult);
 
@@ -1821,7 +1821,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => sendFileResult);
 
@@ -1935,7 +1935,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).called(2);
 
@@ -1946,7 +1946,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).called(1);
 
@@ -2229,7 +2229,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) => upload.future);
         addTearDown(

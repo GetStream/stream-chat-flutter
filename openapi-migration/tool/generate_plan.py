@@ -678,6 +678,11 @@ GROUPS = [
             'here.',
             'Message send has offline and retry paths through `stream_chat_persistence` that must keep working.',
             '`MessageDeleteScope` has to be reconciled with `DeleteType`, which [08](08-moderation-and-blocklists.md) added. It is named for the scope of a delete — `deleteForMe` vs `deleteForAll` — but carries a `hard` bool, which is the same axis `DeleteType` models, in the same words, minus `pruning`. `deleteMessage(hard: true)` therefore cannot express a pruning delete at all, and `softDeleteForAll` / `hardDeleteForAll` read as two spellings of `DeleteType.soft` / `DeleteType.hard`. Decide whether the scope keeps a `DeleteType` field or the two stay separate arguments; either way the public type changes, so it belongs in this group rather than a later fix.',
+            '`Attachment.voiceTranscript` (an `AttachmentTranscript`) landed on `master` in #3284, after v11\'s '
+            'last merge from `master`, and `AttachmentMapper.toModel` does not map it. Once `master` is merged '
+            'into v11, messages loaded through the generated client lose their transcripts, and nothing fails '
+            'to compile. Map `api.AttachmentTranscriptResponse` (`text`, `status`, `error`, `languages`) to '
+            '`AttachmentTranscript` in that merge, or in the first rung after it.',
         ],
         taken=textwrap.dedent("""\
             The models `Message` embeds become plain ahead of the endpoints, one PR each, leaves first. None routes
