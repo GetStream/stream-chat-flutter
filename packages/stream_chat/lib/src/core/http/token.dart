@@ -56,7 +56,7 @@ class Token extends Equatable {
     const header = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
     final payload = json.encode({'user_id': userId});
     final payloadBytes = utf8.encode(payload);
-    final payloadB64 = base64.encode(payloadBytes);
+    final payloadB64 = base64Url.encode(payloadBytes).replaceAll('=', '');
     final jwt = '$header.$payloadB64.$devSignature';
     return Token._(rawValue: jwt, userId: userId, authType: AuthType.jwt);
   }

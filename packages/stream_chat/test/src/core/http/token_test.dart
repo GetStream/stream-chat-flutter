@@ -54,6 +54,15 @@ void main() {
     expect(token.authType.name, AuthType.jwt.name);
   });
 
+  test('`.development` encodes its payload as base64url without padding', () {
+    // Every payload length mod 3, plus ids that encode to '+' and '/'.
+    for (final userId in ['a', 'ab', 'abc', 'user?>~', 'user??']) {
+      final payload = Token.development(userId).rawValue.split('.')[1];
+
+      expect(payload, matches(RegExp(r'^[A-Za-z0-9_-]+$')));
+    }
+  });
+
   test(
     '`.guest` should create a guest-token with provided user and provider',
     () async {
