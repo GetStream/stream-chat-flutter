@@ -2196,11 +2196,9 @@ class Channel {
   ///
   /// {@macro transcribeMessage}
   ///
-  /// When [message] is loaded in this channel's state, its recordings without
-  /// a transcript are marked as pending there right away, and the message is
-  /// put back to [message] if the request fails. Once the request completes,
-  /// transcripts the recordings already had are applied to the state too,
-  /// unless a recording is still being transcribed.
+  /// When [message] is loaded in this channel, its recordings without a
+  /// transcript are pending until their transcripts arrive, and have none
+  /// again if the request fails.
   Future<TranscribeMessageResponse> transcribeMessage(Message message) async {
     final messageId = message.id;
 

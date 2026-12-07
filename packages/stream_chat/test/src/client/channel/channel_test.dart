@@ -4547,7 +4547,8 @@ void main() {
         expect(transcriptsInState(done.id), [transcribed]);
         verify(() => client.transcribeMessage(done.id)).called(1);
       });
-      test('shows a transcript the request returns that this device missed', () async {
+
+      test('applies a transcript the request returns that this device missed', () async {
         final missed = message.copyWith(attachments: [message.attachments.first]);
         channel.state!.updateMessage(missed);
         final returned = missed.copyWith(
