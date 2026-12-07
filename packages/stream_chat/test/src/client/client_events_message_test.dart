@@ -315,6 +315,50 @@ void main() {
       ),
     );
   });
+
+  test('StreamChatClient.sendEvent maps a message.mark_added event onto a MessageMarkAddedEvent', () async {
+    final event = await _sentEvent<MessageMarkAddedEvent>(
+      api.MessageMarkAddedEvent(
+        channelId: eventChannelId,
+        channelType: eventChannelType,
+        cid: eventCid,
+        createdAt: eventCreatedAt,
+        custom: eventCustom,
+        mark: api.MessageMarkResponse(
+          createdAt: DateTime.utc(2026, 1, 7),
+          messageId: 'marked-id',
+          type: 'played',
+          userId: 'listener',
+        ),
+        messageId: 'marked-id',
+        parentId: 'thread-parent-id',
+        receivedAt: eventReceivedAt,
+        type: EventType.messageMarkAdded,
+        user: generatedEventUser('listener'),
+      ),
+    );
+
+    expect(
+      event,
+      MessageMarkAddedEvent(
+        cid: eventCid,
+        channelId: eventChannelId,
+        channelType: eventChannelType,
+        mark: MessageMark(
+          type: MessageMarkType.played,
+          messageId: 'marked-id',
+          userId: 'listener',
+          createdAt: DateTime.utc(2026, 1, 7),
+        ),
+        messageId: 'marked-id',
+        parentId: 'thread-parent-id',
+        user: expectedEventUser('listener'),
+        createdAt: eventCreatedAt,
+        custom: eventCustom,
+        isLocal: false,
+      ),
+    );
+  });
 }
 
 // The event the client returns for a sent event the server answers with
