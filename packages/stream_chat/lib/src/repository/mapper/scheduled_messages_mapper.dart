@@ -33,8 +33,21 @@ extension ScheduledMessageResponseMapper on api.ScheduledMessageResponse {
       ),
       scheduledAt: scheduledAt,
       status: ScheduledMessageStatus(status),
+      failure: _failure,
       createdAt: createdAt,
       updatedAt: updatedAt,
+    );
+  }
+
+  // Only a failed one has a failure, and one without a reason failed to send.
+  ScheduledMessageFailure? get _failure {
+    if (status != api.ScheduledMessageStatus.failed) return null;
+
+    return .sendingFailed(
+      reason: switch (failureReason) {
+        final reason? => ScheduledMessageSendingFailureReason(reason),
+        null => null,
+      },
     );
   }
 }
