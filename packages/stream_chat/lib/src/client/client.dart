@@ -82,6 +82,7 @@ import '../core/models/reaction.dart';
 import '../core/models/request/channel_member_data.dart';
 import '../core/models/request/create_channel_data.dart';
 import '../core/models/request/message_delivery.dart';
+import '../core/models/request/scheduled_messages_query.dart';
 import '../core/models/request/thread_options.dart';
 import '../core/models/request/update_channel_data.dart';
 import '../core/models/request/update_user_partial_request.dart';
@@ -96,6 +97,7 @@ import '../core/models/response/delete_channel_response.dart';
 import '../core/models/response/delete_message_response.dart';
 import '../core/models/response/delete_reaction_response.dart';
 import '../core/models/response/delete_reminder_response.dart';
+import '../core/models/response/delete_scheduled_message_response.dart';
 import '../core/models/response/event_response.dart';
 import '../core/models/response/get_blocked_users_response.dart';
 import '../core/models/response/get_draft_response.dart';
@@ -123,9 +125,11 @@ import '../core/models/response/query_poll_votes_response.dart';
 import '../core/models/response/query_polls_response.dart';
 import '../core/models/response/query_reactions_response.dart';
 import '../core/models/response/query_reminders_response.dart';
+import '../core/models/response/query_scheduled_messages_response.dart';
 import '../core/models/response/query_threads_response.dart';
 import '../core/models/response/query_users_response.dart';
 import '../core/models/response/remove_user_group_members_response.dart';
+import '../core/models/response/schedule_message_response.dart';
 import '../core/models/response/search_messages_response.dart';
 import '../core/models/response/search_roles_response.dart';
 import '../core/models/response/search_user_groups_response.dart';
@@ -133,6 +137,7 @@ import '../core/models/response/send_action_response.dart';
 import '../core/models/response/send_message_mark_response.dart';
 import '../core/models/response/send_message_response.dart';
 import '../core/models/response/send_reaction_response.dart';
+import '../core/models/response/send_scheduled_message_now_response.dart';
 import '../core/models/response/shared_location_response.dart';
 import '../core/models/response/shared_locations_response.dart';
 import '../core/models/response/show_channel_response.dart';
@@ -145,6 +150,7 @@ import '../core/models/response/update_member_partial_response.dart';
 import '../core/models/response/update_message_partial_response.dart';
 import '../core/models/response/update_message_response.dart';
 import '../core/models/response/update_reminder_response.dart';
+import '../core/models/response/update_scheduled_message_response.dart';
 import '../core/models/response/update_thread_partial_response.dart';
 import '../core/models/response/update_user_group_response.dart';
 import '../core/models/response/update_users_response.dart';
@@ -168,6 +174,7 @@ import '../repository/moderation_repository.dart';
 import '../repository/polls_repository.dart';
 import '../repository/reminders_repository.dart';
 import '../repository/roles_repository.dart';
+import '../repository/scheduled_messages_repository.dart';
 import '../repository/threads_repository.dart';
 import '../repository/user_groups_repository.dart';
 import '../repository/users_repository.dart';
@@ -185,7 +192,6 @@ import 'query_channels_result.dart';
 import 'retry_policy.dart';
 import 'scheduled_messages/scheduled_message_list_state.dart';
 import 'scheduled_messages/scheduled_message_manager.dart';
-import 'scheduled_messages/scheduled_messages_query.dart';
 import 'sync_manager.dart';
 
 /// The official Dart client for Stream Chat,
@@ -317,7 +323,7 @@ class StreamChatClient {
       },
     );
 
-    _scheduledMessageManager = ScheduledMessageManager(this);
+    _scheduledMessageManager = ScheduledMessageManager(this, ScheduledMessagesRepository(api));
 
     state = ClientState(this);
   }
@@ -2648,7 +2654,7 @@ class StreamChatClient {
   ///
   /// The list is [ClientState.scheduledMessages], and [query] defaults to the
   /// first page of all of them. [loadScheduledMessages] loads all of them.
-  Future<QueryScheduledMessagesResponse> queryScheduledMessages({
+  Future<Result<QueryScheduledMessagesResponse>> queryScheduledMessages({
     ScheduledMessagesQuery query = const ScheduledMessagesQuery(),
   }) {
     return _scheduledMessageManager.queryMessages(query);
@@ -2658,7 +2664,7 @@ class StreamChatClient {
   ///
   /// The list is [ClientState.scheduledMessages], and its state
   /// [ClientState.scheduledMessageListState].
-  Future<ScheduledMessageListState> loadScheduledMessages() {
+  Future<Result<ScheduledMessageListState>> loadScheduledMessages() {
     return _scheduledMessageManager.loadMessages();
   }
 
@@ -2688,7 +2694,7 @@ class StreamChatClient {
   /// Throws an [ArgumentError] if [scheduledAt] is not in the future, or if an
   /// attachment of [message] is not uploaded yet. A message to send right
   /// away goes through [sendMessage].
-  Future<ScheduleMessageResponse> scheduleMessage(
+  Future<Result<ScheduleMessageResponse>> scheduleMessage(
     Message message,
     String channelId,
     String channelType, {
@@ -2709,14 +2715,14 @@ class StreamChatClient {
   /// {@macro scheduledMessages.resend}
   ///
   /// The list is [ClientState.scheduledMessages].
-  Future<ScheduledMessage?> resendScheduledMessage(String id) {
+  Future<Result<ScheduledMessage?>> resendScheduledMessage(String id) {
     return _scheduledMessageManager.resendMessage(id);
   }
 
   /// {@macro scheduledMessages.update}
   ///
   /// The list is [ClientState.scheduledMessages].
-  Future<UpdateScheduledMessageResponse> updateScheduledMessage(
+  Future<Result<UpdateScheduledMessageResponse>> updateScheduledMessage(
     String id,
     Message message, {
     DateTime? scheduledAt,
@@ -2731,7 +2737,7 @@ class StreamChatClient {
   /// {@macro scheduledMessages.reschedule}
   ///
   /// The list is [ClientState.scheduledMessages].
-  Future<UpdateScheduledMessageResponse> rescheduleMessage(
+  Future<Result<UpdateScheduledMessageResponse>> rescheduleMessage(
     String id, {
     required DateTime scheduledAt,
   }) {
@@ -2741,14 +2747,14 @@ class StreamChatClient {
   /// {@macro scheduledMessages.delete}
   ///
   /// The list is [ClientState.scheduledMessages].
-  Future<DeleteScheduledMessageResponse> deleteScheduledMessage(String id) {
+  Future<Result<DeleteScheduledMessageResponse>> deleteScheduledMessage(String id) {
     return _scheduledMessageManager.deleteMessage(id);
   }
 
   /// {@macro scheduledMessages.sendNow}
   ///
   /// The list is [ClientState.scheduledMessages].
-  Future<SendScheduledMessageNowResponse> sendScheduledMessageNow(String id) {
+  Future<Result<SendScheduledMessageNowResponse>> sendScheduledMessageNow(String id) {
     return _scheduledMessageManager.sendMessageNow(id);
   }
 

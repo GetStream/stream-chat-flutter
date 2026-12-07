@@ -67,7 +67,7 @@ void main() {
       tester,
       const StreamScheduledMessageListView(),
       scheduledMessageListState: const ScheduledMessageListState(),
-      loadScheduledMessages: () async => throw const StreamClientException(message: 'error'),
+      loadScheduledMessages: () async => const Result.failure(StreamClientException(message: 'error')),
     );
 
     final content = find.descendant(of: find.byType(StreamScrollViewErrorWidget), matching: find.byType(Column));
@@ -77,7 +77,7 @@ void main() {
   testWidgets('StreamScheduledMessageListView keeps its default loading rows clear of the side insets', (
     tester,
   ) async {
-    final load = Completer<ScheduledMessageListState>();
+    final load = Completer<Result<ScheduledMessageListState>>();
 
     await _pumpWithInsets(
       tester,
@@ -142,7 +142,7 @@ Future<void> _pumpWithInsets(
   WidgetTester tester,
   Widget child, {
   ScheduledMessageListState? scheduledMessageListState,
-  Future<ScheduledMessageListState> Function()? loadScheduledMessages,
+  Future<Result<ScheduledMessageListState>> Function()? loadScheduledMessages,
 }) async {
   final client = MockClient();
   final clientState = MockClientState();
@@ -152,7 +152,9 @@ Future<void> _pumpWithInsets(
   when(() => clientState.scheduledMessageListState).thenReturn(scheduledState);
   when(() => clientState.scheduledMessages).thenReturn(scheduledState.scheduledMessages);
   when(() => clientState.scheduledMessagesStream).thenAnswer((_) => Stream.value(scheduledState.scheduledMessages));
-  when(client.loadScheduledMessages).thenAnswer((_) => loadScheduledMessages?.call() ?? Future.value(scheduledState));
+  when(
+    client.loadScheduledMessages,
+  ).thenAnswer((_) => loadScheduledMessages?.call() ?? Future.value(Result.success(scheduledState)));
 
   await tester.pumpWidget(
     MaterialApp(

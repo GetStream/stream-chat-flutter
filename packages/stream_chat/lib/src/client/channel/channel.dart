@@ -831,24 +831,26 @@ class Channel {
   ///
   /// Also stops the current user's typing.
   ///
-  /// Throws a [StreamChatException] if the request fails. If it fails in a
-  /// way that can be retried, the message stays listed as failed with a
+  /// Returns a failure if the request fails. If it fails in a way that can be
+  /// retried, the message stays listed as failed with a
   /// [ScheduledMessageSchedulingFailed].
   ///
-  /// Throws a [ScheduledMessageRefusedError] without making the request when
-  /// [message] is a command in a channel that has commands, or quotes a
-  /// deleted message. The same error is thrown when [scheduledAt] passes
-  /// before it is scheduled and sending [message] right away is refused, for
-  /// example in a frozen channel.
+  /// When [message] is a command in a channel that has commands, or quotes a
+  /// deleted message, the request isn't made and the failure is a
+  /// [ScheduledMessageRefusedError]. The failure is a
+  /// [ScheduledMessageRefusedError] too when [scheduledAt] passes before the
+  /// message is scheduled and sending it right away is refused, for example
+  /// in a frozen channel.
+  ///
+  /// Returns a failure too if an attachment fails to upload, or if its upload
+  /// is stopped, such as by [StreamChatClient.deleteScheduledMessage].
   ///
   /// Throws an [ArgumentError] if [scheduledAt] is not in the future. A
   /// message to send right away goes through [sendMessage].
   ///
-  /// Throws a [StreamChatException] if an attachment fails to upload, or if its
-  /// upload is stopped, such as by [StreamChatClient.deleteScheduledMessage].
-  ///
-  /// Throws a [StateError] if no user is connected.
-  Future<ScheduleMessageResponse> scheduleMessage(
+  /// Throws a [StateError] if no user is connected, or if this channel isn't
+  /// initialized.
+  Future<Result<ScheduleMessageResponse>> scheduleMessage(
     Message message, {
     required DateTime scheduledAt,
     bool skipPush = false,

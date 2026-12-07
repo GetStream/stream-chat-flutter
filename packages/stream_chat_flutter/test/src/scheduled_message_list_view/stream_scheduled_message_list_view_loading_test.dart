@@ -30,7 +30,7 @@ void main() {
 
   testWidgets('StreamScheduledMessageListView shows loading rows while the scheduled messages load', (tester) async {
     final client = mockClient(hasLoadedAll: false);
-    final load = Completer<ScheduledMessageListState>();
+    final load = Completer<Result<ScheduledMessageListState>>();
     when(client.loadScheduledMessages).thenAnswer((_) => load.future);
 
     await tester.pumpWidget(wrapWithMaterialApp(client: client, child: const StreamScheduledMessageListView()));
@@ -42,7 +42,7 @@ void main() {
     tester,
   ) async {
     final client = mockClient(scheduledMessages: [first()], hasLoadedAll: false);
-    final load = Completer<ScheduledMessageListState>();
+    final load = Completer<Result<ScheduledMessageListState>>();
     when(client.loadScheduledMessages).thenAnswer((_) => load.future);
 
     await tester.pumpWidget(wrapWithMaterialApp(client: client, child: const StreamScheduledMessageListView()));
@@ -70,12 +70,26 @@ void main() {
 
   testWidgets('StreamScheduledMessageListView says the scheduled messages could not be loaded', (tester) async {
     final client = mockClient(hasLoadedAll: false);
-    when(client.loadScheduledMessages).thenAnswer((_) async => throw const StreamClientException(message: 'Boom'));
+    when(
+      client.loadScheduledMessages,
+    ).thenAnswer((_) async => const Result.failure(StreamClientException(message: 'Boom')));
 
     await tester.pumpWidget(wrapWithMaterialApp(client: client, child: const StreamScheduledMessageListView()));
     await tester.pump();
 
     expect(find.text("Couldn't load scheduled messages"), findsOneWidget);
+  });
+
+  testWidgets('StreamScheduledMessageListView survives a load that throws while it lists scheduled messages', (
+    tester,
+  ) async {
+    final client = mockClient(scheduledMessages: [first()], hasLoadedAll: false);
+    when(client.loadScheduledMessages).thenAnswer((_) async => throw StateError('Boom'));
+
+    await tester.pumpWidget(wrapWithMaterialApp(client: client, child: const StreamScheduledMessageListView()));
+    await tester.pump();
+
+    expect(find.byType(StreamScheduledMessageListItem), findsOneWidget);
   });
 
   testWidgets('StreamScheduledMessageListView hands errorBuilder a StreamChatException for any failure', (
@@ -99,7 +113,9 @@ void main() {
 
   testWidgets('StreamScheduledMessageListView loads the scheduled messages again when retry is tapped', (tester) async {
     final client = mockClient(hasLoadedAll: false);
-    when(client.loadScheduledMessages).thenAnswer((_) async => throw const StreamClientException(message: 'Boom'));
+    when(
+      client.loadScheduledMessages,
+    ).thenAnswer((_) async => const Result.failure(StreamClientException(message: 'Boom')));
     await tester.pumpWidget(wrapWithMaterialApp(client: client, child: const StreamScheduledMessageListView()));
     await tester.pump();
 
@@ -113,7 +129,9 @@ void main() {
     final updates = CountingStream();
     addTearDown(updates.close);
     final client = mockClient(hasLoadedAll: false, updates: updates.stream);
-    when(client.loadScheduledMessages).thenAnswer((_) async => throw const StreamClientException(message: 'Boom'));
+    when(
+      client.loadScheduledMessages,
+    ).thenAnswer((_) async => const Result.failure(StreamClientException(message: 'Boom')));
     await tester.pumpWidget(wrapWithMaterialApp(client: client, child: const StreamScheduledMessageListView()));
     await tester.pump();
 

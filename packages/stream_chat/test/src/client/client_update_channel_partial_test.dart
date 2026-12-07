@@ -314,6 +314,7 @@ api.ChannelResponse _channelResponse({
   blocked: true,
   cid: 'messaging:general',
   config: api.ChannelConfigWithInfo(
+    voiceTranscription: false,
     allowedFlagReasons: const ['spam'],
     automod: api.AutomodMode.simple,
     automodBehavior: api.ChannelModerationBehavior.flag,
@@ -375,7 +376,6 @@ api.ChannelResponse _channelResponse({
     uploads: false,
     urlEnrichment: true,
     userMessageReminders: true,
-    voiceTranscription: false,
   ),
   cooldown: cooldown,
   createdAt: DateTime.utc(2026),

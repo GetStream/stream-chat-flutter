@@ -31,8 +31,7 @@ mixin _$SharedLocationsResponse {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SharedLocationsResponse &&
-            (identical(other.duration, duration) ||
-                other.duration == duration) &&
+            (identical(other.duration, duration) || other.duration == duration) &&
             const DeepCollectionEquality().equals(
               other.activeLiveLocations,
               activeLiveLocations,
@@ -63,8 +62,7 @@ abstract mixin class $SharedLocationsResponseCopyWith<$Res> {
 }
 
 /// @nodoc
-class _$SharedLocationsResponseCopyWithImpl<$Res>
-    implements $SharedLocationsResponseCopyWith<$Res> {
+class _$SharedLocationsResponseCopyWithImpl<$Res> implements $SharedLocationsResponseCopyWith<$Res> {
   _$SharedLocationsResponseCopyWithImpl(this._self, this._then);
 
   final SharedLocationsResponse _self;

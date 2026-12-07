@@ -31,10 +31,8 @@ mixin _$SharedLocationResponse {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SharedLocationResponse &&
-            (identical(other.duration, duration) ||
-                other.duration == duration) &&
-            (identical(other.location, location) ||
-                other.location == location));
+            (identical(other.duration, duration) || other.duration == duration) &&
+            (identical(other.location, location) || other.location == location));
   }
 
   @override
@@ -57,8 +55,7 @@ abstract mixin class $SharedLocationResponseCopyWith<$Res> {
 }
 
 /// @nodoc
-class _$SharedLocationResponseCopyWithImpl<$Res>
-    implements $SharedLocationResponseCopyWith<$Res> {
+class _$SharedLocationResponseCopyWithImpl<$Res> implements $SharedLocationResponseCopyWith<$Res> {
   _$SharedLocationResponseCopyWithImpl(this._self, this._then);
 
   final SharedLocationResponse _self;
