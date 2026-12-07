@@ -82,6 +82,9 @@ class PushPreferenceInput {
   final ChatPreferences? chatPreferences;
 
   /// Disabled until this date (snooze functionality)
+  ///
+  /// A local time is sent as the same instant in UTC.
+  @JsonKey(toJson: _toUtcIso8601String)
   final DateTime? disabledUntil;
 
   /// Temporary flag for resetting disabledUntil
@@ -101,6 +104,8 @@ class PushPreferenceInput {
   /// Serialize model to json
   Map<String, dynamic> toJson() => _$PushPreferenceInputToJson(this);
 }
+
+String? _toUtcIso8601String(DateTime? value) => value?.toUtc().toIso8601String();
 
 /// The class that contains push preferences for a user
 @JsonSerializable(includeIfNull: false)
