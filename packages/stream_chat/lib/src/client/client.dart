@@ -1558,7 +1558,7 @@ class StreamChatClient {
   /// [ClientState.currentUser] and to each changed channel the client has
   /// loaded. A failure leaves both as they were.
   ///
-  /// Returns the resulting preferences of everything that changed.
+  /// Returns the current preferences of the user and of each changed channel.
   ///
   /// ```dart
   /// // Only notify about direct mentions, everywhere.

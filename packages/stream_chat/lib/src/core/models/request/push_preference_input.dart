@@ -43,15 +43,12 @@ class PushPreferenceInput with _$PushPreferenceInput {
   final String? channelCid;
 
   /// Which chat messages send a push notification.
-  ///
-  /// Setting it clears any [chatPreferences] already in place.
   @override
   final ChatLevel? chatLevel;
 
   /// Granular per-category push preferences for chat messages.
   ///
-  /// Mutually exclusive with [chatLevel]: setting them clears the
-  /// [chatLevel] already in place.
+  /// When both are given, these take precedence over [chatLevel].
   @override
   final ChatPreferences? chatPreferences;
 

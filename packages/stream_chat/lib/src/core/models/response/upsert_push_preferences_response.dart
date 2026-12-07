@@ -4,8 +4,8 @@ import '../push_preference.dart';
 
 part 'upsert_push_preferences_response.freezed.dart';
 
-/// The push preferences that a [StreamChatClient.setPushPreferences] call
-/// changed.
+/// The push preferences a [StreamChatClient.setPushPreferences] call leaves
+/// in place for the user and for each changed channel.
 @freezed
 class UpsertPushPreferencesResponse with _$UpsertPushPreferencesResponse {
   /// Creates a new [UpsertPushPreferencesResponse].

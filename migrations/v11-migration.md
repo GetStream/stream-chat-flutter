@@ -121,7 +121,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Message States**](#message-states) | `MessageState.sending` and `.updating` are factories carrying the request's options; a partial update has its own `partialUpdating` state |
 | [**Real-time Events**](#real-time-events) | `Event` is replaced by one class per event type extending `ChatEvent`, and a custom or unknown type arrives as an `UnknownEvent`; `on<MessageNewEvent>()` filters by class; an event's `extraData` is `custom`; `typingEvents` holds `TypingStartEvent`s; `AITypingState` is an extension type; a custom `ChatPersistenceClient`'s `updateConnectionInfo` takes a `HealthCheckEvent` and `getConnectionInfo` returns an `OwnUser`; the WebSocket connects to `/api/v2/connect` and no longer puts the user token in its address |
 | [**Scheduled Messages**](#scheduled-messages) | Scheduling, listing, editing, rescheduling, sending now, resending and deleting scheduled messages return a `Result` instead of throwing; their responses are immutable and no longer decode JSON; `ScheduledMessage` no longer decodes JSON; `StreamChatApi.scheduledMessages` is removed |
-| [**Push Preferences**](#push-preferences) | `setPushPreferences` returns a `Result<UpsertPushPreferencesResponse>` instead of throwing; `callLevel` and `CallLevel` are removed; `PushPreferenceInput` and `UpsertPushPreferencesResponse` no longer encode or decode JSON; `StreamChatApi.pushPreferences` is removed |
+| [**Push Preferences**](#push-preferences) | `setPushPreferences` returns a `Result<UpsertPushPreferencesResponse>` instead of throwing; `callLevel` and `CallLevel` are removed; `PushPreferenceInput` and `UpsertPushPreferencesResponse` no longer encode or decode JSON; `StreamChatApi.device` is removed |
 | _(filled in per feature as PRs land)_ | |
 
 ---
@@ -240,7 +240,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `ListDevicesResponse.duration` / `SearchRolesResponse.duration` (`String?`) | `String` | `retyped` | Always present; drop any `!` or `?? ''` |
 | `Device` / `ListDevicesResponse` / `SearchRolesResponse` identity `==` | value `==`, plus `copyWith` | `retyped` | Two instances with the same fields are now equal |
 | `Role extends Equatable`, `Role.props` | `Role` (value `==`, `copyWith`) | `removed` | Equality is unchanged; `props` is gone and `Role` is no longer an `Equatable` |
-| `StreamChatApi.device` | `StreamChatApi.pushPreferences` | `renamed` | The class handles only `setPushPreferences` now; device calls moved to the generated client. `StreamChatApi.pushPreferences` is removed in turn, see below |
+| `StreamChatApi.device` (`DeviceApi`) | `StreamChatClient.addDevice` / `getDevices` / `removeDevice` / `setPushPreferences` | `removed` | Every call moved to the generated client; use the client's methods |
 | `StreamChatClient.listUserGroups` / `searchUserGroups` / `getUserGroup` / `createUserGroup` / `updateUserGroup` / `addUserGroupMembers` / `removeUserGroupMembers` → `Future<XResponse>` | `Future<Result<XResponse>>` | `retyped` | Returns a `Result` instead of throwing |
 | `StreamChatClient.deleteUserGroup` → `Future<EmptyResponse>` | `Future<Result<void>>` | `retyped` | Returns a `Result` instead of throwing, and carries no value on success |
 | `UserGroup.fromJson` / `toJson`, `UserGroupMember.fromJson` / `toJson`, the user group responses' `fromJson` | — | `removed` | The models are plain classes; construct them directly. `fromData` / `toData` are the offline database's format, not API JSON |
@@ -562,7 +562,6 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `PushPreferenceInput.callLevel`, `PushPreference.callLevel`, `CallLevel` | — | `removed` | Call notification preferences are not set or reported through the chat client |
 | `PushPreferenceInput.toJson` | — | `removed` | `PushPreferenceInput` now compares by value |
 | `UpsertPushPreferencesResponse.fromJson`, its mutable `duration`, `userPreferences` and `userChannelPreferences` | `const UpsertPushPreferencesResponse({required duration, userPreferences, userChannelPreferences})` | `retyped` | Immutable, compared by value, with `copyWith` and a non-nullable `duration`; no longer decodes JSON |
-| `StreamChatApi.pushPreferences` (`PushPreferencesApi`) | `StreamChatClient.setPushPreferences` | `removed` | Its last method moved onto the generated client |
 | _(more added per feature as PRs land)_ | | | |
 
 ---
@@ -928,7 +927,7 @@ and its `duration` is a non-nullable `String`. Build it with its constructor —
 `UpsertPushPreferencesResponse(duration: '0ms', userPreferences: {...})` where v10 wrote
 `UpsertPushPreferencesResponse()..userPreferences = {...}`.
 
-**`StreamChatApi.pushPreferences` and `PushPreferencesApi` are removed.** Call `StreamChatClient.setPushPreferences`.
+**`StreamChatApi.device` and `DeviceApi` are removed.** Call `StreamChatClient.setPushPreferences`.
 
 > **Why:** the call moved onto the generated API client, which reports failures as a `Result` like every other
 > migrated endpoint. Call notification preferences belong to the video product's API, so the chat client stops

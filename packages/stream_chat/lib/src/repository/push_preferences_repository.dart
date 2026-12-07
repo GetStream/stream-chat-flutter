@@ -15,7 +15,7 @@ class PushPreferencesRepository {
   /// Applies every change in [preferences] to the current user's push
   /// preferences.
   ///
-  /// Returns the resulting preferences of everything that changed.
+  /// Returns the current preferences of the user and of each changed channel.
   Future<Result<UpsertPushPreferencesResponse>> setPushPreferences(
     List<PushPreferenceInput> preferences,
   ) async {

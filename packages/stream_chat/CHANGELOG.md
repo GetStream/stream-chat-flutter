@@ -17,7 +17,6 @@
 - `callLevel` is removed from `PushPreferenceInput` and `PushPreference`, along with the `CallLevel` type.
 - `PushPreferenceInput` no longer encodes to JSON, and compares by value.
 - `UpsertPushPreferencesResponse` no longer decodes from JSON. It is immutable, compares by value and gains `copyWith`, and its `duration` is a non-nullable `String`.
-- `StreamChatApi.pushPreferences` and the `PushPreferencesApi` it returned are removed.
 
 - Logging is rebuilt. `logLevel` and `logHandlerFunction` become one `logConfig`, `client.logger` is a `StreamLogger`, and `detachedLogger`, `defaultLogHandler` and `LogHandlerFunction` are removed along with the `package:logging` re-export. The default is unchanged: warnings and errors to the console. Supply a `StreamLogHandler` to route records into your own facility.
 - `LoggingInterceptor`, `InterceptStep` and `LogPrint` are no longer exported. The interceptor is installed by default and writes through the configured `StreamLogHandler`, so routing its output is a `logConfig` concern now.
@@ -69,7 +68,7 @@
 - `ListDevicesResponse` and `SearchRolesResponse` are immutable, built through a const constructor, and their `duration` is a non-nullable `String`.
 - `Device`, `ListDevicesResponse`, `SearchRolesResponse` and `OGAttachmentResponse` compare by value and gain `copyWith`.
 - `Role` no longer extends `Equatable`, so `props` is removed; it still compares by value and gains `copyWith`.
-- `StreamChatApi.device` is renamed `StreamChatApi.pushPreferences` and handles only `setPushPreferences`.
+- `StreamChatApi.device` and the `DeviceApi` it returned are removed; call `addDevice`, `getDevices`, `removeDevice` and `setPushPreferences` on `StreamChatClient`.
 - `StreamChatClient`'s user group methods return a `Result` instead of throwing; `deleteUserGroup` returns a `Result<void>`.
 - `UserGroup`, `UserGroupMember` and the user group responses no longer decode from or encode to JSON; `UserGroup` and `UserGroupMember` gain `fromData` and `toData`, which read and write only the format `stream_chat_persistence` stores them in.
 - The user group responses are immutable, built through a const constructor, and their `duration` is a non-nullable `String`.
