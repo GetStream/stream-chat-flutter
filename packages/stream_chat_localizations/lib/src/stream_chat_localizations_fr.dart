@@ -831,6 +831,32 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String translatedFromLanguageText(String languageCode) => 'Traduit de ${_languageNameFr(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transcription';
+
+  @override
+  String get transcribeLabel => 'Transcrire';
+
+  @override
+  String get transcribingLabel => 'Transcription en cours…';
+
+  @override
+  String get noSpeechDetectedLabel => 'Aucune parole détectée';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transcription indisponible';
+
+  @override
+  String get viewFullTranscriptLabel => 'Voir la transcription complète';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transcrit en ${languageCodes.map(_languageNameFr).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'Impossible de transcrire le message vocal';
+
+  @override
   String get createPollPromptLabel => 'Créez un sondage et laissez tout le monde voter !';
 
   @override
@@ -1419,9 +1445,8 @@ class _AccessibilityTranslationsFr extends AccessibilityTranslations {
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`). Falls back to the uppercased code
-// itself for anything unrecognized.
+// Display name for a language code, such as `es`. Falls back to the
+// uppercased code itself for anything unrecognized.
 String _languageNameFr(String code) => _languageNamesFr[code] ?? code.toUpperCase();
 
 const _languageNamesFr = <String, String>{
@@ -1429,10 +1454,19 @@ const _languageNamesFr = <String, String>{
   'sq': 'Albanais',
   'am': 'Amharique',
   'ar': 'Arabe',
+  'hy': 'Arménien',
+  'as': 'Assamais',
   'az': 'Azerbaïdjanais',
+  'ba': 'Bachkir',
+  'eu': 'Basque',
+  'be': 'Biélorusse',
   'bn': 'Bengali',
   'bs': 'Bosnien',
+  'br': 'Breton',
   'bg': 'Bulgare',
+  'my': 'Birman',
+  'yue': 'Cantonais',
+  'ca': 'Catalan',
   'zh': 'Chinois (simplifié)',
   'zh-TW': 'Chinois (traditionnel)',
   'hr': 'Croate',
@@ -1442,44 +1476,83 @@ const _languageNamesFr = <String, String>{
   'nl': 'Néerlandais',
   'en': 'Anglais',
   'et': 'Estonien',
+  'fo': 'Féroïen',
   'fi': 'Finnois',
   'fr': 'Français',
   'fr-CA': 'Français (Canada)',
+  'gl': 'Galicien',
   'ka': 'Géorgien',
   'de': 'Allemand',
   'el': 'Grec',
+  'gu': 'Goudjarati',
   'ht': 'Créole haïtien',
   'ha': 'Haoussa',
+  'haw': 'Hawaïen',
   'he': 'Hébreu',
   'hi': 'Hindi',
   'hu': 'Hongrois',
+  'is': 'Islandais',
   'id': 'Indonésien',
   'it': 'Italien',
   'ja': 'Japonais',
+  'jw': 'Javanais',
+  'jv': 'Javanais',
+  'kn': 'Kannada',
+  'kk': 'Kazakh',
+  'km': 'Khmer',
   'ko': 'Coréen',
+  'lo': 'Lao',
+  'la': 'Latin',
   'lv': 'Letton',
+  'ln': 'Lingala',
   'lt': 'Lituanien',
+  'lb': 'Luxembourgeois',
+  'mk': 'Macédonien',
+  'mg': 'Malgache',
   'ms': 'Malais',
+  'ml': 'Malayalam',
+  'mt': 'Maltais',
+  'mi': 'Maori',
+  'mr': 'Marathi',
+  'mn': 'Mongol',
+  'ne': 'Népalais',
   'no': 'Norvégien',
-  'fa': 'Persan',
+  'nn': 'Norvégien nynorsk',
+  'oc': 'Occitan',
   'ps': 'Pachto',
+  'fa': 'Persan',
   'pl': 'Polonais',
   'pt': 'Portugais',
+  'pa': 'Pendjabi',
   'ro': 'Roumain',
   'ru': 'Russe',
+  'sa': 'Sanskrit',
   'sr': 'Serbe',
+  'sn': 'Shona',
+  'sd': 'Sindhi',
+  'si': 'Cingalais',
   'sk': 'Slovaque',
   'sl': 'Slovène',
   'so': 'Somali',
   'es': 'Espagnol',
   'es-MX': 'Espagnol (Mexique)',
+  'su': 'Soundanais',
   'sw': 'Swahili',
   'sv': 'Suédois',
   'tl': 'Tagalog',
+  'tg': 'Tadjik',
   'ta': 'Tamoul',
+  'tt': 'Tatar',
+  'te': 'Télougou',
   'th': 'Thaï',
+  'bo': 'Tibétain',
   'tr': 'Turc',
+  'tk': 'Turkmène',
   'uk': 'Ukrainien',
   'ur': 'Ourdou',
+  'uz': 'Ouzbek',
   'vi': 'Vietnamien',
+  'cy': 'Gallois',
+  'yi': 'Yiddish',
+  'yo': 'Yoruba',
 };

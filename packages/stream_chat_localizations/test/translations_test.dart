@@ -387,6 +387,14 @@ void main() {
       expect(localizations.translatedFromLanguageText('es'), isNotNull);
       // unknown language code, falls back to the uppercased code itself
       expect(localizations.translatedFromLanguageText('xx'), contains('XX'));
+      expect(localizations.transcriptLabel, isNotNull);
+      expect(localizations.transcribeLabel, isNotNull);
+      expect(localizations.transcribingLabel, isNotNull);
+      expect(localizations.noSpeechDetectedLabel, isNotNull);
+      expect(localizations.transcriptUnavailableLabel, isNotNull);
+      expect(localizations.viewFullTranscriptLabel, isNotNull);
+      expect(localizations.transcribedInLanguagesText(['es', 'xx']), contains('XX'));
+      expect(localizations.transcribeVoiceMessageError, isNotNull);
       expect(localizations.createPollPromptLabel, isNotNull);
       expect(localizations.takePhotoAndShareLabel, isNotNull);
       expect(localizations.takeVideoAndShareLabel, isNotNull);
@@ -682,8 +690,25 @@ void main() {
     'ta', 'th', 'tr', 'uk', 'ur', 'vi', 'lt', 'ht', //
   };
 
-  void expectEveryLanguageNamed(String Function(String code) translatedFrom, {required String locale}) {
-    for (final code in translationLanguages) {
+  // The languages a voice transcript is expected to report in
+  // `AttachmentTranscript.languages`, with Javanese as both `jv` and `jw`.
+  const transcriptionLanguages = {
+    'af', 'am', 'ar', 'as', 'az', 'ba', 'be', 'bg', 'bn', 'bo', 'br', 'bs', 'ca',
+    'cs', 'cy', 'da', 'de', 'el', 'en', 'es', 'et', 'eu', 'fa', 'fi', 'fo', 'fr',
+    'gl', 'gu', 'ha', 'haw', 'he', 'hi', 'hr', 'ht', 'hu', 'hy', 'id', 'is', 'it',
+    'ja', 'jv', 'jw', 'ka', 'kk', 'km', 'kn', 'ko', 'la', 'lb', 'ln', 'lo', 'lt', 'lv',
+    'mg', 'mi', 'mk', 'ml', 'mn', 'mr', 'ms', 'mt', 'my', 'ne', 'nl', 'nn', 'no',
+    'oc', 'pa', 'pl', 'ps', 'pt', 'ro', 'ru', 'sa', 'sd', 'si', 'sk', 'sl', 'sn',
+    'so', 'sq', 'sr', 'su', 'sv', 'sw', 'ta', 'te', 'tg', 'th', 'tk', 'tl', 'tr',
+    'tt', 'uk', 'ur', 'uz', 'vi', 'yi', 'yo', 'yue', 'zh', //
+  };
+
+  void expectEveryLanguageNamed(
+    String Function(String code) translatedFrom, {
+    required String locale,
+    Set<String> languages = translationLanguages,
+  }) {
+    for (final code in languages) {
       // An unnamed language falls back to the uppercased code, so that's the
       // tell — see the `'xx'` assertion in the per-locale test above.
       expect(
@@ -742,6 +767,26 @@ void main() {
   test('every translation language has a display name in the default translations', () {
     const translations = DefaultTranslations.instance;
     expectEveryLanguageNamed(translations.translatedFromLanguageText, locale: 'default');
+  });
+
+  for (final language in kStreamChatSupportedLanguages) {
+    test('every transcription language has a display name in $language', () async {
+      final localizations = await GlobalStreamChatLocalizations.delegate.load(Locale(language));
+      expectEveryLanguageNamed(
+        (code) => localizations.transcribedInLanguagesText([code]),
+        locale: language,
+        languages: transcriptionLanguages,
+      );
+    });
+  }
+
+  test('every transcription language has a display name in the default translations', () {
+    const translations = DefaultTranslations.instance;
+    expectEveryLanguageNamed(
+      (code) => translations.transcribedInLanguagesText([code]),
+      locale: 'default',
+      languages: transcriptionLanguages,
+    );
   });
 
   test('scheduleTomorrowText uses a 24-hour clock in en when asked to', () async {
