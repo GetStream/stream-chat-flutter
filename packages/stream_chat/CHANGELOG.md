@@ -107,6 +107,7 @@
 - The calls that hide, show and delete a channel, on `StreamChatClient` and `Channel`, return a `Result` with a `HideChannelResponse`, `ShowChannelResponse` or `DeleteChannelResponse` instead of throwing.
 - `StreamChatApi.channel`'s hide, show and delete methods are removed; use the `StreamChatClient` methods instead.
 - The calls that mark channels and threads read or unread, on `StreamChatClient` and `Channel`, return a `Result` instead of throwing, with a `MarkReadResponse` carrying the read event when marking read.
+- `StreamChatClient.sendMessageMark`, `queryMessageMarks`, `Channel.markMessage` and `Channel.queryMessageMarks` return a `Result` instead of throwing.
 - `StreamChatClient.markChannelsDelivered` returns a `Result<MarkDeliveredResponse>` instead of throwing, and `MarkChannelsDelivered`, the callback `ChannelDeliveryReporter` takes, returns a `Future<Result<void>>`.
 - `MessageDelivery` no longer encodes to JSON, compares by value and gains `copyWith`.
 - `StreamChatApi.channel`'s read, unread and delivery methods are removed; use the `StreamChatClient` methods instead.
@@ -124,8 +125,6 @@
 - `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `MessageReminder` no longer decode from or encode to JSON.
 - `Moderation`, `ReactionGroup`, `Reaction`, `Location` and `MessageReminder` no longer extend `Equatable`, so `props` is removed; they still compare by value.
 - `Action` compares by value instead of by identity.
-- `Moderation` and `Action` gain `copyWith`.
-- `ReactionGroup` gains `fromData` and `toData`, for the offline cache only.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
 - `StreamChatClient.updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing.
 - `StreamChatClient.partialUpdateUser` and `partialUpdateUsers` are renamed `updateUserPartial` and `updateUsersPartial`, and return a `Result<UpdateUsersResponse>` instead of throwing.
@@ -169,7 +168,7 @@
 - `extraData` is renamed `custom` on `Message`, `Attachment`, `Reaction` and `DraftMessage`, and on `Channel.sendStaticLocation` and `startLiveLocationSharing`.
 - A custom entry named like one of the model's own fields is no longer sent.
 - A message's channel id, HTML, markup and deleted reply count, and an attachment's Giphy renditions, are fields instead of custom data.
-- `Message.toJson` no longer writes the message's channel id, HTML, markup or deleted reply count.
+- `Message.toJson` no longer writes the message's channel id, HTML or deleted reply count.
 - `Reaction.topLevelFields` is removed.
 - The reaction calls on `StreamChatClient` and `Channel` return a `Result` instead of throwing.
 - `deleteReaction` returns a `DeleteReactionResponse` instead of an `EmptyResponse`.
@@ -308,9 +307,8 @@
 - Added `User.deactivatedAt`, `deletedAt`, `shadowBanned`, `blockedUserIds` and `nameOrId`; the constructors and `copyWith` accept the new fields.
 - Added `ChannelModel.muted`, `blocked`, `truncatedBy`, `autoTranslationEnabled` and `autoTranslationLanguage`, and `Member.notificationsMuted`, `status`, `banFromFutureChannels`, `futureChannelBanExpires` and `deletedAt`; the constructors and `copyWith` accept the new fields.
 - Added `Message.cid`, `html`, `mml` and `deletedReplyCount`, and `Attachment.giphy`.
-- Added a `prev` cursor to `QueryRemindersResponse`.
-- Added a `prev` cursor to `QueryThreadsResponse` and `QueryDraftsResponse`.
-- Added a `prev` argument to `queryPolls` and `queryPollVotes`, and a `prev` cursor on their responses, for paging backwards.
+- Added `copyWith` to `Moderation` and `Action`.
+- Added a `prev` argument to `queryPolls`, `queryPollVotes`, `queryReminders`, `queryThreads` and `queryDrafts`, and a `prev` cursor on their responses, for paging backwards.
 - Added a `prev` cursor to `QueryReactionsResponse`.
 - Added the `HasCid`, `HasUser`, `HasChannel`, `HasMessage`, `HasPollVote`, `HasReminder`, `HasOwnUser`, `HasUnreadCounts`, `HasUnreadThreadCount` and `HasChannelCounts` event mixins, so `on<HasMessage>()` delivers every event that carries a message.
 - Added `EventType.notificationChannelMutesUpdated`.
@@ -331,19 +329,24 @@
 
 ✅ Added
 
+- Added `redactedHeaders` and `redactedQueryParameters` to `LoggingInterceptor`, naming the headers and query parameters it logs as `<redacted>`, and `LoggingInterceptor.defaultRedactedHeaders`.
 - Added scheduled messages: schedule one with `Channel.scheduleMessage`, which uploads its attachments first, and read the current user's unsent ones from `ClientState.scheduledMessages` after `StreamChatClient.loadScheduledMessages`, or per channel and thread with `ClientState.scheduledChannelMessages` and `ClientState.scheduledThreadReplies`.
 - Added `ScheduledMessage.failure`, which says why a scheduled message failed, and `StreamChatClient.resendScheduledMessage` to retry one whose request failed.
 - Added `ScheduledMessageRefusedError`, thrown for a message that can't be scheduled, usually before any request, and `ScheduledMessageRules` to check up front.
+- Added message marks, such as a played voice recording, with `Channel.markMessage`, `Channel.queryMessageMarks`, `Message.markGroups` and `Message.ownMarks`.
 
 🔄 Changed
 
 - Overrides of the channel query methods on `Channel` and `StreamChatClient` must add the new `includeScheduledMessages` parameter.
 - Attachment uploads go through the client's attachment file uploader, set with `attachmentFileUploaderProvider`, instead of `Channel.sendImage` and `Channel.sendFile`.
+- `StreamWebSocketError.message` reads `The WebSocket connection failed` when the connection fails to open.
+- `LoggingInterceptor` logs the `Authorization`, `Cookie` and `Proxy-Authorization` headers as `<redacted>`. Pass `redactedHeaders: const {}` to log them as is.
 
 🐞 Fixed
 
 - Fixed `Channel.retryAttachmentUpload` sending the message before its other attachments finished uploading.
 - Fixed `UploadState.inProgress` counting more bytes than the attachment's file has.
+- Fixed the WebSocket connect and reconnect logs, a failed connection's `StreamWebSocketError` and `Token.toString()` including the user's token.
 
 ## 10.7.0
 

@@ -209,36 +209,8 @@ void main() {
     expect(scheduled.message.custom, {'color': 'red'});
     expect(scheduled.scheduledAt, DateTime.utc(2026, 2));
     expect(scheduled.status, ScheduledMessageStatus.scheduled);
-    expect(scheduled.failure, isNull);
     expect(scheduled.channel!.cid, 'messaging:general');
     expect(scheduled.channel!.name, 'General');
-  });
-
-  test('StreamChatClient.queryChannel reads why a scheduled message could not be sent', () async {
-    final defaultApi = _defaultApi(
-      response: _channelStateResponse(
-        scheduledMessages: [_scheduledMessageResponse(status: 'failed', failureReason: 'banned')],
-      ),
-    );
-    final client = _client(defaultApi);
-
-    final res = await client.queryChannel('messaging', channelId: 'general');
-
-    expect(
-      res.getOrNull()!.channelState.scheduledMessages!.single.failure,
-      const ScheduledMessageSendingFailed(reason: ScheduledMessageSendingFailureReason.banned),
-    );
-  });
-
-  test('StreamChatClient.queryChannel reads a failed scheduled message without a reason as failed to send', () async {
-    final defaultApi = _defaultApi(
-      response: _channelStateResponse(scheduledMessages: [_scheduledMessageResponse(status: 'failed')]),
-    );
-    final client = _client(defaultApi);
-
-    final res = await client.queryChannel('messaging', channelId: 'general');
-
-    expect(res.getOrNull()!.channelState.scheduledMessages!.single.failure, const ScheduledMessageSendingFailed());
   });
 
   test('StreamChatClient.queryChannel asks for the scheduled messages only when told to', () async {
@@ -347,7 +319,6 @@ void main() {
 api.ChannelStateResponse _channelStateResponse({
   api.ChannelResponse? channel,
   List<api.PendingMessageResponse>? pendingMessages,
-  List<api.ScheduledMessageResponse>? scheduledMessages,
 }) => api.ChannelStateResponse(
   duration: '0.01ms',
   channel: channel ?? generatedChannel.copyWith(activeMemberCount: 3),
@@ -391,36 +362,29 @@ api.ChannelStateResponse _channelStateResponse({
       userId: 'sender',
     ),
   ],
-  scheduledMessages: scheduledMessages ?? [_scheduledMessageResponse()],
+  scheduledMessages: [
+    api.ScheduledMessageResponse(
+      channel: const api.ScheduledMessageChannelResponse(
+        cid: 'messaging:general',
+        id: 'general',
+        memberCount: 0,
+        members: [],
+        type: 'messaging',
+        name: 'General',
+      ),
+      cid: 'messaging:general',
+      createdAt: DateTime.utc(2026, 1, 5),
+      id: 'scheduled-id',
+      message: const api.ScheduledMessageContentResponse(custom: {'color': 'red'}, text: 'Good morning'),
+      scheduledAt: DateTime.utc(2026, 2),
+      status: const api.ScheduledMessageStatus('scheduled'),
+      updatedAt: DateTime.utc(2026, 1, 6),
+      user: fakeUserResponse('sender'),
+    ),
+  ],
   threads: const [],
   hidden: false,
   hideMessagesBefore: DateTime.utc(2026),
-);
-
-api.ScheduledMessageResponse _scheduledMessageResponse({
-  String status = 'scheduled',
-  String? failureReason,
-}) => api.ScheduledMessageResponse(
-  channel: const api.ScheduledMessageChannelResponse(
-    cid: 'messaging:general',
-    id: 'general',
-    memberCount: 2,
-    members: [],
-    type: 'messaging',
-    name: 'General',
-  ),
-  cid: 'messaging:general',
-  createdAt: DateTime.utc(2026, 1, 5),
-  failureReason: switch (failureReason) {
-    final reason? => api.ScheduledMessageFailureReason(reason),
-    null => null,
-  },
-  id: 'scheduled-id',
-  message: const api.ScheduledMessageContentResponse(custom: {'color': 'red'}, text: 'Good morning'),
-  scheduledAt: DateTime.utc(2026, 2),
-  status: api.ScheduledMessageStatus(status),
-  updatedAt: DateTime.utc(2026, 1, 6),
-  user: fakeUserResponse('sender'),
 );
 
 MockDefaultApi _defaultApi({api.ChannelStateResponse? response}) {

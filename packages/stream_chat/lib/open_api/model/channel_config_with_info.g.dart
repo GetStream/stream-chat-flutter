@@ -10,6 +10,11 @@ ChannelConfigWithInfo _$ChannelConfigWithInfoFromJson(
   Map<String, dynamic> json,
 ) => ChannelConfigWithInfo(
   allowedFlagReasons: (json['allowed_flag_reasons'] as List<dynamic>?)?.map((e) => e as String).toList(),
+  autoTranslation: json['auto_translation'] == null
+      ? null
+      : AutoTranslationConfig.fromJson(
+          json['auto_translation'] as Map<String, dynamic>,
+        ),
   automod: json['automod'] as AutomodMode,
   automodBehavior: json['automod_behavior'] as ChannelModerationBehavior,
   automodThresholds: json['automod_thresholds'] == null
@@ -73,6 +78,7 @@ Map<String, dynamic> _$ChannelConfigWithInfoToJson(
   ChannelConfigWithInfo instance,
 ) => <String, dynamic>{
   'allowed_flag_reasons': instance.allowedFlagReasons,
+  'auto_translation': instance.autoTranslation?.toJson(),
   'automod': instance.automod,
   'automod_behavior': instance.automodBehavior,
   'automod_thresholds': instance.automodThresholds?.toJson(),

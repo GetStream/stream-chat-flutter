@@ -19,6 +19,7 @@ part 'channel_config_with_info.freezed.dart';
 class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
   const ChannelConfigWithInfo({
     this.allowedFlagReasons,
+    this.autoTranslation,
     required this.automod,
     required this.automodBehavior,
     this.automodThresholds,
@@ -67,6 +68,10 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
   @override
   @JsonKey(name: 'allowed_flag_reasons')
   final List<String>? allowedFlagReasons;
+
+  @override
+  @JsonKey(name: 'auto_translation')
+  final AutoTranslationConfig? autoTranslation;
 
   @override
   @JsonKey(name: 'automod')

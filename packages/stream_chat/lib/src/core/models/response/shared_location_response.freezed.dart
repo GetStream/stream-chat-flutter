@@ -21,7 +21,10 @@ mixin _$SharedLocationResponse {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $SharedLocationResponseCopyWith<SharedLocationResponse> get copyWith =>
-      _$SharedLocationResponseCopyWithImpl<SharedLocationResponse>(this as SharedLocationResponse, _$identity);
+      _$SharedLocationResponseCopyWithImpl<SharedLocationResponse>(
+        this as SharedLocationResponse,
+        _$identity,
+      );
 
   @override
   bool operator ==(Object other) {
@@ -43,8 +46,10 @@ mixin _$SharedLocationResponse {
 
 /// @nodoc
 abstract mixin class $SharedLocationResponseCopyWith<$Res> {
-  factory $SharedLocationResponseCopyWith(SharedLocationResponse value, $Res Function(SharedLocationResponse) _then) =
-      _$SharedLocationResponseCopyWithImpl;
+  factory $SharedLocationResponseCopyWith(
+    SharedLocationResponse value,
+    $Res Function(SharedLocationResponse) _then,
+  ) = _$SharedLocationResponseCopyWithImpl;
   @useResult
   $Res call({String duration, Location location});
 }

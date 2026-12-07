@@ -15,6 +15,7 @@ AttachmentTranscriptResponse _$AttachmentTranscriptResponseFromJson(
         (e) => TranscriptLanguageResponse.fromJson(e as Map<String, dynamic>),
       )
       .toList(),
+  status: json['status'] as String?,
   text: json['text'] as String?,
 );
 
@@ -23,5 +24,6 @@ Map<String, dynamic> _$AttachmentTranscriptResponseToJson(
 ) => <String, dynamic>{
   'error': instance.error,
   'languages': instance.languages?.map((e) => e.toJson()).toList(),
+  'status': instance.status,
   'text': instance.text,
 };

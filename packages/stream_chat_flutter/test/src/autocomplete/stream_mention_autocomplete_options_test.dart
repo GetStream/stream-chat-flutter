@@ -768,7 +768,7 @@ void main() {
         ).thenAnswer(
           (_) async => Result.success(
             QueryUsersResponse(
-              duration: '0.01ms',
+              duration: '0ms',
               users: [User(id: 'alice-id', name: 'Alice')],
             ),
           ),

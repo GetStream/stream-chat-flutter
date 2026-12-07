@@ -1764,6 +1764,15 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
     }
   }
 
+  // Runs [onSendLongPress], reporting an error it throws as a send error.
+  Future<void> _sendLongPress(StreamMessageComposerCallback onSendLongPress) async {
+    try {
+      await onSendLongPress(context, _effectiveController);
+    } catch (error, stackTrace) {
+      _reportError(error, stackTrace, 'while sending a message');
+    }
+  }
+
   // Hands a failed send to [MessageComposerProps.onError], or reports
   // it through Flutter's error plumbing when there is none.
   void _reportError(Object error, StackTrace? stackTrace, String context) {
@@ -1786,15 +1795,6 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
         silent: error is StreamApiException || error is StreamNetworkException,
       ),
     );
-  }
-
-  // Runs [onSendLongPress], reporting an error it throws as a send error.
-  Future<void> _sendLongPress(StreamMessageComposerCallback onSendLongPress) async {
-    try {
-      await onSendLongPress(context, _effectiveController);
-    } catch (error, stackTrace) {
-      _reportError(error, stackTrace, 'while sending a message');
-    }
   }
 
   void _showErrorAlert(String description) {

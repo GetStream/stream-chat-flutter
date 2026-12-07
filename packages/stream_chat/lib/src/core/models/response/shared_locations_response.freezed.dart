@@ -21,7 +21,10 @@ mixin _$SharedLocationsResponse {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $SharedLocationsResponseCopyWith<SharedLocationsResponse> get copyWith =>
-      _$SharedLocationsResponseCopyWithImpl<SharedLocationsResponse>(this as SharedLocationsResponse, _$identity);
+      _$SharedLocationsResponseCopyWithImpl<SharedLocationsResponse>(
+        this as SharedLocationsResponse,
+        _$identity,
+      );
 
   @override
   bool operator ==(Object other) {
@@ -29,11 +32,18 @@ mixin _$SharedLocationsResponse {
         (other.runtimeType == runtimeType &&
             other is SharedLocationsResponse &&
             (identical(other.duration, duration) || other.duration == duration) &&
-            const DeepCollectionEquality().equals(other.activeLiveLocations, activeLiveLocations));
+            const DeepCollectionEquality().equals(
+              other.activeLiveLocations,
+              activeLiveLocations,
+            ));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, duration, const DeepCollectionEquality().hash(activeLiveLocations));
+  int get hashCode => Object.hash(
+    runtimeType,
+    duration,
+    const DeepCollectionEquality().hash(activeLiveLocations),
+  );
 
   @override
   String toString() {

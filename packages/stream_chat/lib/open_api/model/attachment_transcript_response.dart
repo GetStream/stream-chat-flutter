@@ -20,6 +20,7 @@ class AttachmentTranscriptResponse with _$AttachmentTranscriptResponse {
   const AttachmentTranscriptResponse({
     this.error,
     this.languages,
+    this.status,
     this.text,
   });
 
@@ -30,6 +31,10 @@ class AttachmentTranscriptResponse with _$AttachmentTranscriptResponse {
   @override
   @JsonKey(name: 'languages')
   final List<TranscriptLanguageResponse>? languages;
+
+  @override
+  @JsonKey(name: 'status')
+  final String? status;
 
   @override
   @JsonKey(name: 'text')

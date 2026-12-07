@@ -70,6 +70,7 @@ import '../core/models/location.dart';
 import '../core/models/member.dart';
 import '../core/models/message.dart';
 import '../core/models/message_delete_scope.dart';
+import '../core/models/message_mark.dart';
 import '../core/models/message_reminder.dart';
 import '../core/models/own_user.dart';
 import '../core/models/poll.dart';
@@ -119,6 +120,7 @@ import '../core/models/response/poll_vote_response.dart';
 import '../core/models/response/query_channels_response.dart';
 import '../core/models/response/query_drafts_response.dart';
 import '../core/models/response/query_members_response.dart';
+import '../core/models/response/query_message_marks_response.dart';
 import '../core/models/response/query_poll_votes_response.dart';
 import '../core/models/response/query_polls_response.dart';
 import '../core/models/response/query_reactions_response.dart';
@@ -132,6 +134,7 @@ import '../core/models/response/search_messages_response.dart';
 import '../core/models/response/search_roles_response.dart';
 import '../core/models/response/search_user_groups_response.dart';
 import '../core/models/response/send_action_response.dart';
+import '../core/models/response/send_message_mark_response.dart';
 import '../core/models/response/send_message_response.dart';
 import '../core/models/response/send_reaction_response.dart';
 import '../core/models/response/send_scheduled_message_now_response.dart';
@@ -2251,6 +2254,25 @@ class StreamChatClient {
     prev: prev,
   );
 
+  /// Marks the message [messageId] with [type].
+  ///
+  /// A user marks a message at most once per type. Marking it again, or
+  /// marking a message the user wrote, changes nothing and returns
+  /// [SendMessageMarkResponse.created] as false.
+  ///
+  /// The result is a failure unless the channel allows the type in
+  /// [ChannelConfig.markTypes] and the user has
+  /// [ChannelCapability.sendMessageMark].
+  Future<Result<SendMessageMarkResponse>> sendMessageMark(String messageId, MessageMarkType type) =>
+      _messagesRepository.sendMessageMark(messageId, type);
+
+  /// Returns the page of marks the [query] asks for, newest first.
+  ///
+  /// Only the author of the message can query its marks; for anyone else the
+  /// result is a failure.
+  Future<Result<QueryMessageMarksResponse>> queryMessageMarks(MessageMarksQuery query) =>
+      _messagesRepository.queryMessageMarks(query);
+
   /// Updates the message that has [message]'s id to [message].
   ///
   /// If [skipPush] is true, no push notification is sent.
@@ -2585,22 +2607,27 @@ class StreamChatClient {
     );
   }
 
-  /// Fetches one page of the current user's reminders matching [filter],
-  /// ordered by [sort].
+  /// Fetches one page of the current user's reminders matching [filter].
   ///
-  /// Up to [limit] reminders are returned. The next page is fetched by passing
-  /// a response's [QueryRemindersResponse.next] as [next], and the previous
-  /// page by passing its [QueryRemindersResponse.prev] as [prev]. At most one
-  /// of [next] and [prev] may be given.
+  /// Reminders are ordered by [sort], and up to [limit] are returned. The next
+  /// page is fetched by passing a response's [QueryRemindersResponse.next] as
+  /// [next], and the previous page by passing its [QueryRemindersResponse.prev]
+  /// as [prev]. At most one of [next] and [prev] may be given.
   Future<Result<QueryRemindersResponse>> queryReminders({
     MessageReminderFilter? filter,
     List<MessageReminderSort>? sort,
     int limit = 10,
     String? next,
     String? prev,
-  }) => _remindersRepository.queryReminders(filter: filter, sort: sort, limit: limit, next: next, prev: prev);
+  }) => _remindersRepository.queryReminders(
+    filter: filter,
+    sort: sort,
+    limit: limit,
+    next: next,
+    prev: prev,
+  );
 
-  /// Creates a reminder on the message with the id [messageId].
+  /// Creates a reminder on message [messageId].
   ///
   /// The reminder is due at [remindAt]. Without it, the reminder is a bookmark,
   /// which is never due.
@@ -2609,7 +2636,7 @@ class StreamChatClient {
     DateTime? remindAt,
   }) => _remindersRepository.createReminder(messageId, remindAt: remindAt);
 
-  /// Updates the reminder on the message with the id [messageId].
+  /// Updates the reminder on message [messageId].
   ///
   /// The reminder becomes due at [remindAt]. Without it, the reminder becomes a
   /// bookmark, which is never due.
@@ -2618,9 +2645,10 @@ class StreamChatClient {
     DateTime? remindAt,
   }) => _remindersRepository.updateReminder(messageId, remindAt: remindAt);
 
-  /// Deletes the reminder on the message with the id [messageId].
-  Future<Result<DeleteReminderResponse>> deleteReminder(String messageId) =>
-      _remindersRepository.deleteReminder(messageId);
+  /// Deletes the reminder on message [messageId].
+  Future<Result<DeleteReminderResponse>> deleteReminder(String messageId) {
+    return _remindersRepository.deleteReminder(messageId);
+  }
 
   /// {@macro scheduledMessages.query}
   ///
@@ -2642,7 +2670,29 @@ class StreamChatClient {
 
   /// {@macro scheduledMessages.schedule}
   ///
-  /// The list is [ClientState.scheduledMessages]. A message to send right
+  /// The message goes to the channel [channelId] of [channelType]. Until it is
+  /// sent, it is not among the channel's messages, and
+  /// [ClientState.scheduledMessages] lists it instead.
+  ///
+  /// The [scheduledAt] is rounded up to a whole minute, at least
+  /// [ChannelConfig.scheduledMessagesMinLeadTime] from now. If it has passed by
+  /// the time the message is scheduled, the message is sent right away: it is
+  /// no longer listed, it arrives in its channel like any other message, and
+  /// [ScheduleMessageResponse.scheduledMessage] is null.
+  ///
+  /// [ClientState.scheduledMessages] lists it right away as
+  /// [ScheduledMessageStatus.preparingToSchedule]. If the request fails in a
+  /// way that can be retried, it stays there as failed with
+  /// [ScheduledMessageFailureReason.requestFailed], to retry with
+  /// [retryScheduledMessage] or delete with [deleteScheduledMessage].
+  ///
+  /// Each of these changes is also reported on [on] as a scheduled message
+  /// event with [ChatEvent.isLocal] true.
+  ///
+  /// Throws a [StreamChatException] if the request fails.
+  ///
+  /// Throws an [ArgumentError] if [scheduledAt] is not in the future, or if an
+  /// attachment of [message] is not uploaded yet. A message to send right
   /// away goes through [sendMessage].
   Future<Result<ScheduleMessageResponse>> scheduleMessage(
     Message message,

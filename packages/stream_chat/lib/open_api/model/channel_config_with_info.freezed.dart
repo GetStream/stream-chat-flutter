@@ -14,6 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ChannelConfigWithInfo {
   List<String>? get allowedFlagReasons;
+  AutoTranslationConfig? get autoTranslation;
   AutomodMode get automod;
   ChannelModerationBehavior get automodBehavior;
   Thresholds? get automodThresholds;
@@ -77,6 +78,7 @@ mixin _$ChannelConfigWithInfo {
               other.allowedFlagReasons,
               allowedFlagReasons,
             ) &&
+            (identical(other.autoTranslation, autoTranslation) || other.autoTranslation == autoTranslation) &&
             (identical(other.automod, automod) || other.automod == automod) &&
             (identical(other.automodBehavior, automodBehavior) || other.automodBehavior == automodBehavior) &&
             (identical(other.automodThresholds, automodThresholds) || other.automodThresholds == automodThresholds) &&
@@ -152,6 +154,7 @@ mixin _$ChannelConfigWithInfo {
   int get hashCode => Object.hashAll([
     runtimeType,
     const DeepCollectionEquality().hash(allowedFlagReasons),
+    autoTranslation,
     automod,
     automodBehavior,
     automodThresholds,
@@ -199,7 +202,7 @@ mixin _$ChannelConfigWithInfo {
 
   @override
   String toString() {
-    return 'ChannelConfigWithInfo(allowedFlagReasons: $allowedFlagReasons, automod: $automod, automodBehavior: $automodBehavior, automodThresholds: $automodThresholds, blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, blocklists: $blocklists, chatPreferences: $chatPreferences, commands: $commands, connectEvents: $connectEvents, countMessages: $countMessages, createdAt: $createdAt, customEvents: $customEvents, deliveryEvents: $deliveryEvents, grants: $grants, markMessagesPending: $markMessagesPending, markTypes: $markTypes, maxMessageLength: $maxMessageLength, messageRetention: $messageRetention, mutes: $mutes, name: $name, partitionSize: $partitionSize, partitionTtl: $partitionTtl, polls: $polls, pushLevel: $pushLevel, pushNotifications: $pushNotifications, quotes: $quotes, reactions: $reactions, readEvents: $readEvents, reminders: $reminders, replies: $replies, scheduledMessagesMaxLeadTimeSeconds: $scheduledMessagesMaxLeadTimeSeconds, scheduledMessagesMaxPerChannel: $scheduledMessagesMaxPerChannel, scheduledMessagesMaxPerUser: $scheduledMessagesMaxPerUser, scheduledMessagesMinLeadTimeSeconds: $scheduledMessagesMinLeadTimeSeconds, search: $search, sharedLocations: $sharedLocations, skipLastMsgUpdateForSystemMsgs: $skipLastMsgUpdateForSystemMsgs, typingEvents: $typingEvents, updatedAt: $updatedAt, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders, voiceTranscription: $voiceTranscription)';
+    return 'ChannelConfigWithInfo(allowedFlagReasons: $allowedFlagReasons, autoTranslation: $autoTranslation, automod: $automod, automodBehavior: $automodBehavior, automodThresholds: $automodThresholds, blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, blocklists: $blocklists, chatPreferences: $chatPreferences, commands: $commands, connectEvents: $connectEvents, countMessages: $countMessages, createdAt: $createdAt, customEvents: $customEvents, deliveryEvents: $deliveryEvents, grants: $grants, markMessagesPending: $markMessagesPending, markTypes: $markTypes, maxMessageLength: $maxMessageLength, messageRetention: $messageRetention, mutes: $mutes, name: $name, partitionSize: $partitionSize, partitionTtl: $partitionTtl, polls: $polls, pushLevel: $pushLevel, pushNotifications: $pushNotifications, quotes: $quotes, reactions: $reactions, readEvents: $readEvents, reminders: $reminders, replies: $replies, scheduledMessagesMaxLeadTimeSeconds: $scheduledMessagesMaxLeadTimeSeconds, scheduledMessagesMaxPerChannel: $scheduledMessagesMaxPerChannel, scheduledMessagesMaxPerUser: $scheduledMessagesMaxPerUser, scheduledMessagesMinLeadTimeSeconds: $scheduledMessagesMinLeadTimeSeconds, search: $search, sharedLocations: $sharedLocations, skipLastMsgUpdateForSystemMsgs: $skipLastMsgUpdateForSystemMsgs, typingEvents: $typingEvents, updatedAt: $updatedAt, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders, voiceTranscription: $voiceTranscription)';
   }
 }
 
@@ -212,6 +215,7 @@ abstract mixin class $ChannelConfigWithInfoCopyWith<$Res> {
   @useResult
   $Res call({
     List<String>? allowedFlagReasons,
+    AutoTranslationConfig? autoTranslation,
     AutomodMode automod,
     ChannelModerationBehavior automodBehavior,
     Thresholds? automodThresholds,
@@ -271,6 +275,7 @@ class _$ChannelConfigWithInfoCopyWithImpl<$Res> implements $ChannelConfigWithInf
   @override
   $Res call({
     Object? allowedFlagReasons = freezed,
+    Object? autoTranslation = freezed,
     Object? automod = null,
     Object? automodBehavior = null,
     Object? automodThresholds = freezed,
@@ -321,6 +326,10 @@ class _$ChannelConfigWithInfoCopyWithImpl<$Res> implements $ChannelConfigWithInf
             ? _self.allowedFlagReasons
             : allowedFlagReasons // ignore: cast_nullable_to_non_nullable
                   as List<String>?,
+        autoTranslation: freezed == autoTranslation
+            ? _self.autoTranslation
+            : autoTranslation // ignore: cast_nullable_to_non_nullable
+                  as AutoTranslationConfig?,
         automod: null == automod
             ? _self.automod
             : automod // ignore: cast_nullable_to_non_nullable

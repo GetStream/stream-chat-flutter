@@ -706,7 +706,8 @@ class Channel {
   ///
   /// If [skipPush] is true the message will not send a push notification.
   ///
-  /// Waits for the message's attachments to upload before sending it.
+  /// Waits for a [_messageAttachmentsUploadCompleter] to complete
+  /// before actually sending the message.
   Future<Result<SendMessageResponse>> sendMessage(
     Message message, {
     bool skipPush = false,
@@ -887,7 +888,8 @@ class Channel {
   ///
   /// Also stops the current user's typing.
   ///
-  /// Waits for the message's attachments to upload before updating it.
+  /// Waits for a [_messageAttachmentsUploadCompleter] to complete
+  /// before actually updating the message.
   Future<Result<UpdateMessageResponse>> updateMessage(
     Message message, {
     bool skipPush = false,
@@ -1683,7 +1685,7 @@ class Channel {
     );
   }
 
-  /// Creates a reminder on the message with the id [messageId].
+  /// Creates a reminder on message [messageId].
   ///
   /// The reminder is due at [remindAt]. Without it, the reminder is a bookmark,
   /// which is never due.
@@ -1700,7 +1702,7 @@ class Channel {
     );
   }
 
-  /// Updates the reminder on the message with the id [messageId].
+  /// Updates the reminder on message [messageId].
   ///
   /// The reminder becomes due at [remindAt]. Without it, the reminder becomes a
   /// bookmark, which is never due.
@@ -1717,7 +1719,7 @@ class Channel {
     );
   }
 
-  /// Deletes the reminder on the message with the id [messageId].
+  /// Deletes the reminder on message [messageId].
   ///
   /// Throws a [StateError] if this channel is not initialized.
   Future<Result<DeleteReminderResponse>> deleteReminder(String messageId) {
@@ -2264,6 +2266,52 @@ class Channel {
   /// Up to [limit] reactions are returned, after skipping the first [offset].
   Future<Result<GetReactionsResponse>> getReactions(String messageId, {int? limit, int? offset}) =>
       _client.getReactions(messageId, limit: limit, offset: offset);
+
+  // The marks this channel is sending or has sent, by message id and type.
+  final _sentMarks = <(String, MessageMarkType)>{};
+
+  /// Marks [message] with [type] for the current user, at most once.
+  ///
+  /// Returns `null` without sending anything if [MessageRules.canMark] is
+  /// false, or if this channel already marked [message] with [type] or is
+  /// marking it.
+  ///
+  /// The mark appears in [Message.ownMarks] once [EventType.messageMarkAdded]
+  /// arrives for it.
+  ///
+  /// If the request fails, the result is a failure and the next call tries
+  /// again.
+  ///
+  /// ```dart
+  /// await channel.markMessage(message, MessageMarkType.played);
+  /// ```
+  ///
+  /// See also:
+  ///
+  ///  * [StreamChatClient.sendMessageMark], which sends a mark without these
+  ///    checks.
+  Future<Result<SendMessageMarkResponse>?> markMessage(Message message, MessageMarkType type) async {
+    if (!MessageRules.canMark(message, this, type)) return null;
+
+    final mark = (message.id, type);
+    if (!_sentMarks.add(mark)) return null;
+
+    final result = await _client.sendMessageMark(message.id, type);
+    if (result is Failure) _sentMarks.remove(mark);
+
+    return result;
+  }
+
+  /// Returns the page of marks the [query] asks for, newest first.
+  ///
+  /// Only the author of the message can query its marks; for anyone else the
+  /// result is a failure.
+  ///
+  /// Throws a [StateError] if this channel is not initialized.
+  Future<Result<QueryMessageMarksResponse>> queryMessageMarks(MessageMarksQuery query) {
+    _checkInitialized();
+    return _client.queryMessageMarks(query);
+  }
 
   /// Fetches messages of this channel by their ids.
   ///

@@ -15,6 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$AttachmentTranscriptResponse {
   String? get error;
   List<TranscriptLanguageResponse>? get languages;
+  String? get status;
   String? get text;
 
   /// Create a copy of AttachmentTranscriptResponse
@@ -34,6 +35,7 @@ mixin _$AttachmentTranscriptResponse {
             other is AttachmentTranscriptResponse &&
             (identical(other.error, error) || other.error == error) &&
             const DeepCollectionEquality().equals(other.languages, languages) &&
+            (identical(other.status, status) || other.status == status) &&
             (identical(other.text, text) || other.text == text));
   }
 
@@ -42,12 +44,13 @@ mixin _$AttachmentTranscriptResponse {
     runtimeType,
     error,
     const DeepCollectionEquality().hash(languages),
+    status,
     text,
   );
 
   @override
   String toString() {
-    return 'AttachmentTranscriptResponse(error: $error, languages: $languages, text: $text)';
+    return 'AttachmentTranscriptResponse(error: $error, languages: $languages, status: $status, text: $text)';
   }
 }
 
@@ -61,6 +64,7 @@ abstract mixin class $AttachmentTranscriptResponseCopyWith<$Res> {
   $Res call({
     String? error,
     List<TranscriptLanguageResponse>? languages,
+    String? status,
     String? text,
   });
 }
@@ -79,6 +83,7 @@ class _$AttachmentTranscriptResponseCopyWithImpl<$Res> implements $AttachmentTra
   $Res call({
     Object? error = freezed,
     Object? languages = freezed,
+    Object? status = freezed,
     Object? text = freezed,
   }) {
     return _then(
@@ -91,6 +96,10 @@ class _$AttachmentTranscriptResponseCopyWithImpl<$Res> implements $AttachmentTra
             ? _self.languages
             : languages // ignore: cast_nullable_to_non_nullable
                   as List<TranscriptLanguageResponse>?,
+        status: freezed == status
+            ? _self.status
+            : status // ignore: cast_nullable_to_non_nullable
+                  as String?,
         text: freezed == text
             ? _self.text
             : text // ignore: cast_nullable_to_non_nullable

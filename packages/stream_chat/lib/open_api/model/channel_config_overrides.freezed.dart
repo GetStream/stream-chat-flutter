@@ -13,6 +13,7 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelConfigOverrides {
+  AutoTranslationConfig? get autoTranslation;
   String? get blocklist;
   BlocklistBehavior? get blocklistBehavior;
   ChatPreferences? get chatPreferences;
@@ -46,6 +47,7 @@ mixin _$ChannelConfigOverrides {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ChannelConfigOverrides &&
+            (identical(other.autoTranslation, autoTranslation) || other.autoTranslation == autoTranslation) &&
             (identical(other.blocklist, blocklist) || other.blocklist == blocklist) &&
             (identical(other.blocklistBehavior, blocklistBehavior) || other.blocklistBehavior == blocklistBehavior) &&
             (identical(other.chatPreferences, chatPreferences) || other.chatPreferences == chatPreferences) &&
@@ -70,6 +72,7 @@ mixin _$ChannelConfigOverrides {
   @override
   int get hashCode => Object.hash(
     runtimeType,
+    autoTranslation,
     blocklist,
     blocklistBehavior,
     chatPreferences,
@@ -91,7 +94,7 @@ mixin _$ChannelConfigOverrides {
 
   @override
   String toString() {
-    return 'ChannelConfigOverrides(blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, chatPreferences: $chatPreferences, commands: $commands, countMessages: $countMessages, grants: $grants, maxMessageLength: $maxMessageLength, pushLevel: $pushLevel, quotes: $quotes, reactions: $reactions, replies: $replies, sharedLocations: $sharedLocations, typingEvents: $typingEvents, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders, voiceTranscription: $voiceTranscription)';
+    return 'ChannelConfigOverrides(autoTranslation: $autoTranslation, blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, chatPreferences: $chatPreferences, commands: $commands, countMessages: $countMessages, grants: $grants, maxMessageLength: $maxMessageLength, pushLevel: $pushLevel, quotes: $quotes, reactions: $reactions, replies: $replies, sharedLocations: $sharedLocations, typingEvents: $typingEvents, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders, voiceTranscription: $voiceTranscription)';
   }
 }
 
@@ -103,6 +106,7 @@ abstract mixin class $ChannelConfigOverridesCopyWith<$Res> {
   ) = _$ChannelConfigOverridesCopyWithImpl;
   @useResult
   $Res call({
+    AutoTranslationConfig? autoTranslation,
     String? blocklist,
     BlocklistBehavior? blocklistBehavior,
     ChatPreferences? chatPreferences,
@@ -135,6 +139,7 @@ class _$ChannelConfigOverridesCopyWithImpl<$Res> implements $ChannelConfigOverri
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? autoTranslation = freezed,
     Object? blocklist = freezed,
     Object? blocklistBehavior = freezed,
     Object? chatPreferences = freezed,
@@ -155,6 +160,10 @@ class _$ChannelConfigOverridesCopyWithImpl<$Res> implements $ChannelConfigOverri
   }) {
     return _then(
       ChannelConfigOverrides(
+        autoTranslation: freezed == autoTranslation
+            ? _self.autoTranslation
+            : autoTranslation // ignore: cast_nullable_to_non_nullable
+                  as AutoTranslationConfig?,
         blocklist: freezed == blocklist
             ? _self.blocklist
             : blocklist // ignore: cast_nullable_to_non_nullable

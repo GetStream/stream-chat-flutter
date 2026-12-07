@@ -18,6 +18,7 @@ part 'config_overrides_request.freezed.dart';
 @JsonSerializable()
 class ConfigOverridesRequest with _$ConfigOverridesRequest {
   const ConfigOverridesRequest({
+    this.autoTranslation,
     this.blocklist,
     this.blocklistBehavior,
     this.chatPreferences,
@@ -36,6 +37,10 @@ class ConfigOverridesRequest with _$ConfigOverridesRequest {
     this.userMessageReminders,
     this.voiceTranscription,
   });
+
+  @override
+  @JsonKey(name: 'auto_translation')
+  final AutoTranslationConfig? autoTranslation;
 
   @override
   @JsonKey(name: 'blocklist')

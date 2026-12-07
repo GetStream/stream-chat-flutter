@@ -54,7 +54,8 @@ class ChannelEventHandler {
     }
   }
 
-  // Routes typing, message, draft, reaction, poll, read, and channel events.
+  // Routes typing, message, draft, reaction, mark, poll, read, and channel
+  // events.
   void _dispatchMessageAndChannelEvents(ChatEvent event) {
     switch (event) {
       // typing events
@@ -85,6 +86,8 @@ class ChannelEventHandler {
         _mutations.onReactionUpdated(message, reaction);
       case ReactionDeletedEvent(:final message?, :final reaction?):
         _mutations.onReactionDeleted(message, reaction);
+      case MessageMarkAddedEvent(:final mark, :final parentId):
+        _mutations.onMessageMarkAdded(mark, parentId: parentId);
       // poll events
       case PollUpdatedEvent():
         _mutations.onPollUpdated(event.poll);

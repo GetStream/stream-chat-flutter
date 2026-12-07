@@ -206,7 +206,7 @@ Future<ScheduledMessage> _withMentionedUsers(StreamChatClient client, ScheduledM
   final content = scheduledMessage.message;
   final ids = [for (final user in content.mentionedUsers) user.id];
   final missing = [...ids.where((id) => client.state.users[id] == null)];
-  if (missing.isNotEmpty) (await client.queryUsers(filter: UserFilter.in_(UserFilterField.id, missing))).getOrThrow();
+  if (missing.isNotEmpty) await client.queryUsers(filter: UserFilter.in_(UserFilterField.id, missing));
 
   final mentionedUsers = [for (final id in ids) client.state.users[id] ?? User(id: id)];
   return scheduledMessage.copyWith(message: content.copyWith(mentionedUsers: mentionedUsers));
@@ -224,7 +224,9 @@ Future<Channel?> _loadChannel(BuildContext context, ScheduledMessage scheduledMe
   final [type, id] = cid.split(':');
   final channel = client.channel(type, id: id);
 
-  if (await channel.query() case Failure(:final error)) {
+  try {
+    await channel.query();
+  } catch (error) {
     showScheduleError(messenger, error, texts);
     return null;
   }

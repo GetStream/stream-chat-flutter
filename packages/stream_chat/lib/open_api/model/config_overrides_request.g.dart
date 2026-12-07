@@ -9,6 +9,11 @@ part of 'config_overrides_request.dart';
 ConfigOverridesRequest _$ConfigOverridesRequestFromJson(
   Map<String, dynamic> json,
 ) => ConfigOverridesRequest(
+  autoTranslation: json['auto_translation'] == null
+      ? null
+      : AutoTranslationConfig.fromJson(
+          json['auto_translation'] as Map<String, dynamic>,
+        ),
   blocklist: json['blocklist'] as String?,
   blocklistBehavior: json['blocklist_behavior'] as BlocklistBehavior?,
   chatPreferences: json['chat_preferences'] == null
@@ -37,6 +42,7 @@ ConfigOverridesRequest _$ConfigOverridesRequestFromJson(
 Map<String, dynamic> _$ConfigOverridesRequestToJson(
   ConfigOverridesRequest instance,
 ) => <String, dynamic>{
+  'auto_translation': instance.autoTranslation?.toJson(),
   'blocklist': instance.blocklist,
   'blocklist_behavior': instance.blocklistBehavior,
   'chat_preferences': instance.chatPreferences?.toJson(),

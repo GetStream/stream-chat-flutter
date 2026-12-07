@@ -1,3 +1,8 @@
+/// @docImport 'client/client.dart';
+/// @docImport 'core/models/events/chat_event.dart';
+/// @docImport 'core/models/scheduled_message.dart';
+library;
+
 /// This class defines some basic event types
 class EventType {
   /// Indicates any type of events
@@ -35,6 +40,9 @@ class EventType {
 
   /// Event sent when updating a reaction
   static const String reactionUpdated = 'reaction.updated';
+
+  /// Event sent when a user marks a message.
+  static const String messageMarkAdded = 'message.mark_added';
 
   /// Event sent when updating a message
   static const String messageUpdated = 'message.updated';

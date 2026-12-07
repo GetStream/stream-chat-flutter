@@ -75,21 +75,25 @@ void main() {
       message: Message(id: 'a', text: 'Good morning', quotedMessageId: quoted.id, quotedMessage: quoted),
     );
 
-    Future<void> receive(ChatEvent event) async {
-      harness.client.handleEvent(event);
+    Future<void> receiveMessageEvent(String type, Message message) async {
+      harness.client.handleEvent(
+        switch (type) {
+          EventType.messageDeleted => MessageDeletedEvent(
+            cid: testCid,
+            message: message,
+            hardDelete: false,
+            isLocal: false,
+          ),
+          _ => MessageUpdatedEvent(cid: testCid, message: message, isLocal: false),
+        },
+      );
       await settle();
     }
 
     test('updates the quote when the message is edited', () async {
       await harness.hold([quoting, fakeScheduledMessage('b')]);
 
-      await receive(
-        MessageUpdatedEvent(
-          cid: testCid,
-          message: quoted.copyWith(text: 'See you at noon'),
-          isLocal: false,
-        ),
-      );
+      await receiveMessageEvent(EventType.messageUpdated, quoted.copyWith(text: 'See you at noon'));
 
       final [a, b] = harness.client.state.scheduledMessages;
       expect(a.message.quotedMessage?.text, 'See you at noon');
@@ -100,7 +104,7 @@ void main() {
       await harness.hold([quoting]);
 
       final deleted = quoted.copyWith(type: MessageType.deleted, deletedAt: DateTime.utc(2026, 10, 30));
-      await receive(MessageDeletedEvent(cid: testCid, message: deleted, hardDelete: false, isLocal: false));
+      await receiveMessageEvent(EventType.messageDeleted, deleted);
 
       final [a] = harness.client.state.scheduledMessages;
       expect(ScheduledMessageRules.quotesDeletedMessage(a.message, null), isTrue);
@@ -110,13 +114,7 @@ void main() {
       await harness.hold([quoting]);
       final before = harness.client.state.scheduledMessages;
 
-      await receive(
-        MessageUpdatedEvent(
-          cid: testCid,
-          message: Message(id: 'other', text: 'Hi'),
-          isLocal: false,
-        ),
-      );
+      await receiveMessageEvent(EventType.messageUpdated, Message(id: 'other', text: 'Hi'));
 
       expect(identical(harness.client.state.scheduledMessages, before), isTrue);
     });
