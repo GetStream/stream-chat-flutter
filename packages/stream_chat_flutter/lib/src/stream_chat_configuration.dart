@@ -169,6 +169,7 @@ class StreamChatConfigurationData {
     StreamReactionsPosition? reactionPosition,
     StreamMessageListViewConfiguration messageListViewConfiguration = const StreamMessageListViewConfiguration(),
     StreamMessageTranslationConfiguration messageTranslation = const StreamMessageTranslationConfiguration(),
+    StreamVoiceTranscriptConfiguration voiceTranscript = const StreamVoiceTranscriptConfiguration(),
   }) {
     return StreamChatConfigurationData._(
       reactionIconResolver: reactionIconResolver ?? const DefaultReactionIconResolver(),
@@ -183,6 +184,7 @@ class StreamChatConfigurationData {
       reactionPosition: reactionPosition,
       messageListViewConfiguration: messageListViewConfiguration,
       messageTranslation: messageTranslation,
+      voiceTranscript: voiceTranscript,
     );
   }
 
@@ -197,8 +199,9 @@ class StreamChatConfigurationData {
     required this.attachmentBuilders,
     required this.messageListViewConfiguration,
     required this.messageTranslation,
-    this.reactionType,
-    this.reactionPosition,
+    required this.voiceTranscript,
+    required this.reactionType,
+    required this.reactionPosition,
   });
 
   /// Copies the configuration options from one [StreamChatConfigurationData] to
@@ -216,6 +219,7 @@ class StreamChatConfigurationData {
     StreamReactionsPosition? reactionPosition,
     StreamMessageListViewConfiguration? messageListViewConfiguration,
     StreamMessageTranslationConfiguration? messageTranslation,
+    StreamVoiceTranscriptConfiguration? voiceTranscript,
   }) {
     return StreamChatConfigurationData(
       reactionIconResolver: reactionIconResolver ?? this.reactionIconResolver,
@@ -230,6 +234,7 @@ class StreamChatConfigurationData {
       reactionPosition: reactionPosition ?? this.reactionPosition,
       messageListViewConfiguration: messageListViewConfiguration ?? this.messageListViewConfiguration,
       messageTranslation: messageTranslation ?? this.messageTranslation,
+      voiceTranscript: voiceTranscript ?? this.voiceTranscript,
     );
   }
 
@@ -308,4 +313,9 @@ class StreamChatConfigurationData {
   /// Defaults to [StreamMessageTranslationConfiguration]'s own defaults:
   /// translations are displayed automatically, without an annotation.
   final StreamMessageTranslationConfiguration messageTranslation;
+
+  /// How the transcripts of voice recordings show in messages.
+  ///
+  /// Defaults to [StreamVoiceTranscriptConfiguration]'s own defaults.
+  final StreamVoiceTranscriptConfiguration voiceTranscript;
 }

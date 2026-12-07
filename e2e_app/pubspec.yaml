@@ -28,9 +28,9 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_slidable: ^3.1.1
-  stream_chat_flutter: ^10.7.0
-  stream_chat_localizations: ^10.7.0
-  stream_chat_persistence: ^10.7.0
+  stream_chat_flutter: ^10.8.0
+  stream_chat_localizations: ^10.8.0
+  stream_chat_persistence: ^10.8.0
 
 dev_dependencies:
   flutter_test:

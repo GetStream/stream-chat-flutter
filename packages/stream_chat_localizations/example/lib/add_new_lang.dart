@@ -843,6 +843,32 @@ class NnStreamChatLocalizations extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => 'Translated from ${languageCode.toUpperCase()}';
 
   @override
+  String get transcriptLabel => 'Transcript';
+
+  @override
+  String get transcribeLabel => 'Transcribe';
+
+  @override
+  String get transcribingLabel => 'Transcribing…';
+
+  @override
+  String get noSpeechDetectedLabel => 'No speech detected';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transcript unavailable';
+
+  @override
+  String get viewFullTranscriptLabel => 'View full transcript';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transcribed in ${languageCodes.map((it) => it.toUpperCase()).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => "Couldn't transcribe the voice message";
+
+  @override
   String get createPollPromptLabel => 'Create a poll and let everyone vote!';
 
   @override

@@ -161,24 +161,16 @@ class _UserReadTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
-
-    return StreamListTileTheme(
-      data: StreamListTileThemeData(
-        minTileHeight: 44, // Matches the design's tap target size
-        contentPadding: .symmetric(horizontal: spacing.sm),
-      ),
-      child: StreamListTile(
-        leading: StreamUserAvatar(user: read.user),
-        title: Text(read.user.nameOrId, maxLines: 1, overflow: .ellipsis),
-        trailing: Icon(
-          context.streamIcons.checks,
-          size: 18,
-          color: switch (isDelivered) {
-            true => context.streamColorScheme.textSecondary,
-            false => context.streamColorScheme.accentPrimary,
-          },
-        ),
+    return StreamListTile(
+      leading: StreamUserAvatar(user: read.user, size: .md),
+      title: Text(read.user.nameOrId, maxLines: 1, overflow: .ellipsis),
+      trailing: Icon(
+        context.streamIcons.checks,
+        size: 18,
+        color: switch (isDelivered) {
+          true => context.streamColorScheme.textSecondary,
+          false => context.streamColorScheme.accentPrimary,
+        },
       ),
     );
   }

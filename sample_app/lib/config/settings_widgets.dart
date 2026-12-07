@@ -85,7 +85,7 @@ class SettingsSwitchRow extends StatelessWidget {
 
     return StreamListTile(
       enabled: enabled,
-      leading: Icon(icon, size: 24),
+      leading: Icon(icon),
       title: Text(title),
       subtitle: subtitle != null ? Text(subtitle!) : null,
       trailing: StreamSwitch(value: value, onChanged: onChanged),
@@ -188,7 +188,7 @@ class SettingsValueRow extends StatelessWidget {
 
     return StreamListTile(
       enabled: onTap != null,
-      leading: Icon(icon, size: 24),
+      leading: Icon(icon),
       title: Text(title),
       subtitle: subtitle != null ? Text(subtitle!) : null,
       trailing: Row(
@@ -205,7 +205,7 @@ class SettingsValueRow extends StatelessWidget {
               style: textTheme.captionEmphasis.copyWith(color: colorScheme.textTertiary),
             ),
           ),
-          Icon(context.streamIcons.chevronRight, size: 20, color: colorScheme.textTertiary),
+          Icon(context.streamIcons.chevronRight, color: colorScheme.textTertiary),
         ],
       ),
       onTap: onTap,

@@ -10,8 +10,9 @@ import '../../stream_chat_flutter.dart';
 ///
 /// [actionsBuilder] adds, removes or reorders the actions.
 ///
-/// Returns the chosen action, or null when the sheet is dismissed. Taking the
-/// action is up to the caller.
+/// Returns the chosen action, or null when the sheet is dismissed or a row
+/// without a [StreamScheduledMessageAction.value] is tapped. Taking the action
+/// is up to the caller.
 Future<ScheduledMessageAction?> showStreamScheduledMessageActionsSheet({
   required BuildContext context,
   required ScheduledMessage scheduledMessage,
@@ -42,12 +43,9 @@ class _ScheduledMessageActionsSheet extends StatelessWidget {
     final spacing = context.streamSpacing;
 
     return SafeArea(
-      child: IconTheme.merge(
-        data: const IconThemeData(size: 20),
-        child: Padding(
-          padding: .only(left: spacing.xxs, top: spacing.xl, right: spacing.xxs),
-          child: Column(mainAxisSize: .min, children: children),
-        ),
+      child: Padding(
+        padding: .only(left: spacing.xxs, top: spacing.xl, right: spacing.xxs),
+        child: Column(mainAxisSize: .min, children: children),
       ),
     );
   }

@@ -13,7 +13,7 @@ Map<String, dynamic> _$PushPreferenceInputToJson(
   'call_level': ?instance.callLevel,
   'chat_level': ?instance.chatLevel,
   'chat_preferences': ?instance.chatPreferences?.toJson(),
-  'disabled_until': ?instance.disabledUntil?.toIso8601String(),
+  'disabled_until': ?_toUtcIso8601String(instance.disabledUntil),
   'remove_disable': ?instance.removeDisable,
   'schedule': ?instance.schedule?.toJson(),
   'remove_schedule': ?instance.removeSchedule,

@@ -9,27 +9,33 @@
 
 <p align="center">
   <img alt="StreamChat" src="https://img.shields.io/badge/android:stream__chat-1.4%20MB-blue"/>
-  <img alt="StreamChatFlutter" src="https://img.shields.io/badge/android:stream__chat__flutter-8.2%20MB-blue"/>
+  <img alt="StreamChatFlutter" src="https://img.shields.io/badge/android:stream__chat__flutter-8.6%20MB-blue"/>
   <img alt="StreamChatPersistence" src="https://img.shields.io/badge/android:stream__chat__persistence-2.6%20MB-blue"/>
 </p>
 <p align="center">
   <img alt="StreamChat" src="https://img.shields.io/badge/ios:stream__chat-1.6%20MB-blue"/>
-  <img alt="StreamChatFlutter" src="https://img.shields.io/badge/ios:stream__chat__flutter-10.9%20MB-blue"/>
-  <img alt="StreamChatPersistence" src="https://img.shields.io/badge/ios:stream__chat__persistence-3.6%20MB-blue"/>
+  <img alt="StreamChatFlutter" src="https://img.shields.io/badge/ios:stream__chat__flutter-11.4%20MB-blue"/>
+  <img alt="StreamChatPersistence" src="https://img.shields.io/badge/ios:stream__chat__persistence-2.6%20MB-blue"/>
 </p>
 <p align="center">
-  <img alt="StreamChatLocalizations" src="https://img.shields.io/badge/stream__chat__localizations-169%20KB-blue"/>
+  <img alt="StreamChatLocalizations" src="https://img.shields.io/badge/stream__chat__localizations-179%20KB-blue"/>
 </p>
 <p align="center">
   <sub>What each package adds to an empty release app: the arm64 APK on Android, the uncompressed <code>Runner.app</code> on iOS, so the two platforms aren't comparable. See <a href="metrics/sdk_size">metrics/sdk_size</a>.</sub>
 </p>
 
-V10 brings a modern redesign, a unified design system shared across all Stream SDK platforms, and improved developer experience.
+## Current Version
+
+**v10** is the current major version. It brings a modern redesign, a unified design system shared across all Stream SDK platforms, and improved developer experience. Read the [v10 documentation](https://getstream.io/chat/docs/sdk/flutter/), find the latest release on the [releases page](https://github.com/GetStream/stream-chat-flutter/releases), and follow the [migration guide](https://getstream.io/chat/docs/sdk/flutter/guides/migration-guide-10-0/) to upgrade from v9.
+
+Newer features include polls, pinned messages, voice messages, a thread list, drafts, message reminders, static and live location sharing, and AI assistant streaming responses. See [Features](#features) for the full list.
 
 **Quick Links**
 
 - [Register](https://getstream.io/chat/trial/) to get an API key for Stream Chat
 - [Flutter Chat SDK Tutorial](https://getstream.io/chat/flutter/tutorial/)
+- [AI Agent Skills](https://getstream.io/agent-skills/docs/skills/stream-flutter/) for Claude Code, Cursor, and Codex
+- [MCP Server](https://mcp.getstream.io/mcp)
 - [Documentation](https://getstream.io/chat/docs/sdk/flutter/)
 - [Sample app](sample_app)
 

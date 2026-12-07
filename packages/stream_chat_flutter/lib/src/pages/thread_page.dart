@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../stream_chat_flutter.dart';
 import 'page_composer.dart';
+import 'page_scheduled_messages_banner.dart';
 
 /// A page that displays a thread of messages for a given parent message.
 ///
@@ -120,9 +121,6 @@ class _StreamThreadPageState extends State<StreamThreadPage> {
     final canReply = !widget.parent.isDeleted || (widget.parent.replyCount ?? 0) > 0;
     final composer = canReply
         ? PageComposer(
-            controller: _messageComposerController,
-            parentId: widget.parent.id,
-            onScheduledMessagesBannerTap: _onScheduledMessagesBannerTap(),
             builder: (context, onSendLongPress) => StreamMessageComposer(
               focusNode: _focusNode,
               messageComposerController: _messageComposerController,
@@ -135,6 +133,13 @@ class _StreamThreadPageState extends State<StreamThreadPage> {
     return StreamScaffold(
       appBar: appBar,
       bottom: composer,
+      bottomAccessory: canReply
+          ? PageScheduledMessagesBanner(
+              controller: _messageComposerController,
+              parentId: widget.parent.id,
+              onTap: _onScheduledMessagesBannerTap(),
+            )
+          : null,
       // Resolved from the slots so the body inset matches what the chrome draws.
       // The bottom value is ignored when the composer is null.
       appBarSurfaceStyle: StreamThreadHeader.resolveSurfaceStyle(context),

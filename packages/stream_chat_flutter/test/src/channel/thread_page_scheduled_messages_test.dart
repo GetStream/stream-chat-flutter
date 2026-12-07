@@ -18,6 +18,17 @@ void main() {
     expect(banner.bottom, lessThanOrEqualTo(input.top));
   });
 
+  testWidgets('hides the scheduled messages banner when the deleted parent has no replies', (tester) async {
+    final parent = Message(id: 'parent-id', text: 'Hello world!', type: MessageType.deleted);
+    await pumpThreadPage(
+      tester,
+      parent: parent,
+      scheduledMessages: [scheduledMessage(parentId: 'parent-id')],
+    );
+
+    expect(find.byType(StreamScheduledMessagesBanner), findsNothing);
+  });
+
   testWidgets('hides the scheduled messages banner while a message is edited', (tester) async {
     await pumpThreadPage(tester, scheduledMessages: [scheduledMessage(parentId: 'parent-id')]);
 

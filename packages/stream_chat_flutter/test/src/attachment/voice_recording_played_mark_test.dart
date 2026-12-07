@@ -87,6 +87,34 @@ void main() {
     verify(() => channel.markMessage(message, MessageMarkType.played)).called(1);
   });
 
+  testWidgets('a recording whose transcript arrives while playing is reported once', (tester) async {
+    final message = _voiceMessage();
+    final started = <AttachmentPlaybackStartedDetails>[];
+    Widget playlist(Message message) {
+      return _wrap(
+        _channel(),
+        StreamVoiceRecordingAttachmentPlaylist(
+          message: message,
+          voiceRecordings: message.attachments,
+          onPlaybackStarted: started.add,
+        ),
+      );
+    }
+
+    await tester.pumpWidget(playlist(message));
+    await tester.pump();
+    await _play(tester);
+
+    final transcribed = _voiceRecording.copyWith(
+      voiceTranscript: const AttachmentTranscript(status: .completed, text: 'Hi'),
+    );
+    await tester.pumpWidget(playlist(message.copyWith(attachments: [transcribed])));
+    await _setTrackPosition(tester, const Duration(seconds: 2));
+    await _setTrackPosition(tester, const Duration(seconds: 3));
+
+    expect(started, hasLength(1));
+  });
+
   testWidgets('a playlist shown outside a message marks nothing', (tester) async {
     final channel = _channel();
     final message = _voiceMessage();

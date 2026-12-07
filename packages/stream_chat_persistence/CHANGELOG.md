@@ -21,7 +21,7 @@
 - Truncating a channel no longer removes the stored messages sent after its truncation time.
 - A message left sending, updating or deleting when the app was closed no longer comes back from the local cache still in progress; it comes back failed, so it is retried.
 
-## Upcoming
+## 10.8.0
 
 ✅ Added
 

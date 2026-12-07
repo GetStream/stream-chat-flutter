@@ -17,7 +17,7 @@
 
 - `StreamThreadListController` no longer reorders a thread when a reply it does not hold is deleted.
 
-## Upcoming
+## 10.8.0
 
 ✅ Added
 

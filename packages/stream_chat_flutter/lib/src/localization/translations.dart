@@ -786,6 +786,34 @@ abstract class Translations {
   /// "Translated from Spanish".
   String translatedFromLanguageText(String languageCode);
 
+  /// The header above a voice recording's transcript, such as "Transcript".
+  String get transcriptLabel;
+
+  /// The link that transcribes a voice recording, such as "Transcribe".
+  String get transcribeLabel;
+
+  /// The label while a recording is transcribed, such as "Transcribing…".
+  String get transcribingLabel;
+
+  /// The label for a recording without speech, such as "No speech detected".
+  String get noSpeechDetectedLabel;
+
+  /// The label for a failed transcript, such as "Transcript unavailable".
+  String get transcriptUnavailableLabel;
+
+  /// The link that opens a long transcript, such as "View full transcript".
+  String get viewFullTranscriptLabel;
+
+  /// The line listing the languages detected in a transcript.
+  ///
+  /// [languageCodes] are language codes such as `es` or `yue`, most prominent
+  /// first. Implementations show them as localized display names, such as
+  /// "Transcribed in English, Spanish".
+  String transcribedInLanguagesText(List<String> languageCodes);
+
+  /// The error shown when asking for a transcript fails.
+  String get transcribeVoiceMessageError;
+
   /// The label for "Create a poll and let everyone vote!"
   String get createPollPromptLabel;
 
@@ -1889,6 +1917,32 @@ Attachment limit exceeded: it's not possible to add more than $limit attachments
   String translatedFromLanguageText(String languageCode) => 'Translated from ${_languageName(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transcript';
+
+  @override
+  String get transcribeLabel => 'Transcribe';
+
+  @override
+  String get transcribingLabel => 'Transcribing…';
+
+  @override
+  String get noSpeechDetectedLabel => 'No speech detected';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transcript unavailable';
+
+  @override
+  String get viewFullTranscriptLabel => 'View full transcript';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transcribed in ${languageCodes.map(_languageName).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => "Couldn't transcribe the voice message";
+
+  @override
   String get createPollPromptLabel => 'Create a poll and let everyone vote!';
 
   @override
@@ -2112,10 +2166,8 @@ Attachment limit exceeded: it's not possible to add more than $limit attachments
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`), for use in
-// `DefaultTranslations.translatedFromLanguageText`. Falls back to the
-// uppercased code itself for anything unrecognized.
+// Display name for a language code, such as "Spanish" for `es`. Falls back to
+// the uppercased code itself for anything unrecognized.
 String _languageName(String code) => _languageNames[code] ?? code.toUpperCase();
 
 const _languageNames = <String, String>{
@@ -2123,10 +2175,19 @@ const _languageNames = <String, String>{
   'sq': 'Albanian',
   'am': 'Amharic',
   'ar': 'Arabic',
+  'hy': 'Armenian',
+  'as': 'Assamese',
   'az': 'Azerbaijani',
+  'ba': 'Bashkir',
+  'eu': 'Basque',
+  'be': 'Belarusian',
   'bn': 'Bengali',
   'bs': 'Bosnian',
+  'br': 'Breton',
   'bg': 'Bulgarian',
+  'my': 'Burmese',
+  'yue': 'Cantonese',
+  'ca': 'Catalan',
   'zh': 'Chinese (Simplified)',
   'zh-TW': 'Chinese (Traditional)',
   'hr': 'Croatian',
@@ -2136,44 +2197,83 @@ const _languageNames = <String, String>{
   'nl': 'Dutch',
   'en': 'English',
   'et': 'Estonian',
+  'fo': 'Faroese',
   'fi': 'Finnish',
   'fr': 'French',
   'fr-CA': 'French (Canada)',
+  'gl': 'Galician',
   'ka': 'Georgian',
   'de': 'German',
   'el': 'Greek',
+  'gu': 'Gujarati',
   'ht': 'Haitian Creole',
   'ha': 'Hausa',
+  'haw': 'Hawaiian',
   'he': 'Hebrew',
   'hi': 'Hindi',
   'hu': 'Hungarian',
+  'is': 'Icelandic',
   'id': 'Indonesian',
   'it': 'Italian',
   'ja': 'Japanese',
+  'jw': 'Javanese',
+  'jv': 'Javanese',
+  'kn': 'Kannada',
+  'kk': 'Kazakh',
+  'km': 'Khmer',
   'ko': 'Korean',
+  'lo': 'Lao',
+  'la': 'Latin',
   'lv': 'Latvian',
+  'ln': 'Lingala',
   'lt': 'Lithuanian',
+  'lb': 'Luxembourgish',
+  'mk': 'Macedonian',
+  'mg': 'Malagasy',
   'ms': 'Malay',
+  'ml': 'Malayalam',
+  'mt': 'Maltese',
+  'mi': 'Māori',
+  'mr': 'Marathi',
+  'mn': 'Mongolian',
+  'ne': 'Nepali',
   'no': 'Norwegian',
-  'fa': 'Persian',
+  'nn': 'Norwegian Nynorsk',
+  'oc': 'Occitan',
   'ps': 'Pashto',
+  'fa': 'Persian',
   'pl': 'Polish',
   'pt': 'Portuguese',
+  'pa': 'Punjabi',
   'ro': 'Romanian',
   'ru': 'Russian',
+  'sa': 'Sanskrit',
   'sr': 'Serbian',
+  'sn': 'Shona',
+  'sd': 'Sindhi',
+  'si': 'Sinhala',
   'sk': 'Slovak',
   'sl': 'Slovenian',
   'so': 'Somali',
   'es': 'Spanish',
   'es-MX': 'Spanish (Mexico)',
+  'su': 'Sundanese',
   'sw': 'Swahili',
   'sv': 'Swedish',
   'tl': 'Tagalog',
+  'tg': 'Tajik',
   'ta': 'Tamil',
+  'tt': 'Tatar',
+  'te': 'Telugu',
   'th': 'Thai',
+  'bo': 'Tibetan',
   'tr': 'Turkish',
+  'tk': 'Turkmen',
   'uk': 'Ukrainian',
   'ur': 'Urdu',
+  'uz': 'Uzbek',
   'vi': 'Vietnamese',
+  'cy': 'Welsh',
+  'yi': 'Yiddish',
+  'yo': 'Yoruba',
 };
