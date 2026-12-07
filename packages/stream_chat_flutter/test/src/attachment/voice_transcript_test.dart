@@ -120,14 +120,14 @@ void main() {
     expect(find.text('Transcribed in Spanish, English'), findsOneWidget);
   });
 
-  testWidgets('lists the languages above the link to the full transcript', (tester) async {
+  testWidgets('lists the languages below the link to the full transcript', (tester) async {
     await tester.pumpWidget(
       _wrap(_transcript(text: 'See you at noon', languages: ['en'], showLanguages: true, characterLimit: 9)),
     );
 
     final languages = tester.getTopLeft(find.text('Transcribed in English'));
     final link = tester.getTopLeft(find.text('View full transcript'));
-    expect(languages.dy, lessThan(link.dy));
+    expect(languages.dy, greaterThan(link.dy));
   });
 }
 

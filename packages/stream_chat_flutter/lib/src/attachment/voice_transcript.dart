@@ -219,11 +219,6 @@ class _TranscriptText extends StatelessWidget {
             ],
           ),
         ),
-        if (showLanguages && languageCodes.isNotEmpty)
-          Text(
-            translations.transcribedInLanguagesText(languageCodes),
-            style: style.languageTextStyle,
-          ),
         if (shortened != null)
           _TranscriptAction(
             label: translations.viewFullTranscriptLabel,
@@ -235,6 +230,11 @@ class _TranscriptText extends StatelessWidget {
                 transcript: transcript,
               ),
             },
+          ),
+        if (showLanguages && languageCodes.isNotEmpty)
+          Text(
+            translations.transcribedInLanguagesText(languageCodes),
+            style: style.languageTextStyle,
           ),
       ],
     );
