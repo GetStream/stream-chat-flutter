@@ -283,6 +283,7 @@ ScheduledMessage expectedEventScheduledMessage() => ScheduledMessage(
   ),
   scheduledAt: DateTime.utc(2026, 2),
   status: ScheduledMessageStatus.failed,
+  failure: const ScheduledMessageFailure.sendingFailed(reason: ScheduledMessageSendingFailureReason('channel_frozen')),
   createdAt: DateTime.utc(2026, 1, 5),
   updatedAt: DateTime.utc(2026, 1, 6),
 );
