@@ -28,7 +28,7 @@ generated operations in scope, the decisions that group has to make, its risks, 
 | [11](11-channels-and-members.md) | Channels, Members & Sync | 13 | 14 | ☐ |
 | [12](12-uploads-cdn.md) | Uploads (CDN) | 8 | 8 | ☑ |
 | [13](13-push-preferences.md) | Push Preferences | 1 | 1 | ☐ |
-| [14](14-banned-users.md) | Banned Users — split out of 08 | 1 | 1 | ☐ |
+| [14](14-banned-users.md) | Banned Users — split out of 08 | 0 | 1 | ☑ |
 | [15](15-partial-updates.md) | Partial Updates — split out of 11 | 0 | 2 | ☑ |
 | [16](16-channel-lifecycle.md) | Channel Lifecycle — split out of 11 | 0 | 3 | ☑ |
 | [17](17-read-receipts.md) | Read Receipts — split out of 11 | 0 | 4 | ☑ |
@@ -187,7 +187,7 @@ includes a named response that carries only `duration` today, such as `HideChann
 | `messageReminderFromV1Json` | `Message.reminder`, `Event.reminder` | WebSocket v2 (no group) |
 | `reactionFromV1Json` / `reactionsFromV1Json` | `Message.latestReactions` / `ownReactions`, `Event.reaction` | WebSocket v2 (no group) |
 | `DataSerializable` | `UserGroup`, `UserGroupMember`, `ReactionGroup`, `PollOption`, `ChannelConfig` (`fromData`, `toData`) | [10](10-messages.md) |
-| `ChannelModelV1JsonConverter` | `Event.channel`, `ChannelMute.channel`, `BannedUser.channel`, `Draft.channel`, and the channel of a v1 `Location`, `MessageReminder` and `Thread` | WebSocket v2 (no group) |
+| `ChannelModelV1JsonConverter` | `Event.channel`, `ChannelMute.channel`, `Draft.channel`, and the channel of a v1 `Location`, `MessageReminder` and `Thread` | WebSocket v2 (no group) |
 | `channelConfigFromV1Json` | `ChannelModel.config` | WebSocket v2 (no group) |
 | `memberFromV1Json` / `membersFromV1Json` | `Event.member` / `ChannelModel.members` | WebSocket v2 (no group) |
 | `pollFromV1Json` | `Message.poll`, `DraftMessage.poll`, `Event.poll` | WebSocket v2 (no group) |

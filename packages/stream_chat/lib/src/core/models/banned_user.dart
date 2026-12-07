@@ -1,84 +1,56 @@
-import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:stream_core/stream_core.dart' show Filter, FilterField, Sort, SortField;
 
 import 'channel_model.dart';
-import 'converters/v1_json_converters.dart';
 import 'user.dart';
 
-part 'banned_user.g.dart';
+part 'banned_user.freezed.dart';
 
-/// Contains information about a [User] that was banned from a [Channel] or App.
-@JsonSerializable()
-class BannedUser extends Equatable {
-  /// Creates a new instance of [BannedUser]
+/// A ban on a [User], from one channel or from the whole app.
+@freezed
+class BannedUser with _$BannedUser {
+  /// Creates a new [BannedUser].
   const BannedUser({
     required this.user,
     this.bannedBy,
     this.channel,
-    this.createdAt,
+    required this.createdAt,
     this.expires,
     this.shadow = false,
     this.reason,
   });
 
-  /// Create a new instance from a json
-  factory BannedUser.fromJson(Map<String, dynamic> json) => _$BannedUserFromJson(json);
-
-  /// Banned user.
+  /// The user the ban applies to.
+  @override
   final User user;
 
-  /// User that banned the [user].
+  /// The user who issued the ban.
+  @override
   final User? bannedBy;
 
-  /// Channel where the [user] was banned.
-  @ChannelModelV1JsonConverter()
+  /// The channel the [user] is banned from.
+  ///
+  /// If null, the ban applies to the whole app.
+  @override
   final ChannelModel? channel;
 
-  /// Timestamp when the [user] was banned.
-  final DateTime? createdAt;
+  /// The time the ban was issued.
+  @override
+  final DateTime createdAt;
 
-  /// Timestamp when the [user] will be unbanned.
+  /// The time the ban ends.
+  ///
+  /// If null, the ban lasts until it is lifted.
+  @override
   final DateTime? expires;
 
-  /// Whether the [user] is a shadow banned user.
+  /// Whether this is a shadow ban, which the banned user is not told about.
+  @override
   final bool shadow;
 
-  /// Reason for the ban.
-  final String? reason;
-
-  /// Serialize to json
-  Map<String, dynamic> toJson() => _$BannedUserToJson(this);
-
-  /// Returns a copy of this object with the given fields updated.
-  BannedUser copyWith({
-    User? user,
-    User? bannedBy,
-    ChannelModel? channel,
-    DateTime? createdAt,
-    DateTime? expires,
-    bool? shadow,
-    String? reason,
-  }) => BannedUser(
-    user: user ?? this.user,
-    bannedBy: bannedBy ?? this.bannedBy,
-    channel: channel ?? this.channel,
-    createdAt: createdAt ?? this.createdAt,
-    expires: expires ?? this.expires,
-    shadow: shadow ?? this.shadow,
-    reason: reason ?? this.reason,
-  );
-
+  /// The reason given for the ban.
   @override
-  List<Object?> get props => [
-    user,
-    bannedBy,
-    channel,
-    createdAt,
-    expires,
-    shadow,
-    reason,
-  ];
+  final String? reason;
 }
 
 /// A filter for a banned-user query.

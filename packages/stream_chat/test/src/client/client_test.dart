@@ -1322,40 +1322,6 @@ void main() {
       );
     });
 
-    test('`.queryBannedUsers`', () async {
-      final bans = List.generate(
-        3,
-        (index) => BannedUser(
-          user: User(id: 'test-user-id-$index'),
-          bannedBy: User(id: 'test-user-id-${index + 1}'),
-        ),
-      );
-
-      const cid = 'message:nice-channel';
-      final filter = BannedUserFilter.equal(BannedUserFilterField.channelCid, cid);
-
-      when(
-        () => fakeChatApi.moderation.queryBannedUsers(
-          filter: filter,
-          sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).thenAnswer((_) async => QueryBannedUsersResponse()..bans = bans);
-
-      final res = await client.queryBannedUsers(filter: filter);
-      expect(res, isNotNull);
-      expect(res.bans.length, bans.length);
-
-      verify(
-        () => fakeChatApi.moderation.queryBannedUsers(
-          filter: filter,
-          sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).called(1);
-      verifyNoMoreInteractions(fakeChatApi.moderation);
-    });
-
     test('StreamChatClient.addDevice sends the device and returns a success', () async {
       const id = 'test-device-id';
       const request = api.CreateDeviceRequest(

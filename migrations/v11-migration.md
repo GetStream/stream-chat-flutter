@@ -96,7 +96,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | Feature Area | Key Changes |
 | --- | --- |
 | [**Error Handling**](#error-handling) | Failures carry `stream_core`'s sealed `StreamException` family instead of `StreamChatNetworkError`; `ChatErrorCode` → `StreamErrorCode`. API calls will return `Result<T>` rather than throwing, endpoint by endpoint |
-| [**Moderation**](#moderation) | Muting, banning and flagging return a `Result` and call the moderation v2 API; `banUser`'s options map becomes named parameters; `unflagMessage`, `unflagUser` and `removeShadowBan` are removed |
+| [**Moderation**](#moderation) | Muting, banning and flagging return a `Result` and call the moderation v2 API; `banUser`'s options map becomes named parameters; `unflagMessage`, `unflagUser` and `removeShadowBan` are removed; `queryBannedUsers` returns a `Result`, and a `BannedUser`'s `createdAt` is required and it no longer decodes JSON |
 | [**App Settings**](#app-settings) | `getAppSettings` returns a `Result<AppSettingsResponse>` instead of throwing; `GetAppSettingsResponse` is renamed `AppSettingsResponse` |
 | [**Guest Users**](#guest-users) | `connectGuestUser` is unchanged; `StreamChatApi.guest` and `ConnectGuestUserResponse` are removed |
 | [**Polls**](#polls) | Poll calls return a `Result`; eight responses become `PollResponse`, `PollOptionResponse` and `PollVoteResponse`; queries take `limit`/`next`/`prev`; `VotingVisibility` is an extension type; `extraData` is `custom` |
@@ -225,6 +225,13 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | — | `MuteUsersResponse` / `UnmuteUsersResponse` / `FlagResponse` | `added` | What the mute, unmute and flag calls answer with |
 | — | `DeleteType` | `added` | Extension type over `String` with `soft` / `pruning` / `hard`, for `banUser(deleteMessages:)`. A value it does not name still carries: `DeleteType('...')` |
 | `StreamChatClient.muteUser` / `unmuteUser` / `muteChannel` / `unmuteChannel` / `banUser` / `unbanUser` / `shadowBan` / `flagMessage` / `flagUser` | `StreamChatClient.moderation.<same name>` | `moved` | Grouped onto a `ModerationClient`. `Channel`'s moderation methods keep their place |
+| `StreamChatClient.queryBannedUsers` / `Channel.queryBannedUsers` → `Future<QueryBannedUsersResponse>` | `Future<Result<QueryBannedUsersResponse>>` | `retyped` | Returns a `Result` instead of throwing |
+| `BannedUser.createdAt` → `DateTime?`, optional in the constructor | `DateTime`, required | `retyped` | Every ban has a creation time; drop the `null` handling, and pass it when you construct one |
+| `BannedUser.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly |
+| `BannedUser extends Equatable`, `BannedUser.props` | `BannedUser` (value `==`, `copyWith`) | `removed` | Equality is unchanged; `props` is gone and `BannedUser` is no longer an `Equatable` |
+| `BannedUser.copyWith` keeping a field passed as `null` | `copyWith` that clears a field passed as `null` | `retyped` | `null` clears `bannedBy`, `channel`, `expires` and `reason`; `user`, `createdAt` and `shadow` take non-nullable values |
+| `QueryBannedUsersResponse.fromJson`, its mutable `duration` and `bans` | `const QueryBannedUsersResponse({required duration, bans})` | `retyped` | Immutable, compared by value, with a non-nullable `duration`; no longer decodes JSON |
+| `StreamChatApi.moderation` (`ModerationApi`) | `StreamChatClient.queryBannedUsers` | `removed` | Its last method moved onto the generated client |
 | `Device.fromJson` / `toJson`, `Role.fromJson` | — | `removed` | The models are plain classes; construct them directly |
 | `PushProvider` (enum), `Device.pushProvider` (`String`) | `PushProvider` (extension type over `String`), `Device.pushProvider` (`PushProvider`) | `retyped` | Same four constants and wire values, and still usable as a `String`. `.name` and `.values` are gone and a `switch` over it needs a default; wrap a raw value as `PushProvider('firebase')` |
 | `ListDevicesResponse.fromJson`, `SearchRolesResponse.fromJson`, `ListDevicesResponse()..devices = …` | `ListDevicesResponse(duration: …, devices: …)` | `retyped` | The responses are plain classes with a const constructor and final fields |
@@ -603,7 +610,7 @@ final result = await client.someMigratedCall();
 
 // One that has not migrated still throws — the type is what changed.
 try {
-  await client.queryBannedUsers(filter: BannedUserFilter.equal(BannedUserFilterField.channelCid, cid));
+  await channel.stopWatching();
 } on StreamChatException catch (error) {
   print(error.message);
 }
@@ -1995,10 +2002,28 @@ await client.moderation.muteUser(userId);
 and `queryBannedUsers` — keep their place, because they are scoped to that channel.
 `queryBannedUsers` stays on the client too.
 
-**`queryBannedUsers` is unchanged and still throws**, on both the client and the channel. It is the
-only moderation call that answers with a model, and the `User` and `ChannelModel` shapes it embeds
-are decided by later groups in this migration; it moves when they do. See
-[Endpoints that still throw](#endpoints-that-still-throw).
+**`queryBannedUsers` returns a `Result` instead of throwing**, on both the client and the channel.
+
+```dart
+// v10
+final response = await channel.queryBannedUsers();
+final bannedIds = response.bans.map((ban) => ban.user.id);
+
+// v11
+final result = await channel.queryBannedUsers();
+final bannedIds = result.getOrNull()?.bans.map((ban) => ban.user.id);
+```
+
+**A `BannedUser`'s `createdAt` is non-nullable,** and required when you construct one. Every ban has
+a creation time, so `ban.createdAt?.…` becomes `ban.createdAt.…`.
+
+**`BannedUser` and `QueryBannedUsersResponse` no longer decode from or encode to JSON.** Both are
+immutable and compare by value: `BannedUser` is no longer an `Equatable`, and the response's
+`duration` and `bans` are set through its constructor. `BannedUser.copyWith` now clears a nullable
+field passed as `null` rather than keeping it.
+
+**`StreamChatApi.moderation` is removed,** with the `ModerationApi` it returned. Call
+`StreamChatClient.queryBannedUsers` instead.
 
 **`ModerationAction.action` is removed.** A `ModerationAction` is a `String`, so use it directly:
 `message.moderation?.action.action` becomes `message.moderation?.action`. The same goes for the

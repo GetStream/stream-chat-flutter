@@ -3,12 +3,17 @@ import 'dart:math' as math;
 import 'package:stream_core/stream_core.dart' show PatternMatching, Result;
 
 import '../../open_api/api.dart' as api;
+import '../core/api/requests.dart';
+import '../core/models/banned_user.dart';
 import '../core/models/delete_type.dart';
 import '../core/models/response/flag_response.dart';
 import '../core/models/response/mute_users_response.dart';
+import '../core/models/response/query_banned_users_response.dart';
 import '../core/models/response/unmute_users_response.dart';
+import 'mapper/filter_mapper.dart';
 import 'mapper/moderation_mapper.dart';
 import 'mapper/result_mapper.dart';
+import 'mapper/sort_mapper.dart';
 
 int? _inMinutesAtLeastOne(
   Duration? timeout,
@@ -185,6 +190,30 @@ class ModerationRepository {
         entityId: userId,
         reason: reason,
         custom: custom,
+      ),
+    );
+
+    return result.map((response) => response.toModel());
+  }
+
+  /// Fetches the bans that match [filter].
+  ///
+  /// The bans are ordered by [sort] and paged by [pagination].
+  Future<Result<QueryBannedUsersResponse>> queryBannedUsers({
+    BannedUserFilter? filter,
+    List<BannedUserSort>? sort,
+    PaginationParams? pagination,
+  }) async {
+    final result = await _api.queryBannedUsers(
+      payload: api.QueryBannedUsersPayload(
+        filterConditions: filter?.toRequest() ?? const {},
+        sort: sort?.map((sort) => sort.toRequest()).toList(),
+        limit: pagination?.limit,
+        offset: pagination?.offset,
+        createdAtAfter: pagination?.createdAtAfter,
+        createdAtAfterOrEqual: pagination?.createdAtAfterOrEqual,
+        createdAtBefore: pagination?.createdAtBefore,
+        createdAtBeforeOrEqual: pagination?.createdAtBeforeOrEqual,
       ),
     );
 

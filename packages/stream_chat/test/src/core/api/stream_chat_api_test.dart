@@ -22,8 +22,4 @@ void main() {
   test('`.pushPreferences`', () {
     expect(streamChatApi.pushPreferences, isNotNull);
   });
-
-  test('`.moderation`', () {
-    expect(streamChatApi.moderation, isNotNull);
-  });
 }
