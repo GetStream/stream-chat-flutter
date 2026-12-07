@@ -4,20 +4,22 @@ import 'package:test/test.dart';
 
 import '../../utils.dart';
 
-// The reaction in fixtures/reaction.json, built directly.
-Reaction _fixtureReaction() {
-  final json = jsonFixture('reaction.json');
-  return Reaction(
-    messageId: json['message_id'] as String,
-    type: json['type'] as String,
-    user: User.fromJson(json['user'] as Map<String, dynamic>),
-    userId: json['user_id'] as String,
-    score: json['score'] as int,
-    emojiCode: json['emoji_code'] as String,
-    createdAt: DateTime.parse(json['created_at'] as String),
-    updatedAt: DateTime.parse(json['updated_at'] as String),
-  );
-}
+Reaction _fixtureReaction() => Reaction(
+  messageId: '76cd8c82-b557-4e48-9d12-87995d3a0e04',
+  type: 'wow',
+  user: User(
+    id: '2de0297c-f3f2-489d-b930-ef77342edccf',
+    role: 'user',
+    name: 'Daisy Morgan',
+    image: 'https://randomuser.me/api/portraits/women/45.jpg',
+    createdAt: DateTime.parse('2020-01-28T22:17:30.810011Z'),
+    updatedAt: DateTime.parse('2020-01-28T22:17:31.077195Z'),
+  ),
+  userId: '2de0297c-f3f2-489d-b930-ef77342edccf',
+  emojiCode: '😮',
+  createdAt: DateTime.parse('2020-01-28T22:17:31.108742Z'),
+  updatedAt: DateTime.parse('2020-01-28T22:17:31.108742Z'),
+);
 
 void main() {
   group('src/models/reaction', () {

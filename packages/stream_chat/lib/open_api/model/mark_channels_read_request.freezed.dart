@@ -13,6 +13,7 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MarkChannelsReadRequest {
+  Map<String, Object?>? get filterConditions;
   Map<String, String>? get readByChannel;
 
   /// Create a copy of MarkChannelsReadRequest
@@ -31,6 +32,10 @@ mixin _$MarkChannelsReadRequest {
         (other.runtimeType == runtimeType &&
             other is MarkChannelsReadRequest &&
             const DeepCollectionEquality().equals(
+              other.filterConditions,
+              filterConditions,
+            ) &&
+            const DeepCollectionEquality().equals(
               other.readByChannel,
               readByChannel,
             ));
@@ -39,12 +44,13 @@ mixin _$MarkChannelsReadRequest {
   @override
   int get hashCode => Object.hash(
     runtimeType,
+    const DeepCollectionEquality().hash(filterConditions),
     const DeepCollectionEquality().hash(readByChannel),
   );
 
   @override
   String toString() {
-    return 'MarkChannelsReadRequest(readByChannel: $readByChannel)';
+    return 'MarkChannelsReadRequest(filterConditions: $filterConditions, readByChannel: $readByChannel)';
   }
 }
 
@@ -55,7 +61,10 @@ abstract mixin class $MarkChannelsReadRequestCopyWith<$Res> {
     $Res Function(MarkChannelsReadRequest) _then,
   ) = _$MarkChannelsReadRequestCopyWithImpl;
   @useResult
-  $Res call({Map<String, String>? readByChannel});
+  $Res call({
+    Map<String, Object?>? filterConditions,
+    Map<String, String>? readByChannel,
+  });
 }
 
 /// @nodoc
@@ -69,9 +78,16 @@ class _$MarkChannelsReadRequestCopyWithImpl<$Res> implements $MarkChannelsReadRe
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? readByChannel = freezed}) {
+  $Res call({
+    Object? filterConditions = freezed,
+    Object? readByChannel = freezed,
+  }) {
     return _then(
       MarkChannelsReadRequest(
+        filterConditions: freezed == filterConditions
+            ? _self.filterConditions
+            : filterConditions // ignore: cast_nullable_to_non_nullable
+                  as Map<String, Object?>?,
         readByChannel: freezed == readByChannel
             ? _self.readByChannel
             : readByChannel // ignore: cast_nullable_to_non_nullable

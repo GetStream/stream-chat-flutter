@@ -18,9 +18,14 @@ part 'user_custom_property_parameters.freezed.dart';
 @JsonSerializable()
 class UserCustomPropertyParameters with _$UserCustomPropertyParameters {
   const UserCustomPropertyParameters({
+    this.expectedValue,
     this.operator,
     this.propertyKey,
   });
+
+  @override
+  @JsonKey(name: 'expected_value')
+  final Object? expectedValue;
 
   @override
   @JsonKey(name: 'operator')

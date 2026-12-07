@@ -3438,6 +3438,94 @@ void main() {
       });
     });
 
+    test('`.sendMessageMark` sends the type and returns the mark on the message', () async {
+      const messageId = 'test-message-id';
+      final markedAt = DateTime.utc(2026, 11, 20);
+
+      when(
+        () => defaultApi.createMessageMark(
+          id: messageId,
+          createMessageMarkRequest: const api.CreateMessageMarkRequest(type: 'played'),
+        ),
+      ).thenAnswer(
+        (_) async => Result.success(
+          api.CreateMessageMarkResponse(
+            created: true,
+            duration: '0.01ms',
+            mark: api.MessageMarkResponse(
+              createdAt: markedAt,
+              messageId: messageId,
+              type: 'played',
+              userId: 'listener',
+            ),
+          ),
+        ),
+      );
+
+      final res = (await client.sendMessageMark(messageId, MessageMarkType.played)).getOrThrow();
+
+      expect(res.created, isTrue);
+      expect(
+        res.mark,
+        MessageMark(type: MessageMarkType.played, messageId: messageId, userId: 'listener', createdAt: markedAt),
+      );
+    });
+
+    test('`.queryMessageMarks` sends the type filter, limit and cursor and returns the page of marks', () async {
+      const messageId = 'test-message-id';
+      final markedAt = DateTime.utc(2026, 11, 20);
+
+      when(
+        () => defaultApi.queryMessageMarks(
+          id: messageId,
+          queryMessageMarksRequest: const api.QueryMessageMarksRequest(
+            filter: api.QueryMessageMarksFilter(type: 'played'),
+            limit: 50,
+            next: 'page-2',
+          ),
+        ),
+      ).thenAnswer(
+        (_) async => Result.success(
+          api.QueryMessageMarksResponse(
+            duration: '0.01ms',
+            next: 'page-3',
+            marks: [
+              api.MessageMarkWithUserResponse(
+                createdAt: markedAt,
+                messageId: messageId,
+                type: 'played',
+                user: api.UserResponse(
+                  id: 'listener',
+                  banned: false,
+                  blockedUserIds: const [],
+                  createdAt: markedAt,
+                  custom: const {},
+                  language: 'en',
+                  online: false,
+                  role: 'user',
+                  teams: const [],
+                  updatedAt: markedAt,
+                ),
+                userId: 'listener',
+              ),
+            ],
+          ),
+        ),
+      );
+
+      const query = MessageMarksQuery(
+        messageId: messageId,
+        type: MessageMarkType.played,
+        limit: 50,
+        next: 'page-2',
+      );
+      final res = (await client.queryMessageMarks(query)).getOrThrow();
+
+      expect(res.next, 'page-3');
+      expect(res.marks.single.userId, 'listener');
+      expect(res.marks.single.user?.id, 'listener');
+    });
+
     test('StreamChatClient.enrichUrl sends the url and returns the scraped metadata', () async {
       const url = 'https://getstream.io/chat';
 

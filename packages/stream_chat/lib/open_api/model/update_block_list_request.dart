@@ -23,6 +23,7 @@ class UpdateBlockListRequest with _$UpdateBlockListRequest {
     this.isPluralCheckEnabled,
     this.isSubstringMatchingEnabled,
     this.team,
+    this.validate,
     this.words,
   });
 
@@ -45,6 +46,10 @@ class UpdateBlockListRequest with _$UpdateBlockListRequest {
   @override
   @JsonKey(name: 'team')
   final String? team;
+
+  @override
+  @JsonKey(name: 'validate')
+  final bool? validate;
 
   @override
   @JsonKey(name: 'words')

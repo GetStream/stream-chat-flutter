@@ -82,17 +82,17 @@ class LocationV1JsonConverter implements JsonConverter<Location, Map<String, dyn
     latitude: (json['latitude'] as num).toDouble(),
     longitude: (json['longitude'] as num).toDouble(),
     createdByDeviceId: json['created_by_device_id'] as String?,
-    endAt: _dateTimeOrNull(json['end_at']),
-    createdAt: _dateTimeOrNull(json['created_at']),
-    updatedAt: _dateTimeOrNull(json['updated_at']),
+    endAt: _optionalDateTime(json['end_at']),
+    createdAt: _optionalDateTime(json['created_at']),
+    updatedAt: _optionalDateTime(json['updated_at']),
   );
 
   @override
   Map<String, dynamic> toJson(Location location) => {
     'latitude': location.latitude,
     'longitude': location.longitude,
-    if (location.createdByDeviceId case final createdByDeviceId?) 'created_by_device_id': createdByDeviceId,
-    if (location.endAt case final endAt?) 'end_at': endAt.toIso8601String(),
+    'created_by_device_id': ?location.createdByDeviceId,
+    'end_at': ?location.endAt?.toIso8601String(),
   };
 }
 
@@ -167,9 +167,9 @@ MessageReminder? messageReminderFromV1Json(Map<String, dynamic>? json) {
       final Map<String, dynamic> user => User.fromJson(user),
       _ => null,
     },
-    remindAt: _dateTimeOrNull(json['remind_at']),
-    createdAt: _dateTimeOrNull(json['created_at']),
-    updatedAt: _dateTimeOrNull(json['updated_at']),
+    remindAt: _optionalDateTime(json['remind_at']),
+    createdAt: _optionalDateTime(json['created_at']),
+    updatedAt: _optionalDateTime(json['updated_at']),
   );
 }
 
@@ -201,10 +201,10 @@ Thread? threadFromV1Json(Map<String, dynamic>? json) {
       for (final participant in json['thread_participants'] as List<dynamic>? ?? const [])
         _threadParticipantFromV1Json(participant as Map<String, dynamic>),
     ],
-    lastMessageAt: _dateTimeOrNull(json['last_message_at']),
-    createdAt: _dateTimeOrNull(json['created_at']),
-    updatedAt: _dateTimeOrNull(json['updated_at']),
-    deletedAt: _dateTimeOrNull(json['deleted_at']),
+    lastMessageAt: _optionalDateTime(json['last_message_at']),
+    createdAt: _optionalDateTime(json['created_at']),
+    updatedAt: _optionalDateTime(json['updated_at']),
+    deletedAt: _optionalDateTime(json['deleted_at']),
     title: json['title'] as String?,
     latestReplies: [
       for (final reply in json['latest_replies'] as List<dynamic>? ?? const [])
@@ -247,8 +247,8 @@ ThreadParticipant _threadParticipantFromV1Json(Map<String, dynamic> json) => Thr
   channelCid: json['channel_cid'] as String,
   createdAt: _dateTime.fromJson(json['created_at'] as Object),
   lastReadAt: _dateTime.fromJson(json['last_read_at'] as Object),
-  lastThreadMessageAt: _dateTimeOrNull(json['last_thread_message_at']),
-  leftThreadAt: _dateTimeOrNull(json['left_thread_at']),
+  lastThreadMessageAt: _optionalDateTime(json['last_thread_message_at']),
+  leftThreadAt: _optionalDateTime(json['left_thread_at']),
   threadId: json['thread_id'] as String?,
   userId: json['user_id'] as String?,
   user: switch (json['user']) {
@@ -318,20 +318,12 @@ Map<String, ReactionGroup>? reactionGroupsFromV1Json(Map<String, dynamic>? json)
 ReactionGroup _reactionGroupFromV1Json(Map<String, dynamic> json) => ReactionGroup(
   count: (json['count'] as num?)?.toInt() ?? 0,
   sumScores: (json['sum_scores'] as num?)?.toInt() ?? 0,
-  firstReactionAt: switch (json['first_reaction_at']) {
-    final Object it => _dateTime.fromJson(it),
-    null => null,
-  },
-  lastReactionAt: switch (json['last_reaction_at']) {
-    final Object it => _dateTime.fromJson(it),
-    null => null,
-  },
+  firstReactionAt: _optionalDateTime(json['first_reaction_at']),
+  lastReactionAt: _optionalDateTime(json['last_reaction_at']),
 );
 
 // Dates arrive as ISO-8601 strings on v1 and as epoch nanoseconds on v2; the converter reads both.
 const _dateTime = StreamDateTimeConverter();
-
-DateTime? _dateTimeOrNull(Object? json) => json == null ? null : _dateTime.fromJson(json);
 
 // Reads the keys directly rather than through the generated group type, whose members require `app_pk`: a payload
 // without it should not fail the whole message.
