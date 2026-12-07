@@ -161,71 +161,68 @@ class ChannelDetailSheet extends StatelessWidget {
     void emit(ChannelDetailAction action) => Navigator.of(context).pop(action);
 
     return SafeArea(
-      child: IconTheme.merge(
-        data: const IconThemeData(size: 20),
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            Padding(
-              padding: .symmetric(horizontal: spacing.sm, vertical: spacing.xl),
-              child: _ChannelDetailHeader(channel: channel),
-            ),
-            Padding(
-              padding: .symmetric(horizontal: spacing.xxs),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _ChannelDetailAction(
-                    icon: Icon(icons.info),
-                    label: const Text('View Info'),
-                    onTap: () => emit(ViewChannelInfo(user: otherUser)),
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          Padding(
+            padding: .symmetric(horizontal: spacing.sm, vertical: spacing.xl),
+            child: _ChannelDetailHeader(channel: channel),
+          ),
+          Padding(
+            padding: .symmetric(horizontal: spacing.xxs),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ChannelDetailAction(
+                  icon: Icon(icons.info),
+                  label: const Text('View Info'),
+                  onTap: () => emit(ViewChannelInfo(user: otherUser)),
+                ),
+                BetterStreamBuilder<bool>(
+                  stream: channel.isPinnedStream,
+                  initialData: channel.isPinned,
+                  builder: (context, isPinned) => _ChannelDetailAction(
+                    icon: Icon(isPinned ? icons.unpin : icons.pin),
+                    label: Text(isPinned ? 'Unpin Chat' : 'Pin Chat'),
+                    onTap: () => emit(isPinned ? const UnpinChannel() : const PinChannel()),
                   ),
+                ),
+                if (otherUser != null) ...[
                   BetterStreamBuilder<bool>(
-                    stream: channel.isPinnedStream,
-                    initialData: channel.isPinned,
-                    builder: (context, isPinned) => _ChannelDetailAction(
-                      icon: Icon(isPinned ? icons.unpin : icons.pin),
-                      label: Text(isPinned ? 'Unpin Chat' : 'Pin Chat'),
-                      onTap: () => emit(isPinned ? const UnpinChannel() : const PinChannel()),
-                    ),
-                  ),
-                  if (otherUser != null) ...[
-                    BetterStreamBuilder<bool>(
-                      stream: client.userMutedStream(otherUser.id),
-                      initialData: client.isUserMuted(otherUser.id),
-                      builder: (context, isMuted) => _ChannelDetailAction(
-                        icon: Icon(isMuted ? icons.audio : icons.mute),
-                        label: Text(isMuted ? 'Unmute User' : 'Mute User'),
-                        onTap: () => emit(
-                          isMuted ? UnmuteChannelMember(user: otherUser) : MuteChannelMember(user: otherUser),
-                        ),
+                    stream: client.userMutedStream(otherUser.id),
+                    initialData: client.isUserMuted(otherUser.id),
+                    builder: (context, isMuted) => _ChannelDetailAction(
+                      icon: Icon(isMuted ? icons.audio : icons.mute),
+                      label: Text(isMuted ? 'Unmute User' : 'Mute User'),
+                      onTap: () => emit(
+                        isMuted ? UnmuteChannelMember(user: otherUser) : MuteChannelMember(user: otherUser),
                       ),
                     ),
-                    _ChannelDetailAction(
-                      icon: Icon(icons.noSign),
-                      label: const Text('Block User'),
-                      onTap: () => emit(BlockChannelMember(user: otherUser)),
-                    ),
-                  ],
-                  if (canLeave)
-                    _ChannelDetailAction(
-                      icon: Icon(icons.leave),
-                      label: const Text('Leave Group'),
-                      destructive: true,
-                      onTap: () => emit(const LeaveChannel()),
-                    ),
-                  if (canDelete)
-                    _ChannelDetailAction(
-                      icon: Icon(icons.delete),
-                      label: Text(isOneToOne ? 'Delete Chat' : 'Delete Group'),
-                      destructive: true,
-                      onTap: () => emit(const DeleteChannel()),
-                    ),
+                  ),
+                  _ChannelDetailAction(
+                    icon: Icon(icons.noSign),
+                    label: const Text('Block User'),
+                    onTap: () => emit(BlockChannelMember(user: otherUser)),
+                  ),
                 ],
-              ),
+                if (canLeave)
+                  _ChannelDetailAction(
+                    icon: Icon(icons.leave),
+                    label: const Text('Leave Group'),
+                    destructive: true,
+                    onTap: () => emit(const LeaveChannel()),
+                  ),
+                if (canDelete)
+                  _ChannelDetailAction(
+                    icon: Icon(icons.delete),
+                    label: Text(isOneToOne ? 'Delete Chat' : 'Delete Group'),
+                    destructive: true,
+                    onTap: () => emit(const DeleteChannel()),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -306,7 +303,7 @@ class _ChannelDetailHeaderTitle extends StatelessWidget {
               initialData: channel.isMuted,
               builder: (context, isMuted) {
                 if (!isMuted) return const SizedBox.shrink();
-                return Icon(icons.mute, color: colorScheme.textPrimary);
+                return Icon(icons.mute, size: 20, color: colorScheme.textPrimary);
               },
             ),
             BetterStreamBuilder<bool>(
@@ -314,7 +311,7 @@ class _ChannelDetailHeaderTitle extends StatelessWidget {
               initialData: channel.isPinned,
               builder: (context, isPinned) {
                 if (!isPinned) return const SizedBox.shrink();
-                return Icon(icons.pin, color: colorScheme.textPrimary);
+                return Icon(icons.pin, size: 20, color: colorScheme.textPrimary);
               },
             ),
           ],
@@ -345,15 +342,12 @@ class _ChannelDetailAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
     final colorScheme = context.streamColorScheme;
 
     return StreamListTileTheme(
       data: StreamListTileThemeData(
         iconColor: destructive ? .all(colorScheme.accentError) : null,
         titleColor: destructive ? .all(colorScheme.accentError) : null,
-        minTileHeight: 44, // Matches the design's tap target size for action rows
-        contentPadding: .symmetric(horizontal: spacing.sm),
       ),
       child: StreamListTile(
         leading: icon,

@@ -94,6 +94,7 @@
 - `sendImage`, `sendFile`, `uploadImage` and `uploadFile`, on `StreamChatClient`, `Channel` and `AttachmentFileUploader`, return a `Result<UploadedFile>` instead of throwing; read the URL from `fileUrl` and a video's thumbnail from `thumbUrl`.
 - `deleteImage`, `deleteFile`, `removeImage` and `removeFile` return a `Result<void>` instead of throwing, and carry no value on success.
 - `SendAttachmentResponse`, `SendFileResponse`, `SendImageResponse`, `UploadImageResponse` and `UploadFileResponse` are removed in favor of `UploadedFile`.
+- The `extraData` argument of `sendImage`, `sendFile`, `deleteImage` and `deleteFile`, on `StreamChatClient`, `Channel` and `AttachmentFileUploader`, is renamed `custom`.
 - `AttachmentFileUploaderProvider` receives the client's `Dio` instead of a `StreamHttpClient`, and `StreamAttachmentFileUploader` is built from one.
 - `StreamChatApi.fileUploader` and `StreamChatApi`'s `attachmentFileUploaderProvider` are removed; pass `attachmentFileUploaderProvider` to `StreamChatClient` instead.
 - The partial channel updates on `StreamChatClient` and `Channel`, slow mode included, return a `Result<UpdateChannelPartialResponse>` instead of throwing.
@@ -233,6 +234,19 @@
 - Replaced the internal `InFlightCache` and `SystemEnvironmentManager` with shared implementations.
 
 ## Upcoming
+
+✅ Added
+
+- Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`.
+
+🐞 Fixed
+
+- Fixed `ChannelClientState.replaceMessage` adding a message the state didn't have, which a failed reaction could do.
+- Fixed connecting with a `Token.development` token, or any token with padded segments, failing with `jose` 0.3.7 and later.
+- Fixed `StreamChatClient.setPushPreferences` and `StreamChatClient.updateLiveLocation` failing for a `disabledUntil` or `endAt` given in local time.
+- Fixed `Channel.truncate` and `StreamChatClient.truncateChannel` failing whenever `truncatedAt` is given.
+
+## 10.8.0
 
 ✅ Added
 

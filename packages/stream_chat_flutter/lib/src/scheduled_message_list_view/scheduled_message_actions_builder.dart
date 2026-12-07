@@ -23,7 +23,7 @@ class StreamScheduledMessageActionsBuilder {
   ///
   /// A new one still being scheduled can only be deleted. Any other message,
   /// such as one whose change is being saved, has no actions.
-  static List<StreamScheduledMessageActionTile> buildActions({
+  static List<StreamScheduledMessageAction> buildActions({
     required BuildContext context,
     required ScheduledMessage scheduledMessage,
   }) {
@@ -57,48 +57,48 @@ class StreamScheduledMessageActionsBuilder {
     return [
       if (isScheduled) ...[
         if (canSchedule) ...[
-          StreamScheduledMessageActionTile(
+          StreamScheduledMessageAction(
             value: EditScheduledMessage(scheduledMessage: scheduledMessage),
             label: Text(translations.editMessageLabel),
             leading: Icon(icons.edit),
           ),
-          StreamScheduledMessageActionTile(
+          StreamScheduledMessageAction(
             value: RescheduleMessage(scheduledMessage: scheduledMessage),
             label: Text(translations.rescheduleLabel),
             leading: Icon(icons.clock),
           ),
         ],
-        StreamScheduledMessageActionTile(
+        StreamScheduledMessageAction(
           value: SendScheduledMessageNow(scheduledMessage: scheduledMessage),
           label: Text(translations.sendNowLabel),
           leading: Icon(icons.send),
         ),
       ],
       if (isEditFailed && canSchedule) ...[
-        StreamScheduledMessageActionTile(
+        StreamScheduledMessageAction(
           value: EditScheduledMessage(scheduledMessage: scheduledMessage),
           label: Text(translations.editMessageLabel),
           leading: Icon(icons.edit),
         ),
-        StreamScheduledMessageActionTile(
+        StreamScheduledMessageAction(
           value: RescheduleMessage(scheduledMessage: scheduledMessage),
           label: Text(translations.rescheduleLabel),
           leading: Icon(icons.clock),
         ),
       ],
       if (isFailed && !isEditFailed && !isChannelDeleted && canSchedule)
-        StreamScheduledMessageActionTile(
+        StreamScheduledMessageAction(
           value: EditAndRescheduleMessage(scheduledMessage: scheduledMessage),
           label: Text(translations.editAndRescheduleLabel),
           leading: Icon(icons.edit),
         ),
       if (isFailed && isChannelDeleted && hasText)
-        StreamScheduledMessageActionTile(
+        StreamScheduledMessageAction(
           value: CopyScheduledMessageText(scheduledMessage: scheduledMessage),
           label: Text(translations.copyMessageLabel),
           leading: Icon(icons.copy),
         ),
-      StreamScheduledMessageActionTile.destructive(
+      StreamScheduledMessageAction.destructive(
         value: DeleteScheduledMessage(scheduledMessage: scheduledMessage),
         label: Text(translations.deleteLabel),
         leading: Icon(icons.delete),
@@ -107,57 +107,98 @@ class StreamScheduledMessageActionsBuilder {
   }
 }
 
-/// A row of the scheduled message actions sheet that closes the sheet with
-/// its [value] when tapped.
+/// A row of the scheduled message actions sheet.
+///
+/// Tapping it closes the route it's in, so it only belongs in that sheet. The
+/// sheet resolves to [value], then [onTap] is called. An app's own action
+/// leaves [value] null and handles the tap in [onTap]:
+///
+/// ```dart
+/// StreamScheduledMessageAction(
+///   label: const Text('Share'),
+///   leading: const Icon(Icons.share),
+///   onTap: () => share(scheduledMessage),
+/// )
+/// ```
 ///
 /// See also:
 ///
+///  * [ScheduledMessageAction], which is the value the sheet resolves to.
 ///  * [StreamScheduledMessageActionsBuilder], which builds these rows.
-class StreamScheduledMessageActionTile extends StatelessWidget {
+///  * [showStreamScheduledMessageActionsSheet], which shows them in a sheet.
+class StreamScheduledMessageAction extends StatelessWidget {
   /// Creates a scheduled message action row.
-  const StreamScheduledMessageActionTile({
+  const StreamScheduledMessageAction({
     super.key,
-    required this.value,
+    this.value,
     required this.label,
+    this.onTap,
+    this.enabled = true,
     this.leading,
-  }) : isDestructive = false;
+    this.trailing,
+    this.isDestructive = false,
+  });
 
   /// Creates a scheduled message action row painted with the error color.
-  const StreamScheduledMessageActionTile.destructive({
+  const StreamScheduledMessageAction.destructive({
     super.key,
-    required this.value,
+    this.value,
     required this.label,
+    this.onTap,
+    this.enabled = true,
     this.leading,
+    this.trailing,
   }) : isDestructive = true;
 
   /// The action the sheet resolves to when this row is tapped.
-  final ScheduledMessageAction value;
+  ///
+  /// An app's own action leaves it null, so the sheet resolves to null.
+  final ScheduledMessageAction? value;
 
   /// The label of the action.
   final Widget label;
 
-  /// The icon before the [label].
+  /// Called when this row is tapped, after the sheet closes.
+  final VoidCallback? onTap;
+
+  /// Whether this row can be tapped.
+  ///
+  /// Defaults to true.
+  final bool enabled;
+
+  /// The widget before the [label].
   final Widget? leading;
 
-  /// Whether the action destroys something, such as deleting the message.
+  /// The widget after the [label].
+  final Widget? trailing;
+
+  /// Whether this row is painted with the error color, as for deleting the
+  /// message.
+  ///
+  /// Defaults to false.
   final bool isDestructive;
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
     final colorScheme = context.streamColorScheme;
+
+    void handleTap() {
+      // Closed first, so onTap can push a route of its own.
+      Navigator.of(context).pop(value);
+      onTap?.call();
+    }
 
     return StreamListTileTheme(
       data: StreamListTileThemeData(
         iconColor: isDestructive ? .all(colorScheme.accentError) : null,
         titleColor: isDestructive ? .all(colorScheme.accentError) : null,
-        minTileHeight: 48,
-        contentPadding: .symmetric(horizontal: spacing.sm),
       ),
       child: StreamListTile(
         leading: leading,
         title: label,
-        onTap: () => Navigator.of(context).pop(value),
+        trailing: trailing,
+        enabled: enabled,
+        onTap: handleTap,
       ),
     );
   }

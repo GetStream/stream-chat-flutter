@@ -129,6 +129,13 @@ class SampleAppConfigScreen extends StatelessWidget {
                       value: config.enableLocationSharing,
                       onChanged: (v) => SampleAppConfig.update(context, config.copyWith(enableLocationSharing: v)),
                     ),
+                    SettingsSwitchRow(
+                      icon: icons.sparkle,
+                      title: 'Transcript Languages',
+                      subtitle: 'List the languages detected in voice message transcripts',
+                      value: config.showTranscriptLanguages,
+                      onChanged: (v) => SampleAppConfig.update(context, config.copyWith(showTranscriptLanguages: v)),
+                    ),
                   ],
                 ),
 
@@ -267,7 +274,7 @@ class _SurfaceStyleRowsState extends State<_SurfaceStyleRows> {
         ),
         divider(),
         StreamListTile(
-          leading: Icon(icons.sidebar, size: 24),
+          leading: Icon(icons.sidebar),
           title: const Text('Per-component overrides'),
           subtitle: Text(
             switch (pinned) {
@@ -275,7 +282,7 @@ class _SurfaceStyleRowsState extends State<_SurfaceStyleRows> {
               _ => '$pinned of ${overrides.length} pinned away from the app style',
             },
           ),
-          trailing: Icon(_expanded ? icons.chevronUp : icons.chevronDown, size: 20),
+          trailing: Icon(_expanded ? icons.chevronUp : icons.chevronDown),
           onTap: () => setState(() => _expanded = !_expanded),
         ),
         if (_expanded)
@@ -291,7 +298,7 @@ class _SurfaceStyleRowsState extends State<_SurfaceStyleRows> {
         if (_expanded && pinned > 0) ...[
           divider(),
           StreamListTile(
-            leading: Icon(icons.refresh, size: 24),
+            leading: Icon(icons.refresh),
             title: const Text('Clear overrides'),
             subtitle: const Text('Return every component to the app style'),
             onTap: () => SampleAppConfig.update(

@@ -91,7 +91,9 @@ void main() {
     const path = '/users/live_locations';
     const messageId = 'test-message-id';
     const createdByDeviceId = 'test-device-id';
-    final endAt = DateTime.timestamp().add(const Duration(hours: 1));
+    // A local time, which is sent as the same instant in UTC.
+    final endAt = DateTime.utc(2100, 1, 1, 8).toLocal();
+    const endAtJson = '2100-01-01T08:00:00.000Z';
     const coordinates = LocationCoordinate(
       latitude: 40.7128,
       longitude: -74.0060,
@@ -105,7 +107,7 @@ void main() {
           'created_by_device_id': createdByDeviceId,
           'latitude': coordinates.latitude,
           'longitude': coordinates.longitude,
-          'end_at': endAt.toIso8601String(),
+          'end_at': endAtJson,
         }),
       ),
     ).thenAnswer(
@@ -116,7 +118,7 @@ void main() {
           'created_by_device_id': createdByDeviceId,
           'latitude': coordinates.latitude,
           'longitude': coordinates.longitude,
-          'end_at': endAt.toIso8601String(),
+          'end_at': endAtJson,
         },
       ),
     );
@@ -138,7 +140,7 @@ void main() {
           'created_by_device_id': createdByDeviceId,
           'latitude': coordinates.latitude,
           'longitude': coordinates.longitude,
-          'end_at': endAt.toIso8601String(),
+          'end_at': endAtJson,
         }),
       ),
     ).called(1);

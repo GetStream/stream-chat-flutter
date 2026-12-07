@@ -26,7 +26,7 @@ jobs:
   # saved by a pull request is visible to that pull request alone, and one saved on master to all.
   android_avd:
     name: Prepare the AVD
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - name: 📚 Checkout
@@ -85,7 +85,7 @@ jobs:
 
   android:
     name: E2E Android (API ${{ matrix.api-level }}, batch ${{ matrix.batch }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -266,7 +266,7 @@ jobs:
   ios:
     name: E2E iOS (${{ matrix.ios }}, ${{ matrix.device }})
     if: ${{ (inputs.mock_server_branch || 'main') == 'main' }}
-    runs-on: { group: scaleway-macos }
+    runs-on: macos-26
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -344,17 +344,20 @@ jobs:
 
   slack:
     name: Slack Report
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     needs: [android, coverage_map, ios]
     if: failure() && github.event_name == 'schedule'
     steps:
       - name: 📣 Report to Slack
-        uses: 8398a7/action-slack@77eaa4f1c608a7d68b38af4e3f739dcd8cba273e # v3.19.0
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
-          status: cancelled
-          text: "You shall not pass!"
-          job_name: "${{ github.workflow }}: ${{ github.job }}"
-          fields: repo,commit,workflow
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_NIGHTLY_CHECKS }}
+          webhook: ${{ secrets.SLACK_WEBHOOK_NIGHTLY_CHECKS }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: ${{ toJSON('You shall not pass!') }}
+            attachments:
+              - color: danger
+                title: ${{ toJSON(format('{0} failed', github.workflow)) }}
+                text: ${{ toJSON(format('Repository: {0} | Commit: {1}', github.repository, github.sha)) }}
+                footer: ${{ toJSON(format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id)) }}

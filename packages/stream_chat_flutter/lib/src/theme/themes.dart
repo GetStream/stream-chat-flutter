@@ -17,3 +17,4 @@ export 'stream_scheduled_message_list_item_theme.dart';
 export 'stream_scheduled_messages_banner_theme.dart';
 export 'thread_list_tile_theme.dart';
 export 'voice_recording_attachment_theme.dart';
+export 'voice_transcript_style.dart';

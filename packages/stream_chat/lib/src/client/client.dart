@@ -1243,14 +1243,14 @@ class StreamChatClient {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.sendFile(
     file,
     channelId,
     channelType,
     onSendProgress: onSendProgress,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Uploads [image] to the channel [channelId] of type [channelType].
@@ -1262,14 +1262,14 @@ class StreamChatClient {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.sendImage(
     image,
     channelId,
     channelType,
     onSendProgress: onSendProgress,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Deletes the file at [url] from the channel [channelId] of type [channelType].
@@ -1278,13 +1278,13 @@ class StreamChatClient {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.deleteFile(
     url,
     channelId,
     channelType,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Deletes the image at [url] from the channel [channelId] of type [channelType].
@@ -1293,13 +1293,13 @@ class StreamChatClient {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.deleteImage(
     url,
     channelId,
     channelType,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Uploads [image] outside of any channel.
@@ -2202,6 +2202,11 @@ class StreamChatClient {
     messageId,
     language,
   );
+
+  /// Transcribes the voice recordings in the message with [messageId].
+  ///
+  /// {@macro transcribeMessage}
+  Future<EmptyResponse> transcribeMessage(String messageId) => _chatApi.message.transcribeMessage(messageId);
 
   /// Saves [draft] as the current user's draft in channel [channelId].
   ///

@@ -321,6 +321,9 @@ extension on SampleAppConfigData {
             },
           ),
       ],
+      voiceTranscript: StreamVoiceTranscriptConfiguration(
+        showLanguages: showTranscriptLanguages,
+      ),
       messageListViewConfiguration: const StreamMessageListViewConfiguration(
         highlightInitialMessage: true,
         swipeToReply: true,
