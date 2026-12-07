@@ -533,8 +533,7 @@ GROUPS = [
                    '/api/v2/chat/query_future_channel_bans'),
         goal='The largest generated surface relative to ours — decide what stays unexposed.',
         decisions=[
-            'None outstanding. `queryBannedUsers` is the one method still hand-written; see below for when it '
-            'moves.',
+            'None outstanding. `queryBannedUsers` moved in [14](14-banned-users.md).',
         ],
         taken=textwrap.dedent("""\
             - **The moderation *writes* are this group; the one *read* was split into
@@ -1172,30 +1171,48 @@ GROUPS = [
         hand=['moderation_api.dart::queryBannedUsers'],
         match=owns('/api/v2/chat/query_banned_users'),
         goal='Migrate the one method group 08 left behind — the only moderation call that answers with a model.',
-        decisions=[
-            '**What `BannedUser` becomes.** Keep it and map `BanResponse` at the boundary, or adopt `BanResponse` '
-            'and re-parameterise `BannedUserFilter` / `BannedUserSort` onto it. The answer follows group 09\'s '
-            '`User` decision — it is not a free choice here.',
-            '**What to do with a `BanResponse` whose `user` is null.** Ours is non-nullable; skip the entry or '
-            'fail the decode, but decide it rather than reaching for `!`.',
-        ],
+        decisions=[],
         taken=textwrap.dedent("""\
             - **This is a group, not an asterisk on [08](08-moderation-and-blocklists.md).** Every other
               moderation method answers with nothing we keep, so they needed no mapping and moved together.
               This one cannot move until the shapes it embeds are decided, and a group that is *mostly* done
               hides that from the next reader. Splitting it keeps both records honest.
+            - **`BannedUser` stays, mapped from `BanResponse`** (README rule 2). It becomes `@freezed`, loses
+              `fromJson`, `toJson` and `Equatable`, and keeps its v10 fields. Its `User` and `ChannelModel` come
+              from the mappers every migrated group already shares (`UserResponseMapper`,
+              `ChannelResponseMapper`), so group 09 restructuring `User` later changes nothing here, and
+              `BannedUserFilter` / `BannedUserSort` keep their type parameter.
+            - **`BannedUser.user` stays non-null, and a ban that comes without its user is left out of the
+              page.** The spec marks `BanResponse.user` optional only because the Go field is a pointer
+              (`tools/openapi/spec/spec.go`, `FieldRequiredResponse`); the handler always sets it
+              (`query_user_bans.go`, `NewBansResponse`), and hard-deleting a user deletes the bans they are the
+              target or creator of. Leaving such a ban out keeps `ban.user.id` at every call site, where a
+              nullable type would make each one handle a `null` the endpoint does not send; failing the page
+              would hide every other ban for one bad row. Approved.
+            - **`BannedUser.shadow` stays a non-null `bool` defaulting to `false`,** with an absent flag mapped to
+              `false`: a ban without the flag is not a shadow ban, so `null` would carry nothing `false` does not.
+            - **`BannedUser.createdAt` is a required, non-null `DateTime`,** as the spec has it. v10 typed it
+              nullable; every ban has a creation time, so a caller no longer has to handle a `null` that never
+              comes. A break, approved.
+            - **`QueryBannedUsersResponse` keeps its name** as a `@freezed` envelope with a non-null `duration`;
+              it matches the spec's.
+            - **The method stays on `StreamChatClient` and `Channel`,** not on `ModerationClient`, as group 08
+              promised in the guide; only the return type changes, to `Result`.
+            - **Pagination sends what the payload carries:** `limit`, `offset` and the four `created_at_*`
+              bounds. v10 sent every `PaginationParams` field, but the endpoint's pager
+              (`lib/core/types/pager.go`, `BansPager`) reads only those six, so dropping `next`, the `id_*`
+              cursors, `idAround` and `createdAtAround` changes nothing the server does.
+            - **`excludeExpiredBans` is exposed** on both methods, a non-null `bool` defaulting to `false`, so
+              a caller can leave out bans whose expiry has passed. It is additive.
             """),
         risks=[
             '`BannedUser` is the type parameter for `BannedUserFilter` and `BannedUserSort`, whose fields read '
             'values off it (`it.user.id`, `it.bannedBy?.id`, `it.channel?.cid`, `it.createdAt`). Retyping the '
-            'response retypes that registry too.',
-            '`UserResponse.custom` → `User.extraData` drops `name` and `image` unless the mapper promotes them: '
-            'they arrive as root fields, `Serializer.moveToExtraDataFromRoot` normally moves them, and '
-            '`User.name` falls back to `id`. A mapper that misses this makes every banned user\'s name their '
-            'id, and passes any test that does not assert on `.name`.',
-            'It is the last method in `moderation_api.dart`. Closing this group deletes that file and the '
-            '`StreamChatApi.moderation` getter.',
+            'response would retype that registry too, which is why the model is kept.',
+            'A ban\'s users must keep their `name` and `image`. `UserResponseMapper` maps both onto `User`\'s own '
+            'fields (group 20), and the client test asserts `name` on both users of a ban.',
         ],
+        done=DONE.replace('- [ ]', '- [x]'),
     ),
     dict(
         num='15', slug='partial-updates', title='Partial Updates',

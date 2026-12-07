@@ -1,6 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
 import '../../client/client.dart';
-import '../models/banned_user.dart';
 import '../models/push_preference.dart';
 
 part 'responses.g.dart';
@@ -37,17 +36,6 @@ class ErrorResponse extends _BaseResponse {
       'message: $message, '
       'statusCode: $statusCode, '
       'moreInfo: $moreInfo)';
-}
-
-/// Model response for [StreamChatClient.queryBannedUsers] api call
-@JsonSerializable(createToJson: false)
-class QueryBannedUsersResponse extends _BaseResponse {
-  /// List of users returned by the query
-  @JsonKey(defaultValue: [])
-  late List<BannedUser> bans;
-
-  /// Create a new instance from a json
-  static QueryBannedUsersResponse fromJson(Map<String, dynamic> json) => _$QueryBannedUsersResponseFromJson(json);
 }
 
 /// Model response for empty responses

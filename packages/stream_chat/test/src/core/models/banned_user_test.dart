@@ -8,23 +8,19 @@ import 'package:test/test.dart';
 import '../../utils.dart';
 
 void main() {
-  group('src/models/banned_user', () {
-    group('BannedUserSortField', () {
-      test('createdAt orders older bans first', () {
-        expectOrders(
-          BannedUserSortField.createdAt,
-          createTestBannedUser(userId: 'older-ban', createdAt: DateTime(2023, 6, 10)),
-          createTestBannedUser(userId: 'recent-ban', createdAt: DateTime(2023, 6, 15)),
-        );
-      });
-    });
+  test('BannedUserSortField.createdAt orders older bans first', () {
+    expectOrders(
+      BannedUserSortField.createdAt,
+      createTestBannedUser(userId: 'older-ban', createdAt: DateTime(2023, 6, 10)),
+      createTestBannedUser(userId: 'recent-ban', createdAt: DateTime(2023, 6, 15)),
+    );
   });
 }
 
 /// Helper function to create a BannedUser for testing
 BannedUser createTestBannedUser({
   required String userId,
-  DateTime? createdAt,
+  required DateTime createdAt,
   DateTime? expires,
   String? reason,
   bool shadow = false,

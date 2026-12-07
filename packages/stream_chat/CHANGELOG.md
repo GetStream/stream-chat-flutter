@@ -9,7 +9,10 @@
 - `unbanUser` takes `channelCid` and no longer accepts `remove_future_channels_ban` or `reason`, which its replacement has neither of.
 - `removeShadowBan` is removed from `StreamChatClient.moderation` and `Channel`. It was an alias of `unbanUser` and `Channel.unbanMember` — use those.
 - `unflagMessage` and `unflagUser` are removed. They removed no flag, which is why both were already deprecated.
-- `StreamChatApi.moderation` handles only `queryBannedUsers`; the other ten methods moved off it.
+- `StreamChatApi.moderation` and the `ModerationApi` it returned are removed.
+- `queryBannedUsers` returns a `Result` instead of throwing, on both `StreamChatClient` and `Channel`.
+- `BannedUser.createdAt` is a required, non-nullable `DateTime`.
+- `BannedUser` and `QueryBannedUsersResponse` no longer decode from or encode to JSON. Both are immutable and compare by value; `BannedUser` is no longer an `Equatable`, and its `copyWith` clears a nullable field passed as `null` instead of keeping it.
 
 - Logging is rebuilt. `logLevel` and `logHandlerFunction` become one `logConfig`, `client.logger` is a `StreamLogger`, and `detachedLogger`, `defaultLogHandler` and `LogHandlerFunction` are removed along with the `package:logging` re-export. The default is unchanged: warnings and errors to the console. Supply a `StreamLogHandler` to route records into your own facility.
 - `LoggingInterceptor`, `InterceptStep` and `LogPrint` are no longer exported. The interceptor is installed by default and writes through the configured `StreamLogHandler`, so routing its output is a `logConfig` concern now.
@@ -292,6 +295,7 @@
 
 - Added `CreateChannelData`, `UpdateChannelData` and `ChannelMemberData`; a member's channel role and custom data can be set when creating a channel, adding a member or inviting one.
 - Added `ChannelState.merge`.
+- Added `excludeExpiredBans` to `queryBannedUsers` on `StreamChatClient` and `Channel`, which leaves out bans whose expiry has passed.
 - Added `ChannelClientState.clearMessages`, which empties the loaded messages.
 - Added `MessageState.settled`, the failed state a message is left in when its request never finished.
 - Log records from the HTTP and token layers now reach the configured handler.

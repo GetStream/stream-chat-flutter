@@ -2479,11 +2479,20 @@ class Channel {
     pagination: pagination,
   );
 
-  /// Query channel banned users.
-  Future<QueryBannedUsersResponse> queryBannedUsers({
+  /// Fetches the bans on this channel that match [filter].
+  ///
+  /// If [filter] is omitted, every ban on this channel matches. A given
+  /// [filter] replaces that default, so it has to name the channel itself to
+  /// stay scoped to it.
+  ///
+  /// The bans are ordered by [sort] and paged by [pagination], and expired
+  /// bans are left out if [excludeExpiredBans] is true, as in
+  /// [StreamChatClient.queryBannedUsers].
+  Future<Result<QueryBannedUsersResponse>> queryBannedUsers({
     BannedUserFilter? filter,
     List<BannedUserSort>? sort,
     PaginationParams? pagination,
+    bool excludeExpiredBans = false,
   }) {
     _checkInitialized();
     filter ??= .equal(BannedUserFilterField.channelCid, cid);
@@ -2491,6 +2500,7 @@ class Channel {
       filter: filter,
       sort: sort,
       pagination: pagination,
+      excludeExpiredBans: excludeExpiredBans,
     );
   }
 

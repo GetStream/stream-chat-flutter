@@ -240,7 +240,6 @@ void main() {
       registerFallbackValue(<Message>[]);
       registerFallbackValue(FakeAttachmentFile());
       registerFallbackValue(const ChannelFilter.raw({}));
-      registerFallbackValue(const BannedUserFilter.raw({}));
 
       final retryPolicy = RetryPolicy(
         shouldRetry: (_, __, ___) => false,
@@ -5251,39 +5250,6 @@ void main() {
           channelId: channelId,
           filter: filter,
           members: any(named: 'members'),
-          sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).called(1);
-    });
-
-    test('`.queryBannedUsers`', () async {
-      final filter = BannedUserFilter.equal(BannedUserFilterField.channelCid, channelCid);
-
-      final bans = List.generate(
-        3,
-        (index) => BannedUser(
-          user: User(id: 'test-user-id-$index'),
-          bannedBy: User(id: 'test-user-id-${index + 1}'),
-        ),
-      );
-
-      when(
-        () => client.queryBannedUsers(
-          filter: any(named: 'filter', that: isSameFilterAs(filter)),
-          sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).thenAnswer((_) async => QueryBannedUsersResponse()..bans = bans);
-
-      final res = await channel.queryBannedUsers();
-
-      expect(res, isNotNull);
-      expect(res.bans.length, bans.length);
-
-      verify(
-        () => client.queryBannedUsers(
-          filter: any(named: 'filter', that: isSameFilterAs(filter)),
           sort: any(named: 'sort'),
           pagination: any(named: 'pagination'),
         ),

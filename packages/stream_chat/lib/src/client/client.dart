@@ -117,6 +117,7 @@ import '../core/models/response/og_attachment_response.dart';
 import '../core/models/response/poll_option_response.dart';
 import '../core/models/response/poll_response.dart';
 import '../core/models/response/poll_vote_response.dart';
+import '../core/models/response/query_banned_users_response.dart';
 import '../core/models/response/query_channels_response.dart';
 import '../core/models/response/query_drafts_response.dart';
 import '../core/models/response/query_members_response.dart';
@@ -1318,15 +1319,28 @@ class StreamChatClient {
     return result.onSuccess((response) => state.updateUsers(response.users));
   }
 
-  /// Query banned users.
-  Future<QueryBannedUsersResponse> queryBannedUsers({
+  /// Fetches the bans that match [filter].
+  ///
+  /// The bans are ordered by [sort] and paged by [pagination]. Of
+  /// [pagination], only the limit, the offset and the `createdAt*` bounds
+  /// apply.
+  ///
+  /// A ban whose expiry has passed still matches, unless [excludeExpiredBans]
+  /// is true.
+  ///
+  /// See also:
+  ///
+  ///  * [Channel.queryBannedUsers], which fetches the bans on one channel.
+  Future<Result<QueryBannedUsersResponse>> queryBannedUsers({
     required BannedUserFilter filter,
     List<BannedUserSort>? sort,
     PaginationParams? pagination,
-  }) => _chatApi.moderation.queryBannedUsers(
+    bool excludeExpiredBans = false,
+  }) => _moderationRepository.queryBannedUsers(
     filter: filter,
     sort: sort,
     pagination: pagination,
+    excludeExpiredBans: excludeExpiredBans,
   );
 
   /// Searches the messages of the channels that match [filter].

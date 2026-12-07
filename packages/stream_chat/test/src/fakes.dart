@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat/open_api/api.dart' as api;
 import 'package:stream_chat/src/core/api/channel_api.dart';
-import 'package:stream_chat/src/core/api/moderation_api.dart';
 import 'package:stream_chat/src/core/api/push_preferences_api.dart';
 import 'package:stream_chat/stream_chat.dart';
 
@@ -133,11 +132,6 @@ class FakeChatApi extends Fake implements StreamChatApi {
 
   @override
   PushPreferencesApi get pushPreferences => _pushPreferences ??= MockPushPreferencesApi();
-
-  ModerationApi? _moderation;
-
-  @override
-  ModerationApi get moderation => _moderation ??= MockModerationApi();
 }
 
 /// Answers the `getApp` call `connectUser` makes on the generated client.

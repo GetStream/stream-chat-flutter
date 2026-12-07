@@ -182,6 +182,7 @@ export 'src/core/models/response/og_attachment_response.dart';
 export 'src/core/models/response/poll_option_response.dart';
 export 'src/core/models/response/poll_response.dart';
 export 'src/core/models/response/poll_vote_response.dart';
+export 'src/core/models/response/query_banned_users_response.dart';
 export 'src/core/models/response/query_channels_response.dart';
 export 'src/core/models/response/query_drafts_response.dart';
 export 'src/core/models/response/query_members_response.dart';

@@ -3,7 +3,6 @@ import 'package:stream_core/stream_core.dart' show ConnectionIdGetter, SystemEnv
 
 import '../http/stream_http_client.dart';
 import 'channel_api.dart';
-import 'moderation_api.dart';
 import 'push_preferences_api.dart';
 
 /// ApiClient that wraps every other specific api
@@ -39,8 +38,4 @@ class StreamChatApi {
   /// Api dedicated to push preference operations
   PushPreferencesApi get pushPreferences => _pushPreferences ??= PushPreferencesApi(_client);
   PushPreferencesApi? _pushPreferences;
-
-  /// Api dedicated to moderation operations
-  ModerationApi get moderation => _moderation ??= ModerationApi(_client);
-  ModerationApi? _moderation;
 }
