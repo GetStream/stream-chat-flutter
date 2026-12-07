@@ -2198,8 +2198,10 @@ class Channel {
   ///
   /// When [message] is loaded in this channel's state, its recordings without
   /// a transcript are marked as pending there right away, and the message is
-  /// put back to [message] if the request fails.
-  Future<EmptyResponse> transcribeMessage(Message message) async {
+  /// put back to [message] if the request fails. Transcripts the recordings
+  /// already have, which this device may not know yet, are shown as soon as
+  /// the request completes.
+  Future<TranscribeMessageResponse> transcribeMessage(Message message) async {
     final messageId = message.id;
 
     const pending = AttachmentTranscript(status: .pending);
@@ -2215,12 +2217,24 @@ class Channel {
 
     try {
       final transcribeResp = await _client.transcribeMessage(messageId);
+
+      // Why: a pending recording gets its transcript with message.updated,
+      // which may already have arrived, so only a finished result is applied.
+      if (transcribeResp.message case final transcribed? when !_hasPendingTranscript(transcribed)) {
+        state?.updateMessage(transcribed, upsert: false);
+      }
+
       return transcribeResp;
     } catch (_) {
       // Reset the message if the request fails.
       state?.replaceMessage(message);
       rethrow;
     }
+  }
+
+  // Whether any voice recording of [message] is still being transcribed.
+  bool _hasPendingTranscript(Message message) {
+    return message.attachments.any((it) => it.voiceTranscript?.isPending ?? false);
   }
 
   /// Creates a new channel.

@@ -328,9 +328,9 @@ class MessageApi {
   /// Throws if voice transcription is not enabled for the app, or if the
   /// message is not a regular message or reply with a voice recording.
   /// {@endtemplate}
-  Future<EmptyResponse> transcribeMessage(String messageId) async {
+  Future<TranscribeMessageResponse> transcribeMessage(String messageId) async {
     final response = await _client.post('/messages/$messageId/transcribe');
-    return EmptyResponse.fromJson(response.data);
+    return TranscribeMessageResponse.fromJson(response.data);
   }
 
   /// Lists all the message replies for the [parentId]

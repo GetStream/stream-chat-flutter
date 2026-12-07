@@ -154,7 +154,7 @@ void main() {
 
     test('requests a transcript before the channel is initialized', () async {
       final message = Message(id: 'voice-note');
-      when(() => client.transcribeMessage(message.id)).thenAnswer((_) async => EmptyResponse());
+      when(() => client.transcribeMessage(message.id)).thenAnswer((_) async => TranscribeMessageResponse());
 
       await channel.transcribeMessage(message);
 
@@ -4451,7 +4451,7 @@ void main() {
 
       test('marks the recordings without a transcript as pending', () async {
         channel.state!.updateMessage(message);
-        final request = Completer<EmptyResponse>();
+        final request = Completer<TranscribeMessageResponse>();
         when(() => client.transcribeMessage(message.id)).thenAnswer(
           (_) => request.future,
         );
@@ -4460,7 +4460,7 @@ void main() {
 
         expect(transcriptsInState(message.id), [pending, transcribed, null]);
 
-        request.complete(EmptyResponse());
+        request.complete(TranscribeMessageResponse());
         await response;
 
         verify(() => client.transcribeMessage(message.id)).called(1);
@@ -4483,7 +4483,7 @@ void main() {
       test('marks the recordings of a loaded thread reply as pending', () async {
         final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
         channel.state!.updateMessage(reply);
-        final request = Completer<EmptyResponse>();
+        final request = Completer<TranscribeMessageResponse>();
         when(() => client.transcribeMessage(reply.id)).thenAnswer(
           (_) => request.future,
         );
@@ -4492,7 +4492,7 @@ void main() {
 
         expect(transcriptsInState(reply.id), [pending, transcribed, null]);
 
-        request.complete(EmptyResponse());
+        request.complete(TranscribeMessageResponse());
         await response;
       });
 
@@ -4513,7 +4513,7 @@ void main() {
 
       test('does not add a message that is not loaded', () async {
         when(() => client.transcribeMessage(message.id)).thenAnswer(
-          (_) async => EmptyResponse(),
+          (_) async => TranscribeMessageResponse(),
         );
 
         await channel.transcribeMessage(message);
@@ -4539,13 +4539,47 @@ void main() {
         final done = message.copyWith(attachments: [message.attachments[1]]);
         channel.state!.updateMessage(done);
         when(() => client.transcribeMessage(done.id)).thenAnswer(
-          (_) async => EmptyResponse(),
+          (_) async => TranscribeMessageResponse(),
         );
 
         await channel.transcribeMessage(done);
 
         expect(transcriptsInState(done.id), [transcribed]);
         verify(() => client.transcribeMessage(done.id)).called(1);
+      });
+      test('shows a transcript the request returns that this device missed', () async {
+        final missed = message.copyWith(attachments: [message.attachments.first]);
+        channel.state!.updateMessage(missed);
+        final returned = missed.copyWith(
+          attachments: [missed.attachments.first.copyWith(voiceTranscript: transcribed)],
+        );
+        when(() => client.transcribeMessage(missed.id)).thenAnswer(
+          (_) async => TranscribeMessageResponse()..message = returned,
+        );
+
+        await channel.transcribeMessage(missed);
+
+        expect(transcriptsInState(missed.id), [transcribed]);
+      });
+
+      test('keeps a transcript that arrived before the request returned it pending', () async {
+        final queued = message.copyWith(attachments: [message.attachments.first]);
+        channel.state!.updateMessage(queued);
+        final finished = queued.copyWith(
+          attachments: [queued.attachments.first.copyWith(voiceTranscript: transcribed)],
+        );
+        final returned = queued.copyWith(
+          attachments: [queued.attachments.first.copyWith(voiceTranscript: pending)],
+        );
+        when(() => client.transcribeMessage(queued.id)).thenAnswer((_) async {
+          // The transcript arrives with message.updated before the response.
+          channel.state!.updateMessage(finished);
+          return TranscribeMessageResponse()..message = returned;
+        });
+
+        await channel.transcribeMessage(queued);
+
+        expect(transcriptsInState(queued.id), [transcribed]);
       });
     });
 
