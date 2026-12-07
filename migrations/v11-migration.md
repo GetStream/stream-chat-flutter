@@ -225,7 +225,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | — | `MuteUsersResponse` / `UnmuteUsersResponse` / `FlagResponse` | `added` | What the mute, unmute and flag calls answer with |
 | — | `DeleteType` | `added` | Extension type over `String` with `soft` / `pruning` / `hard`, for `banUser(deleteMessages:)`. A value it does not name still carries: `DeleteType('...')` |
 | `StreamChatClient.muteUser` / `unmuteUser` / `muteChannel` / `unmuteChannel` / `banUser` / `unbanUser` / `shadowBan` / `flagMessage` / `flagUser` | `StreamChatClient.moderation.<same name>` | `moved` | Grouped onto a `ModerationClient`. `Channel`'s moderation methods keep their place |
-| `StreamChatClient.queryBannedUsers` / `Channel.queryBannedUsers` → `Future<QueryBannedUsersResponse>` | `Future<Result<QueryBannedUsersResponse>>` | `retyped` | Returns a `Result` instead of throwing |
+| `StreamChatClient.queryBannedUsers` / `Channel.queryBannedUsers` → `Future<QueryBannedUsersResponse>` | `Future<Result<QueryBannedUsersResponse>>` | `retyped` | Returns a `Result` instead of throwing. Calling `Channel.queryBannedUsers` before the channel is initialized still throws a `StateError` |
 | `BannedUser.createdAt` → `DateTime?`, optional in the constructor | `DateTime`, required | `retyped` | Every ban has a creation time; drop the `null` handling, and pass it when you construct one |
 | `BannedUser.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly |
 | `BannedUser extends Equatable`, `BannedUser.props` | `BannedUser` (value `==`, `copyWith`) | `removed` | Equality is unchanged; `props` is gone and `BannedUser` is no longer an `Equatable` |

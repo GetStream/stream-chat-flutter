@@ -7,7 +7,7 @@ import '../mocks.dart';
 
 void main() {
   test(
-    'StreamChatClient.queryBannedUsers sends the filter, sort and page bounds the endpoint reads',
+    'StreamChatClient.queryBannedUsers sends the filter, sort, page bounds and expired-ban exclusion',
     () async {
       final defaultApi = _defaultApi(const []);
       final client = _client(defaultApi);
@@ -23,6 +23,7 @@ void main() {
           createdAtBefore: DateTime.utc(2026, 9, 3),
           createdAtBeforeOrEqual: DateTime.utc(2026, 9, 4),
         ),
+        excludeExpiredBans: true,
       );
 
       verify(
@@ -38,6 +39,7 @@ void main() {
             createdAtAfterOrEqual: DateTime.utc(2026, 9, 2),
             createdAtBefore: DateTime.utc(2026, 9, 3),
             createdAtBeforeOrEqual: DateTime.utc(2026, 9, 4),
+            excludeExpiredBans: true,
           ),
         ),
       ).called(1);

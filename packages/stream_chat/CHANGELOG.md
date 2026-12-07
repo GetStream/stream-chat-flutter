@@ -9,7 +9,7 @@
 - `unbanUser` takes `channelCid` and no longer accepts `remove_future_channels_ban` or `reason`, which its replacement has neither of.
 - `removeShadowBan` is removed from `StreamChatClient.moderation` and `Channel`. It was an alias of `unbanUser` and `Channel.unbanMember` — use those.
 - `unflagMessage` and `unflagUser` are removed. They removed no flag, which is why both were already deprecated.
-- `StreamChatApi.moderation` and the `ModerationApi` it returned are removed; all eleven methods moved off it.
+- `StreamChatApi.moderation` and the `ModerationApi` it returned are removed.
 - `queryBannedUsers` returns a `Result` instead of throwing, on both `StreamChatClient` and `Channel`.
 - `BannedUser.createdAt` is a required, non-nullable `DateTime`.
 - `BannedUser` and `QueryBannedUsersResponse` no longer decode from or encode to JSON. Both are immutable and compare by value; `BannedUser` is no longer an `Equatable`, and its `copyWith` clears a nullable field passed as `null` instead of keeping it.
@@ -295,6 +295,7 @@
 
 - Added `CreateChannelData`, `UpdateChannelData` and `ChannelMemberData`; a member's channel role and custom data can be set when creating a channel, adding a member or inviting one.
 - Added `ChannelState.merge`.
+- Added `excludeExpiredBans` to `queryBannedUsers` on `StreamChatClient` and `Channel`, which leaves out bans whose expiry has passed.
 - Added `ChannelClientState.clearMessages`, which empties the loaded messages.
 - Added `MessageState.settled`, the failed state a message is left in when its request never finished.
 - Log records from the HTTP and token layers now reach the configured handler.

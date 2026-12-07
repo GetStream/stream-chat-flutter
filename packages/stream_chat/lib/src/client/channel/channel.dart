@@ -2485,12 +2485,14 @@ class Channel {
   /// [filter] replaces that default, so it has to name the channel itself to
   /// stay scoped to it.
   ///
-  /// The bans are ordered by [sort] and paged by [pagination], as in
+  /// The bans are ordered by [sort] and paged by [pagination], and expired
+  /// bans are left out if [excludeExpiredBans] is true, as in
   /// [StreamChatClient.queryBannedUsers].
   Future<Result<QueryBannedUsersResponse>> queryBannedUsers({
     BannedUserFilter? filter,
     List<BannedUserSort>? sort,
     PaginationParams? pagination,
+    bool excludeExpiredBans = false,
   }) {
     _checkInitialized();
     filter ??= .equal(BannedUserFilterField.channelCid, cid);
@@ -2498,6 +2500,7 @@ class Channel {
       filter: filter,
       sort: sort,
       pagination: pagination,
+      excludeExpiredBans: excludeExpiredBans,
     );
   }
 

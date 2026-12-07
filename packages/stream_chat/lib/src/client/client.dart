@@ -1325,6 +1325,9 @@ class StreamChatClient {
   /// [pagination], only the limit, the offset and the `createdAt*` bounds
   /// apply.
   ///
+  /// A ban whose expiry has passed still matches, unless [excludeExpiredBans]
+  /// is true.
+  ///
   /// See also:
   ///
   ///  * [Channel.queryBannedUsers], which fetches the bans on one channel.
@@ -1332,10 +1335,12 @@ class StreamChatClient {
     required BannedUserFilter filter,
     List<BannedUserSort>? sort,
     PaginationParams? pagination,
+    bool excludeExpiredBans = false,
   }) => _moderationRepository.queryBannedUsers(
     filter: filter,
     sort: sort,
     pagination: pagination,
+    excludeExpiredBans: excludeExpiredBans,
   );
 
   /// Searches the messages of the channels that match [filter].

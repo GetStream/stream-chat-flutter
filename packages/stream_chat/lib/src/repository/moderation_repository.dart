@@ -198,11 +198,13 @@ class ModerationRepository {
 
   /// Fetches the bans that match [filter].
   ///
-  /// The bans are ordered by [sort] and paged by [pagination].
+  /// The bans are ordered by [sort] and paged by [pagination]. If
+  /// [excludeExpiredBans] is true, bans whose expiry has passed are left out.
   Future<Result<QueryBannedUsersResponse>> queryBannedUsers({
     BannedUserFilter? filter,
     List<BannedUserSort>? sort,
     PaginationParams? pagination,
+    bool excludeExpiredBans = false,
   }) async {
     final result = await _api.queryBannedUsers(
       payload: api.QueryBannedUsersPayload(
@@ -214,6 +216,7 @@ class ModerationRepository {
         createdAtAfterOrEqual: pagination?.createdAtAfterOrEqual,
         createdAtBefore: pagination?.createdAtBefore,
         createdAtBeforeOrEqual: pagination?.createdAtBeforeOrEqual,
+        excludeExpiredBans: excludeExpiredBans,
       ),
     );
 

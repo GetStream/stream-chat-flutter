@@ -20,6 +20,7 @@ void main() {
           filterConditions: {
             'channel_cid': {r'$eq': _cid},
           },
+          excludeExpiredBans: false,
         ),
       ),
     ).called(1);
@@ -39,6 +40,32 @@ void main() {
           filterConditions: {
             'user_id': {r'$eq': 'banned-user'},
           },
+          excludeExpiredBans: false,
+        ),
+      ),
+    ).called(1);
+  });
+
+  test('Channel.queryBannedUsers passes the sort, page and expired-ban exclusion on to the query', () async {
+    final defaultApi = _defaultApi();
+    final channel = _channel(defaultApi);
+
+    await channel.queryBannedUsers(
+      sort: [BannedUserSort.desc(BannedUserSortField.createdAt)],
+      pagination: const PaginationParams(limit: 20, offset: 40),
+      excludeExpiredBans: true,
+    );
+
+    verify(
+      () => defaultApi.queryBannedUsers(
+        payload: const api.QueryBannedUsersPayload(
+          filterConditions: {
+            'channel_cid': {r'$eq': _cid},
+          },
+          sort: [api.SortParamRequest(field: 'created_at', direction: -1)],
+          limit: 20,
+          offset: 40,
+          excludeExpiredBans: true,
         ),
       ),
     ).called(1);

@@ -1202,7 +1202,8 @@ GROUPS = [
               bounds. v10 sent every `PaginationParams` field, but the endpoint's pager
               (`lib/core/types/pager.go`, `BansPager`) reads only those six, so dropping `next`, the `id_*`
               cursors, `idAround` and `createdAtAround` changes nothing the server does.
-              `exclude_expired_bans` is not exposed; adding it later is additive.
+            - **`excludeExpiredBans` is exposed** on both methods, a non-null `bool` defaulting to `false`, so
+              a caller can leave out bans whose expiry has passed. It is additive.
             """),
         risks=[
             '`BannedUser` is the type parameter for `BannedUserFilter` and `BannedUserSort`, whose fields read '
