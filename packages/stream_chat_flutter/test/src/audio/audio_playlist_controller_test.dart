@@ -152,6 +152,26 @@ void main() {
         verify(() => mockPlayer.stop()).called(1);
       });
 
+      test('updatePlaylist stops the player when the query names a different file', () async {
+        when(() => mockPlayer.stop()).thenAnswer((_) async {});
+        controller.value = controller.value.copyWith(
+          currentIndex: 0,
+          tracks: [
+            PlaylistTrack(
+              uri: Uri.parse('https://files.example.com/download?id=recording-a'),
+              position: const Duration(seconds: 3),
+              state: .playing,
+            ),
+          ],
+        );
+
+        await controller.updatePlaylist([
+          PlaylistTrack(uri: Uri.parse('https://files.example.com/download?id=recording-b')),
+        ]);
+
+        verify(() => mockPlayer.stop()).called(1);
+      });
+
       test('updatePlaylist keeps the track playing when only its URL query changes', () async {
         controller.value = controller.value.copyWith(
           currentIndex: 0,

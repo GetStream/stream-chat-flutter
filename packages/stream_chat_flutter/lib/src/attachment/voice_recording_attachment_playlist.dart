@@ -273,13 +273,12 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
   }
 
   // Asking for a transcript is offered only for a sent recording without one,
-  // in a channel that doesn't transcribe on its own, to a user who may ask.
+  // to a user who may ask.
   VoidCallback? _transcribeCallback(Attachment recording) {
     if (recording.voiceTranscript != null) return null;
 
     final channel = StreamChannel.maybeOf(context)?.channel;
     if (channel == null || channel.state == null) return null;
-    if (channel.config?.voiceTranscription ?? false) return null;
     if (!channel.canTranscribeVoiceMessage) return null;
 
     final message = widget.message;

@@ -84,7 +84,7 @@ class StreamVoiceTranscript extends StatelessWidget {
       ),
       AttachmentTranscript(:final text?) when !transcript.hasNoSpeech => _TranscriptText(
         transcript: transcript,
-        text: text,
+        text: text.trim(),
         showLanguages: showLanguages,
         style: style,
         characterLimit: characterLimit,
@@ -292,7 +292,7 @@ Future<void> showStreamVoiceTranscriptSheet({
                 controller: scrollController,
                 padding: .fromSTEB(spacing.md, 0, spacing.md, spacing.md),
                 child: Text(
-                  transcript.text ?? '',
+                  transcript.text?.trim() ?? '',
                   style: textTheme.bodyDefault.copyWith(color: colorScheme.textPrimary),
                 ),
               ),

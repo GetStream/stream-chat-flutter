@@ -43,12 +43,12 @@ void main() {
     expect(find.text('Transcribe'), findsNothing);
   });
 
-  testWidgets('does not offer to transcribe in a channel that transcribes on its own', (tester) async {
+  testWidgets('offers to transcribe a recording without one in a channel that transcribes on its own', (tester) async {
     final channel = _channel(config: ChannelConfig(voiceTranscription: true));
     await tester.pumpWidget(_wrap(channel, _playlist(_voiceMessage())));
     await tester.pump();
 
-    expect(find.text('Transcribe'), findsNothing);
+    expect(find.text('Transcribe'), findsOneWidget);
   });
 
   testWidgets('does not offer to transcribe without the capability', (tester) async {

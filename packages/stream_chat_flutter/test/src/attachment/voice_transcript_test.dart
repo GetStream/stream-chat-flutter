@@ -5,6 +5,12 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 import '../mocks.dart';
 
 void main() {
+  testWidgets('shows a transcript without the whitespace around it', (tester) async {
+    await tester.pumpWidget(_wrap(_transcript(text: ' See you at noon\n')));
+
+    expect(find.text('See you at noon'), findsOneWidget);
+  });
+
   testWidgets('shows a transcript under its header', (tester) async {
     await tester.pumpWidget(_wrap(_transcript(text: 'See you at noon')));
 

@@ -8,6 +8,17 @@ import 'package:stream_core_flutter/chat.dart';
 
 import 'audio_playlist_state.dart';
 
+// The query parameters a CDN signs an asset URL with. Signing it again changes
+// only these.
+const _signingParameters = {
+  'policy',
+  'expires',
+  'signature',
+  'key-pair-id',
+  'keyname',
+  'urlprefix',
+};
+
 /// {@template streamAudioPlaylistController}
 /// A controller for managing an audio playlist.
 /// {@endtemplate}
@@ -232,9 +243,15 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
     return true;
   }
 
-  // The file [uri] points at. The query is left out, as it can change between
-  // reads of the same message.
-  Uri _file(Uri uri) => uri.replace(query: '');
+  // The file [uri] points at: [uri] without the CDN parameters that sign it,
+  // which change between reads of the same message.
+  Uri _file(Uri uri) {
+    final query = {
+      for (final MapEntry(:key, :value) in uri.queryParametersAll.entries)
+        if (!_signingParameters.contains(key.toLowerCase())) key: value,
+    };
+    return uri.replace(queryParameters: query);
+  }
 
   @override
   void dispose() {
