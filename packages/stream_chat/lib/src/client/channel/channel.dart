@@ -2218,8 +2218,7 @@ class Channel {
     try {
       final transcribeResp = await _client.transcribeMessage(messageId);
 
-      final transcribed = transcribeResp.message;
-      if (transcribed != null) {
+      if (transcribeResp.message case final transcribed?) {
         final attachments = transcribed.attachments;
         final isPending = attachments.any((it) => it.voiceTranscript?.isPending ?? false);
         // A pending result could overwrite a transcript that arrived first.
