@@ -142,7 +142,9 @@ void main() {
 
     test('requests a transcript before the channel is initialized', () async {
       final message = Message(id: 'voice-note');
-      when(() => client.transcribeMessage(message.id)).thenAnswer((_) async => EmptyResponse());
+      when(
+        () => client.transcribeMessage(message.id),
+      ).thenAnswer((_) async => const Result.success(_transcribeResponse));
 
       await channel.transcribeMessage(message);
 
@@ -4665,7 +4667,7 @@ void main() {
 
       test('marks the recordings without a transcript as pending', () async {
         channel.state!.updateMessage(message);
-        final request = Completer<EmptyResponse>();
+        final request = Completer<Result<TranscribeMessageResponse>>();
         when(() => client.transcribeMessage(message.id)).thenAnswer(
           (_) => request.future,
         );
@@ -4674,7 +4676,7 @@ void main() {
 
         expect(transcriptsInState(message.id), [pending, transcribed, null]);
 
-        request.complete(EmptyResponse());
+        request.complete(const Result.success(_transcribeResponse));
         await response;
 
         verify(() => client.transcribeMessage(message.id)).called(1);
@@ -4682,14 +4684,13 @@ void main() {
 
       test('clears the pending transcripts if the request fails', () async {
         channel.state!.updateMessage(message);
-        when(() => client.transcribeMessage(message.id)).thenThrow(
-          apiException(),
+        when(() => client.transcribeMessage(message.id)).thenAnswer(
+          (_) async => Result.failure(apiException()),
         );
 
-        await expectLater(
-          channel.transcribeMessage(message),
-          throwsA(isA<StreamApiException>()),
-        );
+        final result = await channel.transcribeMessage(message);
+
+        expect(result.exceptionOrNull(), isA<StreamApiException>());
 
         expect(transcriptsInState(message.id), [null, transcribed, null]);
       });
@@ -4697,7 +4698,7 @@ void main() {
       test('marks the recordings of a loaded thread reply as pending', () async {
         final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
         channel.state!.updateMessage(reply);
-        final request = Completer<EmptyResponse>();
+        final request = Completer<Result<TranscribeMessageResponse>>();
         when(() => client.transcribeMessage(reply.id)).thenAnswer(
           (_) => request.future,
         );
@@ -4706,28 +4707,27 @@ void main() {
 
         expect(transcriptsInState(reply.id), [pending, transcribed, null]);
 
-        request.complete(EmptyResponse());
+        request.complete(const Result.success(_transcribeResponse));
         await response;
       });
 
       test('clears the pending transcripts of a thread reply if the request fails', () async {
         final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
         channel.state!.updateMessage(reply);
-        when(() => client.transcribeMessage(reply.id)).thenThrow(
-          apiException(),
+        when(() => client.transcribeMessage(reply.id)).thenAnswer(
+          (_) async => Result.failure(apiException()),
         );
 
-        await expectLater(
-          channel.transcribeMessage(reply),
-          throwsA(isA<StreamApiException>()),
-        );
+        final result = await channel.transcribeMessage(reply);
+
+        expect(result.exceptionOrNull(), isA<StreamApiException>());
 
         expect(transcriptsInState(reply.id), [null, transcribed, null]);
       });
 
       test('does not add a message that is not loaded', () async {
         when(() => client.transcribeMessage(message.id)).thenAnswer(
-          (_) async => EmptyResponse(),
+          (_) async => const Result.success(_transcribeResponse),
         );
 
         await channel.transcribeMessage(message);
@@ -4737,14 +4737,13 @@ void main() {
       });
 
       test('does not add a message that is not loaded if the request fails', () async {
-        when(() => client.transcribeMessage(message.id)).thenThrow(
-          apiException(),
+        when(() => client.transcribeMessage(message.id)).thenAnswer(
+          (_) async => Result.failure(apiException()),
         );
 
-        await expectLater(
-          channel.transcribeMessage(message),
-          throwsA(isA<StreamApiException>()),
-        );
+        final result = await channel.transcribeMessage(message);
+
+        expect(result.exceptionOrNull(), isA<StreamApiException>());
 
         expect(storedMessage(message.id), isNull);
       });
@@ -4753,7 +4752,7 @@ void main() {
         final done = message.copyWith(attachments: [message.attachments[1]]);
         channel.state!.updateMessage(done);
         when(() => client.transcribeMessage(done.id)).thenAnswer(
-          (_) async => EmptyResponse(),
+          (_) async => const Result.success(_transcribeResponse),
         );
 
         await channel.transcribeMessage(done);
@@ -7292,3 +7291,5 @@ void main() {
     });
   });
 }
+
+const _transcribeResponse = TranscribeMessageResponse(duration: '0.01ms');

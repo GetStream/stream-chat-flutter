@@ -178,6 +178,7 @@ void main() {
     expect(config.scheduledMessagesMaxPerUser, 100);
     expect(config.scheduledMessagesMinLeadTime, const Duration(minutes: 1));
     expect(config.scheduledMessagesMaxLeadTime, const Duration(days: 30));
+    expect(config.voiceTranscription, isTrue);
   });
 
   test('StreamChatClient.updateChannelPartial returns a null channel when the response has none', () async {
@@ -375,7 +376,7 @@ api.ChannelResponse _channelResponse({
     uploads: false,
     urlEnrichment: true,
     userMessageReminders: true,
-    voiceTranscription: false,
+    voiceTranscription: true,
   ),
   cooldown: cooldown,
   createdAt: DateTime.utc(2026),

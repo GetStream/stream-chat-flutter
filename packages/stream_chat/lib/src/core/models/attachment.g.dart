@@ -32,9 +32,10 @@ Attachment _$AttachmentFromJson(Map<String, dynamic> json) => Attachment(
       const [],
   originalWidth: (json['original_width'] as num?)?.toInt(),
   originalHeight: (json['original_height'] as num?)?.toInt(),
-  voiceTranscript: json['voice_transcript'] == null
-      ? null
-      : AttachmentTranscript.fromJson(json['voice_transcript'] as Map<String, dynamic>),
+  voiceTranscript: _$JsonConverterFromJson<Map<String, dynamic>, AttachmentTranscript>(
+    json['voice_transcript'],
+    const AttachmentTranscriptV1JsonConverter().fromJson,
+  ),
   custom: json['extra_data'] as Map<String, dynamic>? ?? const {},
   file: json['file'] == null ? null : AttachmentFile.fromJson(json['file'] as Map<String, dynamic>),
   uploadState: json['upload_state'] == null
@@ -64,10 +65,23 @@ Map<String, dynamic> _$AttachmentToJson(Attachment instance) => <String, dynamic
   'actions': ?instance.actions?.map(const ActionV1JsonConverter().toJson).toList(),
   'original_width': ?instance.originalWidth,
   'original_height': ?instance.originalHeight,
-  'voice_transcript': ?instance.voiceTranscript?.toJson(),
+  'voice_transcript': ?_$JsonConverterToJson<Map<String, dynamic>, AttachmentTranscript>(
+    instance.voiceTranscript,
+    const AttachmentTranscriptV1JsonConverter().toJson,
+  ),
   'file': ?instance.file?.toJson(),
   'upload_state': instance.uploadState.toJson(),
   'extra_data': instance.custom,
   'id': instance.id,
   'giphy': ?instance.giphy,
 };
+
+Value? _$JsonConverterFromJson<Json, Value>(
+  Object? json,
+  Value? Function(Json json) fromJson,
+) => json == null ? null : fromJson(json as Json);
+
+Json? _$JsonConverterToJson<Json, Value>(
+  Value? value,
+  Json? Function(Value value) toJson,
+) => value == null ? null : toJson(value);

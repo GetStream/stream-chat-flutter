@@ -122,8 +122,8 @@
 - `UserBlock` no longer decodes from or encodes to JSON and no longer extends `Equatable`, so `props` is removed; it still compares by value.
 - `UserBlock.blockedUser`, `userId`, `blockedUserId` and `createdAt` are required and non-nullable, and `UserBlock.copyWith` takes every field as a non-nullable value.
 - `StreamChatApi.user`'s blocking methods are removed; use `blockUser`, `unblockUser` and `getBlockedUsers` on `StreamChatClient` instead.
-- `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `MessageReminder` no longer decode from or encode to JSON.
-- `Moderation`, `ReactionGroup`, `Reaction`, `Location` and `MessageReminder` no longer extend `Equatable`, so `props` is removed; they still compare by value.
+- `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location`, `MessageReminder`, `AttachmentTranscript` and `TranscriptLanguage` no longer decode from or encode to JSON.
+- `Moderation`, `ReactionGroup`, `Reaction`, `Location`, `MessageReminder`, `AttachmentTranscript` and `TranscriptLanguage` no longer extend `Equatable`, so `props` is removed; they still compare by value.
 - `Action` compares by value instead of by identity.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
 - `StreamChatClient.updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing.
@@ -139,6 +139,8 @@
 - `queryReminders` takes `limit`, `next` and `prev` instead of `PaginationParams`.
 - `CreateReminderResponse`, `UpdateReminderResponse` and `QueryRemindersResponse` are immutable, compare by value, and their `duration` is non-nullable.
 - `MessageReminderResponse` and `StreamChatApi.reminders` are removed.
+- `transcribeMessage` on `StreamChatClient` and `Channel` returns a `Result<TranscribeMessageResponse>` instead of an `EmptyResponse`, and no longer throws.
+- `StreamChatApi.message.transcribeMessage` is removed; call `transcribeMessage` on `StreamChatClient` or `Channel` instead.
 - `ChannelModel.extraData` and `Member.extraData` are renamed `custom`, and so are `Channel.extraData`, `Channel.extraDataStream` (now `customStream`), and the `extraData` argument of the `Channel` constructor and of `StreamChatClient.channel`.
 - The channel and member values `custom` used to hold, such as `ChannelModel.hidden` and `Member.status`, are fields now: `custom` and `toJson` leave them out, and setting one through `custom` has no effect.
 - An entry of `ChannelModel.custom` or `Member.custom` named like one of the model's own fields stays in `custom` and leaves the field alone, and `toJson` leaves it out.
@@ -210,7 +212,7 @@
 - Added `User.deactivatedAt`, `deletedAt`, `shadowBanned`, `blockedUserIds` and `nameOrId`; the constructors and `copyWith` accept the new fields.
 - Added `ChannelModel.muted`, `blocked`, `truncatedBy`, `autoTranslationEnabled` and `autoTranslationLanguage`, and `Member.notificationsMuted`, `status`, `banFromFutureChannels`, `futureChannelBanExpires` and `deletedAt`; the constructors and `copyWith` accept the new fields.
 - Added `Message.cid`, `html`, `mml` and `deletedReplyCount`, and `Attachment.giphy`.
-- Added `copyWith` to `Moderation` and `Action`.
+- Added `copyWith` to `Moderation`, `Action`, `AttachmentTranscript` and `TranscriptLanguage`.
 - Added a `prev` argument to `queryPolls`, `queryPollVotes` and `queryReminders`, and a `prev` cursor on their responses, for paging backwards.
 
 🔒 Security

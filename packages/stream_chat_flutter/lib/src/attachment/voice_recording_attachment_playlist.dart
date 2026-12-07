@@ -290,13 +290,11 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
   }
 
   Future<void> _transcribe(Channel channel, Message message) async {
-    try {
-      await channel.transcribeMessage(message);
-    } catch (_) {
-      if (!mounted) return;
-      final messenger = StreamSnackbarMessenger.maybeOf(context);
-      final error = context.translations.transcribeVoiceMessageError;
-      messenger?.show(StreamSnackbar(message: Text(error), variant: .error));
-    }
+    final result = await channel.transcribeMessage(message);
+    if (result is! Failure || !mounted) return;
+
+    final messenger = StreamSnackbarMessenger.maybeOf(context);
+    final error = context.translations.transcribeVoiceMessageError;
+    messenger?.show(StreamSnackbar(message: Text(error), variant: .error));
   }
 }

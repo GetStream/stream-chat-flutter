@@ -2288,7 +2288,7 @@ class Channel {
   /// When [message] is loaded in this channel's state, its recordings without
   /// a transcript are marked as pending there right away, and the message is
   /// put back to [message] if the request fails.
-  Future<EmptyResponse> transcribeMessage(Message message) async {
+  Future<Result<TranscribeMessageResponse>> transcribeMessage(Message message) async {
     final messageId = message.id;
 
     const pending = AttachmentTranscript(status: .pending);
@@ -2302,14 +2302,11 @@ class Channel {
     // Only a message already loaded in this channel is updated.
     state?.updateMessage(updatedMessage, upsert: false);
 
-    try {
-      final transcribeResp = await _client.transcribeMessage(messageId);
-      return transcribeResp;
-    } catch (_) {
-      // Reset the message if the request fails.
-      state?.replaceMessage(message);
-      rethrow;
-    }
+    final result = await _client.transcribeMessage(messageId);
+    // Reset the message if the request fails.
+    if (result is Failure) state?.replaceMessage(message);
+
+    return result;
   }
 
   /// Creates a new channel.

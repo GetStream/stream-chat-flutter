@@ -94,6 +94,7 @@ import '../core/models/response/remove_user_group_members_response.dart';
 import '../core/models/response/search_roles_response.dart';
 import '../core/models/response/search_user_groups_response.dart';
 import '../core/models/response/show_channel_response.dart';
+import '../core/models/response/transcribe_message_response.dart';
 import '../core/models/response/unblock_user_response.dart';
 import '../core/models/response/update_channel_partial_response.dart';
 import '../core/models/response/update_member_partial_response.dart';
@@ -114,6 +115,7 @@ import '../repository/app_settings_repository.dart';
 import '../repository/channels_repository.dart';
 import '../repository/devices_repository.dart';
 import '../repository/general_repository.dart';
+import '../repository/messages_repository.dart';
 import '../repository/moderation_repository.dart';
 import '../repository/polls_repository.dart';
 import '../repository/reminders_repository.dart';
@@ -227,6 +229,7 @@ class StreamChatClient {
     _usersRepository = UsersRepository(api);
     _pollsRepository = PollsRepository(api);
     _remindersRepository = RemindersRepository(api);
+    _messagesRepository = MessagesRepository(api);
     _generalRepository = GeneralRepository(api);
     _moderationRepository = ModerationRepository(api);
     _channelsRepository = ChannelsRepository(api);
@@ -276,6 +279,7 @@ class StreamChatClient {
   late final UsersRepository _usersRepository;
   late final PollsRepository _pollsRepository;
   late final RemindersRepository _remindersRepository;
+  late final MessagesRepository _messagesRepository;
   late final GeneralRepository _generalRepository;
   late final ModerationRepository _moderationRepository;
   late final ChannelsRepository _channelsRepository;
@@ -2192,8 +2196,17 @@ class StreamChatClient {
 
   /// Transcribes the voice recordings in the message with [messageId].
   ///
-  /// {@macro transcribeMessage}
-  Future<EmptyResponse> transcribeMessage(String messageId) => _chatApi.message.transcribeMessage(messageId);
+  /// {@template transcribeMessage}
+  /// Completes before the transcripts are ready, which later arrive on each
+  /// recording's [Attachment.voiceTranscript]. Recordings that already have a
+  /// transcript, including a failed one, are skipped.
+  ///
+  /// Fails if voice transcription is not enabled for the app, or if the
+  /// message is not a regular message or reply with a voice recording.
+  /// {@endtemplate}
+  Future<Result<TranscribeMessageResponse>> transcribeMessage(String messageId) {
+    return _messagesRepository.transcribeMessage(messageId);
+  }
 
   /// Creates a draft for the given [channelId] of type [channelType].
   Future<CreateDraftResponse> createDraft(
