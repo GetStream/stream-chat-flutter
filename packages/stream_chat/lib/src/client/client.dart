@@ -2201,7 +2201,7 @@ class StreamChatClient {
   /// recording's [Attachment.voiceTranscript]. Recordings that already have a
   /// transcript, including a failed one, are skipped.
   ///
-  /// Fails if voice transcription is not enabled for the app, or if the
+  /// Throws if voice transcription is not enabled for the app, or if the
   /// message is not a regular message or reply with a voice recording.
   /// {@endtemplate}
   Future<Result<TranscribeMessageResponse>> transcribeMessage(String messageId) {
