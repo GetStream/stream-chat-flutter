@@ -7,6 +7,7 @@
 🐞 Fixed
 
 - Fixed `ChannelClientState.replaceMessage` adding a message the state didn't have, which a failed reaction could do.
+- Fixed connecting with a `Token.development` token, or any token with padded segments, failing with `jose` 0.3.7 and later.
 
 ## 10.8.0
 
