@@ -11,6 +11,8 @@ import 'package:synchronized/synchronized.dart';
 import '../../../stream_chat.dart';
 import '../../core/error/stream_chat_exception.dart';
 import '../../repository/mapper/result_mapper.dart';
+import '../attachment/attachment_uploader.dart';
+import '../attachment/message_attachment_uploader.dart';
 
 /// The maximum time the incoming [EventType.typingStart] event is valid before
 /// a [EventType.typingStop] event is emitted automatically.
@@ -613,145 +615,82 @@ class Channel {
   // Whether the channel is successfully initialized and not disposed.
   bool get _isInitialized => _initializedCompleter.isCompleted && state != null;
 
-  final _cancelableAttachmentUploadRequest = <String, CancelToken>{};
-  final _messageAttachmentsUploadCompleter = <String, Completer<Message>>{};
+  late final _attachmentUploader = ChannelAttachmentUploader(
+    client: _client,
+    channelId: id!,
+    channelType: type,
+  );
 
-  /// Cancels [attachmentId] upload request. Throws exception if the request
-  /// hasn't even started yet, Already completed or Already cancelled.
+  // The attachment upload running for each message.
+  final _attachmentUploads = <String, MessageAttachmentsUpload>{};
+
+  /// Cancels the upload of [attachmentId] and removes it from its message.
   ///
-  /// Optionally, provide a [reason] for the cancellation.
+  /// It covers the attachments of a message being sent or updated in this
+  /// channel. The uploads of a scheduled message stop when it is deleted.
+  ///
+  /// A [reason] can be given for the cancellation.
+  ///
+  /// Throws a [StateError] if the attachment isn't uploading or waiting to
+  /// upload.
   void cancelAttachmentUpload(
     String attachmentId, {
     String? reason,
   }) {
-    final cancelToken = _cancelableAttachmentUploadRequest[attachmentId];
-    if (cancelToken == null) {
-      throw StateError(
-        "Upload request for attachment '$attachmentId' hasn't started yet, or has already completed.",
-      );
+    for (final upload in _attachmentUploads.values) {
+      final canceled = upload.cancelAttachment(attachmentId, reason: reason);
+      if (canceled) return;
     }
-    if (cancelToken.isCancelled) {
-      throw StateError("Upload request for attachment '$attachmentId' was already cancelled.");
-    }
-    cancelToken.cancel(reason);
+
+    throw StateError(
+      "Upload request for attachment '$attachmentId' hasn't started yet, or has already completed.",
+    );
   }
 
   /// Retries the failed [attachmentId] upload request.
-  Future<void> retryAttachmentUpload(String messageId, String attachmentId) =>
-      _uploadAttachments(messageId, [attachmentId]);
+  ///
+  /// Does nothing while the attachments of [messageId] upload.
+  Future<void> retryAttachmentUpload(String messageId, String attachmentId) async {
+    if (_attachmentUploads.containsKey(messageId)) return;
 
-  Future<void> _uploadAttachments(
-    String messageId,
-    Iterable<String> attachmentIds,
-  ) {
-    var message = _findMessageInLocalState(messageId);
+    final message = _findMessageInLocalState(messageId);
+    if (message == null) throw const StreamClientException(message: 'Error, Message not found');
 
-    if (message == null) {
-      throw const StreamClientException(message: 'Error, Message not found');
+    try {
+      await _uploadAttachments(message, attachmentIds: [attachmentId]);
+    } on StreamChatException catch (error) {
+      // Stopped by a newer call for the message, or its deletion.
+      if (error == _messageCancelled || error == _messageDeleted) return;
+      rethrow;
+    }
+  }
+
+  // Uploads the attachments of [message] not uploaded yet, or only
+  // [attachmentIds], with their progress on it, and resolves to how the
+  // upload ended.
+  //
+  // Throws the cancel reason if canceled, even after they finished.
+  Future<MessageAttachmentsUploadResult> _uploadAttachments(
+    Message message, {
+    Iterable<String>? attachmentIds,
+  }) async {
+    final upload = _attachmentUploader.uploadMessageAttachments(
+      message,
+      attachmentIds: attachmentIds,
+      // A message deleted mid-upload is left out of the state.
+      onUpdated: (it) => state?.updateMessage(it, upsert: false),
+    );
+
+    _attachmentUploads[message.id] = upload;
+    final result = await upload.result;
+
+    // Canceled by a deletion or a newer call for the message.
+    if (!identical(_attachmentUploads[message.id], upload)) {
+      throw upload.cancelReason ?? _messageCancelled;
     }
 
-    final attachments = message.attachments.where((it) {
-      if (it.uploadState.isSuccess) return false;
-      return attachmentIds.contains(it.id);
-    });
-
-    if (attachments.isEmpty) {
-      _logger.d(() => 'No attachments available to upload');
-      if (message.attachments.every((it) => it.uploadState.isSuccess)) {
-        _messageAttachmentsUploadCompleter.remove(messageId)?.complete(message);
-      }
-      return Future.value();
-    }
-
-    _logger.d(() => 'Found ${attachments.length} attachments');
-
-    void updateAttachment(Attachment attachment, {bool remove = false}) {
-      final index = message!.attachments.indexWhere(
-        (it) => it.id == attachment.id,
-      );
-      if (index != -1) {
-        // update or remove attachment from message.
-        final List<Attachment> newAttachments;
-        if (remove) {
-          newAttachments = [...message!.attachments]..removeAt(index);
-        } else {
-          newAttachments = [...message!.attachments]..[index] = attachment;
-        }
-
-        final updatedMessage = message!.copyWith(attachments: newAttachments);
-        // A message deleted mid-upload is left out of the state.
-        state?.updateMessage(updatedMessage, upsert: false);
-        // updating original message for next iteration
-        message = message!.merge(updatedMessage);
-      }
-    }
-
-    return Future.wait(
-      attachments.map((it) async {
-        _logger.d(() => 'Uploading ${it.id} attachment...');
-
-        final throttledUpdateAttachment = updateAttachment.throttled(
-          const Duration(milliseconds: 500),
-        );
-
-        void onSendProgress(int sent, int total) {
-          throttledUpdateAttachment([
-            it.copyWith(
-              uploadState: UploadState.inProgress(uploaded: sent, total: total),
-            ),
-          ]);
-        }
-
-        final cancelToken = CancelToken();
-        _cancelableAttachmentUploadRequest[it.id] = cancelToken;
-
-        final isImage = it.type == AttachmentType.image;
-        final upload = isImage ? sendImage : sendFile;
-
-        final result = await upload(
-          it.file!,
-          onSendProgress: onSendProgress,
-          cancelToken: cancelToken,
-          extraData: it.custom,
-        );
-
-        throttledUpdateAttachment.cancel();
-        _cancelableAttachmentUploadRequest.remove(it.id);
-
-        if (result case Success(data: final uploaded)) {
-          _logger.d(() => 'Attachment ${it.id} uploaded successfully...');
-          updateAttachment(
-            it.copyWith(
-              imageUrl: isImage ? uploaded.fileUrl : null,
-              assetUrl: isImage ? null : uploaded.fileUrl,
-              thumbUrl: uploaded.thumbUrl,
-              uploadState: const UploadState.success(),
-            ),
-          );
-          return;
-        }
-
-        if (result case Failure(error: StreamNetworkException(isCancelled: true))) {
-          _logger.d(() => 'Attachment ${it.id} upload cancelled');
-          updateAttachment(it, remove: true);
-          return;
-        }
-
-        if (result case Failure(:final error, :final stackTrace)) {
-          _logger.e(() => 'error uploading the attachment', error: error, stackTrace: stackTrace);
-          updateAttachment(it.copyWith(uploadState: UploadState.failed(error: error.toString())));
-        }
-      }),
-    ).whenComplete(() {
-      final completer = _messageAttachmentsUploadCompleter.remove(messageId);
-      if (completer == null || completer.isCompleted) return;
-
-      // Always complete with the latest message view so callers can decide
-      // success vs. partial failure by inspecting per-attachment upload
-      // states. Cancellation is still surfaced via `completeError` from the
-      // sendMessage/updateMessage/deleteMessage entry points.
-      completer.complete(message);
-    });
+    _attachmentUploads.remove(message.id);
+    return result;
   }
 
   Message? _findMessageInLocalState(String messageId) {
@@ -781,9 +720,8 @@ class Channel {
     // Clean up stale error messages before sending a new message.
     state?.cleanUpStaleErrorMessages();
 
-    // Cancelling previous completer in case it's called again in the process
-    // Eg. Updating the message while the previous call is in progress.
-    _messageAttachmentsUploadCompleter.remove(message.id)?.completeError(_messageCancelled);
+    // Stops the attachment upload of an earlier call for the message.
+    _attachmentUploads.remove(message.id)?.cancel(reason: _messageCancelled);
 
     final quotedMessage = state!.messages.firstWhereOrNull(
       (m) => m.id == message.quotedMessageId,
@@ -806,19 +744,13 @@ class Channel {
 
     final result = await _runCatching(failureMessage: 'Failed to send the message', () async {
       if (message.attachments.any((it) => !it.uploadState.isSuccess)) {
-        final attachmentsUploadCompleter = Completer<Message>();
-        _messageAttachmentsUploadCompleter[message.id] = attachmentsUploadCompleter;
-
-        _uploadAttachments(
-          message.id,
-          message.attachments.map((it) => it.id),
-        );
-
+        final result = await _uploadAttachments(message);
         // ignore: parameter_assignments
-        message = await attachmentsUploadCompleter.future;
+        message = result.message;
 
         // Fail the whole message if any attachment failed to upload
-        if (message.attachments.where((it) => it.uploadState.isFailed) case final failed when failed.isNotEmpty) {
+        if (result is MessageAttachmentsUploadFailed) {
+          final failed = message.attachments.where((it) => it.uploadState.isFailed);
           throw StreamClientException(message: _uploadFailureMessage(failed));
         }
       }
@@ -893,15 +825,29 @@ class Channel {
   /// no longer listed, it arrives in this channel like any other message, and
   /// [ScheduleMessageResponse.scheduledMessage] is null.
   ///
+  /// The attachments of [message] not uploaded yet are uploaded first. If one
+  /// fails, its [Attachment.uploadState] is failed and the message stays
+  /// listed as failed.
+  ///
   /// Also stops the current user's typing.
   ///
   /// Throws a [StreamChatException] if the request fails. If it fails in a
-  /// way that can be retried, the message stays listed as failed with
-  /// [ScheduledMessageFailureReason.requestFailed].
+  /// way that can be retried, the message stays listed as failed with a
+  /// [ScheduledMessageSchedulingFailed].
   ///
-  /// Throws an [ArgumentError] if [scheduledAt] is not in the future, or if an
-  /// attachment of [message] is not uploaded yet. A message to send right
-  /// away goes through [sendMessage].
+  /// Throws a [ScheduledMessageRefusedError] without making the request when
+  /// [message] is a command in a channel that has commands, or quotes a
+  /// deleted message. The same error is thrown when [scheduledAt] passes
+  /// before it is scheduled and sending [message] right away is refused, for
+  /// example in a frozen channel.
+  ///
+  /// Throws an [ArgumentError] if [scheduledAt] is not in the future. A
+  /// message to send right away goes through [sendMessage].
+  ///
+  /// Throws a [StreamChatException] if an attachment fails to upload, or if its
+  /// upload is stopped, such as by [StreamChatClient.deleteScheduledMessage].
+  ///
+  /// Throws a [StateError] if no user is connected.
   Future<ScheduleMessageResponse> scheduleMessage(
     Message message, {
     required DateTime scheduledAt,
@@ -951,9 +897,8 @@ class Channel {
 
     _keyStrokeHandler.cancel();
 
-    // Cancelling previous completer in case it's called again in the process
-    // Eg. Updating the message while the previous call is in progress.
-    _messageAttachmentsUploadCompleter.remove(message.id)?.completeError(_messageCancelled);
+    // Stops the attachment upload of an earlier call for the message.
+    _attachmentUploads.remove(message.id)?.cancel(reason: _messageCancelled);
 
     // ignore: parameter_assignments
     message = message.copyWith(
@@ -971,19 +916,13 @@ class Channel {
 
     final result = await _runCatching(failureMessage: 'Failed to update the message', () async {
       if (message.attachments.any((it) => !it.uploadState.isSuccess)) {
-        final attachmentsUploadCompleter = Completer<Message>();
-        _messageAttachmentsUploadCompleter[message.id] = attachmentsUploadCompleter;
-
-        _uploadAttachments(
-          message.id,
-          message.attachments.map((it) => it.id),
-        );
-
+        final result = await _uploadAttachments(message);
         // ignore: parameter_assignments
-        message = await attachmentsUploadCompleter.future;
+        message = result.message;
 
         // Fail the whole message if any attachment failed to upload
-        if (message.attachments.where((it) => it.uploadState.isFailed) case final failed when failed.isNotEmpty) {
+        if (result is MessageAttachmentsUploadFailed) {
+          final failed = message.attachments.where((it) => it.uploadState.isFailed);
           throw StreamClientException(message: _uploadFailureMessage(failed));
         }
       }
@@ -1042,9 +981,8 @@ class Channel {
   }) async {
     _checkInitialized();
 
-    // Cancelling previous completer in case it's called again in the process
-    // Eg. Updating the message while the previous call is in progress.
-    _messageAttachmentsUploadCompleter.remove(message.id)?.completeError(_messageCancelled);
+    // Stops the attachment upload of an earlier call for the message.
+    _attachmentUploads.remove(message.id)?.cancel(reason: _messageCancelled);
 
     // ignore: parameter_assignments
     message = message.copyWith(
@@ -1214,14 +1152,8 @@ class Channel {
     state?.deleteMessage(deletedMessage, hardDelete: true);
 
     // Stopping the attachment uploads still running for the message, and the
-    // `sendMessage` or `updateMessage` waiting for them to complete.
-    for (final attachment in message.attachments) {
-      final cancelToken = _cancelableAttachmentUploadRequest[attachment.id];
-      if (cancelToken == null || cancelToken.isCancelled) continue;
-      cancelToken.cancel();
-    }
-    final completer = _messageAttachmentsUploadCompleter.remove(message.id);
-    completer?.completeError(_messageDeleted);
+    // `sendMessage` or `updateMessage` waiting for them.
+    _attachmentUploads.remove(message.id)?.cancel(reason: _messageDeleted);
 
     // Nothing else reports the deletion of a message that only exists locally.
     _client.handleEvent(
@@ -1751,7 +1683,7 @@ class Channel {
     );
   }
 
-  /// Creates a reminder on the message with the id [messageId].
+  /// Creates a reminder on message [messageId].
   ///
   /// The reminder is due at [remindAt]. Without it, the reminder is a bookmark,
   /// which is never due.
@@ -1768,7 +1700,7 @@ class Channel {
     );
   }
 
-  /// Updates the reminder on the message with the id [messageId].
+  /// Updates the reminder on message [messageId].
   ///
   /// The reminder becomes due at [remindAt]. Without it, the reminder becomes a
   /// bookmark, which is never due.
@@ -1785,7 +1717,7 @@ class Channel {
     );
   }
 
-  /// Deletes the reminder on the message with the id [messageId].
+  /// Deletes the reminder on message [messageId].
   ///
   /// Throws a [StateError] if this channel is not initialized.
   Future<Result<DeleteReminderResponse>> deleteReminder(String messageId) {
@@ -2332,6 +2264,52 @@ class Channel {
   /// Up to [limit] reactions are returned, after skipping the first [offset].
   Future<Result<GetReactionsResponse>> getReactions(String messageId, {int? limit, int? offset}) =>
       _client.getReactions(messageId, limit: limit, offset: offset);
+
+  // The marks this channel is sending or has sent, by message id and type.
+  final _sentMarks = <(String, MessageMarkType)>{};
+
+  /// Marks [message] with [type] for the current user, at most once.
+  ///
+  /// Returns `null` without sending anything if [MessageRules.canMark] is
+  /// false, or if this channel already marked [message] with [type] or is
+  /// marking it.
+  ///
+  /// The mark appears in [Message.ownMarks] once [EventType.messageMarkAdded]
+  /// arrives for it.
+  ///
+  /// If the request fails, the result is a failure and the next call tries
+  /// again.
+  ///
+  /// ```dart
+  /// await channel.markMessage(message, MessageMarkType.played);
+  /// ```
+  ///
+  /// See also:
+  ///
+  ///  * [StreamChatClient.sendMessageMark], which sends a mark without these
+  ///    checks.
+  Future<Result<SendMessageMarkResponse>?> markMessage(Message message, MessageMarkType type) async {
+    if (!MessageRules.canMark(message, this, type)) return null;
+
+    final mark = (message.id, type);
+    if (!_sentMarks.add(mark)) return null;
+
+    final result = await _client.sendMessageMark(message.id, type);
+    if (result is Failure) _sentMarks.remove(mark);
+
+    return result;
+  }
+
+  /// Returns the page of marks the [query] asks for, newest first.
+  ///
+  /// Only the author of the message can query its marks; for anyone else the
+  /// result is a failure.
+  ///
+  /// Throws a [StateError] if this channel is not initialized.
+  Future<Result<QueryMessageMarksResponse>> queryMessageMarks(MessageMarksQuery query) {
+    _checkInitialized();
+    return _client.queryMessageMarks(query);
+  }
 
   /// Fetches messages of this channel by their ids.
   ///

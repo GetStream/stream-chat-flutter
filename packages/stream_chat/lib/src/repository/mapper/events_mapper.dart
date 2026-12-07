@@ -19,6 +19,7 @@ import '../../core/models/events/user_events.dart';
 import 'channels_mapper.dart';
 import 'drafts_mapper.dart';
 import 'event_users_mapper.dart';
+import 'marks_mapper.dart';
 import 'messages_mapper.dart';
 import 'polls_mapper.dart';
 import 'reactions_mapper.dart';
@@ -266,6 +267,18 @@ extension WSEventMapper on api.WSEvent {
         user: event.user?.toModel(),
         lastDeliveredAt: event.lastDeliveredAt,
         lastDeliveredMessageId: event.lastDeliveredMessageId,
+        createdAt: event.createdAt,
+        custom: event.custom,
+        isLocal: false,
+      ),
+      final api.MessageMarkAddedEvent event => MessageMarkAddedEvent(
+        cid: event.cid,
+        channelId: event.channelId,
+        channelType: event.channelType,
+        mark: event.mark.toModel(),
+        messageId: event.messageId,
+        parentId: event.parentId,
+        user: event.user?.toModel(),
         createdAt: event.createdAt,
         custom: event.custom,
         isLocal: false,

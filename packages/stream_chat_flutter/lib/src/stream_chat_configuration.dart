@@ -160,8 +160,10 @@ class StreamChatConfigurationData {
     ReactionIconResolver? reactionIconResolver,
     bool? enforceUniqueReactions,
     bool draftMessagesEnabled = true,
+    bool scheduledMessagesEnabled = true,
     MessagePreviewFormatter? messagePreviewFormatter,
     StreamImageCDN imageCDN = const StreamImageCDN(),
+    StreamLinkHandler linkHandler = const StreamLinkHandler(),
     List<StreamAttachmentWidgetBuilder>? attachmentBuilders,
     StreamReactionsType? reactionType,
     StreamReactionsPosition? reactionPosition,
@@ -172,8 +174,10 @@ class StreamChatConfigurationData {
       reactionIconResolver: reactionIconResolver ?? const DefaultReactionIconResolver(),
       enforceUniqueReactions: enforceUniqueReactions ?? false,
       draftMessagesEnabled: draftMessagesEnabled,
+      scheduledMessagesEnabled: scheduledMessagesEnabled,
       messagePreviewFormatter: messagePreviewFormatter ?? MessagePreviewFormatter(),
       imageCDN: imageCDN,
+      linkHandler: linkHandler,
       attachmentBuilders: attachmentBuilders,
       reactionType: reactionType,
       reactionPosition: reactionPosition,
@@ -186,8 +190,10 @@ class StreamChatConfigurationData {
     required this.reactionIconResolver,
     required this.enforceUniqueReactions,
     required this.draftMessagesEnabled,
+    required this.scheduledMessagesEnabled,
     required this.messagePreviewFormatter,
     required this.imageCDN,
+    required this.linkHandler,
     required this.attachmentBuilders,
     required this.messageListViewConfiguration,
     required this.messageTranslation,
@@ -201,8 +207,10 @@ class StreamChatConfigurationData {
     ReactionIconResolver? reactionIconResolver,
     bool? enforceUniqueReactions,
     bool? draftMessagesEnabled,
+    bool? scheduledMessagesEnabled,
     MessagePreviewFormatter? messagePreviewFormatter,
     StreamImageCDN? imageCDN,
+    StreamLinkHandler? linkHandler,
     List<StreamAttachmentWidgetBuilder>? attachmentBuilders,
     StreamReactionsType? reactionType,
     StreamReactionsPosition? reactionPosition,
@@ -213,8 +221,10 @@ class StreamChatConfigurationData {
       reactionIconResolver: reactionIconResolver ?? this.reactionIconResolver,
       enforceUniqueReactions: enforceUniqueReactions ?? this.enforceUniqueReactions,
       draftMessagesEnabled: draftMessagesEnabled ?? this.draftMessagesEnabled,
+      scheduledMessagesEnabled: scheduledMessagesEnabled ?? this.scheduledMessagesEnabled,
       messagePreviewFormatter: messagePreviewFormatter ?? this.messagePreviewFormatter,
       imageCDN: imageCDN ?? this.imageCDN,
+      linkHandler: linkHandler ?? this.linkHandler,
       attachmentBuilders: attachmentBuilders ?? this.attachmentBuilders,
       reactionType: reactionType ?? this.reactionType,
       reactionPosition: reactionPosition ?? this.reactionPosition,
@@ -227,6 +237,13 @@ class StreamChatConfigurationData {
   ///
   /// Defaults to False.
   final bool draftMessagesEnabled;
+
+  /// Whether [StreamChannelPage] and [StreamThreadPage] offer scheduling.
+  ///
+  /// When true, they show a banner of scheduled messages above the composer
+  /// and schedule the message on a long press of send, where the current user
+  /// can schedule messages. Defaults to true.
+  final bool scheduledMessagesEnabled;
 
   /// The resolver used to convert reaction types into [StreamEmojiContent]
   /// models and to provide the list of supported/default reaction types.
@@ -248,6 +265,14 @@ class StreamChatConfigurationData {
   /// Defaults to [StreamImageCDN], which supports Stream's own CDN.
   /// Extend [StreamImageCDN] to customize behavior for a custom CDN.
   final StreamImageCDN imageCDN;
+
+  /// The [StreamLinkHandler] that opens the links users tap.
+  ///
+  /// Covers links in message text, link previews, file attachments and AI
+  /// replies. A link-tap callback set on a widget, such as
+  /// [StreamMessageListView.onMessageLinkTap], is used instead. Defaults to a
+  /// [StreamLinkHandler] that opens [StreamLinkHandler.defaultSchemes].
+  final StreamLinkHandler linkHandler;
 
   /// Custom attachment builders for rendering attachment widgets in messages.
   ///

@@ -18,6 +18,7 @@ mixin _$TextContentParameters {
   List<String>? get harmLabels;
   String? get labelOperator;
   Map<String, String>? get llmHarmLabels;
+  List<String>? get severities;
   String? get severity;
   int? get textLength;
   String? get textLengthOperator;
@@ -51,6 +52,10 @@ mixin _$TextContentParameters {
               other.llmHarmLabels,
               llmHarmLabels,
             ) &&
+            const DeepCollectionEquality().equals(
+              other.severities,
+              severities,
+            ) &&
             (identical(other.severity, severity) || other.severity == severity) &&
             (identical(other.textLength, textLength) || other.textLength == textLength) &&
             (identical(other.textLengthOperator, textLengthOperator) ||
@@ -65,6 +70,7 @@ mixin _$TextContentParameters {
     const DeepCollectionEquality().hash(harmLabels),
     labelOperator,
     const DeepCollectionEquality().hash(llmHarmLabels),
+    const DeepCollectionEquality().hash(severities),
     severity,
     textLength,
     textLengthOperator,
@@ -72,7 +78,7 @@ mixin _$TextContentParameters {
 
   @override
   String toString() {
-    return 'TextContentParameters(blocklistMatch: $blocklistMatch, containsUrl: $containsUrl, harmLabels: $harmLabels, labelOperator: $labelOperator, llmHarmLabels: $llmHarmLabels, severity: $severity, textLength: $textLength, textLengthOperator: $textLengthOperator)';
+    return 'TextContentParameters(blocklistMatch: $blocklistMatch, containsUrl: $containsUrl, harmLabels: $harmLabels, labelOperator: $labelOperator, llmHarmLabels: $llmHarmLabels, severities: $severities, severity: $severity, textLength: $textLength, textLengthOperator: $textLengthOperator)';
   }
 }
 
@@ -89,6 +95,7 @@ abstract mixin class $TextContentParametersCopyWith<$Res> {
     List<String>? harmLabels,
     String? labelOperator,
     Map<String, String>? llmHarmLabels,
+    List<String>? severities,
     String? severity,
     int? textLength,
     String? textLengthOperator,
@@ -112,6 +119,7 @@ class _$TextContentParametersCopyWithImpl<$Res> implements $TextContentParameter
     Object? harmLabels = freezed,
     Object? labelOperator = freezed,
     Object? llmHarmLabels = freezed,
+    Object? severities = freezed,
     Object? severity = freezed,
     Object? textLength = freezed,
     Object? textLengthOperator = freezed,
@@ -138,6 +146,10 @@ class _$TextContentParametersCopyWithImpl<$Res> implements $TextContentParameter
             ? _self.llmHarmLabels
             : llmHarmLabels // ignore: cast_nullable_to_non_nullable
                   as Map<String, String>?,
+        severities: freezed == severities
+            ? _self.severities
+            : severities // ignore: cast_nullable_to_non_nullable
+                  as List<String>?,
         severity: freezed == severity
             ? _self.severity
             : severity // ignore: cast_nullable_to_non_nullable

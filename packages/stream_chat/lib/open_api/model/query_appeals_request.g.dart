@@ -8,6 +8,7 @@ part of 'query_appeals_request.dart';
 
 QueryAppealsRequest _$QueryAppealsRequestFromJson(Map<String, dynamic> json) => QueryAppealsRequest(
   filter: json['filter'] as Map<String, dynamic>?,
+  includeCount: json['include_count'] as bool?,
   limit: (json['limit'] as num?)?.toInt(),
   next: json['next'] as String?,
   prev: json['prev'] as String?,
@@ -18,6 +19,7 @@ Map<String, dynamic> _$QueryAppealsRequestToJson(
   QueryAppealsRequest instance,
 ) => <String, dynamic>{
   'filter': instance.filter,
+  'include_count': instance.includeCount,
   'limit': instance.limit,
   'next': instance.next,
   'prev': instance.prev,

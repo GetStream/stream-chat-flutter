@@ -16,6 +16,7 @@ CreateBlockListRequest _$CreateBlockListRequestFromJson(
   name: json['name'] as String,
   team: json['team'] as String?,
   type: json['type'] as CreateBlockListRequestType?,
+  validate: json['validate'] as bool?,
   words: (json['words'] as List<dynamic>).map((e) => e as String).toList(),
 );
 
@@ -29,5 +30,6 @@ Map<String, dynamic> _$CreateBlockListRequestToJson(
   'name': instance.name,
   'team': instance.team,
   'type': instance.type,
+  'validate': instance.validate,
   'words': instance.words,
 };

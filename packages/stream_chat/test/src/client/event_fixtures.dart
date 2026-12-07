@@ -242,6 +242,8 @@ final generatedEventScheduledMessage = api.ScheduledMessageResponse(
     cid: 'messaging:general',
     id: 'general',
     image: 'https://example.com/general.png',
+    memberCount: 0,
+    members: [],
     name: 'General',
     type: 'messaging',
   ),
@@ -281,7 +283,6 @@ ScheduledMessage expectedEventScheduledMessage() => ScheduledMessage(
   ),
   scheduledAt: DateTime.utc(2026, 2),
   status: ScheduledMessageStatus.failed,
-  failureReason: const ScheduledMessageFailureReason('channel_frozen'),
   createdAt: DateTime.utc(2026, 1, 5),
   updatedAt: DateTime.utc(2026, 1, 6),
 );

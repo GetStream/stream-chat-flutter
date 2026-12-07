@@ -20,6 +20,7 @@ class ClosedCaptionRuleParameters with _$ClosedCaptionRuleParameters {
   const ClosedCaptionRuleParameters({
     this.harmLabels,
     this.llmHarmLabels,
+    this.severities,
     this.severity,
     this.threshold,
     this.timeWindow,
@@ -32,6 +33,10 @@ class ClosedCaptionRuleParameters with _$ClosedCaptionRuleParameters {
   @override
   @JsonKey(name: 'llm_harm_labels')
   final Map<String, String>? llmHarmLabels;
+
+  @override
+  @JsonKey(name: 'severities')
+  final List<String>? severities;
 
   @override
   @JsonKey(name: 'severity')

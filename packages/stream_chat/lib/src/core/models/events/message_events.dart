@@ -325,3 +325,64 @@ final class MessageDeliveredEvent extends ChatEvent
   @override
   final bool isLocal;
 }
+
+/// An event sent when a user marks a message, such as playing its voice
+/// recording.
+///
+/// See also:
+///
+///  * [Channel.markMessage], which marks a message.
+@freezed
+final class MessageMarkAddedEvent extends ChatEvent with HasCid, HasUser, _$MessageMarkAddedEvent {
+  /// Creates a [MessageMarkAddedEvent].
+  MessageMarkAddedEvent({
+    this.cid,
+    this.channelId,
+    this.channelType,
+    required this.mark,
+    required this.messageId,
+    this.parentId,
+    this.user,
+    DateTime? createdAt,
+    this.custom = const {},
+    this.isLocal = true,
+  }) : createdAt = createdAt ?? DateTime.timestamp();
+
+  @override
+  String get type => EventType.messageMarkAdded;
+
+  @override
+  final String? cid;
+
+  /// The id of the channel the event belongs to, without its type.
+  @override
+  final String? channelId;
+
+  /// The type of the channel the event belongs to, such as `messaging`.
+  @override
+  final String? channelType;
+
+  /// The mark that was added.
+  @override
+  final MessageMark mark;
+
+  /// The id of the marked message.
+  @override
+  final String messageId;
+
+  /// The id of the thread's parent message, if the marked message is a reply.
+  @override
+  final String? parentId;
+
+  @override
+  final User? user;
+
+  @override
+  final DateTime createdAt;
+
+  @override
+  final Map<String, Object?> custom;
+
+  @override
+  final bool isLocal;
+}

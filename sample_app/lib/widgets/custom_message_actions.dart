@@ -3,6 +3,7 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 import '../config/sample_app_config.dart';
 import 'message_info_sheet.dart';
+import 'played_by_sheet.dart';
 import 'reminder_dialog.dart';
 
 /// Custom [StreamComponentBuilder] for [StreamMessageItemProps] that
@@ -25,6 +26,9 @@ Widget customMessageItemBuilder(
 
   return DefaultStreamMessageItem(
     props: props.copyWith(
+      onMessageMarkTap: (context, details) {
+        PlayedBySheet.show(context: context, message: details.message);
+      },
       actionsBuilder: (context, defaultActions) {
         return StreamContextMenuAction.partitioned(
           items: [

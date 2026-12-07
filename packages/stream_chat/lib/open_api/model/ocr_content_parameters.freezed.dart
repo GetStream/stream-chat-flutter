@@ -15,6 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$OCRContentParameters {
   List<String>? get harmLabels;
   String? get labelOperator;
+  List<String>? get severities;
   String? get severity;
 
   /// Create a copy of OCRContentParameters
@@ -37,6 +38,10 @@ mixin _$OCRContentParameters {
               harmLabels,
             ) &&
             (identical(other.labelOperator, labelOperator) || other.labelOperator == labelOperator) &&
+            const DeepCollectionEquality().equals(
+              other.severities,
+              severities,
+            ) &&
             (identical(other.severity, severity) || other.severity == severity));
   }
 
@@ -45,12 +50,13 @@ mixin _$OCRContentParameters {
     runtimeType,
     const DeepCollectionEquality().hash(harmLabels),
     labelOperator,
+    const DeepCollectionEquality().hash(severities),
     severity,
   );
 
   @override
   String toString() {
-    return 'OCRContentParameters(harmLabels: $harmLabels, labelOperator: $labelOperator, severity: $severity)';
+    return 'OCRContentParameters(harmLabels: $harmLabels, labelOperator: $labelOperator, severities: $severities, severity: $severity)';
   }
 }
 
@@ -64,6 +70,7 @@ abstract mixin class $OCRContentParametersCopyWith<$Res> {
   $Res call({
     List<String>? harmLabels,
     String? labelOperator,
+    List<String>? severities,
     String? severity,
   });
 }
@@ -82,6 +89,7 @@ class _$OCRContentParametersCopyWithImpl<$Res> implements $OCRContentParametersC
   $Res call({
     Object? harmLabels = freezed,
     Object? labelOperator = freezed,
+    Object? severities = freezed,
     Object? severity = freezed,
   }) {
     return _then(
@@ -94,6 +102,10 @@ class _$OCRContentParametersCopyWithImpl<$Res> implements $OCRContentParametersC
             ? _self.labelOperator
             : labelOperator // ignore: cast_nullable_to_non_nullable
                   as String?,
+        severities: freezed == severities
+            ? _self.severities
+            : severities // ignore: cast_nullable_to_non_nullable
+                  as List<String>?,
         severity: freezed == severity
             ? _self.severity
             : severity // ignore: cast_nullable_to_non_nullable

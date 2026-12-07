@@ -24,6 +24,8 @@ class ModerationQueueResponse with _$ModerationQueueResponse {
     required this.filters,
     required this.id,
     required this.itemCount,
+    required this.itemCountCapped,
+    required this.itemCountPending,
     required this.name,
     required this.sort,
     required this.type,
@@ -54,6 +56,14 @@ class ModerationQueueResponse with _$ModerationQueueResponse {
   @override
   @JsonKey(name: 'item_count')
   final int itemCount;
+
+  @override
+  @JsonKey(name: 'item_count_capped')
+  final bool itemCountCapped;
+
+  @override
+  @JsonKey(name: 'item_count_pending')
+  final bool itemCountPending;
 
   @override
   @JsonKey(name: 'name')

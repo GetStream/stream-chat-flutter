@@ -7,6 +7,7 @@
 - The filter arguments on `getChannelStates`, `queryChannelStates`, `updateChannelQueries` and `saveChannelQueries` are typed `ChannelFilter?` rather than an untyped `Filter`.
 - A predefined-filter query whose resolved filter is absent now stores no filter, rather than an empty one. The schema version is bumped for it, so the local cache is rebuilt once on upgrade.
 - `StreamChatPersistenceClient.getConnectionInfo` returns the stored `OwnUser?` instead of an `Event?`, and `updateConnectionInfo` takes a `HealthCheckEvent` instead of an `Event`.
+- The local cache now keeps a message's HTML, MML and deleted reply count. The schema version is bumped for it, so the local cache is rebuilt once on upgrade.
 
 🔄 Changed
 
@@ -21,6 +22,17 @@
 - Messages sent before a channel was truncated no longer come back from the local cache, including after a truncation the client missed.
 - Truncating a channel no longer removes the stored messages sent after its truncation time.
 - A message left sending, updating or deleting when the app was closed no longer comes back from the local cache still in progress; it comes back failed, so it is retried.
+
+## Upcoming
+
+✅ Added
+
+- Added a `databaseNamePrefix` parameter to `StreamChatPersistenceClient` to keep the offline data of apps that share storage apart, such as two web apps on one origin.
+- Message marks are now kept in the local cache.
+
+🐞 Fixed
+
+- Removed the `sqlite3_flutter_libs` dependency, which conflicted with `drift_flutter` 0.3 and bundled a second copy of SQLite.
 
 ## 10.7.0
 

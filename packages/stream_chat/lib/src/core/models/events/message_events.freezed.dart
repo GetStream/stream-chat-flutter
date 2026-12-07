@@ -869,3 +869,155 @@ class _$MessageDeliveredEventCopyWithImpl<$Res> implements $MessageDeliveredEven
     );
   }
 }
+
+/// @nodoc
+mixin _$MessageMarkAddedEvent {
+  String? get cid;
+  String? get channelId;
+  String? get channelType;
+  MessageMark get mark;
+  String get messageId;
+  String? get parentId;
+  User? get user;
+  DateTime get createdAt;
+  Map<String, Object?> get custom;
+  bool get isLocal;
+
+  /// Create a copy of MessageMarkAddedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $MessageMarkAddedEventCopyWith<MessageMarkAddedEvent> get copyWith =>
+      _$MessageMarkAddedEventCopyWithImpl<MessageMarkAddedEvent>(
+        this as MessageMarkAddedEvent,
+        _$identity,
+      );
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is MessageMarkAddedEvent &&
+            (identical(other.cid, cid) || other.cid == cid) &&
+            (identical(other.channelId, channelId) || other.channelId == channelId) &&
+            (identical(other.channelType, channelType) || other.channelType == channelType) &&
+            (identical(other.mark, mark) || other.mark == mark) &&
+            (identical(other.messageId, messageId) || other.messageId == messageId) &&
+            (identical(other.parentId, parentId) || other.parentId == parentId) &&
+            (identical(other.user, user) || other.user == user) &&
+            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, custom) &&
+            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    cid,
+    channelId,
+    channelType,
+    mark,
+    messageId,
+    parentId,
+    user,
+    createdAt,
+    const DeepCollectionEquality().hash(custom),
+    isLocal,
+  );
+
+  @override
+  String toString() {
+    return 'MessageMarkAddedEvent(cid: $cid, channelId: $channelId, channelType: $channelType, mark: $mark, messageId: $messageId, parentId: $parentId, user: $user, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $MessageMarkAddedEventCopyWith<$Res> {
+  factory $MessageMarkAddedEventCopyWith(
+    MessageMarkAddedEvent value,
+    $Res Function(MessageMarkAddedEvent) _then,
+  ) = _$MessageMarkAddedEventCopyWithImpl;
+  @useResult
+  $Res call({
+    String? cid,
+    String? channelId,
+    String? channelType,
+    MessageMark mark,
+    String messageId,
+    String? parentId,
+    User? user,
+    DateTime? createdAt,
+    Map<String, Object?> custom,
+    bool isLocal,
+  });
+}
+
+/// @nodoc
+class _$MessageMarkAddedEventCopyWithImpl<$Res> implements $MessageMarkAddedEventCopyWith<$Res> {
+  _$MessageMarkAddedEventCopyWithImpl(this._self, this._then);
+
+  final MessageMarkAddedEvent _self;
+  final $Res Function(MessageMarkAddedEvent) _then;
+
+  /// Create a copy of MessageMarkAddedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? cid = freezed,
+    Object? channelId = freezed,
+    Object? channelType = freezed,
+    Object? mark = null,
+    Object? messageId = null,
+    Object? parentId = freezed,
+    Object? user = freezed,
+    Object? createdAt = freezed,
+    Object? custom = null,
+    Object? isLocal = null,
+  }) {
+    return _then(
+      MessageMarkAddedEvent(
+        cid: freezed == cid
+            ? _self.cid
+            : cid // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        channelId: freezed == channelId
+            ? _self.channelId
+            : channelId // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        channelType: freezed == channelType
+            ? _self.channelType
+            : channelType // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        mark: null == mark
+            ? _self.mark
+            : mark // ignore: cast_nullable_to_non_nullable
+                  as MessageMark,
+        messageId: null == messageId
+            ? _self.messageId
+            : messageId // ignore: cast_nullable_to_non_nullable
+                  as String,
+        parentId: freezed == parentId
+            ? _self.parentId
+            : parentId // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        user: freezed == user
+            ? _self.user
+            : user // ignore: cast_nullable_to_non_nullable
+                  as User?,
+        createdAt: freezed == createdAt
+            ? _self.createdAt!
+            : createdAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        custom: null == custom
+            ? _self.custom
+            : custom // ignore: cast_nullable_to_non_nullable
+                  as Map<String, Object?>,
+        isLocal: null == isLocal
+            ? _self.isLocal
+            : isLocal // ignore: cast_nullable_to_non_nullable
+                  as bool,
+      ),
+    );
+  }
+}
