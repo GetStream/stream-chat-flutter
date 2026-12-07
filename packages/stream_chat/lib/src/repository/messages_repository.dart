@@ -1,3 +1,6 @@
+/// @docImport '../core/models/attachment.dart';
+library;
+
 import 'package:stream_core/stream_core.dart' show PatternMatching, Result;
 
 import '../../open_api/api.dart' as api;
@@ -11,7 +14,16 @@ class MessagesRepository {
 
   final api.DefaultApi _api;
 
-  /// Asks for the voice recordings of message [messageId] to be transcribed.
+  /// Transcribes the voice recordings in the message with [messageId].
+  ///
+  /// {@template transcribeMessage}
+  /// Completes before the transcripts are ready, which later arrive on each
+  /// recording's [Attachment.voiceTranscript]. Recordings that already have a
+  /// transcript, including a failed one, are skipped.
+  ///
+  /// Throws if voice transcription is not enabled for the app, or if the
+  /// message is not a regular message or reply with a voice recording.
+  /// {@endtemplate}
   Future<Result<TranscribeMessageResponse>> transcribeMessage(
     String messageId,
   ) async {
