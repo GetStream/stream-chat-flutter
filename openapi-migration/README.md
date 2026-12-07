@@ -37,6 +37,8 @@ generated operations in scope, the decisions that group has to make, its risks, 
 | [20](20-user-updates.md) | User Updates — split out of 09 | 0 | 2 | ☑ |
 | [21](21-custom-data.md) | Custom Data Check — no model still says `extraData` | — | — | ☐ |
 | [22](22-sending-events.md) | Sending Events — split out of 11 | 0 | 1 | ☑ |
+| [23](23-scheduled-messages.md) | Scheduled Messages — ahead of closing 10 | 0 | 4 | ☑ |
+| [24](24-new-in-v241.md) | New in the v241 spec — not planned yet | 0 | 2 | ☐ |
 
 **Coverage:** 47 hand-written methods across 8 files, and all 129 generated operations, each claimed by exactly
 one group. Verified mechanically — see [Keeping this plan honest](#keeping-this-plan-honest).
@@ -236,6 +238,8 @@ surfaces before it reaches `Message` and `ChannelState`:
   event, which waits for group 10's message mappers.
 - **22** is sending events, split out of 11 after 17. The call reads nothing into client state and its
   echo waits for the WebSocket's move to v2.
+- **23** is scheduled messages, ahead of closing 10: their calls are the last hand-written path that decodes
+  `Message` and sends `Message.toJson`, and the close deletes both.
 - **18** is the current user's unread counts, split out of 09 because it embeds no `User` and nothing persists it.
 - **19** is blocking and unblocking users and listing the blocked ones, split out of 09 because it embeds `User`
   only through the existing mappers and nothing persists it.

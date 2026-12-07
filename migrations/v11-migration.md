@@ -44,6 +44,7 @@ onto Stream's OpenAPI-generated API client.
     - [Real-time Events](#real-time-events)
     - [Unread Counts](#unread-counts)
     - [User Blocking](#user-blocking)
+    - [Scheduled Messages](#scheduled-messages)
     - [User Updates](#user-updates)
     - [Users](#users)
     - [Channels and Members](#channels-and-members)
@@ -118,6 +119,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Channel Truncation**](#channel-truncation) | `ChannelClientState.truncate` truncates the channel instead of emptying the loaded messages, which is now `clearMessages`; `ChatPersistenceClient.truncateChannel` is required |
 | [**Message States**](#message-states) | `MessageState.sending` and `.updating` are factories carrying the request's options; a partial update has its own `partialUpdating` state |
 | [**Real-time Events**](#real-time-events) | `Event` is replaced by one class per event type extending `ChatEvent`, and a custom or unknown type arrives as an `UnknownEvent`; `on<MessageNewEvent>()` filters by class; an event's `extraData` is `custom`; `typingEvents` holds `TypingStartEvent`s; `AITypingState` is an extension type; a custom `ChatPersistenceClient`'s `updateConnectionInfo` takes a `HealthCheckEvent` and `getConnectionInfo` returns an `OwnUser`; the WebSocket connects to `/api/v2/connect` and no longer puts the user token in its address |
+| [**Scheduled Messages**](#scheduled-messages) | Scheduling, listing, editing, rescheduling, sending now, resending and deleting scheduled messages return a `Result` instead of throwing; their responses are immutable and no longer decode JSON; `ScheduledMessage` no longer decodes JSON; `StreamChatApi.scheduledMessages` is removed |
 | _(filled in per feature as PRs land)_ | |
 
 ---
@@ -537,6 +539,15 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | WebSocket address `wss://<host>/connect`, with the user token in its query | `wss://<host>/api/v2/connect`, with the token only in the connection's first message | `moved` | Add the new path to any proxy, firewall or allow-list that matches the old one |
 | — | `EventResponse.event`, `MarkReadResponse.event` | `added` | The event sending an event produced, and the read event a mark-read sent |
 | — | `EventType.notificationChannelMutesUpdated` | `added` | `NotificationChannelMutesUpdatedEvent`'s type |
+| `StreamChatClient.queryScheduledMessages` / `updateScheduledMessage` / `rescheduleMessage` / `deleteScheduledMessage` / `sendScheduledMessageNow` / `scheduleMessage` → `Future<…Response>` | the same names, returning `Future<Result<…Response>>` | `retyped` | Returns a `Result` instead of throwing. A misuse still throws a `StateError` or `ArgumentError`, such as `scheduleMessage` for a time that isn't in the future |
+| `StreamChatClient.loadScheduledMessages` → `Future<ScheduledMessageListState>` | `Future<Result<ScheduledMessageListState>>` | `retyped` | Returns a `Result` instead of throwing |
+| `StreamChatClient.resendScheduledMessage` → `Future<ScheduledMessage?>` | `Future<Result<ScheduledMessage?>>` | `retyped` | Returns a `Result` instead of throwing; a misuse still throws a `StateError` |
+| `Channel.scheduleMessage` → `Future<ScheduleMessageResponse>` | `Future<Result<ScheduleMessageResponse>>` | `retyped` | Returns a `Result` instead of throwing. Calling it before the channel is initialized still throws a `StateError` |
+| `ScheduleMessageResponse` / `QueryScheduledMessagesResponse` / `UpdateScheduledMessageResponse` / `DeleteScheduledMessageResponse` / `SendScheduledMessageNowResponse` `.fromJson` and `late` setters | const constructors | `retyped` | Immutable, compare by value, `duration` non-null |
+| `ScheduledMessage.fromJson` | — | `removed` | Construct it directly; the client reads scheduled messages off the API itself |
+| `ScheduledMessage.props` (`Equatable`) | `==` / `hashCode` | `removed` | Equality is unchanged: a channel summary still compares by its name and image |
+| `ScheduledMessagesQuery.props` (`Equatable`) / `copyWith` keeping a field passed as `null` | freezed's `copyWith` | `retyped` | `null` clears `cid`, `statuses`, `limit` or `next` instead of keeping it |
+| `StreamChatApi.scheduledMessages` (`ScheduledMessagesApi`) | `StreamChatClient`'s scheduled message methods | `removed` | |
 | _(more added per feature as PRs land)_ | | | |
 
 ---
@@ -1486,6 +1497,58 @@ and gain `copyWith`, and their `duration` is always present.
 > `queryBlockedUsers` becomes `getBlockedUsers`, the API's name, because the call takes no filter, sort or pagination.
 > The server always sends every `UserBlock` field, so the model no longer makes callers handle nulls that never
 > arrive.
+
+### Scheduled Messages
+
+**Every scheduled message call returns a `Result` instead of throwing:** `queryScheduledMessages`,
+`loadScheduledMessages`, `scheduleMessage`, `resendScheduledMessage`, `updateScheduledMessage`, `rescheduleMessage`,
+`deleteScheduledMessage` and `sendScheduledMessageNow` on `StreamChatClient`, and `Channel.scheduleMessage`. A
+`try`/`catch` around them still compiles, but no longer catches a failed call: read the returned `Result` instead.
+A refusal is a `Failure` carrying the same `ScheduledMessageRefusedError`, and an attachment that fails to upload a
+`Failure` too. A misuse still throws a `StateError` or `ArgumentError`: scheduling for a time that isn't in the
+future, changing one while it is still being scheduled or its attachments upload, resending one that hasn't failed,
+or calling with no user connected. A time that isn't in the future on an edit or a reschedule is a `Failure`, as the
+server refuses it. What they list in
+`ClientState.scheduledMessages`, and the events they report, are unchanged.
+
+```dart
+// v10
+try {
+  await channel.scheduleMessage(message, scheduledAt: scheduledAt);
+} on ScheduledMessageRefusedError catch (e) {
+  showRefusal(e.reason);
+} on StreamChatException catch (e) {
+  report(e);
+}
+
+// v11
+final result = await channel.scheduleMessage(message, scheduledAt: scheduledAt);
+switch (result) {
+  case Success():
+    break;
+  case Failure(error: final ScheduledMessageRefusedError refusal):
+    showRefusal(refusal.reason);
+  case Failure(:final error):
+    report(error);
+}
+```
+
+**The five responses are immutable.** `ScheduleMessageResponse`, `QueryScheduledMessagesResponse`,
+`UpdateScheduledMessageResponse`, `DeleteScheduledMessageResponse` and `SendScheduledMessageNowResponse` no longer
+decode from JSON or have setters; build one with its const constructor. They compare by value, and their `duration`
+is always present.
+
+**`ScheduledMessage` no longer decodes from JSON** and no longer extends `Equatable`. It still compares by value, the
+same way: a channel summary compares by its name and image. Its `copyWith` is unchanged.
+
+**`ScheduledMessagesQuery` takes freezed's `copyWith`:** a field passed as `null` is cleared instead of kept. It no
+longer extends `Equatable` and still compares by value.
+
+**`StreamChatApi.scheduledMessages` is removed.** Call the scheduled message methods on `StreamChatClient`.
+
+> **Why:** the endpoints moved onto the generated client, which returns a `Result` for every call. Loading and
+> resending return one too, though each can make more than one request, so the whole feature reports failures one
+> way. A misuse still throws, because it is a bug to fix in the call, not a failure to handle.
 
 ### User Updates
 

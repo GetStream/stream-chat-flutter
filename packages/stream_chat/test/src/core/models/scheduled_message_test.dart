@@ -2,102 +2,6 @@ import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
 void main() {
-  Map<String, dynamic> scheduledMessageJson({
-    String status = 'failed',
-    Map<String, dynamic>? message,
-  }) => {
-    'id': 'scheduled-id',
-    'cid': 'messaging:general',
-    'channel': {'cid': 'messaging:general', 'type': 'messaging', 'id': 'general', 'name': 'General'},
-    'user': {'id': 'alice', 'name': 'Alice'},
-    'message':
-        message ??
-        {
-          'text': 'Good morning @bob',
-          'parent_id': 'parent-id',
-          'show_in_channel': true,
-          'mentioned_users': ['bob'],
-          'mood': 'happy',
-        },
-    'scheduled_at': '2026-11-02T09:00:00.000Z',
-    'status': status,
-    'failure_reason': 'channel_frozen',
-    'created_at': '2026-10-29T10:00:00.000Z',
-    'updated_at': '2026-10-29T10:05:00.000Z',
-  };
-
-  test('ScheduledMessage.fromJson reads the schedule', () {
-    final scheduledMessage = ScheduledMessage.fromJson(scheduledMessageJson());
-
-    expect(scheduledMessage.id, 'scheduled-id');
-    expect(scheduledMessage.cid, 'messaging:general');
-    expect(scheduledMessage.channel?.name, 'General');
-    expect(scheduledMessage.user.id, 'alice');
-    expect(scheduledMessage.scheduledAt, DateTime.utc(2026, 11, 2, 9));
-    expect(scheduledMessage.status, ScheduledMessageStatus.failed);
-    expect(
-      scheduledMessage.failure,
-      const ScheduledMessageSendingFailed(reason: ScheduledMessageSendingFailureReason.channelFrozen),
-    );
-    expect(scheduledMessage.createdAt, DateTime.utc(2026, 10, 29, 10));
-    expect(scheduledMessage.updatedAt, DateTime.utc(2026, 10, 29, 10, 5));
-  });
-
-  test('ScheduledMessage.fromJson builds the message with the scheduled ID and user', () {
-    final message = ScheduledMessage.fromJson(scheduledMessageJson()).message;
-
-    expect(message.id, 'scheduled-id');
-    expect(message.user?.id, 'alice');
-  });
-
-  test('ScheduledMessage.fromJson reads the message', () {
-    final message = ScheduledMessage.fromJson(scheduledMessageJson()).message;
-
-    expect(message.text, 'Good morning @bob');
-    expect(message.parentId, 'parent-id');
-    expect(message.showInChannel, isTrue);
-  });
-
-  test('ScheduledMessage.fromJson dates the message by when it is sent and last changed', () {
-    final message = ScheduledMessage.fromJson(scheduledMessageJson()).message;
-
-    expect(message.createdAt, DateTime.utc(2026, 11, 2, 9));
-    expect(message.updatedAt, DateTime.utc(2026, 10, 29, 10, 5));
-  });
-
-  test('ScheduledMessage.fromJson turns mentioned user IDs into users', () {
-    final message = ScheduledMessage.fromJson(scheduledMessageJson()).message;
-
-    expect(message.mentionedUsers.map((user) => user.id), ['bob']);
-  });
-
-  test('ScheduledMessage.fromJson reads custom data as custom', () {
-    final message = ScheduledMessage.fromJson(scheduledMessageJson()).message;
-
-    expect(message.custom, {'mood': 'happy'});
-  });
-
-  test('ScheduledMessage.fromJson keeps a custom field named custom as it is', () {
-    final json = scheduledMessageJson(
-      message: {
-        'text': 'Good morning',
-        'custom': {'mood': 'happy'},
-      },
-    );
-
-    final message = ScheduledMessage.fromJson(json).message;
-
-    expect(message.custom, {
-      'custom': {'mood': 'happy'},
-    });
-  });
-
-  test('ScheduledMessage.fromJson keeps a status it does not name', () {
-    final scheduledMessage = ScheduledMessage.fromJson(scheduledMessageJson(status: 'paused'));
-
-    expect(scheduledMessage.status, const ScheduledMessageStatus('paused'));
-  });
-
   test('ScheduledMessage tells apart a renamed channel', () {
     ScheduledMessage inChannel(String name) => ScheduledMessage(
       cid: 'messaging:general',
@@ -114,16 +18,34 @@ void main() {
     expect(renamed, isNot(scheduledMessage));
   });
 
-  test('ScheduledMessage reads the same JSON the same way twice', () {
-    final first = ScheduledMessage.fromJson(scheduledMessageJson());
-    final second = ScheduledMessage.fromJson(scheduledMessageJson());
+  test('ScheduledMessage equals one with another summary of the same channel', () {
+    ScheduledMessage withSummary() => ScheduledMessage(
+      cid: 'messaging:general',
+      // Each summary is dated when it is built, so two never compare equal.
+      channel: ChannelModel(cid: 'messaging:general', custom: const {'name': 'General'}),
+      user: User(id: 'alice'),
+      message: Message(id: 'scheduled-id', text: 'Good morning'),
+      scheduledAt: DateTime.utc(2026, 11, 2, 9),
+      status: ScheduledMessageStatus.scheduled,
+    );
+
+    final first = withSummary();
+    final second = withSummary();
 
     expect(second, first);
-    expect(second.message, first.message);
+    expect(second.hashCode, first.hashCode);
   });
 
   test('ScheduledMessage takes its dates from the server', () {
-    final scheduledMessage = ScheduledMessage.fromJson(scheduledMessageJson());
+    final scheduledMessage = ScheduledMessage(
+      cid: 'messaging:general',
+      user: User(id: 'alice'),
+      message: Message(id: 'scheduled-id', text: 'Good morning'),
+      scheduledAt: DateTime.utc(2026, 11, 2, 9),
+      status: ScheduledMessageStatus.scheduled,
+      createdAt: DateTime.utc(2026, 10, 29, 10),
+      updatedAt: DateTime.utc(2026, 10, 29, 10, 5),
+    );
 
     expect(scheduledMessage.remoteCreatedAt, DateTime.utc(2026, 10, 29, 10));
     expect(scheduledMessage.remoteUpdatedAt, DateTime.utc(2026, 10, 29, 10, 5));
@@ -179,33 +101,5 @@ void main() {
 
     expect(failed.copyWith().failure, const ScheduledMessageUpdatingFailed(isRetriable: true));
     expect(failed.copyWith(failure: null).failure, isNull);
-  });
-
-  test('ScheduledMessage.fromJson reads the failure to send it from the failure reason', () {
-    final json = scheduledMessageJson()..['failure_reason'] = 'banned';
-
-    final failure = ScheduledMessage.fromJson(json).failure;
-
-    expect(failure, const ScheduledMessageSendingFailed(reason: ScheduledMessageSendingFailureReason.banned));
-  });
-
-  test('ScheduledMessage.fromJson reads a failure to send one that failed without a reason', () {
-    final json = scheduledMessageJson()..remove('failure_reason');
-
-    expect(ScheduledMessage.fromJson(json).failure, const ScheduledMessageSendingFailed());
-  });
-
-  test('ScheduledMessage.fromJson reads no failure for one that has not failed', () {
-    final json = scheduledMessageJson(status: 'scheduled')..remove('failure_reason');
-
-    expect(ScheduledMessage.fromJson(json).failure, isNull);
-  });
-
-  test('ScheduledMessage.fromJson keeps a failure reason it has no constant for', () {
-    final json = scheduledMessageJson()..['failure_reason'] = 'rate_limited';
-
-    final failure = ScheduledMessage.fromJson(json).failure;
-
-    expect(failure, const ScheduledMessageSendingFailed(reason: ScheduledMessageSendingFailureReason('rate_limited')));
   });
 }

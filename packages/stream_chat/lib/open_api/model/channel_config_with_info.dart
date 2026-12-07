@@ -34,6 +34,7 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
     required this.deliveryEvents,
     this.grants,
     required this.markMessagesPending,
+    this.markTypes,
     required this.maxMessageLength,
     required this.messageRetention,
     required this.mutes,
@@ -60,6 +61,7 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
     required this.uploads,
     required this.urlEnrichment,
     required this.userMessageReminders,
+    required this.voiceTranscription,
   });
 
   @override
@@ -126,6 +128,10 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
   @override
   @JsonKey(name: 'mark_messages_pending')
   final bool markMessagesPending;
+
+  @override
+  @JsonKey(name: 'mark_types')
+  final List<String>? markTypes;
 
   @override
   @JsonKey(name: 'max_message_length')
@@ -231,6 +237,10 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
   @override
   @JsonKey(name: 'user_message_reminders')
   final bool userMessageReminders;
+
+  @override
+  @JsonKey(name: 'voice_transcription')
+  final bool voiceTranscription;
 
   Map<String, dynamic> toJson() => _$ChannelConfigWithInfoToJson(this);
 

@@ -242,6 +242,8 @@ final generatedEventScheduledMessage = api.ScheduledMessageResponse(
     cid: 'messaging:general',
     id: 'general',
     image: 'https://example.com/general.png',
+    memberCount: 2,
+    members: [],
     name: 'General',
     type: 'messaging',
   ),

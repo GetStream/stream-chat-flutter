@@ -14,7 +14,7 @@ void main() {
     registerFallbackValue(DateTime(2026));
   });
 
-  void stubSchedule(MockChannel channel, Future<ScheduleMessageResponse> Function() answer) {
+  void stubSchedule(MockChannel channel, Future<Result<ScheduleMessageResponse>> Function() answer) {
     when(
       () => channel.scheduleMessage(any(), scheduledAt: any(named: 'scheduledAt')),
     ).thenAnswer((_) => answer());
@@ -22,7 +22,7 @@ void main() {
 
   testWidgets('schedules the message for the picked time on a long press of send, then clears it', (tester) async {
     final channel = await pumpChannelPage(tester);
-    stubSchedule(channel, () async => ScheduleMessageResponse()..message = Message());
+    stubSchedule(channel, () async => Result.success(ScheduleMessageResponse(duration: '0ms', message: Message())));
     await _type(tester, 'Hello');
     final controller = composerController(tester);
 
@@ -37,7 +37,7 @@ void main() {
 
   testWidgets('keeps the composer clear when scheduling fails in a way that can be retried', (tester) async {
     final channel = await pumpChannelPage(tester);
-    stubSchedule(channel, () async => throw const StreamNetworkException(message: 'Offline'));
+    stubSchedule(channel, () async => const Result.failure(StreamNetworkException(message: 'Offline')));
     await _type(tester, 'Hello');
 
     await _scheduleWithPreset(tester);
@@ -64,7 +64,7 @@ void main() {
         failure: const ScheduledMessageFailure.schedulingFailed(),
       );
       when(() => clientState.scheduledMessages).thenReturn([failed]);
-      throw const StreamClientException(message: 'Failed to upload one or more attachments');
+      return const Result.failure(StreamClientException(message: 'Failed to upload one or more attachments'));
     });
     await _type(tester, 'Hello');
 
@@ -78,8 +78,9 @@ void main() {
     final channel = await pumpChannelPage(tester);
     stubSchedule(
       channel,
-      () async =>
-          throw const StreamNetworkException(message: 'The attachment uploads were canceled', isCancelled: true),
+      () async => const Result.failure(
+        StreamNetworkException(message: 'The attachment uploads were canceled', isCancelled: true),
+      ),
     );
     await _type(tester, 'Hello');
 
@@ -90,7 +91,7 @@ void main() {
 
   testWidgets('schedules a message whose attachment is not uploaded yet', (tester) async {
     final channel = await pumpChannelPage(tester);
-    stubSchedule(channel, () async => ScheduleMessageResponse()..message = Message());
+    stubSchedule(channel, () async => Result.success(ScheduleMessageResponse(duration: '0ms', message: Message())));
     await _type(tester, 'Hello');
     final attachment = Attachment(
       id: 'image',
@@ -110,9 +111,24 @@ void main() {
     expect(scheduled.attachments.single.id, 'image');
   });
 
+  testWidgets('puts the message back in the composer when scheduling it throws', (tester) async {
+    final channel = await pumpChannelPage(tester);
+    when(
+      () => channel.scheduleMessage(any(), scheduledAt: any(named: 'scheduledAt')),
+    ).thenThrow(ArgumentError.value(DateTime(2026), 'scheduledAt', 'Must be in the future'));
+    await _type(tester, 'Hello');
+
+    await _scheduleWithPreset(tester);
+
+    expect(composerController(tester).text, 'Hello');
+  });
+
   testWidgets('keeps the text and the mentions in the composer when scheduling is refused', (tester) async {
     final channel = await pumpChannelPage(tester);
-    stubSchedule(channel, () async => throw const ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused'));
+    stubSchedule(
+      channel,
+      () async => const Result.failure(ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused')),
+    );
     final maya = User(id: 'maya', name: 'Maya');
     await _type(tester, 'Hi @Maya');
     final controller = composerController(tester)..addMentionedUser(maya);
@@ -129,7 +145,7 @@ void main() {
     final channel = await pumpChannelPage(tester);
     stubSchedule(
       channel,
-      () async => throw const ScheduledMessageRefusedError(.scheduledMessageQuoteDeleted, 'Refused'),
+      () async => const Result.failure(ScheduledMessageRefusedError(.scheduledMessageQuoteDeleted, 'Refused')),
     );
     await _type(tester, 'Hello');
 
@@ -142,7 +158,7 @@ void main() {
     final channel = await pumpChannelPage(tester);
     stubSchedule(
       channel,
-      () async => throw const ScheduledMessageRefusedError(.scheduledMessageNotEditable, 'Refused'),
+      () async => const Result.failure(ScheduledMessageRefusedError(.scheduledMessageNotEditable, 'Refused')),
     );
     await _type(tester, 'Hello');
 
@@ -154,7 +170,7 @@ void main() {
   testWidgets("says the message can't be scheduled when the server refuses it without a reason", (tester) async {
     final channel = await pumpChannelPage(tester);
     const refused = StreamApiException(message: 'Refused', statusCode: 400, code: StreamErrorCode.inputError);
-    stubSchedule(channel, () async => throw refused);
+    stubSchedule(channel, () async => const Result.failure(refused));
     await _type(tester, 'Hello');
 
     await _scheduleWithPreset(tester);
@@ -170,7 +186,7 @@ void main() {
       statusCode: 400,
       code: StreamErrorCode(118),
     );
-    stubSchedule(channel, () async => throw limitReached);
+    stubSchedule(channel, () async => const Result.failure(limitReached));
     await _type(tester, 'Hello');
 
     await _scheduleWithPreset(tester);
@@ -181,7 +197,7 @@ void main() {
 
   testWidgets('keeps text typed while the message is scheduled, as a new message', (tester) async {
     final channel = await pumpChannelPage(tester);
-    final answer = Completer<ScheduleMessageResponse>();
+    final answer = Completer<Result<ScheduleMessageResponse>>();
     stubSchedule(channel, () => answer.future);
     await _type(tester, 'First');
     final controller = composerController(tester);
@@ -189,7 +205,14 @@ void main() {
 
     await _scheduleWithPreset(tester);
     controller.text = 'Second';
-    answer.complete(ScheduleMessageResponse()..message = Message(id: scheduledId));
+    answer.complete(
+      Result.success(
+        ScheduleMessageResponse(
+          duration: '0ms',
+          message: Message(id: scheduledId),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(controller.text, 'Second');
@@ -220,7 +243,7 @@ void main() {
     addTearDown(swap.dispose);
     final first = await pumpChannelPage(tester, canSchedule: false, channelSwap: swap);
     final second = stubPageChannel(first.client as MockClient);
-    stubSchedule(second, () async => ScheduleMessageResponse()..message = Message());
+    stubSchedule(second, () async => Result.success(ScheduleMessageResponse(duration: '0ms', message: Message())));
 
     swap.value = second;
     await tester.pumpAndSettle();
@@ -232,7 +255,7 @@ void main() {
 
   testWidgets('clears the composer once a time is picked', (tester) async {
     final channel = await pumpChannelPage(tester);
-    stubSchedule(channel, () => Completer<ScheduleMessageResponse>().future);
+    stubSchedule(channel, () => Completer<Result<ScheduleMessageResponse>>().future);
     await _type(tester, 'Hello');
 
     await _scheduleWithPreset(tester);
@@ -242,7 +265,10 @@ void main() {
 
   testWidgets('puts a refused message back in the composer', (tester) async {
     final channel = await pumpChannelPage(tester);
-    stubSchedule(channel, () async => throw const ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused'));
+    stubSchedule(
+      channel,
+      () async => const Result.failure(ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused')),
+    );
     await _type(tester, 'Hello');
 
     await _scheduleWithPreset(tester);
@@ -252,13 +278,13 @@ void main() {
 
   testWidgets("doesn't put a refused message back over text typed meanwhile", (tester) async {
     final channel = await pumpChannelPage(tester);
-    final answer = Completer<ScheduleMessageResponse>();
+    final answer = Completer<Result<ScheduleMessageResponse>>();
     stubSchedule(channel, () => answer.future);
     await _type(tester, 'Hello');
 
     await _scheduleWithPreset(tester);
     await _type(tester, 'Something else');
-    answer.completeError(const ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused'));
+    answer.complete(const Result.failure(ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused')));
     await tester.pumpAndSettle();
 
     expect(composerController(tester).text, 'Something else');
@@ -273,7 +299,7 @@ void main() {
   ]) {
     testWidgets('keeps the composer cleared when $name', (tester) async {
       final channel = await pumpChannelPage(tester);
-      stubSchedule(channel, () async => throw error);
+      stubSchedule(channel, () async => Result.failure(error));
       await _type(tester, 'Hello');
 
       await _scheduleWithPreset(tester);
@@ -285,7 +311,7 @@ void main() {
 
   testWidgets('clears the attachments and the quote once scheduled', (tester) async {
     final channel = await pumpChannelPage(tester);
-    stubSchedule(channel, () async => ScheduleMessageResponse()..message = Message());
+    stubSchedule(channel, () async => Result.success(ScheduleMessageResponse(duration: '0ms', message: Message())));
     await _type(tester, 'Hello');
     final controller = composerController(tester)
       ..attachments = [

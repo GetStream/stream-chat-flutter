@@ -11,12 +11,12 @@ import 'package:stream_chat/src/core/api/attachment_file_uploader.dart';
 import 'package:stream_chat/src/core/api/channel_api.dart';
 import 'package:stream_chat/src/core/api/moderation_api.dart';
 import 'package:stream_chat/src/core/api/push_preferences_api.dart';
-import 'package:stream_chat/src/core/api/scheduled_messages_api.dart';
 import 'package:stream_chat/src/core/http/stream_http_client.dart';
 import 'package:stream_chat/src/core/models/channel_config.dart';
 import 'package:stream_chat/src/core/models/events/chat_event.dart';
 import 'package:stream_chat/src/db/chat_persistence_client.dart';
 import 'package:stream_chat/src/event_type.dart';
+import 'package:stream_chat/src/repository/scheduled_messages_repository.dart';
 import 'package:stream_core/stream_core.dart'
     show MutableEventEmitter, StreamLogger, StreamWebSocketClient, TokenManager;
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -50,8 +50,6 @@ class MockModerationApi extends Mock implements ModerationApi {}
 class MockDefaultApi extends Mock implements DefaultApi {}
 
 class MockModerationClient extends Mock implements ModerationClient {}
-
-class MockScheduledMessagesApi extends Mock implements ScheduledMessagesApi {}
 
 class MockAttachmentFileUploader extends Mock implements AttachmentFileUploader {}
 
@@ -116,7 +114,7 @@ class MockStreamChatClient extends Mock implements StreamChatClient {
   void addEvent(ChatEvent event) => _eventController.emit(event);
 
   @override
-  late final scheduledMessageManager = ScheduledMessageManager(this);
+  late final scheduledMessageManager = ScheduledMessageManager(this, ScheduledMessagesRepository(MockDefaultApi()));
 
   @override
   Stream<T> on<T extends ChatEvent>([

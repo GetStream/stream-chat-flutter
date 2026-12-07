@@ -69,6 +69,13 @@ extension WSEventMapper on api.WSEvent {
         custom: event.custom,
         isLocal: false,
       ),
+      final api.MessageMarkAddedEvent event => UnknownEvent(
+        type: event.type,
+        rawData: event.toJson(),
+        createdAt: event.createdAt,
+        custom: event.custom,
+        isLocal: false,
+      ),
       final api.AppUpdatedEvent event => UnknownEvent(
         type: event.type,
         rawData: event.toJson(),

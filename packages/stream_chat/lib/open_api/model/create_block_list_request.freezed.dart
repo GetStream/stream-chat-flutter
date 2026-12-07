@@ -20,6 +20,7 @@ mixin _$CreateBlockListRequest {
   String get name;
   String? get team;
   CreateBlockListRequestType? get type;
+  bool? get validate;
   List<String> get words;
 
   /// Create a copy of CreateBlockListRequest
@@ -54,6 +55,7 @@ mixin _$CreateBlockListRequest {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.team, team) || other.team == team) &&
             (identical(other.type, type) || other.type == type) &&
+            (identical(other.validate, validate) || other.validate == validate) &&
             const DeepCollectionEquality().equals(other.words, words));
   }
 
@@ -67,12 +69,13 @@ mixin _$CreateBlockListRequest {
     name,
     team,
     type,
+    validate,
     const DeepCollectionEquality().hash(words),
   );
 
   @override
   String toString() {
-    return 'CreateBlockListRequest(isConfusableFoldingEnabled: $isConfusableFoldingEnabled, isLeetCheckEnabled: $isLeetCheckEnabled, isPluralCheckEnabled: $isPluralCheckEnabled, isSubstringMatchingEnabled: $isSubstringMatchingEnabled, name: $name, team: $team, type: $type, words: $words)';
+    return 'CreateBlockListRequest(isConfusableFoldingEnabled: $isConfusableFoldingEnabled, isLeetCheckEnabled: $isLeetCheckEnabled, isPluralCheckEnabled: $isPluralCheckEnabled, isSubstringMatchingEnabled: $isSubstringMatchingEnabled, name: $name, team: $team, type: $type, validate: $validate, words: $words)';
   }
 }
 
@@ -91,6 +94,7 @@ abstract mixin class $CreateBlockListRequestCopyWith<$Res> {
     String name,
     String? team,
     CreateBlockListRequestType? type,
+    bool? validate,
     List<String> words,
   });
 }
@@ -114,6 +118,7 @@ class _$CreateBlockListRequestCopyWithImpl<$Res> implements $CreateBlockListRequ
     Object? name = null,
     Object? team = freezed,
     Object? type = freezed,
+    Object? validate = freezed,
     Object? words = null,
   }) {
     return _then(
@@ -146,6 +151,10 @@ class _$CreateBlockListRequestCopyWithImpl<$Res> implements $CreateBlockListRequ
             ? _self.type
             : type // ignore: cast_nullable_to_non_nullable
                   as CreateBlockListRequestType?,
+        validate: freezed == validate
+            ? _self.validate
+            : validate // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         words: null == words
             ? _self.words
             : words // ignore: cast_nullable_to_non_nullable

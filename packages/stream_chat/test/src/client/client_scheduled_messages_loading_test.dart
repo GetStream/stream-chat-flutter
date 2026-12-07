@@ -71,9 +71,9 @@ void main() {
     final first = fakeScheduledMessage('first', scheduledAt: DateTime.utc(2026, 11, 3));
     harness
       ..stubPage(null, () async => fakePage([first], next: 'page-2'))
-      ..stubPage('page-2', () async => throw offline);
+      ..stubPage('page-2', () async => const Result.failure(offline));
 
-    await expectLater(harness.client.loadScheduledMessages(), throwsA(offline));
+    await expectLater(harness.client.loadScheduledMessages(), completesWithFailure(offline));
 
     expect(harness.client.state.scheduledMessageListState.hasLoadedAll, isFalse);
     expect(idsOf(harness.client.state.scheduledMessages), ['kept', 'first']);
@@ -122,13 +122,17 @@ void main() {
     await settle();
 
     verifyNever(
-      () => harness.api.scheduledMessages.queryScheduledMessages(any()),
+      () => harness.defaultApi.queryScheduledMessages(
+        queryScheduledMessagesRequest: any(named: 'queryScheduledMessagesRequest'),
+      ),
     );
   });
 
   test('connecting a user loads none of them', () async {
     verifyNever(
-      () => harness.api.scheduledMessages.queryScheduledMessages(any()),
+      () => harness.defaultApi.queryScheduledMessages(
+        queryScheduledMessagesRequest: any(named: 'queryScheduledMessagesRequest'),
+      ),
     );
   });
 
@@ -143,7 +147,9 @@ void main() {
 
     expect(harness.client.state.scheduledMessageListState.hasLoadedAll, isFalse);
     verifyNever(
-      () => harness.api.scheduledMessages.queryScheduledMessages(any()),
+      () => harness.defaultApi.queryScheduledMessages(
+        queryScheduledMessagesRequest: any(named: 'queryScheduledMessagesRequest'),
+      ),
     );
   });
 

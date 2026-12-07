@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_chat/open_api/api.dart' as api;
 import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
@@ -25,9 +26,9 @@ void main() {
     statusCode: 409,
   );
 
-  void stubUpdate(Future<UpdateScheduledMessageResponse> Function() answer, {DateTime? scheduledAt}) {
+  void stubUpdate(Future<Result<api.UpdateScheduledMessageResponse>> Function() answer, {DateTime? scheduledAt}) {
     when(
-      () => harness.api.scheduledMessages.updateScheduledMessage('a', message: edited, scheduledAt: scheduledAt),
+      () => harness.updateCall('a', message: edited, scheduledAt: scheduledAt),
     ).thenAnswer((_) => answer());
   }
 
@@ -40,14 +41,14 @@ void main() {
 
   // Edits [original] with an edit the server refuses.
   Future<ScheduledMessage> editRefused() async {
-    stubUpdate(() async => throw tooLong);
+    stubUpdate(() async => Result.failure(tooLong));
     await update(throws: tooLong);
     return harness.client.state.scheduledMessages.single;
   }
 
   // Edits [original] while the server can't be reached.
   Future<ScheduledMessage> editUnreachable() async {
-    stubUpdate(() async => throw offline);
+    stubUpdate(() async => const Result.failure(offline));
     await update(throws: offline);
     return harness.client.state.scheduledMessages.single;
   }
@@ -63,7 +64,7 @@ void main() {
   });
 
   test('updateScheduledMessage lists the edit before the server answers', () async {
-    final answer = Completer<UpdateScheduledMessageResponse>();
+    final answer = Completer<Result<api.UpdateScheduledMessageResponse>>();
     stubUpdate(() => answer.future);
     await harness.hold([original]);
 
@@ -84,7 +85,7 @@ void main() {
   });
 
   test('updateScheduledMessage keeps an edit the server refuses as failed, but not to retry', () async {
-    stubUpdate(() async => throw tooLong);
+    stubUpdate(() async => Result.failure(tooLong));
 
     expect(await update(throws: tooLong), [
       ScheduledMessageStatus.preparingToSchedule,
@@ -97,7 +98,7 @@ void main() {
 
   test('updateScheduledMessage keeps an edit stopped by a server error as failed, to retry', () async {
     final serverError = apiException(code: StreamErrorCode.internalError, message: 'Internal error', statusCode: 500);
-    stubUpdate(() async => throw serverError);
+    stubUpdate(() async => Result.failure(serverError));
 
     await update(throws: serverError);
 
@@ -106,10 +107,10 @@ void main() {
   });
 
   test('updateScheduledMessage keeps an edit that fails without a network error as failed, to retry', () async {
-    final error = StateError('Interrupted');
-    stubUpdate(() async => throw error);
+    const error = FormatException('Interrupted');
+    stubUpdate(() async => const Result.failure(error));
 
-    await update(throws: error);
+    await update(throws: isA<StreamClientException>().having((it) => it.cause, 'cause', error));
 
     final [failed] = harness.client.state.scheduledMessages;
     expect(failed.failure, const ScheduledMessageUpdatingFailed(isRetriable: true));
@@ -119,7 +120,7 @@ void main() {
     'updateScheduledMessage keeps an edit refused without a scheduled message reason as failed, not to retry',
     () async {
       final forbidden = apiException(code: StreamErrorCode.notAllowed, message: 'Not allowed', statusCode: 403);
-      stubUpdate(() async => throw forbidden);
+      stubUpdate(() async => Result.failure(forbidden));
 
       await update(throws: forbidden);
 
@@ -130,7 +131,7 @@ void main() {
 
   test('updateScheduledMessage keeps the reason of a refused edit', () async {
     final tooFar = refusedWith(scheduledAtTooFarCode);
-    stubUpdate(() async => throw tooFar);
+    stubUpdate(() async => Result.failure(tooFar));
 
     await update(throws: tooFar);
 
@@ -145,7 +146,7 @@ void main() {
   });
 
   test('updateScheduledMessage keeps an edit refused for a change made at the same time as failed, to retry', () async {
-    stubUpdate(() async => throw conflictError);
+    stubUpdate(() async => Result.failure(conflictError));
 
     await update(throws: conflictError);
 
@@ -161,25 +162,25 @@ void main() {
   });
 
   test('deleteScheduledMessage deletes one whose edit is being saved, which stays deleted once saved', () async {
-    final answer = Completer<UpdateScheduledMessageResponse>();
+    final answer = Completer<Result<api.UpdateScheduledMessageResponse>>();
     stubUpdate(() => answer.future);
     await harness.hold([original]);
     final request = harness.client.updateScheduledMessage(original.id, edited);
     await settle();
     when(
-      () => harness.api.scheduledMessages.deleteScheduledMessage('a'),
+      () => harness.defaultApi.deleteScheduledMessage(id: 'a'),
     ).thenAnswer((_) async => fakeDelete(original.copyWith(status: ScheduledMessageStatus.canceled)));
 
     await harness.client.deleteScheduledMessage('a');
     answer.complete(fakeUpdate(saved));
     await request;
 
-    verify(() => harness.api.scheduledMessages.deleteScheduledMessage('a')).called(1);
+    verify(() => harness.defaultApi.deleteScheduledMessage(id: 'a')).called(1);
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
 
   test('updateScheduledMessage lists one being sent as it was', () async {
-    stubUpdate(() async => throw sendingError);
+    stubUpdate(() async => Result.failure(sendingError));
 
     expect(await update(throws: sendingError), [
       ScheduledMessageStatus.preparingToSchedule,
@@ -189,7 +190,7 @@ void main() {
   });
 
   test('updateScheduledMessage stops listing one the server no longer has', () async {
-    stubUpdate(() async => throw missingError);
+    stubUpdate(() async => Result.failure(missingError));
 
     expect(await update(throws: missingError), [
       ScheduledMessageStatus.preparingToSchedule,
@@ -203,85 +204,79 @@ void main() {
       final failed = await editUnreachable();
       final later = DateTime.utc(2026, 11, 3, 9);
       when(
-        () => harness.api.scheduledMessages.updateScheduledMessage('a', message: edited, scheduledAt: later),
+        () => harness.updateCall('a', message: edited, scheduledAt: later),
       ).thenAnswer((_) async => fakeUpdate(saved));
 
       await harness.client.rescheduleMessage(failed.id, scheduledAt: later);
 
       verify(
-        () => harness.api.scheduledMessages.updateScheduledMessage('a', message: edited, scheduledAt: later),
+        () => harness.updateCall('a', message: edited, scheduledAt: later),
       ).called(1);
-      verifyNever(() => harness.api.scheduledMessages.updateScheduledMessage('a', scheduledAt: later));
+      verifyNever(() => harness.updateCall('a', scheduledAt: later));
     });
 
     test('resendScheduledMessage saves a failed edit again, with its message and time', () async {
       final failed = await editUnreachable();
       stubUpdate(() async => fakeUpdate(saved), scheduledAt: original.scheduledAt);
 
-      final scheduled = await harness.client.resendScheduledMessage(failed.id);
+      final scheduled = (await harness.client.resendScheduledMessage(failed.id)).getOrThrow();
       await settle();
 
       expect(scheduled, saved);
       expect(harness.client.state.scheduledMessages, [saved]);
       verify(
-        () => harness.api.scheduledMessages.updateScheduledMessage(
-          'a',
-          message: edited,
-          scheduledAt: original.scheduledAt,
-        ),
+        () => harness.updateCall('a', message: edited, scheduledAt: original.scheduledAt),
       ).called(1);
-      verifyNever(() => harness.api.scheduledMessages.scheduleMessage(any(), any(), any(), any()));
+      verifyNever(harness.anyScheduleCall);
     });
 
     test('rescheduleMessage saves a refused edit with the new time', () async {
       final refused = await editRefused();
       final later = DateTime.utc(2026, 11, 3, 9);
       when(
-        () => harness.api.scheduledMessages.updateScheduledMessage('a', message: edited, scheduledAt: later),
+        () => harness.updateCall('a', message: edited, scheduledAt: later),
       ).thenAnswer((_) async => fakeUpdate(saved));
 
       await harness.client.rescheduleMessage(refused.id, scheduledAt: later);
 
       verify(
-        () => harness.api.scheduledMessages.updateScheduledMessage('a', message: edited, scheduledAt: later),
+        () => harness.updateCall('a', message: edited, scheduledAt: later),
       ).called(1);
-      verifyNever(() => harness.api.scheduledMessages.updateScheduledMessage('a', scheduledAt: later));
+      verifyNever(() => harness.updateCall('a', scheduledAt: later));
     });
 
     test('resendScheduledMessage saves a refused edit again, for the server to refuse or save', () async {
       final refused = await editRefused();
       stubUpdate(() async => fakeUpdate(saved), scheduledAt: original.scheduledAt);
 
-      final scheduled = await harness.client.resendScheduledMessage(refused.id);
+      final scheduled = (await harness.client.resendScheduledMessage(refused.id)).getOrThrow();
 
       expect(scheduled, saved);
       verify(
-        () => harness.api.scheduledMessages.updateScheduledMessage(
-          'a',
-          message: edited,
-          scheduledAt: original.scheduledAt,
-        ),
+        () => harness.updateCall('a', message: edited, scheduledAt: original.scheduledAt),
       ).called(1);
-      verifyNever(() => harness.api.scheduledMessages.scheduleMessage(any(), any(), any(), any()));
+      verifyNever(harness.anyScheduleCall);
     });
 
     test('deleteScheduledMessage asks the server to delete a failed edit, which it still has', () async {
       final failed = await editUnreachable();
       when(
-        () => harness.api.scheduledMessages.deleteScheduledMessage('a'),
+        () => harness.defaultApi.deleteScheduledMessage(id: 'a'),
       ).thenAnswer((_) async => fakeDelete(original));
 
       await harness.client.deleteScheduledMessage(failed.id);
 
-      verify(() => harness.api.scheduledMessages.deleteScheduledMessage('a')).called(1);
+      verify(() => harness.defaultApi.deleteScheduledMessage(id: 'a')).called(1);
       expect(harness.client.state.scheduledMessages, isEmpty);
     });
 
     test('deleteScheduledMessage rethrows when a failed edit is already gone', () async {
       final failed = await editUnreachable();
-      when(() => harness.api.scheduledMessages.deleteScheduledMessage('a')).thenAnswer((_) async => throw missingError);
+      when(
+        () => harness.defaultApi.deleteScheduledMessage(id: 'a'),
+      ).thenAnswer((_) async => Result.failure(missingError));
 
-      await expectLater(harness.client.deleteScheduledMessage(failed.id), throwsA(missingError));
+      await expectLater(harness.client.deleteScheduledMessage(failed.id), completesWithFailure(missingError));
     });
 
     test('a complete load keeps a failed edit over the copy the server had', () async {
@@ -294,7 +289,7 @@ void main() {
     });
 
     test('a complete load keeps a refused edit over the copy the server had', () async {
-      stubUpdate(() async => throw tooLong);
+      stubUpdate(() async => Result.failure(tooLong));
       await update(throws: tooLong);
       final [refused] = harness.client.state.scheduledMessages;
       harness.stubQuery(fakePage([original]));
@@ -324,7 +319,7 @@ void main() {
   });
 
   test('updateScheduledMessage keeps the edit being saved over a server copy of the same version', () async {
-    final answer = Completer<UpdateScheduledMessageResponse>();
+    final answer = Completer<Result<api.UpdateScheduledMessageResponse>>();
     stubUpdate(() => answer.future);
     await harness.hold([original]);
     harness.client.updateScheduledMessage(original.id, edited).ignore();
@@ -354,7 +349,7 @@ void main() {
   });
 
   test('a complete load drops an edit being saved that the server no longer has', () async {
-    final answer = Completer<UpdateScheduledMessageResponse>();
+    final answer = Completer<Result<api.UpdateScheduledMessageResponse>>();
     stubUpdate(() => answer.future);
     await harness.hold([original]);
     harness.client.updateScheduledMessage(original.id, edited).ignore();
@@ -377,7 +372,7 @@ void main() {
   });
 
   test("updateScheduledMessage doesn't list it again when it was sent while the edit was saved", () async {
-    final answer = Completer<UpdateScheduledMessageResponse>();
+    final answer = Completer<Result<api.UpdateScheduledMessageResponse>>();
     stubUpdate(() => answer.future);
     await harness.hold([original]);
     final request = harness.client.updateScheduledMessage(original.id, edited);
@@ -391,15 +386,15 @@ void main() {
   });
 
   test("updateScheduledMessage doesn't list it as failed when it was sent while the edit was saved", () async {
-    final answer = Completer<UpdateScheduledMessageResponse>();
+    final answer = Completer<Result<api.UpdateScheduledMessageResponse>>();
     stubUpdate(() => answer.future);
     await harness.hold([original]);
     final request = harness.client.updateScheduledMessage(original.id, edited);
     await settle();
 
     await harness.receive(EventType.scheduledMessageSent, original);
-    answer.completeError(offline);
-    await expectLater(request, throwsA(offline));
+    answer.complete(const Result.failure(offline));
+    await expectLater(request, completesWithFailure(offline));
 
     expect(harness.client.state.scheduledMessages, isEmpty);
   });

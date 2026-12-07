@@ -26,6 +26,7 @@ class NotificationMarkUnreadEvent extends core.WsEvent
     this.lastReadAt,
     this.lastReadMessageId,
     this.receivedAt,
+    this.softUnread,
     this.team,
     this.threadId,
     this.totalUnreadCount,
@@ -96,6 +97,10 @@ class NotificationMarkUnreadEvent extends core.WsEvent
   @StreamDateTimeConverter()
   @JsonKey(name: 'received_at')
   final DateTime? receivedAt;
+
+  @override
+  @JsonKey(name: 'soft_unread')
+  final bool? softUnread;
 
   @override
   @JsonKey(name: 'team')

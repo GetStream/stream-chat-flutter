@@ -4,14 +4,14 @@ library;
 
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../error/stream_chat_exception.dart';
 import 'channel_model.dart';
 import 'message.dart';
 import 'user.dart';
 
-part 'scheduled_message.g.dart';
+part 'scheduled_message.freezed.dart';
 
 class _NullConst {
   const _NullConst();
@@ -27,8 +27,8 @@ const _nullConst = _NullConst();
 ///
 /// Obtained from [ClientState.scheduledMessages] or
 /// [StreamChatClient.scheduleMessage].
-@JsonSerializable(createToJson: false)
-final class ScheduledMessage extends Equatable {
+@Freezed(copyWith: false, equal: false)
+class ScheduledMessage with _$ScheduledMessage {
   /// Creates a scheduled [message] for the channel [cid].
   ///
   /// The [id] defaults to the ID of [message]. The [localCreatedAt] and
@@ -51,48 +51,26 @@ final class ScheduledMessage extends Equatable {
        remoteCreatedAt = createdAt,
        remoteUpdatedAt = updatedAt;
 
-  /// Creates a scheduled message from [json].
-  factory ScheduledMessage.fromJson(Map<String, dynamic> json) {
-    final scheduled = _$ScheduledMessageFromJson(json);
-
-    final message = scheduled.message.copyWith(
-      id: scheduled.id,
-      user: scheduled.user,
-      createdAt: scheduled.scheduledAt,
-      updatedAt: scheduled.updatedAt,
-    );
-
-    // A failed one without a reason failed to send.
-    if (scheduled.status == .failed && scheduled.failure == null) {
-      const failure = ScheduledMessageFailure.sendingFailed();
-      return scheduled.copyWith(message: message, failure: failure);
-    }
-
-    return scheduled.copyWith(message: message);
-  }
-
-  static ScheduledMessageFailure? _failureFromJson(String? reason) {
-    if (reason == null) return null;
-    return .sendingFailed(reason: ScheduledMessageSendingFailureReason(reason));
-  }
-
   /// The ID of this scheduled message.
   ///
   /// The sent message gets an ID of its own, given by
   /// [ScheduledMessageSentEvent.messageId] when it is known.
+  @override
   final String id;
 
   /// The ID of the channel this message is sent to, in the form `type:id`.
+  @override
   final String cid;
 
   /// A summary of the channel this message is sent to.
   ///
   /// Only set on scheduled messages returned by
   /// [StreamChatClient.queryScheduledMessages].
-  @JsonKey(fromJson: _channelSummaryFromJson)
+  @override
   final ChannelModel? channel;
 
   /// The user this message is sent as.
+  @override
   final User user;
 
   /// The message as it will be sent.
@@ -102,19 +80,23 @@ final class ScheduledMessage extends Equatable {
   /// Its [Message.mentionedUsers] can have only their [User.id] set. Consider
   /// resolving them, for example from [ClientState.users], before editing it.
   ///
-  /// Its quoted message is identified by [Message.quotedMessageId] only.
+  /// Its [Message.quotedMessage] is null when the quoted message no longer
+  /// exists, or [user] can't see it.
+  @override
   final Message message;
 
   /// The time this message is sent at.
+  @override
   final DateTime scheduledAt;
 
   /// The stage of this scheduled message's lifecycle.
+  @override
   final ScheduledMessageStatus status;
 
   /// What stopped this message from being scheduled, changed or sent.
   ///
   /// Set when, and only when, [status] is [ScheduledMessageStatus.failed].
-  @JsonKey(name: 'failure_reason', fromJson: _failureFromJson)
+  @override
   final ScheduledMessageFailure? failure;
 
   /// The time this message was scheduled.
@@ -124,11 +106,11 @@ final class ScheduledMessage extends Equatable {
   DateTime get createdAt => remoteCreatedAt ?? localCreatedAt ?? clock.now();
 
   /// The time this message was scheduled on this device.
-  @JsonKey(includeFromJson: false)
+  @override
   final DateTime? localCreatedAt;
 
   /// The time this message was scheduled, as returned by the API.
-  @JsonKey(includeFromJson: false)
+  @override
   final DateTime? remoteCreatedAt;
 
   /// The time this scheduled message last changed.
@@ -138,11 +120,11 @@ final class ScheduledMessage extends Equatable {
   DateTime get updatedAt => remoteUpdatedAt ?? localUpdatedAt ?? createdAt;
 
   /// The time this scheduled message last changed on this device.
-  @JsonKey(includeFromJson: false)
+  @override
   final DateTime? localUpdatedAt;
 
   /// The time this scheduled message last changed, as returned by the API.
-  @JsonKey(includeFromJson: false)
+  @override
   final DateTime? remoteUpdatedAt;
 
   /// Returns a copy of this scheduled message with the given fields replaced.
@@ -182,10 +164,30 @@ final class ScheduledMessage extends Equatable {
   // Only the channel's custom data, which holds its name and image, is
   // compared: two reads of the same channel model never compare equal.
   @override
-  List<Object?> get props => [
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ScheduledMessage &&
+        other.runtimeType == runtimeType &&
+        other.id == id &&
+        other.cid == cid &&
+        const DeepCollectionEquality().equals(other.channel?.custom, channel?.custom) &&
+        other.user == user &&
+        other.message == message &&
+        other.scheduledAt == scheduledAt &&
+        other.status == status &&
+        other.failure == failure &&
+        other.localCreatedAt == localCreatedAt &&
+        other.remoteCreatedAt == remoteCreatedAt &&
+        other.localUpdatedAt == localUpdatedAt &&
+        other.remoteUpdatedAt == remoteUpdatedAt;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
     id,
     cid,
-    channel?.custom,
+    const DeepCollectionEquality().hash(channel?.custom),
     user,
     message,
     scheduledAt,
@@ -195,7 +197,7 @@ final class ScheduledMessage extends Equatable {
     remoteCreatedAt,
     localUpdatedAt,
     remoteUpdatedAt,
-  ];
+  );
 }
 
 /// The stage of a [ScheduledMessage]'s lifecycle.
@@ -359,20 +361,4 @@ extension type const ScheduledMessageSendingFailureReason(String _) implements S
 
   /// Something went wrong while sending.
   static const internalError = ScheduledMessageSendingFailureReason('internal_error');
-}
-
-// Reads the summary of the channel a scheduled message is sent to: its id and
-// type, and the name and image it has.
-ChannelModel? _channelSummaryFromJson(Map<String, dynamic>? json) {
-  if (json == null) return null;
-
-  return ChannelModel(
-    id: json['id'] as String?,
-    type: json['type'] as String?,
-    cid: json['cid'] as String?,
-    custom: {
-      if (json['name'] case final name?) 'name': name,
-      if (json['image'] case final image?) 'image': image,
-    },
-  );
 }

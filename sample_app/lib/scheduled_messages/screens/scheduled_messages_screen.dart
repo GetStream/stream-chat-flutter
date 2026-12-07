@@ -111,7 +111,7 @@ Future<void> _refresh(BuildContext context) async {
   final texts = scheduleErrorTexts(context);
 
   try {
-    await client.loadScheduledMessages();
+    (await client.loadScheduledMessages()).getOrThrow();
   } catch (error) {
     showScheduleError(messenger, error, texts);
   }
@@ -253,7 +253,7 @@ Future<void> _reschedule(BuildContext context, ScheduledMessage scheduledMessage
   if (scheduledAt == null || !context.mounted) return;
 
   return _run(context, () async {
-    await client.rescheduleMessage(scheduledMessage.id, scheduledAt: scheduledAt);
+    (await client.rescheduleMessage(scheduledMessage.id, scheduledAt: scheduledAt)).getOrThrow();
     return ScheduledMessagesStrings.rescheduled;
   });
 }
@@ -262,7 +262,7 @@ Future<void> _sendNow(BuildContext context, ScheduledMessage scheduledMessage) {
   final client = StreamChat.of(context).client;
 
   return _run(context, () async {
-    await client.sendScheduledMessageNow(scheduledMessage.id);
+    (await client.sendScheduledMessageNow(scheduledMessage.id)).getOrThrow();
     return ScheduledMessagesStrings.sendingNow;
   });
 }
@@ -296,7 +296,7 @@ Future<void> _maybeDelete(BuildContext context, ScheduledMessage scheduledMessag
   if (confirmed != true) return;
 
   try {
-    await client.deleteScheduledMessage(scheduledMessage.id);
+    (await client.deleteScheduledMessage(scheduledMessage.id)).getOrThrow();
     messenger.show(StreamSnackbar(message: const Text(ScheduledMessagesStrings.deleted), variant: .success));
   } catch (error) {
     // Not found also covers one deleted on another device.

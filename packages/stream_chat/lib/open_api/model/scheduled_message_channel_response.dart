@@ -21,6 +21,8 @@ class ScheduledMessageChannelResponse with _$ScheduledMessageChannelResponse {
     required this.cid,
     required this.id,
     this.image,
+    required this.memberCount,
+    required this.members,
     this.name,
     required this.type,
   });
@@ -36,6 +38,14 @@ class ScheduledMessageChannelResponse with _$ScheduledMessageChannelResponse {
   @override
   @JsonKey(name: 'image')
   final String? image;
+
+  @override
+  @JsonKey(name: 'member_count')
+  final int memberCount;
+
+  @override
+  @JsonKey(name: 'members')
+  final List<ChannelMemberResponse> members;
 
   @override
   @JsonKey(name: 'name')

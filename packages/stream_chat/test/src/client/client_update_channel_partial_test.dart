@@ -313,6 +313,7 @@ api.ChannelResponse _channelResponse({
   blocked: true,
   cid: 'messaging:general',
   config: api.ChannelConfigWithInfo(
+    voiceTranscription: false,
     allowedFlagReasons: const ['spam'],
     automod: api.AutomodMode.simple,
     automodBehavior: api.ChannelModerationBehavior.flag,

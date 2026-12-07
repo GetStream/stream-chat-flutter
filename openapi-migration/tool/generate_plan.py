@@ -1549,6 +1549,73 @@ GROUPS = [
         ],
         done=DONE.replace('- [ ]', '- [x]'),
     ),
+    dict(
+        num='23', slug='scheduled-messages', title='Scheduled Messages',
+        hand=['scheduled_messages_api.dart'],
+        match=owns('/api/v2/chat/scheduled_messages'),
+        goal='Move scheduling, listing, editing, sending now and deleting scheduled messages onto the generated '
+             'client, ahead of closing [10](10-messages.md): `ScheduledMessagesApi` is the last hand-written path '
+             'that decodes `Message` and sends it through `Message.toJson`, which the close deletes. Scheduling '
+             'has no operation of its own: it is the generated `sendMessage` with `scheduledAt` set, already '
+             'routed by [10c](10c-message-writes.md).',
+        decisions=[],
+        taken=textwrap.dedent("""\
+            - **The v2 routes are the v1 handlers.** `lib/chat/routes.go` mounts the update, delete, query and
+              send-now handlers in the shared `coreRoutes`, and scheduling is `SendMessage` with `scheduled_at`, the
+              route [10c](10c-message-writes.md) already uses. None is gated, in beta or deprecated. A live run gave
+              the same results, errors and `scheduled_message.*` events on v1 and v2.
+            - **`ScheduledMessagesRepository`** makes the five calls; scheduling goes through the generated
+              `sendMessage` with `scheduledAt`, reusing 10c's `Message.toRequest()`. `ScheduledMessagesApi`,
+              `StreamChatApi.scheduledMessages` and the five `responses.dart` envelopes are deleted.
+            - **The envelopes keep their v10 names,** freezed in `models/response/`, with v10's nullability: the spec
+              requires `scheduledMessages` and each `scheduledMessage`. `ScheduleMessageResponse` has no spec
+              counterpart; `api.SendMessageResponse.toScheduleMessageResponse()` builds it, since `toModel()` on
+              that type already answers `SendMessageResponse`.
+            - **`ScheduledMessage` is `@Freezed(copyWith: false, equal: false)`** with its hand-written `copyWith`
+              and equality: the audit found `createdAt` / `updatedAt` backed by `remoteCreatedAt` /
+              `remoteUpdatedAt`, and a channel summary compares only by its custom data because `ChannelModel` dates
+              itself on construction. It loses `fromJson`, json_serializable and `Equatable`.
+            - **`ScheduledMessagesQuery` is freezed in `models/request/`,** taking freezed's `copyWith`.
+            - **Every call returns `Result`,** `loadScheduledMessages` and `resendScheduledMessage` included (an
+              approved break beyond the sanctioned list). `StateError` and `ArgumentError` for a misuse stay thrown;
+              refusals, upload failures and canceled uploads are failures. A failure whose error is not a
+              `StreamException` reaches the caller as a `StreamClientException` with it as the cause.
+            - **`ScheduledMessageManager` moved in two steps in one PR:** first the public contract behind one
+              boundary over the unchanged throwing internals, verified; then the internals onto `Result`, verified
+              with the same, unchanged tests and the same live run.
+            - **The UI and the sample app read the `Result`.** The composer's schedule action and the scheduled
+              message list view handle it; the sample app unwraps with `getOrThrow()`.
+            - **The client is regenerated from spec v241.28.0 in this group,** by the user's choice, because v240.1.0
+              had no `quoted_message` on a scheduled message's content: v1 returned it, so v2 would have dropped the
+              quoted message the scheduled message list shows. It is mapped onto `Message.quotedMessage`. The same
+              spec makes the channel summary's `member_count` and `members` required, now mapped onto the summary's
+              `ChannelModel`. The operations the spec added are claimed by their prefix owners ([08](08-moderation-and-blocklists.md),
+              [10](10-messages.md)) or by [24](24-new-in-v241.md).
+            - **Only a failed scheduled message has a failure,** as `ScheduledMessage.failure` documents; the
+              mapper used to read one from any `failure_reason`.
+            """),
+        risks=[
+            'Scheduling decodes the preview message through the generated `MessageResponse`, whose fields are '
+            'required; a preview the server builds without one of them would fail to decode. The live run decoded '
+            'every preview it got.',
+            'A `try`/`catch` around any scheduled-message call still compiles but no longer catches a failed call.',
+        ],
+        done=DONE.replace('- [ ]', '- [x]'),
+    ),
+    dict(
+        num='24', slug='new-in-v241', title='New in the v241 spec',
+        hand=[],
+        match=only_ops('GET /api/v2/hook/events', 'POST /api/v2/chat/search/all'),
+        goal='Hold the operations the v241.28.0 spec added, which no hand-written method covers, until it is decided '
+             'whether the SDK exposes them.',
+        decisions=[
+            '**`searchAll`** runs one free-text query across messages, users and channels. Whether the SDK exposes '
+            'it, and beside or instead of `search`, is a product decision.',
+            '**`getHookEvents`** lists the events an app can send to its hooks. It configures the app rather than '
+            'a chat session, so it may stay out of a client SDK.',
+        ],
+        risks=[],
+    ),
 ]
 
 

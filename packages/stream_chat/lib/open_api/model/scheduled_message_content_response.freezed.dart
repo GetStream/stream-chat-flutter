@@ -26,6 +26,7 @@ mixin _$ScheduledMessageContentResponse {
   DateTime? get pinExpires;
   bool? get pinned;
   String? get pollId;
+  MessageResponse? get quotedMessage;
   String? get quotedMessageId;
   List<String>? get restrictedVisibility;
   ScheduledMessageLocation? get sharedLocation;
@@ -74,6 +75,7 @@ mixin _$ScheduledMessageContentResponse {
             (identical(other.pinExpires, pinExpires) || other.pinExpires == pinExpires) &&
             (identical(other.pinned, pinned) || other.pinned == pinned) &&
             (identical(other.pollId, pollId) || other.pollId == pollId) &&
+            (identical(other.quotedMessage, quotedMessage) || other.quotedMessage == quotedMessage) &&
             (identical(other.quotedMessageId, quotedMessageId) || other.quotedMessageId == quotedMessageId) &&
             const DeepCollectionEquality().equals(
               other.restrictedVisibility,
@@ -102,6 +104,7 @@ mixin _$ScheduledMessageContentResponse {
     pinExpires,
     pinned,
     pollId,
+    quotedMessage,
     quotedMessageId,
     const DeepCollectionEquality().hash(restrictedVisibility),
     sharedLocation,
@@ -113,7 +116,7 @@ mixin _$ScheduledMessageContentResponse {
 
   @override
   String toString() {
-    return 'ScheduledMessageContentResponse(attachments: $attachments, custom: $custom, html: $html, mentionedChannel: $mentionedChannel, mentionedGroupIds: $mentionedGroupIds, mentionedHere: $mentionedHere, mentionedRoles: $mentionedRoles, mentionedUsers: $mentionedUsers, mml: $mml, parentId: $parentId, pinExpires: $pinExpires, pinned: $pinned, pollId: $pollId, quotedMessageId: $quotedMessageId, restrictedVisibility: $restrictedVisibility, sharedLocation: $sharedLocation, showInChannel: $showInChannel, silent: $silent, text: $text, type: $type)';
+    return 'ScheduledMessageContentResponse(attachments: $attachments, custom: $custom, html: $html, mentionedChannel: $mentionedChannel, mentionedGroupIds: $mentionedGroupIds, mentionedHere: $mentionedHere, mentionedRoles: $mentionedRoles, mentionedUsers: $mentionedUsers, mml: $mml, parentId: $parentId, pinExpires: $pinExpires, pinned: $pinned, pollId: $pollId, quotedMessage: $quotedMessage, quotedMessageId: $quotedMessageId, restrictedVisibility: $restrictedVisibility, sharedLocation: $sharedLocation, showInChannel: $showInChannel, silent: $silent, text: $text, type: $type)';
   }
 }
 
@@ -138,6 +141,7 @@ abstract mixin class $ScheduledMessageContentResponseCopyWith<$Res> {
     DateTime? pinExpires,
     bool? pinned,
     String? pollId,
+    MessageResponse? quotedMessage,
     String? quotedMessageId,
     List<String>? restrictedVisibility,
     ScheduledMessageLocation? sharedLocation,
@@ -173,6 +177,7 @@ class _$ScheduledMessageContentResponseCopyWithImpl<$Res> implements $ScheduledM
     Object? pinExpires = freezed,
     Object? pinned = freezed,
     Object? pollId = freezed,
+    Object? quotedMessage = freezed,
     Object? quotedMessageId = freezed,
     Object? restrictedVisibility = freezed,
     Object? sharedLocation = freezed,
@@ -235,6 +240,10 @@ class _$ScheduledMessageContentResponseCopyWithImpl<$Res> implements $ScheduledM
             ? _self.pollId
             : pollId // ignore: cast_nullable_to_non_nullable
                   as String?,
+        quotedMessage: freezed == quotedMessage
+            ? _self.quotedMessage
+            : quotedMessage // ignore: cast_nullable_to_non_nullable
+                  as MessageResponse?,
         quotedMessageId: freezed == quotedMessageId
             ? _self.quotedMessageId
             : quotedMessageId // ignore: cast_nullable_to_non_nullable

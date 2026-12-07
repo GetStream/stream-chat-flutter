@@ -31,6 +31,7 @@ ConfigOverridesRequest _$ConfigOverridesRequestFromJson(
   uploads: json['uploads'] as bool?,
   urlEnrichment: json['url_enrichment'] as bool?,
   userMessageReminders: json['user_message_reminders'] as bool?,
+  voiceTranscription: json['voice_transcription'] as bool?,
 );
 
 Map<String, dynamic> _$ConfigOverridesRequestToJson(
@@ -52,4 +53,5 @@ Map<String, dynamic> _$ConfigOverridesRequestToJson(
   'uploads': instance.uploads,
   'url_enrichment': instance.urlEnrichment,
   'user_message_reminders': instance.userMessageReminders,
+  'voice_transcription': instance.voiceTranscription,
 };

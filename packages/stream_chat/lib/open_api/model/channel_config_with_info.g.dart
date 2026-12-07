@@ -37,6 +37,7 @@ ChannelConfigWithInfo _$ChannelConfigWithInfoFromJson(
     (k, e) => MapEntry(k, (e as List<dynamic>).map((e) => e as String).toList()),
   ),
   markMessagesPending: json['mark_messages_pending'] as bool,
+  markTypes: (json['mark_types'] as List<dynamic>?)?.map((e) => e as String).toList(),
   maxMessageLength: (json['max_message_length'] as num).toInt(),
   messageRetention: json['message_retention'] as String,
   mutes: json['mutes'] as bool,
@@ -65,6 +66,7 @@ ChannelConfigWithInfo _$ChannelConfigWithInfoFromJson(
   uploads: json['uploads'] as bool,
   urlEnrichment: json['url_enrichment'] as bool,
   userMessageReminders: json['user_message_reminders'] as bool,
+  voiceTranscription: json['voice_transcription'] as bool,
 );
 
 Map<String, dynamic> _$ChannelConfigWithInfoToJson(
@@ -86,6 +88,7 @@ Map<String, dynamic> _$ChannelConfigWithInfoToJson(
   'delivery_events': instance.deliveryEvents,
   'grants': instance.grants,
   'mark_messages_pending': instance.markMessagesPending,
+  'mark_types': instance.markTypes,
   'max_message_length': instance.maxMessageLength,
   'message_retention': instance.messageRetention,
   'mutes': instance.mutes,
@@ -112,4 +115,5 @@ Map<String, dynamic> _$ChannelConfigWithInfoToJson(
   'uploads': instance.uploads,
   'url_enrichment': instance.urlEnrichment,
   'user_message_reminders': instance.userMessageReminders,
+  'voice_transcription': instance.voiceTranscription,
 };

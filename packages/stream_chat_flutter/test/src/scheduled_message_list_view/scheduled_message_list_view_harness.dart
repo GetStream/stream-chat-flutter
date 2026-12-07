@@ -22,7 +22,7 @@ MockClient mockClient({
 
   when(() => client.state).thenReturn(clientState);
   when(() => client.logger).thenReturn(const StreamLogger('test'));
-  when(client.loadScheduledMessages).thenAnswer((_) async => state);
+  when(client.loadScheduledMessages).thenAnswer((_) async => Result.success(state));
   when(() => clientState.currentUser).thenReturn(OwnUser(id: 'current-user-id'));
   when(() => clientState.channels).thenReturn({});
   when(() => clientState.scheduledMessageListState).thenReturn(state);

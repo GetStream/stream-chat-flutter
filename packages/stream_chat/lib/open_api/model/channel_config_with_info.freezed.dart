@@ -29,6 +29,7 @@ mixin _$ChannelConfigWithInfo {
   bool get deliveryEvents;
   Map<String, List<String>>? get grants;
   bool get markMessagesPending;
+  List<String>? get markTypes;
   int get maxMessageLength;
   String get messageRetention;
   bool get mutes;
@@ -55,6 +56,7 @@ mixin _$ChannelConfigWithInfo {
   bool get uploads;
   bool get urlEnrichment;
   bool get userMessageReminders;
+  bool get voiceTranscription;
 
   /// Create a copy of ChannelConfigWithInfo
   /// with the given fields replaced by the non-null parameter values.
@@ -94,6 +96,7 @@ mixin _$ChannelConfigWithInfo {
             const DeepCollectionEquality().equals(other.grants, grants) &&
             (identical(other.markMessagesPending, markMessagesPending) ||
                 other.markMessagesPending == markMessagesPending) &&
+            const DeepCollectionEquality().equals(other.markTypes, markTypes) &&
             (identical(other.maxMessageLength, maxMessageLength) || other.maxMessageLength == maxMessageLength) &&
             (identical(other.messageRetention, messageRetention) || other.messageRetention == messageRetention) &&
             (identical(other.mutes, mutes) || other.mutes == mutes) &&
@@ -140,7 +143,9 @@ mixin _$ChannelConfigWithInfo {
             (identical(other.uploads, uploads) || other.uploads == uploads) &&
             (identical(other.urlEnrichment, urlEnrichment) || other.urlEnrichment == urlEnrichment) &&
             (identical(other.userMessageReminders, userMessageReminders) ||
-                other.userMessageReminders == userMessageReminders));
+                other.userMessageReminders == userMessageReminders) &&
+            (identical(other.voiceTranscription, voiceTranscription) ||
+                other.voiceTranscription == voiceTranscription));
   }
 
   @override
@@ -162,6 +167,7 @@ mixin _$ChannelConfigWithInfo {
     deliveryEvents,
     const DeepCollectionEquality().hash(grants),
     markMessagesPending,
+    const DeepCollectionEquality().hash(markTypes),
     maxMessageLength,
     messageRetention,
     mutes,
@@ -188,11 +194,12 @@ mixin _$ChannelConfigWithInfo {
     uploads,
     urlEnrichment,
     userMessageReminders,
+    voiceTranscription,
   ]);
 
   @override
   String toString() {
-    return 'ChannelConfigWithInfo(allowedFlagReasons: $allowedFlagReasons, automod: $automod, automodBehavior: $automodBehavior, automodThresholds: $automodThresholds, blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, blocklists: $blocklists, chatPreferences: $chatPreferences, commands: $commands, connectEvents: $connectEvents, countMessages: $countMessages, createdAt: $createdAt, customEvents: $customEvents, deliveryEvents: $deliveryEvents, grants: $grants, markMessagesPending: $markMessagesPending, maxMessageLength: $maxMessageLength, messageRetention: $messageRetention, mutes: $mutes, name: $name, partitionSize: $partitionSize, partitionTtl: $partitionTtl, polls: $polls, pushLevel: $pushLevel, pushNotifications: $pushNotifications, quotes: $quotes, reactions: $reactions, readEvents: $readEvents, reminders: $reminders, replies: $replies, scheduledMessagesMaxLeadTimeSeconds: $scheduledMessagesMaxLeadTimeSeconds, scheduledMessagesMaxPerChannel: $scheduledMessagesMaxPerChannel, scheduledMessagesMaxPerUser: $scheduledMessagesMaxPerUser, scheduledMessagesMinLeadTimeSeconds: $scheduledMessagesMinLeadTimeSeconds, search: $search, sharedLocations: $sharedLocations, skipLastMsgUpdateForSystemMsgs: $skipLastMsgUpdateForSystemMsgs, typingEvents: $typingEvents, updatedAt: $updatedAt, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders)';
+    return 'ChannelConfigWithInfo(allowedFlagReasons: $allowedFlagReasons, automod: $automod, automodBehavior: $automodBehavior, automodThresholds: $automodThresholds, blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, blocklists: $blocklists, chatPreferences: $chatPreferences, commands: $commands, connectEvents: $connectEvents, countMessages: $countMessages, createdAt: $createdAt, customEvents: $customEvents, deliveryEvents: $deliveryEvents, grants: $grants, markMessagesPending: $markMessagesPending, markTypes: $markTypes, maxMessageLength: $maxMessageLength, messageRetention: $messageRetention, mutes: $mutes, name: $name, partitionSize: $partitionSize, partitionTtl: $partitionTtl, polls: $polls, pushLevel: $pushLevel, pushNotifications: $pushNotifications, quotes: $quotes, reactions: $reactions, readEvents: $readEvents, reminders: $reminders, replies: $replies, scheduledMessagesMaxLeadTimeSeconds: $scheduledMessagesMaxLeadTimeSeconds, scheduledMessagesMaxPerChannel: $scheduledMessagesMaxPerChannel, scheduledMessagesMaxPerUser: $scheduledMessagesMaxPerUser, scheduledMessagesMinLeadTimeSeconds: $scheduledMessagesMinLeadTimeSeconds, search: $search, sharedLocations: $sharedLocations, skipLastMsgUpdateForSystemMsgs: $skipLastMsgUpdateForSystemMsgs, typingEvents: $typingEvents, updatedAt: $updatedAt, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders, voiceTranscription: $voiceTranscription)';
   }
 }
 
@@ -220,6 +227,7 @@ abstract mixin class $ChannelConfigWithInfoCopyWith<$Res> {
     bool deliveryEvents,
     Map<String, List<String>>? grants,
     bool markMessagesPending,
+    List<String>? markTypes,
     int maxMessageLength,
     String messageRetention,
     bool mutes,
@@ -246,6 +254,7 @@ abstract mixin class $ChannelConfigWithInfoCopyWith<$Res> {
     bool uploads,
     bool urlEnrichment,
     bool userMessageReminders,
+    bool voiceTranscription,
   });
 }
 
@@ -277,6 +286,7 @@ class _$ChannelConfigWithInfoCopyWithImpl<$Res> implements $ChannelConfigWithInf
     Object? deliveryEvents = null,
     Object? grants = freezed,
     Object? markMessagesPending = null,
+    Object? markTypes = freezed,
     Object? maxMessageLength = null,
     Object? messageRetention = null,
     Object? mutes = null,
@@ -303,6 +313,7 @@ class _$ChannelConfigWithInfoCopyWithImpl<$Res> implements $ChannelConfigWithInf
     Object? uploads = null,
     Object? urlEnrichment = null,
     Object? userMessageReminders = null,
+    Object? voiceTranscription = null,
   }) {
     return _then(
       ChannelConfigWithInfo(
@@ -370,6 +381,10 @@ class _$ChannelConfigWithInfoCopyWithImpl<$Res> implements $ChannelConfigWithInf
             ? _self.markMessagesPending
             : markMessagesPending // ignore: cast_nullable_to_non_nullable
                   as bool,
+        markTypes: freezed == markTypes
+            ? _self.markTypes
+            : markTypes // ignore: cast_nullable_to_non_nullable
+                  as List<String>?,
         maxMessageLength: null == maxMessageLength
             ? _self.maxMessageLength
             : maxMessageLength // ignore: cast_nullable_to_non_nullable
@@ -473,6 +488,10 @@ class _$ChannelConfigWithInfoCopyWithImpl<$Res> implements $ChannelConfigWithInf
         userMessageReminders: null == userMessageReminders
             ? _self.userMessageReminders
             : userMessageReminders // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        voiceTranscription: null == voiceTranscription
+            ? _self.voiceTranscription
+            : voiceTranscription // ignore: cast_nullable_to_non_nullable
                   as bool,
       ),
     );

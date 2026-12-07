@@ -1,4 +1,5 @@
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_chat/open_api/api.dart' as api;
 import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
@@ -18,16 +19,16 @@ void main() {
     statusCode: 409,
   );
 
-  void stubReschedule(Future<UpdateScheduledMessageResponse> Function() answer) {
+  void stubReschedule(Future<Result<api.UpdateScheduledMessageResponse>> Function() answer) {
     when(
-      () => harness.api.scheduledMessages.updateScheduledMessage('a', scheduledAt: later),
+      () => harness.updateCall('a', scheduledAt: later),
     ).thenAnswer((_) => answer());
   }
 
-  Future<List<ScheduledMessageStatus?>> reschedule({Object? throws}) async {
+  Future<List<ScheduledMessageStatus?>> reschedule({Object? fails}) async {
     await harness.hold([original]);
     return harness.statusesDuring(
-      () => expectRequest(harness.client.rescheduleMessage(original.id, scheduledAt: later), throws),
+      () => expectRequest(harness.client.rescheduleMessage(original.id, scheduledAt: later), fails),
     );
   }
 
@@ -42,9 +43,9 @@ void main() {
   });
 
   test('rescheduleMessage keeps it at its new time as failed when the server is unreachable', () async {
-    stubReschedule(() async => throw offline);
+    stubReschedule(() async => const Result.failure(offline));
 
-    expect(await reschedule(throws: offline), [
+    expect(await reschedule(fails: offline), [
       ScheduledMessageStatus.preparingToSchedule,
       ScheduledMessageStatus.failed,
     ]);
@@ -54,9 +55,9 @@ void main() {
   });
 
   test('rescheduleMessage keeps it at its new time as failed when the server refuses the move', () async {
-    stubReschedule(() async => throw tooFar);
+    stubReschedule(() async => Result.failure(tooFar));
 
-    expect(await reschedule(throws: tooFar), [
+    expect(await reschedule(fails: tooFar), [
       ScheduledMessageStatus.preparingToSchedule,
       ScheduledMessageStatus.failed,
     ]);
@@ -66,9 +67,9 @@ void main() {
   });
 
   test('rescheduleMessage lists one being sent as it was, at its time', () async {
-    stubReschedule(() async => throw sendingError);
+    stubReschedule(() async => Result.failure(sendingError));
 
-    expect(await reschedule(throws: sendingError), [
+    expect(await reschedule(fails: sendingError), [
       ScheduledMessageStatus.preparingToSchedule,
       ScheduledMessageStatus.scheduled,
     ]);
@@ -76,9 +77,9 @@ void main() {
   });
 
   test('rescheduleMessage stops listing one the server no longer has', () async {
-    stubReschedule(() async => throw missingError);
+    stubReschedule(() async => Result.failure(missingError));
 
-    expect(await reschedule(throws: missingError), [
+    expect(await reschedule(fails: missingError), [
       ScheduledMessageStatus.preparingToSchedule,
       null,
     ]);
@@ -87,7 +88,7 @@ void main() {
 
   test('rescheduleMessage to the same time replaces the copy being saved with the unchanged server copy', () async {
     when(
-      () => harness.api.scheduledMessages.updateScheduledMessage('a', scheduledAt: original.scheduledAt),
+      () => harness.updateCall('a', scheduledAt: original.scheduledAt),
     ).thenAnswer((_) async => fakeUpdate(original));
     await harness.hold([original]);
 

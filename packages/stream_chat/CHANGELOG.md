@@ -239,6 +239,11 @@
 - `EventType.pollCreated` is removed; a new poll arrives as a `MessageNewEvent` whose message carries it.
 - An event of a custom or unknown type no longer updates `ClientState.users`, the unread counts or a channel's counts; read its channel, user and counts from `UnknownEvent.rawData`.
 - A local event, such as one passed to `handleEvent` without `isLocal: false`, no longer updates `ClientState.users`.
+- Every scheduled message call on `StreamChatClient`, and `Channel.scheduleMessage`, returns a `Result` instead of throwing. A misuse still throws a `StateError` or `ArgumentError`, such as scheduling for a time that isn't in the future.
+- `ScheduleMessageResponse`, `QueryScheduledMessagesResponse`, `UpdateScheduledMessageResponse`, `DeleteScheduledMessageResponse` and `SendScheduledMessageNowResponse` are immutable, no longer decode from JSON, and have a non-null `duration`.
+- `ScheduledMessage.fromJson` is removed, and `ScheduledMessage` no longer extends `Equatable`.
+- `ScheduledMessagesQuery` no longer extends `Equatable`, and its `copyWith` clears a field passed as `null` instead of keeping it.
+- `StreamChatApi.scheduledMessages` and `ScheduledMessagesApi` are removed.
 
 🐞 Fixed
 
@@ -309,6 +314,7 @@
 - Added a `prev` cursor to `QueryReactionsResponse`.
 - Added the `HasCid`, `HasUser`, `HasChannel`, `HasMessage`, `HasPollVote`, `HasReminder`, `HasOwnUser`, `HasUnreadCounts`, `HasUnreadThreadCount` and `HasChannelCounts` event mixins, so `on<HasMessage>()` delivers every event that carries a message.
 - Added `EventType.notificationChannelMutesUpdated`.
+- A scheduled message's channel summary carries the channel's member count and members.
 
 🔒 Security
 
@@ -319,6 +325,7 @@
 - Added the OpenAPI-generated v2 client under `lib/open_api/`, along with the `melos run gen:openapi` tooling that produces it. No API uses it yet.
 - The WebSocket is now `stream_core`'s `StreamWebSocketClient`, and `EventType.connectionError` is added. The hand-rolled socket, its reconnection monitor and its timer helper are removed, along with the `web_socket_channel` dependency.
 - Replaced the internal `InFlightCache` and `SystemEnvironmentManager` with shared implementations.
+- Regenerated the OpenAPI client from spec v241.28.0.
 
 ## Upcoming
 

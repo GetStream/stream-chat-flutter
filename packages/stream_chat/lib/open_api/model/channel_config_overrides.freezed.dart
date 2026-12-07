@@ -29,6 +29,7 @@ mixin _$ChannelConfigOverrides {
   bool? get uploads;
   bool? get urlEnrichment;
   bool? get userMessageReminders;
+  bool? get voiceTranscription;
 
   /// Create a copy of ChannelConfigOverrides
   /// with the given fields replaced by the non-null parameter values.
@@ -61,7 +62,9 @@ mixin _$ChannelConfigOverrides {
             (identical(other.uploads, uploads) || other.uploads == uploads) &&
             (identical(other.urlEnrichment, urlEnrichment) || other.urlEnrichment == urlEnrichment) &&
             (identical(other.userMessageReminders, userMessageReminders) ||
-                other.userMessageReminders == userMessageReminders));
+                other.userMessageReminders == userMessageReminders) &&
+            (identical(other.voiceTranscription, voiceTranscription) ||
+                other.voiceTranscription == voiceTranscription));
   }
 
   @override
@@ -83,11 +86,12 @@ mixin _$ChannelConfigOverrides {
     uploads,
     urlEnrichment,
     userMessageReminders,
+    voiceTranscription,
   );
 
   @override
   String toString() {
-    return 'ChannelConfigOverrides(blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, chatPreferences: $chatPreferences, commands: $commands, countMessages: $countMessages, grants: $grants, maxMessageLength: $maxMessageLength, pushLevel: $pushLevel, quotes: $quotes, reactions: $reactions, replies: $replies, sharedLocations: $sharedLocations, typingEvents: $typingEvents, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders)';
+    return 'ChannelConfigOverrides(blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, chatPreferences: $chatPreferences, commands: $commands, countMessages: $countMessages, grants: $grants, maxMessageLength: $maxMessageLength, pushLevel: $pushLevel, quotes: $quotes, reactions: $reactions, replies: $replies, sharedLocations: $sharedLocations, typingEvents: $typingEvents, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders, voiceTranscription: $voiceTranscription)';
   }
 }
 
@@ -115,6 +119,7 @@ abstract mixin class $ChannelConfigOverridesCopyWith<$Res> {
     bool? uploads,
     bool? urlEnrichment,
     bool? userMessageReminders,
+    bool? voiceTranscription,
   });
 }
 
@@ -146,6 +151,7 @@ class _$ChannelConfigOverridesCopyWithImpl<$Res> implements $ChannelConfigOverri
     Object? uploads = freezed,
     Object? urlEnrichment = freezed,
     Object? userMessageReminders = freezed,
+    Object? voiceTranscription = freezed,
   }) {
     return _then(
       ChannelConfigOverrides(
@@ -212,6 +218,10 @@ class _$ChannelConfigOverridesCopyWithImpl<$Res> implements $ChannelConfigOverri
         userMessageReminders: freezed == userMessageReminders
             ? _self.userMessageReminders
             : userMessageReminders // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        voiceTranscription: freezed == voiceTranscription
+            ? _self.voiceTranscription
+            : voiceTranscription // ignore: cast_nullable_to_non_nullable
                   as bool?,
       ),
     );

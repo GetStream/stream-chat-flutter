@@ -11,8 +11,8 @@ import '../models/message.dart';
 ///
 /// See also:
 ///
-///  * [ScheduledMessageRefusedError], which is thrown when a request breaks
-///    these rules.
+///  * [ScheduledMessageRefusedError], which a request that breaks these rules
+///    fails with.
 class ScheduledMessageRules {
   const ScheduledMessageRules._();
 

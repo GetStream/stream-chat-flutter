@@ -404,6 +404,8 @@ api.ScheduledMessageResponse _scheduledMessageResponse({
   channel: const api.ScheduledMessageChannelResponse(
     cid: 'messaging:general',
     id: 'general',
+    memberCount: 2,
+    members: [],
     type: 'messaging',
     name: 'General',
   ),

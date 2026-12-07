@@ -34,6 +34,7 @@ class ConfigOverridesRequest with _$ConfigOverridesRequest {
     this.uploads,
     this.urlEnrichment,
     this.userMessageReminders,
+    this.voiceTranscription,
   });
 
   @override
@@ -99,6 +100,10 @@ class ConfigOverridesRequest with _$ConfigOverridesRequest {
   @override
   @JsonKey(name: 'user_message_reminders')
   final bool? userMessageReminders;
+
+  @override
+  @JsonKey(name: 'voice_transcription')
+  final bool? voiceTranscription;
 
   Map<String, dynamic> toJson() => _$ConfigOverridesRequestToJson(this);
 

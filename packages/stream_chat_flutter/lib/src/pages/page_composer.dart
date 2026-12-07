@@ -120,27 +120,41 @@ Future<void> _scheduleOnSendLongPress(
   controller.reset();
   final cleared = controller.value;
 
-  try {
-    await channel.scheduleMessage(message, scheduledAt: scheduledAt);
-  } catch (error) {
-    // One listed as failed is retried from the scheduled messages.
-    final listed = channel.client.state.scheduledMessages.where((it) => it.id == message.id).firstOrNull;
-    if (listed != null) {
-      final attachments = listed.message.attachments;
-      if (attachments.any((it) => it.uploadState.isFailed)) {
-        final text = translations.scheduledMessageAttachmentUploadFailedText;
-        messenger.show(StreamSnackbar(message: Text(text), variant: .error));
-      }
-      return;
+  final error = await _schedule(channel, message, scheduledAt);
+  if (error == null) return;
+
+  // One listed as failed is retried from the scheduled messages.
+  final listed = channel.client.state.scheduledMessages.where((it) => it.id == message.id).firstOrNull;
+  if (listed != null) {
+    final attachments = listed.message.attachments;
+    if (attachments.any((it) => it.uploadState.isFailed)) {
+      final text = translations.scheduledMessageAttachmentUploadFailedText;
+      messenger.show(StreamSnackbar(message: Text(text), variant: .error));
     }
+    return;
+  }
 
-    // One deleted, replaced or sent meanwhile is done with.
-    if (!_isRefused(error)) return;
+  // One deleted, replaced or sent meanwhile is done with.
+  if (!_isRefused(error)) return;
 
-    final text = _scheduleErrorText(translations, channel, error);
-    messenger.show(StreamSnackbar(message: Text(text), variant: .error));
+  final text = _scheduleErrorText(translations, channel, error);
+  messenger.show(StreamSnackbar(message: Text(text), variant: .error));
 
-    if (context.mounted && controller.value == cleared) controller.message = message;
+  if (context.mounted && controller.value == cleared) controller.message = message;
+}
+
+// Schedules [message] on [channel] at [scheduledAt], and returns why it
+// failed, or null once it is scheduled. The misuse errors the channel throws,
+// such as for a time that isn't in the future, are returned too.
+Future<Object?> _schedule(Channel channel, Message message, DateTime scheduledAt) async {
+  try {
+    final result = await channel.scheduleMessage(message, scheduledAt: scheduledAt);
+    return switch (result) {
+      Success() => null,
+      Failure(:final error) => error,
+    };
+  } catch (error) {
+    return error;
   }
 }
 

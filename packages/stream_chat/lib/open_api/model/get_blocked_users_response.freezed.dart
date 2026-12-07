@@ -15,6 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$GetBlockedUsersResponse {
   List<BlockedUserResponse> get blocks;
   String get duration;
+  String? get next;
 
   /// Create a copy of GetBlockedUsersResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -32,7 +33,8 @@ mixin _$GetBlockedUsersResponse {
         (other.runtimeType == runtimeType &&
             other is GetBlockedUsersResponse &&
             const DeepCollectionEquality().equals(other.blocks, blocks) &&
-            (identical(other.duration, duration) || other.duration == duration));
+            (identical(other.duration, duration) || other.duration == duration) &&
+            (identical(other.next, next) || other.next == next));
   }
 
   @override
@@ -40,11 +42,12 @@ mixin _$GetBlockedUsersResponse {
     runtimeType,
     const DeepCollectionEquality().hash(blocks),
     duration,
+    next,
   );
 
   @override
   String toString() {
-    return 'GetBlockedUsersResponse(blocks: $blocks, duration: $duration)';
+    return 'GetBlockedUsersResponse(blocks: $blocks, duration: $duration, next: $next)';
   }
 }
 
@@ -55,7 +58,7 @@ abstract mixin class $GetBlockedUsersResponseCopyWith<$Res> {
     $Res Function(GetBlockedUsersResponse) _then,
   ) = _$GetBlockedUsersResponseCopyWithImpl;
   @useResult
-  $Res call({List<BlockedUserResponse> blocks, String duration});
+  $Res call({List<BlockedUserResponse> blocks, String duration, String? next});
 }
 
 /// @nodoc
@@ -69,7 +72,11 @@ class _$GetBlockedUsersResponseCopyWithImpl<$Res> implements $GetBlockedUsersRes
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? blocks = null, Object? duration = null}) {
+  $Res call({
+    Object? blocks = null,
+    Object? duration = null,
+    Object? next = freezed,
+  }) {
     return _then(
       GetBlockedUsersResponse(
         blocks: null == blocks
@@ -80,6 +87,10 @@ class _$GetBlockedUsersResponseCopyWithImpl<$Res> implements $GetBlockedUsersRes
             ? _self.duration
             : duration // ignore: cast_nullable_to_non_nullable
                   as String,
+        next: freezed == next
+            ? _self.next
+            : next // ignore: cast_nullable_to_non_nullable
+                  as String?,
       ),
     );
   }
