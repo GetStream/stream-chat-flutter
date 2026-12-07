@@ -20,6 +20,14 @@ void main() {
     expect(token, devToken);
   });
 
+  test('`.fromRawValue` reads a token whose segments are padded', () {
+    const header = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+    // Standard base64 of {"user_id":"test-user-id"}, with its padding.
+    const payload = 'eyJ1c2VyX2lkIjoidGVzdC11c2VyLWlkIn0=';
+
+    expect(Token.fromRawValue('$header.$payload.devtoken').userId, 'test-user-id');
+  });
+
   test('`.fromRawValue` should throw if the raw value is not a valid JWT', () {
     const notAJwt = 'bad-token-without-a-user-id';
     expect(() => Token.fromRawValue(notAJwt), throwsA(isA<ArgumentError>()));

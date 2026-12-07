@@ -36,7 +36,8 @@ class Token extends Equatable {
 
   /// Creates a [Token] instance from the provided [rawValue] if it's valid.
   factory Token.fromRawValue(String rawValue) {
-    final jwtBody = JsonWebToken.unverified(rawValue);
+    // Why: some tools pad the segments, which jose rejects but the API accepts.
+    final jwtBody = JsonWebToken.unverified(rawValue.replaceAll('=', ''));
     final userId = jwtBody.claims.getTyped('user_id');
     assert(
       userId != null,
