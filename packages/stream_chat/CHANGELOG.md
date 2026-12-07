@@ -8,6 +8,7 @@
 
 - Fixed `ChannelClientState.replaceMessage` adding a message the state didn't have, which a failed reaction could do.
 - Fixed connecting with a `Token.development` token, or any token with padded segments, failing with `jose` 0.3.7 and later.
+- Fixed `StreamChatClient.setPushPreferences` and `StreamChatClient.updateLiveLocation` failing for a `disabledUntil` or `endAt` given in local time.
 
 ## 10.8.0
 
