@@ -24,6 +24,10 @@ Message _$MessageFromJson(Map<String, dynamic> json) => Message(
   reactionGroups: reactionGroupsFromV1Json(json['reaction_groups'] as Map<String, dynamic>?),
   latestReactions: reactionsFromV1Json(json['latest_reactions'] as List?),
   ownReactions: reactionsFromV1Json(json['own_reactions'] as List?),
+  markGroups: Message._markGroupsFromJson(
+    json['mark_groups'] as Map<String, dynamic>?,
+  ),
+  ownMarks: (json['own_marks'] as List<dynamic>?)?.map((e) => OwnMark.fromJson(e as Map<String, dynamic>)).toList(),
   parentId: json['parent_id'] as String?,
   quotedMessage: json['quoted_message'] == null
       ? null
@@ -89,6 +93,7 @@ Map<String, dynamic> _$MessageToJson(Message instance) => <String, dynamic>{
     const LocationV1JsonConverter().toJson,
   ),
   'extra_data': instance.custom,
+  'mml': ?instance.mml,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(Object? json, Value? Function(Json json) fromJson) =>

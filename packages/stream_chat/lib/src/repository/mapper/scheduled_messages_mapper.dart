@@ -33,10 +33,6 @@ extension ScheduledMessageResponseMapper on api.ScheduledMessageResponse {
       ),
       scheduledAt: scheduledAt,
       status: ScheduledMessageStatus(status),
-      failureReason: switch (failureReason) {
-        final reason? => ScheduledMessageFailureReason(reason),
-        null => null,
-      },
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

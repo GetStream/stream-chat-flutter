@@ -11,6 +11,7 @@ OCRContentParameters _$OCRContentParametersFromJson(
 ) => OCRContentParameters(
   harmLabels: (json['harm_labels'] as List<dynamic>?)?.map((e) => e as String).toList(),
   labelOperator: json['label_operator'] as String?,
+  severities: (json['severities'] as List<dynamic>?)?.map((e) => e as String).toList(),
   severity: json['severity'] as String?,
 );
 
@@ -19,5 +20,6 @@ Map<String, dynamic> _$OCRContentParametersToJson(
 ) => <String, dynamic>{
   'harm_labels': instance.harmLabels,
   'label_operator': instance.labelOperator,
+  'severities': instance.severities,
   'severity': instance.severity,
 };

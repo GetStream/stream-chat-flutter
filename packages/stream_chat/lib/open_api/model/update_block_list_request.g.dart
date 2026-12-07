@@ -14,6 +14,7 @@ UpdateBlockListRequest _$UpdateBlockListRequestFromJson(
   isPluralCheckEnabled: json['is_plural_check_enabled'] as bool?,
   isSubstringMatchingEnabled: json['is_substring_matching_enabled'] as bool?,
   team: json['team'] as String?,
+  validate: json['validate'] as bool?,
   words: (json['words'] as List<dynamic>?)?.map((e) => e as String).toList(),
 );
 
@@ -25,5 +26,6 @@ Map<String, dynamic> _$UpdateBlockListRequestToJson(
   'is_plural_check_enabled': instance.isPluralCheckEnabled,
   'is_substring_matching_enabled': instance.isSubstringMatchingEnabled,
   'team': instance.team,
+  'validate': instance.validate,
   'words': instance.words,
 };

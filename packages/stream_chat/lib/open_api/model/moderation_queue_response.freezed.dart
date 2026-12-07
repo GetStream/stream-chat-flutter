@@ -19,6 +19,8 @@ mixin _$ModerationQueueResponse {
   Map<String, Object?> get filters;
   String get id;
   int get itemCount;
+  bool get itemCountCapped;
+  bool get itemCountPending;
   String get name;
   List<Map<String, Object?>> get sort;
   String get type;
@@ -45,6 +47,8 @@ mixin _$ModerationQueueResponse {
             const DeepCollectionEquality().equals(other.filters, filters) &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.itemCount, itemCount) || other.itemCount == itemCount) &&
+            (identical(other.itemCountCapped, itemCountCapped) || other.itemCountCapped == itemCountCapped) &&
+            (identical(other.itemCountPending, itemCountPending) || other.itemCountPending == itemCountPending) &&
             (identical(other.name, name) || other.name == name) &&
             const DeepCollectionEquality().equals(other.sort, sort) &&
             (identical(other.type, type) || other.type == type) &&
@@ -60,6 +64,8 @@ mixin _$ModerationQueueResponse {
     const DeepCollectionEquality().hash(filters),
     id,
     itemCount,
+    itemCountCapped,
+    itemCountPending,
     name,
     const DeepCollectionEquality().hash(sort),
     type,
@@ -68,7 +74,7 @@ mixin _$ModerationQueueResponse {
 
   @override
   String toString() {
-    return 'ModerationQueueResponse(createdAt: $createdAt, createdBy: $createdBy, description: $description, filters: $filters, id: $id, itemCount: $itemCount, name: $name, sort: $sort, type: $type, updatedAt: $updatedAt)';
+    return 'ModerationQueueResponse(createdAt: $createdAt, createdBy: $createdBy, description: $description, filters: $filters, id: $id, itemCount: $itemCount, itemCountCapped: $itemCountCapped, itemCountPending: $itemCountPending, name: $name, sort: $sort, type: $type, updatedAt: $updatedAt)';
   }
 }
 
@@ -86,6 +92,8 @@ abstract mixin class $ModerationQueueResponseCopyWith<$Res> {
     Map<String, Object?> filters,
     String id,
     int itemCount,
+    bool itemCountCapped,
+    bool itemCountPending,
     String name,
     List<Map<String, Object?>> sort,
     String type,
@@ -111,6 +119,8 @@ class _$ModerationQueueResponseCopyWithImpl<$Res> implements $ModerationQueueRes
     Object? filters = null,
     Object? id = null,
     Object? itemCount = null,
+    Object? itemCountCapped = null,
+    Object? itemCountPending = null,
     Object? name = null,
     Object? sort = null,
     Object? type = null,
@@ -142,6 +152,14 @@ class _$ModerationQueueResponseCopyWithImpl<$Res> implements $ModerationQueueRes
             ? _self.itemCount
             : itemCount // ignore: cast_nullable_to_non_nullable
                   as int,
+        itemCountCapped: null == itemCountCapped
+            ? _self.itemCountCapped
+            : itemCountCapped // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        itemCountPending: null == itemCountPending
+            ? _self.itemCountPending
+            : itemCountPending // ignore: cast_nullable_to_non_nullable
+                  as bool,
         name: null == name
             ? _self.name
             : name // ignore: cast_nullable_to_non_nullable

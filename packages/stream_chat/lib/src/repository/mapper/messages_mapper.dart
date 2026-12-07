@@ -1,5 +1,6 @@
 import '../../../open_api/api.dart' as api;
 import '../../core/models/message.dart';
+import '../../core/models/message_mark.dart';
 import '../../core/models/moderation.dart';
 import '../../core/models/response/delete_message_response.dart';
 import '../../core/models/response/get_many_messages_response.dart';
@@ -19,6 +20,7 @@ import 'attachments_mapper.dart';
 import 'channels_mapper.dart';
 import 'drafts_mapper.dart';
 import 'locations_mapper.dart';
+import 'marks_mapper.dart';
 import 'polls_mapper.dart';
 import 'reactions_mapper.dart';
 import 'reminders_mapper.dart';
@@ -154,6 +156,8 @@ extension MessageResponseMapper on api.MessageResponse {
         reactionGroupsFromCounts(reactionCounts, reactionScores),
     latestReactions: [for (final reaction in latestReactions) reaction.toModel()],
     ownReactions: [for (final reaction in ownReactions) reaction.toModel()],
+    markGroups: markGroups?.map((type, group) => MapEntry(MessageMarkType(type), group.toModel())),
+    ownMarks: ownMarks?.map((mark) => mark.toModel()).toList(),
     parentId: parentId,
     quotedMessage: quotedMessage?.toModel(),
     quotedMessageId: quotedMessageId,
@@ -210,6 +214,7 @@ extension MessageWithChannelResponseMapper on api.MessageWithChannelResponse {
     id: id,
     imageLabels: imageLabels,
     latestReactions: latestReactions,
+    markGroups: markGroups,
     member: member,
     mentionedChannel: mentionedChannel,
     mentionedChannelMembers: mentionedChannelMembers,
@@ -221,6 +226,7 @@ extension MessageWithChannelResponseMapper on api.MessageWithChannelResponse {
     messageTextUpdatedAt: messageTextUpdatedAt,
     mml: mml,
     moderation: moderation,
+    ownMarks: ownMarks,
     ownReactions: ownReactions,
     parentId: parentId,
     pinExpires: pinExpires,
@@ -271,6 +277,7 @@ extension SearchResultMessageMapper on api.SearchResultMessage {
     id: id,
     imageLabels: imageLabels,
     latestReactions: latestReactions,
+    markGroups: markGroups,
     member: member,
     mentionedChannel: mentionedChannel,
     mentionedChannelMembers: mentionedChannelMembers,
@@ -282,6 +289,7 @@ extension SearchResultMessageMapper on api.SearchResultMessage {
     messageTextUpdatedAt: messageTextUpdatedAt,
     mml: mml,
     moderation: moderation,
+    ownMarks: ownMarks,
     ownReactions: ownReactions,
     parentId: parentId,
     pinExpires: pinExpires,

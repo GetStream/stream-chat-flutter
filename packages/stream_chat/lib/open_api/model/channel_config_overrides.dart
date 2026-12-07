@@ -18,6 +18,7 @@ part 'channel_config_overrides.freezed.dart';
 @JsonSerializable()
 class ChannelConfigOverrides with _$ChannelConfigOverrides {
   const ChannelConfigOverrides({
+    this.autoTranslation,
     this.blocklist,
     this.blocklistBehavior,
     this.chatPreferences,
@@ -34,7 +35,12 @@ class ChannelConfigOverrides with _$ChannelConfigOverrides {
     this.uploads,
     this.urlEnrichment,
     this.userMessageReminders,
+    this.voiceTranscription,
   });
+
+  @override
+  @JsonKey(name: 'auto_translation')
+  final AutoTranslationConfig? autoTranslation;
 
   @override
   @JsonKey(name: 'blocklist')
@@ -99,6 +105,10 @@ class ChannelConfigOverrides with _$ChannelConfigOverrides {
   @override
   @JsonKey(name: 'user_message_reminders')
   final bool? userMessageReminders;
+
+  @override
+  @JsonKey(name: 'voice_transcription')
+  final bool? voiceTranscription;
 
   Map<String, dynamic> toJson() => _$ChannelConfigOverridesToJson(this);
 

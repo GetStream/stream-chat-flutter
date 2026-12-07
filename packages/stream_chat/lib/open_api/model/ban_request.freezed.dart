@@ -15,6 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$BanRequest {
   bool? get banFromFutureChannels;
   String? get channelCid;
+  String? get channelType;
   DeleteMessages? get deleteMessages;
   bool? get deleteReactions;
   bool? get ipBan;
@@ -37,6 +38,7 @@ mixin _$BanRequest {
             (identical(other.banFromFutureChannels, banFromFutureChannels) ||
                 other.banFromFutureChannels == banFromFutureChannels) &&
             (identical(other.channelCid, channelCid) || other.channelCid == channelCid) &&
+            (identical(other.channelType, channelType) || other.channelType == channelType) &&
             (identical(other.deleteMessages, deleteMessages) || other.deleteMessages == deleteMessages) &&
             (identical(other.deleteReactions, deleteReactions) || other.deleteReactions == deleteReactions) &&
             (identical(other.ipBan, ipBan) || other.ipBan == ipBan) &&
@@ -51,6 +53,7 @@ mixin _$BanRequest {
     runtimeType,
     banFromFutureChannels,
     channelCid,
+    channelType,
     deleteMessages,
     deleteReactions,
     ipBan,
@@ -62,7 +65,7 @@ mixin _$BanRequest {
 
   @override
   String toString() {
-    return 'BanRequest(banFromFutureChannels: $banFromFutureChannels, channelCid: $channelCid, deleteMessages: $deleteMessages, deleteReactions: $deleteReactions, ipBan: $ipBan, reason: $reason, shadow: $shadow, targetUserId: $targetUserId, timeout: $timeout)';
+    return 'BanRequest(banFromFutureChannels: $banFromFutureChannels, channelCid: $channelCid, channelType: $channelType, deleteMessages: $deleteMessages, deleteReactions: $deleteReactions, ipBan: $ipBan, reason: $reason, shadow: $shadow, targetUserId: $targetUserId, timeout: $timeout)';
   }
 }
 
@@ -76,6 +79,7 @@ abstract mixin class $BanRequestCopyWith<$Res> {
   $Res call({
     bool? banFromFutureChannels,
     String? channelCid,
+    String? channelType,
     DeleteMessages? deleteMessages,
     bool? deleteReactions,
     bool? ipBan,
@@ -100,6 +104,7 @@ class _$BanRequestCopyWithImpl<$Res> implements $BanRequestCopyWith<$Res> {
   $Res call({
     Object? banFromFutureChannels = freezed,
     Object? channelCid = freezed,
+    Object? channelType = freezed,
     Object? deleteMessages = freezed,
     Object? deleteReactions = freezed,
     Object? ipBan = freezed,
@@ -117,6 +122,10 @@ class _$BanRequestCopyWithImpl<$Res> implements $BanRequestCopyWith<$Res> {
         channelCid: freezed == channelCid
             ? _self.channelCid
             : channelCid // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        channelType: freezed == channelType
+            ? _self.channelType
+            : channelType // ignore: cast_nullable_to_non_nullable
                   as String?,
         deleteMessages: freezed == deleteMessages
             ? _self.deleteMessages

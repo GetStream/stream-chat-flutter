@@ -21,60 +21,40 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
-  # Centralizes every gating decision for this workflow — path filter,
-  # draft state, and push-vs-PR semantics. Downstream jobs only need a
-  # single `if: needs.gate.outputs.should_run == 'true'`. A job skipped
-  # this way reports `success` to branch protection (vs. `on.paths`
-  # filtering, which hangs forever) — see
-  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
-  #
-  # `push` events to a base branch always run the full suite.
-  #
-  # `test_all` tells `select-packages` to test every package on base branch
-  # pushes. Pull requests only test the packages they change and their
-  # dependents.
+  # A gate rather than `on.paths`: a skipped job reports success, a skipped
+  # workflow leaves its required check pending. Base branch pushes and a failed
+  # gate run everything; drafts run nothing.
   gate:
-    runs-on: ubuntu-latest
-    outputs:
-      should_run: ${{ github.event_name == 'push' || (steps.filter.outputs.relevant == 'true' && github.event.pull_request.draft != true) }}
-      test_all: ${{ github.event_name == 'push' }}
-    steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v7
-
-      - name: 🛤️ Detect Path Changes
-        uses: dorny/paths-filter@v4
-        id: filter
-        with:
-          filters: |
-            relevant:
-              - 'docs/**'
-              - 'packages/**'
-              - 'sample_app/**'
-              - 'e2e_app/**'
-              - '.github/workflows/stream_flutter_workflow.yml'
+    name: Check Changes
+    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+    with:
+      paths: |
+        docs/**
+        packages/**
+        sample_app/**
+        e2e_app/**
+        .github/workflows/stream_flutter_workflow.yml
 
   analyze:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap --verbose
 
       - name: 🔍 Dart Analyze
@@ -86,22 +66,22 @@ jobs:
 
   format:
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
       - name: 🎨 Melos Format
@@ -113,25 +93,27 @@ jobs:
   # Picks the packages to test, with their minimum coverage: on pull requests
   # the changed packages and their dependents, on base branch pushes every package.
   select-packages:
+    name: Select Packages
     needs: gate
-    if: needs.gate.outputs.should_run == 'true'
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       packages: ${{ steps.select.outputs.packages }}
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
+          fetch-depth: 2
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
       # The table must list exactly the packages with tests: a missing one
@@ -141,7 +123,7 @@ jobs:
       - name: 🎯 Select Packages
         id: select
         env:
-          TEST_ALL: ${{ needs.gate.outputs.test_all }}
+          TEST_ALL: ${{ github.event_name == 'push' }}
           PACKAGES: |
             [
               { "package": "stream_chat", "path": "packages/stream_chat", "min-coverage": 85 },
@@ -189,23 +171,25 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.select-packages.outputs.packages) }}
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
       - name: 🧪 Flutter Test
         working-directory: ${{ matrix.path }}
         run: flutter test --coverage
 
-      - name: 🧹 Collect Coverage
+      - name: 📊 Collect Coverage
         if: matrix.min-coverage
         working-directory: ${{ matrix.path }}
         run: bash "$GITHUB_WORKSPACE/.github/workflows/scripts/remove-from-coverage.sh"
@@ -214,7 +198,7 @@ jobs:
       # the coverage of packages a run skipped. See codecov.yml.
       - name: 📤 Upload Coverage
         if: matrix.min-coverage
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
           files: ${{ matrix.path }}/coverage/lcov.info
@@ -223,7 +207,7 @@ jobs:
 
       - name: 📊 Check Coverage
         if: matrix.min-coverage
-        uses: VeryGoodOpenSource/very_good_coverage@v3.0.0
+        uses: VeryGoodOpenSource/very_good_coverage@c953fca3e24a915e111cc6f55f03f756dcb3964c # v3.0.0
         with:
           path: ${{ matrix.path }}/coverage/lcov.info
           min_coverage: ${{ matrix.min-coverage }}
@@ -232,8 +216,9 @@ jobs:
   # job before them fails, and passes when no package needed testing.
   test:
     needs: [gate, select-packages, test-package]
-    if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.should_run == 'true') }}
+    if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: 🚨 Check Results
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
@@ -242,15 +227,14 @@ jobs:
   build:
     name: build (${{ matrix.platform }})
     needs: gate
-    if: needs.gate.outputs.should_run == 'true' && github.event_name == 'pull_request'
-    runs-on: ${{ matrix.os }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: android
-            os: ubuntu-latest
             working-directory: sample_app/android
             build-command: bundle exec fastlane build_apk
           # - platform: ios
@@ -258,17 +242,25 @@ jobs:
           #   working-directory: sample_app/ios
           #   build-command: bundle exec fastlane build_ipa no_codesign:true
     steps:
-      - name: 📚 Git Checkout
-        uses: actions/checkout@v7
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: 🐦 Install Flutter
+      - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
 
       - name: 🍎 Setup Xcode
         if: matrix.platform == 'ios'
         uses: ./.github/actions/setup-xcode
+
+      # Android lint needs Java 21 or newer; the runner image defaults to 17.
+      - name: ☕ Setup Java
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
 
       - name: 💾 Cache Gradle
         if: matrix.platform == 'android'
@@ -281,7 +273,7 @@ jobs:
       - name: 📦 Install Tools
         uses: ./.github/actions/install-tools
 
-      - name: 🔧 Bootstrap Workspace
+      - name: 🧩 Bootstrap Workspace
         run: melos bootstrap
 
       - name: 💎 Setup Ruby
