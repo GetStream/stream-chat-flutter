@@ -18,8 +18,4 @@ void main() {
   test('`.channel`', () {
     expect(streamChatApi.channel, isNotNull);
   });
-
-  test('`.pushPreferences`', () {
-    expect(streamChatApi.pushPreferences, isNotNull);
-  });
 }

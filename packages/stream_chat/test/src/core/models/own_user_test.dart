@@ -404,7 +404,6 @@ void main() {
         unreadThreads: 1,
         blockedUserIds: const ['blocked-1', 'blocked-2'],
         pushPreferences: const PushPreference(
-          callLevel: CallLevel.all,
           chatLevel: ChatLevel.mentions,
         ),
         privacySettings: const PrivacySettings(
@@ -431,7 +430,6 @@ void main() {
       expect(convertedOwnUser.unreadThreads, 1);
       expect(convertedOwnUser.blockedUserIds, ['blocked-1', 'blocked-2']);
       final pushPreferences = convertedOwnUser.pushPreferences;
-      expect(pushPreferences?.callLevel, CallLevel.all);
       expect(pushPreferences?.chatLevel, ChatLevel.mentions);
       final privacySettings = convertedOwnUser.privacySettings;
       expect(privacySettings?.typingIndicators?.enabled, false);
@@ -466,7 +464,6 @@ void main() {
           unreadThreads: 3,
           blockedUserIds: const ['blocked-1', 'blocked-2', 'blocked-3'],
           pushPreferences: const PushPreference(
-            callLevel: CallLevel.none,
             chatLevel: ChatLevel.all,
             disabledUntil: null,
           ),
@@ -507,7 +504,6 @@ void main() {
         // Verify push preferences
         final pushPrefs = reconstructedOwnUser.pushPreferences;
         expect(pushPrefs, isNotNull);
-        expect(pushPrefs?.callLevel, CallLevel.none);
         expect(pushPrefs?.chatLevel, ChatLevel.all);
         expect(pushPrefs?.disabledUntil, isNull);
 

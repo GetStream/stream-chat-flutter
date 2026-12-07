@@ -24,13 +24,11 @@ class _PushPreferencesScreenState extends State<PushPreferencesScreen> {
     final messenger = StreamSnackbarMessenger.maybeOf(context);
 
     setState(() => _saving = true);
-    try {
-      await client.setPushPreferences([input]);
-    } catch (error) {
+    final result = await client.setPushPreferences([input]);
+    if (result case Failure(:final error)) {
       messenger?.show(StreamSnackbar(message: Text('Could not save: $error')));
-    } finally {
-      if (mounted) setState(() => _saving = false);
     }
+    if (mounted) setState(() => _saving = false);
   }
 
   @override
@@ -83,19 +81,6 @@ class _PushPreferencesScreenState extends State<PushPreferencesScreen> {
                 onChanged: (level) {
                   if (!enabled) return;
                   _save(PushPreferenceInput(chatLevel: level));
-                },
-              ),
-              SettingsSegmentedRow<CallLevel>(
-                title: 'Calls',
-                value: preferences?.callLevel ?? CallLevel.all,
-                segments: const {
-                  CallLevel.defaultValue: 'Default',
-                  CallLevel.all: 'All',
-                  CallLevel.none: 'None',
-                },
-                onChanged: (level) {
-                  if (!enabled) return;
-                  _save(PushPreferenceInput(callLevel: level));
                 },
               ),
               SettingsValueRow(

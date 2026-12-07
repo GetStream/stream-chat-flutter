@@ -1,6 +1,4 @@
 import 'package:json_annotation/json_annotation.dart';
-import '../../client/client.dart';
-import '../models/push_preference.dart';
 
 part 'responses.g.dart';
 
@@ -43,31 +41,4 @@ class ErrorResponse extends _BaseResponse {
 class EmptyResponse extends _BaseResponse {
   /// Create a new instance from a json
   static EmptyResponse fromJson(Map<String, dynamic> json) => _$EmptyResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.setPushPreferences] api call
-@JsonSerializable(createToJson: false)
-class UpsertPushPreferencesResponse extends _BaseResponse {
-  /// Mapping of user IDs to their push preferences.
-  ///
-  /// Users whose user-global preferences were not touched by the upsert call
-  /// are omitted from this map.
-  @JsonKey(fromJson: _userPreferencesFromJson)
-  late Map<String, PushPreference> userPreferences;
-
-  /// Mapping of user IDs to their channel-specific push preferences
-  @JsonKey(defaultValue: {})
-  late Map<String, Map<String, ChannelPushPreference>> userChannelPreferences;
-
-  /// Create a new instance from a json
-  static UpsertPushPreferencesResponse fromJson(Map<String, dynamic> json) =>
-      _$UpsertPushPreferencesResponseFromJson(json);
-}
-
-Map<String, PushPreference> _userPreferencesFromJson(Map<String, dynamic>? json) {
-  if (json == null) return {};
-  return {
-    for (final MapEntry(:key, :value) in json.entries)
-      if (value != null) key: PushPreference.fromJson(value as Map<String, dynamic>),
-  };
 }

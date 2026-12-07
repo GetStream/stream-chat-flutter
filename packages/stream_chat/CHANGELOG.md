@@ -13,6 +13,10 @@
 - `queryBannedUsers` returns a `Result` instead of throwing, on both `StreamChatClient` and `Channel`.
 - `BannedUser.createdAt` is a required, non-nullable `DateTime`.
 - `BannedUser` and `QueryBannedUsersResponse` no longer decode from or encode to JSON. Both are immutable and compare by value; `BannedUser` is no longer an `Equatable`, and its `copyWith` clears a nullable field passed as `null` instead of keeping it.
+- `setPushPreferences` returns a `Result<UpsertPushPreferencesResponse>` instead of throwing, and no longer throws an `ArgumentError` for an empty list; the request is sent as given.
+- `callLevel` is removed from `PushPreferenceInput` and `PushPreference`, along with the `CallLevel` type.
+- `PushPreferenceInput` no longer encodes to JSON, and compares by value.
+- `UpsertPushPreferencesResponse` no longer decodes from JSON. It is immutable, compares by value and gains `copyWith`, and its `duration` is a non-nullable `String`.
 
 - Logging is rebuilt. `logLevel` and `logHandlerFunction` become one `logConfig`, `client.logger` is a `StreamLogger`, and `detachedLogger`, `defaultLogHandler` and `LogHandlerFunction` are removed along with the `package:logging` re-export. The default is unchanged: warnings and errors to the console. Supply a `StreamLogHandler` to route records into your own facility.
 - `LoggingInterceptor`, `InterceptStep` and `LogPrint` are no longer exported. The interceptor is installed by default and writes through the configured `StreamLogHandler`, so routing its output is a `logConfig` concern now.
@@ -64,7 +68,7 @@
 - `ListDevicesResponse` and `SearchRolesResponse` are immutable, built through a const constructor, and their `duration` is a non-nullable `String`.
 - `Device`, `ListDevicesResponse`, `SearchRolesResponse` and `OGAttachmentResponse` compare by value and gain `copyWith`.
 - `Role` no longer extends `Equatable`, so `props` is removed; it still compares by value and gains `copyWith`.
-- `StreamChatApi.device` is renamed `StreamChatApi.pushPreferences` and handles only `setPushPreferences`.
+- `StreamChatApi.device` and the `DeviceApi` it returned are removed; call `addDevice`, `getDevices`, `removeDevice` and `setPushPreferences` on `StreamChatClient`.
 - `StreamChatClient`'s user group methods return a `Result` instead of throwing; `deleteUserGroup` returns a `Result<void>`.
 - `UserGroup`, `UserGroupMember` and the user group responses no longer decode from or encode to JSON; `UserGroup` and `UserGroupMember` gain `fromData` and `toData`, which read and write only the format `stream_chat_persistence` stores them in.
 - The user group responses are immutable, built through a const constructor, and their `duration` is a non-nullable `String`.
@@ -249,6 +253,7 @@
 
 🐞 Fixed
 
+- A push snooze set through `PushPreferenceInput.disabledUntil` in local time is no longer rejected.
 - Truncating a channel no longer removes the messages sent after its truncation time, or messages not sent yet.
 - Truncating a channel now also removes its thread replies from before the truncation, lowers an unread count higher than the messages left, and updates its last message time.
 - Messages from before a channel's truncation no longer come back when the truncation event was missed.

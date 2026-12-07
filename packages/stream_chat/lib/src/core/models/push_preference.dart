@@ -28,86 +28,11 @@ extension type const ChatLevel(String _) implements String {
   static const defaultValue = ChatLevel('default');
 }
 
-/// Call level push preference type
-extension type const CallLevel(String _) implements String {
-  /// All calls
-  static const all = CallLevel('all');
-
-  /// No calls
-  static const none = CallLevel('none');
-
-  /// Use default system setting
-  static const defaultValue = CallLevel('default');
-}
-
-/// Input for push preferences, used for creating or updating preferences
-/// for a user or a specific channel.
-@JsonSerializable(createFactory: false, includeIfNull: false)
-class PushPreferenceInput {
-  /// Creates a new push preference input
-  const PushPreferenceInput({
-    this.callLevel,
-    this.chatLevel,
-    this.chatPreferences,
-    this.disabledUntil,
-    this.removeDisable,
-    this.schedule,
-    this.removeSchedule,
-  }) : channelCid = null;
-
-  /// Creates a new push preference input for a specific channel
-  /// with the given [channelCid].
-  const PushPreferenceInput.channel({
-    required String this.channelCid,
-    this.callLevel,
-    this.chatLevel,
-    this.chatPreferences,
-    this.disabledUntil,
-    this.removeDisable,
-  }) : schedule = null,
-       removeSchedule = null;
-
-  /// If not null, creates a push preference for a specific channel
-  final String? channelCid;
-
-  /// Push preference for calls
-  final CallLevel? callLevel;
-
-  /// Push preference for chat messages
-  final ChatLevel? chatLevel;
-
-  /// Granular per-category push preferences for chat messages.
-  ///
-  /// Mutually exclusive with [chatLevel].
-  final ChatPreferences? chatPreferences;
-
-  /// Disabled until this date (snooze functionality)
-  final DateTime? disabledUntil;
-
-  /// Temporary flag for resetting disabledUntil
-  final bool? removeDisable;
-
-  /// Recurring quiet hours that replace the user's current schedule.
-  ///
-  /// Cannot be set together with [disabledUntil] on the same input, and is
-  /// always null for a channel input.
-  final PushSchedule? schedule;
-
-  /// Whether to clear the user's quiet-hours schedule.
-  ///
-  /// Always null for a channel input.
-  final bool? removeSchedule;
-
-  /// Serialize model to json
-  Map<String, dynamic> toJson() => _$PushPreferenceInputToJson(this);
-}
-
 /// The class that contains push preferences for a user
 @JsonSerializable(includeIfNull: false)
 class PushPreference extends Equatable {
   /// Creates a new push preference instance
   const PushPreference({
-    this.callLevel,
     this.chatLevel,
     this.chatPreferences,
     this.disabledUntil,
@@ -116,9 +41,6 @@ class PushPreference extends Equatable {
 
   /// Create a new instance from a json
   factory PushPreference.fromJson(Map<String, dynamic> json) => _$PushPreferenceFromJson(json);
-
-  /// Push preference for calls
-  final CallLevel? callLevel;
 
   /// Push preference for chat messages
   final ChatLevel? chatLevel;
@@ -138,7 +60,7 @@ class PushPreference extends Equatable {
   Map<String, dynamic> toJson() => _$PushPreferenceToJson(this);
 
   @override
-  List<Object?> get props => [callLevel, chatLevel, chatPreferences, disabledUntil, schedule];
+  List<Object?> get props => [chatLevel, chatPreferences, disabledUntil, schedule];
 }
 
 /// The class that contains push preferences for a specific channel
