@@ -1,8 +1,4 @@
 analyzer:
-  errors:
-    # Flutter 3.50 deprecates the material and cupertino imports.
-    # TODO: Remove once the imports are migrated to material_ui and cupertino_ui.
-    deprecated_member_use: ignore
   exclude:
     - packages/*/lib/**/*.g.dart
     - packages/*/lib/scrollable_positioned_list/**
@@ -78,6 +74,7 @@ linter:
     - leading_newlines_in_multiline_strings
     - library_names
     - library_prefixes
+    - migrate_design_widgets
     - missing_whitespace_between_adjacent_strings
     - non_constant_identifier_names
     - null_closures

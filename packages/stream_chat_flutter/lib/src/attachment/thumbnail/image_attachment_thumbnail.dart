@@ -1,6 +1,6 @@
 import 'dart:io' show File;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../stream_chat_flutter.dart';
 import 'thumbnail_size_calculator.dart';

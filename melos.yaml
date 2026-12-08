@@ -47,6 +47,7 @@ command:
       collection: ^1.19.1
       connectivity_plus: ^7.1.1
       cupertino_icons: ^1.0.3
+      cupertino_ui: ^1.0.0
       desktop_drop: '>=0.8.4 <0.9.0'
       device_info_plus: '>=12.4.0 <14.0.0'
       device_preview: ^1.2.0
@@ -70,13 +71,13 @@ command:
       flutter_markdown: ^0.7.7+1
       flutter_portal: ^1.1.4
       flutter_secure_storage: ^10.3.1
-      flutter_slidable: ^3.1.1
+      flutter_slidable: ^5.2.0
       flutter_svg: ^2.3.0
       flutter_timezone: ^5.1.1
       freezed_annotation: ^3.0.0
       gal: '>=2.3.2 <4.0.0'
       geolocator: ^13.0.0
-      go_router: ^14.6.2
+      go_router: ^18.2.0
       http_parser: ^4.1.2
       image_picker: ^1.2.2
       image_size_getter: ^2.4.1
@@ -88,6 +89,7 @@ command:
       latlong2: ^0.9.1
       lottie: ^3.3.3
       markdown: ^7.3.0
+      material_ui: ^1.0.0
       marionette_flutter: ^0.6.0
       media_kit: ^1.2.6
       media_kit_libs_video: ^1.0.6
@@ -113,23 +115,29 @@ command:
       stream_chat_persistence: ^10.8.0
       streaming_shared_preferences: ^2.0.0
       svg_icon_widget: ^0.0.1
-      # `stream_core` comes from a pinned commit until the fix for
-      # `--analyze-size` AOT builds crashing on sort fields is released
-      # (GetStream/stream-core-flutter#254). Pinned to a SHA rather than a
-      # branch: pub treats a branch ref and a resolved SHA as different
-      # sources, so a branch name fails to solve.
+      # `stream_core` and `stream_core_flutter` come from the head commit of
+      # GetStream/stream-core-flutter#293, which moves `stream_core_flutter` to
+      # `material_ui`. Pinned to a SHA rather than a branch: pub treats a branch
+      # ref and a resolved SHA as different sources, so a branch name fails to
+      # solve.
       #
       # `stream_core_flutter` declares a hosted `stream_core`, which names a
       # second source for a package taken here from git — and pub allows a
       # package only one. Every workspace package that sees both therefore
-      # overrides `stream_core` to this same ref. Restore the hosted constraint
-      # once the fix is released and the overrides go with it.
+      # overrides `stream_core` to this same ref.
+      #
+      # TODO(material-ui): restore the hosted constraints, and drop the
+      # overrides, once that PR is merged and released.
       stream_core:
         git:
           url: https://github.com/GetStream/stream-core-flutter.git
           path: packages/stream_core
-          ref: 340e010f186c5fc221b31d8e9b4102ba1530a2ef
-      stream_core_flutter: ^0.5.5
+          ref: cb874e98fb0a63fce81ed1928518cc9707f3bf90
+      stream_core_flutter:
+        git:
+          url: https://github.com/GetStream/stream-core-flutter.git
+          path: packages/stream_core_flutter
+          ref: cb874e98fb0a63fce81ed1928518cc9707f3bf90
       stream_thumbnail: ^0.3.0
       synchronized: ^3.4.0
       url_launcher: ^6.3.2
@@ -138,7 +146,7 @@ command:
 
     # List of all the dev_dependencies used in the project.
     dev_dependencies:
-      alchemist: ^0.14.0
+      alchemist: ^0.15.0
       benchmark_harness: ^2.4.0
       build_runner: ^2.15.0
       emojis: ^0.9.9

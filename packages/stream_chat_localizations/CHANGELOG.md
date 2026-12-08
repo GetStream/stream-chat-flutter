@@ -4,6 +4,7 @@
 
 - Removed the `unreadMessagesSeparatorText` translations; a language translates the unread separator through `unreadMessagesSeparatorLabel`.
 - `StreamChatLocalizationsEn` formats scheduled message dates as US English whatever its `localeName`.
+- `GlobalMaterialLocalizations` and `GlobalCupertinoLocalizations`, re-exported from this package and listed in `GlobalStreamChatLocalizations.delegates`, now come from `material_ui` and `cupertino_ui` instead of `flutter_localizations`. Use them with `material_ui`'s `MaterialApp`.
 
 🔄 Changed
 

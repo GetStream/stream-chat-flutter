@@ -1,7 +1,8 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 part 'stream_chat_localizations_ca.dart';
@@ -13,8 +14,8 @@ part 'stream_chat_localizations_hi.dart';
 part 'stream_chat_localizations_it.dart';
 part 'stream_chat_localizations_ja.dart';
 part 'stream_chat_localizations_ko.dart';
-part 'stream_chat_localizations_pt.dart';
 part 'stream_chat_localizations_no.dart';
+part 'stream_chat_localizations_pt.dart';
 
 /// The set of supported languages, as language code strings.
 ///

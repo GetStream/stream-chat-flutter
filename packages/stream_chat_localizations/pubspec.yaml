@@ -22,11 +22,13 @@ environment:
   flutter: ">=3.44.0"
 
 dependencies:
+  cupertino_ui: ^1.0.0
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
+  material_ui: ^1.0.0
   stream_chat_flutter: ^10.8.0
 
 dev_dependencies:
@@ -41,4 +43,4 @@ dependency_overrides:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
       path: packages/stream_core
-      ref: 340e010f186c5fc221b31d8e9b4102ba1530a2ef
+      ref: cb874e98fb0a63fce81ed1928518cc9707f3bf90

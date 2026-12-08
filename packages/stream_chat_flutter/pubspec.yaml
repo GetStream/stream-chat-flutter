@@ -26,6 +26,7 @@ dependencies:
   chewie: ^1.13.1
   clock: ^1.1.2
   collection: ^1.19.1
+  cupertino_ui: ^1.0.0
   desktop_drop: ">=0.8.4 <0.9.0"
   diacritic: ^0.1.6
   dio: ^5.11.0
@@ -46,6 +47,7 @@ dependencies:
   jiffy: ^6.4.5
   just_audio: ^0.10.5
   markdown: ^7.3.0
+  material_ui: ^1.0.0
   meta: ^1.9.1
   path_provider: ^2.1.5
   photo_manager: ">=3.11.0 <4.0.0"
@@ -55,7 +57,19 @@ dependencies:
   rxdart: ^0.28.0
   share_plus: ">=12.0.2 <14.0.0"
   stream_chat_flutter_core: ^10.8.0
-  stream_core_flutter: ^0.5.5
+  stream_core_flutter:
+    # The ignore below silences `invalid_dependency` because stream_core_flutter
+    # is pinned to a git ref until GetStream/stream-core-flutter#293 (the
+    # material_ui migration) is merged and released.
+    #
+    # **Note:** Before publishing stream_chat_flutter, this MUST be swapped back
+    # to a pub version constraint — git deps are not allowed on pub.dev and will
+    # block the release.
+    # ignore: invalid_dependency
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      path: packages/stream_core_flutter
+      ref: cb874e98fb0a63fce81ed1928518cc9707f3bf90
   stream_thumbnail: ^0.3.0
   svg_icon_widget: ^0.0.1
   synchronized: ^3.4.0
@@ -64,7 +78,7 @@ dependencies:
   video_player: ^2.11.1
 
 dev_dependencies:
-  alchemist: ^0.14.0
+  alchemist: ^0.15.0
   build_runner: ^2.15.0
   connectivity_plus_platform_interface: ^2.1.0
   fake_async: ^1.3.3
@@ -100,4 +114,4 @@ dependency_overrides:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
       path: packages/stream_core
-      ref: 340e010f186c5fc221b31d8e9b4102ba1530a2ef
+      ref: cb874e98fb0a63fce81ed1928518cc9707f3bf90
