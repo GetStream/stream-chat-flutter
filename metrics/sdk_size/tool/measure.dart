@@ -16,6 +16,8 @@
 //   archive size of each package for `pub`.
 // - breakdown-<platform>.json: bytes each variant adds per component, such as a
 //   Dart package or a native library.
+// - dependencies-<platform>.json: the version each third-party package resolved
+//   to, since the apps take the newest version pub.dev has.
 // - analysis/<platform>-<variant>.json: the raw `--analyze-size` output, which
 //   opens in the DevTools App Size tool.
 import 'dart:convert';
@@ -44,12 +46,16 @@ Future<void> main(List<String> args) async {
   final variants = _variants(only: options.variants);
   final totals = <String, int>{};
   final components = <String, Map<String, int>>{};
+  final dependencies = <String, Set<String>>{};
 
   final template = await _createTemplate();
   for (final variant in variants) {
     stdout.writeln('\n▶ Building $variant for $platform');
     final app = await _createApp(template, variant);
     final analysis = await _build(app, platform);
+    for (final MapEntry(:key, :value) in (await _hostedVersions(app)).entries) {
+      (dependencies[key] ??= {}).add(value);
+    }
 
     final copy = File('${_resultsDir.path}/analysis/$platform-$variant.json');
     copy.parent.createSync(recursive: true);
@@ -76,6 +82,10 @@ Future<void> main(List<String> args) async {
 
   _writeJson('sizes-$platform.json', sizes);
   _writeJson('breakdown-$platform.json', breakdown);
+  final names = dependencies.keys.toList()..sort();
+  _writeJson('dependencies-$platform.json', {
+    for (final name in names) name: (dependencies[name]!.toList()..sort()).join(', '),
+  });
   _printSizes(platform, sizes);
   for (final MapEntry(key: variant, value: parts) in breakdown.entries) {
     _printBreakdown('$platform $variant', parts);
@@ -236,6 +246,28 @@ Future<File> _build(Directory app, String platform) async {
   ).firstMatch(output);
   if (match == null) _fail('No size analysis reported for ${app.path}');
   return File(match.group(1)!);
+}
+
+/// The version of every package that `app` resolved from pub.dev.
+Future<Map<String, String>> _hostedVersions(Directory app) async {
+  final result = await Process.run(
+    'flutter',
+    ['pub', 'deps', '--json'],
+    workingDirectory: app.path,
+    runInShell: true,
+  );
+  if (result.exitCode != 0) {
+    stderr.writeln(result.stderr);
+    _fail('`flutter pub deps --json` exited with ${result.exitCode}');
+  }
+  final output = result.stdout as String;
+  final json = output.substring(output.indexOf('{'));
+  final deps = jsonDecode(json) as Map<String, dynamic>;
+  final packages = (deps['packages'] as List).cast<Map<String, dynamic>>();
+  return {
+    for (final package in packages)
+      if (package['source'] == 'hosted') package['name'] as String: package['version'] as String,
+  };
 }
 
 /// The size a user installs: the APK on Android, the `Runner.app` bundle on

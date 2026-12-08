@@ -1,5 +1,6 @@
 require 'json'
 require 'shellwords'
+require 'time'
 
 skip_docs
 
@@ -31,7 +32,8 @@ lane :sdk_size do
 
     results[platform] = {
       'sizes' => platform_sizes,
-      'breakdown' => read_results("breakdown-#{platform}.json")
+      'breakdown' => read_results("breakdown-#{platform}.json"),
+      'dependencies' => read_results("dependencies-#{platform}.json")
     }
   end
   UI.user_error!("No sizes found in #{RESULTS_DIR}") if results.empty?
@@ -56,9 +58,10 @@ lane :sdk_size do
     fine_tolerance: 50,
     max_tolerance: 100
   )
-  add_commit_note(sha)
+  context = benchmark_context(base_branch, results)
+  add_commit_note(sha, context)
 
-  show_size_breakdown(base_branch, results, skipped, sha)
+  show_size_breakdown(base_branch, results, skipped, sha, context)
 end
 
 README_PATH = File.expand_path('../../../README.md', __dir__)
@@ -107,7 +110,7 @@ def badge_size(kb)
   "#{kb.round}%20KB"
 end
 
-def show_size_breakdown(base_branch, results, skipped, sha)
+def show_size_breakdown(base_branch, results, skipped, sha, context)
   repo = GITHUB_REPO.split('/').last
   benchmark_file = "flutter-breakdown/#{repo}/#{base_branch}.json"
   benchmark_path = File.join(METRICS_DIR, benchmark_file)
@@ -116,7 +119,7 @@ def show_size_breakdown(base_branch, results, skipped, sha)
   breakdown = results.slice('android', 'ios').transform_values { |data| data['breakdown'] }.compact
   return UI.important('No breakdown found, skipping it.') if breakdown.empty?
 
-  markdown = render_breakdown(breakdown, benchmark, base_branch, skipped, sha)
+  markdown = render_breakdown(breakdown, benchmark, base_branch, skipped, sha, context)
   UI.message(markdown)
   summary = ENV['GITHUB_STEP_SUMMARY']
   File.write(summary, "#{markdown}\n", mode: 'a') if summary
@@ -126,6 +129,10 @@ def show_size_breakdown(base_branch, results, skipped, sha)
   if push_event? && git_branch == base_branch
     FileUtils.mkdir_p(File.dirname(benchmark_path))
     File.write(benchmark_path, "#{JSON.pretty_generate(breakdown)}\n")
+    # Rewritten on every push, so it always names the commit the benchmark was
+    # last measured on, even when no size changed.
+    stored = { 'commit' => sha, 'measured_at' => Time.now.utc.iso8601, 'packages' => context[:dependencies] }
+    File.write(dependencies_path(base_branch), "#{JSON.pretty_generate(stored)}\n")
     Dir.chdir(METRICS_DIR) do
       if sh('git status -s').to_s.empty?
         UI.important('No changes in the size breakdown.')
@@ -144,18 +151,93 @@ def push_event?
   ENV['GITHUB_EVENT_NAME'] == 'push'
 end
 
+def dependencies_path(base_branch)
+  repo = GITHUB_REPO.split('/').last
+  File.join(METRICS_DIR, "flutter-breakdown/#{repo}/#{base_branch}-dependencies.json")
+end
+
+# What the base branch's benchmark was measured on, and which third-party
+# packages resolved to other versions since. Call it after show_sdk_size, which
+# clones METRICS_DIR.
+def benchmark_context(base_branch, results)
+  dependencies = {}
+  results.each_value do |data|
+    (data['dependencies'] || {}).each do |name, version|
+      versions = [dependencies[name], version].compact.flat_map { |v| v.split(', ') }.uniq.sort
+      dependencies[name] = versions.join(', ')
+    end
+  end
+
+  path = dependencies_path(base_branch)
+  stored = File.exist?(path) ? JSON.parse(File.read(path)) : nil
+  changes = []
+  if stored && !dependencies.empty?
+    before = stored['packages'] || {}
+    (before.keys | dependencies.keys).sort.each do |name|
+      changes << [name, before[name], dependencies[name]] unless before[name] == dependencies[name]
+    end
+  end
+
+  {
+    base_branch: base_branch,
+    benchmark_commit: stored&.dig('commit'),
+    benchmark_measured_at: stored&.dig('measured_at'),
+    # The base branch commit a pull request's merge commit was built on.
+    base_commit: pull_request_base_commit,
+    dependencies: dependencies,
+    dependency_changes: changes
+  }
+end
+
+def pull_request_base_commit
+  return nil unless ENV['GITHUB_EVENT_NAME'] == 'pull_request'
+
+  # The merge commit's first parent, which needs a checkout two commits deep.
+  base = `git rev-parse --verify --quiet HEAD^1 2>/dev/null`.strip
+  base.empty? ? nil : base
+end
+
+# Which base branch commit the sizes are compared against, and a warning when a
+# pull request is built on another one, so the diff also holds what changed
+# between the two.
+def benchmark_notes(context)
+  commit = context[:benchmark_commit]
+  return [] unless commit
+
+  date = context[:benchmark_measured_at].to_s[0, 10]
+  notes = ["Compared with the `#{context[:base_branch]}` benchmark measured on #{commit_link(commit)} (#{date})."]
+  base = context[:base_commit]
+  if base && base != commit
+    notes << "⚠️ This branch was measured on top of #{commit_link(base)}, another `#{context[:base_branch]}` " \
+             'commit than the benchmark, so the sizes also include what changed between the two.'
+  end
+  notes
+end
+
 # Adds the measured commit under the `## SDK Size` table, which show_sdk_size
 # renders.
-def add_commit_note(sha)
+def add_commit_note(sha, context)
   pr = ENV['GITHUB_PR_NUM'].to_s
   return if pr.empty? || !is_ci
 
   comment = latest_comment(pr, SIZE_HEADER)
   return UI.important('No SDK size comment found to add the commit to.') unless comment
 
-  body = "#{comment['body'].rstrip}\n\n#{commit_note(sha)}\n"
+  notes = [commit_note(sha)]
+  # show_sdk_size compares a release branch with the `release` benchmark, which
+  # the benchmark notes don't describe.
+  notes.concat(size_benchmark_notes(context)) unless git_branch.include?('release/')
+  body = "#{comment['body'].rstrip}\n\n#{notes.join("\n\n")}\n"
   sh("gh api --method PATCH repos/#{GITHUB_REPO}/issues/comments/#{comment['id']} " \
      "-f body=#{Shellwords.escape(body)} --silent", log: false)
+end
+
+def size_benchmark_notes(context)
+  notes = benchmark_notes(context)
+  return notes if context[:dependency_changes].empty?
+
+  notes << "⚠️ #{context[:dependency_changes].size} third-party packages resolved to other versions than " \
+           "for the `#{context[:base_branch]}` benchmark. `#{BREAKDOWN_HEADER.delete_prefix('## ')}` lists them."
 end
 
 def latest_comment(pr, header)
@@ -186,13 +268,27 @@ end
 # A summary of what changed against the base branch, the largest component
 # changes, and one collapsible table per platform and variant with what the
 # variant adds on top of an empty app.
-def render_breakdown(breakdown, benchmark, base_branch, skipped, sha)
+def render_breakdown(breakdown, benchmark, base_branch, skipped, sha, context)
   lines = [BREAKDOWN_HEADER, '']
   lines.concat(render_summary(breakdown, benchmark, base_branch))
   lines << ''
   lines << "This run does not measure #{skipped.join(', ')}." << '' unless skipped.empty?
   lines << commit_note(sha)
   lines << ''
+  benchmark_notes(context).each { |note| lines << note << '' }
+
+  unless context[:dependency_changes].empty?
+    lines << '### Dependency changes' << ''
+    lines << 'Third-party packages that resolved to other versions than for the benchmark. Unless this branch ' \
+             'changed a dependency, their size changes come from new releases on pub.dev.'
+    lines << ''
+    lines << "| Package | `#{base_branch}` | Branch |"
+    lines << '| - | - | - |'
+    context[:dependency_changes].each do |name, before, after|
+      lines << "| `#{name}` | #{before || '—'} | #{after || '—'} |"
+    end
+    lines << ''
+  end
 
   changes = largest_changes(breakdown, benchmark)
   unless changes.empty?

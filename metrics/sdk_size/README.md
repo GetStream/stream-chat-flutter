@@ -33,6 +33,14 @@ shaking removes the Dart code, and only the native libraries are counted.
 The sizes also depend on the Flutter version, so `sdk_size.yml` pins it. Bump
 it on purpose: the next push to `master` then stores a new benchmark.
 
+Third-party packages aren't pinned: each run resolves the newest versions on
+pub.dev, as a fresh app would. A new release can therefore change the sizes of
+a pull request that didn't touch it. `## Size Breakdown` lists every package
+that resolved to another version than for the benchmark. Both comments also
+name the commit the benchmark was measured on, and warn when the pull request
+is built on another base commit, for example because the last `master` runs
+failed.
+
 The archive size is the `Total compressed archive size` that
 `flutter pub publish --dry-run` reports for each publishable package.
 

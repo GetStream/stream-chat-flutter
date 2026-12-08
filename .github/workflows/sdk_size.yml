@@ -146,6 +146,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit's parent is the base branch commit the sizes
+          # should match the benchmark of.
+          fetch-depth: 2
 
       - name: 📊 Report Sizes
         uses: ./.github/actions/sdk-size-report
@@ -182,6 +185,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit's parent is the base branch commit the sizes
+          # should match the benchmark of.
+          fetch-depth: 2
 
       - name: 📊 Report Sizes
         uses: ./.github/actions/sdk-size-report
