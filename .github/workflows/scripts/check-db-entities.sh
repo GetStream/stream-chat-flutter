@@ -33,8 +33,10 @@ if ! git rev-parse --quiet --verify "${PR_HEAD_SHA}^{commit}" >/dev/null; then
   git fetch --no-tags origin "$PR_HEAD_SHA"
 fi
 
+# Whitespace-only changes (a formatter run) don't change the schema, and a
+# schema bump drops every table on upgrade, so they don't count.
 MODIFIED_FILES=$(
-  git diff --name-only "origin/${BASE_BRANCH}...${PR_HEAD_SHA}" -- "$ENTITY_DIR" \
+  git diff --name-only -w --ignore-blank-lines "origin/${BASE_BRANCH}...${PR_HEAD_SHA}" -- "$ENTITY_DIR" \
     | grep -E '\.dart$' || true
 )
 
