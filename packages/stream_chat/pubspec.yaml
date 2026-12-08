@@ -38,8 +38,8 @@ dependencies:
   rxdart: ^0.28.0
   stream_core:
     # The ignore below silences `invalid_dependency` because stream_core is
-    # pinned to a git ref until GetStream/stream-core-flutter#293
-    # is merged and released.
+    # pinned to a git ref: the head commit of GetStream/stream-core-flutter#293
+    # until it is merged, then its merge commit.
     #
     # **Note:** Before publishing stream_chat, this MUST be swapped back to a pub
     # version constraint — git deps are not allowed on pub.dev and will block

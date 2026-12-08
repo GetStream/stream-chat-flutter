@@ -126,8 +126,9 @@ command:
       # package only one. Every workspace package that sees both therefore
       # overrides `stream_core` to this same ref.
       #
-      # TODO(material-ui): restore the hosted constraints, and drop the
-      # overrides, once that PR is merged and released.
+      # TODO(material-ui): once that PR is merged, point every ref at its merge
+      # commit on `stream_core_flutter_v1`. The hosted constraints, and dropping
+      # the overrides, wait for a `stream_core_flutter` release.
       stream_core:
         git:
           url: https://github.com/GetStream/stream-core-flutter.git
