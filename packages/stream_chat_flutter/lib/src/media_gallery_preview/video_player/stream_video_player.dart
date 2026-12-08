@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:chewie/chewie.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../stream_chat_flutter.dart';
@@ -213,16 +213,7 @@ class _StreamVideoPlayerDefaultState extends State<DefaultStreamVideoPlayer>
   Widget build(BuildContext context) {
     super.build(context);
     if (_error != null) return const Center(child: StreamImageErrorPlaceholder());
-    if (_player.controller case final controller?) {
-      // chewie releases before 1.18.0 build their controls with Flutter's own
-      // Material library, which reads its own Theme and MaterialLocalizations.
-      // The bridge maps both from material_ui so those controls keep working.
-      //
-      // TODO(material-ui): drop once the minimum Flutter version allows
-      // requiring chewie ^1.18.0, which is built on material_ui.
-      // ignore: deprecated_member_use
-      return MaterialUiCompatibilityBridge(child: Chewie(controller: controller));
-    }
+    if (_player.controller case final controller?) return Chewie(controller: controller);
     return const Center(child: StreamScrollViewLoadingWidget());
   }
 }

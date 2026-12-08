@@ -9,6 +9,9 @@
 
 🔄 Changed
 
+- Raised minimum Flutter to `>=3.47.0`.
+- Requires `chewie` `^1.18.0`, the first release built on `material_ui`.
+- Removed the unused `cached_network_image` dependency. Apps that import it without declaring it must add it to their own pubspec.
 - The reaction details sheet, `showConfirmationBottomSheet`, `showInfoBottomSheet`, the composer's error sheet and the poll dialogs dim the screen behind them with `StreamColorScheme.backgroundScrim`, like the SDK's other modals, rather than with the framework's default barrier color.
 - The default channel error state keys its copy off the failure kind rather than a transport enum, so "slow connection" now covers every timeout and "no internet" covers every other failure to reach the server.
 - `StreamUserAvatar` shows its placeholder icon for a user with no name, instead of initials taken from their id.
