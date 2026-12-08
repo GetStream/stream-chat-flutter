@@ -29,11 +29,10 @@ typedef OgPreviewFilter = bool Function(Uri matchedUri, String messageText);
 /// [MessageComposerProps.onSendLongPress]. The [BuildContext] is the
 /// composer's, and [controller] holds the message to send, or the edit to
 /// save.
-typedef StreamMessageComposerCallback =
-    FutureOr<void> Function(
-      BuildContext context,
-      StreamMessageComposerController controller,
-    );
+typedef StreamMessageComposerCallback = FutureOr<void> Function(
+  BuildContext context,
+  StreamMessageComposerController controller,
+);
 
 /// Inactive state:
 ///

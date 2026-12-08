@@ -33,7 +33,7 @@ command:
 
     # Dart and Flutter environment used in the project.
     environment:
-      sdk: ^3.12.0
+      sdk: ^3.13.0
       # We are not using carat '^' syntax here because flutter don't follow semantic versioning.
       flutter: ">=3.47.0"
 
@@ -73,7 +73,7 @@ command:
       flutter_slidable: ^5.2.0
       flutter_svg: ^2.3.0
       flutter_timezone: ^5.1.1
-      freezed_annotation: ^3.0.0
+      freezed_annotation: ^3.1.0
       gal: '>=2.3.2 <4.0.0'
       geolocator: ^13.0.0
       go_router: ^18.2.0
@@ -155,7 +155,7 @@ command:
       fake_async: ^1.3.3
       faker_dart: ^0.2.3
       flutter_launcher_icons: ^0.14.4
-      freezed: ^3.0.0
+      freezed: ^4.0.3
       json_serializable: ^6.13.2
       mocktail: ^1.0.5
       path: ^1.9.1

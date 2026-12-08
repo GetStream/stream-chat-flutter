@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'upload_config.dart';
@@ -9,54 +9,71 @@ part of 'upload_config.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$UploadConfig {
-  int get sizeLimit;
-  List<String> get allowedFileExtensions;
-  List<String> get blockedFileExtensions;
-  List<String> get allowedMimeTypes;
-  List<String> get blockedMimeTypes;
-
   /// Create a copy of UploadConfig
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $UploadConfigCopyWith<UploadConfig> get copyWith =>
-      _$UploadConfigCopyWithImpl<UploadConfig>(this as UploadConfig, _$identity);
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is UploadConfig &&
-            (identical(other.sizeLimit, sizeLimit) || other.sizeLimit == sizeLimit) &&
-            const DeepCollectionEquality().equals(other.allowedFileExtensions, allowedFileExtensions) &&
-            const DeepCollectionEquality().equals(other.blockedFileExtensions, blockedFileExtensions) &&
-            const DeepCollectionEquality().equals(other.allowedMimeTypes, allowedMimeTypes) &&
-            const DeepCollectionEquality().equals(other.blockedMimeTypes, blockedMimeTypes));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    sizeLimit,
-    const DeepCollectionEquality().hash(allowedFileExtensions),
-    const DeepCollectionEquality().hash(blockedFileExtensions),
-    const DeepCollectionEquality().hash(allowedMimeTypes),
-    const DeepCollectionEquality().hash(blockedMimeTypes),
+  $UploadConfigCopyWith<UploadConfig> get copyWith => _$UploadConfigCopyWithImpl<UploadConfig>(
+    this as UploadConfig,
+    _$identity,
   );
 
   @override
+  bool operator ==(Object other) {
+    final _this = this as UploadConfig;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is UploadConfig &&
+            (identical(other.sizeLimit, _this.sizeLimit) || other.sizeLimit == _this.sizeLimit) &&
+            const DeepCollectionEquality().equals(
+              other.allowedFileExtensions,
+              _this.allowedFileExtensions,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other.blockedFileExtensions,
+              _this.blockedFileExtensions,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other.allowedMimeTypes,
+              _this.allowedMimeTypes,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other.blockedMimeTypes,
+              _this.blockedMimeTypes,
+            ));
+  }
+
+  @override
+  int get hashCode {
+    final _this = this as UploadConfig;
+    return Object.hash(
+      runtimeType,
+      _this.sizeLimit,
+      const DeepCollectionEquality().hash(_this.allowedFileExtensions),
+      const DeepCollectionEquality().hash(_this.blockedFileExtensions),
+      const DeepCollectionEquality().hash(_this.allowedMimeTypes),
+      const DeepCollectionEquality().hash(_this.blockedMimeTypes),
+    );
+  }
+
+  @override
   String toString() {
-    return 'UploadConfig(sizeLimit: $sizeLimit, allowedFileExtensions: $allowedFileExtensions, blockedFileExtensions: $blockedFileExtensions, allowedMimeTypes: $allowedMimeTypes, blockedMimeTypes: $blockedMimeTypes)';
+    final _this = this as UploadConfig;
+    return 'UploadConfig(sizeLimit: ${_this.sizeLimit}, allowedFileExtensions: ${_this.allowedFileExtensions}, blockedFileExtensions: ${_this.blockedFileExtensions}, allowedMimeTypes: ${_this.allowedMimeTypes}, blockedMimeTypes: ${_this.blockedMimeTypes})';
   }
 }
 
 /// @nodoc
 abstract mixin class $UploadConfigCopyWith<$Res> {
-  factory $UploadConfigCopyWith(UploadConfig value, $Res Function(UploadConfig) _then) = _$UploadConfigCopyWithImpl;
+  factory $UploadConfigCopyWith(
+    UploadConfig value,
+    $Res Function(UploadConfig) _then,
+  ) = _$UploadConfigCopyWithImpl;
   @useResult
   $Res call({
     int sizeLimit,

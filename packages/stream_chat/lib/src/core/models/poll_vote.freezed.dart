@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'poll_vote.dart';
@@ -9,20 +9,11 @@ part of 'poll_vote.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PollVote {
-  String? get id;
-  String? get pollId;
-  String? get optionId;
-  String? get answerText;
-  Map<String, String>? get answerTextI18n;
-  DateTime get createdAt;
-  DateTime get updatedAt;
-  String? get userId;
-  User? get user;
-
   /// Create a copy of PollVote
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,40 +22,45 @@ mixin _$PollVote {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PollVote;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollVote &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.pollId, pollId) || other.pollId == pollId) &&
-            (identical(other.optionId, optionId) || other.optionId == optionId) &&
-            (identical(other.answerText, answerText) || other.answerText == answerText) &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.pollId, _this.pollId) || other.pollId == _this.pollId) &&
+            (identical(other.optionId, _this.optionId) || other.optionId == _this.optionId) &&
+            (identical(other.answerText, _this.answerText) || other.answerText == _this.answerText) &&
             const DeepCollectionEquality().equals(
               other.answerTextI18n,
-              answerTextI18n,
+              _this.answerTextI18n,
             ) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt) &&
-            (identical(other.userId, userId) || other.userId == userId) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt) &&
+            (identical(other.userId, _this.userId) || other.userId == _this.userId) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    id,
-    pollId,
-    optionId,
-    answerText,
-    const DeepCollectionEquality().hash(answerTextI18n),
-    createdAt,
-    updatedAt,
-    userId,
-    user,
-  );
+  int get hashCode {
+    final _this = this as PollVote;
+    return Object.hash(
+      runtimeType,
+      _this.id,
+      _this.pollId,
+      _this.optionId,
+      _this.answerText,
+      const DeepCollectionEquality().hash(_this.answerTextI18n),
+      _this.createdAt,
+      _this.updatedAt,
+      _this.userId,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'PollVote(id: $id, pollId: $pollId, optionId: $optionId, answerText: $answerText, answerTextI18n: $answerTextI18n, createdAt: $createdAt, updatedAt: $updatedAt, userId: $userId, user: $user)';
+    final _this = this as PollVote;
+    return 'PollVote(id: ${_this.id}, pollId: ${_this.pollId}, optionId: ${_this.optionId}, answerText: ${_this.answerText}, answerTextI18n: ${_this.answerTextI18n}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, userId: ${_this.userId}, user: ${_this.user})';
   }
 }
 

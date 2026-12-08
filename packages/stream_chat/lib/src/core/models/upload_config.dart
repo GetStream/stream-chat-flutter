@@ -37,26 +37,21 @@ class UploadConfig with _$UploadConfig {
   /// The maximum upload size, in bytes.
   ///
   /// Defaults to [defaultSizeLimit] when no limit is configured.
-  @override
   final int sizeLimit;
 
   /// The file extensions explicitly permitted, e.g. `['.pdf', '.csv']`.
   ///
   /// When non-empty, only listed extensions pass.
-  @override
   final List<String> allowedFileExtensions;
 
   /// The file extensions explicitly blocked.
-  @override
   final List<String> blockedFileExtensions;
 
   /// The MIME types explicitly permitted, e.g. `['text/csv', 'image/png']`.
   ///
   /// When non-empty, only listed MIME types pass.
-  @override
   final List<String> allowedMimeTypes;
 
   /// The MIME types explicitly blocked.
-  @override
   final List<String> blockedMimeTypes;
 }

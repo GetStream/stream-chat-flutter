@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'attachment_file.dart';
@@ -9,6 +9,7 @@ part of 'attachment_file.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 UploadState _$UploadStateFromJson(Map<String, dynamic> json) {
   switch (json['runtimeType']) {
@@ -59,7 +60,7 @@ class $UploadStateCopyWith<$Res> {
 /// @nodoc
 @JsonSerializable()
 class UploadStatePreparing extends UploadState {
-  const UploadStatePreparing({final String? $type}) : $type = $type ?? 'preparing', super._();
+  const UploadStatePreparing({String? $type}) : $type = $type ?? 'preparing', super._();
   factory UploadStatePreparing.fromJson(Map<String, dynamic> json) => _$UploadStatePreparingFromJson(json);
 
   @JsonKey(name: 'runtimeType')
@@ -107,7 +108,7 @@ class UploadStateInProgress extends UploadState {
   const UploadStateInProgress({
     required this.uploaded,
     required this.total,
-    final String? $type,
+    String? $type,
   }) : $type = $type ?? 'inProgress',
        super._();
   factory UploadStateInProgress.fromJson(Map<String, dynamic> json) => _$UploadStateInProgressFromJson(json);
@@ -144,7 +145,9 @@ class UploadStateInProgress extends UploadState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, uploaded, total);
+  int get hashCode {
+    return Object.hash(runtimeType, uploaded, total);
+  }
 
   @override
   String toString() {
@@ -191,7 +194,7 @@ class _$UploadStateInProgressCopyWithImpl<$Res> implements $UploadStateInProgres
 /// @nodoc
 @JsonSerializable()
 class UploadStateSuccess extends UploadState {
-  const UploadStateSuccess({final String? $type}) : $type = $type ?? 'success', super._();
+  const UploadStateSuccess({String? $type}) : $type = $type ?? 'success', super._();
   factory UploadStateSuccess.fromJson(Map<String, dynamic> json) => _$UploadStateSuccessFromJson(json);
 
   @JsonKey(name: 'runtimeType')
@@ -236,7 +239,7 @@ class _$UploadStateSuccessCopyWithImpl<$Res> implements $UploadStateSuccessCopyW
 /// @nodoc
 @JsonSerializable()
 class UploadStateFailed extends UploadState {
-  const UploadStateFailed({required this.error, final String? $type}) : $type = $type ?? 'failed', super._();
+  const UploadStateFailed({required this.error, String? $type}) : $type = $type ?? 'failed', super._();
   factory UploadStateFailed.fromJson(Map<String, dynamic> json) => _$UploadStateFailedFromJson(json);
 
   final String error;
@@ -266,7 +269,9 @@ class UploadStateFailed extends UploadState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, error);
+  int get hashCode {
+    return Object.hash(runtimeType, error);
+  }
 
   @override
   String toString() {

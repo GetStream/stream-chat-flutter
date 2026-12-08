@@ -2,10 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// A generic widget builder function.
-typedef PlatformBuilder<T> =
-    T Function(
-      BuildContext context,
-    );
+typedef PlatformBuilder<T> = T Function(
+  BuildContext context,
+);
 
 /// An abstract class used as a building block for creating [PlatformWidget]s.
 ///

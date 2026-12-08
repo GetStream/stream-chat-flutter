@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'reaction_group.dart';
@@ -9,47 +9,65 @@ part of 'reaction_group.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ReactionGroup {
-  int get count;
-  int get sumScores;
-  DateTime get firstReactionAt;
-  DateTime get lastReactionAt;
-
   /// Create a copy of ReactionGroup
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $ReactionGroupCopyWith<ReactionGroup> get copyWith =>
-      _$ReactionGroupCopyWithImpl<ReactionGroup>(this as ReactionGroup, _$identity);
+  $ReactionGroupCopyWith<ReactionGroup> get copyWith => _$ReactionGroupCopyWithImpl<ReactionGroup>(
+    this as ReactionGroup,
+    _$identity,
+  );
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ReactionGroup;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ReactionGroup &&
-            (identical(other.count, count) || other.count == count) &&
-            (identical(other.sumScores, sumScores) || other.sumScores == sumScores) &&
-            (identical(other.firstReactionAt, firstReactionAt) || other.firstReactionAt == firstReactionAt) &&
-            (identical(other.lastReactionAt, lastReactionAt) || other.lastReactionAt == lastReactionAt));
+            (identical(other.count, _this.count) || other.count == _this.count) &&
+            (identical(other.sumScores, _this.sumScores) || other.sumScores == _this.sumScores) &&
+            (identical(other.firstReactionAt, _this.firstReactionAt) ||
+                other.firstReactionAt == _this.firstReactionAt) &&
+            (identical(other.lastReactionAt, _this.lastReactionAt) || other.lastReactionAt == _this.lastReactionAt));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, count, sumScores, firstReactionAt, lastReactionAt);
+  int get hashCode {
+    final _this = this as ReactionGroup;
+    return Object.hash(
+      runtimeType,
+      _this.count,
+      _this.sumScores,
+      _this.firstReactionAt,
+      _this.lastReactionAt,
+    );
+  }
 
   @override
   String toString() {
-    return 'ReactionGroup(count: $count, sumScores: $sumScores, firstReactionAt: $firstReactionAt, lastReactionAt: $lastReactionAt)';
+    final _this = this as ReactionGroup;
+    return 'ReactionGroup(count: ${_this.count}, sumScores: ${_this.sumScores}, firstReactionAt: ${_this.firstReactionAt}, lastReactionAt: ${_this.lastReactionAt})';
   }
 }
 
 /// @nodoc
 abstract mixin class $ReactionGroupCopyWith<$Res> {
-  factory $ReactionGroupCopyWith(ReactionGroup value, $Res Function(ReactionGroup) _then) = _$ReactionGroupCopyWithImpl;
+  factory $ReactionGroupCopyWith(
+    ReactionGroup value,
+    $Res Function(ReactionGroup) _then,
+  ) = _$ReactionGroupCopyWithImpl;
   @useResult
-  $Res call({int count, int sumScores, DateTime? firstReactionAt, DateTime? lastReactionAt});
+  $Res call({
+    int count,
+    int sumScores,
+    DateTime? firstReactionAt,
+    DateTime? lastReactionAt,
+  });
 }
 
 /// @nodoc

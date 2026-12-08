@@ -33,21 +33,17 @@ class PollVote with _$PollVote {
        updatedAt = updatedAt ?? DateTime.now();
 
   /// The unique identifier of this vote, or null before it is cast.
-  @override
   final String? id;
 
   /// The unique identifier of the poll this vote belongs to.
-  @override
   final String? pollId;
 
   /// The unique identifier of the option this vote selects.
   ///
   /// An empty string for an answer, which selects no option.
-  @override
   final String? optionId;
 
   /// The text of this answer, or null for a vote.
-  @override
   final String? answerText;
 
   /// The translations of [answerText], keyed as `<language>_text`, plus the
@@ -55,27 +51,22 @@ class PollVote with _$PollVote {
   ///
   /// Filled in by the server when the answer is added to a poll in a channel
   /// with automatic translation enabled.
-  @override
   final Map<String, String>? answerTextI18n;
 
   /// The date this vote was cast.
-  @override
   final DateTime createdAt;
 
   /// The date this vote was last changed.
-  @override
   final DateTime updatedAt;
 
   /// The unique identifier of the user who cast this vote.
   ///
   /// May be null in an anonymous poll, even on the current user's own vote.
-  @override
   final String? userId;
 
   /// The user who cast this vote.
   ///
   /// May be null in an anonymous poll, even on the current user's own vote.
-  @override
   final User? user;
 
   /// Whether this is a free-form answer rather than a vote for an option.

@@ -3,10 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 
 /// A generic widget builder function.
-typedef PlatformBuilder<T> =
-    T Function(
-      BuildContext context,
-    );
+typedef PlatformBuilder<T> = T Function(
+  BuildContext context,
+);
 
 /// An abstract class used as a building block for creating
 /// [DesktopPlatformWidget]s.

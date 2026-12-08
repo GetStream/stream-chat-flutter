@@ -17,31 +17,24 @@ class Moderation with _$Moderation {
   });
 
   /// The action taken by the moderation system.
-  @override
   final ModerationAction action;
 
   /// The original text of the message.
-  @override
   final String originalText;
 
   /// The list of harmful text detected in the message.
-  @override
   final List<String>? textHarms;
 
   /// The list of harmful images detected in the message.
-  @override
   final List<String>? imageHarms;
 
   /// The blocklist matched by the message.
-  @override
   final String? blocklistMatched;
 
   /// The semantic filter matched by the message.
-  @override
   final String? semanticFilterMatched;
 
   /// Whether the message triggered the platform circumvention model.
-  @override
   final bool platformCircumvented;
 }
 

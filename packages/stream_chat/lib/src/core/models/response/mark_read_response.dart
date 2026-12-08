@@ -17,6 +17,5 @@ class MarkReadResponse with _$MarkReadResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 }

@@ -1,5 +1,6 @@
 // coverage:ignore-file
 import 'package:drift/drift.dart';
+
 import '../converter/map_converter.dart';
 
 /// Represents a [ConnectionEvents] table in [DriftChatDatabase].

@@ -1,5 +1,6 @@
 // coverage:ignore-file
 import 'package:drift/drift.dart';
+
 import 'channels.dart';
 
 /// Represents a [Reads] table in [DriftChatDatabase].

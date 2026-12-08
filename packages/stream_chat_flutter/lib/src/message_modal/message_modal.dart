@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
+
 import '../utils/extensions.dart';
 
 /// {@template streamMessageDialog}

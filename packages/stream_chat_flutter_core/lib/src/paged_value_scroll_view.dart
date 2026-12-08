@@ -1,24 +1,23 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import 'paged_value_notifier.dart';
 
 /// Signature for a function that creates a widget for a given index, e.g., in a
 /// [PagedValueListView] and [PagedValueGridView].
-typedef PagedValueScrollViewIndexedWidgetBuilder<T> =
-    Widget Function(
-      BuildContext context,
-      List<T> values,
-      int index,
-    );
+typedef PagedValueScrollViewIndexedWidgetBuilder<T> = Widget Function(
+  BuildContext context,
+  List<T> values,
+  int index,
+);
 
 /// Signature for the item builder that creates the children of the
 /// [PagedValueListView] and [PagedValueGridView].
-typedef PagedValueScrollViewLoadMoreErrorBuilder =
-    Widget Function(
-      BuildContext context,
-      StreamChatException error,
-    );
+typedef PagedValueScrollViewLoadMoreErrorBuilder = Widget Function(
+  BuildContext context,
+  StreamChatException error,
+);
 
 /// A [ListView] that loads more pages when the user scrolls to the end of the
 /// list.

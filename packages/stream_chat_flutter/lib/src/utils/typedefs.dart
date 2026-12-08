@@ -37,11 +37,10 @@ typedef ReplyMessageCallback = void Function(Message message);
 /// The action to perform when a specific image attachment in an [ImageGroup]
 /// is tapped or clicked.
 /// {@endtemplate}
-typedef OnImageGroupAttachmentTap =
-    void Function(
-      Message message,
-      Attachment attachment,
-    );
+typedef OnImageGroupAttachmentTap = void Function(
+  Message message,
+  Attachment attachment,
+);
 
 /// {@template onUserAvatarPress}
 /// The action to perform when a user's avatar is tapped, clicked, or
@@ -64,12 +63,11 @@ typedef EditMessageInputBuilder = Widget Function(BuildContext, Message);
 /// {@template channelListHeaderTitleBuilder}
 /// A widget builder for custom [ChannelListHeader] title widgets.
 /// {@endtemplate}
-typedef ChannelListHeaderTitleBuilder =
-    Widget Function(
-      BuildContext context,
-      ConnectionStatus status,
-      StreamChatClient client,
-    );
+typedef ChannelListHeaderTitleBuilder = Widget Function(
+  BuildContext context,
+  ConnectionStatus status,
+  StreamChatClient client,
+);
 
 /// {@template channelTapCallback}
 /// The action to perform when a channel is tapped or clicked.
@@ -94,50 +92,45 @@ typedef ViewInfoCallback = void Function(Channel);
 ///
 /// It exists merely for error reporting, and should not be used otherwise.
 /// {@endtemplate}
-typedef ErrorListener =
-    void Function(
-      Object error,
-      StackTrace? stackTrace,
-    );
+typedef ErrorListener = void Function(
+  Object error,
+  StackTrace? stackTrace,
+);
 
 /// {@template attachmentThumbnailBuilder}
 /// A widget builder for representing attachment thumbnails.
 /// {@endtemplate}
-typedef AttachmentThumbnailBuilder =
-    Widget Function(
-      BuildContext,
-      Attachment,
-    );
+typedef AttachmentThumbnailBuilder = Widget Function(
+  BuildContext,
+  Attachment,
+);
 
 /// {@template mentionTileBuilder}
 /// A widget builder for representing a custom mention tile.
 /// {@endtemplate}
-typedef MentionTileBuilder =
-    Widget Function(
-      BuildContext context,
-      Member member,
-    );
+typedef MentionTileBuilder = Widget Function(
+  BuildContext context,
+  Member member,
+);
 
 /// {@template mentionTileOverlayBuilder}
 /// A widget builder for representing a custom mention tile within a
 /// [UserMentionsOverlay].
 /// {@endtemplate}
-typedef MentionTileOverlayBuilder =
-    Widget Function(
-      BuildContext context,
-      User user,
-    );
+typedef MentionTileOverlayBuilder = Widget Function(
+  BuildContext context,
+  User user,
+);
 
 /// {@template userMentionTileBuilder}
 /// A builder function for representing a custom user mention tile.
 ///
 /// Use [UserMentionTile] for the default implementation.
 /// {@endtemplate}
-typedef UserMentionTileBuilder =
-    Widget Function(
-      BuildContext context,
-      User user,
-    );
+typedef UserMentionTileBuilder = Widget Function(
+  BuildContext context,
+  User user,
+);
 
 /// {@template actionButtonBuilder}
 /// A widget builder for building a custom command button.
@@ -145,30 +138,27 @@ typedef UserMentionTileBuilder =
 /// [commandButton] is the default [CommandButton] configuration,
 /// use [commandButton.copyWith] to easily customize it.
 /// {@endtemplate}
-typedef CommandButtonBuilder =
-    Widget Function(
-      BuildContext context,
-      CommandButton commandButton,
-    );
+typedef CommandButtonBuilder = Widget Function(
+  BuildContext context,
+  CommandButton commandButton,
+);
 
 /// {@template quotedMessageAttachmentThumbnailBuilder}
 /// A widget builder for building a custom quoted message attachment thumbnail.
 /// {@endtemplate}
-typedef QuotedMessageAttachmentThumbnailBuilder =
-    Widget Function(
-      BuildContext,
-      Attachment,
-    );
+typedef QuotedMessageAttachmentThumbnailBuilder = Widget Function(
+  BuildContext,
+  Attachment,
+);
 
 /// {@template attachmentBuilder}
 /// A widget builder for representing attachments.
 /// {@endtemplate}
-typedef AttachmentBuilder =
-    Widget Function(
-      BuildContext,
-      Message,
-      List<Attachment>,
-    );
+typedef AttachmentBuilder = Widget Function(
+  BuildContext,
+  Message,
+  List<Attachment>,
+);
 
 /// {@template onQuotedMessageTap}
 /// The action to perform when a quoted message is tapped.
@@ -316,11 +306,10 @@ typedef MessageSearchItemTapCallback = void Function(GetMessageResponse);
 /// {@template messageSearchItemBuilder}
 /// A widget builder used to create a custom [ListUserItem] from a [User].
 /// {@endtemplate}
-typedef MessageSearchItemBuilder =
-    Widget Function(
-      BuildContext,
-      GetMessageResponse,
-    );
+typedef MessageSearchItemBuilder = Widget Function(
+  BuildContext,
+  GetMessageResponse,
+);
 
 // Legacy MessageBuilder and ParentMessageBuilder typedefs removed.
 // Use StreamMessageItemBuilder from message_list_view.dart instead.
@@ -328,29 +317,26 @@ typedef MessageSearchItemBuilder =
 /// {@template systemMessageBuilder}
 /// A widget builder for creating custom system messages.
 /// {@endtemplate}
-typedef SystemMessageBuilder =
-    Widget Function(
-      BuildContext,
-      Message,
-    );
+typedef SystemMessageBuilder = Widget Function(
+  BuildContext,
+  Message,
+);
 
 /// {@template ephemeralMessageBuilder}
 /// A widget builder for creating custom ephemeral messages.
 /// {@endtemplate}
-typedef EphemeralMessageBuilder =
-    Widget Function(
-      BuildContext,
-      Message,
-    );
+typedef EphemeralMessageBuilder = Widget Function(
+  BuildContext,
+  Message,
+);
 
 /// {@template moderatedMessageBuilder}
 /// A widget builder for creating custom moderated messages.
 /// {@endtemplate}
-typedef ModeratedMessageBuilder =
-    Widget Function(
-      BuildContext,
-      Message,
-    );
+typedef ModeratedMessageBuilder = Widget Function(
+  BuildContext,
+  Message,
+);
 
 /// {@template threadBuilder}
 /// A widget builder for creating custom thread UI.
@@ -401,15 +387,14 @@ typedef SpacingWidgetBuilder = Widget Function(BuildContext context, List<Spacin
 /// A callback for downloading an attachment asset.
 /// {@endtemplate}
 /// Callback to download an attachment asset
-typedef AttachmentDownloader =
-    Future<String> Function(
-      Attachment attachment, {
-      ProgressCallback? onReceiveProgress,
-      Map<String, dynamic>? queryParameters,
-      CancelToken? cancelToken,
-      bool deleteOnError,
-      Options? options,
-    });
+typedef AttachmentDownloader = Future<String> Function(
+  Attachment attachment, {
+  ProgressCallback? onReceiveProgress,
+  Map<String, dynamic>? queryParameters,
+  CancelToken? cancelToken,
+  bool deleteOnError,
+  Options? options,
+});
 
 /// Callback to receive the path once the attachment asset is downloaded
 typedef DownloadedPathCallback = void Function(String? path);
@@ -436,11 +421,10 @@ typedef OnScrollToBottom = Function(int unreadCount);
 
 /// Widget builder for widgets that may require data from the
 /// [StreamMessageComposerController].
-typedef MessageRelatedBuilder =
-    Widget Function(
-      BuildContext context,
-      StreamMessageComposerController messageComposerController,
-    );
+typedef MessageRelatedBuilder = Widget Function(
+  BuildContext context,
+  StreamMessageComposerController messageComposerController,
+);
 
 /// Signature for a predicate deciding whether a [Message] should be
 /// considered as a channel's last message preview.

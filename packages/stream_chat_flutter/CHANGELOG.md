@@ -9,6 +9,7 @@
 
 🔄 Changed
 
+- Raised minimum Dart SDK to `^3.13.0`.
 - Raised minimum Flutter to `>=3.47.0`.
 - Requires `chewie` `^1.18.0`, the first release built on `material_ui`.
 - Removed the unused `cached_network_image` dependency. Apps that import it without declaring it must add it to their own pubspec.

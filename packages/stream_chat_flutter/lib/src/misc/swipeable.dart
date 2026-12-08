@@ -13,11 +13,10 @@ typedef SwipeDirectionCallback = void Function(SwipeDirection direction);
 /// dismissing action.
 ///
 /// Used by [Swipeable.backgroundBuilder].
-typedef BackgroundWidgetBuilder =
-    Widget Function(
-      BuildContext context,
-      SwipeUpdateDetails details,
-    );
+typedef BackgroundWidgetBuilder = Widget Function(
+  BuildContext context,
+  SwipeUpdateDetails details,
+);
 
 /// The direction in which a [Swipeable] can be swiped.
 enum SwipeDirection {

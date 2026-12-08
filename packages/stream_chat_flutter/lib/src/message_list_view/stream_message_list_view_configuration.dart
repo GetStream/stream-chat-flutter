@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+
 import 'auto_scroll_policy.dart';
 
 /// {@template streamMessageListConfiguration}

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'poll.dart';
@@ -9,37 +9,11 @@ part of 'poll.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Poll {
-  String get id;
-  String get name;
-  Map<String, String>? get nameI18n;
-  String? get description;
-  Map<String, String>? get descriptionI18n;
-  List<PollOption> get options;
-  VotingVisibility get votingVisibility;
-  bool get enforceUniqueVote;
-  int? get maxVotesAllowed;
-  bool get allowUserSuggestedOptions;
-  bool get allowAnswers;
-  bool get isClosed;
-  int get answersCount;
-  Map<String, int> get voteCountsByOption;
-  Map<String, List<PollVote>> get latestVotesByOption;
-  List<PollVote> get latestVotes;
-  List<PollVote> get latestAnswers;
-  List<PollVote> get ownVotesAndAnswers;
-  int get voteCount;
-  List<PollVote> get ownVotes;
-  List<PollVote> get ownAnswers;
-  String? get createdById;
-  User? get createdBy;
-  DateTime get createdAt;
-  DateTime get updatedAt;
-  Map<String, Object?> get custom;
-
   /// Create a copy of Poll
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,96 +22,113 @@ mixin _$Poll {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as Poll;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is Poll &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.name, name) || other.name == name) &&
-            const DeepCollectionEquality().equals(other.nameI18n, nameI18n) &&
-            (identical(other.description, description) || other.description == description) &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            const DeepCollectionEquality().equals(
+              other.nameI18n,
+              _this.nameI18n,
+            ) &&
+            (identical(other.description, _this.description) || other.description == _this.description) &&
             const DeepCollectionEquality().equals(
               other.descriptionI18n,
-              descriptionI18n,
+              _this.descriptionI18n,
             ) &&
-            const DeepCollectionEquality().equals(other.options, options) &&
-            (identical(other.votingVisibility, votingVisibility) || other.votingVisibility == votingVisibility) &&
-            (identical(other.enforceUniqueVote, enforceUniqueVote) || other.enforceUniqueVote == enforceUniqueVote) &&
-            (identical(other.maxVotesAllowed, maxVotesAllowed) || other.maxVotesAllowed == maxVotesAllowed) &&
+            const DeepCollectionEquality().equals(
+              other.options,
+              _this.options,
+            ) &&
+            (identical(other.votingVisibility, _this.votingVisibility) ||
+                other.votingVisibility == _this.votingVisibility) &&
+            (identical(other.enforceUniqueVote, _this.enforceUniqueVote) ||
+                other.enforceUniqueVote == _this.enforceUniqueVote) &&
+            (identical(other.maxVotesAllowed, _this.maxVotesAllowed) ||
+                other.maxVotesAllowed == _this.maxVotesAllowed) &&
             (identical(
                   other.allowUserSuggestedOptions,
-                  allowUserSuggestedOptions,
+                  _this.allowUserSuggestedOptions,
                 ) ||
-                other.allowUserSuggestedOptions == allowUserSuggestedOptions) &&
-            (identical(other.allowAnswers, allowAnswers) || other.allowAnswers == allowAnswers) &&
-            (identical(other.isClosed, isClosed) || other.isClosed == isClosed) &&
-            (identical(other.answersCount, answersCount) || other.answersCount == answersCount) &&
+                other.allowUserSuggestedOptions == _this.allowUserSuggestedOptions) &&
+            (identical(other.allowAnswers, _this.allowAnswers) || other.allowAnswers == _this.allowAnswers) &&
+            (identical(other.isClosed, _this.isClosed) || other.isClosed == _this.isClosed) &&
+            (identical(other.answersCount, _this.answersCount) || other.answersCount == _this.answersCount) &&
             const DeepCollectionEquality().equals(
               other.voteCountsByOption,
-              voteCountsByOption,
+              _this.voteCountsByOption,
             ) &&
             const DeepCollectionEquality().equals(
               other.latestVotesByOption,
-              latestVotesByOption,
+              _this.latestVotesByOption,
             ) &&
             const DeepCollectionEquality().equals(
               other.latestVotes,
-              latestVotes,
+              _this.latestVotes,
             ) &&
             const DeepCollectionEquality().equals(
               other.latestAnswers,
-              latestAnswers,
+              _this.latestAnswers,
             ) &&
             const DeepCollectionEquality().equals(
               other.ownVotesAndAnswers,
-              ownVotesAndAnswers,
+              _this.ownVotesAndAnswers,
             ) &&
-            (identical(other.voteCount, voteCount) || other.voteCount == voteCount) &&
-            const DeepCollectionEquality().equals(other.ownVotes, ownVotes) &&
+            (identical(other.voteCount, _this.voteCount) || other.voteCount == _this.voteCount) &&
+            const DeepCollectionEquality().equals(
+              other.ownVotes,
+              _this.ownVotes,
+            ) &&
             const DeepCollectionEquality().equals(
               other.ownAnswers,
-              ownAnswers,
+              _this.ownAnswers,
             ) &&
-            (identical(other.createdById, createdById) || other.createdById == createdById) &&
-            (identical(other.createdBy, createdBy) || other.createdBy == createdBy) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom));
+            (identical(other.createdById, _this.createdById) || other.createdById == _this.createdById) &&
+            (identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    id,
-    name,
-    const DeepCollectionEquality().hash(nameI18n),
-    description,
-    const DeepCollectionEquality().hash(descriptionI18n),
-    const DeepCollectionEquality().hash(options),
-    votingVisibility,
-    enforceUniqueVote,
-    maxVotesAllowed,
-    allowUserSuggestedOptions,
-    allowAnswers,
-    isClosed,
-    answersCount,
-    const DeepCollectionEquality().hash(voteCountsByOption),
-    const DeepCollectionEquality().hash(latestVotesByOption),
-    const DeepCollectionEquality().hash(latestVotes),
-    const DeepCollectionEquality().hash(latestAnswers),
-    const DeepCollectionEquality().hash(ownVotesAndAnswers),
-    voteCount,
-    const DeepCollectionEquality().hash(ownVotes),
-    const DeepCollectionEquality().hash(ownAnswers),
-    createdById,
-    createdBy,
-    createdAt,
-    updatedAt,
-    const DeepCollectionEquality().hash(custom),
-  ]);
+  int get hashCode {
+    final _this = this as Poll;
+    return Object.hashAll([
+      runtimeType,
+      _this.id,
+      _this.name,
+      const DeepCollectionEquality().hash(_this.nameI18n),
+      _this.description,
+      const DeepCollectionEquality().hash(_this.descriptionI18n),
+      const DeepCollectionEquality().hash(_this.options),
+      _this.votingVisibility,
+      _this.enforceUniqueVote,
+      _this.maxVotesAllowed,
+      _this.allowUserSuggestedOptions,
+      _this.allowAnswers,
+      _this.isClosed,
+      _this.answersCount,
+      const DeepCollectionEquality().hash(_this.voteCountsByOption),
+      const DeepCollectionEquality().hash(_this.latestVotesByOption),
+      const DeepCollectionEquality().hash(_this.latestVotes),
+      const DeepCollectionEquality().hash(_this.latestAnswers),
+      const DeepCollectionEquality().hash(_this.ownVotesAndAnswers),
+      _this.voteCount,
+      const DeepCollectionEquality().hash(_this.ownVotes),
+      const DeepCollectionEquality().hash(_this.ownAnswers),
+      _this.createdById,
+      _this.createdBy,
+      _this.createdAt,
+      _this.updatedAt,
+      const DeepCollectionEquality().hash(_this.custom),
+    ]);
+  }
 
   @override
   String toString() {
-    return 'Poll(id: $id, name: $name, nameI18n: $nameI18n, description: $description, descriptionI18n: $descriptionI18n, options: $options, votingVisibility: $votingVisibility, enforceUniqueVote: $enforceUniqueVote, maxVotesAllowed: $maxVotesAllowed, allowUserSuggestedOptions: $allowUserSuggestedOptions, allowAnswers: $allowAnswers, isClosed: $isClosed, answersCount: $answersCount, voteCountsByOption: $voteCountsByOption, latestVotesByOption: $latestVotesByOption, latestVotes: $latestVotes, latestAnswers: $latestAnswers, ownVotesAndAnswers: $ownVotesAndAnswers, voteCount: $voteCount, ownVotes: $ownVotes, ownAnswers: $ownAnswers, createdById: $createdById, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt, custom: $custom)';
+    final _this = this as Poll;
+    return 'Poll(id: ${_this.id}, name: ${_this.name}, nameI18n: ${_this.nameI18n}, description: ${_this.description}, descriptionI18n: ${_this.descriptionI18n}, options: ${_this.options}, votingVisibility: ${_this.votingVisibility}, enforceUniqueVote: ${_this.enforceUniqueVote}, maxVotesAllowed: ${_this.maxVotesAllowed}, allowUserSuggestedOptions: ${_this.allowUserSuggestedOptions}, allowAnswers: ${_this.allowAnswers}, isClosed: ${_this.isClosed}, answersCount: ${_this.answersCount}, voteCountsByOption: ${_this.voteCountsByOption}, latestVotesByOption: ${_this.latestVotesByOption}, latestVotes: ${_this.latestVotes}, latestAnswers: ${_this.latestAnswers}, ownVotesAndAnswers: ${_this.ownVotesAndAnswers}, voteCount: ${_this.voteCount}, ownVotes: ${_this.ownVotes}, ownAnswers: ${_this.ownAnswers}, createdById: ${_this.createdById}, createdBy: ${_this.createdBy}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, custom: ${_this.custom})';
   }
 }
 

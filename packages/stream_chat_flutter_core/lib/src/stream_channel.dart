@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import 'stream_state_scope.dart';
 
 /// Specifies query direction for pagination
@@ -19,12 +20,11 @@ enum QueryDirection {
 /// Signature used by [StreamChannel.errorBuilder] to create a replacement
 /// widget for an error that occurs while asynchronously building the channel.
 // TODO: Remove once ErrorBuilder supports passing stacktrace.
-typedef ErrorWidgetBuilder =
-    Widget Function(
-      BuildContext context,
-      Object error,
-      StackTrace? stackTrace,
-    );
+typedef ErrorWidgetBuilder = Widget Function(
+  BuildContext context,
+  Object error,
+  StackTrace? stackTrace,
+);
 
 /// Widget used to provide information about the channel to the widget tree
 ///

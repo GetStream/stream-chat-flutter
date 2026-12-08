@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'paged_value_notifier.dart';
@@ -9,6 +9,7 @@ part of 'paged_value_notifier.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
@@ -38,12 +39,7 @@ class $PagedValueCopyWith<Key, Value, $Res> {
 /// @nodoc
 
 class Success<Key, Value> extends PagedValue<Key, Value> {
-  const Success({
-    required final List<Value> items,
-    this.nextPageKey,
-    this.error,
-  }) : _items = items,
-       super._();
+  const Success({required List<Value> items, this.nextPageKey, this.error}) : _items = items, super._();
 
   /// List with all items loaded so far.
   final List<Value> _items;
@@ -73,21 +69,23 @@ class Success<Key, Value> extends PagedValue<Key, Value> {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is Success<Key, Value> &&
-            const DeepCollectionEquality().equals(other._items, _items) &&
+            const DeepCollectionEquality().equals(other.items, _items) &&
             const DeepCollectionEquality().equals(
               other.nextPageKey,
               nextPageKey,
             ) &&
-            const DeepCollectionEquality().equals(other.error, error));
+            (identical(other.error, error) || other.error == error));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(_items),
-    const DeepCollectionEquality().hash(nextPageKey),
-    const DeepCollectionEquality().hash(error),
-  );
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_items),
+      const DeepCollectionEquality().hash(nextPageKey),
+      error,
+    );
+  }
 
   @override
   String toString() {
@@ -193,11 +191,13 @@ class Error<Key, Value> extends PagedValue<Key, Value> {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is Error<Key, Value> &&
-            const DeepCollectionEquality().equals(other.error, error));
+            (identical(other.error, error) || other.error == error));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, const DeepCollectionEquality().hash(error));
+  int get hashCode {
+    return Object.hash(runtimeType, error);
+  }
 
   @override
   String toString() {
@@ -225,10 +225,10 @@ class _$ErrorCopyWithImpl<Key, Value, $Res> implements $ErrorCopyWith<Key, Value
   /// Create a copy of PagedValue
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
-  $Res call({Object? error = freezed}) {
+  $Res call({Object? error = null}) {
     return _then(
       Error<Key, Value>(
-        freezed == error
+        null == error
             ? _self.error
             : error // ignore: cast_nullable_to_non_nullable
                   as StreamChatException,

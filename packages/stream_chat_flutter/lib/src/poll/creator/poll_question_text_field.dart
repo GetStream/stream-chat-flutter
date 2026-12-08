@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../../stream_chat_flutter.dart';
 
 class _NullConst {

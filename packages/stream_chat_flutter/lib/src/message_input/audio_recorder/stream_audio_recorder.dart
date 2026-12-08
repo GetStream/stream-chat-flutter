@@ -19,12 +19,11 @@ import 'audio_recorder_state.dart';
 ///   - [StreamAudioRecorderButton], which uses this builder function.
 ///   - [StreamAudioRecorderState], which provides the state of the recorder.
 /// {@endtemplate}
-typedef AudioRecorderBuilder =
-    Widget Function(
-      BuildContext,
-      AudioRecorderState,
-      Widget,
-    );
+typedef AudioRecorderBuilder = Widget Function(
+  BuildContext,
+  AudioRecorderState,
+  Widget,
+);
 
 /// {@template recordButton}
 /// A widget representing the record button for the audio recorder.
