@@ -231,7 +231,7 @@ jobs:
         batch: ${{ fromJson(needs.select.outputs.e2e_batches) }}
     env:
       IOS_SIMULATOR_VERSION: "27.2"
-      IOS_SIMULATOR_DEVICE: "iPhone 17"
+      IOS_SIMULATOR_DEVICE: "iPhone 18 Pro"
       ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
       LAUNCH_ID: ${{ needs.allure_launch_ios.outputs.launch_id }}
     steps:
