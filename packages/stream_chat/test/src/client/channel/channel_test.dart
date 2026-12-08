@@ -4719,7 +4719,9 @@ void main() {
         expect(transcriptsInState(reply.id), [pending, transcribed, null]);
 
         request.complete(
-          _transcribeResult(requested.copyWith(id: 'reply-id', parentId: 'parent-id')),
+          _transcribeResult(
+            requested.copyWith(id: 'reply-id', parentId: 'parent-id'),
+          ),
         );
         await response;
       });
@@ -4775,10 +4777,14 @@ void main() {
       });
 
       test('applies a transcript the request returns that this device missed', () async {
-        final missed = message.copyWith(attachments: [message.attachments.first]);
+        final missed = message.copyWith(
+          attachments: [message.attachments.first],
+        );
         channel.state!.updateMessage(missed);
         final returned = missed.copyWith(
-          attachments: [missed.attachments.first.copyWith(voiceTranscript: transcribed)],
+          attachments: [
+            missed.attachments.first.copyWith(voiceTranscript: transcribed),
+          ],
         );
         when(() => client.transcribeMessage(missed.id)).thenAnswer(
           (_) async => _transcribeResult(returned),
@@ -4790,13 +4796,19 @@ void main() {
       });
 
       test('keeps a transcript that arrived before the request returned it pending', () async {
-        final queued = message.copyWith(attachments: [message.attachments.first]);
+        final queued = message.copyWith(
+          attachments: [message.attachments.first],
+        );
         channel.state!.updateMessage(queued);
         final finished = queued.copyWith(
-          attachments: [queued.attachments.first.copyWith(voiceTranscript: transcribed)],
+          attachments: [
+            queued.attachments.first.copyWith(voiceTranscript: transcribed),
+          ],
         );
         final returned = queued.copyWith(
-          attachments: [queued.attachments.first.copyWith(voiceTranscript: pending)],
+          attachments: [
+            queued.attachments.first.copyWith(voiceTranscript: pending),
+          ],
         );
         when(() => client.transcribeMessage(queued.id)).thenAnswer((_) async {
           // The transcript arrives with message.updated before the response.

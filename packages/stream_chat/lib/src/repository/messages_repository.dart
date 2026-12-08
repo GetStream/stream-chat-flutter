@@ -22,7 +22,7 @@ class MessagesRepository {
   /// transcript, including a failed one, are skipped, and come back with it in
   /// [TranscribeMessageResponse.message].
   ///
-  /// Throws if voice transcription is not enabled for the app, or if the
+  /// Fails if voice transcription is not enabled for the app, or if the
   /// message is not a regular message or reply with a voice recording.
   /// {@endtemplate}
   Future<Result<TranscribeMessageResponse>> transcribeMessage(
