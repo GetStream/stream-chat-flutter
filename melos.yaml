@@ -115,9 +115,9 @@ command:
       stream_chat_persistence: ^10.8.0
       streaming_shared_preferences: ^2.0.0
       svg_icon_widget: ^0.0.1
-      # `stream_core` and `stream_core_flutter` come from the head commit of
-      # GetStream/stream-core-flutter#293, which moves `stream_core_flutter` to
-      # `material_ui`. Pinned to a SHA rather than a branch: pub treats a branch
+      # `stream_core` and `stream_core_flutter` come from the merge commit of
+      # GetStream/stream-core-flutter#293 on `stream_core_flutter_v1`, which
+      # moves `stream_core_flutter` to `material_ui`. Pinned to a SHA rather than a branch: pub treats a branch
       # ref and a resolved SHA as different sources, so a branch name fails to
       # solve.
       #
@@ -126,19 +126,18 @@ command:
       # package only one. Every workspace package that sees both therefore
       # overrides `stream_core` to this same ref.
       #
-      # TODO(material-ui): once that PR is merged, point every ref at its merge
-      # commit on `stream_core_flutter_v1`. The hosted constraints, and dropping
-      # the overrides, wait for a `stream_core_flutter` release.
+      # TODO(material-ui): restore the hosted constraints, and drop the
+      # overrides, once `stream_core_flutter` with that change is released.
       stream_core:
         git:
           url: https://github.com/GetStream/stream-core-flutter.git
           path: packages/stream_core
-          ref: cb874e98fb0a63fce81ed1928518cc9707f3bf90
+          ref: 70c637ca2c893c2f580c108503d9ab294fa4da14
       stream_core_flutter:
         git:
           url: https://github.com/GetStream/stream-core-flutter.git
           path: packages/stream_core_flutter
-          ref: cb874e98fb0a63fce81ed1928518cc9707f3bf90
+          ref: 70c637ca2c893c2f580c108503d9ab294fa4da14
       stream_thumbnail: ^0.3.0
       synchronized: ^3.4.0
       url_launcher: ^6.3.2

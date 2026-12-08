@@ -59,8 +59,8 @@ dependencies:
   stream_chat_flutter_core: ^10.8.0
   stream_core_flutter:
     # The ignore below silences `invalid_dependency` because stream_core_flutter
-    # is pinned to a git ref: the head commit of GetStream/stream-core-flutter#293
-    # (the material_ui migration) until it is merged, then its merge commit.
+    # is pinned to the merge commit of GetStream/stream-core-flutter#293 (the
+    # material_ui migration) until that change is released.
     #
     # **Note:** Before publishing stream_chat_flutter, this MUST be swapped back
     # to a pub version constraint — git deps are not allowed on pub.dev and will
@@ -69,7 +69,7 @@ dependencies:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
       path: packages/stream_core_flutter
-      ref: cb874e98fb0a63fce81ed1928518cc9707f3bf90
+      ref: 70c637ca2c893c2f580c108503d9ab294fa4da14
   stream_thumbnail: ^0.3.0
   svg_icon_widget: ^0.0.1
   synchronized: ^3.4.0
@@ -114,4 +114,4 @@ dependency_overrides:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
       path: packages/stream_core
-      ref: cb874e98fb0a63fce81ed1928518cc9707f3bf90
+      ref: 70c637ca2c893c2f580c108503d9ab294fa4da14
