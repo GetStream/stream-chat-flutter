@@ -4,13 +4,21 @@ import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
 import '../mocks.dart';
+import 'message_fixtures.dart';
 
 void main() {
   test('StreamChatClient.transcribeMessage sends the message id and returns the response duration', () async {
     final defaultApi = MockDefaultApi();
     when(
       () => defaultApi.transcribeMessage(id: 'message-id'),
-    ).thenAnswer((_) async => const Result.success(api.TranscribeMessageResponse(duration: '0.01ms')));
+    ).thenAnswer(
+      (_) async => Result.success(
+        api.TranscribeMessageResponse(
+          duration: '0.01ms',
+          message: generatedLeafMessage('message-id'),
+        ),
+      ),
+    );
     final client = _client(defaultApi);
 
     final res = await client.transcribeMessage('message-id');

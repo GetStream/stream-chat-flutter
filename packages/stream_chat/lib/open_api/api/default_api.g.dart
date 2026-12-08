@@ -4918,6 +4918,7 @@ class _DefaultApi extends DefaultApi {
     String? channelCid,
     bool? removeFutureChannelsBan,
     String? channelType,
+    String? feedFid,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -4925,6 +4926,7 @@ class _DefaultApi extends DefaultApi {
       r'channel_cid': channelCid,
       r'remove_future_channels_ban': removeFutureChannelsBan,
       r'channel_type': channelType,
+      r'feed_fid': feedFid,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
@@ -4956,6 +4958,7 @@ class _DefaultApi extends DefaultApi {
     String? channelCid,
     bool? removeFutureChannelsBan,
     String? channelType,
+    String? feedFid,
   }) {
     return _ResultCallAdapter<UnbanResponse>().adapt(
       () => _unban(
@@ -4963,6 +4966,7 @@ class _DefaultApi extends DefaultApi {
         channelCid: channelCid,
         removeFutureChannelsBan: removeFutureChannelsBan,
         channelType: channelType,
+        feedFid: feedFid,
       ),
     );
   }

@@ -23,6 +23,7 @@ class BanRequest with _$BanRequest {
     this.channelType,
     this.deleteMessages,
     this.deleteReactions,
+    this.feedFid,
     this.ipBan,
     this.reason,
     this.shadow,
@@ -49,6 +50,10 @@ class BanRequest with _$BanRequest {
   @override
   @JsonKey(name: 'delete_reactions')
   final bool? deleteReactions;
+
+  @override
+  @JsonKey(name: 'feed_fid')
+  final String? feedFid;
 
   @override
   @JsonKey(name: 'ip_ban')

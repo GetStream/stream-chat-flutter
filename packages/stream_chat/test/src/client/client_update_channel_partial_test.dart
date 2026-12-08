@@ -351,6 +351,8 @@ api.ChannelResponse _channelResponse({
     markMessagesPending: false,
     markTypes: const ['played'],
     maxMessageLength: 5000,
+    messageDeleteWindow: 0,
+    messageEditWindow: 0,
     messageRetention: 'infinite',
     mutes: false,
     name: 'messaging',

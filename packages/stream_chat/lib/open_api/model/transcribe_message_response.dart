@@ -19,11 +19,16 @@ part 'transcribe_message_response.freezed.dart';
 class TranscribeMessageResponse with _$TranscribeMessageResponse {
   const TranscribeMessageResponse({
     required this.duration,
+    required this.message,
   });
 
   @override
   @JsonKey(name: 'duration')
   final String duration;
+
+  @override
+  @JsonKey(name: 'message')
+  final MessageResponse message;
 
   Map<String, dynamic> toJson() => _$TranscribeMessageResponseToJson(this);
 

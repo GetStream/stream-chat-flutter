@@ -8,8 +8,14 @@ part of 'transcribe_message_response.dart';
 
 TranscribeMessageResponse _$TranscribeMessageResponseFromJson(
   Map<String, dynamic> json,
-) => TranscribeMessageResponse(duration: json['duration'] as String);
+) => TranscribeMessageResponse(
+  duration: json['duration'] as String,
+  message: MessageResponse.fromJson(json['message'] as Map<String, dynamic>),
+);
 
 Map<String, dynamic> _$TranscribeMessageResponseToJson(
   TranscribeMessageResponse instance,
-) => <String, dynamic>{'duration': instance.duration};
+) => <String, dynamic>{
+  'duration': instance.duration,
+  'message': instance.message.toJson(),
+};

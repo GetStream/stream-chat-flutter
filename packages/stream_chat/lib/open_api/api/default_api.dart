@@ -967,6 +967,7 @@ abstract interface class DefaultApi {
     @Query('channel_cid') String? channelCid,
     @Query('remove_future_channels_ban') bool? removeFutureChannelsBan,
     @Query('channel_type') String? channelType,
+    @Query('feed_fid') String? feedFid,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
