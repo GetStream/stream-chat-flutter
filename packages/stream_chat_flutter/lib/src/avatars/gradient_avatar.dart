@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../utils/utils.dart';
 
 /// Fallback avatar with a polygon gradient background and initials overlay.

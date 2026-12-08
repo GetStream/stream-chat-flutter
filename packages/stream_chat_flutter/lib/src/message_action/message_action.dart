@@ -13,11 +13,10 @@ import 'package:stream_core_flutter/chat.dart';
 /// [StreamContextMenuSeparator] or fully custom items — can be mixed in
 /// alongside the default [StreamContextMenuAction] items.
 /// {@endtemplate}
-typedef MessageActionsBuilder<T extends MessageAction> =
-    List<Widget> Function(
-      BuildContext context,
-      List<StreamContextMenuAction<T>> defaultActions,
-    );
+typedef MessageActionsBuilder<T extends MessageAction> = List<Widget> Function(
+  BuildContext context,
+  List<StreamContextMenuAction<T>> defaultActions,
+);
 
 /// {@template messageAction}
 /// A sealed class that represents different actions that can be performed on a

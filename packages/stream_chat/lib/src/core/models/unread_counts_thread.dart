@@ -18,20 +18,16 @@ class UnreadCountsThread with _$UnreadCountsThread {
   });
 
   /// The number of unread replies in the thread.
-  @override
   final int unreadCount;
 
   /// The time the user last read the thread.
-  @override
   final DateTime lastRead;
 
   /// The id of the last reply the user read in the thread.
   ///
   /// Empty if they have not read one.
-  @override
   final String lastReadMessageId;
 
   /// The id of the message the thread replies to.
-  @override
   final String parentMessageId;
 }

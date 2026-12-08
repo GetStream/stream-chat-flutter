@@ -1,5 +1,6 @@
 // coverage:ignore-file
 import 'package:drift/drift.dart';
+
 import 'channels.dart';
 import 'messages.dart';
 

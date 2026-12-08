@@ -17,14 +17,11 @@ class UnreadCountsChannelType with _$UnreadCountsChannelType {
   });
 
   /// The channel type, such as `messaging` or `livestream`.
-  @override
   final String channelType;
 
   /// The number of channels of this type that have unread messages.
-  @override
   final int channelCount;
 
   /// The number of unread messages across all channels of this type.
-  @override
   final int unreadCount;
 }

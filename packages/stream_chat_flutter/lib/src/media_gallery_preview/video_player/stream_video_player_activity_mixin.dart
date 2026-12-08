@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+
 import '../../../stream_chat_flutter.dart';
 
 /// State mixin for playback controllers (video / audio) that want to

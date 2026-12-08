@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'message_delete_scope.dart';
@@ -9,6 +9,7 @@ part of 'message_delete_scope.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 MessageDeleteScope _$MessageDeleteScopeFromJson(Map<String, dynamic> json) {
   switch (json['runtimeType']) {
@@ -58,7 +59,7 @@ class $MessageDeleteScopeCopyWith<$Res> {
 /// @nodoc
 @JsonSerializable()
 class DeleteForMe implements MessageDeleteScope {
-  const DeleteForMe({final String? $type}) : $type = $type ?? 'deleteForMe';
+  const DeleteForMe({String? $type}) : $type = $type ?? 'deleteForMe';
   factory DeleteForMe.fromJson(Map<String, dynamic> json) => _$DeleteForMeFromJson(json);
 
   @JsonKey(name: 'runtimeType')
@@ -100,7 +101,7 @@ class _$DeleteForMeCopyWithImpl<$Res> implements $DeleteForMeCopyWith<$Res> {
 /// @nodoc
 @JsonSerializable()
 class DeleteForAll implements MessageDeleteScope {
-  const DeleteForAll({this.hard = false, final String? $type}) : $type = $type ?? 'deleteForAll';
+  const DeleteForAll({this.hard = false, String? $type}) : $type = $type ?? 'deleteForAll';
   factory DeleteForAll.fromJson(Map<String, dynamic> json) => _$DeleteForAllFromJson(json);
 
   @JsonKey()
@@ -130,7 +131,9 @@ class DeleteForAll implements MessageDeleteScope {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, hard);
+  int get hashCode {
+    return Object.hash(runtimeType, hard);
+  }
 
   @override
   String toString() {

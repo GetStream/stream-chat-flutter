@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:jiffy/jiffy.dart';
+
 import 'extensions.dart';
 
 /// Represents a function type that formats a date.

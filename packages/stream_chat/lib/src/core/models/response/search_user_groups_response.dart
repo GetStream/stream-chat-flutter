@@ -14,10 +14,8 @@ class SearchUserGroupsResponse with _$SearchUserGroupsResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The user groups matching the search.
-  @override
   final List<UserGroup> userGroups;
 }

@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+
 import '../core/models/own_user.dart';
 import '../core/models/privacy_settings.dart';
 import '../core/util/serializer.dart';

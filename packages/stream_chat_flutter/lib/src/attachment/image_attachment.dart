@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// An image attachment component with automatic sizing.

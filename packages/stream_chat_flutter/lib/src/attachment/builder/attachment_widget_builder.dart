@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../stream_chat_flutter.dart';
 
 part 'fallback_attachment_builder.dart';
@@ -43,11 +44,10 @@ String _mediaAttachmentSemanticsLabel(
 /// {@template streamAttachmentWidgetTapCallback}
 /// Signature for a function that's called when the user taps on an attachment.
 /// {@endtemplate}
-typedef StreamAttachmentWidgetTapCallback =
-    void Function(
-      Message message,
-      Attachment attachment,
-    );
+typedef StreamAttachmentWidgetTapCallback = void Function(
+  Message message,
+  Attachment attachment,
+);
 
 /// {@template attachmentWidgetBuilder}
 /// A builder which is used to build a widget for a given [Message] and

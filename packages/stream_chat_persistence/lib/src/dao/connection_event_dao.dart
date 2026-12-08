@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import '../db/drift_chat_database.dart';
 import '../entity/connection_events.dart';
 
@@ -14,11 +15,12 @@ class ConnectionEventDao extends DatabaseAccessor<DriftChatDatabase> with _$Conn
   ConnectionEventDao(super.db);
 
   /// Get the latest stored connection event
-  Future<Event?> get connectionEvent => select(connectionEvents)
-      .map((eventEntity) => eventEntity.toEvent())
-      .getSingleOrNull()
-      // A row carrying only a checkpoint is not a connection event.
-      .then((event) => event?.type == EventType.any ? null : event);
+  Future<Event?> get connectionEvent =>
+      select(connectionEvents)
+          .map((eventEntity) => eventEntity.toEvent())
+          .getSingleOrNull()
+          // A row carrying only a checkpoint is not a connection event.
+          .then((event) => event?.type == EventType.any ? null : event);
 
   /// Get the latest stored lastSyncAt
   Future<DateTime?> get lastSyncAt => select(connectionEvents).getSingleOrNull().then((r) => r?.lastSyncAt);

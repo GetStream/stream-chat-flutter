@@ -14,10 +14,8 @@ class SearchRolesResponse with _$SearchRolesResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The roles whose names match the search, in the order the search returned them.
-  @override
   final List<Role> roles;
 }

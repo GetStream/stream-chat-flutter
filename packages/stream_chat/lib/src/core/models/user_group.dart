@@ -29,36 +29,28 @@ class UserGroup with _$UserGroup {
   factory UserGroup.fromData(Map<String, dynamic> json) => _$UserGroupFromJson(json);
 
   /// The date when the group was created.
-  @override
   final DateTime createdAt;
 
   /// The id of the user that created the group, or null when no user did.
-  @override
   final String? createdBy;
 
   /// The description of the group (optional).
-  @override
   final String? description;
 
   /// The unique identifier of the group.
-  @override
   final String id;
 
   /// The members of the group (null when listing/searching user groups).
-  @override
   @JsonKey(fromJson: _membersFromData, toJson: _membersToData)
   final List<UserGroupMember>? members;
 
   /// The name of the group.
-  @override
   final String name;
 
   /// The id of the team the group belongs to (null if no team).
-  @override
   final String? teamId;
 
   /// The date when the group was last updated.
-  @override
   final DateTime updatedAt;
 
   /// Serializes this group to the format `stream_chat_persistence` stores.

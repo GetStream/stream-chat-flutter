@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// {@template streamMessageListBuilders}

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import '../converter/converter.dart';
 import '../dao/dao.dart';
 import '../entity/entity.dart';

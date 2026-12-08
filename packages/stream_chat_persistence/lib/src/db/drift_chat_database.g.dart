@@ -13597,64 +13597,62 @@ abstract class _$DriftChatDatabase extends GeneratedDatabase {
   ]);
 }
 
-typedef $$ChannelsTableCreateCompanionBuilder =
-    ChannelsCompanion Function({
-      required String id,
-      required String type,
-      required String cid,
-      Value<List<String>?> ownCapabilities,
-      required Map<String, dynamic> config,
-      Value<bool> frozen,
-      Value<DateTime?> lastMessageAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<int> memberCount,
-      Value<int?> messageCount,
-      Value<int?> activeMemberCount,
-      Value<String?> createdById,
-      Value<List<String>?> filterTags,
-      Value<String?> team,
-      Value<bool?> disabled,
-      Value<bool?> hidden,
-      Value<bool?> muted,
-      Value<bool?> blocked,
-      Value<DateTime?> truncatedAt,
-      Value<String?> truncatedById,
-      Value<bool?> autoTranslationEnabled,
-      Value<String?> autoTranslationLanguage,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
-typedef $$ChannelsTableUpdateCompanionBuilder =
-    ChannelsCompanion Function({
-      Value<String> id,
-      Value<String> type,
-      Value<String> cid,
-      Value<List<String>?> ownCapabilities,
-      Value<Map<String, dynamic>> config,
-      Value<bool> frozen,
-      Value<DateTime?> lastMessageAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<int> memberCount,
-      Value<int?> messageCount,
-      Value<int?> activeMemberCount,
-      Value<String?> createdById,
-      Value<List<String>?> filterTags,
-      Value<String?> team,
-      Value<bool?> disabled,
-      Value<bool?> hidden,
-      Value<bool?> muted,
-      Value<bool?> blocked,
-      Value<DateTime?> truncatedAt,
-      Value<String?> truncatedById,
-      Value<bool?> autoTranslationEnabled,
-      Value<String?> autoTranslationLanguage,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
+typedef $$ChannelsTableCreateCompanionBuilder = ChannelsCompanion Function({
+  required String id,
+  required String type,
+  required String cid,
+  Value<List<String>?> ownCapabilities,
+  required Map<String, dynamic> config,
+  Value<bool> frozen,
+  Value<DateTime?> lastMessageAt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> memberCount,
+  Value<int?> messageCount,
+  Value<int?> activeMemberCount,
+  Value<String?> createdById,
+  Value<List<String>?> filterTags,
+  Value<String?> team,
+  Value<bool?> disabled,
+  Value<bool?> hidden,
+  Value<bool?> muted,
+  Value<bool?> blocked,
+  Value<DateTime?> truncatedAt,
+  Value<String?> truncatedById,
+  Value<bool?> autoTranslationEnabled,
+  Value<String?> autoTranslationLanguage,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
+typedef $$ChannelsTableUpdateCompanionBuilder = ChannelsCompanion Function({
+  Value<String> id,
+  Value<String> type,
+  Value<String> cid,
+  Value<List<String>?> ownCapabilities,
+  Value<Map<String, dynamic>> config,
+  Value<bool> frozen,
+  Value<DateTime?> lastMessageAt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> memberCount,
+  Value<int?> messageCount,
+  Value<int?> activeMemberCount,
+  Value<String?> createdById,
+  Value<List<String>?> filterTags,
+  Value<String?> team,
+  Value<bool?> disabled,
+  Value<bool?> hidden,
+  Value<bool?> muted,
+  Value<bool?> blocked,
+  Value<DateTime?> truncatedAt,
+  Value<String?> truncatedById,
+  Value<bool?> autoTranslationEnabled,
+  Value<String?> autoTranslationLanguage,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
 
 final class $$ChannelsTableReferences extends BaseReferences<_$DriftChatDatabase, $ChannelsTable, ChannelEntity> {
   $$ChannelsTableReferences(super.$_db, super.$_table, super.$_typedResult);
@@ -14621,98 +14619,96 @@ typedef $$ChannelsTableProcessedTableManager =
         bool readsRefs,
       })
     >;
-typedef $$MessagesTableCreateCompanionBuilder =
-    MessagesCompanion Function({
-      required String id,
-      Value<String?> messageText,
-      required List<String> attachments,
-      required String state,
-      Value<String> type,
-      Value<bool?> mentionedChannel,
-      Value<List<String>?> mentionedGroupIds,
-      Value<List<String>?> mentionedGroups,
-      Value<bool?> mentionedHere,
-      Value<List<String>?> mentionedRoles,
-      required List<String> mentionedUsers,
-      Value<Map<String, ReactionGroup>?> reactionGroups,
-      Value<Map<MessageMarkType, MarkGroup>?> markGroups,
-      Value<List<String>?> ownMarks,
-      Value<String?> parentId,
-      Value<String?> quotedMessageId,
-      Value<String?> pollId,
-      Value<int?> replyCount,
-      Value<bool?> showInChannel,
-      Value<bool> shadowed,
-      Value<String?> command,
-      Value<DateTime?> localCreatedAt,
-      Value<DateTime?> remoteCreatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<DateTime?> remoteUpdatedAt,
-      Value<DateTime?> localDeletedAt,
-      Value<DateTime?> remoteDeletedAt,
-      Value<bool?> deletedForMe,
-      Value<DateTime?> messageTextUpdatedAt,
-      Value<String?> userId,
-      Value<String?> channelRole,
-      Value<bool> pinned,
-      Value<DateTime?> pinnedAt,
-      Value<DateTime?> pinExpires,
-      Value<String?> pinnedByUserId,
-      required String channelCid,
-      Value<Map<String, String>?> i18n,
-      Value<List<String>?> restrictedVisibility,
-      Value<String?> html,
-      Value<String?> mml,
-      Value<int?> deletedReplyCount,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
-typedef $$MessagesTableUpdateCompanionBuilder =
-    MessagesCompanion Function({
-      Value<String> id,
-      Value<String?> messageText,
-      Value<List<String>> attachments,
-      Value<String> state,
-      Value<String> type,
-      Value<bool?> mentionedChannel,
-      Value<List<String>?> mentionedGroupIds,
-      Value<List<String>?> mentionedGroups,
-      Value<bool?> mentionedHere,
-      Value<List<String>?> mentionedRoles,
-      Value<List<String>> mentionedUsers,
-      Value<Map<String, ReactionGroup>?> reactionGroups,
-      Value<Map<MessageMarkType, MarkGroup>?> markGroups,
-      Value<List<String>?> ownMarks,
-      Value<String?> parentId,
-      Value<String?> quotedMessageId,
-      Value<String?> pollId,
-      Value<int?> replyCount,
-      Value<bool?> showInChannel,
-      Value<bool> shadowed,
-      Value<String?> command,
-      Value<DateTime?> localCreatedAt,
-      Value<DateTime?> remoteCreatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<DateTime?> remoteUpdatedAt,
-      Value<DateTime?> localDeletedAt,
-      Value<DateTime?> remoteDeletedAt,
-      Value<bool?> deletedForMe,
-      Value<DateTime?> messageTextUpdatedAt,
-      Value<String?> userId,
-      Value<String?> channelRole,
-      Value<bool> pinned,
-      Value<DateTime?> pinnedAt,
-      Value<DateTime?> pinExpires,
-      Value<String?> pinnedByUserId,
-      Value<String> channelCid,
-      Value<Map<String, String>?> i18n,
-      Value<List<String>?> restrictedVisibility,
-      Value<String?> html,
-      Value<String?> mml,
-      Value<int?> deletedReplyCount,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
+typedef $$MessagesTableCreateCompanionBuilder = MessagesCompanion Function({
+  required String id,
+  Value<String?> messageText,
+  required List<String> attachments,
+  required String state,
+  Value<String> type,
+  Value<bool?> mentionedChannel,
+  Value<List<String>?> mentionedGroupIds,
+  Value<List<String>?> mentionedGroups,
+  Value<bool?> mentionedHere,
+  Value<List<String>?> mentionedRoles,
+  required List<String> mentionedUsers,
+  Value<Map<String, ReactionGroup>?> reactionGroups,
+  Value<Map<MessageMarkType, MarkGroup>?> markGroups,
+  Value<List<String>?> ownMarks,
+  Value<String?> parentId,
+  Value<String?> quotedMessageId,
+  Value<String?> pollId,
+  Value<int?> replyCount,
+  Value<bool?> showInChannel,
+  Value<bool> shadowed,
+  Value<String?> command,
+  Value<DateTime?> localCreatedAt,
+  Value<DateTime?> remoteCreatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<DateTime?> remoteUpdatedAt,
+  Value<DateTime?> localDeletedAt,
+  Value<DateTime?> remoteDeletedAt,
+  Value<bool?> deletedForMe,
+  Value<DateTime?> messageTextUpdatedAt,
+  Value<String?> userId,
+  Value<String?> channelRole,
+  Value<bool> pinned,
+  Value<DateTime?> pinnedAt,
+  Value<DateTime?> pinExpires,
+  Value<String?> pinnedByUserId,
+  required String channelCid,
+  Value<Map<String, String>?> i18n,
+  Value<List<String>?> restrictedVisibility,
+  Value<String?> html,
+  Value<String?> mml,
+  Value<int?> deletedReplyCount,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
+typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
+  Value<String> id,
+  Value<String?> messageText,
+  Value<List<String>> attachments,
+  Value<String> state,
+  Value<String> type,
+  Value<bool?> mentionedChannel,
+  Value<List<String>?> mentionedGroupIds,
+  Value<List<String>?> mentionedGroups,
+  Value<bool?> mentionedHere,
+  Value<List<String>?> mentionedRoles,
+  Value<List<String>> mentionedUsers,
+  Value<Map<String, ReactionGroup>?> reactionGroups,
+  Value<Map<MessageMarkType, MarkGroup>?> markGroups,
+  Value<List<String>?> ownMarks,
+  Value<String?> parentId,
+  Value<String?> quotedMessageId,
+  Value<String?> pollId,
+  Value<int?> replyCount,
+  Value<bool?> showInChannel,
+  Value<bool> shadowed,
+  Value<String?> command,
+  Value<DateTime?> localCreatedAt,
+  Value<DateTime?> remoteCreatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<DateTime?> remoteUpdatedAt,
+  Value<DateTime?> localDeletedAt,
+  Value<DateTime?> remoteDeletedAt,
+  Value<bool?> deletedForMe,
+  Value<DateTime?> messageTextUpdatedAt,
+  Value<String?> userId,
+  Value<String?> channelRole,
+  Value<bool> pinned,
+  Value<DateTime?> pinnedAt,
+  Value<DateTime?> pinExpires,
+  Value<String?> pinnedByUserId,
+  Value<String> channelCid,
+  Value<Map<String, String>?> i18n,
+  Value<List<String>?> restrictedVisibility,
+  Value<String?> html,
+  Value<String?> mml,
+  Value<int?> deletedReplyCount,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
 
 final class $$MessagesTableReferences extends BaseReferences<_$DriftChatDatabase, $MessagesTable, MessageEntity> {
   $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
@@ -15849,14 +15845,12 @@ class $$MessagesTableTableManager
                         >
                       >(state) {
                         if (channelCid) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.channelCid,
-                                    referencedTable: $$MessagesTableReferences._channelCidTable(db),
-                                    referencedColumn: $$MessagesTableReferences._channelCidTable(db).cid,
-                                  )
-                                  as T;
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.channelCid,
+                            referencedTable: $$MessagesTableReferences._channelCidTable(db),
+                            referencedColumn: $$MessagesTableReferences._channelCidTable(db).cid,
+                          ) as T;
                         }
 
                         return state;
@@ -15932,42 +15926,40 @@ typedef $$MessagesTableProcessedTableManager =
         bool reactionsRefs,
       })
     >;
-typedef $$DraftMessagesTableCreateCompanionBuilder =
-    DraftMessagesCompanion Function({
-      required String id,
-      Value<String?> messageText,
-      required List<String> attachments,
-      Value<String> type,
-      required List<String> mentionedUsers,
-      Value<String?> parentId,
-      Value<String?> quotedMessageId,
-      Value<String?> pollId,
-      Value<bool?> showInChannel,
-      Value<String?> command,
-      Value<bool> silent,
-      Value<DateTime> createdAt,
-      required String channelCid,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
-typedef $$DraftMessagesTableUpdateCompanionBuilder =
-    DraftMessagesCompanion Function({
-      Value<String> id,
-      Value<String?> messageText,
-      Value<List<String>> attachments,
-      Value<String> type,
-      Value<List<String>> mentionedUsers,
-      Value<String?> parentId,
-      Value<String?> quotedMessageId,
-      Value<String?> pollId,
-      Value<bool?> showInChannel,
-      Value<String?> command,
-      Value<bool> silent,
-      Value<DateTime> createdAt,
-      Value<String> channelCid,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
+typedef $$DraftMessagesTableCreateCompanionBuilder = DraftMessagesCompanion Function({
+  required String id,
+  Value<String?> messageText,
+  required List<String> attachments,
+  Value<String> type,
+  required List<String> mentionedUsers,
+  Value<String?> parentId,
+  Value<String?> quotedMessageId,
+  Value<String?> pollId,
+  Value<bool?> showInChannel,
+  Value<String?> command,
+  Value<bool> silent,
+  Value<DateTime> createdAt,
+  required String channelCid,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
+typedef $$DraftMessagesTableUpdateCompanionBuilder = DraftMessagesCompanion Function({
+  Value<String> id,
+  Value<String?> messageText,
+  Value<List<String>> attachments,
+  Value<String> type,
+  Value<List<String>> mentionedUsers,
+  Value<String?> parentId,
+  Value<String?> quotedMessageId,
+  Value<String?> pollId,
+  Value<bool?> showInChannel,
+  Value<String?> command,
+  Value<bool> silent,
+  Value<DateTime> createdAt,
+  Value<String> channelCid,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
 
 final class $$DraftMessagesTableReferences
     extends BaseReferences<_$DriftChatDatabase, $DraftMessagesTable, DraftMessageEntity> {
@@ -16453,24 +16445,20 @@ class $$DraftMessagesTableTableManager
                     >
                   >(state) {
                     if (parentId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.parentId,
-                                referencedTable: $$DraftMessagesTableReferences._parentIdTable(db),
-                                referencedColumn: $$DraftMessagesTableReferences._parentIdTable(db).id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.parentId,
+                        referencedTable: $$DraftMessagesTableReferences._parentIdTable(db),
+                        referencedColumn: $$DraftMessagesTableReferences._parentIdTable(db).id,
+                      ) as T;
                     }
                     if (channelCid) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.channelCid,
-                                referencedTable: $$DraftMessagesTableReferences._channelCidTable(db),
-                                referencedColumn: $$DraftMessagesTableReferences._channelCidTable(db).cid,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.channelCid,
+                        referencedTable: $$DraftMessagesTableReferences._channelCidTable(db),
+                        referencedColumn: $$DraftMessagesTableReferences._channelCidTable(db).cid,
+                      ) as T;
                     }
 
                     return state;
@@ -16498,32 +16486,30 @@ typedef $$DraftMessagesTableProcessedTableManager =
       DraftMessageEntity,
       PrefetchHooks Function({bool parentId, bool channelCid})
     >;
-typedef $$LocationsTableCreateCompanionBuilder =
-    LocationsCompanion Function({
-      Value<String?> channelCid,
-      Value<String?> messageId,
-      Value<String?> userId,
-      required double latitude,
-      required double longitude,
-      Value<String?> createdByDeviceId,
-      Value<DateTime?> endAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$LocationsTableUpdateCompanionBuilder =
-    LocationsCompanion Function({
-      Value<String?> channelCid,
-      Value<String?> messageId,
-      Value<String?> userId,
-      Value<double> latitude,
-      Value<double> longitude,
-      Value<String?> createdByDeviceId,
-      Value<DateTime?> endAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
+typedef $$LocationsTableCreateCompanionBuilder = LocationsCompanion Function({
+  Value<String?> channelCid,
+  Value<String?> messageId,
+  Value<String?> userId,
+  required double latitude,
+  required double longitude,
+  Value<String?> createdByDeviceId,
+  Value<DateTime?> endAt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+typedef $$LocationsTableUpdateCompanionBuilder = LocationsCompanion Function({
+  Value<String?> channelCid,
+  Value<String?> messageId,
+  Value<String?> userId,
+  Value<double> latitude,
+  Value<double> longitude,
+  Value<String?> createdByDeviceId,
+  Value<DateTime?> endAt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
 
 final class $$LocationsTableReferences extends BaseReferences<_$DriftChatDatabase, $LocationsTable, LocationEntity> {
   $$LocationsTableReferences(super.$_db, super.$_table, super.$_typedResult);
@@ -16909,24 +16895,20 @@ class $$LocationsTableTableManager
                     >
                   >(state) {
                     if (channelCid) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.channelCid,
-                                referencedTable: $$LocationsTableReferences._channelCidTable(db),
-                                referencedColumn: $$LocationsTableReferences._channelCidTable(db).cid,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.channelCid,
+                        referencedTable: $$LocationsTableReferences._channelCidTable(db),
+                        referencedColumn: $$LocationsTableReferences._channelCidTable(db).cid,
+                      ) as T;
                     }
                     if (messageId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.messageId,
-                                referencedTable: $$LocationsTableReferences._messageIdTable(db),
-                                referencedColumn: $$LocationsTableReferences._messageIdTable(db).id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.messageId,
+                        referencedTable: $$LocationsTableReferences._messageIdTable(db),
+                        referencedColumn: $$LocationsTableReferences._messageIdTable(db).id,
+                      ) as T;
                     }
 
                     return state;
@@ -16954,98 +16936,96 @@ typedef $$LocationsTableProcessedTableManager =
       LocationEntity,
       PrefetchHooks Function({bool channelCid, bool messageId})
     >;
-typedef $$PinnedMessagesTableCreateCompanionBuilder =
-    PinnedMessagesCompanion Function({
-      required String id,
-      Value<String?> messageText,
-      required List<String> attachments,
-      required String state,
-      Value<String> type,
-      Value<bool?> mentionedChannel,
-      Value<List<String>?> mentionedGroupIds,
-      Value<List<String>?> mentionedGroups,
-      Value<bool?> mentionedHere,
-      Value<List<String>?> mentionedRoles,
-      required List<String> mentionedUsers,
-      Value<Map<String, ReactionGroup>?> reactionGroups,
-      Value<Map<MessageMarkType, MarkGroup>?> markGroups,
-      Value<List<String>?> ownMarks,
-      Value<String?> parentId,
-      Value<String?> quotedMessageId,
-      Value<String?> pollId,
-      Value<int?> replyCount,
-      Value<bool?> showInChannel,
-      Value<bool> shadowed,
-      Value<String?> command,
-      Value<DateTime?> localCreatedAt,
-      Value<DateTime?> remoteCreatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<DateTime?> remoteUpdatedAt,
-      Value<DateTime?> localDeletedAt,
-      Value<DateTime?> remoteDeletedAt,
-      Value<bool?> deletedForMe,
-      Value<DateTime?> messageTextUpdatedAt,
-      Value<String?> userId,
-      Value<String?> channelRole,
-      Value<bool> pinned,
-      Value<DateTime?> pinnedAt,
-      Value<DateTime?> pinExpires,
-      Value<String?> pinnedByUserId,
-      required String channelCid,
-      Value<Map<String, String>?> i18n,
-      Value<List<String>?> restrictedVisibility,
-      Value<String?> html,
-      Value<String?> mml,
-      Value<int?> deletedReplyCount,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
-typedef $$PinnedMessagesTableUpdateCompanionBuilder =
-    PinnedMessagesCompanion Function({
-      Value<String> id,
-      Value<String?> messageText,
-      Value<List<String>> attachments,
-      Value<String> state,
-      Value<String> type,
-      Value<bool?> mentionedChannel,
-      Value<List<String>?> mentionedGroupIds,
-      Value<List<String>?> mentionedGroups,
-      Value<bool?> mentionedHere,
-      Value<List<String>?> mentionedRoles,
-      Value<List<String>> mentionedUsers,
-      Value<Map<String, ReactionGroup>?> reactionGroups,
-      Value<Map<MessageMarkType, MarkGroup>?> markGroups,
-      Value<List<String>?> ownMarks,
-      Value<String?> parentId,
-      Value<String?> quotedMessageId,
-      Value<String?> pollId,
-      Value<int?> replyCount,
-      Value<bool?> showInChannel,
-      Value<bool> shadowed,
-      Value<String?> command,
-      Value<DateTime?> localCreatedAt,
-      Value<DateTime?> remoteCreatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<DateTime?> remoteUpdatedAt,
-      Value<DateTime?> localDeletedAt,
-      Value<DateTime?> remoteDeletedAt,
-      Value<bool?> deletedForMe,
-      Value<DateTime?> messageTextUpdatedAt,
-      Value<String?> userId,
-      Value<String?> channelRole,
-      Value<bool> pinned,
-      Value<DateTime?> pinnedAt,
-      Value<DateTime?> pinExpires,
-      Value<String?> pinnedByUserId,
-      Value<String> channelCid,
-      Value<Map<String, String>?> i18n,
-      Value<List<String>?> restrictedVisibility,
-      Value<String?> html,
-      Value<String?> mml,
-      Value<int?> deletedReplyCount,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
+typedef $$PinnedMessagesTableCreateCompanionBuilder = PinnedMessagesCompanion Function({
+  required String id,
+  Value<String?> messageText,
+  required List<String> attachments,
+  required String state,
+  Value<String> type,
+  Value<bool?> mentionedChannel,
+  Value<List<String>?> mentionedGroupIds,
+  Value<List<String>?> mentionedGroups,
+  Value<bool?> mentionedHere,
+  Value<List<String>?> mentionedRoles,
+  required List<String> mentionedUsers,
+  Value<Map<String, ReactionGroup>?> reactionGroups,
+  Value<Map<MessageMarkType, MarkGroup>?> markGroups,
+  Value<List<String>?> ownMarks,
+  Value<String?> parentId,
+  Value<String?> quotedMessageId,
+  Value<String?> pollId,
+  Value<int?> replyCount,
+  Value<bool?> showInChannel,
+  Value<bool> shadowed,
+  Value<String?> command,
+  Value<DateTime?> localCreatedAt,
+  Value<DateTime?> remoteCreatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<DateTime?> remoteUpdatedAt,
+  Value<DateTime?> localDeletedAt,
+  Value<DateTime?> remoteDeletedAt,
+  Value<bool?> deletedForMe,
+  Value<DateTime?> messageTextUpdatedAt,
+  Value<String?> userId,
+  Value<String?> channelRole,
+  Value<bool> pinned,
+  Value<DateTime?> pinnedAt,
+  Value<DateTime?> pinExpires,
+  Value<String?> pinnedByUserId,
+  required String channelCid,
+  Value<Map<String, String>?> i18n,
+  Value<List<String>?> restrictedVisibility,
+  Value<String?> html,
+  Value<String?> mml,
+  Value<int?> deletedReplyCount,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
+typedef $$PinnedMessagesTableUpdateCompanionBuilder = PinnedMessagesCompanion Function({
+  Value<String> id,
+  Value<String?> messageText,
+  Value<List<String>> attachments,
+  Value<String> state,
+  Value<String> type,
+  Value<bool?> mentionedChannel,
+  Value<List<String>?> mentionedGroupIds,
+  Value<List<String>?> mentionedGroups,
+  Value<bool?> mentionedHere,
+  Value<List<String>?> mentionedRoles,
+  Value<List<String>> mentionedUsers,
+  Value<Map<String, ReactionGroup>?> reactionGroups,
+  Value<Map<MessageMarkType, MarkGroup>?> markGroups,
+  Value<List<String>?> ownMarks,
+  Value<String?> parentId,
+  Value<String?> quotedMessageId,
+  Value<String?> pollId,
+  Value<int?> replyCount,
+  Value<bool?> showInChannel,
+  Value<bool> shadowed,
+  Value<String?> command,
+  Value<DateTime?> localCreatedAt,
+  Value<DateTime?> remoteCreatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<DateTime?> remoteUpdatedAt,
+  Value<DateTime?> localDeletedAt,
+  Value<DateTime?> remoteDeletedAt,
+  Value<bool?> deletedForMe,
+  Value<DateTime?> messageTextUpdatedAt,
+  Value<String?> userId,
+  Value<String?> channelRole,
+  Value<bool> pinned,
+  Value<DateTime?> pinnedAt,
+  Value<DateTime?> pinExpires,
+  Value<String?> pinnedByUserId,
+  Value<String> channelCid,
+  Value<Map<String, String>?> i18n,
+  Value<List<String>?> restrictedVisibility,
+  Value<String?> html,
+  Value<String?> mml,
+  Value<int?> deletedReplyCount,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
 
 final class $$PinnedMessagesTableReferences
     extends BaseReferences<_$DriftChatDatabase, $PinnedMessagesTable, PinnedMessageEntity> {
@@ -17998,52 +17978,50 @@ typedef $$PinnedMessagesTableProcessedTableManager =
       PinnedMessageEntity,
       PrefetchHooks Function({bool pinnedMessageReactionsRefs})
     >;
-typedef $$PollsTableCreateCompanionBuilder =
-    PollsCompanion Function({
-      required String id,
-      required String name,
-      Value<Map<String, String>?> nameI18n,
-      Value<String?> description,
-      Value<Map<String, String>?> descriptionI18n,
-      required List<String> options,
-      Value<VotingVisibility> votingVisibility,
-      Value<bool> enforceUniqueVote,
-      Value<int?> maxVotesAllowed,
-      Value<bool> allowUserSuggestedOptions,
-      Value<bool> allowAnswers,
-      Value<bool> isClosed,
-      Value<int> answersCount,
-      required Map<String, int> voteCountsByOption,
-      Value<int> voteCount,
-      Value<String?> createdById,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
-typedef $$PollsTableUpdateCompanionBuilder =
-    PollsCompanion Function({
-      Value<String> id,
-      Value<String> name,
-      Value<Map<String, String>?> nameI18n,
-      Value<String?> description,
-      Value<Map<String, String>?> descriptionI18n,
-      Value<List<String>> options,
-      Value<VotingVisibility> votingVisibility,
-      Value<bool> enforceUniqueVote,
-      Value<int?> maxVotesAllowed,
-      Value<bool> allowUserSuggestedOptions,
-      Value<bool> allowAnswers,
-      Value<bool> isClosed,
-      Value<int> answersCount,
-      Value<Map<String, int>> voteCountsByOption,
-      Value<int> voteCount,
-      Value<String?> createdById,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
+typedef $$PollsTableCreateCompanionBuilder = PollsCompanion Function({
+  required String id,
+  required String name,
+  Value<Map<String, String>?> nameI18n,
+  Value<String?> description,
+  Value<Map<String, String>?> descriptionI18n,
+  required List<String> options,
+  Value<VotingVisibility> votingVisibility,
+  Value<bool> enforceUniqueVote,
+  Value<int?> maxVotesAllowed,
+  Value<bool> allowUserSuggestedOptions,
+  Value<bool> allowAnswers,
+  Value<bool> isClosed,
+  Value<int> answersCount,
+  required Map<String, int> voteCountsByOption,
+  Value<int> voteCount,
+  Value<String?> createdById,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
+typedef $$PollsTableUpdateCompanionBuilder = PollsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<Map<String, String>?> nameI18n,
+  Value<String?> description,
+  Value<Map<String, String>?> descriptionI18n,
+  Value<List<String>> options,
+  Value<VotingVisibility> votingVisibility,
+  Value<bool> enforceUniqueVote,
+  Value<int?> maxVotesAllowed,
+  Value<bool> allowUserSuggestedOptions,
+  Value<bool> allowAnswers,
+  Value<bool> isClosed,
+  Value<int> answersCount,
+  Value<Map<String, int>> voteCountsByOption,
+  Value<int> voteCount,
+  Value<String?> createdById,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
 
 final class $$PollsTableReferences extends BaseReferences<_$DriftChatDatabase, $PollsTable, PollEntity> {
   $$PollsTableReferences(super.$_db, super.$_table, super.$_typedResult);
@@ -18562,30 +18540,28 @@ typedef $$PollsTableProcessedTableManager =
       PollEntity,
       PrefetchHooks Function({bool pollVotesRefs})
     >;
-typedef $$PollVotesTableCreateCompanionBuilder =
-    PollVotesCompanion Function({
-      Value<String?> id,
-      Value<String?> pollId,
-      Value<String?> optionId,
-      Value<String?> answerText,
-      Value<Map<String, String>?> answerTextI18n,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<String?> userId,
-      Value<int> rowid,
-    });
-typedef $$PollVotesTableUpdateCompanionBuilder =
-    PollVotesCompanion Function({
-      Value<String?> id,
-      Value<String?> pollId,
-      Value<String?> optionId,
-      Value<String?> answerText,
-      Value<Map<String, String>?> answerTextI18n,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<String?> userId,
-      Value<int> rowid,
-    });
+typedef $$PollVotesTableCreateCompanionBuilder = PollVotesCompanion Function({
+  Value<String?> id,
+  Value<String?> pollId,
+  Value<String?> optionId,
+  Value<String?> answerText,
+  Value<Map<String, String>?> answerTextI18n,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<String?> userId,
+  Value<int> rowid,
+});
+typedef $$PollVotesTableUpdateCompanionBuilder = PollVotesCompanion Function({
+  Value<String?> id,
+  Value<String?> pollId,
+  Value<String?> optionId,
+  Value<String?> answerText,
+  Value<Map<String, String>?> answerTextI18n,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<String?> userId,
+  Value<int> rowid,
+});
 
 final class $$PollVotesTableReferences extends BaseReferences<_$DriftChatDatabase, $PollVotesTable, PollVoteEntity> {
   $$PollVotesTableReferences(super.$_db, super.$_table, super.$_typedResult);
@@ -18887,14 +18863,12 @@ class $$PollVotesTableTableManager
                     >
                   >(state) {
                     if (pollId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.pollId,
-                                referencedTable: $$PollVotesTableReferences._pollIdTable(db),
-                                referencedColumn: $$PollVotesTableReferences._pollIdTable(db).id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.pollId,
+                        referencedTable: $$PollVotesTableReferences._pollIdTable(db),
+                        referencedColumn: $$PollVotesTableReferences._pollIdTable(db).id,
+                      ) as T;
                     }
 
                     return state;
@@ -18922,30 +18896,28 @@ typedef $$PollVotesTableProcessedTableManager =
       PollVoteEntity,
       PrefetchHooks Function({bool pollId})
     >;
-typedef $$PinnedMessageReactionsTableCreateCompanionBuilder =
-    PinnedMessageReactionsCompanion Function({
-      Value<String?> userId,
-      Value<String?> messageId,
-      required String type,
-      Value<String?> emojiCode,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> score,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
-typedef $$PinnedMessageReactionsTableUpdateCompanionBuilder =
-    PinnedMessageReactionsCompanion Function({
-      Value<String?> userId,
-      Value<String?> messageId,
-      Value<String> type,
-      Value<String?> emojiCode,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> score,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
+typedef $$PinnedMessageReactionsTableCreateCompanionBuilder = PinnedMessageReactionsCompanion Function({
+  Value<String?> userId,
+  Value<String?> messageId,
+  required String type,
+  Value<String?> emojiCode,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> score,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
+typedef $$PinnedMessageReactionsTableUpdateCompanionBuilder = PinnedMessageReactionsCompanion Function({
+  Value<String?> userId,
+  Value<String?> messageId,
+  Value<String> type,
+  Value<String?> emojiCode,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> score,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
 
 final class $$PinnedMessageReactionsTableReferences
     extends BaseReferences<_$DriftChatDatabase, $PinnedMessageReactionsTable, PinnedMessageReactionEntity> {
@@ -19263,14 +19235,12 @@ class $$PinnedMessageReactionsTableTableManager
                     >
                   >(state) {
                     if (messageId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.messageId,
-                                referencedTable: $$PinnedMessageReactionsTableReferences._messageIdTable(db),
-                                referencedColumn: $$PinnedMessageReactionsTableReferences._messageIdTable(db).id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.messageId,
+                        referencedTable: $$PinnedMessageReactionsTableReferences._messageIdTable(db),
+                        referencedColumn: $$PinnedMessageReactionsTableReferences._messageIdTable(db).id,
+                      ) as T;
                     }
 
                     return state;
@@ -19298,30 +19268,28 @@ typedef $$PinnedMessageReactionsTableProcessedTableManager =
       PinnedMessageReactionEntity,
       PrefetchHooks Function({bool messageId})
     >;
-typedef $$ReactionsTableCreateCompanionBuilder =
-    ReactionsCompanion Function({
-      Value<String?> userId,
-      Value<String?> messageId,
-      required String type,
-      Value<String?> emojiCode,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> score,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
-typedef $$ReactionsTableUpdateCompanionBuilder =
-    ReactionsCompanion Function({
-      Value<String?> userId,
-      Value<String?> messageId,
-      Value<String> type,
-      Value<String?> emojiCode,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> score,
-      Value<Map<String, dynamic>?> custom,
-      Value<int> rowid,
-    });
+typedef $$ReactionsTableCreateCompanionBuilder = ReactionsCompanion Function({
+  Value<String?> userId,
+  Value<String?> messageId,
+  required String type,
+  Value<String?> emojiCode,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> score,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
+typedef $$ReactionsTableUpdateCompanionBuilder = ReactionsCompanion Function({
+  Value<String?> userId,
+  Value<String?> messageId,
+  Value<String> type,
+  Value<String?> emojiCode,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> score,
+  Value<Map<String, dynamic>?> custom,
+  Value<int> rowid,
+});
 
 final class $$ReactionsTableReferences extends BaseReferences<_$DriftChatDatabase, $ReactionsTable, ReactionEntity> {
   $$ReactionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
@@ -19618,14 +19586,12 @@ class $$ReactionsTableTableManager
                     >
                   >(state) {
                     if (messageId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.messageId,
-                                referencedTable: $$ReactionsTableReferences._messageIdTable(db),
-                                referencedColumn: $$ReactionsTableReferences._messageIdTable(db).id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.messageId,
+                        referencedTable: $$ReactionsTableReferences._messageIdTable(db),
+                        referencedColumn: $$ReactionsTableReferences._messageIdTable(db).id,
+                      ) as T;
                     }
 
                     return state;
@@ -19653,48 +19619,46 @@ typedef $$ReactionsTableProcessedTableManager =
       ReactionEntity,
       PrefetchHooks Function({bool messageId})
     >;
-typedef $$UsersTableCreateCompanionBuilder =
-    UsersCompanion Function({
-      required String id,
-      Value<String?> role,
-      Value<String?> language,
-      Value<DateTime?> createdAt,
-      Value<DateTime?> updatedAt,
-      Value<DateTime?> lastActive,
-      Value<bool> online,
-      Value<bool> banned,
-      Value<Map<String, String>?> teamsRole,
-      Value<int?> avgResponseTime,
-      Value<String?> name,
-      Value<String?> image,
-      Value<DateTime?> deactivatedAt,
-      Value<DateTime?> deletedAt,
-      Value<bool?> shadowBanned,
-      required List<String> blockedUserIds,
-      required Map<String, dynamic> custom,
-      Value<int> rowid,
-    });
-typedef $$UsersTableUpdateCompanionBuilder =
-    UsersCompanion Function({
-      Value<String> id,
-      Value<String?> role,
-      Value<String?> language,
-      Value<DateTime?> createdAt,
-      Value<DateTime?> updatedAt,
-      Value<DateTime?> lastActive,
-      Value<bool> online,
-      Value<bool> banned,
-      Value<Map<String, String>?> teamsRole,
-      Value<int?> avgResponseTime,
-      Value<String?> name,
-      Value<String?> image,
-      Value<DateTime?> deactivatedAt,
-      Value<DateTime?> deletedAt,
-      Value<bool?> shadowBanned,
-      Value<List<String>> blockedUserIds,
-      Value<Map<String, dynamic>> custom,
-      Value<int> rowid,
-    });
+typedef $$UsersTableCreateCompanionBuilder = UsersCompanion Function({
+  required String id,
+  Value<String?> role,
+  Value<String?> language,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<DateTime?> lastActive,
+  Value<bool> online,
+  Value<bool> banned,
+  Value<Map<String, String>?> teamsRole,
+  Value<int?> avgResponseTime,
+  Value<String?> name,
+  Value<String?> image,
+  Value<DateTime?> deactivatedAt,
+  Value<DateTime?> deletedAt,
+  Value<bool?> shadowBanned,
+  required List<String> blockedUserIds,
+  required Map<String, dynamic> custom,
+  Value<int> rowid,
+});
+typedef $$UsersTableUpdateCompanionBuilder = UsersCompanion Function({
+  Value<String> id,
+  Value<String?> role,
+  Value<String?> language,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<DateTime?> lastActive,
+  Value<bool> online,
+  Value<bool> banned,
+  Value<Map<String, String>?> teamsRole,
+  Value<int?> avgResponseTime,
+  Value<String?> name,
+  Value<String?> image,
+  Value<DateTime?> deactivatedAt,
+  Value<DateTime?> deletedAt,
+  Value<bool?> shadowBanned,
+  Value<List<String>> blockedUserIds,
+  Value<Map<String, dynamic>> custom,
+  Value<int> rowid,
+});
 
 class $$UsersTableFilterComposer extends Composer<_$DriftChatDatabase, $UsersTable> {
   $$UsersTableFilterComposer({
@@ -20084,56 +20048,54 @@ typedef $$UsersTableProcessedTableManager =
       UserEntity,
       PrefetchHooks Function()
     >;
-typedef $$MembersTableCreateCompanionBuilder =
-    MembersCompanion Function({
-      required String userId,
-      required String channelCid,
-      Value<String?> channelRole,
-      Value<DateTime?> inviteAcceptedAt,
-      Value<DateTime?> inviteRejectedAt,
-      Value<bool> invited,
-      Value<bool> banned,
-      Value<DateTime?> banExpires,
-      Value<bool> shadowBanned,
-      Value<DateTime?> pinnedAt,
-      Value<DateTime?> archivedAt,
-      Value<bool> isModerator,
-      Value<Map<String, dynamic>?> custom,
-      Value<bool?> notificationsMuted,
-      Value<String?> status,
-      Value<bool?> banFromFutureChannels,
-      Value<DateTime?> futureChannelBanExpires,
-      Value<DateTime?> deletedAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      required List<String> deletedMessages,
-      Value<int> rowid,
-    });
-typedef $$MembersTableUpdateCompanionBuilder =
-    MembersCompanion Function({
-      Value<String> userId,
-      Value<String> channelCid,
-      Value<String?> channelRole,
-      Value<DateTime?> inviteAcceptedAt,
-      Value<DateTime?> inviteRejectedAt,
-      Value<bool> invited,
-      Value<bool> banned,
-      Value<DateTime?> banExpires,
-      Value<bool> shadowBanned,
-      Value<DateTime?> pinnedAt,
-      Value<DateTime?> archivedAt,
-      Value<bool> isModerator,
-      Value<Map<String, dynamic>?> custom,
-      Value<bool?> notificationsMuted,
-      Value<String?> status,
-      Value<bool?> banFromFutureChannels,
-      Value<DateTime?> futureChannelBanExpires,
-      Value<DateTime?> deletedAt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<List<String>> deletedMessages,
-      Value<int> rowid,
-    });
+typedef $$MembersTableCreateCompanionBuilder = MembersCompanion Function({
+  required String userId,
+  required String channelCid,
+  Value<String?> channelRole,
+  Value<DateTime?> inviteAcceptedAt,
+  Value<DateTime?> inviteRejectedAt,
+  Value<bool> invited,
+  Value<bool> banned,
+  Value<DateTime?> banExpires,
+  Value<bool> shadowBanned,
+  Value<DateTime?> pinnedAt,
+  Value<DateTime?> archivedAt,
+  Value<bool> isModerator,
+  Value<Map<String, dynamic>?> custom,
+  Value<bool?> notificationsMuted,
+  Value<String?> status,
+  Value<bool?> banFromFutureChannels,
+  Value<DateTime?> futureChannelBanExpires,
+  Value<DateTime?> deletedAt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  required List<String> deletedMessages,
+  Value<int> rowid,
+});
+typedef $$MembersTableUpdateCompanionBuilder = MembersCompanion Function({
+  Value<String> userId,
+  Value<String> channelCid,
+  Value<String?> channelRole,
+  Value<DateTime?> inviteAcceptedAt,
+  Value<DateTime?> inviteRejectedAt,
+  Value<bool> invited,
+  Value<bool> banned,
+  Value<DateTime?> banExpires,
+  Value<bool> shadowBanned,
+  Value<DateTime?> pinnedAt,
+  Value<DateTime?> archivedAt,
+  Value<bool> isModerator,
+  Value<Map<String, dynamic>?> custom,
+  Value<bool?> notificationsMuted,
+  Value<String?> status,
+  Value<bool?> banFromFutureChannels,
+  Value<DateTime?> futureChannelBanExpires,
+  Value<DateTime?> deletedAt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<List<String>> deletedMessages,
+  Value<int> rowid,
+});
 
 final class $$MembersTableReferences extends BaseReferences<_$DriftChatDatabase, $MembersTable, MemberEntity> {
   $$MembersTableReferences(super.$_db, super.$_table, super.$_typedResult);
@@ -20671,14 +20633,12 @@ class $$MembersTableTableManager
                     >
                   >(state) {
                     if (channelCid) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.channelCid,
-                                referencedTable: $$MembersTableReferences._channelCidTable(db),
-                                referencedColumn: $$MembersTableReferences._channelCidTable(db).cid,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.channelCid,
+                        referencedTable: $$MembersTableReferences._channelCidTable(db),
+                        referencedColumn: $$MembersTableReferences._channelCidTable(db).cid,
+                      ) as T;
                     }
 
                     return state;
@@ -20706,28 +20666,26 @@ typedef $$MembersTableProcessedTableManager =
       MemberEntity,
       PrefetchHooks Function({bool channelCid})
     >;
-typedef $$ReadsTableCreateCompanionBuilder =
-    ReadsCompanion Function({
-      required DateTime lastRead,
-      required String userId,
-      required String channelCid,
-      Value<int> unreadMessages,
-      Value<String?> lastReadMessageId,
-      Value<DateTime?> lastDeliveredAt,
-      Value<String?> lastDeliveredMessageId,
-      Value<int> rowid,
-    });
-typedef $$ReadsTableUpdateCompanionBuilder =
-    ReadsCompanion Function({
-      Value<DateTime> lastRead,
-      Value<String> userId,
-      Value<String> channelCid,
-      Value<int> unreadMessages,
-      Value<String?> lastReadMessageId,
-      Value<DateTime?> lastDeliveredAt,
-      Value<String?> lastDeliveredMessageId,
-      Value<int> rowid,
-    });
+typedef $$ReadsTableCreateCompanionBuilder = ReadsCompanion Function({
+  required DateTime lastRead,
+  required String userId,
+  required String channelCid,
+  Value<int> unreadMessages,
+  Value<String?> lastReadMessageId,
+  Value<DateTime?> lastDeliveredAt,
+  Value<String?> lastDeliveredMessageId,
+  Value<int> rowid,
+});
+typedef $$ReadsTableUpdateCompanionBuilder = ReadsCompanion Function({
+  Value<DateTime> lastRead,
+  Value<String> userId,
+  Value<String> channelCid,
+  Value<int> unreadMessages,
+  Value<String?> lastReadMessageId,
+  Value<DateTime?> lastDeliveredAt,
+  Value<String?> lastDeliveredMessageId,
+  Value<int> rowid,
+});
 
 final class $$ReadsTableReferences extends BaseReferences<_$DriftChatDatabase, $ReadsTable, ReadEntity> {
   $$ReadsTableReferences(super.$_db, super.$_table, super.$_typedResult);
@@ -21019,14 +20977,12 @@ class $$ReadsTableTableManager
                     >
                   >(state) {
                     if (channelCid) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.channelCid,
-                                referencedTable: $$ReadsTableReferences._channelCidTable(db),
-                                referencedColumn: $$ReadsTableReferences._channelCidTable(db).cid,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.channelCid,
+                        referencedTable: $$ReadsTableReferences._channelCidTable(db),
+                        referencedColumn: $$ReadsTableReferences._channelCidTable(db).cid,
+                      ) as T;
                     }
 
                     return state;
@@ -21054,18 +21010,16 @@ typedef $$ReadsTableProcessedTableManager =
       ReadEntity,
       PrefetchHooks Function({bool channelCid})
     >;
-typedef $$ChannelQueriesTableCreateCompanionBuilder =
-    ChannelQueriesCompanion Function({
-      required String queryHash,
-      required String channelCid,
-      Value<int> rowid,
-    });
-typedef $$ChannelQueriesTableUpdateCompanionBuilder =
-    ChannelQueriesCompanion Function({
-      Value<String> queryHash,
-      Value<String> channelCid,
-      Value<int> rowid,
-    });
+typedef $$ChannelQueriesTableCreateCompanionBuilder = ChannelQueriesCompanion Function({
+  required String queryHash,
+  required String channelCid,
+  Value<int> rowid,
+});
+typedef $$ChannelQueriesTableUpdateCompanionBuilder = ChannelQueriesCompanion Function({
+  Value<String> queryHash,
+  Value<String> channelCid,
+  Value<int> rowid,
+});
 
 class $$ChannelQueriesTableFilterComposer extends Composer<_$DriftChatDatabase, $ChannelQueriesTable> {
   $$ChannelQueriesTableFilterComposer({
@@ -21199,20 +21153,18 @@ typedef $$ChannelQueriesTableProcessedTableManager =
       ChannelQueryEntity,
       PrefetchHooks Function()
     >;
-typedef $$ChannelQueriesMetadataTableCreateCompanionBuilder =
-    ChannelQueriesMetadataCompanion Function({
-      required String queryHash,
-      Value<ChannelFilter?> filter,
-      required List<ChannelSort> sort,
-      Value<int> rowid,
-    });
-typedef $$ChannelQueriesMetadataTableUpdateCompanionBuilder =
-    ChannelQueriesMetadataCompanion Function({
-      Value<String> queryHash,
-      Value<ChannelFilter?> filter,
-      Value<List<ChannelSort>> sort,
-      Value<int> rowid,
-    });
+typedef $$ChannelQueriesMetadataTableCreateCompanionBuilder = ChannelQueriesMetadataCompanion Function({
+  required String queryHash,
+  Value<ChannelFilter?> filter,
+  required List<ChannelSort> sort,
+  Value<int> rowid,
+});
+typedef $$ChannelQueriesMetadataTableUpdateCompanionBuilder = ChannelQueriesMetadataCompanion Function({
+  Value<String> queryHash,
+  Value<ChannelFilter?> filter,
+  Value<List<ChannelSort>> sort,
+  Value<int> rowid,
+});
 
 class $$ChannelQueriesMetadataTableFilterComposer extends Composer<_$DriftChatDatabase, $ChannelQueriesMetadataTable> {
   $$ChannelQueriesMetadataTableFilterComposer({
@@ -21376,26 +21328,24 @@ typedef $$ChannelQueriesMetadataTableProcessedTableManager =
       ChannelQueryMetadataEntity,
       PrefetchHooks Function()
     >;
-typedef $$ConnectionEventsTableCreateCompanionBuilder =
-    ConnectionEventsCompanion Function({
-      Value<int> id,
-      required String type,
-      Value<Map<String, dynamic>?> ownUser,
-      Value<int?> totalUnreadCount,
-      Value<int?> unreadChannels,
-      Value<DateTime?> lastEventAt,
-      Value<DateTime?> lastSyncAt,
-    });
-typedef $$ConnectionEventsTableUpdateCompanionBuilder =
-    ConnectionEventsCompanion Function({
-      Value<int> id,
-      Value<String> type,
-      Value<Map<String, dynamic>?> ownUser,
-      Value<int?> totalUnreadCount,
-      Value<int?> unreadChannels,
-      Value<DateTime?> lastEventAt,
-      Value<DateTime?> lastSyncAt,
-    });
+typedef $$ConnectionEventsTableCreateCompanionBuilder = ConnectionEventsCompanion Function({
+  Value<int> id,
+  required String type,
+  Value<Map<String, dynamic>?> ownUser,
+  Value<int?> totalUnreadCount,
+  Value<int?> unreadChannels,
+  Value<DateTime?> lastEventAt,
+  Value<DateTime?> lastSyncAt,
+});
+typedef $$ConnectionEventsTableUpdateCompanionBuilder = ConnectionEventsCompanion Function({
+  Value<int> id,
+  Value<String> type,
+  Value<Map<String, dynamic>?> ownUser,
+  Value<int?> totalUnreadCount,
+  Value<int?> unreadChannels,
+  Value<DateTime?> lastEventAt,
+  Value<DateTime?> lastSyncAt,
+});
 
 class $$ConnectionEventsTableFilterComposer extends Composer<_$DriftChatDatabase, $ConnectionEventsTable> {
   $$ConnectionEventsTableFilterComposer({

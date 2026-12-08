@@ -2,6 +2,7 @@
 library;
 
 import 'package:json_annotation/json_annotation.dart';
+
 import 'chat_preferences.dart';
 import 'command.dart';
 import 'converters/duration_in_seconds_converter.dart';

@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:stream_core/stream_core.dart' show CurrentPlatform;
+
 import '../core/api/requests.dart';
 import '../core/api/responses.dart';
 import '../core/models/attachment_file.dart';

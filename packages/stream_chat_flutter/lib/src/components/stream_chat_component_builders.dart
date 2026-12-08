@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// Builds the list of component builders for the stream chat components.

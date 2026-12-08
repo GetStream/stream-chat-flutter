@@ -43,12 +43,11 @@ enum OptionsAlignment {
 /// See also:
 ///
 ///   * [StreamAutocomplete.fieldViewBuilder], which is of this type.
-typedef StreamAutocompleteFieldViewBuilder =
-    Widget Function(
-      BuildContext context,
-      StreamMessageComposerController messageComposerController,
-      FocusNode focusNode,
-    );
+typedef StreamAutocompleteFieldViewBuilder = Widget Function(
+  BuildContext context,
+  StreamMessageComposerController messageComposerController,
+  FocusNode focusNode,
+);
 
 /// The type of the [StreamAutocompleteTrigger] callback which returns a
 /// [Widget] that displays the specified [options].
@@ -56,12 +55,11 @@ typedef StreamAutocompleteFieldViewBuilder =
 /// See also:
 ///
 ///   * [StreamAutocompleteTrigger.optionsViewBuilder], which is of this type.
-typedef StreamAutocompleteOptionsViewBuilder =
-    Widget Function(
-      BuildContext context,
-      StreamAutocompleteQuery autocompleteQuery,
-      StreamMessageComposerController messageComposerController,
-    );
+typedef StreamAutocompleteOptionsViewBuilder = Widget Function(
+  BuildContext context,
+  StreamAutocompleteQuery autocompleteQuery,
+  StreamMessageComposerController messageComposerController,
+);
 
 /// The query to determine the autocomplete options.
 class StreamAutocompleteQuery {

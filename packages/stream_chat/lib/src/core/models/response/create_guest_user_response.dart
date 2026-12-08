@@ -15,14 +15,11 @@ class CreateGuestUserResponse with _$CreateGuestUserResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The token that authenticates [user].
-  @override
   final String accessToken;
 
   /// The created guest, which has an id of its own rather than the one requested.
-  @override
   final User user;
 }

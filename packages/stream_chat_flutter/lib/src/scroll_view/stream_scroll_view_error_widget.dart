@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// A widget that is displayed when a [StreamScrollView] encounters an error
