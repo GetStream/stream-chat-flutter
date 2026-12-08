@@ -2285,9 +2285,9 @@ class Channel {
   ///
   /// {@macro transcribeMessage}
   ///
-  /// When [message] is loaded in this channel's state, its recordings without
-  /// a transcript are marked as pending there right away, and the message is
-  /// put back to [message] if the request fails.
+  /// When [message] is loaded in this channel, its recordings without a
+  /// transcript are pending until their transcripts arrive, and have none
+  /// again if the request fails.
   Future<Result<TranscribeMessageResponse>> transcribeMessage(
     Message message,
   ) async {
@@ -2305,8 +2305,18 @@ class Channel {
     state?.updateMessage(updatedMessage, upsert: false);
 
     final result = await _client.transcribeMessage(messageId);
-    // Reset the message if the request fails.
-    if (result is Failure) state?.replaceMessage(message);
+
+    switch (result) {
+      case Success(data: TranscribeMessageResponse(message: final transcribed)):
+        final isPending = transcribed.attachments.any(
+          (it) => it.voiceTranscript?.isPending ?? false,
+        );
+        // A pending result could overwrite a transcript that arrived first.
+        if (!isPending) state?.updateMessage(transcribed, upsert: false);
+      case Failure():
+        // Reset the message if the request fails.
+        state?.replaceMessage(message);
+    }
 
     return result;
   }

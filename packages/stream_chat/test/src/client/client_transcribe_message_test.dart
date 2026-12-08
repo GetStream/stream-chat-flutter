@@ -7,7 +7,7 @@ import '../mocks.dart';
 import 'message_fixtures.dart';
 
 void main() {
-  test('StreamChatClient.transcribeMessage sends the message id and returns the response duration', () async {
+  test('StreamChatClient.transcribeMessage sends the message id and returns the response', () async {
     final defaultApi = MockDefaultApi();
     when(
       () => defaultApi.transcribeMessage(id: 'message-id'),
@@ -23,7 +23,13 @@ void main() {
 
     final res = await client.transcribeMessage('message-id');
 
-    expect(res.getOrNull(), const TranscribeMessageResponse(duration: '0.01ms'));
+    expect(
+      res.getOrNull(),
+      TranscribeMessageResponse(
+        duration: '0.01ms',
+        message: expectedLeafMessage('message-id'),
+      ),
+    );
     verify(() => defaultApi.transcribeMessage(id: 'message-id')).called(1);
     verifyNoMoreInteractions(defaultApi);
   });

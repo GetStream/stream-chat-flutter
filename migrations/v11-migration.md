@@ -368,7 +368,10 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `Location.copyWith` / `MessageReminder.copyWith` / `Reaction.copyWith` / `ReactionGroup.copyWith` keeping a field passed as `null` | `copyWith` that clears a field passed as `null` | `retyped` | `null` clears a nullable field and resets `createdAt`, `updatedAt`, `firstReactionAt` and `lastReactionAt` to now; `MessageReminder.remindAt` already cleared |
 | `AttachmentTranscript.fromJson` / `toJson`, `TranscriptLanguage.fromJson` / `toJson` | — | `removed` | Plain classes; construct them directly. `Attachment.fromJson` and `toJson` still read and write a recording's transcript |
 | `AttachmentTranscript` / `TranscriptLanguage extends Equatable`, `props` | value `==`, plus `copyWith` | `removed` | Equality is unchanged; `props` is gone and neither is an `Equatable` |
-| `StreamChatClient.transcribeMessage` / `Channel.transcribeMessage` → `Future<EmptyResponse>` | `Future<Result<TranscribeMessageResponse>>` | `retyped` | Returns a `Result` instead of throwing. `Channel.transcribeMessage` still puts the message back when the request fails |
+| `StreamChatClient.transcribeMessage` / `Channel.transcribeMessage` → `Future<TranscribeMessageResponse>` | `Future<Result<TranscribeMessageResponse>>` | `retyped` | Returns a `Result` instead of throwing. `Channel.transcribeMessage` still puts the message back when the request fails |
+| `TranscribeMessageResponse()..message = …` and its other setters | `TranscribeMessageResponse(duration: …, message: …)` | `retyped` | A plain class with a const constructor and final fields, compared by value, with `copyWith` |
+| `TranscribeMessageResponse.fromJson` | — | `removed` | Construct the response directly |
+| `TranscribeMessageResponse.duration` (`String?`) / `message` (`Message?`) | `String` / `Message` | `retyped` | Always present; drop any `!`, `?.` or null check |
 | `StreamChatApi.message.transcribeMessage` | `StreamChatClient.transcribeMessage` | `removed` | The endpoint moved to the generated client |
 | `StreamChatApi.reminders` (`RemindersApi`) | `StreamChatClient` reminder methods | `removed` | The endpoints moved to the generated client |
 | `Message.extraData` / `Attachment.extraData` / `Reaction.extraData` / `DraftMessage.extraData` | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` | `renamed` | The wire's name for it; also the constructor and `copyWith` arguments |
@@ -1526,9 +1529,9 @@ more, and neither is an `Equatable`: equality is unchanged, `props` is gone, and
 still carries its transcript in `Attachment.voiceTranscript`, read from the API and the offline database as before.
 
 **`transcribeMessage` returns a `Result`.** On `StreamChatClient` and `Channel` it answers a
-`Result<TranscribeMessageResponse>` instead of an `EmptyResponse`, and a failure arrives as a `Failure` rather
-than a thrown exception. `Channel.transcribeMessage` still marks the recordings pending right away and puts the
-message back when the request fails.
+`Result<TranscribeMessageResponse>`, and a failure arrives as a `Failure` rather than a thrown exception. The
+response is immutable, and its `message` is always there. `Channel.transcribeMessage` still marks the recordings
+pending right away and puts the message back when the request fails.
 
 ```dart
 // v10

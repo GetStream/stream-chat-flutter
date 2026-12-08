@@ -189,9 +189,14 @@ MockChannel _channel({
   when(() => channel.config).thenReturn(config);
   final channelState = MockChannelState();
   when(() => channel.state).thenReturn(channelState);
-  when(
-    () => channel.transcribeMessage(any()),
-  ).thenAnswer((_) async => const Result.success(TranscribeMessageResponse(duration: '0.01ms')));
+  when(() => channel.transcribeMessage(any())).thenAnswer(
+    (invocation) async => Result.success(
+      TranscribeMessageResponse(
+        duration: '0.01ms',
+        message: invocation.positionalArguments.single as Message,
+      ),
+    ),
+  );
   return channel;
 }
 

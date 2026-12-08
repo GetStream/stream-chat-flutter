@@ -139,7 +139,8 @@
 - `queryReminders` takes `limit`, `next` and `prev` instead of `PaginationParams`.
 - `CreateReminderResponse`, `UpdateReminderResponse` and `QueryRemindersResponse` are immutable, compare by value, and their `duration` is non-nullable.
 - `MessageReminderResponse` and `StreamChatApi.reminders` are removed.
-- `transcribeMessage` on `StreamChatClient` and `Channel` returns a `Result<TranscribeMessageResponse>` instead of an `EmptyResponse`, and no longer throws.
+- `transcribeMessage` on `StreamChatClient` and `Channel` returns a `Result<TranscribeMessageResponse>` instead of throwing.
+- `TranscribeMessageResponse` no longer decodes from JSON, is immutable, built through a const constructor, compares by value, gains `copyWith`, and its `duration` and `message` are non-nullable.
 - `StreamChatApi.message.transcribeMessage` is removed; call `transcribeMessage` on `StreamChatClient` or `Channel` instead.
 - `ChannelModel.extraData` and `Member.extraData` are renamed `custom`, and so are `Channel.extraData`, `Channel.extraDataStream` (now `customStream`), and the `extraData` argument of the `Channel` constructor and of `StreamChatClient.channel`.
 - The channel and member values `custom` used to hold, such as `ChannelModel.hidden` and `Member.status`, are fields now: `custom` and `toJson` leave them out, and setting one through `custom` has no effect.

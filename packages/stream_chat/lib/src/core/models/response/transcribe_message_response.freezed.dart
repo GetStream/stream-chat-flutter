@@ -14,6 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TranscribeMessageResponse {
   String get duration;
+  Message get message;
 
   /// Create a copy of TranscribeMessageResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -30,15 +31,16 @@ mixin _$TranscribeMessageResponse {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is TranscribeMessageResponse &&
-            (identical(other.duration, duration) || other.duration == duration));
+            (identical(other.duration, duration) || other.duration == duration) &&
+            (identical(other.message, message) || other.message == message));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, duration);
+  int get hashCode => Object.hash(runtimeType, duration, message);
 
   @override
   String toString() {
-    return 'TranscribeMessageResponse(duration: $duration)';
+    return 'TranscribeMessageResponse(duration: $duration, message: $message)';
   }
 }
 
@@ -49,7 +51,7 @@ abstract mixin class $TranscribeMessageResponseCopyWith<$Res> {
     $Res Function(TranscribeMessageResponse) _then,
   ) = _$TranscribeMessageResponseCopyWithImpl;
   @useResult
-  $Res call({String duration});
+  $Res call({String duration, Message message});
 }
 
 /// @nodoc
@@ -63,13 +65,17 @@ class _$TranscribeMessageResponseCopyWithImpl<$Res> implements $TranscribeMessag
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? duration = null}) {
+  $Res call({Object? duration = null, Object? message = null}) {
     return _then(
       TranscribeMessageResponse(
         duration: null == duration
             ? _self.duration
             : duration // ignore: cast_nullable_to_non_nullable
                   as String,
+        message: null == message
+            ? _self.message
+            : message // ignore: cast_nullable_to_non_nullable
+                  as Message,
       ),
     );
   }

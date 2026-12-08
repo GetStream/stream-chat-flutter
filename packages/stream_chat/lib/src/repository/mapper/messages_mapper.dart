@@ -96,5 +96,6 @@ extension TranscribeMessageResponseMapper on api.TranscribeMessageResponse {
   /// Converts this response into a [TranscribeMessageResponse].
   TranscribeMessageResponse toModel() => TranscribeMessageResponse(
     duration: duration,
+    message: message.toModel(),
   );
 }
