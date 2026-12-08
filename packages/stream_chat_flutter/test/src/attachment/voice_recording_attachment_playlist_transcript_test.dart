@@ -181,7 +181,7 @@ MockChannel _channel({
   when(() => channel.config).thenReturn(config);
   final channelState = MockChannelState();
   when(() => channel.state).thenReturn(channelState);
-  when(() => channel.transcribeMessage(any())).thenAnswer((_) async => EmptyResponse());
+  when(() => channel.transcribeMessage(any())).thenAnswer((_) async => TranscribeMessageResponse());
   return channel;
 }
 

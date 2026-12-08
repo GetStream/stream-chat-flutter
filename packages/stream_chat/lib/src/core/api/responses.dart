@@ -100,6 +100,19 @@ class TranslateMessageResponse extends MessageResponse {
   static TranslateMessageResponse fromJson(Map<String, dynamic> json) => _$TranslateMessageResponseFromJson(json);
 }
 
+/// Model response for [StreamChatClient.transcribeMessage] api call.
+@JsonSerializable(createToJson: false)
+class TranscribeMessageResponse extends _BaseResponse {
+  /// The message as of the request, or null if none was returned.
+  ///
+  /// Each voice recording carries the transcript it already had, or a pending
+  /// one if it is now being transcribed.
+  Message? message;
+
+  /// Creates a new instance from [json].
+  static TranscribeMessageResponse fromJson(Map<String, dynamic> json) => _$TranscribeMessageResponseFromJson(json);
+}
+
 /// Model response for [StreamChatClient.queryChannels] api call
 @JsonSerializable(createToJson: false)
 class QueryMembersResponse extends _BaseResponse {
