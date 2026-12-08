@@ -27,7 +27,7 @@ jobs:
   # gate run everything; drafts run nothing.
   gate:
     name: Check Changes
-    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@c6ae89cd38938875bbb6fdf541161fe11b1f6378 # main
     with:
       paths: |
         packages/**
@@ -216,7 +216,7 @@ jobs:
         run: melos bootstrap
 
       - name: 💎 Setup Ruby
-        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: "3.3"
           working-directory: ${{ matrix.working-directory }}
