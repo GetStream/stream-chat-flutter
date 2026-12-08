@@ -3946,12 +3946,12 @@ void main() {
       const messageId = 'test-message-id';
 
       when(() => fakeChatApi.message.transcribeMessage(messageId)).thenAnswer(
-        (_) async => EmptyResponse(),
+        (_) async => TranscribeMessageResponse(),
       );
 
       final res = await client.transcribeMessage(messageId);
 
-      expect(res, isA<EmptyResponse>());
+      expect(res, isA<TranscribeMessageResponse>());
 
       verify(() => fakeChatApi.message.transcribeMessage(messageId)).called(1);
       verifyNoMoreInteractions(fakeChatApi.message);
