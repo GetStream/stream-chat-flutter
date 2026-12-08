@@ -1322,6 +1322,9 @@ class _AccessibilityTranslationsEs extends AccessibilityTranslations {
   String get channelPinnedLabel => 'fijado';
 
   @override
+  String get channelMarkedUnreadLabel => 'marcado como no leído';
+
+  @override
   String get savePollTooltip => 'Guardar encuesta';
 
   @override

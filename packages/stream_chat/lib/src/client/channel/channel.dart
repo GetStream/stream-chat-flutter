@@ -1914,21 +1914,34 @@ class Channel {
     return _client.markChannelRead(id!, type, messageId: messageId);
   }
 
-  /// Marks the channel as unread by a given [messageId].
+  /// Marks the channel as unread, from [messageId] onwards or as a whole.
   ///
-  /// All messages from the provided message onwards will be marked as unread,
-  /// **including** the message itself. Contrast with
+  /// With a [messageId], all messages from that message onwards are marked as
+  /// unread, **including** the message itself. Contrast with
   /// [markUnreadByTimestamp], which is exclusive: a message created at
   /// exactly the given timestamp stays read.
   ///
-  /// If [usesLocalUnreadCount] is `true` for this channel, this updates the
-  /// unread count locally, on-device, without making a network request. The
-  /// message must be part of the locally-known messages ([Channel.messages])
-  /// for the count to be recomputed.
-  Future<EmptyResponse> markUnread(String messageId) async {
+  /// Without a [messageId], the whole channel is marked as unread with no
+  /// count: [ChannelClientState.unreadCount] stays `0` and
+  /// [ChannelClientState.softUnread] becomes `true`. It does nothing if the
+  /// channel already has unread messages.
+  ///
+  /// The mark clears when the current user reads the channel, sends a message
+  /// or reacts in it, and turns into an unread count when a message that
+  /// counts as unread arrives.
+  ///
+  /// If [usesLocalUnreadCount] is `true` for this channel, the unread state is
+  /// updated on-device, without making a network request. A [messageId] must
+  /// then be one of the locally-known messages ([Channel.messages]).
+  Future<EmptyResponse> markUnread([String? messageId]) async {
     _checkInitialized();
 
     if (usesLocalUnreadCount) {
+      if (messageId == null) {
+        state!.markSoftUnreadLocally();
+        return EmptyResponse();
+      }
+
       // [ChannelClientState.messages] is sorted ascending by `createdAt`, so
       // the entry before the anchor is the newest message that stays read.
       final messages = state!.messages;

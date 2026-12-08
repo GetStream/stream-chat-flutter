@@ -90,6 +90,7 @@ typedef _ReadBoundary = ({DateTime? lastRead, String? lastReadMessageId});
 typedef _MarkReadAttempt = ({
   String? newestMessageId,
   int unreadCount,
+  bool softUnread,
   bool isMarkedAsUnread,
   bool viewportDiverged,
 });
@@ -767,8 +768,16 @@ class MessageListUnreadController {
     final isUpToDate = channel.state?.isUpToDate ?? false;
     if (!isUpToDate) return;
 
+    final hasUnread = channel.state?.hasUnread ?? false;
+    if (!hasUnread) {
+      // A mark that arrives once the channel is read, such as a second soft
+      // unread mark, leaves the attempt key unchanged, so it needs a fresh one.
+      _lastMarkReadAttempt = null;
+      return;
+    }
+
     final unreadCount = channel.state?.unreadCount ?? 0;
-    if (unreadCount <= 0) return;
+    final softUnread = channel.state?.softUnread ?? false;
 
     // True both when the channel opened fully read (no baseline) and when
     // the user has never opened it (a baseline with no `lastReadMessageId`)
@@ -803,6 +812,7 @@ class MessageListUnreadController {
     final attempt = (
       newestMessageId: _messages().firstOrNull?.id,
       unreadCount: unreadCount,
+      softUnread: softUnread,
       isMarkedAsUnread: isMarkedAsUnread,
       viewportDiverged: _markUnreadViewportDiverged,
     );

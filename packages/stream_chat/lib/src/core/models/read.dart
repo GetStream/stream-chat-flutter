@@ -17,6 +17,7 @@ class Read extends Equatable {
     int? unreadMessages,
     this.lastDeliveredAt,
     this.lastDeliveredMessageId,
+    this.softUnread = false,
   }) : unreadMessages = unreadMessages ?? 0;
 
   /// Create a new instance from a json
@@ -40,6 +41,13 @@ class Read extends Equatable {
   /// The id of the last delivered message
   final String? lastDeliveredMessageId;
 
+  /// Whether the user marked the channel as unread without picking a message.
+  ///
+  /// Only ever `true` on the current user's own read, and only while
+  /// [unreadMessages] is `0`.
+  @JsonKey(defaultValue: false)
+  final bool softUnread;
+
   /// Serialize to json
   Map<String, dynamic> toJson() => _$ReadToJson(this);
 
@@ -51,6 +59,7 @@ class Read extends Equatable {
     int? unreadMessages,
     DateTime? lastDeliveredAt,
     String? lastDeliveredMessageId,
+    bool? softUnread,
   }) {
     return Read(
       lastRead: lastRead ?? this.lastRead,
@@ -59,6 +68,7 @@ class Read extends Equatable {
       unreadMessages: unreadMessages ?? this.unreadMessages,
       lastDeliveredAt: lastDeliveredAt ?? this.lastDeliveredAt,
       lastDeliveredMessageId: lastDeliveredMessageId ?? this.lastDeliveredMessageId,
+      softUnread: softUnread ?? this.softUnread,
     );
   }
 
@@ -73,6 +83,7 @@ class Read extends Equatable {
       unreadMessages: other.unreadMessages,
       lastDeliveredAt: other.lastDeliveredAt,
       lastDeliveredMessageId: other.lastDeliveredMessageId,
+      softUnread: other.softUnread,
     );
   }
 
@@ -84,6 +95,7 @@ class Read extends Equatable {
     unreadMessages,
     lastDeliveredAt,
     lastDeliveredMessageId,
+    softUnread,
   ];
 }
 

@@ -10773,6 +10773,21 @@ class $ReadsTable extends Reads with TableInfo<$ReadsTable, ReadEntity> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _softUnreadMeta = const VerificationMeta(
+    'softUnread',
+  );
+  @override
+  late final GeneratedColumn<bool> softUnread = GeneratedColumn<bool>(
+    'soft_unread',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("soft_unread" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     lastRead,
@@ -10782,6 +10797,7 @@ class $ReadsTable extends Reads with TableInfo<$ReadsTable, ReadEntity> {
     lastReadMessageId,
     lastDeliveredAt,
     lastDeliveredMessageId,
+    softUnread,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10855,6 +10871,12 @@ class $ReadsTable extends Reads with TableInfo<$ReadsTable, ReadEntity> {
         ),
       );
     }
+    if (data.containsKey('soft_unread')) {
+      context.handle(
+        _softUnreadMeta,
+        softUnread.isAcceptableOrUnknown(data['soft_unread']!, _softUnreadMeta),
+      );
+    }
     return context;
   }
 
@@ -10892,6 +10914,10 @@ class $ReadsTable extends Reads with TableInfo<$ReadsTable, ReadEntity> {
         DriftSqlType.string,
         data['${effectivePrefix}last_delivered_message_id'],
       ),
+      softUnread: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}soft_unread'],
+      )!,
     );
   }
 
@@ -10922,6 +10948,9 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
 
   /// Id of the last delivered message
   final String? lastDeliveredMessageId;
+
+  /// Whether the user marked the channel as unread without picking a message
+  final bool softUnread;
   const ReadEntity({
     required this.lastRead,
     required this.userId,
@@ -10930,6 +10959,7 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
     this.lastReadMessageId,
     this.lastDeliveredAt,
     this.lastDeliveredMessageId,
+    required this.softUnread,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -10949,6 +10979,7 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
         lastDeliveredMessageId,
       );
     }
+    map['soft_unread'] = Variable<bool>(softUnread);
     return map;
   }
 
@@ -10969,6 +11000,7 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
       lastDeliveredMessageId: serializer.fromJson<String?>(
         json['lastDeliveredMessageId'],
       ),
+      softUnread: serializer.fromJson<bool>(json['softUnread']),
     );
   }
   @override
@@ -10984,6 +11016,7 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
       'lastDeliveredMessageId': serializer.toJson<String?>(
         lastDeliveredMessageId,
       ),
+      'softUnread': serializer.toJson<bool>(softUnread),
     };
   }
 
@@ -10995,6 +11028,7 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
     Value<String?> lastReadMessageId = const Value.absent(),
     Value<DateTime?> lastDeliveredAt = const Value.absent(),
     Value<String?> lastDeliveredMessageId = const Value.absent(),
+    bool? softUnread,
   }) => ReadEntity(
     lastRead: lastRead ?? this.lastRead,
     userId: userId ?? this.userId,
@@ -11003,6 +11037,7 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
     lastReadMessageId: lastReadMessageId.present ? lastReadMessageId.value : this.lastReadMessageId,
     lastDeliveredAt: lastDeliveredAt.present ? lastDeliveredAt.value : this.lastDeliveredAt,
     lastDeliveredMessageId: lastDeliveredMessageId.present ? lastDeliveredMessageId.value : this.lastDeliveredMessageId,
+    softUnread: softUnread ?? this.softUnread,
   );
   ReadEntity copyWithCompanion(ReadsCompanion data) {
     return ReadEntity(
@@ -11015,6 +11050,7 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
       lastDeliveredMessageId: data.lastDeliveredMessageId.present
           ? data.lastDeliveredMessageId.value
           : this.lastDeliveredMessageId,
+      softUnread: data.softUnread.present ? data.softUnread.value : this.softUnread,
     );
   }
 
@@ -11027,7 +11063,8 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
           ..write('unreadMessages: $unreadMessages, ')
           ..write('lastReadMessageId: $lastReadMessageId, ')
           ..write('lastDeliveredAt: $lastDeliveredAt, ')
-          ..write('lastDeliveredMessageId: $lastDeliveredMessageId')
+          ..write('lastDeliveredMessageId: $lastDeliveredMessageId, ')
+          ..write('softUnread: $softUnread')
           ..write(')'))
         .toString();
   }
@@ -11041,6 +11078,7 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
     lastReadMessageId,
     lastDeliveredAt,
     lastDeliveredMessageId,
+    softUnread,
   );
   @override
   bool operator ==(Object other) =>
@@ -11052,7 +11090,8 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
           other.unreadMessages == this.unreadMessages &&
           other.lastReadMessageId == this.lastReadMessageId &&
           other.lastDeliveredAt == this.lastDeliveredAt &&
-          other.lastDeliveredMessageId == this.lastDeliveredMessageId);
+          other.lastDeliveredMessageId == this.lastDeliveredMessageId &&
+          other.softUnread == this.softUnread);
 }
 
 class ReadsCompanion extends UpdateCompanion<ReadEntity> {
@@ -11063,6 +11102,7 @@ class ReadsCompanion extends UpdateCompanion<ReadEntity> {
   final Value<String?> lastReadMessageId;
   final Value<DateTime?> lastDeliveredAt;
   final Value<String?> lastDeliveredMessageId;
+  final Value<bool> softUnread;
   final Value<int> rowid;
   const ReadsCompanion({
     this.lastRead = const Value.absent(),
@@ -11072,6 +11112,7 @@ class ReadsCompanion extends UpdateCompanion<ReadEntity> {
     this.lastReadMessageId = const Value.absent(),
     this.lastDeliveredAt = const Value.absent(),
     this.lastDeliveredMessageId = const Value.absent(),
+    this.softUnread = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ReadsCompanion.insert({
@@ -11082,6 +11123,7 @@ class ReadsCompanion extends UpdateCompanion<ReadEntity> {
     this.lastReadMessageId = const Value.absent(),
     this.lastDeliveredAt = const Value.absent(),
     this.lastDeliveredMessageId = const Value.absent(),
+    this.softUnread = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : lastRead = Value(lastRead),
        userId = Value(userId),
@@ -11094,6 +11136,7 @@ class ReadsCompanion extends UpdateCompanion<ReadEntity> {
     Expression<String>? lastReadMessageId,
     Expression<DateTime>? lastDeliveredAt,
     Expression<String>? lastDeliveredMessageId,
+    Expression<bool>? softUnread,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11104,6 +11147,7 @@ class ReadsCompanion extends UpdateCompanion<ReadEntity> {
       if (lastReadMessageId != null) 'last_read_message_id': lastReadMessageId,
       if (lastDeliveredAt != null) 'last_delivered_at': lastDeliveredAt,
       if (lastDeliveredMessageId != null) 'last_delivered_message_id': lastDeliveredMessageId,
+      if (softUnread != null) 'soft_unread': softUnread,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -11116,6 +11160,7 @@ class ReadsCompanion extends UpdateCompanion<ReadEntity> {
     Value<String?>? lastReadMessageId,
     Value<DateTime?>? lastDeliveredAt,
     Value<String?>? lastDeliveredMessageId,
+    Value<bool>? softUnread,
     Value<int>? rowid,
   }) {
     return ReadsCompanion(
@@ -11126,6 +11171,7 @@ class ReadsCompanion extends UpdateCompanion<ReadEntity> {
       lastReadMessageId: lastReadMessageId ?? this.lastReadMessageId,
       lastDeliveredAt: lastDeliveredAt ?? this.lastDeliveredAt,
       lastDeliveredMessageId: lastDeliveredMessageId ?? this.lastDeliveredMessageId,
+      softUnread: softUnread ?? this.softUnread,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -11156,6 +11202,9 @@ class ReadsCompanion extends UpdateCompanion<ReadEntity> {
         lastDeliveredMessageId.value,
       );
     }
+    if (softUnread.present) {
+      map['soft_unread'] = Variable<bool>(softUnread.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -11172,6 +11221,7 @@ class ReadsCompanion extends UpdateCompanion<ReadEntity> {
           ..write('lastReadMessageId: $lastReadMessageId, ')
           ..write('lastDeliveredAt: $lastDeliveredAt, ')
           ..write('lastDeliveredMessageId: $lastDeliveredMessageId, ')
+          ..write('softUnread: $softUnread, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -18906,6 +18956,7 @@ typedef $$ReadsTableCreateCompanionBuilder =
       Value<String?> lastReadMessageId,
       Value<DateTime?> lastDeliveredAt,
       Value<String?> lastDeliveredMessageId,
+      Value<bool> softUnread,
       Value<int> rowid,
     });
 typedef $$ReadsTableUpdateCompanionBuilder =
@@ -18917,6 +18968,7 @@ typedef $$ReadsTableUpdateCompanionBuilder =
       Value<String?> lastReadMessageId,
       Value<DateTime?> lastDeliveredAt,
       Value<String?> lastDeliveredMessageId,
+      Value<bool> softUnread,
       Value<int> rowid,
     });
 
@@ -18976,6 +19028,11 @@ class $$ReadsTableFilterComposer extends Composer<_$DriftChatDatabase, $ReadsTab
 
   ColumnFilters<String> get lastDeliveredMessageId => $composableBuilder(
     column: $table.lastDeliveredMessageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get softUnread => $composableBuilder(
+    column: $table.softUnread,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19040,6 +19097,11 @@ class $$ReadsTableOrderingComposer extends Composer<_$DriftChatDatabase, $ReadsT
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get softUnread => $composableBuilder(
+    column: $table.softUnread,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ChannelsTableOrderingComposer get channelCid {
     final $$ChannelsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -19092,6 +19154,11 @@ class $$ReadsTableAnnotationComposer extends Composer<_$DriftChatDatabase, $Read
 
   GeneratedColumn<String> get lastDeliveredMessageId => $composableBuilder(
     column: $table.lastDeliveredMessageId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get softUnread => $composableBuilder(
+    column: $table.softUnread,
     builder: (column) => column,
   );
 
@@ -19150,6 +19217,7 @@ class $$ReadsTableTableManager
                 Value<String?> lastReadMessageId = const Value.absent(),
                 Value<DateTime?> lastDeliveredAt = const Value.absent(),
                 Value<String?> lastDeliveredMessageId = const Value.absent(),
+                Value<bool> softUnread = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadsCompanion(
                 lastRead: lastRead,
@@ -19159,6 +19227,7 @@ class $$ReadsTableTableManager
                 lastReadMessageId: lastReadMessageId,
                 lastDeliveredAt: lastDeliveredAt,
                 lastDeliveredMessageId: lastDeliveredMessageId,
+                softUnread: softUnread,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -19170,6 +19239,7 @@ class $$ReadsTableTableManager
                 Value<String?> lastReadMessageId = const Value.absent(),
                 Value<DateTime?> lastDeliveredAt = const Value.absent(),
                 Value<String?> lastDeliveredMessageId = const Value.absent(),
+                Value<bool> softUnread = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadsCompanion.insert(
                 lastRead: lastRead,
@@ -19179,11 +19249,15 @@ class $$ReadsTableTableManager
                 lastReadMessageId: lastReadMessageId,
                 lastDeliveredAt: lastDeliveredAt,
                 lastDeliveredMessageId: lastDeliveredMessageId,
+                softUnread: softUnread,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (e.readTable(table), $$ReadsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$ReadsTable, ReadEntity>(table),
+                  $$ReadsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({channelCid = false}) {

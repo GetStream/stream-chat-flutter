@@ -3,6 +3,11 @@
 ✅ Added
 
 - Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`, also returned on `TranscribeMessageResponse.message`.
+- Added marking a whole channel unread: call `Channel.markUnread` without a message id, then read `ChannelClientState.softUnread`, `ChannelClientState.hasUnread` or `UnreadCountsChannel.softUnread`.
+
+🔄 Changed
+
+- `Channel.markUnread`, `StreamChatClient.markChannelUnread` and `ChannelApi.markUnread` now take an optional `messageId`; a class overriding one must make it optional too.
 
 🐞 Fixed
 

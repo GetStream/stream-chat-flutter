@@ -155,12 +155,19 @@ class _DefaultStreamChannelListItem extends StatelessWidget {
         isMuted: props.channel.isMuted,
         isPinned: props.channel.isPinned,
         unreadCount: channelState.unreadCount,
+        softUnread: channelState.softUnread,
       ),
-      stream: Rx.combineLatest3(
+      stream: Rx.combineLatest4(
         props.channel.isMutedStream,
         props.channel.isPinnedStream,
         channelState.unreadCountStream,
-        (isMuted, isPinned, unreadCount) => (isMuted: isMuted, isPinned: isPinned, unreadCount: unreadCount),
+        channelState.softUnreadStream,
+        (isMuted, isPinned, unreadCount, softUnread) => (
+          isMuted: isMuted,
+          isPinned: isPinned,
+          unreadCount: unreadCount,
+          softUnread: softUnread,
+        ),
       ),
       builder: (context, state) => StreamChannelListTile(
         avatar: avatar,
@@ -168,6 +175,7 @@ class _DefaultStreamChannelListItem extends StatelessWidget {
         subtitle: subtitleWidget,
         timestamp: timestampWidget,
         unreadCount: state.unreadCount,
+        softUnread: state.softUnread,
         isMuted: state.isMuted,
         isPinned: state.isPinned,
         onTap: props.onTap,
@@ -190,6 +198,7 @@ class StreamChannelListTile extends StatelessWidget {
     this.subtitle,
     this.timestamp,
     this.unreadCount = 0,
+    this.softUnread = false,
     this.isMuted = false,
     this.isPinned = false,
     this.onTap,
@@ -225,6 +234,12 @@ class StreamChannelListTile extends StatelessWidget {
   ///
   /// When greater than zero, a [StreamBadgeNotification] is displayed.
   final int unreadCount;
+
+  /// Whether the channel was marked unread without picking a message.
+  ///
+  /// When true and [unreadCount] is `0`, an unread dot is displayed in place
+  /// of the count badge.
+  final bool softUnread;
 
   /// Whether the channel is muted.
   ///
@@ -305,6 +320,7 @@ class StreamChannelListTile extends StatelessWidget {
                       titleTrailing: titleTrailing,
                       timestamp: timestamp,
                       unreadCount: unreadCount,
+                      softUnread: softUnread,
                       titleStyle: effectiveTitleStyle,
                       timestampStyle: effectiveTimestampStyle,
                     ),
@@ -334,6 +350,7 @@ class _TitleRow extends StatelessWidget {
     this.titleTrailing,
     this.timestamp,
     required this.unreadCount,
+    required this.softUnread,
     required this.titleStyle,
     required this.timestampStyle,
   });
@@ -342,6 +359,7 @@ class _TitleRow extends StatelessWidget {
   final Widget? titleTrailing;
   final Widget? timestamp;
   final int unreadCount;
+  final bool softUnread;
   final TextStyle titleStyle;
   final TextStyle timestampStyle;
 
@@ -376,7 +394,7 @@ class _TitleRow extends StatelessWidget {
             ],
           ),
         ),
-        if (timestamp != null || unreadCount > 0)
+        if (timestamp != null || unreadCount > 0 || softUnread)
           Row(
             mainAxisSize: .min,
             spacing: spacing.xs,
@@ -386,6 +404,11 @@ class _TitleRow extends StatelessWidget {
                 StreamBadgeNotification(
                   label: '$unreadCount',
                   semanticLabel: a11y.unreadMessagesLabel(count: unreadCount),
+                )
+              else if (softUnread)
+                StreamBadgeNotification(
+                  label: '',
+                  semanticLabel: a11y.channelMarkedUnreadLabel,
                 ),
             ],
           ),

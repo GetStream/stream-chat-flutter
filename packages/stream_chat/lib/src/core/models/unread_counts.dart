@@ -12,6 +12,7 @@ class UnreadCountsChannel {
     required this.channelId,
     required this.unreadCount,
     required this.lastRead,
+    this.softUnread = false,
   });
 
   /// Create a new instance from a json.
@@ -25,6 +26,12 @@ class UnreadCountsChannel {
 
   /// Timestamp when the channel was last read by the user.
   final DateTime lastRead;
+
+  /// Whether the user marked the channel as unread without picking a message.
+  ///
+  /// When `true`, [unreadCount] is `0`.
+  @JsonKey(defaultValue: false)
+  final bool softUnread;
 
   /// Serializes this instance to a JSON map.
   Map<String, dynamic> toJson() => _$UnreadCountsChannelToJson(this);

@@ -326,6 +326,11 @@ abstract class AccessibilityTranslations {
   /// list row.
   String get channelPinnedLabel;
 
+  /// The screen-reader label for the unread dot on a channel list row.
+  ///
+  /// Shown when the channel was marked unread without picking a message.
+  String get channelMarkedUnreadLabel;
+
   /// The tooltip for the save-poll button in a poll creator.
   String get savePollTooltip;
 
@@ -664,6 +669,9 @@ class DefaultAccessibilityTranslations extends AccessibilityTranslations {
 
   @override
   String get channelPinnedLabel => 'pinned';
+
+  @override
+  String get channelMarkedUnreadLabel => 'marked as unread';
 
   @override
   String get savePollTooltip => 'Save poll';

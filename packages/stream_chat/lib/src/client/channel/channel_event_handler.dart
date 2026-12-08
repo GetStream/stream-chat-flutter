@@ -343,12 +343,18 @@ class ChannelEventHandler {
     final user = event.user;
     if (user == null) return;
 
+    final isSoftUnread = event.softUnread ?? false;
     _mutations.onNotificationMarkUnread(
       user,
-      lastRead: event.lastReadAt!,
+      lastRead: event.lastReadAt,
       unreadMessages: event.unreadMessages,
       lastReadMessageId: event.lastReadMessageId,
+      softUnread: isSoftUnread,
     );
+
+    // A soft mark is cleared by reading the channel, so it must not gate
+    // auto mark-read.
+    if (isSoftUnread) return;
 
     // Only a mark-unread for the current user's own read state should gate
     // this device's auto mark-read.

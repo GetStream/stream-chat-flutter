@@ -673,6 +673,7 @@ void main() {
       expect(a11y.channelGroupLabel, isNotNull);
       expect(a11y.channelMutedLabel, isNotNull);
       expect(a11y.channelPinnedLabel, isNotNull);
+      expect(a11y.channelMarkedUnreadLabel, isNotNull);
       // singular vs. plural — both branches exercised
       expect(a11y.unreadMessagesLabel(count: 1), isNotNull);
       expect(a11y.unreadMessagesLabel(count: 5), isNotNull);

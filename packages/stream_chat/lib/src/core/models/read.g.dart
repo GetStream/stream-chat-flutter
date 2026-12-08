@@ -13,6 +13,7 @@ Read _$ReadFromJson(Map<String, dynamic> json) => Read(
   unreadMessages: (json['unread_messages'] as num?)?.toInt(),
   lastDeliveredAt: json['last_delivered_at'] == null ? null : DateTime.parse(json['last_delivered_at'] as String),
   lastDeliveredMessageId: json['last_delivered_message_id'] as String?,
+  softUnread: json['soft_unread'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$ReadToJson(Read instance) => <String, dynamic>{
@@ -22,4 +23,5 @@ Map<String, dynamic> _$ReadToJson(Read instance) => <String, dynamic>{
   'last_read_message_id': instance.lastReadMessageId,
   'last_delivered_at': instance.lastDeliveredAt?.toIso8601String(),
   'last_delivered_message_id': instance.lastDeliveredMessageId,
+  'soft_unread': instance.softUnread,
 };

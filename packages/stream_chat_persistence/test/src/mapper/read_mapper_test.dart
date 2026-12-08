@@ -16,10 +16,11 @@ void main() {
       lastRead: DateTime.now(),
       userId: user.id,
       channelCid: cid,
-      unreadMessages: 33,
+      unreadMessages: 0,
       lastReadMessageId: lastMessageId,
       lastDeliveredAt: lastDeliveredAt,
       lastDeliveredMessageId: lastDeliveredMessageId,
+      softUnread: true,
     );
 
     final read = entity.toRead(user: user);
@@ -30,6 +31,7 @@ void main() {
     expect(read.lastReadMessageId, lastMessageId);
     expect(read.lastDeliveredAt, isSameDateAs(lastDeliveredAt));
     expect(read.lastDeliveredMessageId, lastDeliveredMessageId);
+    expect(read.softUnread, isTrue);
   });
 
   test('toEntity should map read into ReadEntity', () {
@@ -41,10 +43,11 @@ void main() {
     final read = Read(
       lastRead: DateTime.now(),
       user: user,
-      unreadMessages: 33,
+      unreadMessages: 0,
       lastReadMessageId: lastMessageId,
       lastDeliveredAt: lastDeliveredAt,
       lastDeliveredMessageId: lastDeliveredMessageId,
+      softUnread: true,
     );
 
     final entity = read.toEntity(cid: cid);
@@ -55,5 +58,6 @@ void main() {
     expect(entity.lastReadMessageId, lastMessageId);
     expect(entity.lastDeliveredAt, isSameDateAs(lastDeliveredAt));
     expect(entity.lastDeliveredMessageId, lastDeliveredMessageId);
+    expect(entity.softUnread, isTrue);
   });
 }

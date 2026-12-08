@@ -3339,6 +3339,20 @@ void main() {
       verifyNoMoreInteractions(api.channel);
     });
 
+    test('`.markChannelUnread` without a message id calls the api without one', () async {
+      const channelType = 'test-channel-type';
+      const channelId = 'test-channel-id';
+
+      when(() => api.channel.markUnread(channelId, channelType)).thenAnswer((_) async => EmptyResponse());
+
+      final res = await client.markChannelUnread(channelId, channelType);
+
+      expect(res, isNotNull);
+
+      verify(() => api.channel.markUnread(channelId, channelType)).called(1);
+      verifyNoMoreInteractions(api.channel);
+    });
+
     test('`.markChannelUnreadByTimestamp`', () async {
       const channelType = 'test-channel-type';
       const channelId = 'test-channel-id';
@@ -6296,6 +6310,54 @@ void main() {
 
     tearDown(() async {
       await client.dispose();
+    });
+
+    group('Soft unread', () {
+      Channel softUnreadChannel(String id) {
+        final currentUser = client.state.currentUser!;
+        final channelState = ChannelState(
+          channel: ChannelModel(id: id, type: 'messaging'),
+          read: [Read(user: currentUser, lastRead: DateTime(2024), softUnread: true)],
+        );
+        final channel = Channel.fromState(client, channelState);
+        client.state.addChannels({channel.cid!: channel});
+        return channel;
+      }
+
+      test('mark all read clears softUnread on every channel', () async {
+        final channel1 = softUnreadChannel('channel-1');
+        final channel2 = softUnreadChannel('channel-2');
+
+        client.handleEvent(Event(type: EventType.notificationMarkRead));
+        await delay(50);
+
+        expect(channel1.state?.softUnread, isFalse);
+        expect(channel2.state?.softUnread, isFalse);
+      });
+
+      test('softUnreadStream emits false once the channel is read', () async {
+        final state = softUnreadChannel('channel-1').state!;
+
+        final softUnread = expectLater(state.softUnreadStream, emitsInOrder([true, false]));
+
+        await delay(10);
+        client.handleEvent(Event(type: EventType.notificationMarkRead));
+
+        await softUnread;
+      });
+
+      test('hasUnreadStream emits true again when an unread count follows a read', () async {
+        final state = softUnreadChannel('channel-1').state!;
+
+        final hasUnread = expectLater(state.hasUnreadStream, emitsInOrder([true, false, true]));
+
+        await delay(10);
+        client.handleEvent(Event(type: EventType.notificationMarkRead));
+        await delay(10);
+        state.unreadCount = 2;
+
+        await hasUnread;
+      });
     });
 
     group('User messages deleted event', () {

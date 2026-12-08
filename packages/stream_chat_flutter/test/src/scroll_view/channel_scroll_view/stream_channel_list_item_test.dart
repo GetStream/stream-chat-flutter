@@ -747,6 +747,51 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('softUnread adds the "marked as unread" fragment to the merged label', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        wrap(
+          StreamChannelListTile(
+            avatar: const _SilentAvatar(),
+            title: const Text('General'),
+            subtitle: const Text('Hi'),
+            timestamp: const Text('2h'),
+            softUnread: true,
+            onTap: () {},
+          ),
+        ),
+      );
+
+      expect(
+        find.bySemanticsLabel(RegExp('General.*2h.*marked as unread.*Hi', dotAll: true)),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('an unread count takes the place of the softUnread dot', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        wrap(
+          StreamChannelListTile(
+            avatar: const _SilentAvatar(),
+            title: const Text('General'),
+            subtitle: const Text('Hi'),
+            timestamp: const Text('2h'),
+            unreadCount: 2,
+            softUnread: true,
+            onTap: () {},
+          ),
+        ),
+      );
+
+      expect(find.bySemanticsLabel(RegExp('2 unread')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('marked as unread')), findsNothing);
+      handle.dispose();
+    });
+
     testWidgets('isPinned adds the "pinned" fragment to the merged label', (tester) async {
       final handle = tester.ensureSemantics();
 

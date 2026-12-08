@@ -44,12 +44,18 @@ class ChannelStateMutations {
 
   /// Adds the new [message], updating the watcher count when provided.
   ///
-  /// Also ends the author's typing in the [message]'s channel or thread.
+  /// Also ends the author's typing in the [message]'s channel or thread, and
+  /// clears the soft unread mark when the current user wrote it, a thread
+  /// reply included.
   void onMessageNew(Message message, {int? watcherCount}) {
     _state.addNewMessage(message);
 
     final author = message.user;
     if (author != null) _endTypingFor(author, message, at: message.createdAt);
+
+    if (author != null && author.id == _client.state.currentUser?.id) {
+      _state.clearSoftUnread();
+    }
 
     if (watcherCount != null) {
       _state.updateChannelState(
@@ -137,6 +143,8 @@ class ChannelStateMutations {
   /// Applies the [eventMessage] carrying the new [eventReaction], preserving
   /// the current user's own reactions.
   void onReactionNew(Message eventMessage, Reaction eventReaction) {
+    _clearSoftUnreadForReaction(eventReaction);
+
     final messageId = eventMessage.id;
     final parentId = eventMessage.parentId;
 
@@ -161,6 +169,8 @@ class ChannelStateMutations {
   /// Applies the [eventMessage] carrying the updated [eventReaction],
   /// preserving the current user's own reactions.
   void onReactionUpdated(Message eventMessage, Reaction eventReaction) {
+    _clearSoftUnreadForReaction(eventReaction);
+
     final messageId = eventMessage.id;
     final parentId = eventMessage.parentId;
 
@@ -182,6 +192,11 @@ class ChannelStateMutations {
         );
       }
     }
+  }
+
+  void _clearSoftUnreadForReaction(Reaction reaction) {
+    if (reaction.userId != _client.state.currentUser?.id) return;
+    _state.clearSoftUnread();
   }
 
   /// Applies the [eventMessage] carrying the deleted [eventReaction],
@@ -398,19 +413,24 @@ class ChannelStateMutations {
   }
 
   /// Applies an unread mark for the [user], preserving its delivery info.
+  ///
+  /// Keeps the current [Read.lastRead] when [lastRead] is `null`.
   void onNotificationMarkUnread(
     User user, {
-    required DateTime lastRead,
+    DateTime? lastRead,
     int? unreadMessages,
     String? lastReadMessageId,
+    bool softUnread = false,
   }) {
     final currentRead = _state.userReadOf(userId: user.id);
+    final never = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
 
     final updatedRead = Read(
       user: user,
-      lastRead: lastRead,
+      lastRead: lastRead ?? currentRead?.lastRead ?? never,
       unreadMessages: unreadMessages,
       lastReadMessageId: lastReadMessageId,
+      softUnread: softUnread,
       // Preserve delivery info as it's not part of the read event.
       lastDeliveredAt: currentRead?.lastDeliveredAt,
       lastDeliveredMessageId: currentRead?.lastDeliveredMessageId,
@@ -436,6 +456,7 @@ class ChannelStateMutations {
       lastRead: currentRead?.lastRead ?? never,
       unreadMessages: currentRead?.unreadMessages,
       lastReadMessageId: currentRead?.lastReadMessageId,
+      softUnread: currentRead?.softUnread ?? false,
     );
 
     _state.updateRead([updatedRead]);
@@ -444,7 +465,9 @@ class ChannelStateMutations {
   /// Clears the channel messages, applying the truncation system [message]
   /// when provided.
   void onChannelTruncated({Message? message}) {
-    _state.truncate();
+    _state
+      ..truncate()
+      ..clearSoftUnread();
     if (message != null) {
       _state.updateMessage(message);
     }

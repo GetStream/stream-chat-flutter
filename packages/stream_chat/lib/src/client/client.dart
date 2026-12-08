@@ -1614,15 +1614,15 @@ class StreamChatClient {
     messageId: messageId,
   );
 
-  /// Marks the [channelId] of type [channelType] as unread
-  /// by a given [messageId].
+  /// Marks [channelId] of type [channelType] as unread.
   ///
-  /// All messages from the provided message onwards will be marked as unread.
+  /// With a [messageId], that message and every newer one become unread.
+  /// Without one, the whole channel is marked as unread with no unread count.
   Future<EmptyResponse> markChannelUnread(
     String channelId,
-    String channelType,
-    String messageId,
-  ) => _chatApi.channel.markUnread(
+    String channelType, [
+    String? messageId,
+  ]) => _chatApi.channel.markUnread(
     channelId,
     channelType,
     messageId,
@@ -2856,6 +2856,7 @@ class ClientState {
         // Update all channels' unread count to 0.
         for (final channel in channels.values) {
           channel.state?.unreadCount = 0;
+          channel.state?.clearSoftUnread();
         }
       }),
     );

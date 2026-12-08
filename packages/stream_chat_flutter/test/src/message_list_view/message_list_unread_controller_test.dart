@@ -414,6 +414,17 @@ void main() {
       verify(() => channel.markRead()).called(1);
     });
 
+    test('marks read once the bottom is reached with a soft unread mark', () {
+      when(() => channelState.softUnread).thenReturn(true);
+      when(() => channelState.currentUserRead).thenReturn(read());
+      messages = [message(id: 'newest')];
+      final controller = buildController()..attach();
+
+      tick(controller, [2], isAtBottom: true);
+
+      verify(() => channel.markRead()).called(1);
+    });
+
     test('does not mark read while the channel is not up to date', () {
       when(() => channelState.isUpToDate).thenReturn(false);
       when(() => channelState.unreadCount).thenReturn(3);
@@ -522,6 +533,26 @@ void main() {
         // rather than by the dedupe key under test.
         async.elapse(const Duration(seconds: 1));
         messages = [message(id: 'even-newer'), message(id: 'newest')];
+        tick(controller, [2], isAtBottom: true);
+
+        verify(() => channel.markRead()).called(2);
+      });
+    });
+
+    test('a soft unread mark set again after a read earns a fresh attempt', () {
+      when(() => channelState.softUnread).thenReturn(true);
+      when(() => channelState.currentUserRead).thenReturn(read());
+      messages = [message(id: 'newest')];
+
+      fakeAsync((async) {
+        final controller = buildController()..attach();
+        tick(controller, [2], isAtBottom: true);
+
+        async.elapse(const Duration(seconds: 1));
+        when(() => channelState.softUnread).thenReturn(false);
+        tick(controller, [2], isAtBottom: true);
+
+        when(() => channelState.softUnread).thenReturn(true);
         tick(controller, [2], isAtBottom: true);
 
         verify(() => channel.markRead()).called(2);
