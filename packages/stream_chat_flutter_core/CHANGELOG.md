@@ -10,6 +10,7 @@
 - `StreamChannelListController.muteChannel` and `unmuteChannel` return a `Result` instead of throwing.
 - `StreamChannelListController.deleteChannel` returns a `Result<DeleteChannelResponse>` instead of throwing.
 - `StreamPollController.addOption` and `updateOption` take the option's custom data as `custom` instead of `extraData`.
+- `StreamThreadListController` lists the reworked `Thread` from `stream_chat`: its custom data is `custom` instead of `extraData`, and it no longer converts to or from JSON.
 
 🐞 Fixed
 
