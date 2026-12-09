@@ -3,6 +3,8 @@ import 'package:stream_chat/src/core/models/attachment_file.dart';
 import 'package:stream_chat/src/core/models/response/og_attachment_response.dart';
 import 'package:test/test.dart';
 
+import '../../client/message_fixtures.dart';
+
 void main() {
   group('src/models/attachment', () {
     test('fileName, mimeType property and custom data manipulation', () {
@@ -171,9 +173,7 @@ void main() {
 
   test('Attachment.copyWith keeps the Giphy renditions', () {
     final attachment = Attachment(
-      giphy: const {
-        'original': {'url': 'https://example.com/original.gif'},
-      },
+      giphy: giphyImagesFixture(),
     );
 
     expect(attachment.copyWith(title: 'Cat').giphy, attachment.giphy);

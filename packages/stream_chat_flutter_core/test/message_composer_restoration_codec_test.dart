@@ -83,9 +83,7 @@ void main() {
       title: 'cat',
       thumbUrl: 'https://example.com/thumb.gif',
       actions: const [Action(name: 'image_action', text: 'Send', type: 'button', value: 'send')],
-      giphy: const {
-        'original': {'url': 'https://example.com/original.gif'},
-      },
+      giphy: _giphy(),
       custom: const {'caption': 'A cat'},
     );
 
@@ -129,4 +127,19 @@ void main() {
     expect(restored.quotedMessageId, 'quoted');
     expect(restored.latestReactions, isNull);
   });
+}
+
+GiphyImages _giphy() {
+  GiphyImageData rendition(String name) =>
+      GiphyImageData(url: 'https://example.com/$name.gif', width: '300', height: '200', size: '1024', frames: '12');
+
+  return GiphyImages(
+    original: rendition('original'),
+    fixedHeight: rendition('fixed_height'),
+    fixedHeightStill: rendition('fixed_height_still'),
+    fixedHeightDownsampled: rendition('fixed_height_downsampled'),
+    fixedWidth: rendition('fixed_width'),
+    fixedWidthStill: rendition('fixed_width_still'),
+    fixedWidthDownsampled: rendition('fixed_width_downsampled'),
+  );
 }

@@ -38,7 +38,7 @@ mixin _$Attachment {
   UploadState get uploadState;
   Map<String, Object?> get custom;
   String get id;
-  Map<String, Object?>? get giphy;
+  GiphyImages? get giphy;
 
   @override
   String toString() {

@@ -1,62 +1,49 @@
-import 'package:stream_chat/src/core/models/attachment.dart';
-import 'package:stream_chat/src/core/models/attachment_giphy_info.dart';
+import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
+import '../../client/message_fixtures.dart';
+
 void main() {
-  group('GiphyInfoType', () {
-    test('enum values should have correct string representation', () {
-      expect(GiphyInfoType.original.value, 'original');
-      expect(GiphyInfoType.fixedHeight.value, 'fixed_height');
-      expect(GiphyInfoType.fixedHeightStill.value, 'fixed_height_still');
-      expect(
-        GiphyInfoType.fixedHeightDownsampled.value,
-        'fixed_height_downsampled',
-      );
-    });
+  test('GiphyInfoType names each rendition as Giphy does', () {
+    expect(GiphyInfoType.original.value, 'original');
+    expect(GiphyInfoType.fixedHeight.value, 'fixed_height');
+    expect(GiphyInfoType.fixedHeightStill.value, 'fixed_height_still');
+    expect(GiphyInfoType.fixedHeightDownsampled.value, 'fixed_height_downsampled');
   });
 
-  group('GiphyInfoX', () {
-    test('giphyInfo returns valid GiphyInfo object when data is valid', () {
-      final attachment = Attachment(
-        giphy: const {
-          'original': {
-            'url': 'https://example.com/original.gif',
-            'width': '200',
-            'height': '150',
-          },
-        },
-      );
+  test('Attachment.giphyInfo reads the address and the dimensions of the rendition asked for', () {
+    final attachment = Attachment(giphy: giphyImagesFixture());
 
-      final giphyInfo = attachment.giphyInfo(GiphyInfoType.original);
+    final info = attachment.giphyInfo(GiphyInfoType.fixedHeightStill);
 
-      expect(giphyInfo, isNotNull);
-      expect(giphyInfo!.url, 'https://example.com/original.gif');
-      expect(giphyInfo.width, 200);
-      expect(giphyInfo.height, 150);
-    });
+    expect(info?.url, 'https://example.com/fixed_height_still.gif');
+    expect(info?.width, 300);
+    expect(info?.height, 200);
+  });
 
-    test('giphyInfo returns null when giphy data is missing', () {
-      final attachment = Attachment();
+  test('Attachment.giphyInfo is null for an attachment without Giphy renditions', () {
+    expect(Attachment().giphyInfo(GiphyInfoType.original), isNull);
+  });
 
-      final giphyInfo = attachment.giphyInfo(GiphyInfoType.original);
+  test('Attachment.giphyInfo is null for a rendition without an address', () {
+    final giphy = giphyImagesFixture();
+    final attachment = Attachment(
+      giphy: giphy.copyWith(original: giphy.original.copyWith(url: '')),
+    );
 
-      expect(giphyInfo, isNull);
-    });
+    expect(attachment.giphyInfo(GiphyInfoType.original), isNull);
+  });
 
-    test('giphyInfo returns null when the specific GiphyInfoType is missing', () {
-      final attachment = Attachment(
-        giphy: const {
-          'fixed_height': {
-            'url': 'https://example.com/fixed_height.gif',
-            'width': '100',
-            'height': '100',
-          },
-        },
-      );
+  test('Attachment.giphyInfo is null for a rendition whose width or height is not a number', () {
+    final giphy = giphyImagesFixture();
+    final noWidth = Attachment(
+      giphy: giphy.copyWith(original: giphy.original.copyWith(width: '')),
+    );
+    final noHeight = Attachment(
+      giphy: giphy.copyWith(original: giphy.original.copyWith(height: 'tall')),
+    );
 
-      final giphyInfo = attachment.giphyInfo(GiphyInfoType.original);
-
-      expect(giphyInfo, isNull);
-    });
+    expect(noWidth.giphyInfo(GiphyInfoType.original), isNull);
+    expect(noHeight.giphyInfo(GiphyInfoType.original), isNull);
   });
 }

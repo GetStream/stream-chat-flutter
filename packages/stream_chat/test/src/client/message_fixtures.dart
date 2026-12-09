@@ -337,24 +337,7 @@ Attachment _expectedAttachment(String id) => Attachment(
   originalWidth: 400,
   originalHeight: 300,
   custom: const {'id': 'attachment-id', 'caption': 'A cat'},
-  giphy: {
-    for (final rendition in const [
-      'fixed_height',
-      'fixed_height_downsampled',
-      'fixed_height_still',
-      'fixed_width',
-      'fixed_width_downsampled',
-      'fixed_width_still',
-      'original',
-    ])
-      rendition: {
-        'frames': '12',
-        'height': '200',
-        'size': '1024',
-        'url': 'https://example.com/$rendition.gif',
-        'width': '300',
-      },
-  },
+  giphy: giphyImagesFixture(),
   uploadState: const UploadState.success(),
 );
 
@@ -735,3 +718,24 @@ Message expectedLeafMessage(String id) => Message(
   html: '<p>Earlier</p>',
   deletedReplyCount: 0,
 );
+
+/// Giphy renditions with every value set, each rendition at its own address.
+GiphyImages giphyImagesFixture() {
+  GiphyImageData rendition(String name) => GiphyImageData(
+    url: 'https://example.com/$name.gif',
+    width: '300',
+    height: '200',
+    size: '1024',
+    frames: '12',
+  );
+
+  return GiphyImages(
+    original: rendition('original'),
+    fixedHeight: rendition('fixed_height'),
+    fixedHeightStill: rendition('fixed_height_still'),
+    fixedHeightDownsampled: rendition('fixed_height_downsampled'),
+    fixedWidth: rendition('fixed_width'),
+    fixedWidthStill: rendition('fixed_width_still'),
+    fixedWidthDownsampled: rendition('fixed_width_downsampled'),
+  );
+}

@@ -71,9 +71,7 @@ void main() {
       title: 'cat',
       thumbUrl: 'https://example.com/thumb.gif',
       actions: const [Action(name: 'image_action', text: 'Send', type: 'button', value: 'send')],
-      giphy: const {
-        'original': {'url': 'https://example.com/original.gif'},
-      },
+      giphy: _giphy(),
       uploadState: const UploadState.failed(error: 'offline'),
       custom: const {'caption': 'A cat'},
     );
@@ -98,6 +96,38 @@ void main() {
     expect(attachmentFromData(const {'type': 'image'}).uploadState, const UploadState.success());
   });
 
+  test('GiphyImagesData.toData writes each rendition under its Giphy name', () {
+    expect(_giphy().toData()['fixed_height_still'], {
+      'url': 'https://example.com/fixed_height_still.gif',
+      'width': '300',
+      'height': '200',
+      'size': '1024',
+      'frames': '12',
+    });
+    expect(
+      _giphy().toData().keys,
+      [
+        'original',
+        'fixed_height',
+        'fixed_height_still',
+        'fixed_height_downsampled',
+        'fixed_width',
+        'fixed_width_still',
+        'fixed_width_downsampled',
+      ],
+    );
+  });
+
+  test('giphyImagesFromData reads a missing rendition or value as empty', () {
+    final giphy = giphyImagesFromData(const {
+      'original': {'url': 'https://example.com/original.gif'},
+    });
+
+    expect(giphy.original.url, 'https://example.com/original.gif');
+    expect(giphy.original.width, isEmpty);
+    expect(giphy.fixedWidth, const GiphyImageData(url: '', width: '', height: '', size: '', frames: ''));
+  });
+
   test('attachmentFromData reads every unknown root entry as custom data', () {
     final stored = attachmentFromData(const {'id': 'a', 'type': 'image', 'caption': 'Q3'});
 
@@ -120,4 +150,19 @@ void main() {
   test('uploadStateFromData throws for an unknown kind', () {
     expect(() => uploadStateFromData(const {'runtimeType': 'paused'}), throwsFormatException);
   });
+}
+
+GiphyImages _giphy() {
+  GiphyImageData rendition(String name) =>
+      GiphyImageData(url: 'https://example.com/$name.gif', width: '300', height: '200', size: '1024', frames: '12');
+
+  return GiphyImages(
+    original: rendition('original'),
+    fixedHeight: rendition('fixed_height'),
+    fixedHeightStill: rendition('fixed_height_still'),
+    fixedHeightDownsampled: rendition('fixed_height_downsampled'),
+    fixedWidth: rendition('fixed_width'),
+    fixedWidthStill: rendition('fixed_width_still'),
+    fixedWidthDownsampled: rendition('fixed_width_downsampled'),
+  );
 }

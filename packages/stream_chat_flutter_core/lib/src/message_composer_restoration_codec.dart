@@ -118,7 +118,10 @@ abstract final class MessageComposerRestorationCodec {
     ],
     'original_width': attachment.originalWidth,
     'original_height': attachment.originalHeight,
-    'giphy': attachment.giphy,
+    'giphy': switch (attachment.giphy) {
+      final giphy? => _encodeGiphy(giphy),
+      _ => null,
+    },
     'custom': attachment.custom,
   };
 
@@ -154,10 +157,56 @@ abstract final class MessageComposerRestorationCodec {
     ],
     originalWidth: (data['original_width'] as num?)?.toInt(),
     originalHeight: (data['original_height'] as num?)?.toInt(),
-    giphy: data['giphy'] as Map<String, Object?>?,
+    giphy: switch (data['giphy']) {
+      final Map<String, Object?> giphy => _decodeGiphy(giphy),
+      _ => null,
+    },
     custom: (data['custom'] as Map<String, Object?>?) ?? const {},
     uploadState: const UploadState.success(),
   );
+
+  static Map<String, Object?> _encodeGiphy(GiphyImages giphy) => {
+    for (final (name, rendition) in [
+      ('original', giphy.original),
+      ('fixed_height', giphy.fixedHeight),
+      ('fixed_height_still', giphy.fixedHeightStill),
+      ('fixed_height_downsampled', giphy.fixedHeightDownsampled),
+      ('fixed_width', giphy.fixedWidth),
+      ('fixed_width_still', giphy.fixedWidthStill),
+      ('fixed_width_downsampled', giphy.fixedWidthDownsampled),
+    ])
+      name: {
+        'url': rendition.url,
+        'width': rendition.width,
+        'height': rendition.height,
+        'size': rendition.size,
+        'frames': rendition.frames,
+      },
+  };
+
+  static GiphyImages _decodeGiphy(Map<String, Object?> data) {
+    GiphyImageData rendition(String name) {
+      final rendition = data[name] as Map<String, Object?>? ?? const {};
+      String value(String key) => rendition[key] as String? ?? '';
+      return GiphyImageData(
+        url: value('url'),
+        width: value('width'),
+        height: value('height'),
+        size: value('size'),
+        frames: value('frames'),
+      );
+    }
+
+    return GiphyImages(
+      original: rendition('original'),
+      fixedHeight: rendition('fixed_height'),
+      fixedHeightStill: rendition('fixed_height_still'),
+      fixedHeightDownsampled: rendition('fixed_height_downsampled'),
+      fixedWidth: rendition('fixed_width'),
+      fixedWidthStill: rendition('fixed_width_still'),
+      fixedWidthDownsampled: rendition('fixed_width_downsampled'),
+    );
+  }
 
   static DateTime? _date(Object? data) => switch (data) {
     final String date => DateTime.parse(date),

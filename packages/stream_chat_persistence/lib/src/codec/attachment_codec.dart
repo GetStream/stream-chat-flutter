@@ -60,7 +60,7 @@ extension AttachmentData on Attachment {
       'file': ?file?.toData(),
       'upload_state': uploadState.toData(),
       'id': id,
-      'giphy': ?giphy,
+      'giphy': ?giphy?.toData(),
     };
 
     for (final MapEntry(:key, :value) in custom.entries) {
@@ -112,7 +112,67 @@ Attachment attachmentFromData(Map<String, Object?> data) => Attachment(
     final Map<String, Object?> state => uploadStateFromData(state),
     _ => const UploadState.success(),
   },
-  giphy: data['giphy'] as Map<String, Object?>?,
+  giphy: switch (data['giphy']) {
+    final Map<String, Object?> giphy => giphyImagesFromData(giphy),
+    _ => null,
+  },
+);
+
+/// Writes [GiphyImages] in the format the local database stores.
+extension GiphyImagesData on GiphyImages {
+  /// Serializes these renditions, keyed by their Giphy names.
+  Map<String, Object?> toData() => {
+    'original': original.toData(),
+    'fixed_height': fixedHeight.toData(),
+    'fixed_height_still': fixedHeightStill.toData(),
+    'fixed_height_downsampled': fixedHeightDownsampled.toData(),
+    'fixed_width': fixedWidth.toData(),
+    'fixed_width_still': fixedWidthStill.toData(),
+    'fixed_width_downsampled': fixedWidthDownsampled.toData(),
+  };
+}
+
+/// Reads [GiphyImages] written by [GiphyImagesData.toData].
+///
+/// A missing rendition, or a missing value of one, reads as empty.
+GiphyImages giphyImagesFromData(Map<String, Object?> data) {
+  GiphyImageData rendition(String name) => switch (data[name]) {
+    final Map<String, Object?> rendition => giphyImageDataFromData(rendition),
+    _ => giphyImageDataFromData(const {}),
+  };
+
+  return GiphyImages(
+    original: rendition('original'),
+    fixedHeight: rendition('fixed_height'),
+    fixedHeightStill: rendition('fixed_height_still'),
+    fixedHeightDownsampled: rendition('fixed_height_downsampled'),
+    fixedWidth: rendition('fixed_width'),
+    fixedWidthStill: rendition('fixed_width_still'),
+    fixedWidthDownsampled: rendition('fixed_width_downsampled'),
+  );
+}
+
+/// Writes a [GiphyImageData] in the format the local database stores.
+extension GiphyImageDataData on GiphyImageData {
+  /// Serializes this rendition.
+  Map<String, Object?> toData() => {
+    'url': url,
+    'width': width,
+    'height': height,
+    'size': size,
+    'frames': frames,
+  };
+}
+
+/// Reads a [GiphyImageData] written by [GiphyImageDataData.toData].
+///
+/// A missing value reads as empty.
+GiphyImageData giphyImageDataFromData(Map<String, Object?> data) => GiphyImageData(
+  url: data['url'] as String? ?? '',
+  width: data['width'] as String? ?? '',
+  height: data['height'] as String? ?? '',
+  size: data['size'] as String? ?? '',
+  frames: data['frames'] as String? ?? '',
 );
 
 /// Writes an [Action] in the format the local database stores.

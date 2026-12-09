@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import 'action.dart';
 import 'attachment_file.dart';
+import 'giphy_images.dart';
 import 'response/og_attachment_response.dart';
 
 part 'attachment.freezed.dart';
@@ -186,12 +187,10 @@ class Attachment with _$Attachment {
   /// {@macro mimeType}
   String? get mimeType => custom['mime_type'] as String?;
 
-  /// The renditions of this Giphy attachment, keyed by name.
-  ///
-  /// Names include `original` and `fixed_height`. Each rendition holds its
-  /// `url`, `width`, `height`, `size` and `frames`, as strings.
+  /// The renditions of this Giphy attachment, or null for an attachment that
+  /// is not one.
   @override
-  final Map<String, Object?>? giphy;
+  final GiphyImages? giphy;
 
   Attachment copyWith({
     String? id,
@@ -218,7 +217,7 @@ class Attachment with _$Attachment {
     AttachmentFile? file,
     UploadState? uploadState,
     Map<String, Object?>? custom,
-    Map<String, Object?>? giphy,
+    GiphyImages? giphy,
   }) => Attachment(
     id: id ?? this.id,
     type: type ?? rawType,
