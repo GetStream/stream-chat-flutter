@@ -1,3 +1,4 @@
+import 'package:stream_chat/src/core/models/action.dart';
 import 'package:stream_chat/src/core/models/attachment.dart';
 import 'package:stream_chat/src/core/models/attachment_file.dart';
 import 'package:stream_chat/src/core/models/response/og_attachment_response.dart';
@@ -6,6 +7,22 @@ import 'package:test/test.dart';
 import '../../client/message_fixtures.dart';
 
 void main() {
+  Attachment attachment({String caption = 'A cat'}) => Attachment(
+    id: 'a1',
+    type: 'image',
+    actions: const [Action(name: 'a', text: 'Send', type: 'button')],
+    custom: {'caption': caption},
+  );
+
+  test('Attachment equals another built from the same values, with the same hash code', () {
+    expect(attachment(), attachment());
+    expect(attachment().hashCode, attachment().hashCode);
+  });
+
+  test('Attachment differs from one whose custom data differs', () {
+    expect(attachment(), isNot(attachment(caption: 'A dog')));
+  });
+
   group('src/models/attachment', () {
     test('fileName, mimeType property and custom data manipulation', () {
       final file = AttachmentFile(size: 3, path: 'myfolder/myfile.txt');

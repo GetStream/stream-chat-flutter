@@ -823,8 +823,8 @@ GROUPS = [
               [09](09-users.md).
             - **The composer restores its message through `MessageComposerRestorationCodec`,** a private codec in
               `stream_chat_flutter_core`, instead of `Message.toJson`/`fromJson` (approved). It restores what the
-              JSON round trip did, except that custom data named like a field is kept and mentions are not
-              pruned before saving.
+              JSON round trip did, mentions pruned against the text included, except that custom data named
+              like a field is kept and a command saved without text comes back without a trailing `null`.
             - **`Attachment.giphy` is a `GiphyImages`,** seven required `GiphyImageData` renditions with `String`
               values, as the backend always sends them (approved). `giphyInfo` returns null for a rendition
               without an address or with a size that is not a number, where it threw on an empty one.

@@ -7,8 +7,8 @@ part 'giphy_image_data.freezed.dart';
 
 /// One rendition of a Giphy image, such as its original or a smaller version.
 ///
-/// Every value is text, as Giphy gives it, and any of them can be empty;
-/// [GiphyInfoX.giphyInfo] reads the dimensions as numbers.
+/// Every value is text, and any of them can be empty; [GiphyInfoX.giphyInfo]
+/// reads the dimensions as numbers.
 @freezed
 class GiphyImageData with _$GiphyImageData {
   /// Creates a Giphy image rendition.

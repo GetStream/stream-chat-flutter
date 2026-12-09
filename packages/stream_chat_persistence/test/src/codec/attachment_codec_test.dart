@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'package:stream_chat_persistence/src/codec/attachment_codec.dart';
@@ -96,26 +98,32 @@ void main() {
     expect(attachmentFromData(const {'type': 'image'}).uploadState, const UploadState.success());
   });
 
-  test('GiphyImagesData.toData writes each rendition under its Giphy name', () {
-    expect(_giphy().toData()['fixed_height_still'], {
-      'url': 'https://example.com/fixed_height_still.gif',
-      'width': '300',
-      'height': '200',
-      'size': '1024',
-      'frames': '12',
-    });
+  test('GiphyImagesData.toData writes each rendition under its Giphy name, in the stored order', () {
+    final data = _giphy().toData();
+
     expect(
-      _giphy().toData().keys,
-      [
-        'original',
-        'fixed_height',
-        'fixed_height_still',
-        'fixed_height_downsampled',
-        'fixed_width',
-        'fixed_width_still',
-        'fixed_width_downsampled',
-      ],
+      jsonEncode(data['fixed_height_still']),
+      jsonEncode({
+        'frames': '12',
+        'height': '200',
+        'size': '1024',
+        'url': 'https://example.com/fixed_height_still.gif',
+        'width': '300',
+      }),
     );
+    expect(data.keys, [
+      'fixed_height',
+      'fixed_height_downsampled',
+      'fixed_height_still',
+      'fixed_width',
+      'fixed_width_downsampled',
+      'fixed_width_still',
+      'original',
+    ]);
+  });
+
+  test('giphyImageDataFromData reads a value that is not text as empty', () {
+    expect(giphyImageDataFromData(const {'url': 'u', 'width': 300}).width, isEmpty);
   });
 
   test('giphyImagesFromData reads a missing rendition or value as empty', () {

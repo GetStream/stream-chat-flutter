@@ -178,8 +178,6 @@ includes a named response that carries only `duration` today, such as `HideChann
 | `ChannelModelV1JsonConverter` | `ChannelMute.channel`, which `OwnUser.fromJson` reads in the offline cache | [09](09-users.md) |
 | `channelConfigFromV1Json` | the config of `ChannelMute.channel` | [09](09-users.md) |
 | `membersFromV1Json` | the members of `ChannelMute.channel` | [09](09-users.md) |
-| `pollVoteFromV1Json` | `Event.pollVote` | WebSocket v2 (no group) |
-| `threadFromV1Json` | `Event.thread` | WebSocket v2 (no group) |
 | The `user.updated` handler's JSON round trip | `OwnUser.privacySettings`, read out of `Event.user.custom` | WebSocket v2 (no group) |
 | `users_mapper.dart` (kept, re-pointed) | today's `User`, which still reads and writes JSON | [09](09-users.md) |
 

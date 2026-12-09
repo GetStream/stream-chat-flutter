@@ -120,15 +120,16 @@ Attachment attachmentFromData(Map<String, Object?> data) => Attachment(
 
 /// Writes [GiphyImages] in the format the local database stores.
 extension GiphyImagesData on GiphyImages {
-  /// Serializes these renditions, keyed by their Giphy names.
+  /// Serializes these renditions, keyed by their Giphy names in alphabetical
+  /// order.
   Map<String, Object?> toData() => {
-    'original': original.toData(),
     'fixed_height': fixedHeight.toData(),
-    'fixed_height_still': fixedHeightStill.toData(),
     'fixed_height_downsampled': fixedHeightDownsampled.toData(),
+    'fixed_height_still': fixedHeightStill.toData(),
     'fixed_width': fixedWidth.toData(),
-    'fixed_width_still': fixedWidthStill.toData(),
     'fixed_width_downsampled': fixedWidthDownsampled.toData(),
+    'fixed_width_still': fixedWidthStill.toData(),
+    'original': original.toData(),
   };
 }
 
@@ -154,26 +155,33 @@ GiphyImages giphyImagesFromData(Map<String, Object?> data) {
 
 /// Writes a [GiphyImageData] in the format the local database stores.
 extension GiphyImageDataData on GiphyImageData {
-  /// Serializes this rendition.
+  /// Serializes this rendition, its keys in alphabetical order.
   Map<String, Object?> toData() => {
-    'url': url,
-    'width': width,
+    'frames': frames,
     'height': height,
     'size': size,
-    'frames': frames,
+    'url': url,
+    'width': width,
   };
 }
 
 /// Reads a [GiphyImageData] written by [GiphyImageDataData.toData].
 ///
-/// A missing value reads as empty.
-GiphyImageData giphyImageDataFromData(Map<String, Object?> data) => GiphyImageData(
-  url: data['url'] as String? ?? '',
-  width: data['width'] as String? ?? '',
-  height: data['height'] as String? ?? '',
-  size: data['size'] as String? ?? '',
-  frames: data['frames'] as String? ?? '',
-);
+/// A missing value, or one that is not text, reads as empty.
+GiphyImageData giphyImageDataFromData(Map<String, Object?> data) {
+  String value(String key) => switch (data[key]) {
+    final String value => value,
+    _ => '',
+  };
+
+  return GiphyImageData(
+    url: value('url'),
+    width: value('width'),
+    height: value('height'),
+    size: value('size'),
+    frames: value('frames'),
+  );
+}
 
 /// Writes an [Action] in the format the local database stores.
 extension ActionData on Action {

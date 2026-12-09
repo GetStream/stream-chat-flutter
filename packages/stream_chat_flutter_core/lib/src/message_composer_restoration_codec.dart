@@ -9,12 +9,17 @@ import 'package:stream_chat/stream_chat.dart';
 /// location's coordinates, the markup and the custom data. A command is
 /// written into the text, as `/<command> <text>`, and comes back there. An
 /// attachment comes back with a new id, uploaded and without its local file.
-/// Everything a server sets, such as the author, the dates or the reactions,
-/// is left out.
+/// What a message only gets once it is sent, such as its author, its dates
+/// or its reactions, is left out.
 @internal
 abstract final class MessageComposerRestorationCodec {
   /// Serializes [message] to the map [decode] reads back.
-  static Map<String, Object?> encode(Message message) => {
+  ///
+  /// The channel, here, role and group mentions the text no longer contains
+  /// are left out; the mentioned users are kept in full.
+  static Map<String, Object?> encode(Message message) => _encode(message, _MentionsInText(message.text));
+
+  static Map<String, Object?> _encode(Message message, _MentionsInText mentions) => {
     'id': message.id,
     'text': switch (message.command) {
       final command? when command.isNotEmpty => [
@@ -25,10 +30,15 @@ abstract final class MessageComposerRestorationCodec {
     },
     'type': message.type,
     'attachments': [...message.attachments.map(_encodeAttachment)],
-    'mentioned_channel': message.mentionedChannel,
-    'mentioned_group_ids': message.mentionedGroupIds,
-    'mentioned_here': message.mentionedHere,
-    'mentioned_roles': message.mentionedRoles,
+    'mentioned_channel': mentions.keepFlag('channel', flag: message.mentionedChannel),
+    'mentioned_group_ids': switch (message.mentionedGroups) {
+      final groups? when message.text != null => [
+        ...groups.where((it) => mentions.contains(it.name)).map((it) => it.id),
+      ],
+      _ => message.mentionedGroupIds,
+    },
+    'mentioned_here': mentions.keepFlag('here', flag: message.mentionedHere),
+    'mentioned_roles': message.mentionedRoles?.where(mentions.contains).toList(),
     'mentioned_users': [...message.mentionedUsers.map((it) => it.toJson())],
     'parent_id': message.parentId,
     'quoted_message_id': message.quotedMessageId,
@@ -212,4 +222,19 @@ abstract final class MessageComposerRestorationCodec {
     final String date => DateTime.parse(date),
     _ => null,
   };
+}
+
+// The `@` words a message's text contains. Without text, every mention stays.
+class _MentionsInText {
+  const _MentionsInText(this._text);
+
+  final String? _text;
+
+  bool contains(String token) => switch (_text) {
+    final text? => RegExp('(?<![A-Za-z0-9_])@${RegExp.escape(token)}(?![A-Za-z0-9_])').hasMatch(text),
+    null => true,
+  };
+
+  // A flag that is set stays set only while the text still contains it.
+  bool? keepFlag(String token, {required bool? flag}) => flag == true ? contains(token) : flag;
 }

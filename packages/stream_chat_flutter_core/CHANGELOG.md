@@ -29,7 +29,7 @@
 
 🔄 Changed
 
-- `StreamRestorableMessageComposerController` keeps a custom entry named like a message field when it restores the composed message, and no longer drops the channel, here, role and group mentions the text has lost before saving; they are still pruned when the message is sent.
+- `StreamRestorableMessageComposerController` keeps a custom entry named like a message field when it restores the composed message, and restores a command saved without text as `/<command>` rather than `/<command> null`.
 
 ## Upcoming
 

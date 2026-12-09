@@ -32,8 +32,9 @@ class Message with _$Message {
   /// Creates a message.
   ///
   /// A message created without an [id] gets a new random one. The [createdAt],
-  /// [updatedAt] and [deletedAt] given here are the server's dates, kept in
-  /// [remoteCreatedAt], [remoteUpdatedAt] and [remoteDeletedAt].
+  /// [updatedAt] and [deletedAt] given here are kept in [remoteCreatedAt],
+  /// [remoteUpdatedAt] and [remoteDeletedAt], which take precedence over the
+  /// local dates.
   Message({
     String? id,
     this.text,

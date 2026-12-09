@@ -1,3 +1,4 @@
+import 'package:stream_chat/src/core/models/attachment.dart';
 // ignore_for_file: avoid_redundant_argument_values, lines_longer_than_80_chars, deprecated_member_use_from_same_package
 
 import 'package:stream_chat/src/core/models/message.dart';
@@ -15,6 +16,26 @@ import 'package:test/test.dart';
 import '../../utils.dart';
 
 void main() {
+  Message message({Map<String, Object?> mood = const {'mood': 'happy'}}) => Message(
+    id: 'm1',
+    text: 'Hi',
+    createdAt: DateTime.utc(2026),
+    attachments: [
+      Attachment(id: 'a1', type: 'image', custom: const {'caption': 'A cat'}),
+    ],
+    mentionedUsers: [User(id: 'bob')],
+    custom: {'nested': mood},
+  );
+
+  test('Message equals another built from the same values, with the same hash code', () {
+    expect(message(), message());
+    expect(message().hashCode, message().hashCode);
+  });
+
+  test('Message differs from one whose nested custom data differs', () {
+    expect(message(), isNot(message(mood: const {'mood': 'sad'})));
+  });
+
   group('src/models/message', () {
     group('Message.removeMentionsIfNotIncluded', () {
       test('drops user mentions whose @id and @name are absent', () {

@@ -10,6 +10,22 @@ import 'package:stream_chat/src/core/models/user.dart';
 import 'package:test/test.dart';
 
 void main() {
+  DraftMessage draftMessage({String text = 'Hi'}) => DraftMessage(
+    id: 'd1',
+    text: text,
+    attachments: [Attachment(id: 'a1', type: 'image')],
+    custom: const {'mood': 'busy'},
+  );
+
+  test('DraftMessage equals another built from the same values, with the same hash code', () {
+    expect(draftMessage(), draftMessage());
+    expect(draftMessage().hashCode, draftMessage().hashCode);
+  });
+
+  test('DraftMessage differs from one whose text differs', () {
+    expect(draftMessage(), isNot(draftMessage(text: 'Bye')));
+  });
+
   group('DraftMessage', () {
     const id = 'draft-message-id';
     const text = 'Hello, world!';

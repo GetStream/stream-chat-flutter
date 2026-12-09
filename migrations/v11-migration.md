@@ -356,7 +356,6 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `Message.fromJson` / `toJson` / `topLevelFields`, `Attachment.fromJson` / `toJson` / `topLevelFields` / `dbSpecificTopLevelFields`, `Draft.fromJson`, `DraftMessage.fromJson` / `topLevelFields` | — | `removed` | The models are plain classes; construct them directly. The client reads messages off the API itself |
 | `Message` / `Attachment` / `Draft` / `DraftMessage extends Equatable`, `.props` | the same classes, compared by the same values | `removed` | Equality is unchanged; `props` is gone and they are no longer `Equatable`s |
 | `Draft.copyWith` keeping a field passed as `null` | freezed's `copyWith` | `retyped` | `null` clears `channel`, `parentId`, `parentMessage` and `quotedMessage`; the other fields take non-nullable values |
-| `Attachment.giphy` (`Map<String, Object?>`) | `Attachment.giphy` (`GiphyImages`) | `retyped` | Each rendition is a `GiphyImageData` field, such as `giphy.original.url` for `giphy['original']['url']` |
 | `MarkGroup` / `MessageMarker` / `OwnMark` `.fromJson` / `toJson`, `extends Equatable`, `.props` | the same classes, compared by value | `removed` | Plain classes; construct them directly. `MarkGroup.copyWith` takes non-nullable values; `MessageMarker` and `OwnMark` gain `copyWith` |
 | `AttachmentFile`, `UploadState`, `MessageState`, `OutgoingState`, `CompletedState`, `FailedState`, `MessageDeleteScope` `.fromJson` / `toJson` | — | `removed` | Local state the SDK no longer serializes; keep what you need with your own code |
 | `Reaction.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages, events and `sendReaction` still read and write reactions |
@@ -419,8 +418,8 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `StreamChatApi.reminders` (`RemindersApi`) | `StreamChatClient` reminder methods | `removed` | The endpoints moved to the generated client |
 | `Message.extraData` / `Attachment.extraData` / `Reaction.extraData` / `DraftMessage.extraData` | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` | `renamed` | The wire's name for it; also the constructor and `copyWith` arguments |
 | `Channel.sendStaticLocation(extraData: …)` / `startLiveLocationSharing(extraData: …)` | `sendStaticLocation(custom: …)` / `startLiveLocationSharing(custom: …)` | `renamed` | The message's custom data |
-| `message.extraData['cid']` / `['html']` / `['mml']` / `['deleted_reply_count']` | `Message.cid` / `html` / `mml` / `deletedReplyCount` | `retyped` | Fields now, not custom data; `toJson` writes only `mml`, so an edit keeps the message's markup |
-| `attachment.extraData['giphy']` | `Attachment.giphy` | `retyped` | A field now, not custom data |
+| `message.extraData['cid']` / `['html']` / `['mml']` / `['deleted_reply_count']` | `Message.cid` / `html` / `mml` / `deletedReplyCount` | `retyped` | Fields now, not custom data; an edit sends the markup, so the message keeps it |
+| `attachment.extraData['giphy']` | `Attachment.giphy`, a `GiphyImages` | `retyped` | A typed field now, not custom data: `giphy.fixedHeight.url` for `extraData['giphy']['fixed_height']['url']` |
 | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` entry named like one of the model's own fields | the same entry, as custom data | `retyped` | Kept as the API returns it; left out when the model is sent, so it cannot overwrite the field |
 | `Reaction.topLevelFields` | — | `removed` | It listed the JSON keys of a model that no longer has JSON |
 | `StreamChatClient.queryThreads` / `.getThread` / `.createDraft` / `.getDraft` / `.queryDrafts` → `Future<QueryThreadsResponse>` and the like | `Future<Result<QueryThreadsResponse>>` and the like | `retyped` | Return a `Result` instead of throwing; the same holds for `Channel.createDraft` and `.getDraft` |
@@ -2465,12 +2464,14 @@ final copy = draft.copyWith(quotedMessage: draft.quotedMessage); // null now cle
 ```
 
 **An attachment's Giphy renditions are typed.** `Attachment.giphy` is a `GiphyImages`, with one `GiphyImageData`
-per rendition, where v10 held a map keyed by rendition name. `Attachment.giphyInfo` returns `null` for a rendition
-without an address or with a width or height that is not a number, where it threw on an empty one.
+per rendition, where v10 kept them in `extraData['giphy']` as a map keyed by rendition name.
+`Attachment.giphyInfo` returns `null` for a rendition without an address or with a width or height that is not a
+number, where it threw on an empty one.
 
 ```dart
 // v10
-final url = (attachment.giphy?['fixed_height'] as Map?)?['url'] as String?;
+final giphy = attachment.extraData['giphy'] as Map?;
+final url = (giphy?['fixed_height'] as Map?)?['url'] as String?;
 
 // v11
 final url = attachment.giphy?.fixedHeight.url;

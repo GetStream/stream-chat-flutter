@@ -13,7 +13,7 @@ void main() {
   test('MessageComposerRestorationCodec reads back what the user was composing', () {
     final message = Message(
       id: 'm1',
-      text: 'Hi @bob, @here',
+      text: 'Hi @bob, @here and @admin',
       mentionedChannel: false,
       mentionedGroupIds: const ['g1'],
       mentionedHere: true,
@@ -35,7 +35,7 @@ void main() {
     final restored = _roundTrip(message);
 
     expect(restored.id, 'm1');
-    expect(restored.text, 'Hi @bob, @here');
+    expect(restored.text, 'Hi @bob, @here and @admin');
     expect(restored.mentionedChannel, isFalse);
     expect(restored.mentionedGroupIds, ['g1']);
     expect(restored.mentionedHere, isTrue);
@@ -55,6 +55,42 @@ void main() {
     expect(restored.sharedLocation?.endAt, DateTime.utc(2027));
     expect(restored.mml, '<mml></mml>');
     expect(restored.custom, {'mood': 'happy'});
+  });
+
+  test('MessageComposerRestorationCodec leaves out the channel, here and role mentions the text has lost', () {
+    final restored = _roundTrip(
+      Message(text: 'Hi @admin', mentionedChannel: true, mentionedHere: true, mentionedRoles: const ['admin', 'owner']),
+    );
+
+    expect(restored.mentionedChannel, isFalse);
+    expect(restored.mentionedHere, isFalse);
+    expect(restored.mentionedRoles, ['admin']);
+  });
+
+  test('MessageComposerRestorationCodec leaves out the group mentions the text has lost', () {
+    UserGroup group(String id, String name) =>
+        UserGroup(id: id, name: name, createdAt: DateTime.utc(2026), updatedAt: DateTime.utc(2026));
+
+    final restored = _roundTrip(
+      Message(
+        text: 'Ping @eng',
+        mentionedGroupIds: const ['g1', 'g2'],
+        mentionedGroups: [group('g1', 'eng'), group('g2', 'design')],
+      ),
+    );
+
+    expect(restored.mentionedGroupIds, ['g1']);
+  });
+
+  test('MessageComposerRestorationCodec keeps every mentioned user, whatever the text holds', () {
+    final restored = _roundTrip(
+      Message(
+        text: 'Hi',
+        mentionedUsers: [User(id: 'bob')],
+      ),
+    );
+
+    expect(restored.mentionedUsers.single.id, 'bob');
   });
 
   test('MessageComposerRestorationCodec writes a command into the text', () {
