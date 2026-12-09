@@ -72,6 +72,9 @@ class Messages extends Table {
   /// If true the message is shadowed
   BoolColumn get shadowed => boolean().withDefault(const Constant(false))();
 
+  /// If true the message is silent
+  BoolColumn get silent => boolean().withDefault(const Constant(false))();
+
   /// A used command name.
   TextColumn get command => text().nullable()();
 

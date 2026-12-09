@@ -22,6 +22,7 @@ extension MessageEntityX on MessageEntity {
     Location? sharedLocation,
   }) => Message(
     shadowed: shadowed,
+    silent: silent,
     latestReactions: latestReactions,
     ownReactions: ownReactions,
     attachments: attachments.map((it) {
@@ -90,6 +91,7 @@ extension MessageX on Message {
     remoteCreatedAt: remoteCreatedAt,
     localCreatedAt: localCreatedAt,
     shadowed: shadowed,
+    silent: silent,
     showInChannel: showInChannel,
     replyCount: replyCount,
     reactionGroups: reactionGroups,

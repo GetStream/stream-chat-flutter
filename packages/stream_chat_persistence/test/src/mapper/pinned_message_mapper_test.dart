@@ -54,6 +54,7 @@ void main() {
       localCreatedAt: DateTime.now(),
       remoteCreatedAt: DateTime.now().add(const Duration(seconds: 1)),
       shadowed: math.Random().nextBool(),
+      silent: true,
       showInChannel: math.Random().nextBool(),
       replyCount: 33,
       reactionGroups: reactions.fold(
@@ -134,6 +135,7 @@ void main() {
     expect(message.localCreatedAt, isSameDateAs(entity.localCreatedAt));
     expect(message.remoteCreatedAt, isSameDateAs(entity.remoteCreatedAt));
     expect(message.shadowed, entity.shadowed);
+    expect(message.silent, isTrue);
     expect(message.showInChannel, entity.showInChannel);
     expect(message.mentionedChannel, entity.mentionedChannel);
     expect(message.mentionedGroupIds, entity.mentionedGroupIds);
@@ -235,6 +237,7 @@ void main() {
       localCreatedAt: DateTime.now(),
       createdAt: DateTime.now().add(const Duration(seconds: 1)),
       shadowed: math.Random().nextBool(),
+      silent: true,
       showInChannel: math.Random().nextBool(),
       replyCount: 33,
       mentionedChannel: true,
@@ -306,6 +309,7 @@ void main() {
     expect(entity.localCreatedAt, isSameDateAs(message.localCreatedAt));
     expect(entity.remoteCreatedAt, isSameDateAs(message.remoteCreatedAt));
     expect(entity.shadowed, message.shadowed);
+    expect(entity.silent, isTrue);
     expect(entity.showInChannel, message.showInChannel);
     expect(entity.replyCount, message.replyCount);
     expect(entity.mentionedChannel, message.mentionedChannel);

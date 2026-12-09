@@ -20,6 +20,7 @@
 - A cached channel query given no sort came back in whatever order the lookup returned; it now applies `ChannelSort.defaultSort`, the ordering the API would have.
 - A member's `banExpires` is now kept in the local cache.
 - A pinned message's channel, here, group and role mentions are now kept in the local cache.
+- A message's `silent` flag is now kept in the local cache; a cached silent message came back as not silent. The schema version is bumped for it, so the local cache is rebuilt once on upgrade.
 - Messages sent before a channel was truncated no longer come back from the local cache, including after a truncation the client missed.
 - Truncating a channel no longer removes the stored messages sent after its truncation time.
 - A message left sending, updating or deleting when the app was closed no longer comes back from the local cache still in progress; it comes back failed, so it is retried.
