@@ -115,54 +115,6 @@ void main() {
       expect(messageWithPollId.pollId, equals(pollId));
     });
 
-    test('should correctly deserialize from JSON', () {
-      final json = {
-        'id': id,
-        'text': text,
-        'type': 'regular',
-        'attachments': [],
-        'mentioned_users': [],
-        'silent': false,
-      };
-
-      final deserializedMessage = DraftMessage.fromJson(json);
-
-      expect(deserializedMessage.id, equals(id));
-      expect(deserializedMessage.text, equals(text));
-      expect(deserializedMessage.type, equals(MessageType.regular));
-      expect(deserializedMessage.attachments, isEmpty);
-      expect(deserializedMessage.silent, isFalse);
-    });
-
-    test('should deserialize custom data correctly', () {
-      final json = {
-        'id': id,
-        'text': text,
-        'custom_field': 'custom_value',
-        'priority': 5,
-      };
-
-      final deserializedMessage = DraftMessage.fromJson(json);
-
-      expect(deserializedMessage.id, equals(id));
-      expect(deserializedMessage.text, equals(text));
-      expect(deserializedMessage.custom, {'custom_field': 'custom_value', 'priority': 5});
-    });
-
-    test('should deserialize poll_id correctly', () {
-      final json = {
-        'id': id,
-        'text': text,
-        'poll_id': 'poll-123',
-      };
-
-      final deserializedMessage = DraftMessage.fromJson(json);
-
-      expect(deserializedMessage.id, equals(id));
-      expect(deserializedMessage.text, equals(text));
-      expect(deserializedMessage.pollId, equals('poll-123'));
-    });
-
     test('should implement equality correctly', () {
       final message1 = DraftMessage(
         id: id,

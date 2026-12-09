@@ -129,8 +129,6 @@ extension SearchResponseMapper on api.SearchResponse {
   );
 }
 
-// TODO(openapi-migration): re-point these mappers in group 10.
-
 /// Maps a generated [api.MessageResponse] to a [Message].
 extension MessageResponseMapper on api.MessageResponse {
   /// Converts this response into a [Message].

@@ -1,19 +1,16 @@
-import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:uuid/uuid.dart';
 
-import '../util/serializer.dart';
 import 'attachment.dart';
-import 'converters/v1_json_converters.dart';
 import 'message.dart';
 import 'poll.dart';
 import 'user.dart';
 
-part 'draft_message.g.dart';
+part 'draft_message.freezed.dart';
 
 /// The class that contains the information about a draft message.
-@JsonSerializable(createToJson: false)
-class DraftMessage extends Equatable {
+@Freezed(copyWith: false, equal: false)
+class DraftMessage with _$DraftMessage {
   /// Creates a new draft message.
   DraftMessage({
     String? id,
@@ -33,86 +30,65 @@ class DraftMessage extends Equatable {
   }) : id = id ?? const Uuid().v4(),
        type = MessageType(type);
 
-  /// Create a new instance from JSON.
-  factory DraftMessage.fromJson(Map<String, dynamic> json) => _$DraftMessageFromJson(
-    Serializer.moveToExtraDataFromRoot(json, topLevelFields),
-  );
-
   /// The message ID. This is either created by Stream or set client side when
   /// the message is added.
+  @override
   final String id;
 
   /// The text of this message.
+  @override
   final String? text;
 
   /// The message type.
-  @JsonKey(
-    includeIfNull: false,
-    toJson: MessageType.toJson,
-    fromJson: MessageType.fromJson,
-  )
+  @override
   final MessageType type;
 
   /// The list of attachments, either provided by the user or generated from a
   /// command or as a result of URL scraping.
-  @JsonKey(includeIfNull: false)
+  @override
   final List<Attachment> attachments;
 
   /// The ID of the parent message, if the message is a thread reply.
+  @override
   final String? parentId;
 
   /// Check if this message needs to show in the channel.
+  @override
   final bool? showInChannel;
 
   /// The list of user mentioned in the message.
-  @JsonKey(toJson: User.toIds)
+  @override
   final List<User> mentionedUsers;
 
   /// A quoted reply message.
-  @JsonKey(includeToJson: false)
+  @override
   final Message? quotedMessage;
 
   /// The ID of the quoted message, if the message is a quoted reply.
   String? get quotedMessageId => _quotedMessageId ?? quotedMessage?.id;
+  @override
   final String? _quotedMessageId;
 
   /// If true the message is silent.
+  @override
   final bool silent;
 
   /// Optional command associated with the message.
-  @JsonKey(includeToJson: false)
+  @override
   final String? command;
 
   /// The poll associated with the message.
-  @JsonKey(fromJson: pollFromV1Json)
+  @override
   final Poll? poll;
 
   /// The ID of the poll, if a poll is associated with the message.
   String? get pollId => _pollId ?? poll?.id;
+  @override
   final String? _pollId;
 
   /// This draft message's custom data.
-  @JsonKey(name: 'extra_data')
+  @override
   final Map<String, Object?> custom;
-
-  /// The JSON keys [DraftMessage.fromJson] reads into named fields, or omits.
-  ///
-  /// Every other key is kept in [custom].
-  static const topLevelFields = [
-    'id',
-    'text',
-    'type',
-    'attachments',
-    'parent_id',
-    'show_in_channel',
-    'mentioned_users',
-    'quoted_message_id',
-    'quoted_message',
-    'silent',
-    'command',
-    'poll_id',
-    'extra_data',
-  ];
 
   /// Create a copy of this message with the provided values.
   DraftMessage copyWith({
@@ -150,7 +126,15 @@ class DraftMessage extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DraftMessage && other.runtimeType == runtimeType && _equality.equals(_props, other._props);
+
+  @override
+  int get hashCode => _equality.hash(_props);
+
+  // The values two DraftMessages are compared by.
+  List<Object?> get _props => [
     id,
     text,
     type,
@@ -222,3 +206,5 @@ extension DraftMessageToMessage on DraftMessage {
     );
   }
 }
+
+const _equality = DeepCollectionEquality();

@@ -3,8 +3,6 @@ import '../../core/models/action.dart';
 import '../../core/models/attachment.dart';
 import '../../core/models/attachment_file.dart';
 
-// TODO(openapi-migration): re-point these mappers in group 10.
-
 /// Maps a generated [api.Attachment] to an [Attachment].
 extension AttachmentMapper on api.Attachment {
   /// Converts this attachment into an [Attachment].

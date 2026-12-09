@@ -53,21 +53,6 @@ void main() {
       expect(fullDraft.quotedMessage, equals(quotedMessage));
     });
 
-    test('should correctly deserialize from JSON', () {
-      final json = {
-        'channel_cid': channelCid,
-        'created_at': now.toIso8601String(),
-        'message': {'id': draftMessage.id, 'text': draftMessage.text},
-      };
-
-      final deserializedDraft = Draft.fromJson(json);
-
-      expect(deserializedDraft.channelCid, equals(channelCid));
-      expect(deserializedDraft.createdAt, equals(now));
-      expect(deserializedDraft.message.id, equals(draftMessage.id));
-      expect(deserializedDraft.message.text, equals(draftMessage.text));
-    });
-
     test('should implement equality correctly', () {
       final draft1 = Draft(
         channelCid: channelCid,
