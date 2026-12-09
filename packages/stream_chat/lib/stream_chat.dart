@@ -80,10 +80,7 @@ export 'src/client/scheduled_messages/scheduled_message_list_state.dart' show Sc
 export 'src/client/scheduled_messages/scheduled_messages_scope.dart';
 export 'src/core/api/attachment_file_uploader.dart';
 export 'src/core/api/requests.dart';
-export 'src/core/api/responses.dart';
-export 'src/core/api/stream_chat_api.dart';
 export 'src/core/error/stream_chat_exception.dart' hide StreamChatExceptionMessageRejections;
-export 'src/core/http/stream_http_client.dart';
 export 'src/core/models/action.dart';
 export 'src/core/models/app_settings.dart';
 export 'src/core/models/attachment.dart';

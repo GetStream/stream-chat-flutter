@@ -2,10 +2,8 @@ import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat/open_api/api.dart' as api;
-import 'package:stream_chat/src/core/api/channel_api.dart';
 import 'package:stream_chat/stream_chat.dart';
 
-import 'mocks.dart';
 import 'utils.dart';
 
 class FakeTokenManager extends Fake implements TokenManager {
@@ -119,13 +117,6 @@ class FakePersistenceClient extends Fake implements ChatPersistenceClient {
   Future<void> updateConnectionInfo(HealthCheckEvent event) async {
     connectionInfo = event;
   }
-}
-
-class FakeChatApi extends Fake implements StreamChatApi {
-  ChannelApi? _channel;
-
-  @override
-  ChannelApi get channel => _channel ??= MockChannelApi();
 }
 
 /// Answers the `getApp` call `connectUser` makes on the generated client.

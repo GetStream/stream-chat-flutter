@@ -4789,14 +4789,26 @@ void main() {
       });
     });
 
-    test('`.stopWatching`', () async {
-      when(() => client.stopChannelWatching(channelId, channelType)).thenAnswer((_) async => EmptyResponse());
+    test('Channel.stopWatching stops watching this channel through the client', () async {
+      when(
+        () => client.stopWatchingChannel(channelId, channelType),
+      ).thenAnswer((_) async => const Result.success(null));
 
       final res = await channel.stopWatching();
 
-      expect(res, isNotNull);
+      expect(res.isSuccess, isTrue);
+      verify(() => client.stopWatchingChannel(channelId, channelType)).called(1);
+    });
 
-      verify(() => client.stopChannelWatching(channelId, channelType)).called(1);
+    test('Channel.stopWatching returns the failure without throwing', () async {
+      const error = StreamClientException(message: 'boom');
+      when(
+        () => client.stopWatchingChannel(channelId, channelType),
+      ).thenAnswer((_) async => const Result.failure(error));
+
+      final res = await channel.stopWatching();
+
+      expect(res.exceptionOrNull(), error);
     });
 
     test('Channel.getReplies adds the fetched replies to the thread state', () async {

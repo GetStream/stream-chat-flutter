@@ -17,7 +17,7 @@ onto Stream's OpenAPI-generated API client.
 - [Quick Reference](#quick-reference)
 - [Symbol Map](#symbol-map)
 - [Error Handling](#error-handling)
-    - [Endpoints that still throw](#endpoints-that-still-throw)
+    - [Calls that still throw](#calls-that-still-throw)
     - [Logging](#logging)
     - [Anonymous connections identify as `!anon`](#anonymous-connections-identify-as-anon)
     - [Retry behaviour changed](#retry-behaviour-changed)
@@ -116,7 +116,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**User Custom Data**](#user-custom-data) | `extraData` is `custom` on `User` and `OwnUser`; `name` is nullable and `nameOrId` falls back to the id; the user fields it carried are fields |
 | [**Message Custom Data**](#message-custom-data) | `extraData` is `custom` on `Message`, `Attachment`, `Reaction` and `DraftMessage`; a message's channel id, HTML, markup and deleted reply count, and an attachment's Giphy renditions, are fields |
 | [**Sending Events**](#sending-events) | `sendEvent` takes `type`, `parentId` and `custom` instead of an `Event` and returns a `Result<EventResponse>`; the typing calls, `stopAIResponse` and `KeyStrokeHandler` return a `Result<void>` instead of throwing |
-| [**Channels and Members**](#channels-and-members) | Querying, creating, watching, updating and truncating a channel, its invites and its members, and querying its members, return a `Result` instead of throwing; the invite and member calls answer an `UpdateChannelResponse`, and the channel queries a `ChannelStateResponse`; the data a channel is created or updated with and the members added to it are typed (`CreateChannelData`, `UpdateChannelData`, `ChannelMemberData`); `ChannelState`, `ChannelModel`, `Member` and `PredefinedFilter` no longer decode JSON and compare by value, and the first three's `copyWith` clears a field passed as `null` |
+| [**Channels and Members**](#channels-and-members) | Querying, creating, watching, updating and truncating a channel, its invites and its members, and querying its members, return a `Result` instead of throwing; the invite and member calls answer an `UpdateChannelResponse`, and the channel queries a `ChannelStateResponse`; the data a channel is created or updated with and the members added to it are typed (`CreateChannelData`, `UpdateChannelData`, `ChannelMemberData`); `ChannelState`, `ChannelModel`, `Member` and `PredefinedFilter` no longer decode JSON and compare by value, and the first three's `copyWith` clears a field passed as `null`; `stopChannelWatching` becomes `stopWatchingChannel`; `StreamChatApi`, `StreamHttpClient`, `EmptyResponse` and `ErrorResponse` are removed |
 | [**Channel Truncation**](#channel-truncation) | `ChannelClientState.truncate` truncates the channel instead of emptying the loaded messages, which is now `clearMessages`; `ChatPersistenceClient.truncateChannel` is required |
 | [**Message States**](#message-states) | `MessageState.sending` and `.updating` are factories carrying the request's options; a partial update has its own `partialUpdating` state |
 | [**Real-time Events**](#real-time-events) | `Event` is replaced by one class per event type extending `ChatEvent`, and a custom or unknown type arrives as an `UnknownEvent`; `on<MessageNewEvent>()` filters by class; an event's `extraData` is `custom`; `typingEvents` holds `TypingStartEvent`s; `AITypingState` is an extension type; a custom `ChatPersistenceClient`'s `updateConnectionInfo` takes a `HealthCheckEvent` and `getConnectionInfo` returns an `OwnUser`; the WebSocket connects to `/api/v2/connect` and no longer puts the user token in its address |
@@ -310,6 +310,12 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `StreamChatClient.hideChannel` / `showChannel` / `deleteChannel` → `Future<EmptyResponse>` | `Future<Result<HideChannelResponse>>` / `Future<Result<ShowChannelResponse>>` / `Future<Result<DeleteChannelResponse>>` | `retyped` | Returns a `Result` instead of throwing |
 | `Channel.hide` / `show` / `delete` → `Future<EmptyResponse>` | `Future<Result<HideChannelResponse>>` / `Future<Result<ShowChannelResponse>>` / `Future<Result<DeleteChannelResponse>>` | `retyped` | Returns a `Result` instead of throwing. Calling one before the channel is initialized still throws a `StateError` |
 | `StreamChatApi.channel.hideChannel` / `showChannel` / `deleteChannel` | the `StreamChatClient` methods | `removed` | The endpoints moved to the generated client |
+| `StreamChatClient.stopChannelWatching` → `Future<EmptyResponse>` | `StreamChatClient.stopWatchingChannel` → `Future<Result<void>>` | `renamed` | Returns a `Result` instead of throwing, and carries no value on success |
+| `Channel.stopWatching` → `Future<EmptyResponse>` | `Future<Result<void>>` | `retyped` | Returns a `Result` instead of throwing. Calling it before the channel is initialized still throws a `StateError` |
+| `StreamChatApi.channel` (`ChannelApi`) | `StreamChatClient.stopWatchingChannel` | `removed` | `stopWatching` was its last endpoint |
+| `StreamChatApi`, `StreamChatClient(chatApi:)` | — | `removed` | Every call goes through the generated client. Add interceptors with `chatApiInterceptors` and swap the transport with `httpClientAdapter` |
+| `StreamHttpClient`, `StreamHttpClientOptions` | `StreamChatClient(baseURL:, connectTimeout:, receiveTimeout:)` | `removed` | `kDefaultConnectTimeout` and `kDefaultReceiveTimeout` stay. Send extra headers or query parameters from an interceptor in `chatApiInterceptors` |
+| `EmptyResponse`, `ErrorResponse` | — | `removed` | No call returns them; a failure is a `StreamChatException` |
 | `MemberUpdatePayload(pinned: true).toJson()` / `MemberUpdateType.pinned.name` | `{'pinned': true}` / `'pinned'` | `removed` | Same for `archived`. Or call `pinChannel` / `unpinChannel` / `archiveChannel` / `unarchiveChannel` |
 | `StreamChatClient.markChannelRead` / `markThreadRead` / `markAllRead` → `Future<EmptyResponse>` | `Future<Result<MarkReadResponse>>` | `retyped` | Returns a `Result` instead of throwing |
 | `StreamChatClient.markChannelUnread` / `markChannelUnreadByTimestamp` / `markThreadUnread` → `Future<EmptyResponse>` | `Future<Result<void>>` | `retyped` | Returns a `Result` instead of throwing, and carries no value on success |
@@ -568,27 +574,26 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 
 ## Error Handling
 
-**This is the change that will touch every call site.** API methods will return a `Result<T>` instead of
-throwing, matching the `stream_feeds` SDK. That conversion lands endpoint by endpoint, so what an endpoint does
-today depends on whether it has moved — and for every endpoint that has not, the *type* of failure it throws has
-changed regardless.
+**This is the change that will touch every call site.** API methods return a `Result<T>` instead of throwing,
+matching the `stream_feeds` SDK. The calls that open a connection still throw, but the *type* of failure they throw
+has changed — see [Calls that still throw](#calls-that-still-throw).
 
 **Before:**
 ```dart
 try {
-  final response = await client.queryChannels(filter: filter).first;
-  print(response);
+  final channels = await client.queryChannelsOnline(filter: filter);
+  print(channels);
 } on StreamChatNetworkError catch (error) {
   print(error.message);
 }
 ```
 
-**After**, once the endpoint you are calling has moved — the shape, not a call you can make today:
+**After:**
 ```dart
-final result = await client.someMigratedCall();
+final result = await client.queryChannelsOnline(filter: filter);
 
 result.fold(
-  onSuccess: (response) => print(response),
+  onSuccess: (channels) => print(channels),
   onFailure: (error, stackTrace) => print(error),
 );
 ```
@@ -601,22 +606,25 @@ If you want the old behaviour at a call site while you migrate incrementally, `g
 underlying error:
 
 ```dart
-final response = (await client.someMigratedCall()).getOrThrow();
+final channels = (await client.queryChannelsOnline(filter: filter)).getOrThrow();
 ```
 
-### Endpoints that still throw
+### Calls that still throw
 
-`Result` arrives feature by feature. Until a given endpoint has migrated it still **throws** — but it throws a
-`StreamChatException` now, not a `StreamChatNetworkError`. So during the v11 betas both call styles are live, and
-both report the same four kinds:
+Every API call returns a `Result`, with one group of exceptions: the calls that open a connection —
+`connectUser`, `connectUserWithProvider`, `connectAnonymousUser`, `connectGuestUser` and `openConnection` — still
+**throw**, and what they throw is a `StreamChatException` now, not a `StreamChatNetworkError`. Both styles report
+the same four kinds. A few calls report failures their own way: `queryChannels` and `queryChannelsWithResult` emit
+them as errors on their stream, `sync` never throws and logs a catch-up that failed, and a misuse such as
+`queryChannelsOnline` with no connected user throws a `StateError`.
 
 ```dart
-// A migrated endpoint returns a Result.
-final result = await client.someMigratedCall();
+// An API call returns a Result.
+final result = await channel.stopWatching();
 
-// One that has not migrated still throws — the type is what changed.
+// Connecting still throws — the type is what changed.
 try {
-  await channel.stopWatching();
+  await client.connectUser(user, token);
 } on StreamChatException catch (error) {
   print(error.message);
 }
@@ -1747,8 +1755,8 @@ covers `StreamChatClient.queryChannel`, `watchChannel`, `createChannel`, `queryC
 `removeChannelMembers` and `inviteChannelMembers`, and `Channel.query`, `watch`, `create`, `update`, `truncate`,
 `queryMembers`, `acceptInvite`, `rejectInvite`, `addMembers`, `removeMembers` and `inviteMembers`. A `try`/`catch`
 around one still compiles, but no longer catches a failed call: read the returned `Result` instead.
-`queryChannelsOnline` still throws a `StateError` when no user is connected, `queryChannels` still reports a failure
-as an error on its stream, and `stopWatching` still throws.
+`queryChannelsOnline` still throws a `StateError` when no user is connected, and `queryChannels` still reports a
+failure as an error on its stream.
 
 ```dart
 // v10
@@ -1853,9 +1861,27 @@ and `queryAfterMessage` answer a `Result<ChannelState>`; `loadChannelAtMessage`,
 `StreamChannelListController.getChannel` answers a `Result<Channel>` and `leaveChannel` a
 `Result<UpdateChannelResponse>`.
 
+**`stopChannelWatching` becomes `stopWatchingChannel`, and it and `Channel.stopWatching` return a `Result<void>`
+instead of throwing.** The connection stops receiving the channel's events; membership is unaffected.
+
+```dart
+// v10
+await client.stopChannelWatching(channelId, channelType);
+
+// v11
+final result = await client.stopWatchingChannel(channelId, channelType);
+```
+
 **`StreamChatApi.channel.queryChannel`, `queryChannels`, `updateChannel`, `acceptChannelInvite`,
 `rejectChannelInvite`, `inviteChannelMembers`, `addMembers`, `removeMembers` and `truncateChannel`, and
 `StreamChatApi.general.queryMembers`, are removed.** Call them on `StreamChatClient`.
+
+**The hand-written HTTP layer is removed: `StreamChatApi`, `StreamHttpClient`, `StreamHttpClientOptions`,
+`EmptyResponse` and `ErrorResponse`, and `StreamChatClient`'s `chatApi:` parameter.** Every call goes through the
+client's own HTTP stack now. Configure it on `StreamChatClient`: `baseURL`, `connectTimeout` and `receiveTimeout` for
+what `StreamHttpClientOptions` held, `chatApiInterceptors` to add interceptors (they take the place of the default
+logging interceptor), and `httpClientAdapter` to swap the transport. A test that injected a fake `chatApi` stubs the
+HTTP layer through `httpClientAdapter` instead.
 
 > **Why:** the endpoints moved onto the generated client, which returns a `Result` for every call. The invite and
 > member calls share one API response, so they answer one type. The public models stop being wire shapes, so the

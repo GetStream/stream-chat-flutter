@@ -7,9 +7,8 @@ import '../utils.dart';
 import '../ws/fake_chat_server.dart';
 
 // Every request made over an open connection has to name it, or the API refuses anything that
-// watches or reports presence. Nothing else in this package's tests reaches the real interceptor
-// chain — they all inject a mocked `chatApi` — so the wiring between the client and its HTTP
-// client is only covered here.
+// watches or reports presence. Most of this package's tests inject a mocked `defaultApi` and
+// never reach the real interceptor chain, so the connection-id wiring is covered here.
 void main() {
   setUpAll(() => registerFallbackValue(RequestOptions()));
 
