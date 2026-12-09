@@ -69,6 +69,22 @@ void main() {
             ),
           ),
       ),
+      mentionedChannel: true,
+      mentionedGroupIds: const ['testGroupId1', 'testGroupId2'],
+      mentionedGroups: [
+        jsonEncode({
+          'created_at': '2024-01-02T00:00:00.000Z',
+          'description': 'The engineers',
+          'id': 'testGroupId1',
+          'members': [
+            {'created_at': '2024-01-03T00:00:00.000Z', 'group_id': 'testGroupId1', 'is_admin': true, 'user_id': 'u1'},
+          ],
+          'name': 'Engineering',
+          'updated_at': '2024-01-04T00:00:00.000Z',
+        }),
+      ],
+      mentionedHere: false,
+      mentionedRoles: const ['admin', 'moderator'],
       mentionedUsers: [
         jsonEncode(User(id: 'testuser')),
       ],
@@ -117,6 +133,22 @@ void main() {
     expect(message.remoteCreatedAt, isSameDateAs(entity.remoteCreatedAt));
     expect(message.shadowed, entity.shadowed);
     expect(message.showInChannel, entity.showInChannel);
+    expect(message.mentionedChannel, entity.mentionedChannel);
+    expect(message.mentionedGroupIds, entity.mentionedGroupIds);
+    expect(message.mentionedGroups, [
+      UserGroup(
+        createdAt: DateTime.utc(2024, 1, 2),
+        description: 'The engineers',
+        id: 'testGroupId1',
+        members: [
+          UserGroupMember(createdAt: DateTime.utc(2024, 1, 3), groupId: 'testGroupId1', isAdmin: true, userId: 'u1'),
+        ],
+        name: 'Engineering',
+        updatedAt: DateTime.utc(2024, 1, 4),
+      ),
+    ]);
+    expect(message.mentionedHere, entity.mentionedHere);
+    expect(message.mentionedRoles, entity.mentionedRoles);
     for (var i = 0; i < message.mentionedUsers.length; i++) {
       final entityMentionedUser = User.fromJson(jsonDecode(entity.mentionedUsers[i]));
       expect(message.mentionedUsers[i].id, entityMentionedUser.id);
@@ -203,6 +235,22 @@ void main() {
       shadowed: math.Random().nextBool(),
       showInChannel: math.Random().nextBool(),
       replyCount: 33,
+      mentionedChannel: true,
+      mentionedGroupIds: const ['testGroupId1', 'testGroupId2'],
+      mentionedGroups: [
+        UserGroup(
+          createdAt: DateTime.utc(2024, 1, 2),
+          description: 'The engineers',
+          id: 'testGroupId1',
+          members: [
+            UserGroupMember(createdAt: DateTime.utc(2024, 1, 3), groupId: 'testGroupId1', isAdmin: true, userId: 'u1'),
+          ],
+          name: 'Engineering',
+          updatedAt: DateTime.utc(2024, 1, 4),
+        ),
+      ],
+      mentionedHere: false,
+      mentionedRoles: const ['admin', 'moderator'],
       mentionedUsers: [
         User(id: 'testuser'),
       ],
@@ -258,6 +306,22 @@ void main() {
     expect(entity.shadowed, message.shadowed);
     expect(entity.showInChannel, message.showInChannel);
     expect(entity.replyCount, message.replyCount);
+    expect(entity.mentionedChannel, message.mentionedChannel);
+    expect(entity.mentionedGroupIds, message.mentionedGroupIds);
+    expect(entity.mentionedGroups?.map(jsonDecode), [
+      {
+        'created_at': '2024-01-02T00:00:00.000Z',
+        'description': 'The engineers',
+        'id': 'testGroupId1',
+        'members': [
+          {'created_at': '2024-01-03T00:00:00.000Z', 'group_id': 'testGroupId1', 'is_admin': true, 'user_id': 'u1'},
+        ],
+        'name': 'Engineering',
+        'updated_at': '2024-01-04T00:00:00.000Z',
+      },
+    ]);
+    expect(entity.mentionedHere, message.mentionedHere);
+    expect(entity.mentionedRoles, message.mentionedRoles);
     expect(entity.mentionedUsers, message.mentionedUsers.map(jsonEncode).toList());
     expect(entity.state, jsonEncode(message.state));
     expect(entity.localUpdatedAt, isSameDateAs(message.localUpdatedAt));
