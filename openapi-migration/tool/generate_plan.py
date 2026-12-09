@@ -1272,13 +1272,14 @@ GROUPS = [
               `master` that brought it in had left messages loaded through the generated client without their
               transcripts.
             - **`transcribeMessage` on `StreamChatClient` and `Channel` returns
-              `Result<TranscribeMessageResponse>`.** The generated response carries only `duration`, but it is
-              `TranscribeMessageResponse` rather than the shared `DurationResponse`, so it keeps an envelope that
-              can gain fields without a break. It routes through a new `MessagesRepository`, and
+              `Result<TranscribeMessageResponse>`.** The response carries `duration` and the message, which
+              the spec requires, so `message` is non-nullable. It routes through a new `MessagesRepository`, and
               `MessageApi.transcribeMessage` is deleted.
             - **`Channel.transcribeMessage` keeps its optimistic state.** It marks the recordings without a
               transcript pending before the request and puts the message back when the result is a `Failure`,
-              branching on the `Result` instead of catching.
+              branching on the `Result` instead of catching. On `Success` it applies the returned message, as
+              `master`'s #3311 does, unless a recording in it is still pending: a pending one keeps getting its
+              transcript from `message.updated`, which may already have arrived.
             - **The v2 route is the v1 handler.** `lib/chat/routes.go` mounts `TranscribeMessage` once; it is
               gated by the app's `VoiceTranscription` feature on both paths, so the switch changes who can call it
               for no one.

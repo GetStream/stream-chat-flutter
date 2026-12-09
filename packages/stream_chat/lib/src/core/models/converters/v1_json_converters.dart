@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'package:stream_core/stream_core.dart' show StreamDateTimeConverter;
 
 import '../../util/serializer.dart';
+import '../../util/transcript_decoding.dart';
 import '../action.dart';
 import '../attachment_transcript.dart';
 import '../channel_model.dart';
@@ -71,10 +72,7 @@ class AttachmentTranscriptV1JsonConverter implements JsonConverter<AttachmentTra
     final languages = json['languages'] as List<dynamic>? ?? const [];
 
     return AttachmentTranscript(
-      status: switch (status) {
-        String() => TranscriptStatus(status),
-        null => error == null ? .completed : .failed,
-      },
+      status: decodeTranscriptStatus(status, error),
       text: json['text'] as String?,
       languages: [
         for (final language in languages.cast<Map<String, dynamic>>())

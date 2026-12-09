@@ -46,6 +46,42 @@ void main() {
 
     expect(res.exceptionOrNull(), error);
   });
+
+  test('StreamChatClient.transcribeMessage reads a transcript with no status as final', () async {
+    final defaultApi = MockDefaultApi();
+    when(() => defaultApi.transcribeMessage(id: 'message-id')).thenAnswer(
+      (_) async => Result.success(
+        api.TranscribeMessageResponse(
+          duration: '0.01ms',
+          message: generatedLeafMessage('message-id').copyWith(
+            attachments: const [
+              api.Attachment(
+                custom: {},
+                voiceTranscript: api.AttachmentTranscriptResponse(
+                  text: 'Hello',
+                ),
+              ),
+              api.Attachment(
+                custom: {},
+                voiceTranscript: api.AttachmentTranscriptResponse(
+                  error: 'boom',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final client = _client(defaultApi);
+
+    final res = await client.transcribeMessage('message-id');
+
+    final attachments = res.getOrThrow().message.attachments;
+    expect(
+      attachments.map((it) => it.voiceTranscript?.status),
+      [TranscriptStatus.completed, TranscriptStatus.failed],
+    );
+  });
 }
 
 StreamChatClient _client(api.DefaultApi defaultApi) {

@@ -3,6 +3,7 @@ import '../../core/models/action.dart';
 import '../../core/models/attachment.dart';
 import '../../core/models/attachment_file.dart';
 import '../../core/models/attachment_transcript.dart';
+import '../../core/util/transcript_decoding.dart';
 
 // TODO(openapi-migration): re-point these mappers in group 10.
 
@@ -59,7 +60,7 @@ extension AttachmentTranscriptResponseMapper on api.AttachmentTranscriptResponse
   /// A transcript with no status is failed when it carries an error, and
   /// completed otherwise.
   AttachmentTranscript toModel() => AttachmentTranscript(
-    status: _transcriptStatus(status, error),
+    status: decodeTranscriptStatus(status, error),
     text: text,
     languages: [...?languages?.map((language) => language.toModel())],
     error: error == null ? null : TranscriptError(error!),
@@ -70,11 +71,4 @@ extension AttachmentTranscriptResponseMapper on api.AttachmentTranscriptResponse
 extension TranscriptLanguageResponseMapper on api.TranscriptLanguageResponse {
   /// Converts this language into a [TranscriptLanguage].
   TranscriptLanguage toModel() => TranscriptLanguage(code: code);
-}
-
-// A transcript with no status is failed when it carries an error, and
-// completed otherwise.
-TranscriptStatus _transcriptStatus(String? status, String? error) {
-  if (status != null) return TranscriptStatus(status);
-  return error == null ? .completed : .failed;
 }

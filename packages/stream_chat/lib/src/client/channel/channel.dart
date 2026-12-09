@@ -2306,19 +2306,19 @@ class Channel {
 
     final result = await _client.transcribeMessage(messageId);
 
-    return result
-        .onSuccess((response) {
-          final transcribed = response.message;
-          final isPending = transcribed.attachments.any(
-            (it) => it.voiceTranscript?.isPending ?? false,
-          );
-          // A pending result could overwrite a transcript that arrived first.
-          if (!isPending) state?.updateMessage(transcribed, upsert: false);
-        })
-        .onFailure((_, _) {
-          // Reset the message if the request fails.
-          state?.replaceMessage(message);
-        });
+    result
+      ..onSuccess((response) {
+        final transcribed = response.message;
+        final isPending = transcribed.attachments.any(
+          (it) => it.voiceTranscript?.isPending ?? false,
+        );
+        // A pending result could overwrite a transcript that arrived first.
+        if (!isPending) state?.updateMessage(transcribed, upsert: false);
+      })
+      // Reset the message if the request fails.
+      ..onFailure((_, _) => state?.replaceMessage(message));
+
+    return result;
   }
 
   /// Creates a new channel.
