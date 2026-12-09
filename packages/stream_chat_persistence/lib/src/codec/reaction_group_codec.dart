@@ -2,7 +2,7 @@ import 'package:stream_chat/stream_chat.dart';
 
 /// Writes a [ReactionGroup] in the format the local database stores.
 extension ReactionGroupData on ReactionGroup {
-  /// Serializes this group.
+  /// Serializes this group's count, score sum and first and last dates.
   Map<String, Object?> toData() => {
     'count': count,
     'sum_scores': sumScores,

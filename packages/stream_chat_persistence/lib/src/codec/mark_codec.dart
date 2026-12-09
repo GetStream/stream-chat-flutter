@@ -21,7 +21,7 @@ MarkGroup markGroupFromData(Map<String, Object?> data) => MarkGroup(
 
 /// Writes a [MessageMarker] in the format the local database stores.
 extension MessageMarkerData on MessageMarker {
-  /// Serializes this marker.
+  /// Serializes who marked the message and when.
   Map<String, Object?> toData() => {
     'user_id': userId,
     'created_at': createdAt.toIso8601String(),
@@ -36,7 +36,7 @@ MessageMarker messageMarkerFromData(Map<String, Object?> data) => MessageMarker(
 
 /// Writes an [OwnMark] in the format the local database stores.
 extension OwnMarkData on OwnMark {
-  /// Serializes this mark.
+  /// Serializes the mark's type and when it was put.
   Map<String, Object?> toData() => {
     'type': type,
     'created_at': createdAt.toIso8601String(),

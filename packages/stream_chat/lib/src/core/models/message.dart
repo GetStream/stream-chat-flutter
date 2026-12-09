@@ -206,8 +206,7 @@ class Message with _$Message {
 
   /// Indicates when the message was created.
   ///
-  /// Returns the latest between [localCreatedAt] and [remoteCreatedAt].
-  /// If both are null, returns [DateTime.now].
+  /// It is [remoteCreatedAt] once known, else [localCreatedAt], else now.
   DateTime get createdAt => remoteCreatedAt ?? localCreatedAt ?? DateTime.now();
 
   /// Indicates when the message was created locally.
@@ -220,8 +219,8 @@ class Message with _$Message {
 
   /// Indicates when the message was updated last time.
   ///
-  /// Returns the latest between [localUpdatedAt] and [remoteUpdatedAt].
-  /// If both are null, returns [createdAt].
+  /// It is [remoteUpdatedAt] once known, else [localUpdatedAt], else
+  /// [createdAt].
   DateTime get updatedAt => remoteUpdatedAt ?? localUpdatedAt ?? createdAt;
 
   /// Indicates when the message was updated locally.
@@ -234,7 +233,8 @@ class Message with _$Message {
 
   /// Indicates when the message was deleted.
   ///
-  /// Returns the latest between [localDeletedAt] and [remoteDeletedAt].
+  /// It is [remoteDeletedAt] once known, else [localDeletedAt], or null for a
+  /// message that was not deleted.
   DateTime? get deletedAt => remoteDeletedAt ?? localDeletedAt;
 
   /// Reserved field indicating when the message text was edited.

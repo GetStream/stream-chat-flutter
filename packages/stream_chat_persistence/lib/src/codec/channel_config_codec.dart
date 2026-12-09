@@ -82,7 +82,7 @@ ChannelConfig channelConfigFromData(Map<String, Object?> data) => ChannelConfig(
 
 /// Writes a [Command] in the format the local database stores.
 extension CommandData on Command {
-  /// Serializes this command.
+  /// Serializes this command's name, description, arguments and set.
   Map<String, Object?> toData() => {
     'name': name,
     'description': description,

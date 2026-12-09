@@ -34,7 +34,8 @@ UserGroup userGroupFromData(Map<String, Object?> data) => UserGroup(
 
 /// Writes a [UserGroupMember] in the format the local database stores.
 extension UserGroupMemberData on UserGroupMember {
-  /// Serializes this member.
+  /// Serializes this membership: the group, the user, whether they are an
+  /// admin and when they joined.
   Map<String, Object?> toData() => {
     'created_at': createdAt.toIso8601String(),
     'group_id': groupId,
