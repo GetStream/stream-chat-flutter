@@ -33,6 +33,7 @@ generated operations in scope, the decisions that group has to make, its risks, 
 | [19](19-user-blocking.md) | User Blocking — split out of 09 | 0 | 3 | ☑ |
 | [20](20-user-updates.md) | User Updates — split out of 09 | 0 | 2 | ☑ |
 | [21](21-custom-data.md) | Custom Data Check — no model still says `extraData` | — | — | ☐ |
+| [22](22-voice-transcription.md) | Voice Transcription — split out of 10 | 0 | 1 | ☑ |
 
 **Coverage:** 47 hand-written methods across 8 files, and all 129 generated operations, each claimed by exactly
 one group. Verified mechanically — see [Keeping this plan honest](#keeping-this-plan-honest).
@@ -230,6 +231,9 @@ surfaces before it reaches `Message` and `ChannelState`:
   SDK.
 - **09** is last. Every group before it maps users through `users_mapper.dart` onto today's `User`; 09 migrates the
   user endpoints and restructures `User` and `OwnUser` themselves, when every parent that embeds them has moved.
+- **22** is voice message transcription, split out of 10. It arrived from `master` after the plan was drawn up,
+  with the request, the attachment's transcript and the channel flag that enables it, and moved in one piece
+  so messages loaded through the generated client keep their transcripts.
 - **21** checks the custom data once every group has run: each model's custom data is named `custom` and is the
   wire's `custom`, with no mapper filtering it and no typed field parked in it. Each group does that for the
   models it maps, persistence columns included (polls went first), so 21 renames nothing; a model it finds

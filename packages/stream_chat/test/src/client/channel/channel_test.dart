@@ -142,7 +142,9 @@ void main() {
 
     test('requests a transcript before the channel is initialized', () async {
       final message = Message(id: 'voice-note');
-      when(() => client.transcribeMessage(message.id)).thenAnswer((_) async => TranscribeMessageResponse());
+      when(
+        () => client.transcribeMessage(message.id),
+      ).thenAnswer((_) async => _transcribeResult(message));
 
       await channel.transcribeMessage(message);
 
@@ -4663,9 +4665,19 @@ void main() {
         return [...?storedMessage(id)?.attachments.map((it) => it.voiceTranscript)];
       }
 
+      // The message as the request returns it, with its recording without a
+      // transcript now being transcribed.
+      final requested = message.copyWith(
+        attachments: [
+          message.attachments[0].copyWith(voiceTranscript: pending),
+          message.attachments[1],
+          message.attachments[2],
+        ],
+      );
+
       test('marks the recordings without a transcript as pending', () async {
         channel.state!.updateMessage(message);
-        final request = Completer<TranscribeMessageResponse>();
+        final request = Completer<Result<TranscribeMessageResponse>>();
         when(() => client.transcribeMessage(message.id)).thenAnswer(
           (_) => request.future,
         );
@@ -4674,22 +4686,22 @@ void main() {
 
         expect(transcriptsInState(message.id), [pending, transcribed, null]);
 
-        request.complete(TranscribeMessageResponse());
+        request.complete(_transcribeResult(requested));
         await response;
 
+        expect(transcriptsInState(message.id), [pending, transcribed, null]);
         verify(() => client.transcribeMessage(message.id)).called(1);
       });
 
       test('clears the pending transcripts if the request fails', () async {
         channel.state!.updateMessage(message);
-        when(() => client.transcribeMessage(message.id)).thenThrow(
-          apiException(),
+        when(() => client.transcribeMessage(message.id)).thenAnswer(
+          (_) async => Result.failure(apiException()),
         );
 
-        await expectLater(
-          channel.transcribeMessage(message),
-          throwsA(isA<StreamApiException>()),
-        );
+        final result = await channel.transcribeMessage(message);
+
+        expect(result.exceptionOrNull(), isA<StreamApiException>());
 
         expect(transcriptsInState(message.id), [null, transcribed, null]);
       });
@@ -4697,7 +4709,7 @@ void main() {
       test('marks the recordings of a loaded thread reply as pending', () async {
         final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
         channel.state!.updateMessage(reply);
-        final request = Completer<TranscribeMessageResponse>();
+        final request = Completer<Result<TranscribeMessageResponse>>();
         when(() => client.transcribeMessage(reply.id)).thenAnswer(
           (_) => request.future,
         );
@@ -4706,28 +4718,31 @@ void main() {
 
         expect(transcriptsInState(reply.id), [pending, transcribed, null]);
 
-        request.complete(TranscribeMessageResponse());
+        request.complete(
+          _transcribeResult(
+            requested.copyWith(id: 'reply-id', parentId: 'parent-id'),
+          ),
+        );
         await response;
       });
 
       test('clears the pending transcripts of a thread reply if the request fails', () async {
         final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
         channel.state!.updateMessage(reply);
-        when(() => client.transcribeMessage(reply.id)).thenThrow(
-          apiException(),
+        when(() => client.transcribeMessage(reply.id)).thenAnswer(
+          (_) async => Result.failure(apiException()),
         );
 
-        await expectLater(
-          channel.transcribeMessage(reply),
-          throwsA(isA<StreamApiException>()),
-        );
+        final result = await channel.transcribeMessage(reply);
+
+        expect(result.exceptionOrNull(), isA<StreamApiException>());
 
         expect(transcriptsInState(reply.id), [null, transcribed, null]);
       });
 
       test('does not add a message that is not loaded', () async {
         when(() => client.transcribeMessage(message.id)).thenAnswer(
-          (_) async => TranscribeMessageResponse(),
+          (_) async => _transcribeResult(requested),
         );
 
         await channel.transcribeMessage(message);
@@ -4737,14 +4752,13 @@ void main() {
       });
 
       test('does not add a message that is not loaded if the request fails', () async {
-        when(() => client.transcribeMessage(message.id)).thenThrow(
-          apiException(),
+        when(() => client.transcribeMessage(message.id)).thenAnswer(
+          (_) async => Result.failure(apiException()),
         );
 
-        await expectLater(
-          channel.transcribeMessage(message),
-          throwsA(isA<StreamApiException>()),
-        );
+        final result = await channel.transcribeMessage(message);
+
+        expect(result.exceptionOrNull(), isA<StreamApiException>());
 
         expect(storedMessage(message.id), isNull);
       });
@@ -4753,7 +4767,7 @@ void main() {
         final done = message.copyWith(attachments: [message.attachments[1]]);
         channel.state!.updateMessage(done);
         when(() => client.transcribeMessage(done.id)).thenAnswer(
-          (_) async => TranscribeMessageResponse(),
+          (_) async => _transcribeResult(done),
         );
 
         await channel.transcribeMessage(done);
@@ -4763,13 +4777,17 @@ void main() {
       });
 
       test('applies a transcript the request returns that this device missed', () async {
-        final missed = message.copyWith(attachments: [message.attachments.first]);
+        final missed = message.copyWith(
+          attachments: [message.attachments.first],
+        );
         channel.state!.updateMessage(missed);
         final returned = missed.copyWith(
-          attachments: [missed.attachments.first.copyWith(voiceTranscript: transcribed)],
+          attachments: [
+            missed.attachments.first.copyWith(voiceTranscript: transcribed),
+          ],
         );
         when(() => client.transcribeMessage(missed.id)).thenAnswer(
-          (_) async => TranscribeMessageResponse()..message = returned,
+          (_) async => _transcribeResult(returned),
         );
 
         await channel.transcribeMessage(missed);
@@ -4778,18 +4796,24 @@ void main() {
       });
 
       test('keeps a transcript that arrived before the request returned it pending', () async {
-        final queued = message.copyWith(attachments: [message.attachments.first]);
+        final queued = message.copyWith(
+          attachments: [message.attachments.first],
+        );
         channel.state!.updateMessage(queued);
         final finished = queued.copyWith(
-          attachments: [queued.attachments.first.copyWith(voiceTranscript: transcribed)],
+          attachments: [
+            queued.attachments.first.copyWith(voiceTranscript: transcribed),
+          ],
         );
         final returned = queued.copyWith(
-          attachments: [queued.attachments.first.copyWith(voiceTranscript: pending)],
+          attachments: [
+            queued.attachments.first.copyWith(voiceTranscript: pending),
+          ],
         );
         when(() => client.transcribeMessage(queued.id)).thenAnswer((_) async {
           // The transcript arrives with message.updated before the response.
           channel.state!.updateMessage(finished);
-          return TranscribeMessageResponse()..message = returned;
+          return _transcribeResult(returned);
         });
 
         await channel.transcribeMessage(queued);
@@ -7326,4 +7350,10 @@ void main() {
       });
     });
   });
+}
+
+Result<TranscribeMessageResponse> _transcribeResult(Message message) {
+  return Result.success(
+    TranscribeMessageResponse(duration: '0.01ms', message: message),
+  );
 }

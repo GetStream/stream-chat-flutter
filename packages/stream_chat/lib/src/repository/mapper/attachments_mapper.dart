@@ -2,6 +2,8 @@ import '../../../open_api/api.dart' as api;
 import '../../core/models/action.dart';
 import '../../core/models/attachment.dart';
 import '../../core/models/attachment_file.dart';
+import '../../core/models/attachment_transcript.dart';
+import '../../core/util/transcript_decoding.dart';
 
 // TODO(openapi-migration): re-point these mappers in group 10.
 
@@ -32,6 +34,7 @@ extension AttachmentMapper on api.Attachment {
     actions: actions?.map((action) => action.toModel()).toList() ?? const [],
     originalWidth: originalWidth,
     originalHeight: originalHeight,
+    voiceTranscript: voiceTranscript?.toModel(),
     custom: custom,
     giphy: giphy?.toJson(),
     uploadState: const UploadState.success(),
@@ -48,4 +51,24 @@ extension ActionMapper on api.Action {
     type: type,
     value: value,
   );
+}
+
+/// Maps an [api.AttachmentTranscriptResponse] to an [AttachmentTranscript].
+extension AttachmentTranscriptResponseMapper on api.AttachmentTranscriptResponse {
+  /// Converts this transcript into an [AttachmentTranscript].
+  ///
+  /// A transcript with no status is failed when it carries an error, and
+  /// completed otherwise.
+  AttachmentTranscript toModel() => AttachmentTranscript(
+    status: decodeTranscriptStatus(status, error),
+    text: text,
+    languages: [...?languages?.map((language) => language.toModel())],
+    error: error == null ? null : TranscriptError(error!),
+  );
+}
+
+/// Maps an [api.TranscriptLanguageResponse] to a [TranscriptLanguage].
+extension TranscriptLanguageResponseMapper on api.TranscriptLanguageResponse {
+  /// Converts this language into a [TranscriptLanguage].
+  TranscriptLanguage toModel() => TranscriptLanguage(code: code);
 }

@@ -3942,21 +3942,6 @@ void main() {
       verifyNoMoreInteractions(fakeChatApi.message);
     });
 
-    test('transcribeMessage forwards the message id to the message API', () async {
-      const messageId = 'test-message-id';
-
-      when(() => fakeChatApi.message.transcribeMessage(messageId)).thenAnswer(
-        (_) async => TranscribeMessageResponse(),
-      );
-
-      final res = await client.transcribeMessage(messageId);
-
-      expect(res, isA<TranscribeMessageResponse>());
-
-      verify(() => fakeChatApi.message.transcribeMessage(messageId)).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
-    });
-
     test('`.partialUpdateMessage`', () async {
       const messageId = 'test-message-id';
       final message = Message(id: messageId);

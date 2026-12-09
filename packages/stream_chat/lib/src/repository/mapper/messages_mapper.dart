@@ -2,6 +2,7 @@ import '../../../open_api/api.dart' as api;
 import '../../core/models/message.dart';
 import '../../core/models/message_mark.dart';
 import '../../core/models/moderation.dart';
+import '../../core/models/response/transcribe_message_response.dart';
 import '../../core/util/message_decoding.dart';
 import 'attachments_mapper.dart';
 import 'drafts_mapper.dart';
@@ -87,5 +88,14 @@ extension ModerationV2ResponseMapper on api.ModerationV2Response {
     blocklistMatched: blocklistMatched,
     semanticFilterMatched: semanticFilterMatched,
     platformCircumvented: platformCircumvented ?? false,
+  );
+}
+
+/// Maps an [api.TranscribeMessageResponse] to a [TranscribeMessageResponse].
+extension TranscribeMessageResponseMapper on api.TranscribeMessageResponse {
+  /// Converts this response into a [TranscribeMessageResponse].
+  TranscribeMessageResponse toModel() => TranscribeMessageResponse(
+    duration: duration,
+    message: message.toModel(),
   );
 }

@@ -99,7 +99,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Read Receipts**](#read-receipts) | Marking read, unread and delivered return a `Result` instead of throwing; `ChannelDeliveryReporter`'s callback returns a `Result` |
 | [**Unread Counts**](#unread-counts) | `getUnreadCount` returns a `Result<GetUnreadCountResponse>` instead of throwing; the response and its `UnreadCounts*` models lose their JSON codecs and compare by value |
 | [**User Blocking**](#user-blocking) | `blockUser`, `unblockUser` and `getBlockedUsers` (was `queryBlockedUsers`) return a `Result` instead of throwing; their responses are renamed `BlockUserResponse` and `GetBlockedUsersResponse`, `unblockUser` answers a new `UnblockUserResponse`, and `UserBlock`'s fields are all non-nullable |
-| [**Messages**](#messages) | `Moderation`, `ReactionGroup`, `Action`, `Reaction` and `Location` no longer decode from or encode to JSON; `Action` compares by value |
+| [**Messages**](#messages) | `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `AttachmentTranscript` no longer decode from or encode to JSON; `Action` compares by value; `transcribeMessage` returns a `Result` |
 | [**User Updates**](#user-updates) | `updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing; `partialUpdateUser(s)` becomes `updateUserPartial` / `updateUsersPartial` and `PartialUpdateUserRequest` becomes `UpdateUserPartialRequest`; `updateUser` no longer sends `role`, `teams` or `teamsRole`, and the returned users no longer carry their private fields in `extraData` |
 | [**Channel and Member Custom Data**](#channel-and-member-custom-data) | `extraData` is `custom` on `ChannelModel`, `Member` and `Channel`; the channel and member flags it carried are fields |
 | [**User Custom Data**](#user-custom-data) | `extraData` is `custom` on `User` and `OwnUser`; `name` is nullable and `nameOrId` falls back to the id; the user fields it carried are fields |
@@ -366,6 +366,13 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `MessageReminder.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages and events still read reminders |
 | `MessageReminder extends Equatable`, `MessageReminder.props` | `MessageReminder` (value `==`) | `removed` | Equality and `merge` are unchanged; `props` is gone and `MessageReminder` is no longer an `Equatable` |
 | `Location.copyWith` / `MessageReminder.copyWith` / `Reaction.copyWith` / `ReactionGroup.copyWith` keeping a field passed as `null` | `copyWith` that clears a field passed as `null` | `retyped` | `null` clears a nullable field and resets `createdAt`, `updatedAt`, `firstReactionAt` and `lastReactionAt` to now; `MessageReminder.remindAt` already cleared |
+| `AttachmentTranscript.fromJson` / `toJson`, `TranscriptLanguage.fromJson` / `toJson` | — | `removed` | Plain classes; construct them directly. `Attachment.fromJson` and `toJson` still read and write a recording's transcript |
+| `AttachmentTranscript` / `TranscriptLanguage extends Equatable`, `props` | value `==`, plus `copyWith` | `removed` | Equality is unchanged; `props` is gone and neither is an `Equatable` |
+| `StreamChatClient.transcribeMessage` / `Channel.transcribeMessage` → `Future<TranscribeMessageResponse>` | `Future<Result<TranscribeMessageResponse>>` | `retyped` | Returns a `Result` instead of throwing. `Channel.transcribeMessage` still puts the message back when the request fails |
+| `TranscribeMessageResponse()..message = …` and its other setters | `TranscribeMessageResponse(duration: …, message: …)` | `retyped` | A plain class with a const constructor and final fields, compared by value, with `copyWith` |
+| `TranscribeMessageResponse.fromJson` | — | `removed` | Construct the response directly |
+| `TranscribeMessageResponse.duration` (`String?`) / `message` (`Message?`) | `String` / `Message` | `retyped` | Always present; drop any `!`, `?.` or null check |
+| `StreamChatApi.message.transcribeMessage` | `StreamChatClient.transcribeMessage` | `removed` | The endpoint moved to the generated client |
 | `StreamChatApi.reminders` (`RemindersApi`) | `StreamChatClient` reminder methods | `removed` | The endpoints moved to the generated client |
 | `Message.extraData` / `Attachment.extraData` / `Reaction.extraData` / `DraftMessage.extraData` | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` | `renamed` | The wire's name for it; also the constructor and `copyWith` arguments |
 | `Channel.sendStaticLocation(extraData: …)` / `startLiveLocationSharing(extraData: …)` | `sendStaticLocation(custom: …)` / `startLiveLocationSharing(custom: …)` | `renamed` | The message's custom data |
@@ -1516,6 +1523,28 @@ holding them follows suit.
 `Equatable`; equality is unchanged, as is `Reaction.merge`. Messages, events, channel states, `sendReaction` and
 the live location calls still carry them as before. `copyWith` on `Reaction`, `Location` and `ReactionGroup` clears
 a nullable field passed as `null` and resets a date passed as `null` to now.
+
+**`AttachmentTranscript` and `TranscriptLanguage` are plain classes.** Neither decodes from or encodes to JSON any
+more, and neither is an `Equatable`: equality is unchanged, `props` is gone, and both gain `copyWith`. A recording
+still carries its transcript in `Attachment.voiceTranscript`, read from the API and the offline database as before.
+
+**`transcribeMessage` returns a `Result`.** On `StreamChatClient` and `Channel` it answers a
+`Result<TranscribeMessageResponse>`, and a failure arrives as a `Failure` rather than a thrown exception. The
+response is immutable, and its `message` is always there. `Channel.transcribeMessage` still marks the recordings
+pending right away and puts the message back when the request fails.
+
+```dart
+// v10
+try {
+  await channel.transcribeMessage(message);
+} on StreamChatError catch (e) {
+  report(e);
+}
+
+// v11
+final result = await channel.transcribeMessage(message);
+if (result case Failure(:final error)) report(error);
+```
 
 ```dart
 // v10

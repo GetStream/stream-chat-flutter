@@ -72,10 +72,12 @@ void main() {
     when(
       () => channel.transcribeMessage(any()),
     ).thenAnswer(
-      (_) async => throw const StreamApiException(
-        code: StreamErrorCode.internalError,
-        message: 'internal error',
-        statusCode: 500,
+      (_) async => const Result.failure(
+        StreamApiException(
+          code: StreamErrorCode.internalError,
+          message: 'internal error',
+          statusCode: 500,
+        ),
       ),
     );
     await tester.pumpWidget(_wrap(channel, _playlist(_voiceMessage())));
@@ -187,7 +189,14 @@ MockChannel _channel({
   when(() => channel.config).thenReturn(config);
   final channelState = MockChannelState();
   when(() => channel.state).thenReturn(channelState);
-  when(() => channel.transcribeMessage(any())).thenAnswer((_) async => TranscribeMessageResponse());
+  when(() => channel.transcribeMessage(any())).thenAnswer(
+    (invocation) async => Result.success(
+      TranscribeMessageResponse(
+        duration: '0.01ms',
+        message: invocation.positionalArguments.single as Message,
+      ),
+    ),
+  );
   return channel;
 }
 

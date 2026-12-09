@@ -642,51 +642,6 @@ void main() {
     verifyNoMoreInteractions(client);
   });
 
-  test('transcribeMessage asks for the message to be transcribed', () async {
-    const messageId = 'test-message-id';
-    const path = '/messages/$messageId/transcribe';
-
-    when(() => client.post(path)).thenAnswer(
-      (_) async => successResponse(path, data: <String, dynamic>{}),
-    );
-
-    final res = await messageApi.transcribeMessage(messageId);
-
-    expect(res.message, isNull);
-
-    verify(() => client.post(path)).called(1);
-    verifyNoMoreInteractions(client);
-  });
-
-  test('transcribeMessage returns the message the response carries', () async {
-    const messageId = 'test-message-id';
-    const path = '/messages/$messageId/transcribe';
-
-    when(() => client.post(path)).thenAnswer(
-      (_) async => successResponse(
-        path,
-        data: <String, dynamic>{
-          'message': {
-            'id': messageId,
-            'attachments': [
-              {
-                'type': 'voiceRecording',
-                'voice_transcript': {'status': 'completed', 'text': 'Hi'},
-              },
-            ],
-          },
-        },
-      ),
-    );
-
-    final res = await messageApi.transcribeMessage(messageId);
-
-    expect(res.message?.attachments.single.voiceTranscript?.text, 'Hi');
-
-    verify(() => client.post(path)).called(1);
-    verifyNoMoreInteractions(client);
-  });
-
   test('deleteDraft', () async {
     const channelId = 'test-channel-id';
     const channelType = 'test-channel-type';

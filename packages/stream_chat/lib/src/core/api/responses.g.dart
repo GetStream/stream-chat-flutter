@@ -43,12 +43,6 @@ TranslateMessageResponse _$TranslateMessageResponseFromJson(
   ..duration = json['duration'] as String?
   ..message = Message.fromJson(json['message'] as Map<String, dynamic>);
 
-TranscribeMessageResponse _$TranscribeMessageResponseFromJson(
-  Map<String, dynamic> json,
-) => TranscribeMessageResponse()
-  ..duration = json['duration'] as String?
-  ..message = json['message'] == null ? null : Message.fromJson(json['message'] as Map<String, dynamic>);
-
 QueryMembersResponse _$QueryMembersResponseFromJson(
   Map<String, dynamic> json,
 ) => QueryMembersResponse()

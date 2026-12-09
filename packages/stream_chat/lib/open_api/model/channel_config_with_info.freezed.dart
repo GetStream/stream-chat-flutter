@@ -32,6 +32,8 @@ mixin _$ChannelConfigWithInfo {
   bool get markMessagesPending;
   List<String>? get markTypes;
   int get maxMessageLength;
+  int get messageDeleteWindow;
+  int get messageEditWindow;
   String get messageRetention;
   bool get mutes;
   String get name;
@@ -100,6 +102,9 @@ mixin _$ChannelConfigWithInfo {
                 other.markMessagesPending == markMessagesPending) &&
             const DeepCollectionEquality().equals(other.markTypes, markTypes) &&
             (identical(other.maxMessageLength, maxMessageLength) || other.maxMessageLength == maxMessageLength) &&
+            (identical(other.messageDeleteWindow, messageDeleteWindow) ||
+                other.messageDeleteWindow == messageDeleteWindow) &&
+            (identical(other.messageEditWindow, messageEditWindow) || other.messageEditWindow == messageEditWindow) &&
             (identical(other.messageRetention, messageRetention) || other.messageRetention == messageRetention) &&
             (identical(other.mutes, mutes) || other.mutes == mutes) &&
             (identical(other.name, name) || other.name == name) &&
@@ -172,6 +177,8 @@ mixin _$ChannelConfigWithInfo {
     markMessagesPending,
     const DeepCollectionEquality().hash(markTypes),
     maxMessageLength,
+    messageDeleteWindow,
+    messageEditWindow,
     messageRetention,
     mutes,
     name,
@@ -202,7 +209,7 @@ mixin _$ChannelConfigWithInfo {
 
   @override
   String toString() {
-    return 'ChannelConfigWithInfo(allowedFlagReasons: $allowedFlagReasons, autoTranslation: $autoTranslation, automod: $automod, automodBehavior: $automodBehavior, automodThresholds: $automodThresholds, blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, blocklists: $blocklists, chatPreferences: $chatPreferences, commands: $commands, connectEvents: $connectEvents, countMessages: $countMessages, createdAt: $createdAt, customEvents: $customEvents, deliveryEvents: $deliveryEvents, grants: $grants, markMessagesPending: $markMessagesPending, markTypes: $markTypes, maxMessageLength: $maxMessageLength, messageRetention: $messageRetention, mutes: $mutes, name: $name, partitionSize: $partitionSize, partitionTtl: $partitionTtl, polls: $polls, pushLevel: $pushLevel, pushNotifications: $pushNotifications, quotes: $quotes, reactions: $reactions, readEvents: $readEvents, reminders: $reminders, replies: $replies, scheduledMessagesMaxLeadTimeSeconds: $scheduledMessagesMaxLeadTimeSeconds, scheduledMessagesMaxPerChannel: $scheduledMessagesMaxPerChannel, scheduledMessagesMaxPerUser: $scheduledMessagesMaxPerUser, scheduledMessagesMinLeadTimeSeconds: $scheduledMessagesMinLeadTimeSeconds, search: $search, sharedLocations: $sharedLocations, skipLastMsgUpdateForSystemMsgs: $skipLastMsgUpdateForSystemMsgs, typingEvents: $typingEvents, updatedAt: $updatedAt, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders, voiceTranscription: $voiceTranscription)';
+    return 'ChannelConfigWithInfo(allowedFlagReasons: $allowedFlagReasons, autoTranslation: $autoTranslation, automod: $automod, automodBehavior: $automodBehavior, automodThresholds: $automodThresholds, blocklist: $blocklist, blocklistBehavior: $blocklistBehavior, blocklists: $blocklists, chatPreferences: $chatPreferences, commands: $commands, connectEvents: $connectEvents, countMessages: $countMessages, createdAt: $createdAt, customEvents: $customEvents, deliveryEvents: $deliveryEvents, grants: $grants, markMessagesPending: $markMessagesPending, markTypes: $markTypes, maxMessageLength: $maxMessageLength, messageDeleteWindow: $messageDeleteWindow, messageEditWindow: $messageEditWindow, messageRetention: $messageRetention, mutes: $mutes, name: $name, partitionSize: $partitionSize, partitionTtl: $partitionTtl, polls: $polls, pushLevel: $pushLevel, pushNotifications: $pushNotifications, quotes: $quotes, reactions: $reactions, readEvents: $readEvents, reminders: $reminders, replies: $replies, scheduledMessagesMaxLeadTimeSeconds: $scheduledMessagesMaxLeadTimeSeconds, scheduledMessagesMaxPerChannel: $scheduledMessagesMaxPerChannel, scheduledMessagesMaxPerUser: $scheduledMessagesMaxPerUser, scheduledMessagesMinLeadTimeSeconds: $scheduledMessagesMinLeadTimeSeconds, search: $search, sharedLocations: $sharedLocations, skipLastMsgUpdateForSystemMsgs: $skipLastMsgUpdateForSystemMsgs, typingEvents: $typingEvents, updatedAt: $updatedAt, uploads: $uploads, urlEnrichment: $urlEnrichment, userMessageReminders: $userMessageReminders, voiceTranscription: $voiceTranscription)';
   }
 }
 
@@ -233,6 +240,8 @@ abstract mixin class $ChannelConfigWithInfoCopyWith<$Res> {
     bool markMessagesPending,
     List<String>? markTypes,
     int maxMessageLength,
+    int messageDeleteWindow,
+    int messageEditWindow,
     String messageRetention,
     bool mutes,
     String name,
@@ -293,6 +302,8 @@ class _$ChannelConfigWithInfoCopyWithImpl<$Res> implements $ChannelConfigWithInf
     Object? markMessagesPending = null,
     Object? markTypes = freezed,
     Object? maxMessageLength = null,
+    Object? messageDeleteWindow = null,
+    Object? messageEditWindow = null,
     Object? messageRetention = null,
     Object? mutes = null,
     Object? name = null,
@@ -397,6 +408,14 @@ class _$ChannelConfigWithInfoCopyWithImpl<$Res> implements $ChannelConfigWithInf
         maxMessageLength: null == maxMessageLength
             ? _self.maxMessageLength
             : maxMessageLength // ignore: cast_nullable_to_non_nullable
+                  as int,
+        messageDeleteWindow: null == messageDeleteWindow
+            ? _self.messageDeleteWindow
+            : messageDeleteWindow // ignore: cast_nullable_to_non_nullable
+                  as int,
+        messageEditWindow: null == messageEditWindow
+            ? _self.messageEditWindow
+            : messageEditWindow // ignore: cast_nullable_to_non_nullable
                   as int,
         messageRetention: null == messageRetention
             ? _self.messageRetention
