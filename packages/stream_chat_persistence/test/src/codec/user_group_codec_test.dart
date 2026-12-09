@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'package:stream_chat_persistence/src/codec/user_group_codec.dart';
 
+import 'stored_format.dart';
+
 void main() {
   UserGroup group({List<UserGroupMember>? members}) => UserGroup(
     createdAt: DateTime.utc(2024, 1, 1),
@@ -17,7 +19,7 @@ void main() {
   final member = UserGroupMember(createdAt: DateTime.utc(2024, 1, 3), groupId: 'g1', isAdmin: true, userId: 'user-1');
 
   test('UserGroupData.toData writes snake_case keys, ISO dates and nested members', () {
-    expect(group(members: [member]).toData(), {
+    expectStored(group(members: [member]).toData(), {
       'created_at': '2024-01-01T00:00:00.000Z',
       'created_by': 'creator-id',
       'description': 'Engineering team',
@@ -63,7 +65,7 @@ void main() {
   });
 
   test('UserGroupMemberData.toData writes snake_case keys and an ISO date', () {
-    expect(member.toData(), {
+    expectStored(member.toData(), {
       'created_at': '2024-01-03T00:00:00.000Z',
       'group_id': 'g1',
       'is_admin': true,

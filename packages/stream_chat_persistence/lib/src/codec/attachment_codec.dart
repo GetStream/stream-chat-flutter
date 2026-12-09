@@ -33,7 +33,7 @@ extension AttachmentData on Attachment {
   /// Serializes this attachment, its local file and upload state included.
   ///
   /// Custom data is written at the root, except an entry named like one of the
-  /// attachment's fields. A custom `id`, the id the attachment was sent with,
+  /// attachment's fields or `extra_data`. A custom `id`, the id the attachment was sent with,
   /// replaces the local one.
   Map<String, Object?> toData() {
     final data = <String, Object?>{
@@ -64,7 +64,7 @@ extension AttachmentData on Attachment {
     };
 
     for (final MapEntry(:key, :value) in custom.entries) {
-      if (!_fieldKeys.contains(key)) data[key] = value;
+      if (!_fieldKeys.contains(key) && key != 'extra_data') data[key] = value;
     }
 
     return data;

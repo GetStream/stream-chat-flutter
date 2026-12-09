@@ -147,21 +147,25 @@ void main() {
     expect(restored.uploadState, const UploadState.success());
   });
 
-  test('MessageComposerRestorationCodec leaves out what the server sets', () {
+  test('MessageComposerRestorationCodec leaves out what a message gets once sent', () {
     final restored = _roundTrip(
       Message(
         user: User(id: 'me'),
         createdAt: DateTime.utc(2020),
-        quotedMessage: Message(id: 'quoted'),
         latestReactions: [Reaction(type: 'like')],
       ),
     );
 
     expect(restored.user, isNull);
     expect(restored.remoteCreatedAt, isNull);
+    expect(restored.latestReactions, isNull);
+  });
+
+  test('MessageComposerRestorationCodec keeps the quoted message by its id only', () {
+    final restored = _roundTrip(Message(quotedMessage: Message(id: 'quoted')));
+
     expect(restored.quotedMessage, isNull);
     expect(restored.quotedMessageId, 'quoted');
-    expect(restored.latestReactions, isNull);
   });
 }
 

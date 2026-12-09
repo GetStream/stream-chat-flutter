@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'package:stream_chat_persistence/src/codec/reaction_group_codec.dart';
 
+import 'stored_format.dart';
+
 void main() {
   final group = ReactionGroup(
     count: 10,
@@ -11,7 +13,7 @@ void main() {
   );
 
   test('ReactionGroupData.toData writes snake_case keys and ISO-8601 dates', () {
-    expect(group.toData(), {
+    expectStored(group.toData(), {
       'count': 10,
       'sum_scores': 50,
       'first_reaction_at': '2023-10-26T10:00:00.000Z',

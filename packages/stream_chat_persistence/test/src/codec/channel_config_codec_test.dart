@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'package:stream_chat_persistence/src/codec/channel_config_codec.dart';
 
+import 'stored_format.dart';
+
 void main() {
   ChannelConfig config({PushLevel? pushLevel, ChatPreferences? chatPreferences}) => ChannelConfig(
     automod: 'simple',
@@ -36,7 +38,7 @@ void main() {
   );
 
   test('ChannelConfigData.toData writes every field under its stored key', () {
-    expect(
+    expectStored(
       config(
         pushLevel: PushLevel.directMentions,
         chatPreferences: const ChatPreferences(directMentions: ChatPreferenceLevel.all),
@@ -66,9 +68,9 @@ void main() {
         'skip_last_msg_update_for_system_msgs': true,
         'user_message_reminders': true,
         'mark_messages_pending': true,
-        'mark_types': ['played'],
         'delivery_events': true,
         'shared_locations': true,
+        'mark_types': ['played'],
         'scheduled_messages_max_per_channel': 10,
         'scheduled_messages_max_per_user': 100,
         'scheduled_messages_min_lead_time_seconds': 60,

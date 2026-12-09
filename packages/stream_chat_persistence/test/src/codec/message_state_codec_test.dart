@@ -2,21 +2,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'package:stream_chat_persistence/src/codec/message_state_codec.dart';
 
+import 'stored_format.dart';
+
 void main() {
   test('MessageStateData.toData tags each state and its parts with their kind', () {
-    expect(const MessageState.initial().toData(), {'runtimeType': 'initial'});
-    expect(MessageState.sending(skipPush: true).toData(), {
+    expectStored(const MessageState.initial().toData(), {'runtimeType': 'initial'});
+    expectStored(MessageState.sending(skipPush: true).toData(), {
       'state': {'skip_push': true, 'skip_enrich_url': false, 'runtimeType': 'sending'},
       'runtimeType': 'outgoing',
     });
-    expect(MessageState.deleted(scope: MessageDeleteScope.hardDeleteForAll).toData(), {
+    expectStored(MessageState.deleted(scope: MessageDeleteScope.hardDeleteForAll).toData(), {
       'state': {
         'scope': {'hard': true, 'runtimeType': 'deleteForAll'},
         'runtimeType': 'deleted',
       },
       'runtimeType': 'completed',
     });
-    expect(MessageState.deletingFailed(scope: const MessageDeleteScope.deleteForMe()).toData(), {
+    expectStored(MessageState.deletingFailed(scope: const MessageDeleteScope.deleteForMe()).toData(), {
       'state': {
         'scope': {'runtimeType': 'deleteForMe'},
         'runtimeType': 'deletingFailed',

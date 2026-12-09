@@ -93,12 +93,16 @@ extension CommandData on Command {
 
 /// Reads a [Command] written by [CommandData.toData].
 ///
-/// A missing description, arguments or set reads as empty.
+/// A missing description, arguments or set reads as empty, as does a set that
+/// is not text.
 Command commandFromData(Map<String, Object?> data) => Command(
   name: data['name']! as String,
   description: data['description'] as String? ?? '',
   args: data['args'] as String? ?? '',
-  set: CommandSet(data['set'] as String? ?? ''),
+  set: CommandSet(switch (data['set']) {
+    final String set => set,
+    _ => '',
+  }),
 );
 
 /// Writes [ChatPreferences] in the format the local database stores.

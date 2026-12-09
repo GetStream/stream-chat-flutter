@@ -2,13 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'package:stream_chat_persistence/src/codec/poll_option_codec.dart';
 
+import 'stored_format.dart';
+
 void main() {
   const option = PollOption(id: 'pizza', text: 'Pizza', textI18n: {'it': 'Pizza'}, custom: {'color': 'red'});
 
   test(
     'PollOptionData.toData writes the id, the text, its translations and the custom data under their stored keys',
     () {
-      expect(option.toData(), {
+      expectStored(option.toData(), {
         'id': 'pizza',
         'text': 'Pizza',
         'text_i18n': {'it': 'Pizza'},

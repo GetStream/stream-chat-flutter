@@ -357,7 +357,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `Message` / `Attachment` / `Draft` / `DraftMessage extends Equatable`, `.props` | the same classes, compared by the same values | `removed` | Equality is unchanged; `props` is gone and they are no longer `Equatable`s |
 | `Draft.copyWith` keeping a field passed as `null` | freezed's `copyWith` | `retyped` | `null` clears `channel`, `parentId`, `parentMessage` and `quotedMessage`; the other fields take non-nullable values |
 | `MarkGroup` / `MessageMarker` / `OwnMark` `.fromJson` / `toJson`, `extends Equatable`, `.props` | the same classes, compared by value | `removed` | Plain classes; construct them directly. `MarkGroup.copyWith` takes non-nullable values; `MessageMarker` and `OwnMark` gain `copyWith` |
-| `AttachmentFile`, `UploadState`, `MessageState`, `OutgoingState`, `CompletedState`, `FailedState`, `MessageDeleteScope` `.fromJson` / `toJson` | — | `removed` | Local state the SDK no longer serializes; keep what you need with your own code |
+| `AttachmentFile`, `UploadState`, `MessageState`, `OutgoingState`, `CompletedState`, `FailedState`, `MessageDeleteScope` `.fromJson` / `toJson` | — | `removed` | They no longer have a JSON codec; keep what you need with your own code |
 | `Reaction.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages, events and `sendReaction` still read and write reactions |
 | `Reaction extends Equatable`, `Reaction.props` | `Reaction` (value `==`) | `removed` | Equality and `merge` are unchanged; `props` is gone and `Reaction` is no longer an `Equatable` |
 | `Location.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages, channel states and the live location calls still read and write locations |
@@ -2460,7 +2460,7 @@ final copy = draft.copyWith(quotedMessage: null); // kept the quoted message
 
 // v11
 final message = Message(id: json['id'] as String, text: json['text'] as String?); // build it yourself
-final copy = draft.copyWith(quotedMessage: draft.quotedMessage); // null now clears it
+final copy = draft.copyWith(quotedMessage: null); // now clears the quoted message
 ```
 
 **An attachment's Giphy renditions are typed.** `Attachment.giphy` is a `GiphyImages`, with one `GiphyImageData`

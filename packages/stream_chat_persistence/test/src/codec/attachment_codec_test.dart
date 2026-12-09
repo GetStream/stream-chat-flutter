@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'package:stream_chat_persistence/src/codec/attachment_codec.dart';
 
+import 'stored_format.dart';
+
 void main() {
   test('AttachmentData.toData writes every field, the file and the upload state, with custom data at the root', () {
     final attachment = Attachment(
@@ -19,7 +21,7 @@ void main() {
       custom: const {'caption': 'Q3'},
     );
 
-    expect(attachment.toData(), {
+    expectStored(attachment.toData(), {
       'type': 'file',
       'title': 'report.pdf',
       'asset_url': 'https://example.com/report.pdf',
@@ -42,7 +44,7 @@ void main() {
       actions: const [Action(name: 'a', text: 'Cancel', type: 'button')],
     );
 
-    expect(attachment.toData()['actions'], [
+    expectStored(attachment.toData()['actions'], [
       {'name': 'a', 'style': 'default', 'text': 'Cancel', 'type': 'button', 'value': null},
     ]);
   });
@@ -64,6 +66,21 @@ void main() {
 
     expect(data['type'], 'image');
     expect(data['upload_state'], {'runtimeType': 'success'});
+  });
+
+  test('AttachmentData.toData leaves out a custom entry named extra_data', () {
+    final attachment = Attachment(custom: const {'extra_data': 'custom', 'caption': 'A file'});
+
+    expect(attachment.toData(), isNot(contains('extra_data')));
+  });
+
+  test('attachmentFromData reads a custom id as the attachment id, out of the custom data', () {
+    final stored = attachmentFromData(
+      Attachment(id: 'local-id', custom: const {'id': 'sent-id', 'caption': 'A file'}).toData(),
+    );
+
+    expect(stored.id, 'sent-id');
+    expect(stored.custom, {'caption': 'A file'});
   });
 
   test('attachmentFromData reads back the attachment written by toData', () {

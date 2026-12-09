@@ -196,8 +196,14 @@ abstract final class MessageComposerRestorationCodec {
 
   static GiphyImages _decodeGiphy(Map<String, Object?> data) {
     GiphyImageData rendition(String name) {
-      final rendition = data[name] as Map<String, Object?>? ?? const {};
-      String value(String key) => rendition[key] as String? ?? '';
+      final rendition = switch (data[name]) {
+        final Map<String, Object?> rendition => rendition,
+        _ => const <String, Object?>{},
+      };
+      String value(String key) => switch (rendition[key]) {
+        final String value => value,
+        _ => '',
+      };
       return GiphyImageData(
         url: value('url'),
         width: value('width'),
