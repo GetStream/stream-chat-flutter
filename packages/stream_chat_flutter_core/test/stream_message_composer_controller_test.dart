@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat/stream_chat.dart';
+import 'package:stream_chat_flutter_core/src/message_composer_restoration_codec.dart';
 import 'package:stream_chat_flutter_core/src/stream_message_composer_controller.dart';
 
 class ValueNotifierListenerMock extends Mock {
@@ -1164,12 +1165,14 @@ void main() {
 
       test('restores text and attachments from a normal draft', () {
         final controller = restore({
-          'message': Message(
-            text: 'Hello!',
-            // Attachment.id is a client-side tracking field that is not
-            // serialised by the SDK, so verify the type survives instead.
-            attachments: [Attachment(type: 'image')],
-          ).toJson(),
+          'message': MessageComposerRestorationCodec.encode(
+            Message(
+              text: 'Hello!',
+              // Attachment.id is a client-side tracking field that is not
+              // kept, so verify the type survives instead.
+              attachments: [Attachment(type: 'image')],
+            ),
+          ),
         });
 
         expect(controller.text, 'Hello!');
@@ -1183,8 +1186,8 @@ void main() {
         // Old format stored a message_state key alongside the message. New code
         // ignores it and always constructs with MessageState.initial().
         final controller = restore({
-          'message': Message(text: 'Hi').toJson(),
-          'message_state': MessageState.sending().toJson(),
+          'message': MessageComposerRestorationCodec.encode(Message(text: 'Hi')),
+          'message_state': {'runtimeType': 'sending'},
         });
 
         expect(controller.message.state.isInitial, isTrue);
@@ -1195,14 +1198,14 @@ void main() {
         final messageBeingEdited = Message(id: 'msg-1', text: 'Original');
 
         final controller = restore({
-          'message': messageBeingEdited
-              .copyWith(
-                text: 'Edited text',
-                state: MessageState.updating(),
-              )
-              .toJson(),
-          'message_being_edited': messageBeingEdited.toJson(),
-          'message_before_edit': Message(text: 'Draft before edit').toJson(),
+          'message': MessageComposerRestorationCodec.encode(
+            messageBeingEdited.copyWith(
+              text: 'Edited text',
+              state: MessageState.updating(),
+            ),
+          ),
+          'message_being_edited': MessageComposerRestorationCodec.encode(messageBeingEdited),
+          'message_before_edit': MessageComposerRestorationCodec.encode(Message(text: 'Draft before edit')),
         });
 
         expect(controller.isEditing, isTrue);
@@ -1215,14 +1218,14 @@ void main() {
         final messageBeingEdited = Message(id: 'msg-1', text: 'Original');
 
         final controller = restore({
-          'message': messageBeingEdited
-              .copyWith(
-                text: 'Edited text',
-                state: MessageState.updating(),
-              )
-              .toJson(),
-          'message_being_edited': messageBeingEdited.toJson(),
-          'message_before_edit': Message(text: 'Draft before edit').toJson(),
+          'message': MessageComposerRestorationCodec.encode(
+            messageBeingEdited.copyWith(
+              text: 'Edited text',
+              state: MessageState.updating(),
+            ),
+          ),
+          'message_being_edited': MessageComposerRestorationCodec.encode(messageBeingEdited),
+          'message_before_edit': MessageComposerRestorationCodec.encode(Message(text: 'Draft before edit')),
         });
 
         controller.cancelEditMessage();
