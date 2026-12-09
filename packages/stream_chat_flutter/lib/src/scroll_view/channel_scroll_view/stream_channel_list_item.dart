@@ -406,8 +406,7 @@ class _TitleRow extends StatelessWidget {
                   semanticLabel: a11y.unreadMessagesLabel(count: unreadCount),
                 )
               else if (softUnread)
-                StreamBadgeNotification(
-                  label: '',
+                StreamBadgeNotification.dot(
                   semanticLabel: a11y.channelMarkedUnreadLabel,
                 ),
             ],

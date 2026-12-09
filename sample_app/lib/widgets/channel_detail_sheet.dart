@@ -206,7 +206,7 @@ class ChannelDetailSheet extends StatelessWidget {
                     stream: state.hasUnreadStream,
                     initialData: state.hasUnread,
                     builder: (context, hasUnread) => _ChannelDetailAction(
-                      icon: Icon(hasUnread ? icons.checks : icons.notification),
+                      icon: Icon(hasUnread ? icons.checkSquare : icons.notification),
                       label: Text(hasUnread ? 'Mark as Read' : 'Mark as Unread'),
                       onTap: () => emit(hasUnread ? const MarkChannelRead() : const MarkChannelUnread()),
                     ),

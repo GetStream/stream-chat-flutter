@@ -19,7 +19,11 @@ dependencies:
     sdk: flutter
   record: ">=6.2.0 <8.0.0"
   stream_chat_flutter: ^10.8.0
-  stream_core_flutter: ^0.5.5
+  stream_core_flutter:
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      ref: eb500fb20268c45f21b037dca98431147aa62a88
+      path: packages/stream_core_flutter
 
 dev_dependencies:
   alchemist: ^0.14.0
