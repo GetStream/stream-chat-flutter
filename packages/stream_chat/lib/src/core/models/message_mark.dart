@@ -1,9 +1,8 @@
-import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'user.dart';
 
-part 'message_mark.g.dart';
+part 'message_mark.freezed.dart';
 
 /// The kind of fact a [MessageMark] records about a message.
 ///
@@ -30,8 +29,8 @@ extension type const MessageMarkType(String _) implements String {
 ///    messages by type.
 ///  * [Message.ownMarks], which lists the current user's marks on a message.
 ///  * [StreamChatClient.queryMessageMarks], which lists the marks on a message.
-@JsonSerializable()
-final class MessageMark extends Equatable {
+@freezed
+final class MessageMark with _$MessageMark {
   /// Creates a new [MessageMark].
   const MessageMark({
     required this.type,
@@ -41,29 +40,25 @@ final class MessageMark extends Equatable {
     required this.createdAt,
   });
 
-  /// Creates a new [MessageMark] from [json].
-  factory MessageMark.fromJson(Map<String, dynamic> json) => _$MessageMarkFromJson(json);
-
   /// The type of the mark.
+  @override
   final MessageMarkType type;
 
   /// The ID of the marked message.
+  @override
   final String messageId;
 
   /// The ID of the user who marked the message.
+  @override
   final String userId;
 
   /// The user who marked the message.
   ///
   /// Only set on marks returned by [StreamChatClient.queryMessageMarks].
+  @override
   final User? user;
 
   /// When the message was marked.
-  final DateTime createdAt;
-
-  /// Serializes this mark to json.
-  Map<String, dynamic> toJson() => _$MessageMarkToJson(this);
-
   @override
-  List<Object?> get props => [type, messageId, userId, user, createdAt];
+  final DateTime createdAt;
 }

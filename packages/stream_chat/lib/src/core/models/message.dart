@@ -1,15 +1,9 @@
 import 'package:collection/collection.dart';
-import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:stream_core/stream_core.dart' show Filter, FilterField, Standard, Sort, SortField;
 import 'package:uuid/uuid.dart';
 
-import '../util/extension.dart';
-import '../util/message_decoding.dart';
-import '../util/message_mentions.dart';
-import '../util/serializer.dart';
 import 'attachment.dart';
-import 'converters/v1_json_converters.dart';
 import 'draft.dart';
 import 'location.dart';
 import 'mark_group.dart';
@@ -24,7 +18,7 @@ import 'reaction_group.dart';
 import 'user.dart';
 import 'user_group.dart';
 
-part 'message.g.dart';
+part 'message.freezed.dart';
 
 class _NullConst {
   const _NullConst();
@@ -33,9 +27,14 @@ class _NullConst {
 const _nullConst = _NullConst();
 
 /// The class that contains the information about a message.
-@JsonSerializable()
-class Message extends Equatable {
-  /// Constructor used for json serialization.
+@Freezed(copyWith: false, equal: false)
+class Message with _$Message {
+  /// Creates a message.
+  ///
+  /// A message created without an [id] gets a new random one. The [createdAt],
+  /// [updatedAt] and [deletedAt] given here are kept in [remoteCreatedAt],
+  /// [remoteUpdatedAt] and [remoteDeletedAt], which take precedence over the
+  /// local dates.
   Message({
     String? id,
     this.text,
@@ -96,225 +95,189 @@ class Message extends Equatable {
        remoteUpdatedAt = updatedAt,
        remoteDeletedAt = deletedAt;
 
-  /// Create a new instance from JSON.
-  factory Message.fromJson(Map<String, dynamic> json) {
-    final data = Serializer.moveToExtraDataFromRoot(json, topLevelFields);
-    final message = _$MessageFromJson(data);
-
-    return message
-        .copyWith(
-          reactionGroups:
-              message.reactionGroups ??
-              reactionGroupsFromCounts(
-                _countsFromJson(data['reaction_counts']),
-                _countsFromJson(data['reaction_scores']),
-              ),
-        )
-        .withDerivedState();
-  }
-
-  // Reads a map of reaction type to count or score, whatever kind of number
-  // each value is.
-  static Map<String, int>? _countsFromJson(Object? json) => switch (json) {
-    final Map<String, dynamic> counts => {
-      for (final MapEntry(:key, :value) in counts.entries)
-        if (value is num) key: value.toInt(),
-    },
-    _ => null,
-  };
-
   /// The message ID. This is either created by Stream or set client side when
   /// the message is added.
+  @override
   final String id;
 
   /// The text of this message.
+  @override
   final String? text;
 
   /// The current state of the message.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
   final MessageState state;
 
   /// The message type.
-  @JsonKey(
-    includeIfNull: false,
-    toJson: MessageType.toJson,
-    fromJson: MessageType.fromJson,
-  )
+  @override
   final MessageType type;
 
   /// The list of attachments, either provided by the user or generated from a
   /// command or as a result of URL scraping.
-  @JsonKey(includeIfNull: false)
+  @override
   final List<Attachment> attachments;
 
   /// Boolean indicator if the message contains a "@channel" mention.
-  @JsonKey(includeIfNull: false)
+  @override
   final bool? mentionedChannel;
 
   /// The list of group ids mentioned in the message.
-  @JsonKey(includeIfNull: false)
+  @override
   final List<String>? mentionedGroupIds;
 
   /// The groups mentioned in the message, resolved from [mentionedGroupIds].
-  @JsonKey(includeToJson: false, fromJson: userGroupsFromV1Json)
+  @override
   final List<UserGroup>? mentionedGroups;
 
   /// Boolean indicator if the message contains a "@here" mention.
-  @JsonKey(includeIfNull: false)
+  @override
   final bool? mentionedHere;
 
   /// The list of roles mentioned in the message.
-  @JsonKey(includeIfNull: false)
+  @override
   final List<String>? mentionedRoles;
 
   /// The list of user mentioned in the message.
-  @JsonKey(fromJson: User.fromIdsOrJson, toJson: User.toIds)
+  @override
   final List<User> mentionedUsers;
 
   /// A map of reaction types and their corresponding reaction groups.
-  @JsonKey(includeToJson: false, fromJson: reactionGroupsFromV1Json)
+  @override
   final Map<String, ReactionGroup>? reactionGroups;
 
   /// The latest reactions to the message created by any user.
-  @JsonKey(includeToJson: false, fromJson: reactionsFromV1Json)
+  @override
   final List<Reaction>? latestReactions;
 
   /// The reactions added to the message by the current user.
-  @JsonKey(includeToJson: false, fromJson: reactionsFromV1Json)
+  @override
   final List<Reaction>? ownReactions;
-
-  static Map<MessageMarkType, MarkGroup>? _markGroupsFromJson(
-    Map<String, dynamic>? json,
-  ) {
-    return json?.map(
-      (type, group) => MapEntry(
-        MessageMarkType(type),
-        MarkGroup.fromJson(group as Map<String, dynamic>),
-      ),
-    );
-  }
 
   /// The users who marked this message, by mark type.
   ///
   /// Only set on the current user's own messages, and only for types with at
   /// least one mark.
-  @JsonKey(includeToJson: false, fromJson: _markGroupsFromJson)
+  @override
   final Map<MessageMarkType, MarkGroup>? markGroups;
 
   /// The marks the current user put on this message.
   ///
   /// Only set on other users' messages.
-  @JsonKey(includeToJson: false)
+  @override
   final List<OwnMark>? ownMarks;
 
   /// The ID of the parent message, if the message is a thread reply.
+  @override
   final String? parentId;
 
   /// A quoted reply message.
-  @JsonKey(includeToJson: false)
+  @override
   final Message? quotedMessage;
 
+  @override
   final String? _quotedMessageId;
 
   /// The ID of the quoted message, if the message is a quoted reply.
   String? get quotedMessageId => _quotedMessageId ?? quotedMessage?.id;
 
   /// Reserved field indicating the number of replies for this message.
-  @JsonKey(includeToJson: false)
+  @override
   final int? replyCount;
 
   /// Reserved field indicating the thread participants for this message.
-  @JsonKey(includeToJson: false)
+  @override
   final List<User>? threadParticipants;
 
   /// Check if this message needs to show in the channel.
+  @override
   final bool? showInChannel;
 
   /// If true the message is silent.
+  @override
   final bool silent;
 
   /// If true the message is shadowed.
-  @JsonKey(includeToJson: false)
+  @override
   final bool shadowed;
 
   /// A used command name.
-  @JsonKey(includeToJson: false)
+  @override
   final String? command;
 
   /// Indicates when the message was created.
   ///
-  /// Returns the latest between [localCreatedAt] and [remoteCreatedAt].
-  /// If both are null, returns [DateTime.now].
-  @JsonKey(includeToJson: false)
+  /// It is [remoteCreatedAt] once known, else [localCreatedAt], else now.
   DateTime get createdAt => remoteCreatedAt ?? localCreatedAt ?? DateTime.now();
 
   /// Indicates when the message was created locally.
-  @JsonKey(includeToJson: false, includeFromJson: false)
+  @override
   final DateTime? localCreatedAt;
 
   /// Indicates when the message was created on the server.
-  @JsonKey(includeToJson: false, includeFromJson: false)
+  @override
   final DateTime? remoteCreatedAt;
 
   /// Indicates when the message was updated last time.
   ///
-  /// Returns the latest between [localUpdatedAt] and [remoteUpdatedAt].
-  /// If both are null, returns [createdAt].
-  @JsonKey(includeToJson: false)
+  /// It is [remoteUpdatedAt] once known, else [localUpdatedAt], else
+  /// [createdAt].
   DateTime get updatedAt => remoteUpdatedAt ?? localUpdatedAt ?? createdAt;
 
   /// Indicates when the message was updated locally.
-  @JsonKey(includeToJson: false, includeFromJson: false)
+  @override
   final DateTime? localUpdatedAt;
 
   /// Indicates when the message was updated on the server.
-  @JsonKey(includeToJson: false, includeFromJson: false)
+  @override
   final DateTime? remoteUpdatedAt;
 
   /// Indicates when the message was deleted.
   ///
-  /// Returns the latest between [localDeletedAt] and [remoteDeletedAt].
-  @JsonKey(includeToJson: false)
+  /// It is [remoteDeletedAt] once known, else [localDeletedAt], or null for a
+  /// message that was not deleted.
   DateTime? get deletedAt => remoteDeletedAt ?? localDeletedAt;
 
   /// Reserved field indicating when the message text was edited.
-  @JsonKey(includeToJson: false)
+  @override
   final DateTime? messageTextUpdatedAt;
 
   /// Indicates when the message was deleted locally.
-  @JsonKey(includeToJson: false, includeFromJson: false)
+  @override
   final DateTime? localDeletedAt;
 
   /// Indicates when the message was deleted on the server.
-  @JsonKey(includeToJson: false, includeFromJson: false)
+  @override
   final DateTime? remoteDeletedAt;
 
   /// User who sent the message.
-  @JsonKey(includeToJson: false)
+  @override
   final User? user;
 
   /// If true the message is pinned.
+  @override
   final bool pinned;
 
   /// Reserved field indicating when the message was pinned.
-  @JsonKey(includeToJson: false)
+  @override
   final DateTime? pinnedAt;
 
   /// Reserved field indicating when the message will expire.
   ///
   /// If `null` message has no expiry.
+  @override
   final DateTime? pinExpires;
 
   /// Reserved field indicating who pinned the message.
-  @JsonKey(includeToJson: false)
+  @override
   final User? pinnedBy;
 
   /// The poll associated with this message.
-  @JsonKey(includeToJson: false, fromJson: pollFromV1Json)
+  @override
   final Poll? poll;
 
   /// The ID of the [poll] associated with this message.
   String? get pollId => _pollId ?? poll?.id;
+  @override
   final String? _pollId;
 
   /// The list of user ids that should be able to see the message.
@@ -322,156 +285,63 @@ class Message extends Equatable {
   /// If null or empty, the message is visible to all users.
   /// If populated, only users whose ids are included in this list can see
   /// the message.
-  @JsonKey(includeIfNull: false)
+  @override
   final List<String>? restrictedVisibility;
 
-  static Object? _moderationReadValue(Map<Object?, Object?> json, String key) {
-    // For backward compatibility, we fallback to 'moderation_details' key
-    // if 'moderation' key is not present.
-    return json[key] ?? json['moderation_details'];
-  }
-
   /// The moderation details for this message.
-  @JsonKey(includeToJson: false, readValue: _moderationReadValue, fromJson: moderationFromV1Json)
+  @override
   final Moderation? moderation;
 
   /// Optional draft message linked to this message.
   ///
   /// This is present when the message is a thread i.e. contains replies.
-  @JsonKey(includeToJson: false)
+  @override
   final Draft? draft;
 
   /// Optional reminder for this message.
   ///
   /// This is present when a user has set a reminder for this message.
-  @JsonKey(includeToJson: false, fromJson: messageReminderFromV1Json)
+  @override
   final MessageReminder? reminder;
 
-  static Object? _channelRoleReadValue(Map<Object?, Object?> json, String key) {
-    // Extract the channel role from the member object if present.
-    final member = json['member'];
-    if (member is! Map<String, Object?>) return null;
-
-    final channelRole = member[key].safeCast<String>();
-    return channelRole;
-  }
-
   /// The role of the user in the channel the message belongs to.
-  @JsonKey(includeToJson: false, readValue: _channelRoleReadValue)
+  @override
   final String? channelRole;
 
   /// Optional shared location associated with this message.
   ///
   /// This is used to share a location in a message, allowing users to view the
   /// location on a map.
-  @JsonKey(includeIfNull: false)
-  @LocationV1JsonConverter()
+  @override
   final Location? sharedLocation;
 
   /// Whether the message was deleted only for the current user.
-  @JsonKey(includeToJson: false)
+  @override
   final bool? deletedForMe;
 
   /// This message's custom data.
-  @JsonKey(name: 'extra_data')
+  @override
   final Map<String, Object?> custom;
 
   /// The full id of this message's channel, such as `messaging:general`.
-  @JsonKey(includeToJson: false)
+  @override
   final String? cid;
 
   /// The text of this message rendered as HTML.
-  @JsonKey(includeToJson: false)
+  @override
   final String? html;
 
   /// The message markup language (MML) source of this message.
-  @JsonKey(includeIfNull: false)
+  @override
   final String? mml;
 
   /// The number of replies to this message that were deleted.
-  @JsonKey(includeToJson: false)
+  @override
   final int? deletedReplyCount;
 
   /// A Map of translations.
-  @JsonKey(includeToJson: false)
+  @override
   final Map<String, String>? i18n;
-
-  /// The JSON keys [Message.fromJson] reads into named fields, or leaves out.
-  ///
-  /// Every other key is kept in [custom].
-  static const topLevelFields = [
-    'id',
-    'text',
-    'type',
-    'silent',
-    'attachments',
-    'latest_reactions',
-    'shadowed',
-    'own_reactions',
-    'mark_groups',
-    'own_marks',
-    'mentioned_channel',
-    'mentioned_group_ids',
-    'mentioned_groups',
-    'mentioned_here',
-    'mentioned_roles',
-    'mentioned_users',
-    'reaction_counts',
-    'reaction_scores',
-    'reaction_groups',
-    'silent',
-    'parent_id',
-    'quoted_message',
-    'quoted_message_id',
-    'reply_count',
-    'thread_participants',
-    'show_in_channel',
-    'command',
-    'created_at',
-    'updated_at',
-    'deleted_at',
-    'message_text_updated_at',
-    'user',
-    'pinned',
-    'pinned_at',
-    'pin_expires',
-    'pinned_by',
-    'i18n',
-    'poll',
-    'poll_id',
-    'restricted_visibility',
-    'moderation',
-    'moderation_details',
-    'draft',
-    'reminder',
-    'member',
-    'shared_location',
-    'deleted_for_me',
-    'cid',
-    'html',
-    'mml',
-    'deleted_reply_count',
-  ];
-
-  /// Serializes this message to JSON.
-  ///
-  /// Writes the entries of [custom] at the root, leaving out any named like one
-  /// of [topLevelFields].
-  Map<String, dynamic> toJson() {
-    final message = removeMentionsIfNotIncluded();
-    final json = Serializer.moveFromExtraDataToRoot(
-      _$MessageToJson(message),
-      topLevelFields: topLevelFields,
-    );
-
-    // If the message contains command we should append it to the text
-    // before sending it.
-    if (command case final command? when command.isNotEmpty) {
-      json.update('text', (text) => '/$command $text', ifAbsent: () => null);
-    }
-
-    return json;
-  }
 
   /// Creates a copy of [Message] with specified attributes overridden.
   Message copyWith({
@@ -733,7 +603,15 @@ class Message extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Message && other.runtimeType == runtimeType && _equality.equals(_props, other._props);
+
+  @override
+  int get hashCode => _equality.hash(_props);
+
+  // The values two Messages are compared by.
+  List<Object?> get _props => [
     id,
     text,
     type,
@@ -1305,3 +1183,5 @@ extension MessageMarkHelper on Message {
     return copyWith(ownMarks: [...ownMarks, ownMark]);
   }
 }
+
+const _equality = DeepCollectionEquality();

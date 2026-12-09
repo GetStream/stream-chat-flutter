@@ -1,14 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../db/data_serializable.dart';
-
 part 'poll_option.freezed.dart';
-part 'poll_option.g.dart';
 
 /// One of the choices a poll offers to vote on.
 @freezed
-// TODO(openapi-migration): remove in group 10
-@DataSerializable(includeIfNull: false)
 class PollOption with _$PollOption {
   /// Creates a new [PollOption].
   ///
@@ -20,12 +15,6 @@ class PollOption with _$PollOption {
     this.textI18n,
     this.custom = const {},
   });
-
-  /// Creates a [PollOption] from the offline-database format written by
-  /// [toData].
-  ///
-  /// It is not a codec for API payloads.
-  factory PollOption.fromData(Map<String, dynamic> json) => _$PollOptionFromJson(json);
 
   /// The unique identifier of this option, or null before it is created.
   @override
@@ -46,9 +35,4 @@ class PollOption with _$PollOption {
   /// Custom data attached to this option.
   @override
   final Map<String, Object?> custom;
-
-  /// Serializes this option to the format `stream_chat_persistence` stores.
-  ///
-  /// It is not a codec for API payloads.
-  Map<String, dynamic> toData() => _$PollOptionToJson(this);
 }

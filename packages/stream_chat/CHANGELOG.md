@@ -72,7 +72,7 @@
 - `Role` no longer extends `Equatable`, so `props` is removed; it still compares by value and gains `copyWith`.
 - `StreamChatApi.device` and the `DeviceApi` it returned are removed; call `addDevice`, `getDevices`, `removeDevice` and `setPushPreferences` on `StreamChatClient`.
 - `StreamChatClient`'s user group methods return a `Result` instead of throwing; `deleteUserGroup` returns a `Result<void>`.
-- `UserGroup`, `UserGroupMember` and the user group responses no longer decode from or encode to JSON; `UserGroup` and `UserGroupMember` gain `fromData` and `toData`, which read and write only the format `stream_chat_persistence` stores them in.
+- `UserGroup`, `UserGroupMember` and the user group responses no longer decode from or encode to JSON.
 - The user group responses are immutable, built through a const constructor, and their `duration` is a non-nullable `String`.
 - `userGroup` is nullable on `GetUserGroupResponse`, `CreateUserGroupResponse`, `UpdateUserGroupResponse`, `AddUserGroupMembersResponse` and `RemoveUserGroupMembersResponse`.
 - `UserGroup`, `UserGroupMember` and the user group responses gain `copyWith`; the responses now compare by value, and `UserGroup` and `UserGroupMember` no longer extend `Equatable`, so `props` is removed.
@@ -92,7 +92,7 @@
 - `queryPolls` and `queryPollVotes` take `limit` (10 when omitted) and `next` instead of `PaginationParams`.
 - `Channel.castPollVote` and `removePollVote` return a failure instead of throwing an `ArgumentError` for an option or vote without an id.
 - `VotingVisibility` is an extension type over its wire string instead of an enum.
-- `Poll`, `PollOption`, `PollVote` and the poll responses no longer decode from or encode to JSON; `PollOption` gains `fromData` and `toData`, which read and write only the format `stream_chat_persistence` stores it in.
+- `Poll`, `PollOption`, `PollVote` and the poll responses no longer decode from or encode to JSON.
 - The poll responses are immutable, built through a const constructor, and their `duration` is a non-nullable `String`; `PollVoteResponse.vote` is nullable.
 - `Poll`, `PollOption` and `PollVote` no longer extend `Equatable`, so `props` is removed; they still compare by value, now including `custom`.
 - `Poll.copyWith`, `PollOption.copyWith` and `PollVote.copyWith` set a nullable field passed as `null` to `null` instead of keeping its value, and give `Poll.id` and the `createdAt` and `updatedAt` timestamps a fresh default when passed `null`.
@@ -134,6 +134,13 @@
 - `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `MessageReminder` no longer decode from or encode to JSON.
 - `Moderation`, `ReactionGroup`, `Reaction`, `Location` and `MessageReminder` no longer extend `Equatable`, so `props` is removed; they still compare by value.
 - `Action` compares by value instead of by identity.
+- `Attachment.fromData` and `toData` are removed; `stream_chat_persistence` reads and writes its own stored format.
+- `Message`, `Attachment`, `Draft` and `DraftMessage` no longer decode from or encode to JSON: `fromJson`, `toJson`, `Message.topLevelFields`, `Attachment.topLevelFields`, `Attachment.dbSpecificTopLevelFields` and `DraftMessage.topLevelFields` are removed.
+- `Message`, `Attachment`, `Draft` and `DraftMessage` no longer extend `Equatable`, so `props` is removed; they still compare by the same values.
+- `Draft.copyWith` clears `channel`, `parentId`, `parentMessage` and `quotedMessage` when passed `null`, and takes the other fields as non-nullable values.
+- `Read.fromJson` is removed, and `Read` no longer extends `Equatable`, so `props` is removed; it still compares by value. `Read.copyWith` clears `lastReadMessageId`, `lastDeliveredAt` and `lastDeliveredMessageId` when passed `null`, and resets `unreadMessages` to zero.
+- `MarkGroup`, `MessageMarker`, `OwnMark` and `MessageMark` no longer decode from or encode to JSON and no longer extend `Equatable`, so `props` is removed; they still compare by value. `MarkGroup.copyWith` takes non-nullable values.
+- `fromJson` and `toJson` are removed from `AttachmentFile`, `UploadState`, `MessageState`, `OutgoingState`, `CompletedState`, `FailedState` and `MessageDeleteScope`.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
 - `StreamChatClient.updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing.
 - `StreamChatClient.partialUpdateUser` and `partialUpdateUsers` are renamed `updateUserPartial` and `updateUsersPartial`, and return a `Result<UpdateUsersResponse>` instead of throwing.
@@ -177,7 +184,6 @@
 - `extraData` is renamed `custom` on `Message`, `Attachment`, `Reaction` and `DraftMessage`, and on `Channel.sendStaticLocation` and `startLiveLocationSharing`.
 - A custom entry named like one of the model's own fields is no longer sent.
 - A message's channel id, HTML, markup and deleted reply count, and an attachment's Giphy renditions, are fields instead of custom data.
-- `Message.toJson` no longer writes the message's channel id, HTML or deleted reply count.
 - `Reaction.topLevelFields` is removed.
 - The reaction calls on `StreamChatClient` and `Channel` return a `Result` instead of throwing.
 - `deleteReaction` returns a `DeleteReactionResponse` instead of an `EmptyResponse`.
@@ -204,7 +210,7 @@
 - `sendEvent` takes the event's `type`, `parentId` and `custom` data instead of an `Event`, on `StreamChatClient` and `Channel`, and returns a `Result<EventResponse>` carrying the sent event instead of throwing.
 - `Channel.startTyping`, `stopTyping`, `keyStroke` and `stopAIResponse` return a `Result<void>` instead of throwing.
 - `KeyStrokeHandler`'s `onStartTyping` and `onStopTyping` callbacks return a `Result<void>`, and calling the handler returns one instead of throwing.
-- `toJson` is removed from `ChannelState`, `Read`, `Draft`, `DraftMessage` and `ChannelPushPreference`.
+- `toJson` is removed from `ChannelState`, `Read` and `ChannelPushPreference`.
 - `StreamChatApi.channel.sendEvent` is removed.
 - `queryChannel`, `watchChannel` and `createChannel` on `StreamChatClient`, and `Channel.query`, `watch` and `create`, return a `Result<ChannelStateResponse>` instead of a `ChannelState`, and no longer throw.
 - `ChannelStateResponse` holds the `ChannelState` and the call's `duration`, and reports `0ms` for a state read from the offline storage.
@@ -220,7 +226,7 @@
 - `addChannelMembers`, `inviteChannelMembers`, `Channel.addMembers` and `Channel.inviteMembers` take `ChannelMemberData`s instead of user ids.
 - The data a channel is created or updated with can no longer set its filter tags, config overrides or auto-translation settings.
 - `ChannelState`, `ChannelModel`, `Member` and `PredefinedFilter` no longer decode from or encode to JSON, and `ChannelModel.topLevelFields` is removed.
-- `ChannelConfig` no longer decodes from or encodes to JSON; it gains `fromData` and `toData`, which read and write only the format `stream_chat_persistence` stores it in.
+- `ChannelConfig` no longer decodes from or encodes to JSON.
 - `ChannelState`, `ChannelModel`, `ChannelConfig` and `PredefinedFilter` compare by value; `Member` no longer extends `Equatable`, so `props` is removed.
 - `copyWith` on `ChannelState`, `ChannelModel` and `Member` clears a nullable field passed as `null` and gives `createdAt`, `updatedAt`, `ChannelModel.config` and `Member.userId` their default again, where it kept the field.
 - `ChannelModel`'s `ownCapabilities` argument is a `List<ChannelCapability>`.
@@ -249,12 +255,13 @@
 - A local event, such as one passed to `handleEvent` without `isLocal: false`, no longer updates `ClientState.users`.
 - Every scheduled message call on `StreamChatClient`, and `Channel.scheduleMessage`, returns a `Result` instead of throwing. A misuse still throws a `StateError` or `ArgumentError`, such as scheduling for a time that isn't in the future.
 - `ScheduleMessageResponse`, `QueryScheduledMessagesResponse`, `UpdateScheduledMessageResponse`, `DeleteScheduledMessageResponse` and `SendScheduledMessageNowResponse` are immutable, no longer decode from JSON, and have a non-null `duration`.
-- `ScheduledMessage.fromJson` is removed, and `ScheduledMessage` no longer extends `Equatable`.
+- `ScheduledMessage.fromJson` is removed, and `ScheduledMessage` and `ScheduledMessageFailure` no longer extend `Equatable`; they still compare by value.
 - `ScheduledMessagesQuery` no longer extends `Equatable`, and its `copyWith` clears a field passed as `null` instead of keeping it.
 - `StreamChatApi.scheduledMessages` and `ScheduledMessagesApi` are removed.
 
 🐞 Fixed
 
+- `Attachment.giphyInfo` returns `null` for a rendition without an address or with a width or height that is not a number, where it threw on an empty one.
 - A push snooze set through `PushPreferenceInput.disabledUntil` in local time is no longer rejected.
 - Truncating a channel no longer removes the messages sent after its truncation time, or messages not sent yet.
 - Truncating a channel now also removes its thread replies from before the truncation, lowers an unread count higher than the messages left, and updates its last message time.
@@ -300,6 +307,8 @@
 
 ✅ Added
 
+- Added `GiphyImages` and `GiphyImageData`, the typed renditions of a Giphy attachment.
+- Added `copyWith` to `MessageMarker`, `OwnMark` and `MessageMark`.
 - Added `CreateChannelData`, `UpdateChannelData` and `ChannelMemberData`; a member's channel role and custom data can be set when creating a channel, adding a member or inviting one.
 - Added `ChannelState.merge`.
 - Added `excludeExpiredBans` to `queryBannedUsers` on `StreamChatClient` and `Channel`, which leaves out bans whose expiry has passed.
@@ -317,7 +326,7 @@
 - Added `StreamChatClient.moderation.muteUsers` and `unmuteUsers`, which mute and unmute several users in one call and report the ids that matched no user.
 - Added `User.deactivatedAt`, `deletedAt`, `shadowBanned`, `blockedUserIds` and `nameOrId`; the constructors and `copyWith` accept the new fields.
 - Added `ChannelModel.muted`, `blocked`, `truncatedBy`, `autoTranslationEnabled` and `autoTranslationLanguage`, and `Member.notificationsMuted`, `status`, `banFromFutureChannels`, `futureChannelBanExpires` and `deletedAt`; the constructors and `copyWith` accept the new fields.
-- Added `Message.cid`, `html`, `mml` and `deletedReplyCount`, and `Attachment.giphy`.
+- Added `Message.cid`, `html`, `mml` and `deletedReplyCount`, and `Attachment.giphy`, a `GiphyImages`.
 - Added `copyWith` to `Moderation` and `Action`.
 - Added a `prev` argument to `queryPolls`, `queryPollVotes`, `queryReminders`, `queryThreads` and `queryDrafts`, and a `prev` cursor on their responses, for paging backwards.
 - Added a `prev` cursor to `QueryReactionsResponse`.

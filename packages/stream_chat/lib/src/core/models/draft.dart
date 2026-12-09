@@ -1,19 +1,17 @@
-import 'package:equatable/equatable.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:stream_core/stream_core.dart' show Filter, FilterField, Sort, SortField;
 
 import 'channel_model.dart';
-import 'converters/v1_json_converters.dart';
 import 'draft_message.dart';
 import 'message.dart';
 
-part 'draft.g.dart';
+part 'draft.freezed.dart';
 
 /// A model class representing a draft message.
 ///
 /// This class is used to store the draft message and its metadata.
-@JsonSerializable(createToJson: false)
-class Draft extends Equatable {
+@freezed
+class Draft with _$Draft {
   /// Creates a new instance of [Draft].
   const Draft({
     required this.channelCid,
@@ -25,62 +23,33 @@ class Draft extends Equatable {
     this.quotedMessage,
   });
 
-  /// Create a new instance from a json
-  factory Draft.fromJson(Map<String, dynamic> json) => _$DraftFromJson(json);
-
   /// The channel cid this draft belongs to.
+  @override
   final String channelCid;
 
   /// The date at which the draft was created.
+  @override
   final DateTime createdAt;
 
   /// The draft message.
+  @override
   final DraftMessage message;
 
   /// The channel this draft belongs to.
-  @ChannelModelV1JsonConverter()
+  @override
   final ChannelModel? channel;
 
   /// The ID of the parent message, if the message is a thread reply.
+  @override
   final String? parentId;
 
   /// The parent message, if the message is a thread reply.
+  @override
   final Message? parentMessage;
 
   /// The quoted message, if the message is a quoted reply.
-  final Message? quotedMessage;
-
-  /// Creates a copy of this [Draft] with specified attributes overridden.
-  Draft copyWith({
-    String? channelCid,
-    DateTime? createdAt,
-    DraftMessage? message,
-    ChannelModel? channel,
-    String? parentId,
-    Message? parentMessage,
-    Message? quotedMessage,
-  }) {
-    return Draft(
-      channelCid: channelCid ?? this.channelCid,
-      createdAt: createdAt ?? this.createdAt,
-      message: message ?? this.message,
-      channel: channel ?? this.channel,
-      parentId: parentId ?? this.parentId,
-      parentMessage: parentMessage ?? this.parentMessage,
-      quotedMessage: quotedMessage ?? this.quotedMessage,
-    );
-  }
-
   @override
-  List<Object?> get props => [
-    channelCid,
-    createdAt,
-    message,
-    channel,
-    parentId,
-    parentMessage,
-    quotedMessage,
-  ];
+  final Message? quotedMessage;
 }
 
 /// A filter for a draft query.

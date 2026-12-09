@@ -109,7 +109,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Read Receipts**](#read-receipts) | Marking read, unread and delivered return a `Result` instead of throwing; `ChannelDeliveryReporter`'s callback returns a `Result` |
 | [**Unread Counts**](#unread-counts) | `getUnreadCount` returns a `Result<GetUnreadCountResponse>` instead of throwing; the response and its `UnreadCounts*` models lose their JSON codecs and compare by value |
 | [**User Blocking**](#user-blocking) | `blockUser`, `unblockUser` and `getBlockedUsers` (was `queryBlockedUsers`) return a `Result` instead of throwing; their responses are renamed `BlockUserResponse` and `GetBlockedUsersResponse`, `unblockUser` answers a new `UnblockUserResponse`, and `UserBlock`'s fields are all non-nullable |
-| [**Messages**](#messages) | `Moderation`, `ReactionGroup`, `Action`, `Reaction` and `Location` no longer decode from or encode to JSON; `Action` compares by value; reaction calls return a `Result`, `getReactions` answers a new `GetReactionsResponse`, and the reaction queries take `limit`/`offset` or `limit`/`next`/`prev`; message reads and search return a `Result`, `getMessagesById` is `getManyMessages`, `getReplies` takes a required `limit` and reply ids, `translateMessage` takes a `TranslationLanguage`, search results are `SearchMessageResult`s, `sendAction` returns a `Result`, takes `Map<String, String>` form data and, on the client, no channel id or type; sending, updating, pinning and deleting messages return a `Result`, `partialUpdateMessage` is `updateMessagePartial` and deletes answer a `DeleteMessageResponse` |
+| [**Messages**](#messages) | `Moderation`, `ReactionGroup`, `Action`, `Reaction` and `Location` no longer decode from or encode to JSON; `Action` compares by value; reaction calls return a `Result`, `getReactions` answers a new `GetReactionsResponse`, and the reaction queries take `limit`/`offset` or `limit`/`next`/`prev`; message reads and search return a `Result`, `getMessagesById` is `getManyMessages`, `getReplies` takes a required `limit` and reply ids, `translateMessage` takes a `TranslationLanguage`, search results are `SearchMessageResult`s, `sendAction` returns a `Result`, takes `Map<String, String>` form data and, on the client, no channel id or type; sending, updating, pinning and deleting messages return a `Result`, `partialUpdateMessage` is `updateMessagePartial` and deletes answer a `DeleteMessageResponse`; `Message`, `Attachment`, `Draft`, `DraftMessage` and the marks no longer decode JSON, `Attachment.fromData` / `toData` are removed, and `Attachment.giphy` is a typed `GiphyImages` |
 | [**User Updates**](#user-updates) | `updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing; `partialUpdateUser(s)` becomes `updateUserPartial` / `updateUsersPartial` and `PartialUpdateUserRequest` becomes `UpdateUserPartialRequest`; `updateUser` no longer sends `role`, `teams` or `teamsRole`, and the returned users no longer carry their private fields in `extraData` |
 | [**Users**](#users) | `queryUsers` returns a `Result<QueryUsersResponse>` instead of throwing; `QueryUsersResponse` no longer decodes from JSON and compares by value; `getActiveLiveLocations` is `getUserLiveLocations`, and it, `updateLiveLocation` and `stopLiveLocation` return a `Result`, with the last two no longer taking `createdByDeviceId`; `StreamChat(Core)`'s `currentUser` is an `OwnUser?` |
 | [**Channel and Member Custom Data**](#channel-and-member-custom-data) | `extraData` is `custom` on `ChannelModel`, `Member` and `Channel`; the channel and member flags it carried are fields |
@@ -243,7 +243,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `StreamChatApi.device` (`DeviceApi`) | `StreamChatClient.addDevice` / `getDevices` / `removeDevice` / `setPushPreferences` | `removed` | Every call moved to the generated client; use the client's methods |
 | `StreamChatClient.listUserGroups` / `searchUserGroups` / `getUserGroup` / `createUserGroup` / `updateUserGroup` / `addUserGroupMembers` / `removeUserGroupMembers` → `Future<XResponse>` | `Future<Result<XResponse>>` | `retyped` | Returns a `Result` instead of throwing |
 | `StreamChatClient.deleteUserGroup` → `Future<EmptyResponse>` | `Future<Result<void>>` | `retyped` | Returns a `Result` instead of throwing, and carries no value on success |
-| `UserGroup.fromJson` / `toJson`, `UserGroupMember.fromJson` / `toJson`, the user group responses' `fromJson` | — | `removed` | The models are plain classes; construct them directly. `fromData` / `toData` are the offline database's format, not API JSON |
+| `UserGroup.fromJson` / `toJson`, `UserGroupMember.fromJson` / `toJson`, the user group responses' `fromJson` | — | `removed` | The models are plain classes; construct them directly |
 | `ListUserGroupsResponse()..userGroups = …` and the other user group responses' `late` setters | `ListUserGroupsResponse(duration: …, userGroups: …)` | `retyped` | The responses are plain classes with a const constructor and final fields |
 | The user group responses' `duration` (`String?`) | `String` | `retyped` | Always present; drop any `!` or `?? ''` |
 | `GetUserGroupResponse` / `CreateUserGroupResponse` / `UpdateUserGroupResponse` / `AddUserGroupMembersResponse` / `RemoveUserGroupMembersResponse`.`userGroup` (`UserGroup`) | `UserGroup?` | `retyped` | The API does not guarantee the group in the response; handle `null` |
@@ -281,7 +281,6 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `Poll.topLevelFields` / `PollOption.topLevelFields` | — | `removed` | They listed the JSON keys of models that no longer have JSON |
 | `VotingVisibility` (enum) | `VotingVisibility` (extension type over `String`) | `retyped` | `VotingVisibility.public` and `.anonymous` are unchanged; a `switch` needs a default arm, and `.name` / `.values` are gone — it is a `String`, so use it directly |
 | `Poll.fromJson` / `.toJson`, `PollOption.fromJson` / `.toJson`, `PollVote.fromJson` / `.toJson` | — | `removed` | The models are plain classes; construct them directly. `Message.poll` and the poll events still decode from the same keys |
-| — | `PollOption.fromData` / `.toData` | `added` | Read and write only the format the offline database stores; not a codec for API payloads |
 | `CreatePollResponse()..poll = …` and the other response setters | `PollResponse(duration: …, poll: …)` | `retyped` | The responses are plain classes with a const constructor and final fields |
 | poll responses' `duration` (`String?`) | `String` | `retyped` | Always present; drop any `!` or `?? ''` |
 | `Poll` / `PollOption` / `PollVote extends Equatable`, `props` | value `==` | `removed` | `Poll` and `PollOption` now compare `custom` too |
@@ -347,12 +346,18 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `UserBlock.blockedUser` (`User?`), `.userId` / `.blockedUserId` (`String?`), `.createdAt` (`DateTime?`) | `User`, `String`, `DateTime` — required in the constructor | `retyped` | The server always sends them; drop any `!`, `?.` or `?? …` |
 | `UserBlock.copyWith(user: User?, …)`, keeping a field when passed `null` | `copyWith(user: User, …)` | `retyped` | Every argument is non-nullable, so a call that passed a nullable value no longer compiles; pass the value or leave the argument out |
 | `StreamChatApi.user.blockUser` / `unblockUser` / `queryBlockedUsers` | `StreamChatClient.blockUser` / `unblockUser` / `getBlockedUsers` | `removed` | The endpoints moved to the generated client |
-| `Moderation.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. `Message.fromJson` still reads a message's moderation |
+| `Moderation.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly |
 | `Moderation extends Equatable`, `Moderation.props` | `Moderation` (value `==`, `copyWith`) | `removed` | Equality is unchanged; `props` is gone and `Moderation` is no longer an `Equatable` |
-| `ReactionGroup.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. `Message.fromJson` still reads a message's reaction groups. `fromData` / `toData` are the offline database's format, not API JSON |
+| `ReactionGroup.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly |
 | `ReactionGroup extends Equatable`, `ReactionGroup.props` | `ReactionGroup` (value `==`) | `removed` | Equality is unchanged; `props` is gone and `ReactionGroup` is no longer an `Equatable` |
-| `Action.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. `Attachment.fromJson` and `toJson` still read and write an attachment's actions |
+| `Action.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly |
 | `Action` identity `==` | value `==`, plus `copyWith` | `retyped` | Two actions with the same fields are now equal, and so are attachments that differ only in holding separate copies of them |
+| `Attachment.fromData` / `toData` | — | `removed` | They wrote the offline database's format, which `stream_chat_persistence` now reads and writes itself |
+| `Message.fromJson` / `toJson` / `topLevelFields`, `Attachment.fromJson` / `toJson` / `topLevelFields` / `dbSpecificTopLevelFields`, `Draft.fromJson` / `toJson`, `DraftMessage.fromJson` / `toJson` / `topLevelFields` | — | `removed` | The models are plain classes; construct them directly. The client reads messages off the API itself |
+| `Message` / `Attachment` / `Draft` / `DraftMessage extends Equatable`, `.props` | the same classes, compared by the same values | `removed` | Equality is unchanged; `props` is gone and they are no longer `Equatable`s |
+| `Draft.copyWith` keeping a field passed as `null` | freezed's `copyWith` | `retyped` | `null` clears `channel`, `parentId`, `parentMessage` and `quotedMessage`; the other fields take non-nullable values |
+| `MarkGroup` / `MessageMarker` / `OwnMark` / `MessageMark` `.fromJson` / `toJson`, `extends Equatable`, `.props` | the same classes, compared by value | `removed` | Plain classes; construct them directly. `MarkGroup.copyWith` takes non-nullable values; `MessageMarker`, `OwnMark` and `MessageMark` gain `copyWith` |
+| `AttachmentFile`, `UploadState`, `MessageState`, `OutgoingState`, `CompletedState`, `FailedState`, `MessageDeleteScope` `.fromJson` / `toJson` | — | `removed` | They no longer have a JSON codec; keep what you need with your own code |
 | `Reaction.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages, events and `sendReaction` still read and write reactions |
 | `Reaction extends Equatable`, `Reaction.props` | `Reaction` (value `==`) | `removed` | Equality and `merge` are unchanged; `props` is gone and `Reaction` is no longer an `Equatable` |
 | `Location.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages, channel states and the live location calls still read and write locations |
@@ -413,8 +418,8 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `StreamChatApi.reminders` (`RemindersApi`) | `StreamChatClient` reminder methods | `removed` | The endpoints moved to the generated client |
 | `Message.extraData` / `Attachment.extraData` / `Reaction.extraData` / `DraftMessage.extraData` | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` | `renamed` | The wire's name for it; also the constructor and `copyWith` arguments |
 | `Channel.sendStaticLocation(extraData: …)` / `startLiveLocationSharing(extraData: …)` | `sendStaticLocation(custom: …)` / `startLiveLocationSharing(custom: …)` | `renamed` | The message's custom data |
-| `message.extraData['cid']` / `['html']` / `['mml']` / `['deleted_reply_count']` | `Message.cid` / `html` / `mml` / `deletedReplyCount` | `retyped` | Fields now, not custom data; `toJson` writes only `mml`, so an edit keeps the message's markup |
-| `attachment.extraData['giphy']` | `Attachment.giphy` | `retyped` | A field now, not custom data |
+| `message.extraData['cid']` / `['html']` / `['mml']` / `['deleted_reply_count']` | `Message.cid` / `html` / `mml` / `deletedReplyCount` | `retyped` | Fields now, not custom data; an edit sends the markup, so the message keeps it |
+| `attachment.extraData['giphy']` | `Attachment.giphy`, a `GiphyImages` | `retyped` | A typed field now, not custom data: `giphy.fixedHeight.url` for `extraData['giphy']['fixed_height']['url']` |
 | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` entry named like one of the model's own fields | the same entry, as custom data | `retyped` | Kept as the API returns it; left out when the model is sent, so it cannot overwrite the field |
 | `Reaction.topLevelFields` | — | `removed` | It listed the JSON keys of a model that no longer has JSON |
 | `StreamChatClient.queryThreads` / `.getThread` / `.createDraft` / `.getDraft` / `.queryDrafts` → `Future<QueryThreadsResponse>` and the like | `Future<Result<QueryThreadsResponse>>` and the like | `retyped` | Return a `Result` instead of throwing; the same holds for `Channel.createDraft` and `.getDraft` |
@@ -486,7 +491,10 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `Channel.startTyping` / `stopTyping` / `keyStroke` → `Future<void>` | `Future<Result<void>>` | `retyped` | Returns a `Result` instead of throwing. Same arguments. A success when typing events are disabled and nothing is sent |
 | `Channel.stopAIResponse` → `Future<EmptyResponse>` | `Future<Result<void>>` | `retyped` | Returns a `Result` instead of throwing. Calling it before the channel is initialized still throws a `StateError` |
 | `KeyStrokeHandler.onStartTyping` / `onStopTyping` → `Future<void> Function([String?])` | `Future<Result<void>> Function([String?])` | `retyped` | Return a failure rather than throwing; calling the handler returns `Future<Result<void>>` with the failure of its typing start or stop |
-| `Read.toJson`, `Draft.toJson`, `DraftMessage.toJson`, `ChannelPushPreference.toJson` | — | `removed` | These models only decode; `fromJson` stays. `Event` itself is removed — see [Real-time Events](#real-time-events) |
+| `ChannelPushPreference.toJson` | — | `removed` | It only decodes; `fromJson` stays. `Event` itself is removed — see [Real-time Events](#real-time-events) |
+| `Read.fromJson` / `toJson`, `Read extends Equatable`, `Read.props` | `Read` (value `==`) | `removed` | A plain class; construct it directly. Equality is unchanged |
+| `Read.copyWith` keeping a field passed as `null` | freezed's `copyWith` | `retyped` | `null` clears `lastReadMessageId`, `lastDeliveredAt` and `lastDeliveredMessageId`, and resets `unreadMessages` to zero |
+| `ScheduledMessageFailure extends Equatable`, `.props` | the same classes, compared by value | `removed` | Equality is unchanged |
 | `StreamChatApi.channel.sendEvent` | `StreamChatClient.sendEvent` | `removed` | The endpoint moved to the generated client |
 | `StreamChatClient.queryChannel` / `watchChannel` / `createChannel` → `Future<ChannelState>` | `Future<Result<ChannelStateResponse>>` | `retyped` | Returns a `Result` instead of throwing; read the state off `.channelState` |
 | `Channel.query` / `watch` / `create` → `Future<ChannelState>` | `Future<Result<ChannelStateResponse>>` | `retyped` | Returns a `Result` instead of throwing; read the state off `.channelState`. A state read from the offline storage answers with a `0ms` duration |
@@ -505,7 +513,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `QueryChannelsResponse()..channels = …` and the other setters of the channel and member responses | `QueryChannelsResponse(duration: …, channels: …)` and the like | `retyped` | Plain classes with a const constructor and final fields. A `ChatPersistenceClient` answering `queryChannelStates` builds one with `duration: '0ms'` |
 | `QueryChannelsResponse` / `QueryMembersResponse` / `UpdateChannelResponse` / `ChannelStateResponse` identity `==` | value `==`, plus `copyWith` | `retyped` | Two responses with the same fields are now equal |
 | `ChannelState.fromJson` / `.toJson`, `ChannelModel.fromJson` / `.toJson`, `Member.fromJson` / `.toJson`, `PredefinedFilter.fromJson` | — | `removed` | The models are plain classes; construct them directly. The events and models that embed them still decode from the same keys |
-| `ChannelConfig.fromJson` / `.toJson` | `ChannelConfig.fromData` / `.toData` | `removed` | `fromData` / `toData` are the offline database's format, not API JSON |
+| `ChannelConfig.fromJson` / `.toJson` | — | `removed` | A plain class; construct it directly |
 | `ChannelModel.topLevelFields` | — | `removed` | It listed the JSON keys of a model that no longer has JSON |
 | `ChannelState.copyWith` / `ChannelModel.copyWith` / `Member.copyWith` keeping a field passed as `null` | clearing it | `retyped` | `null` clears a nullable field and gives `createdAt`, `updatedAt`, `ChannelModel.config` and `Member.userId` their default again. Leave an argument out to keep its value, or pass `x ?? model.x` |
 | `ChannelState` / `ChannelModel` / `ChannelConfig` / `PredefinedFilter` identity `==`, `Member` `Equatable` `==` and `props` | value `==` | `retyped` | `Member.props` is removed |
@@ -979,8 +987,6 @@ if (group == null) return;
 **`UserGroup`, `UserGroupMember` and the responses no longer decode JSON.** They are plain classes; build them with
 their constructors — `ListUserGroupsResponse(duration: '0ms', userGroups: [group])` where v10 wrote
 `ListUserGroupsResponse()..userGroups = [group]`. `Message.mentionedGroups` still decodes from the same keys.
-`UserGroup.fromData` and `toData` read and write the format the offline database stores; they are not a way to
-decode API responses.
 
 **The responses' `duration` is a non-nullable `String`**, where v10 typed it `String?`.
 
@@ -1191,8 +1197,9 @@ typing events are disabled, the typing calls send nothing and return a success.
 `Future<Result<void>> Function([String?])`, and calling the handler returns a `Result<void>` carrying the failure
 of its typing start or stop.
 
-**`Read`, `Draft`, `DraftMessage` and `ChannelPushPreference` no longer encode to JSON.** They still decode
-with `fromJson`. Serialize the fields you need yourself if you stored them. `ChannelState` no longer encodes or
+**`ChannelPushPreference` no longer encodes to JSON.** It still decodes with `fromJson`. `Read` neither encodes nor
+decodes any more: it is a plain class, compared by value as before, and its `copyWith` clears a field passed as
+`null`. Serialize the fields you need yourself if you stored them. `ChannelState` no longer encodes or
 decodes at all — see [Channels and Members](#channels-and-members) — and `Event` is removed — see
 [Real-time Events](#real-time-events).
 
@@ -1795,9 +1802,7 @@ non-nullable `String`. A `ChatPersistenceClient` answering `queryChannelStates` 
 
 **`ChannelState`, `ChannelModel`, `Member` and `PredefinedFilter` no longer decode from or encode to JSON.** The
 events and models that embed a channel or a member still decode from the same keys. `ChannelModel.topLevelFields`,
-which listed its JSON keys, is gone with the JSON. `ChannelConfig` loses `fromJson` and `toJson` and gains
-`fromData` and `toData`, which read and write the format the offline database stores; they are not a way to decode
-API responses.
+which listed its JSON keys, is gone with the JSON. `ChannelConfig` loses `fromJson` and `toJson`.
 
 **`ChannelState`, `ChannelModel`, `Member`, `ChannelConfig` and `PredefinedFilter` compare by value, and the first
 three's `copyWith` clears a field passed as `null`.** v10 kept the current value; now a nullable field is set to
@@ -1999,8 +2004,8 @@ final duration = attachment.custom['duration'];
 
 **A message's channel id, HTML, markup and deleted reply count are fields**, `Message.cid`, `html`, `mml` and
 `deletedReplyCount`, and so are an attachment's Giphy renditions, `Attachment.giphy`. `custom` no longer holds
-their keys, and an entry with one of those names in `custom` no longer sets the field. `Message.toJson` writes only
-`mml`, so an edit keeps the message's markup.
+their keys, and an entry with one of those names in `custom` no longer sets the field. An edit sends the
+message's markup, so it keeps it.
 
 ```dart
 // v10
@@ -2225,8 +2230,7 @@ A `switch` over it needs a default arm, and `.name` / `.values` are gone — it 
 
 **`Poll`, `PollOption`, `PollVote` and the responses no longer decode JSON.** Build them with their constructors —
 `PollResponse(duration: '0ms', poll: poll)` where v10 wrote `CreatePollResponse()..poll = poll`. `Message.poll` and
-the poll events still decode from the same keys. `PollOption.fromData` and `toData` read and write the format the
-offline database stores; they are not a way to decode API responses. `Poll.topLevelFields` and
+the poll events still decode from the same keys. `Poll.topLevelFields` and
 `PollOption.topLevelFields`, which listed their JSON keys, are gone with the JSON.
 
 **`Poll`, `PollOption` and `PollVote` no longer extend `Equatable`.** They still compare by value and `props` is gone.
@@ -2438,12 +2442,49 @@ StreamChatClient(apiKey, attachmentFileUploaderProvider: (dio) => MyUploader(dio
 **`Moderation` and `ReactionGroup` are plain classes.** Neither decodes from or encodes to JSON any more, and
 neither is an `Equatable`: equality is unchanged and `props` is gone. `Moderation` gains `copyWith`. A message
 still carries them in `Message.moderation` and `Message.reactionGroups`, read from the API as before.
-`ReactionGroup.fromData` and `toData` read and write the offline database's format; they are not a codec for API
-JSON.
 
 **`Action` is a plain class too, and compares by value.** It no longer decodes from or encodes to JSON, and it gains
 `copyWith`. Two actions with the same fields are now equal, where v10 compared them by identity; an `Attachment`
 holding them follows suit.
+
+**`Attachment.fromData` and `toData` are removed.** They read and wrote the format the offline database stores,
+which `stream_chat_persistence` now owns. If you called them to keep attachments somewhere yourself, write the fields
+you need with your own code.
+
+**`Message`, `Attachment`, `Draft` and `DraftMessage` are plain classes.** None of them decodes from or encodes to
+JSON any more, and `topLevelFields`, which listed their JSON keys, is gone with the JSON. None of them is an
+`Equatable`: equality is unchanged and `props` is gone. `Message`, `Attachment` and `DraftMessage` keep their
+`copyWith`, which still keeps a field passed as `null`. `Draft.copyWith` clears `channel`, `parentId`,
+`parentMessage` and `quotedMessage` when passed `null`, and takes the other fields as non-nullable values.
+
+```dart
+// v10
+final message = Message.fromJson(json);
+final copy = draft.copyWith(quotedMessage: null); // kept the quoted message
+
+// v11
+final message = Message(id: json['id'] as String, text: json['text'] as String?); // build it yourself
+final copy = draft.copyWith(quotedMessage: null); // now clears the quoted message
+```
+
+**An attachment's Giphy renditions are typed.** `Attachment.giphy` is a `GiphyImages`, with one `GiphyImageData`
+per rendition, where v10 kept them in `extraData['giphy']` as a map keyed by rendition name.
+`Attachment.giphyInfo` returns `null` for a rendition without an address or with a width or height that is not a
+number, where it threw on an empty one.
+
+```dart
+// v10
+final giphy = attachment.extraData['giphy'] as Map?;
+final url = (giphy?['fixed_height'] as Map?)?['url'] as String?;
+
+// v11
+final url = attachment.giphy?.fixedHeight.url;
+```
+
+**The marks and the local message state no longer serialize.** `MarkGroup`, `MessageMarker`, `OwnMark` and
+`MessageMark` lose `fromJson`, `toJson` and `Equatable`, and still compare by value; `MarkGroup.copyWith` takes
+non-nullable values. `AttachmentFile`, `UploadState`, `MessageState` and its nested states, and `MessageDeleteScope`
+lose `fromJson` and `toJson`.
 
 **`Reaction` and `Location` are plain classes.** Neither decodes from or encodes to JSON any more, and neither is an
 `Equatable`; equality is unchanged, as is `Reaction.merge`. Messages, events, channel states, `sendReaction` and

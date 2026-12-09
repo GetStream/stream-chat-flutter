@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:stream_chat/stream_chat.dart';
 
+import 'message_composer_restoration_codec.dart';
 import 'message_text_field_controller.dart';
 
 /// A value listenable builder related to a [Message].
@@ -612,15 +613,17 @@ class StreamRestorableMessageComposerController extends RestorableChangeNotifier
   StreamMessageComposerController fromPrimitives(Object? data) {
     final restoredData = json.decode(data! as String) as Map<String, dynamic>;
 
-    final currentMessage = Message.fromJson(restoredData['message'] as Map<String, dynamic>);
+    final currentMessage = MessageComposerRestorationCodec.decode(restoredData['message'] as Map<String, dynamic>);
 
     final messageBeingEditedJson = restoredData['message_being_edited'];
     if (messageBeingEditedJson != null) {
       // Restore edit mode: construct the controller with the pre-edit draft,
       // call editMessage() to re-enter edit mode, then overlay the current
       // (possibly user-modified) composed text.
-      final messageBeingEdited = Message.fromJson(messageBeingEditedJson as Map<String, dynamic>);
-      final messageBeforeEdit = Message.fromJson(
+      final messageBeingEdited = MessageComposerRestorationCodec.decode(
+        messageBeingEditedJson as Map<String, dynamic>,
+      );
+      final messageBeforeEdit = MessageComposerRestorationCodec.decode(
         restoredData['message_before_edit'] as Map<String, dynamic>,
       );
 
@@ -647,21 +650,14 @@ class StreamRestorableMessageComposerController extends RestorableChangeNotifier
   String toPrimitives() {
     final controller = value;
     final data = <String, dynamic>{
-      'message': _messageToJson(controller.message),
+      'message': MessageComposerRestorationCodec.encode(controller.message),
     };
     if (controller.isEditing) {
-      data['message_being_edited'] = _messageToJson(controller.messageBeingEdited!);
-      data['message_before_edit'] = _messageToJson(controller._messageBeforeEdit!);
+      data['message_being_edited'] = MessageComposerRestorationCodec.encode(controller.messageBeingEdited!);
+      data['message_before_edit'] = MessageComposerRestorationCodec.encode(controller._messageBeforeEdit!);
     }
     return json.encode(data);
   }
-
-  // Message.toJson keeps only the ids of the mentioned users, which
-  // Message.fromJson cannot read back, so the full users are kept instead.
-  Map<String, dynamic> _messageToJson(Message message) => {
-    ...message.toJson(),
-    'mentioned_users': [...message.mentionedUsers.map((it) => it.toJson())],
-  };
 }
 
 /// Why a [Command] cannot be activated on a

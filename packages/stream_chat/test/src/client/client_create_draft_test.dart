@@ -263,16 +263,7 @@ void main() {
                 'caption': 'A cat',
                 'custom': {'mood': 'happy'},
               },
-              giphy: {
-                for (final rendition in _renditions)
-                  rendition: {
-                    'frames': '12',
-                    'height': '200',
-                    'size': '1024',
-                    'url': 'https://example.com/$rendition.gif',
-                    'width': '300',
-                  },
-              },
+              giphy: giphyImagesFixture(),
               uploadState: const UploadState.success(),
             ),
           ],
@@ -335,16 +326,6 @@ void main() {
     expect(res.exceptionOrNull(), error);
   });
 }
-
-const _renditions = [
-  'original',
-  'fixed_height',
-  'fixed_height_still',
-  'fixed_height_downsampled',
-  'fixed_width',
-  'fixed_width_still',
-  'fixed_width_downsampled',
-];
 
 api.ImageData _imageData(String rendition) => api.ImageData(
   frames: '12',

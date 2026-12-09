@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:stream_chat/stream_chat.dart';
+import '../codec/poll_option_codec.dart';
 import '../db/drift_chat_database.dart';
 
 /// Useful mapping functions for [PollEntity]
@@ -18,7 +19,7 @@ extension PollEntityX on PollEntity {
       nameI18n: nameI18n,
       description: description,
       descriptionI18n: descriptionI18n,
-      options: options.map((it) => PollOption.fromData(jsonDecode(it))).toList(),
+      options: options.map((it) => pollOptionFromData(jsonDecode(it))).toList(),
       votingVisibility: votingVisibility,
       enforceUniqueVote: enforceUniqueVote,
       maxVotesAllowed: maxVotesAllowed,

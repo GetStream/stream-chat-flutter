@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
+import 'package:stream_chat_persistence/src/codec/attachment_codec.dart';
+import 'package:stream_chat_persistence/src/codec/message_state_codec.dart';
 import 'package:stream_chat_persistence/src/db/drift_chat_database.dart';
 import 'package:stream_chat_persistence/src/mapper/pinned_message_mapper.dart';
 
@@ -52,6 +54,7 @@ void main() {
       localCreatedAt: DateTime.now(),
       remoteCreatedAt: DateTime.now().add(const Duration(seconds: 1)),
       shadowed: math.Random().nextBool(),
+      silent: true,
       showInChannel: math.Random().nextBool(),
       replyCount: 33,
       reactionGroups: reactions.fold(
@@ -69,10 +72,26 @@ void main() {
             ),
           ),
       ),
+      mentionedChannel: true,
+      mentionedGroupIds: const ['testGroupId1', 'testGroupId2'],
+      mentionedGroups: [
+        jsonEncode({
+          'created_at': '2024-01-02T00:00:00.000Z',
+          'description': 'The engineers',
+          'id': 'testGroupId1',
+          'members': [
+            {'created_at': '2024-01-03T00:00:00.000Z', 'group_id': 'testGroupId1', 'is_admin': true, 'user_id': 'u1'},
+          ],
+          'name': 'Engineering',
+          'updated_at': '2024-01-04T00:00:00.000Z',
+        }),
+      ],
+      mentionedHere: false,
+      mentionedRoles: const ['admin', 'moderator'],
       mentionedUsers: [
         jsonEncode(User(id: 'testuser')),
       ],
-      state: jsonEncode(MessageState.sent),
+      state: jsonEncode(MessageState.sent.toData()),
       localUpdatedAt: DateTime.now(),
       remoteUpdatedAt: DateTime.now().add(const Duration(seconds: 1)),
       messageTextUpdatedAt: DateTime.now().add(const Duration(minutes: 5)),
@@ -116,14 +135,31 @@ void main() {
     expect(message.localCreatedAt, isSameDateAs(entity.localCreatedAt));
     expect(message.remoteCreatedAt, isSameDateAs(entity.remoteCreatedAt));
     expect(message.shadowed, entity.shadowed);
+    expect(message.silent, isTrue);
     expect(message.showInChannel, entity.showInChannel);
+    expect(message.mentionedChannel, entity.mentionedChannel);
+    expect(message.mentionedGroupIds, entity.mentionedGroupIds);
+    expect(message.mentionedGroups, [
+      UserGroup(
+        createdAt: DateTime.utc(2024, 1, 2),
+        description: 'The engineers',
+        id: 'testGroupId1',
+        members: [
+          UserGroupMember(createdAt: DateTime.utc(2024, 1, 3), groupId: 'testGroupId1', isAdmin: true, userId: 'u1'),
+        ],
+        name: 'Engineering',
+        updatedAt: DateTime.utc(2024, 1, 4),
+      ),
+    ]);
+    expect(message.mentionedHere, entity.mentionedHere);
+    expect(message.mentionedRoles, entity.mentionedRoles);
     for (var i = 0; i < message.mentionedUsers.length; i++) {
       final entityMentionedUser = User.fromJson(jsonDecode(entity.mentionedUsers[i]));
       expect(message.mentionedUsers[i].id, entityMentionedUser.id);
     }
     expect(message.replyCount, entity.replyCount);
     expect(message.reactionGroups, entity.reactionGroups);
-    expect(message.state, MessageState.fromJson(jsonDecode(entity.state)));
+    expect(message.state, messageStateFromData(jsonDecode(entity.state)));
     expect(message.localUpdatedAt, isSameDateAs(entity.localUpdatedAt));
     expect(message.remoteUpdatedAt, isSameDateAs(entity.remoteUpdatedAt));
     expect(
@@ -146,7 +182,7 @@ void main() {
     for (var i = 0; i < message.attachments.length; i++) {
       final messageAttachment = message.attachments[i];
       final entityAttachmentData = jsonDecode(entity.attachments[i]);
-      final entityAttachment = Attachment.fromData(entityAttachmentData);
+      final entityAttachment = attachmentFromData(entityAttachmentData);
       expect(messageAttachment.id, entityAttachment.id);
       expect(messageAttachment.type, entityAttachment.type);
       expect(messageAttachment.assetUrl, entityAttachment.assetUrl);
@@ -201,8 +237,25 @@ void main() {
       localCreatedAt: DateTime.now(),
       createdAt: DateTime.now().add(const Duration(seconds: 1)),
       shadowed: math.Random().nextBool(),
+      silent: true,
       showInChannel: math.Random().nextBool(),
       replyCount: 33,
+      mentionedChannel: true,
+      mentionedGroupIds: const ['testGroupId1', 'testGroupId2'],
+      mentionedGroups: [
+        UserGroup(
+          createdAt: DateTime.utc(2024, 1, 2),
+          description: 'The engineers',
+          id: 'testGroupId1',
+          members: [
+            UserGroupMember(createdAt: DateTime.utc(2024, 1, 3), groupId: 'testGroupId1', isAdmin: true, userId: 'u1'),
+          ],
+          name: 'Engineering',
+          updatedAt: DateTime.utc(2024, 1, 4),
+        ),
+      ],
+      mentionedHere: false,
+      mentionedRoles: const ['admin', 'moderator'],
       mentionedUsers: [
         User(id: 'testuser'),
       ],
@@ -256,10 +309,27 @@ void main() {
     expect(entity.localCreatedAt, isSameDateAs(message.localCreatedAt));
     expect(entity.remoteCreatedAt, isSameDateAs(message.remoteCreatedAt));
     expect(entity.shadowed, message.shadowed);
+    expect(entity.silent, isTrue);
     expect(entity.showInChannel, message.showInChannel);
     expect(entity.replyCount, message.replyCount);
+    expect(entity.mentionedChannel, message.mentionedChannel);
+    expect(entity.mentionedGroupIds, message.mentionedGroupIds);
+    expect(entity.mentionedGroups?.map(jsonDecode), [
+      {
+        'created_at': '2024-01-02T00:00:00.000Z',
+        'description': 'The engineers',
+        'id': 'testGroupId1',
+        'members': [
+          {'created_at': '2024-01-03T00:00:00.000Z', 'group_id': 'testGroupId1', 'is_admin': true, 'user_id': 'u1'},
+        ],
+        'name': 'Engineering',
+        'updated_at': '2024-01-04T00:00:00.000Z',
+      },
+    ]);
+    expect(entity.mentionedHere, message.mentionedHere);
+    expect(entity.mentionedRoles, message.mentionedRoles);
     expect(entity.mentionedUsers, message.mentionedUsers.map(jsonEncode).toList());
-    expect(entity.state, jsonEncode(message.state));
+    expect(entity.state, jsonEncode(message.state.toData()));
     expect(entity.localUpdatedAt, isSameDateAs(message.localUpdatedAt));
     expect(entity.remoteUpdatedAt, isSameDateAs(message.remoteUpdatedAt));
     expect(

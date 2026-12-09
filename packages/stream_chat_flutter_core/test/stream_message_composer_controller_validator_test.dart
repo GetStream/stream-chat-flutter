@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_chat_flutter_core/src/message_composer_restoration_codec.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 
 void main() {
@@ -65,7 +66,9 @@ void main() {
   test('restorable controller value keeps the given validator after restoring a draft', () {
     final restorable = StreamRestorableMessageComposerController(validator: (_) => true);
 
-    final controller = restorable.fromPrimitives(json.encode({'message': Message().toJson()}));
+    final controller = restorable.fromPrimitives(
+      json.encode({'message': MessageComposerRestorationCodec.encode(Message())}),
+    );
     addTearDown(controller.dispose);
 
     expect(controller.canSend, isTrue);

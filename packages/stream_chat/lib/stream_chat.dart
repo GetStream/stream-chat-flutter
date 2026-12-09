@@ -115,6 +115,8 @@ export 'src/core/models/events/scheduled_message_events.dart';
 export 'src/core/models/events/thread_events.dart';
 export 'src/core/models/events/typing_events.dart';
 export 'src/core/models/events/user_events.dart';
+export 'src/core/models/giphy_image_data.dart';
+export 'src/core/models/giphy_images.dart';
 export 'src/core/models/location.dart';
 export 'src/core/models/mark_group.dart';
 export 'src/core/models/member.dart';

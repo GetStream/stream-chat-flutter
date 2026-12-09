@@ -3,20 +3,15 @@ library;
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../db/data_serializable.dart';
 import 'chat_preferences.dart';
 import 'command.dart';
-import 'converters/duration_in_seconds_converter.dart';
 import 'message_mark.dart';
 import 'push_level.dart';
 
 part 'channel_config.freezed.dart';
-part 'channel_config.g.dart';
 
 /// The class that contains the information about the configuration of a channel
 @freezed
-// TODO(openapi-migration): remove in group 10
-@DataSerializable()
 class ChannelConfig with _$ChannelConfig {
   /// Creates a channel configuration.
   ChannelConfig({
@@ -51,12 +46,6 @@ class ChannelConfig with _$ChannelConfig {
     this.scheduledMessagesMaxLeadTime,
   }) : createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
-
-  /// Creates a [ChannelConfig] from the offline-database format written by
-  /// [toData].
-  ///
-  /// It is not a codec for API payloads.
-  factory ChannelConfig.fromData(Map<String, dynamic> json) => _$ChannelConfigFromJson(json);
 
   /// Moderation configuration
   @override
@@ -195,8 +184,6 @@ class ChannelConfig with _$ChannelConfig {
   ///
   /// Null when scheduled messages are not enabled.
   @override
-  @JsonKey(name: 'scheduled_messages_min_lead_time_seconds')
-  @DurationInSecondsConverter()
   final Duration? scheduledMessagesMinLeadTime;
 
   /// The most time ahead of now a message can be scheduled for.
@@ -206,13 +193,5 @@ class ChannelConfig with _$ChannelConfig {
   ///
   /// Null when scheduled messages are not enabled.
   @override
-  @JsonKey(name: 'scheduled_messages_max_lead_time_seconds')
-  @DurationInSecondsConverter()
   final Duration? scheduledMessagesMaxLeadTime;
-
-  /// Serializes this configuration to the format `stream_chat_persistence`
-  /// stores.
-  ///
-  /// It is not a codec for API payloads.
-  Map<String, dynamic> toData() => _$ChannelConfigToJson(this);
 }

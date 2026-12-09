@@ -1,6 +1,11 @@
 import 'dart:convert';
 
 import 'package:stream_chat/stream_chat.dart';
+
+import '../codec/attachment_codec.dart';
+import '../codec/mark_codec.dart';
+import '../codec/message_state_codec.dart';
+import '../codec/user_group_codec.dart';
 import '../db/drift_chat_database.dart';
 
 /// Useful mapping functions for [MessageEntity]
@@ -17,11 +22,12 @@ extension MessageEntityX on MessageEntity {
     Location? sharedLocation,
   }) => Message(
     shadowed: shadowed,
+    silent: silent,
     latestReactions: latestReactions,
     ownReactions: ownReactions,
     attachments: attachments.map((it) {
       final json = jsonDecode(it);
-      return Attachment.fromData(json);
+      return attachmentFromData(json);
     }).toList(),
     custom: custom ?? <String, Object>{},
     cid: channelCid,
@@ -38,7 +44,7 @@ extension MessageEntityX on MessageEntity {
     messageTextUpdatedAt: messageTextUpdatedAt,
     id: id,
     type: type,
-    state: MessageState.fromJson(jsonDecode(state)),
+    state: messageStateFromData(jsonDecode(state)),
     command: command,
     parentId: parentId,
     quotedMessageId: quotedMessageId,
@@ -47,7 +53,7 @@ extension MessageEntityX on MessageEntity {
     poll: poll,
     reactionGroups: reactionGroups,
     markGroups: markGroups,
-    ownMarks: ownMarks?.map((it) => OwnMark.fromJson(jsonDecode(it))).toList(),
+    ownMarks: ownMarks?.map((it) => ownMarkFromData(jsonDecode(it))).toList(),
     replyCount: replyCount,
     showInChannel: showInChannel,
     text: messageText,
@@ -59,7 +65,7 @@ extension MessageEntityX on MessageEntity {
     pinnedBy: pinnedBy,
     mentionedChannel: mentionedChannel,
     mentionedGroupIds: mentionedGroupIds,
-    mentionedGroups: mentionedGroups?.map((e) => UserGroup.fromData(jsonDecode(e))).toList(),
+    mentionedGroups: mentionedGroups?.map((e) => userGroupFromData(jsonDecode(e))).toList(),
     mentionedHere: mentionedHere,
     mentionedRoles: mentionedRoles,
     mentionedUsers: mentionedUsers.map((e) => User.fromJson(jsonDecode(e))).toList(),
@@ -85,18 +91,19 @@ extension MessageX on Message {
     remoteCreatedAt: remoteCreatedAt,
     localCreatedAt: localCreatedAt,
     shadowed: shadowed,
+    silent: silent,
     showInChannel: showInChannel,
     replyCount: replyCount,
     reactionGroups: reactionGroups,
     markGroups: markGroups,
-    ownMarks: ownMarks?.map(jsonEncode).toList(),
+    ownMarks: ownMarks?.map((it) => jsonEncode(it.toData())).toList(),
     mentionedChannel: mentionedChannel,
     mentionedGroupIds: mentionedGroupIds,
     mentionedGroups: mentionedGroups?.map((e) => jsonEncode(e.toData())).toList(),
     mentionedHere: mentionedHere,
     mentionedRoles: mentionedRoles,
     mentionedUsers: mentionedUsers.map(jsonEncode).toList(),
-    state: jsonEncode(state.toJson()),
+    state: jsonEncode(state.toData()),
     remoteUpdatedAt: remoteUpdatedAt,
     localUpdatedAt: localUpdatedAt,
     custom: custom,

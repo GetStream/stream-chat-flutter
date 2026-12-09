@@ -96,7 +96,10 @@ def find_model(spec):
 
 
 def match_close(src, i, open_ch, close_ch):
-    """Index just past the bracket that closes the one at src[i]."""
+    """Index just past the bracket that closes the one at src[i].
+
+    Skips string literals and comments, so an apostrophe or a bracket in a doc comment is not read as code.
+    """
     depth, quote = 0, None
     while i < len(src):
         c = src[i]
@@ -106,6 +109,14 @@ def match_close(src, i, open_ch, close_ch):
                 continue
             if c == quote:
                 quote = None
+        elif src.startswith('//', i):
+            end = src.find('\n', i)
+            i = len(src) if end < 0 else end
+            continue
+        elif src.startswith('/*', i):
+            end = src.find('*/', i + 2)
+            i = len(src) if end < 0 else end + 2
+            continue
         elif c in '\'"':
             quote = c
         elif c == open_ch:

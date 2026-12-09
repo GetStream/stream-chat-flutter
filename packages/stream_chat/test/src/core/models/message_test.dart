@@ -1,153 +1,43 @@
+import 'package:stream_chat/src/core/models/attachment.dart';
 // ignore_for_file: avoid_redundant_argument_values, lines_longer_than_80_chars, deprecated_member_use_from_same_package
 
-import 'package:stream_chat/src/core/models/attachment.dart';
 import 'package:stream_chat/src/core/models/message.dart';
 import 'package:stream_chat/src/core/models/message_state.dart';
 import 'package:stream_chat/src/core/models/moderation.dart';
 import 'package:stream_chat/src/core/models/poll.dart';
 import 'package:stream_chat/src/core/models/poll_option.dart';
-import 'package:stream_chat/src/core/models/reaction.dart';
 import 'package:stream_chat/src/core/models/reaction_group.dart';
 import 'package:stream_chat/src/core/models/user.dart';
 import 'package:stream_chat/src/core/models/user_group.dart';
+import 'package:stream_chat/src/core/util/message_decoding.dart';
+import 'package:stream_chat/src/core/util/message_mentions.dart';
 import 'package:test/test.dart';
 
 import '../../utils.dart';
 
 void main() {
+  Message message({Map<String, Object?> mood = const {'mood': 'happy'}}) => Message(
+    id: 'm1',
+    text: 'Hi',
+    createdAt: DateTime.utc(2026),
+    attachments: [
+      Attachment(id: 'a1', type: 'image', custom: const {'caption': 'A cat'}),
+    ],
+    mentionedUsers: [User(id: 'bob')],
+    custom: {'nested': mood},
+  );
+
+  test('Message equals another built from the same values, with the same hash code', () {
+    expect(message(), message());
+    expect(message().hashCode, message().hashCode);
+  });
+
+  test('Message differs from one whose nested custom data differs', () {
+    expect(message(), isNot(message(mood: const {'mood': 'sad'})));
+  });
+
   group('src/models/message', () {
-    test('should parse json correctly', () {
-      final message = Message.fromJson(jsonFixture('message.json'));
-      expect(message.id, '4637f7e4-a06b-42db-ba5a-8d8270dd926f');
-      expect(message.text, 'https://giphy.com/gifs/the-lion-king-live-action-5zvN79uTGfLMOVfQaA');
-      expect(message.type, 'regular');
-      expect(message.user, isA<User>());
-      expect(message.silent, isA<bool>());
-      expect(message.attachments, isA<List<Attachment>>());
-      expect(message.latestReactions, isA<List<Reaction>>());
-      expect(message.ownReactions, isA<List<Reaction>>());
-      expect(message.reactionGroups, isA<Map<String, ReactionGroup>>());
-      expect(message.reactionGroups?['love']?.count, 1);
-      expect(message.reactionGroups?['love']?.sumScores, 1);
-      expect(message.createdAt, DateTime.parse('2020-01-28T22:17:31.107978Z'));
-      expect(message.updatedAt, DateTime.parse('2020-01-28T22:17:31.130506Z'));
-      expect(message.mentionedUsers, isA<List<User>>());
-      expect(message.mentionedUsers, hasLength(1));
-      expect(message.mentionedUsers.first.id, 'mentioned-user-1');
-      expect(message.mentionedUsers.first.name, 'John Doe');
-      expect(message.mentionedChannel, isTrue);
-      expect(message.mentionedHere, isFalse);
-      expect(message.mentionedRoles, equals(['admin', 'moderator']));
-      expect(message.mentionedGroupIds, equals(['group-1', 'group-2']));
-      expect(message.mentionedGroups, isA<List<UserGroup>>());
-      expect(message.mentionedGroups, hasLength(2));
-      expect(message.mentionedGroups![0].id, 'group-1');
-      expect(message.mentionedGroups![0].name, 'Engineering');
-      expect(message.mentionedGroups![0].description, 'Engineering team');
-      expect(message.mentionedGroups![1].id, 'group-2');
-      expect(message.mentionedGroups![1].name, 'Design');
-      expect(message.mentionedGroups![1].description, isNull);
-      expect(message.pinned, false);
-      expect(message.pinnedAt, null);
-      expect(message.pinExpires, null);
-      expect(message.pinnedBy, null);
-      expect(message.i18n, null);
-      expect(message.restrictedVisibility, isA<List<String>>());
-      expect(message.channelRole, 'channel_member');
-      expect(message.cid, 'messaging:general');
-      expect(message.html, '<p>Hi</p>');
-      expect(message.mml, '<mml>Hi</mml>');
-      expect(message.deletedReplyCount, 2);
-      expect(message.custom, {'status': 'SENT'});
-    });
-
-    test('parses mentioned users given as IDs', () {
-      final message = Message.fromJson(const {
-        'text': 'Hi @bob @carol',
-        'mentioned_users': ['bob', 'carol'],
-      });
-
-      expect(message.mentionedUsers.map((it) => it.id), ['bob', 'carol']);
-    });
-
-    test('has no mentioned users when the field is missing', () {
-      final message = Message.fromJson(const {'text': 'Hi'});
-
-      expect(message.mentionedUsers, isEmpty);
-    });
-
-    test('should serialize to json correctly', () {
-      final message = Message(
-        id: '4637f7e4-a06b-42db-ba5a-8d8270dd926f',
-        text:
-            '@channel @admin @moderator '
-            'https://giphy.com/gifs/the-lion-king-live-action-5zvN79uTGfLMOVfQaA',
-        attachments: [
-          Attachment.fromJson(const {
-            'type': 'giphy',
-            'author_name': 'GIPHY',
-            'title': 'The Lion King Disney GIF - Find \u0026 Share on GIPHY',
-            'title_link': 'https://media.giphy.com/media/5zvN79uTGfLMOVfQaA/giphy.gif',
-            'text':
-                '''Discover \u0026 share this Lion King Live Action GIF with everyone you know. GIPHY is how you search, share, discover, and create GIFs.''',
-            'image_url': 'https://media.giphy.com/media/5zvN79uTGfLMOVfQaA/giphy.gif',
-            'thumb_url': 'https://media.giphy.com/media/5zvN79uTGfLMOVfQaA/giphy.gif',
-            'asset_url': 'https://media.giphy.com/media/5zvN79uTGfLMOVfQaA/giphy.mp4',
-          }),
-        ],
-        mentionedChannel: true,
-        mentionedHere: false,
-        mentionedRoles: const ['admin', 'moderator'],
-        mentionedGroupIds: const ['group-1', 'group-2'],
-        showInChannel: true,
-        parentId: 'parentId',
-        restrictedVisibility: const ['user-id-3'],
-        custom: const {'hey': 'test'},
-      );
-
-      expect(
-        message.toJson(),
-        jsonFixture('message_to_json.json'),
-      );
-    });
-
-    test(
-      'should append command to text field in toJson when command exists',
-      () {
-        final message = Message(
-          id: 'message-id',
-          text: 'Hello world',
-          command: 'giphy',
-        );
-
-        final json = message.toJson();
-        expect(json['text'], equals('/giphy Hello world'));
-      },
-    );
-
-    test('should not modify text field when command is empty', () {
-      final message = Message(
-        id: 'message-id',
-        text: 'Hello world',
-        command: '',
-      );
-
-      final json = message.toJson();
-      expect(json['text'], equals('Hello world'));
-    });
-
-    test('should not modify text field when command is null', () {
-      final message = Message(
-        id: 'message-id',
-        text: 'Hello world',
-        command: null,
-      );
-
-      final json = message.toJson();
-      expect(json['text'], equals('Hello world'));
-    });
-
-    group('should remove mentions not found in text', () {
+    group('Message.removeMentionsIfNotIncluded', () {
       test('drops user mentions whose @id and @name are absent', () {
         final user1 = User(id: 'user1', name: 'User One');
         final user2 = User(id: 'user2', name: 'User Two');
@@ -159,7 +49,7 @@ void main() {
           mentionedUsers: [user1, user2, user3],
         );
 
-        final mentionedUserIds = (message.toJson()['mentioned_users'] as List).cast<String>();
+        final mentionedUserIds = message.removeMentionsIfNotIncluded().mentionedUsers.map((it) => it.id).toList();
 
         // user1 survives via @id, user2 via @name, user3 is dropped.
         expect(mentionedUserIds, containsAll(['user1', 'user2']));
@@ -179,8 +69,8 @@ void main() {
           mentionedChannel: true,
         );
 
-        expect(withToken.toJson()['mentioned_channel'], isTrue);
-        expect(withoutToken.toJson()['mentioned_channel'], isFalse);
+        expect(withToken.removeMentionsIfNotIncluded().mentionedChannel, isTrue);
+        expect(withoutToken.removeMentionsIfNotIncluded().mentionedChannel, isFalse);
       });
 
       test('drops here mention when @here is absent', () {
@@ -195,8 +85,8 @@ void main() {
           mentionedHere: true,
         );
 
-        expect(withToken.toJson()['mentioned_here'], isTrue);
-        expect(withoutToken.toJson()['mentioned_here'], isFalse);
+        expect(withToken.removeMentionsIfNotIncluded().mentionedHere, isTrue);
+        expect(withoutToken.removeMentionsIfNotIncluded().mentionedHere, isFalse);
       });
 
       test('drops role mentions whose @role token is absent', () {
@@ -206,7 +96,7 @@ void main() {
           mentionedRoles: const ['admin', 'moderator'],
         );
 
-        expect(message.toJson()['mentioned_roles'], equals(['admin']));
+        expect(message.removeMentionsIfNotIncluded().mentionedRoles, equals(['admin']));
       });
 
       test('drops group mentions whose @name is absent and re-derives ids', () {
@@ -230,10 +120,10 @@ void main() {
           mentionedGroups: [stayingGroup, droppedGroup],
         );
 
-        final json = message.toJson();
+        final pruned = message.removeMentionsIfNotIncluded();
 
         // Only Engineering survives; ids are re-derived from remaining groups.
-        expect(json['mentioned_group_ids'], equals(['group-1']));
+        expect(pruned.mentionedGroupIds, equals(['group-1']));
       });
 
       test('handles every mention kind together', () {
@@ -265,17 +155,17 @@ void main() {
           mentionedGroups: [stayingGroup, droppedGroup],
         );
 
-        final json = message.toJson();
+        final pruned = message.removeMentionsIfNotIncluded();
 
-        final mentionedUserIds = (json['mentioned_users'] as List).cast<String>();
+        final mentionedUserIds = pruned.mentionedUsers.map((it) => it.id).toList();
         expect(mentionedUserIds, containsAll(['user1', 'user2']));
         expect(mentionedUserIds, isNot(contains('user3')));
         expect(mentionedUserIds.length, equals(2));
 
-        expect(json['mentioned_channel'], isTrue);
-        expect(json['mentioned_here'], isFalse);
-        expect(json['mentioned_roles'], equals(['admin']));
-        expect(json['mentioned_group_ids'], equals(['group-1']));
+        expect(pruned.mentionedChannel, isTrue);
+        expect(pruned.mentionedHere, isFalse);
+        expect(pruned.mentionedRoles, equals(['admin']));
+        expect(pruned.mentionedGroupIds, equals(['group-1']));
       });
 
       group('respects @token word boundaries', () {
@@ -286,7 +176,7 @@ void main() {
             mentionedRoles: const ['admin'],
           );
 
-          expect(message.toJson()['mentioned_roles'], isEmpty);
+          expect(message.removeMentionsIfNotIncluded().mentionedRoles, isEmpty);
         });
 
         test('drops mentionedChannel when text only has @channels', () {
@@ -296,7 +186,7 @@ void main() {
             mentionedChannel: true,
           );
 
-          expect(message.toJson()['mentioned_channel'], isFalse);
+          expect(message.removeMentionsIfNotIncluded().mentionedChannel, isFalse);
         });
 
         test('drops mentionedHere when text only has @hereafter', () {
@@ -306,7 +196,7 @@ void main() {
             mentionedHere: true,
           );
 
-          expect(message.toJson()['mentioned_here'], isFalse);
+          expect(message.removeMentionsIfNotIncluded().mentionedHere, isFalse);
         });
 
         test('drops user mention when text only has a longer @id match', () {
@@ -318,7 +208,7 @@ void main() {
             mentionedUsers: [admin],
           );
 
-          final mentionedUserIds = (message.toJson()['mentioned_users'] as List).cast<String>();
+          final mentionedUserIds = message.removeMentionsIfNotIncluded().mentionedUsers.map((it) => it.id).toList();
           expect(mentionedUserIds, isEmpty);
         });
 
@@ -331,7 +221,7 @@ void main() {
             mentionedUsers: [adminUser],
           );
 
-          final mentionedUserIds = (message.toJson()['mentioned_users'] as List).cast<String>();
+          final mentionedUserIds = message.removeMentionsIfNotIncluded().mentionedUsers.map((it) => it.id).toList();
           expect(mentionedUserIds, isEmpty);
         });
 
@@ -350,8 +240,8 @@ void main() {
             mentionedGroups: [engGroup],
           );
 
-          final json = message.toJson();
-          expect(json['mentioned_group_ids'], isEmpty);
+          final pruned = message.removeMentionsIfNotIncluded();
+          expect(pruned.mentionedGroupIds, isEmpty);
         });
       });
     });
@@ -476,76 +366,7 @@ void main() {
           expect(message.reactionGroups!['love']!.sumScores, 5);
         },
       );
-
-      test(
-        'Message.fromJson synthesizes groups from legacy reaction_counts/reaction_scores '
-        'for the types with a positive count, whatever their score',
-        () {
-          final message = Message.fromJson(const {
-            'reaction_counts': {'like': 2, 'dislike': 3, 'wow': 0},
-            'reaction_scores': {'like': 0, 'dislike': -3, 'wow': 0},
-          });
-
-          // 'like' and 'dislike' are retained because their count is positive,
-          // even though the summed scores are zero and negative respectively;
-          // 'wow' has no reaction left.
-          expect(message.reactionGroups!.keys, unorderedEquals(['like', 'dislike']));
-          expect(message.reactionGroups!['like']!.count, 2);
-          expect(message.reactionGroups!['like']!.sumScores, 0);
-          expect(message.reactionGroups!['dislike']!.count, 3);
-          expect(message.reactionGroups!['dislike']!.sumScores, -3);
-        },
-      );
-
-      test('Message.fromJson prefers reaction_groups over legacy reaction_counts/reaction_scores', () {
-        final message = Message.fromJson(const {
-          'reaction_groups': {
-            'like': {
-              'count': 1,
-              'sum_scores': 2,
-              'first_reaction_at': '2026-01-05T00:00:00.000Z',
-              'last_reaction_at': '2026-01-06T00:00:00.000Z',
-            },
-          },
-          // The groups' dates tell them apart from groups built from these.
-          'reaction_counts': {'like': 1},
-          'reaction_scores': {'like': 2},
-        });
-
-        expect(message.reactionGroups, {
-          'like': ReactionGroup(
-            count: 1,
-            sumScores: 2,
-            firstReactionAt: DateTime.utc(2026, 1, 5),
-            lastReactionAt: DateTime.utc(2026, 1, 6),
-          ),
-        });
-      });
     });
-  });
-
-  test('Message.toJson leaves out custom data named like a field', () {
-    final message = Message(text: 'Hi', custom: const {'text': 'custom', 'priority': 'high'});
-
-    final json = message.toJson();
-
-    expect(json['text'], 'Hi');
-    expect(json['priority'], 'high');
-  });
-
-  test('Message.toJson leaves out the channel id, HTML and deleted reply count', () {
-    final message = Message(cid: 'messaging:general', html: '<p>Hi</p>', deletedReplyCount: 2);
-
-    expect(
-      message.toJson().keys,
-      isNot(anyOf(contains('cid'), contains('html'), contains('deleted_reply_count'))),
-    );
-  });
-
-  test('Message.toJson writes the markup', () {
-    final message = Message(mml: '<mml>Hi</mml>');
-
-    expect(message.toJson()['mml'], '<mml>Hi</mml>');
   });
 
   test('Message.copyWith keeps the channel id, HTML, markup and deleted reply count', () {
@@ -565,51 +386,51 @@ void main() {
   });
 
   test(
-    'Message.fromJson reads a message deleted only for the current user as deleted, even when it is soft-deleted',
+    'Message.withDerivedState treats a message deleted only for the current user as deleted, even when it is soft-deleted',
     () {
-      final message = Message.fromJson(const {
-        'id': 'message-id',
-        'type': 'regular',
-        'deleted_for_me': true,
-        'deleted_at': '2026-01-03T00:00:00.000Z',
-        'created_at': '2026-01-01T00:00:00.000Z',
-        'updated_at': '2026-01-02T00:00:00.000Z',
-      });
+      final message = Message(
+        id: 'message-id',
+        type: 'regular',
+        deletedForMe: true,
+        deletedAt: DateTime.parse('2026-01-03T00:00:00.000Z'),
+        createdAt: DateTime.parse('2026-01-01T00:00:00.000Z'),
+        updatedAt: DateTime.parse('2026-01-02T00:00:00.000Z'),
+      ).withDerivedState();
 
       expect((message.type, message.state), (MessageType.deleted, MessageState.deletedForMe));
     },
   );
 
-  test('Message.fromJson reads a deleted message as soft-deleted', () {
-    final message = Message.fromJson(const {
-      'id': 'message-id',
-      'type': 'deleted',
-      'deleted_at': '2026-01-03T00:00:00.000Z',
-      'created_at': '2026-01-01T00:00:00.000Z',
-      'updated_at': '2026-01-02T00:00:00.000Z',
-    });
+  test('Message.withDerivedState treats a deleted message as soft-deleted', () {
+    final message = Message(
+      id: 'message-id',
+      type: 'deleted',
+      deletedAt: DateTime.parse('2026-01-03T00:00:00.000Z'),
+      createdAt: DateTime.parse('2026-01-01T00:00:00.000Z'),
+      updatedAt: DateTime.parse('2026-01-02T00:00:00.000Z'),
+    ).withDerivedState();
 
     expect((message.type, message.state), (MessageType.deleted, MessageState.softDeleted));
   });
 
-  test('Message.fromJson reads a message updated after it was created as updated', () {
-    final message = Message.fromJson(const {
-      'id': 'message-id',
-      'type': 'regular',
-      'created_at': '2026-01-01T00:00:00.000Z',
-      'updated_at': '2026-01-02T00:00:00.000Z',
-    });
+  test('Message.withDerivedState treats a message updated after it was created as updated', () {
+    final message = Message(
+      id: 'message-id',
+      type: 'regular',
+      createdAt: DateTime.parse('2026-01-01T00:00:00.000Z'),
+      updatedAt: DateTime.parse('2026-01-02T00:00:00.000Z'),
+    ).withDerivedState();
 
     expect((message.type, message.state), (MessageType.regular, MessageState.updated));
   });
 
-  test('Message.fromJson reads a message never updated as sent', () {
-    final message = Message.fromJson(const {
-      'id': 'message-id',
-      'type': 'regular',
-      'created_at': '2026-01-01T00:00:00.000Z',
-      'updated_at': '2026-01-01T00:00:00.000Z',
-    });
+  test('Message.withDerivedState treats a message never updated as sent', () {
+    final message = Message(
+      id: 'message-id',
+      type: 'regular',
+      createdAt: DateTime.parse('2026-01-01T00:00:00.000Z'),
+      updatedAt: DateTime.parse('2026-01-01T00:00:00.000Z'),
+    ).withDerivedState();
 
     expect((message.type, message.state), (MessageType.regular, MessageState.sent));
   });
@@ -818,23 +639,6 @@ void main() {
       expect(customModerationMessage.isBounced, isFalse);
       expect(customModerationMessage.isRemoved, isFalse);
       expect(customModerationMessage.isShadowed, isFalse);
-    });
-
-    test('should handle backward compatibility with moderation_details', () {
-      final json = {
-        'id': 'test-message-id',
-        'text': 'Hello world',
-        'moderation_details': {
-          'action': 'flag',
-          'original_text': 'original message text',
-        },
-      };
-
-      final message = Message.fromJson(json);
-      expect(message.moderation, isNotNull);
-      expect(message.moderation?.action, ModerationAction.flag);
-      expect(message.moderation?.originalText, 'original message text');
-      expect(message.isFlagged, isTrue);
     });
   });
 

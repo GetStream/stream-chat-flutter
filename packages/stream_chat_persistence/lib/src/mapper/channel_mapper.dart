@@ -1,11 +1,12 @@
 import 'package:stream_chat/stream_chat.dart';
+import '../codec/channel_config_codec.dart';
 import '../db/drift_chat_database.dart';
 
 /// Useful mapping functions for [ChannelEntity]
 extension ChannelEntityX on ChannelEntity {
   /// Maps a [ChannelEntity] into [ChannelModel]
   ChannelModel toChannelModel({User? createdBy, User? truncatedBy}) {
-    final config = ChannelConfig.fromData(this.config);
+    final config = channelConfigFromData(this.config);
     return ChannelModel(
       id: id,
       ownCapabilities: ownCapabilities?.map(ChannelCapability.new).toList(),

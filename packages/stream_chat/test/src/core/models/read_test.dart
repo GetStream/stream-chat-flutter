@@ -2,28 +2,47 @@ import 'package:stream_chat/src/core/models/read.dart';
 import 'package:stream_chat/src/core/models/user.dart';
 import 'package:test/test.dart';
 
-import '../../utils.dart';
-
 void main() {
-  group('src/models/read', () {
-    test('should parse json correctly', () {
-      final read = Read.fromJson(jsonFixture('read.json'));
-      expect(read.lastRead, DateTime.parse('2020-01-28T22:17:30.966485504Z'));
-      expect(read.user.id, 'bbb19d9a-ee50-45bc-84e5-0584e79d0c9e');
-      expect(read.unreadMessages, 10);
-      expect(read.lastReadMessageId, '8cc1301d-2d47-4305-945a-cd8e19b736d6');
-      expect(
-        read.lastDeliveredAt,
-        DateTime.parse('2020-01-28T22:17:30.966485504Z'),
-      );
-      expect(
-        read.lastDeliveredMessageId,
-        '8cc1301d-2d47-4305-945a-cd8e19b736d6',
-      );
-    });
+  test('Read.copyWith clears the last read message id passed as null', () {
+    final read = Read(
+      lastRead: DateTime.utc(2026),
+      user: User(id: 'bob'),
+      lastReadMessageId: 'm1',
+    );
 
+    expect(read.copyWith(lastReadMessageId: null).lastReadMessageId, isNull);
+  });
+
+  test('Read.merge keeps the last delivery and last read message the other read has none of', () {
+    final read = Read(
+      lastRead: DateTime.utc(2026),
+      user: User(id: 'bob'),
+      lastReadMessageId: 'm1',
+      lastDeliveredAt: DateTime.utc(2026, 1, 2),
+      lastDeliveredMessageId: 'm2',
+    );
+
+    final merged = read.merge(
+      Read(
+        lastRead: DateTime.utc(2026, 2),
+        user: User(id: 'bob'),
+      ),
+    );
+
+    expect(merged.lastReadMessageId, 'm1');
+    expect(merged.lastDeliveredAt, DateTime.utc(2026, 1, 2));
+    expect(merged.lastDeliveredMessageId, 'm2');
+    expect(merged.lastRead, DateTime.utc(2026, 2));
+  });
+
+  group('src/models/read', () {
     test('copyWith', () {
-      final read = Read.fromJson(jsonFixture('read.json'));
+      final read = Read(
+        lastRead: DateTime.parse('2020-01-28T22:17:30.966485504Z'),
+        user: User(id: 'bbb19d9a-ee50-45bc-84e5-0584e79d0c9e'),
+        unreadMessages: 10,
+        lastReadMessageId: '8cc1301d-2d47-4305-945a-cd8e19b736d6',
+      );
       var newRead = read.copyWith();
       expect(
         newRead.lastRead,

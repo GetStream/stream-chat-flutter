@@ -1590,6 +1590,19 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, MessageEnti
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _silentMeta = const VerificationMeta('silent');
+  @override
+  late final GeneratedColumn<bool> silent = GeneratedColumn<bool>(
+    'silent',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("silent" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _commandMeta = const VerificationMeta(
     'command',
   );
@@ -1848,6 +1861,7 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, MessageEnti
     replyCount,
     showInChannel,
     shadowed,
+    silent,
     command,
     localCreatedAt,
     remoteCreatedAt,
@@ -1969,6 +1983,12 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, MessageEnti
       context.handle(
         _shadowedMeta,
         shadowed.isAcceptableOrUnknown(data['shadowed']!, _shadowedMeta),
+      );
+    }
+    if (data.containsKey('silent')) {
+      context.handle(
+        _silentMeta,
+        silent.isAcceptableOrUnknown(data['silent']!, _silentMeta),
       );
     }
     if (data.containsKey('command')) {
@@ -2225,6 +2245,10 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, MessageEnti
         DriftSqlType.bool,
         data['${effectivePrefix}shadowed'],
       )!,
+      silent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}silent'],
+      )!,
       command: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}command'],
@@ -2425,6 +2449,9 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
   /// If true the message is shadowed
   final bool shadowed;
 
+  /// If true the message is silent
+  final bool silent;
+
   /// A used command name.
   final String? command;
 
@@ -2511,6 +2538,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
     this.replyCount,
     this.showInChannel,
     required this.shadowed,
+    required this.silent,
     this.command,
     this.localCreatedAt,
     this.remoteCreatedAt,
@@ -2605,6 +2633,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
       map['show_in_channel'] = Variable<bool>(showInChannel);
     }
     map['shadowed'] = Variable<bool>(shadowed);
+    map['silent'] = Variable<bool>(silent);
     if (!nullToAbsent || command != null) {
       map['command'] = Variable<String>(command);
     }
@@ -2712,6 +2741,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
       replyCount: serializer.fromJson<int?>(json['replyCount']),
       showInChannel: serializer.fromJson<bool?>(json['showInChannel']),
       shadowed: serializer.fromJson<bool>(json['shadowed']),
+      silent: serializer.fromJson<bool>(json['silent']),
       command: serializer.fromJson<String?>(json['command']),
       localCreatedAt: serializer.fromJson<DateTime?>(json['localCreatedAt']),
       remoteCreatedAt: serializer.fromJson<DateTime?>(json['remoteCreatedAt']),
@@ -2758,7 +2788,9 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
       'reactionGroups': serializer.toJson<Map<String, ReactionGroup>?>(
         reactionGroups,
       ),
-      'markGroups': serializer.toJson<Map<MessageMarkType, MarkGroup>?>(markGroups),
+      'markGroups': serializer.toJson<Map<MessageMarkType, MarkGroup>?>(
+        markGroups,
+      ),
       'ownMarks': serializer.toJson<List<String>?>(ownMarks),
       'parentId': serializer.toJson<String?>(parentId),
       'quotedMessageId': serializer.toJson<String?>(quotedMessageId),
@@ -2766,6 +2798,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
       'replyCount': serializer.toJson<int?>(replyCount),
       'showInChannel': serializer.toJson<bool?>(showInChannel),
       'shadowed': serializer.toJson<bool>(shadowed),
+      'silent': serializer.toJson<bool>(silent),
       'command': serializer.toJson<String?>(command),
       'localCreatedAt': serializer.toJson<DateTime?>(localCreatedAt),
       'remoteCreatedAt': serializer.toJson<DateTime?>(remoteCreatedAt),
@@ -2816,6 +2849,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
     Value<int?> replyCount = const Value.absent(),
     Value<bool?> showInChannel = const Value.absent(),
     bool? shadowed,
+    bool? silent,
     Value<String?> command = const Value.absent(),
     Value<DateTime?> localCreatedAt = const Value.absent(),
     Value<DateTime?> remoteCreatedAt = const Value.absent(),
@@ -2859,6 +2893,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
     replyCount: replyCount.present ? replyCount.value : this.replyCount,
     showInChannel: showInChannel.present ? showInChannel.value : this.showInChannel,
     shadowed: shadowed ?? this.shadowed,
+    silent: silent ?? this.silent,
     command: command.present ? command.value : this.command,
     localCreatedAt: localCreatedAt.present ? localCreatedAt.value : this.localCreatedAt,
     remoteCreatedAt: remoteCreatedAt.present ? remoteCreatedAt.value : this.remoteCreatedAt,
@@ -2904,6 +2939,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
       replyCount: data.replyCount.present ? data.replyCount.value : this.replyCount,
       showInChannel: data.showInChannel.present ? data.showInChannel.value : this.showInChannel,
       shadowed: data.shadowed.present ? data.shadowed.value : this.shadowed,
+      silent: data.silent.present ? data.silent.value : this.silent,
       command: data.command.present ? data.command.value : this.command,
       localCreatedAt: data.localCreatedAt.present ? data.localCreatedAt.value : this.localCreatedAt,
       remoteCreatedAt: data.remoteCreatedAt.present ? data.remoteCreatedAt.value : this.remoteCreatedAt,
@@ -2956,6 +2992,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
           ..write('replyCount: $replyCount, ')
           ..write('showInChannel: $showInChannel, ')
           ..write('shadowed: $shadowed, ')
+          ..write('silent: $silent, ')
           ..write('command: $command, ')
           ..write('localCreatedAt: $localCreatedAt, ')
           ..write('remoteCreatedAt: $remoteCreatedAt, ')
@@ -3004,6 +3041,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
     replyCount,
     showInChannel,
     shadowed,
+    silent,
     command,
     localCreatedAt,
     remoteCreatedAt,
@@ -3051,6 +3089,7 @@ class MessageEntity extends DataClass implements Insertable<MessageEntity> {
           other.replyCount == this.replyCount &&
           other.showInChannel == this.showInChannel &&
           other.shadowed == this.shadowed &&
+          other.silent == this.silent &&
           other.command == this.command &&
           other.localCreatedAt == this.localCreatedAt &&
           other.remoteCreatedAt == this.remoteCreatedAt &&
@@ -3096,6 +3135,7 @@ class MessagesCompanion extends UpdateCompanion<MessageEntity> {
   final Value<int?> replyCount;
   final Value<bool?> showInChannel;
   final Value<bool> shadowed;
+  final Value<bool> silent;
   final Value<String?> command;
   final Value<DateTime?> localCreatedAt;
   final Value<DateTime?> remoteCreatedAt;
@@ -3140,6 +3180,7 @@ class MessagesCompanion extends UpdateCompanion<MessageEntity> {
     this.replyCount = const Value.absent(),
     this.showInChannel = const Value.absent(),
     this.shadowed = const Value.absent(),
+    this.silent = const Value.absent(),
     this.command = const Value.absent(),
     this.localCreatedAt = const Value.absent(),
     this.remoteCreatedAt = const Value.absent(),
@@ -3185,6 +3226,7 @@ class MessagesCompanion extends UpdateCompanion<MessageEntity> {
     this.replyCount = const Value.absent(),
     this.showInChannel = const Value.absent(),
     this.shadowed = const Value.absent(),
+    this.silent = const Value.absent(),
     this.command = const Value.absent(),
     this.localCreatedAt = const Value.absent(),
     this.remoteCreatedAt = const Value.absent(),
@@ -3234,6 +3276,7 @@ class MessagesCompanion extends UpdateCompanion<MessageEntity> {
     Expression<int>? replyCount,
     Expression<bool>? showInChannel,
     Expression<bool>? shadowed,
+    Expression<bool>? silent,
     Expression<String>? command,
     Expression<DateTime>? localCreatedAt,
     Expression<DateTime>? remoteCreatedAt,
@@ -3279,6 +3322,7 @@ class MessagesCompanion extends UpdateCompanion<MessageEntity> {
       if (replyCount != null) 'reply_count': replyCount,
       if (showInChannel != null) 'show_in_channel': showInChannel,
       if (shadowed != null) 'shadowed': shadowed,
+      if (silent != null) 'silent': silent,
       if (command != null) 'command': command,
       if (localCreatedAt != null) 'local_created_at': localCreatedAt,
       if (remoteCreatedAt != null) 'remote_created_at': remoteCreatedAt,
@@ -3326,6 +3370,7 @@ class MessagesCompanion extends UpdateCompanion<MessageEntity> {
     Value<int?>? replyCount,
     Value<bool?>? showInChannel,
     Value<bool>? shadowed,
+    Value<bool>? silent,
     Value<String?>? command,
     Value<DateTime?>? localCreatedAt,
     Value<DateTime?>? remoteCreatedAt,
@@ -3371,6 +3416,7 @@ class MessagesCompanion extends UpdateCompanion<MessageEntity> {
       replyCount: replyCount ?? this.replyCount,
       showInChannel: showInChannel ?? this.showInChannel,
       shadowed: shadowed ?? this.shadowed,
+      silent: silent ?? this.silent,
       command: command ?? this.command,
       localCreatedAt: localCreatedAt ?? this.localCreatedAt,
       remoteCreatedAt: remoteCreatedAt ?? this.remoteCreatedAt,
@@ -3478,6 +3524,9 @@ class MessagesCompanion extends UpdateCompanion<MessageEntity> {
     if (shadowed.present) {
       map['shadowed'] = Variable<bool>(shadowed.value);
     }
+    if (silent.present) {
+      map['silent'] = Variable<bool>(silent.value);
+    }
     if (command.present) {
       map['command'] = Variable<String>(command.value);
     }
@@ -3583,6 +3632,7 @@ class MessagesCompanion extends UpdateCompanion<MessageEntity> {
           ..write('replyCount: $replyCount, ')
           ..write('showInChannel: $showInChannel, ')
           ..write('shadowed: $shadowed, ')
+          ..write('silent: $silent, ')
           ..write('command: $command, ')
           ..write('localCreatedAt: $localCreatedAt, ')
           ..write('remoteCreatedAt: $remoteCreatedAt, ')
@@ -5209,6 +5259,19 @@ class $PinnedMessagesTable extends PinnedMessages with TableInfo<$PinnedMessages
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _silentMeta = const VerificationMeta('silent');
+  @override
+  late final GeneratedColumn<bool> silent = GeneratedColumn<bool>(
+    'silent',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("silent" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _commandMeta = const VerificationMeta(
     'command',
   );
@@ -5467,6 +5530,7 @@ class $PinnedMessagesTable extends PinnedMessages with TableInfo<$PinnedMessages
     replyCount,
     showInChannel,
     shadowed,
+    silent,
     command,
     localCreatedAt,
     remoteCreatedAt,
@@ -5588,6 +5652,12 @@ class $PinnedMessagesTable extends PinnedMessages with TableInfo<$PinnedMessages
       context.handle(
         _shadowedMeta,
         shadowed.isAcceptableOrUnknown(data['shadowed']!, _shadowedMeta),
+      );
+    }
+    if (data.containsKey('silent')) {
+      context.handle(
+        _silentMeta,
+        silent.isAcceptableOrUnknown(data['silent']!, _silentMeta),
       );
     }
     if (data.containsKey('command')) {
@@ -5844,6 +5914,10 @@ class $PinnedMessagesTable extends PinnedMessages with TableInfo<$PinnedMessages
         DriftSqlType.bool,
         data['${effectivePrefix}shadowed'],
       )!,
+      silent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}silent'],
+      )!,
       command: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}command'],
@@ -6044,6 +6118,9 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
   /// If true the message is shadowed
   final bool shadowed;
 
+  /// If true the message is silent
+  final bool silent;
+
   /// A used command name.
   final String? command;
 
@@ -6130,6 +6207,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
     this.replyCount,
     this.showInChannel,
     required this.shadowed,
+    required this.silent,
     this.command,
     this.localCreatedAt,
     this.remoteCreatedAt,
@@ -6226,6 +6304,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
       map['show_in_channel'] = Variable<bool>(showInChannel);
     }
     map['shadowed'] = Variable<bool>(shadowed);
+    map['silent'] = Variable<bool>(silent);
     if (!nullToAbsent || command != null) {
       map['command'] = Variable<String>(command);
     }
@@ -6335,6 +6414,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
       replyCount: serializer.fromJson<int?>(json['replyCount']),
       showInChannel: serializer.fromJson<bool?>(json['showInChannel']),
       shadowed: serializer.fromJson<bool>(json['shadowed']),
+      silent: serializer.fromJson<bool>(json['silent']),
       command: serializer.fromJson<String?>(json['command']),
       localCreatedAt: serializer.fromJson<DateTime?>(json['localCreatedAt']),
       remoteCreatedAt: serializer.fromJson<DateTime?>(json['remoteCreatedAt']),
@@ -6381,7 +6461,9 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
       'reactionGroups': serializer.toJson<Map<String, ReactionGroup>?>(
         reactionGroups,
       ),
-      'markGroups': serializer.toJson<Map<MessageMarkType, MarkGroup>?>(markGroups),
+      'markGroups': serializer.toJson<Map<MessageMarkType, MarkGroup>?>(
+        markGroups,
+      ),
       'ownMarks': serializer.toJson<List<String>?>(ownMarks),
       'parentId': serializer.toJson<String?>(parentId),
       'quotedMessageId': serializer.toJson<String?>(quotedMessageId),
@@ -6389,6 +6471,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
       'replyCount': serializer.toJson<int?>(replyCount),
       'showInChannel': serializer.toJson<bool?>(showInChannel),
       'shadowed': serializer.toJson<bool>(shadowed),
+      'silent': serializer.toJson<bool>(silent),
       'command': serializer.toJson<String?>(command),
       'localCreatedAt': serializer.toJson<DateTime?>(localCreatedAt),
       'remoteCreatedAt': serializer.toJson<DateTime?>(remoteCreatedAt),
@@ -6439,6 +6522,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
     Value<int?> replyCount = const Value.absent(),
     Value<bool?> showInChannel = const Value.absent(),
     bool? shadowed,
+    bool? silent,
     Value<String?> command = const Value.absent(),
     Value<DateTime?> localCreatedAt = const Value.absent(),
     Value<DateTime?> remoteCreatedAt = const Value.absent(),
@@ -6482,6 +6566,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
     replyCount: replyCount.present ? replyCount.value : this.replyCount,
     showInChannel: showInChannel.present ? showInChannel.value : this.showInChannel,
     shadowed: shadowed ?? this.shadowed,
+    silent: silent ?? this.silent,
     command: command.present ? command.value : this.command,
     localCreatedAt: localCreatedAt.present ? localCreatedAt.value : this.localCreatedAt,
     remoteCreatedAt: remoteCreatedAt.present ? remoteCreatedAt.value : this.remoteCreatedAt,
@@ -6527,6 +6612,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
       replyCount: data.replyCount.present ? data.replyCount.value : this.replyCount,
       showInChannel: data.showInChannel.present ? data.showInChannel.value : this.showInChannel,
       shadowed: data.shadowed.present ? data.shadowed.value : this.shadowed,
+      silent: data.silent.present ? data.silent.value : this.silent,
       command: data.command.present ? data.command.value : this.command,
       localCreatedAt: data.localCreatedAt.present ? data.localCreatedAt.value : this.localCreatedAt,
       remoteCreatedAt: data.remoteCreatedAt.present ? data.remoteCreatedAt.value : this.remoteCreatedAt,
@@ -6579,6 +6665,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
           ..write('replyCount: $replyCount, ')
           ..write('showInChannel: $showInChannel, ')
           ..write('shadowed: $shadowed, ')
+          ..write('silent: $silent, ')
           ..write('command: $command, ')
           ..write('localCreatedAt: $localCreatedAt, ')
           ..write('remoteCreatedAt: $remoteCreatedAt, ')
@@ -6627,6 +6714,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
     replyCount,
     showInChannel,
     shadowed,
+    silent,
     command,
     localCreatedAt,
     remoteCreatedAt,
@@ -6674,6 +6762,7 @@ class PinnedMessageEntity extends DataClass implements Insertable<PinnedMessageE
           other.replyCount == this.replyCount &&
           other.showInChannel == this.showInChannel &&
           other.shadowed == this.shadowed &&
+          other.silent == this.silent &&
           other.command == this.command &&
           other.localCreatedAt == this.localCreatedAt &&
           other.remoteCreatedAt == this.remoteCreatedAt &&
@@ -6719,6 +6808,7 @@ class PinnedMessagesCompanion extends UpdateCompanion<PinnedMessageEntity> {
   final Value<int?> replyCount;
   final Value<bool?> showInChannel;
   final Value<bool> shadowed;
+  final Value<bool> silent;
   final Value<String?> command;
   final Value<DateTime?> localCreatedAt;
   final Value<DateTime?> remoteCreatedAt;
@@ -6763,6 +6853,7 @@ class PinnedMessagesCompanion extends UpdateCompanion<PinnedMessageEntity> {
     this.replyCount = const Value.absent(),
     this.showInChannel = const Value.absent(),
     this.shadowed = const Value.absent(),
+    this.silent = const Value.absent(),
     this.command = const Value.absent(),
     this.localCreatedAt = const Value.absent(),
     this.remoteCreatedAt = const Value.absent(),
@@ -6808,6 +6899,7 @@ class PinnedMessagesCompanion extends UpdateCompanion<PinnedMessageEntity> {
     this.replyCount = const Value.absent(),
     this.showInChannel = const Value.absent(),
     this.shadowed = const Value.absent(),
+    this.silent = const Value.absent(),
     this.command = const Value.absent(),
     this.localCreatedAt = const Value.absent(),
     this.remoteCreatedAt = const Value.absent(),
@@ -6857,6 +6949,7 @@ class PinnedMessagesCompanion extends UpdateCompanion<PinnedMessageEntity> {
     Expression<int>? replyCount,
     Expression<bool>? showInChannel,
     Expression<bool>? shadowed,
+    Expression<bool>? silent,
     Expression<String>? command,
     Expression<DateTime>? localCreatedAt,
     Expression<DateTime>? remoteCreatedAt,
@@ -6902,6 +6995,7 @@ class PinnedMessagesCompanion extends UpdateCompanion<PinnedMessageEntity> {
       if (replyCount != null) 'reply_count': replyCount,
       if (showInChannel != null) 'show_in_channel': showInChannel,
       if (shadowed != null) 'shadowed': shadowed,
+      if (silent != null) 'silent': silent,
       if (command != null) 'command': command,
       if (localCreatedAt != null) 'local_created_at': localCreatedAt,
       if (remoteCreatedAt != null) 'remote_created_at': remoteCreatedAt,
@@ -6949,6 +7043,7 @@ class PinnedMessagesCompanion extends UpdateCompanion<PinnedMessageEntity> {
     Value<int?>? replyCount,
     Value<bool?>? showInChannel,
     Value<bool>? shadowed,
+    Value<bool>? silent,
     Value<String?>? command,
     Value<DateTime?>? localCreatedAt,
     Value<DateTime?>? remoteCreatedAt,
@@ -6994,6 +7089,7 @@ class PinnedMessagesCompanion extends UpdateCompanion<PinnedMessageEntity> {
       replyCount: replyCount ?? this.replyCount,
       showInChannel: showInChannel ?? this.showInChannel,
       shadowed: shadowed ?? this.shadowed,
+      silent: silent ?? this.silent,
       command: command ?? this.command,
       localCreatedAt: localCreatedAt ?? this.localCreatedAt,
       remoteCreatedAt: remoteCreatedAt ?? this.remoteCreatedAt,
@@ -7109,6 +7205,9 @@ class PinnedMessagesCompanion extends UpdateCompanion<PinnedMessageEntity> {
     if (shadowed.present) {
       map['shadowed'] = Variable<bool>(shadowed.value);
     }
+    if (silent.present) {
+      map['silent'] = Variable<bool>(silent.value);
+    }
     if (command.present) {
       map['command'] = Variable<String>(command.value);
     }
@@ -7214,6 +7313,7 @@ class PinnedMessagesCompanion extends UpdateCompanion<PinnedMessageEntity> {
           ..write('replyCount: $replyCount, ')
           ..write('showInChannel: $showInChannel, ')
           ..write('shadowed: $shadowed, ')
+          ..write('silent: $silent, ')
           ..write('command: $command, ')
           ..write('localCreatedAt: $localCreatedAt, ')
           ..write('remoteCreatedAt: $remoteCreatedAt, ')
@@ -14524,7 +14624,12 @@ class $$ChannelsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (messagesRefs)
-                        await $_getPrefetchedData<ChannelEntity, $ChannelsTable, MessageEntity>(
+                        await $_getPrefetchedDataByColumns<
+                          ChannelEntity,
+                          $ChannelsTable,
+                          MessageEntity,
+                          $MessagesTable
+                        >(
                           currentTable: table,
                           referencedTable: $$ChannelsTableReferences._messagesRefsTable(db),
                           managerFromTypedResult: (p0) => $$ChannelsTableReferences(
@@ -14532,13 +14637,17 @@ class $$ChannelsTableTableManager
                             table,
                             p0,
                           ).messagesRefs,
-                          referencedItemsForCurrentItem: (item, referencedItems) => referencedItems.where(
-                            (e) => e.channelCid == item.cid,
-                          ),
+                          currentColumn: 'cid',
+                          referencedColumn: 'channel_cid',
                           typedResults: items,
                         ),
                       if (draftMessagesRefs)
-                        await $_getPrefetchedData<ChannelEntity, $ChannelsTable, DraftMessageEntity>(
+                        await $_getPrefetchedDataByColumns<
+                          ChannelEntity,
+                          $ChannelsTable,
+                          DraftMessageEntity,
+                          $DraftMessagesTable
+                        >(
                           currentTable: table,
                           referencedTable: $$ChannelsTableReferences._draftMessagesRefsTable(db),
                           managerFromTypedResult: (p0) => $$ChannelsTableReferences(
@@ -14546,13 +14655,17 @@ class $$ChannelsTableTableManager
                             table,
                             p0,
                           ).draftMessagesRefs,
-                          referencedItemsForCurrentItem: (item, referencedItems) => referencedItems.where(
-                            (e) => e.channelCid == item.cid,
-                          ),
+                          currentColumn: 'cid',
+                          referencedColumn: 'channel_cid',
                           typedResults: items,
                         ),
                       if (locationsRefs)
-                        await $_getPrefetchedData<ChannelEntity, $ChannelsTable, LocationEntity>(
+                        await $_getPrefetchedDataByColumns<
+                          ChannelEntity,
+                          $ChannelsTable,
+                          LocationEntity,
+                          $LocationsTable
+                        >(
                           currentTable: table,
                           referencedTable: $$ChannelsTableReferences._locationsRefsTable(db),
                           managerFromTypedResult: (p0) => $$ChannelsTableReferences(
@@ -14560,13 +14673,12 @@ class $$ChannelsTableTableManager
                             table,
                             p0,
                           ).locationsRefs,
-                          referencedItemsForCurrentItem: (item, referencedItems) => referencedItems.where(
-                            (e) => e.channelCid == item.cid,
-                          ),
+                          currentColumn: 'cid',
+                          referencedColumn: 'channel_cid',
                           typedResults: items,
                         ),
                       if (membersRefs)
-                        await $_getPrefetchedData<ChannelEntity, $ChannelsTable, MemberEntity>(
+                        await $_getPrefetchedDataByColumns<ChannelEntity, $ChannelsTable, MemberEntity, $MembersTable>(
                           currentTable: table,
                           referencedTable: $$ChannelsTableReferences._membersRefsTable(db),
                           managerFromTypedResult: (p0) => $$ChannelsTableReferences(
@@ -14574,13 +14686,12 @@ class $$ChannelsTableTableManager
                             table,
                             p0,
                           ).membersRefs,
-                          referencedItemsForCurrentItem: (item, referencedItems) => referencedItems.where(
-                            (e) => e.channelCid == item.cid,
-                          ),
+                          currentColumn: 'cid',
+                          referencedColumn: 'channel_cid',
                           typedResults: items,
                         ),
                       if (readsRefs)
-                        await $_getPrefetchedData<ChannelEntity, $ChannelsTable, ReadEntity>(
+                        await $_getPrefetchedDataByColumns<ChannelEntity, $ChannelsTable, ReadEntity, $ReadsTable>(
                           currentTable: table,
                           referencedTable: $$ChannelsTableReferences._readsRefsTable(db),
                           managerFromTypedResult: (p0) => $$ChannelsTableReferences(
@@ -14588,9 +14699,8 @@ class $$ChannelsTableTableManager
                             table,
                             p0,
                           ).readsRefs,
-                          referencedItemsForCurrentItem: (item, referencedItems) => referencedItems.where(
-                            (e) => e.channelCid == item.cid,
-                          ),
+                          currentColumn: 'cid',
+                          referencedColumn: 'channel_cid',
                           typedResults: items,
                         ),
                     ];
@@ -14643,6 +14753,7 @@ typedef $$MessagesTableCreateCompanionBuilder =
       Value<int?> replyCount,
       Value<bool?> showInChannel,
       Value<bool> shadowed,
+      Value<bool> silent,
       Value<String?> command,
       Value<DateTime?> localCreatedAt,
       Value<DateTime?> remoteCreatedAt,
@@ -14689,6 +14800,7 @@ typedef $$MessagesTableUpdateCompanionBuilder =
       Value<int?> replyCount,
       Value<bool?> showInChannel,
       Value<bool> shadowed,
+      Value<bool> silent,
       Value<String?> command,
       Value<DateTime?> localCreatedAt,
       Value<DateTime?> remoteCreatedAt,
@@ -14897,6 +15009,11 @@ class $$MessagesTableFilterComposer extends Composer<_$DriftChatDatabase, $Messa
 
   ColumnFilters<bool> get shadowed => $composableBuilder(
     column: $table.shadowed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get silent => $composableBuilder(
+    column: $table.silent,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15208,6 +15325,11 @@ class $$MessagesTableOrderingComposer extends Composer<_$DriftChatDatabase, $Mes
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get silent => $composableBuilder(
+    column: $table.silent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get command => $composableBuilder(
     column: $table.command,
     builder: (column) => ColumnOrderings(column),
@@ -15423,6 +15545,8 @@ class $$MessagesTableAnnotationComposer extends Composer<_$DriftChatDatabase, $M
   );
 
   GeneratedColumn<bool> get shadowed => $composableBuilder(column: $table.shadowed, builder: (column) => column);
+
+  GeneratedColumn<bool> get silent => $composableBuilder(column: $table.silent, builder: (column) => column);
 
   GeneratedColumn<String> get command => $composableBuilder(column: $table.command, builder: (column) => column);
 
@@ -15652,6 +15776,7 @@ class $$MessagesTableTableManager
                 Value<int?> replyCount = const Value.absent(),
                 Value<bool?> showInChannel = const Value.absent(),
                 Value<bool> shadowed = const Value.absent(),
+                Value<bool> silent = const Value.absent(),
                 Value<String?> command = const Value.absent(),
                 Value<DateTime?> localCreatedAt = const Value.absent(),
                 Value<DateTime?> remoteCreatedAt = const Value.absent(),
@@ -15696,6 +15821,7 @@ class $$MessagesTableTableManager
                 replyCount: replyCount,
                 showInChannel: showInChannel,
                 shadowed: shadowed,
+                silent: silent,
                 command: command,
                 localCreatedAt: localCreatedAt,
                 remoteCreatedAt: remoteCreatedAt,
@@ -15742,6 +15868,7 @@ class $$MessagesTableTableManager
                 Value<int?> replyCount = const Value.absent(),
                 Value<bool?> showInChannel = const Value.absent(),
                 Value<bool> shadowed = const Value.absent(),
+                Value<bool> silent = const Value.absent(),
                 Value<String?> command = const Value.absent(),
                 Value<DateTime?> localCreatedAt = const Value.absent(),
                 Value<DateTime?> remoteCreatedAt = const Value.absent(),
@@ -15786,6 +15913,7 @@ class $$MessagesTableTableManager
                 replyCount: replyCount,
                 showInChannel: showInChannel,
                 shadowed: shadowed,
+                silent: silent,
                 command: command,
                 localCreatedAt: localCreatedAt,
                 remoteCreatedAt: remoteCreatedAt,
@@ -15864,7 +15992,12 @@ class $$MessagesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (draftMessagesRefs)
-                        await $_getPrefetchedData<MessageEntity, $MessagesTable, DraftMessageEntity>(
+                        await $_getPrefetchedDataByColumns<
+                          MessageEntity,
+                          $MessagesTable,
+                          DraftMessageEntity,
+                          $DraftMessagesTable
+                        >(
                           currentTable: table,
                           referencedTable: $$MessagesTableReferences._draftMessagesRefsTable(db),
                           managerFromTypedResult: (p0) => $$MessagesTableReferences(
@@ -15872,13 +16005,17 @@ class $$MessagesTableTableManager
                             table,
                             p0,
                           ).draftMessagesRefs,
-                          referencedItemsForCurrentItem: (item, referencedItems) => referencedItems.where(
-                            (e) => e.parentId == item.id,
-                          ),
+                          currentColumn: 'id',
+                          referencedColumn: 'parent_id',
                           typedResults: items,
                         ),
                       if (locationsRefs)
-                        await $_getPrefetchedData<MessageEntity, $MessagesTable, LocationEntity>(
+                        await $_getPrefetchedDataByColumns<
+                          MessageEntity,
+                          $MessagesTable,
+                          LocationEntity,
+                          $LocationsTable
+                        >(
                           currentTable: table,
                           referencedTable: $$MessagesTableReferences._locationsRefsTable(db),
                           managerFromTypedResult: (p0) => $$MessagesTableReferences(
@@ -15886,13 +16023,17 @@ class $$MessagesTableTableManager
                             table,
                             p0,
                           ).locationsRefs,
-                          referencedItemsForCurrentItem: (item, referencedItems) => referencedItems.where(
-                            (e) => e.messageId == item.id,
-                          ),
+                          currentColumn: 'id',
+                          referencedColumn: 'message_id',
                           typedResults: items,
                         ),
                       if (reactionsRefs)
-                        await $_getPrefetchedData<MessageEntity, $MessagesTable, ReactionEntity>(
+                        await $_getPrefetchedDataByColumns<
+                          MessageEntity,
+                          $MessagesTable,
+                          ReactionEntity,
+                          $ReactionsTable
+                        >(
                           currentTable: table,
                           referencedTable: $$MessagesTableReferences._reactionsRefsTable(db),
                           managerFromTypedResult: (p0) => $$MessagesTableReferences(
@@ -15900,9 +16041,8 @@ class $$MessagesTableTableManager
                             table,
                             p0,
                           ).reactionsRefs,
-                          referencedItemsForCurrentItem: (item, referencedItems) => referencedItems.where(
-                            (e) => e.messageId == item.id,
-                          ),
+                          currentColumn: 'id',
+                          referencedColumn: 'message_id',
                           typedResults: items,
                         ),
                     ];
@@ -16976,6 +17116,7 @@ typedef $$PinnedMessagesTableCreateCompanionBuilder =
       Value<int?> replyCount,
       Value<bool?> showInChannel,
       Value<bool> shadowed,
+      Value<bool> silent,
       Value<String?> command,
       Value<DateTime?> localCreatedAt,
       Value<DateTime?> remoteCreatedAt,
@@ -17022,6 +17163,7 @@ typedef $$PinnedMessagesTableUpdateCompanionBuilder =
       Value<int?> replyCount,
       Value<bool?> showInChannel,
       Value<bool> shadowed,
+      Value<bool> silent,
       Value<String?> command,
       Value<DateTime?> localCreatedAt,
       Value<DateTime?> remoteCreatedAt,
@@ -17183,6 +17325,11 @@ class $$PinnedMessagesTableFilterComposer extends Composer<_$DriftChatDatabase, 
 
   ColumnFilters<bool> get shadowed => $composableBuilder(
     column: $table.shadowed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get silent => $composableBuilder(
+    column: $table.silent,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17429,6 +17576,11 @@ class $$PinnedMessagesTableOrderingComposer extends Composer<_$DriftChatDatabase
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get silent => $composableBuilder(
+    column: $table.silent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get command => $composableBuilder(
     column: $table.command,
     builder: (column) => ColumnOrderings(column),
@@ -17628,6 +17780,8 @@ class $$PinnedMessagesTableAnnotationComposer extends Composer<_$DriftChatDataba
 
   GeneratedColumn<bool> get shadowed => $composableBuilder(column: $table.shadowed, builder: (column) => column);
 
+  GeneratedColumn<bool> get silent => $composableBuilder(column: $table.silent, builder: (column) => column);
+
   GeneratedColumn<String> get command => $composableBuilder(column: $table.command, builder: (column) => column);
 
   GeneratedColumn<DateTime> get localCreatedAt => $composableBuilder(
@@ -17788,6 +17942,7 @@ class $$PinnedMessagesTableTableManager
                 Value<int?> replyCount = const Value.absent(),
                 Value<bool?> showInChannel = const Value.absent(),
                 Value<bool> shadowed = const Value.absent(),
+                Value<bool> silent = const Value.absent(),
                 Value<String?> command = const Value.absent(),
                 Value<DateTime?> localCreatedAt = const Value.absent(),
                 Value<DateTime?> remoteCreatedAt = const Value.absent(),
@@ -17832,6 +17987,7 @@ class $$PinnedMessagesTableTableManager
                 replyCount: replyCount,
                 showInChannel: showInChannel,
                 shadowed: shadowed,
+                silent: silent,
                 command: command,
                 localCreatedAt: localCreatedAt,
                 remoteCreatedAt: remoteCreatedAt,
@@ -17878,6 +18034,7 @@ class $$PinnedMessagesTableTableManager
                 Value<int?> replyCount = const Value.absent(),
                 Value<bool?> showInChannel = const Value.absent(),
                 Value<bool> shadowed = const Value.absent(),
+                Value<bool> silent = const Value.absent(),
                 Value<String?> command = const Value.absent(),
                 Value<DateTime?> localCreatedAt = const Value.absent(),
                 Value<DateTime?> remoteCreatedAt = const Value.absent(),
@@ -17922,6 +18079,7 @@ class $$PinnedMessagesTableTableManager
                 replyCount: replyCount,
                 showInChannel: showInChannel,
                 shadowed: shadowed,
+                silent: silent,
                 command: command,
                 localCreatedAt: localCreatedAt,
                 remoteCreatedAt: remoteCreatedAt,
@@ -17964,7 +18122,12 @@ class $$PinnedMessagesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (pinnedMessageReactionsRefs)
-                    await $_getPrefetchedData<PinnedMessageEntity, $PinnedMessagesTable, PinnedMessageReactionEntity>(
+                    await $_getPrefetchedDataByColumns<
+                      PinnedMessageEntity,
+                      $PinnedMessagesTable,
+                      PinnedMessageReactionEntity,
+                      $PinnedMessageReactionsTable
+                    >(
                       currentTable: table,
                       referencedTable: $$PinnedMessagesTableReferences._pinnedMessageReactionsRefsTable(db),
                       managerFromTypedResult: (p0) => $$PinnedMessagesTableReferences(
@@ -17972,8 +18135,8 @@ class $$PinnedMessagesTableTableManager
                         table,
                         p0,
                       ).pinnedMessageReactionsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.messageId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'message_id',
                       typedResults: items,
                     ),
                 ];
@@ -18532,12 +18695,12 @@ class $$PollsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (pollVotesRefs)
-                    await $_getPrefetchedData<PollEntity, $PollsTable, PollVoteEntity>(
+                    await $_getPrefetchedDataByColumns<PollEntity, $PollsTable, PollVoteEntity, $PollVotesTable>(
                       currentTable: table,
                       referencedTable: $$PollsTableReferences._pollVotesRefsTable(db),
                       managerFromTypedResult: (p0) => $$PollsTableReferences(db, table, p0).pollVotesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.pollId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'poll_id',
                       typedResults: items,
                     ),
                 ];

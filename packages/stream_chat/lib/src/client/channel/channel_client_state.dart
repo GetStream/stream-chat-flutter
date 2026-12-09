@@ -755,8 +755,8 @@ class ChannelClientState {
     final preservedReads = remoteReads.map((read) {
       if (read.user.id != currentUserId) return read;
       return localRead.copyWith(
-        lastDeliveredAt: read.lastDeliveredAt,
-        lastDeliveredMessageId: read.lastDeliveredMessageId,
+        lastDeliveredAt: read.lastDeliveredAt ?? localRead.lastDeliveredAt,
+        lastDeliveredMessageId: read.lastDeliveredMessageId ?? localRead.lastDeliveredMessageId,
       );
     });
 

@@ -4,7 +4,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'message_delete_scope.dart';
 
 part 'message_state.freezed.dart';
-part 'message_state.g.dart';
 
 /// Helper extension for [MessageState].
 extension MessageStateX on MessageState {
@@ -241,9 +240,6 @@ sealed class MessageState with _$MessageState {
     Object? reason,
   }) = MessageFailed;
 
-  /// Creates a new instance from a json
-  factory MessageState.fromJson(Map<String, dynamic> json) => _$MessageStateFromJson(json);
-
   // region Factory Constructors for Common States
 
   /// Sending state when the message is being sent.
@@ -466,9 +462,6 @@ sealed class OutgoingState with _$OutgoingState {
   const factory OutgoingState.deleting({
     @Default(MessageDeleteScope.softDeleteForAll) MessageDeleteScope scope,
   }) = Deleting;
-
-  /// Creates a new instance from a json
-  factory OutgoingState.fromJson(Map<String, dynamic> json) => _$OutgoingStateFromJson(json);
 }
 
 /// Represents the completed state of a message.
@@ -484,9 +477,6 @@ sealed class CompletedState with _$CompletedState {
   const factory CompletedState.deleted({
     @Default(MessageDeleteScope.softDeleteForAll) MessageDeleteScope scope,
   }) = Deleted;
-
-  /// Creates a new instance from a json
-  factory CompletedState.fromJson(Map<String, dynamic> json) => _$CompletedStateFromJson(json);
 }
 
 /// Represents the failed state of a message.
@@ -514,9 +504,6 @@ sealed class FailedState with _$FailedState {
   const factory FailedState.deletingFailed({
     @Default(MessageDeleteScope.softDeleteForAll) MessageDeleteScope scope,
   }) = DeletingFailed;
-
-  /// Creates a new instance from a json
-  factory FailedState.fromJson(Map<String, dynamic> json) => _$FailedStateFromJson(json);
 }
 
 // coverage:ignore-start

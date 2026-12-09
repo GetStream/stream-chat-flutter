@@ -4,63 +4,34 @@ import 'package:stream_chat/src/core/models/attachment_file.dart';
 import 'package:stream_chat/src/core/models/response/og_attachment_response.dart';
 import 'package:test/test.dart';
 
-import '../../utils.dart';
+import '../../client/message_fixtures.dart';
 
 void main() {
+  Attachment attachment({String caption = 'A cat'}) => Attachment(
+    id: 'a1',
+    type: 'image',
+    actions: const [Action(name: 'a', text: 'Send', type: 'button')],
+    custom: {'caption': caption},
+  );
+
+  test('Attachment equals another built from the same values, with the same hash code', () {
+    expect(attachment(), attachment());
+    expect(attachment().hashCode, attachment().hashCode);
+  });
+
+  test('Attachment differs from one whose custom data differs', () {
+    expect(attachment(), isNot(attachment(caption: 'A dog')));
+  });
+
   group('src/models/attachment', () {
-    test('should parse json correctly', () {
-      final attachment = Attachment.fromJson(jsonFixture('attachment.json'));
-      expect(attachment.type, 'giphy');
-      expect(attachment.title, 'awesome');
-      expect(
-        attachment.titleLink,
-        'https://giphy.com/gifs/nrkp3-dance-happy-3o7TKnCdBx5cMg0qti',
-      );
-      expect(
-        attachment.thumbUrl,
-        'https://media0.giphy.com/media/3o7TKnCdBx5cMg0qti/giphy.gif',
-      );
-      expect(attachment.actions, isNotNull);
-      expect(attachment.actions, isNotEmpty);
-      expect(attachment.actions, hasLength(3));
-      expect(attachment.actions![0], isA<Action>());
-      expect(attachment.giphy, {
-        'original': {'url': 'https://media0.giphy.com/media/3o7TKnCdBx5cMg0qti/giphy.gif'},
-      });
-      expect(attachment.custom, isEmpty);
-    });
-
-    test('should serialize to json correctly', () {
-      final channel = Attachment(
-        type: 'giphy',
-        title: 'soo',
-        titleLink: 'https://giphy.com/gifs/nrkp3-dance-happy-3o7TKnCdBx5cMg0qti',
-      );
-
-      expect(
-        channel.toJson(),
-        {
-          'type': 'giphy',
-          'title': 'soo',
-          'title_link': 'https://giphy.com/gifs/nrkp3-dance-happy-3o7TKnCdBx5cMg0qti',
-          'actions': [],
-        },
-      );
-    });
-
     test('fileName, mimeType property and custom data manipulation', () {
       final file = AttachmentFile(size: 3, path: 'myfolder/myfile.txt');
       final attachment = Attachment(file: file);
 
       expect(attachment.fileSize, 3);
       expect(attachment.mimeType, 'text/plain');
-      expect(attachment.toJson(), {'title': 'myfile.txt', 'actions': [], 'file_size': 3, 'mime_type': 'text/plain'});
-      expect(Attachment.fromJson(attachment.toJson()).toJson(), {
-        'title': 'myfile.txt',
-        'actions': [],
-        'file_size': 3,
-        'mime_type': 'text/plain',
-      });
+      expect(attachment.title, 'myfile.txt');
+      expect(attachment.custom, {'file_size': 3, 'mime_type': 'text/plain'});
 
       // Setting the size and mimeType using custom data should work fine
       var newAttachment = Attachment(
@@ -177,14 +148,14 @@ void main() {
         expect(scrapedImageAttachment.type, AttachmentType.urlPreview);
       });
 
-      test('serializes the original type of a scraped attachment', () {
+      test('keeps the original type of a scraped attachment as its raw type', () {
         final scrapedVideoAttachment = Attachment(
           type: 'video',
           ogScrapeUrl: 'https://youtube.com/watch?v=xOX7MsrbaPY',
           titleLink: 'https://www.youtube.com/watch?v=xOX7MsrbaPY',
         );
 
-        expect(scrapedVideoAttachment.toJson()['type'], 'video');
+        expect(scrapedVideoAttachment.rawType, 'video');
       });
 
       test('keeps the original type of a scraped attachment when copied', () {
@@ -195,7 +166,7 @@ void main() {
 
         final copy = scrapedImageAttachment.copyWith(title: 'Photo');
 
-        expect(copy.toJson()['type'], 'image');
+        expect(copy.rawType, 'image');
       });
 
       test('tells apart scraped attachments with different original types', () {
@@ -206,79 +177,22 @@ void main() {
         expect(scrapedImage, isNot(scrapedVideo));
       });
 
-      test('sends no type for a scraped link the server gave no type', () {
+      test('has no raw type for a scraped link the server gave no type', () {
         const ogAttachment = OGAttachmentResponse(duration: '1ms', ogScrapeUrl: 'https://getstream.io/blog');
 
         final attachment = Attachment.fromOGAttachment(ogAttachment);
 
         expect(attachment.type, AttachmentType.urlPreview);
-        expect(attachment.toJson(), isNot(contains('type')));
+        expect(attachment.rawType, isNull);
       });
     });
   });
 
-  test('Attachment.toJson writes the Giphy renditions, so an edited message keeps them', () {
-    final attachment = Attachment(
-      type: 'giphy',
-      giphy: const {
-        'original': {'url': 'https://example.com/original.gif'},
-      },
-    );
-
-    expect(attachment.toJson()['giphy'], {
-      'original': {'url': 'https://example.com/original.gif'},
-    });
-  });
-
-  test('Attachment.toJson leaves out custom data named like a field', () {
-    final attachment = Attachment(
-      title: 'Cat',
-      giphy: const {
-        'original': {'url': 'https://example.com/original.gif'},
-      },
-      custom: const {'title': 'custom', 'giphy': 'custom', 'caption': 'A cat'},
-    );
-
-    final json = attachment.toJson();
-
-    expect(json['title'], 'Cat');
-    expect(json['giphy'], {
-      'original': {'url': 'https://example.com/original.gif'},
-    });
-    expect(json['caption'], 'A cat');
-  });
-
-  test('Attachment.fromData reads back the upload state written by toData, whatever the custom data holds', () {
-    final attachment = Attachment(
-      type: 'file',
-      uploadState: const UploadState.success(),
-      custom: const {'upload_state': 'custom', 'caption': 'A file'},
-    );
-
-    final stored = Attachment.fromData(attachment.toData());
-
-    expect(stored.uploadState, const UploadState.success());
-    expect(stored.custom['caption'], 'A file');
-  });
-
   test('Attachment.copyWith keeps the Giphy renditions', () {
     final attachment = Attachment(
-      giphy: const {
-        'original': {'url': 'https://example.com/original.gif'},
-      },
+      giphy: giphyImagesFixture(),
     );
 
     expect(attachment.copyWith(title: 'Cat').giphy, attachment.giphy);
-  });
-
-  test('Attachment.fromData reads back the Giphy renditions written by toData', () {
-    final attachment = Attachment(
-      type: 'giphy',
-      giphy: const {
-        'original': {'url': 'https://example.com/original.gif'},
-      },
-    );
-
-    expect(Attachment.fromData(attachment.toData()), attachment);
   });
 }

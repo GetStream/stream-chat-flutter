@@ -10,34 +10,14 @@ part of 'message_delete_scope.dart';
 // **************************************************************************
 
 T _$identity<T>(T value) => value;
-MessageDeleteScope _$MessageDeleteScopeFromJson(Map<String, dynamic> json) {
-  switch (json['runtimeType']) {
-    case 'deleteForMe':
-      return DeleteForMe.fromJson(json);
-    case 'deleteForAll':
-      return DeleteForAll.fromJson(json);
-
-    default:
-      throw CheckedFromJsonException(
-        json,
-        'runtimeType',
-        'MessageDeleteScope',
-        'Invalid union type "${json['runtimeType']}"!',
-      );
-  }
-}
 
 /// @nodoc
 mixin _$MessageDeleteScope {
-  /// Serializes this MessageDeleteScope to a JSON map.
-  Map<String, dynamic> toJson();
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is MessageDeleteScope);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -56,25 +36,15 @@ class $MessageDeleteScopeCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class DeleteForMe implements MessageDeleteScope {
-  const DeleteForMe({final String? $type}) : $type = $type ?? 'deleteForMe';
-  factory DeleteForMe.fromJson(Map<String, dynamic> json) => _$DeleteForMeFromJson(json);
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$DeleteForMeToJson(this);
-  }
+  const DeleteForMe();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is DeleteForMe);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -98,27 +68,18 @@ class _$DeleteForMeCopyWithImpl<$Res> implements $DeleteForMeCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class DeleteForAll implements MessageDeleteScope {
-  const DeleteForAll({this.hard = false, final String? $type}) : $type = $type ?? 'deleteForAll';
-  factory DeleteForAll.fromJson(Map<String, dynamic> json) => _$DeleteForAllFromJson(json);
+  const DeleteForAll({this.hard = false});
 
   @JsonKey()
   final bool hard;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of MessageDeleteScope
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $DeleteForAllCopyWith<DeleteForAll> get copyWith => _$DeleteForAllCopyWithImpl<DeleteForAll>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$DeleteForAllToJson(this);
-  }
 
   @override
   bool operator ==(Object other) {
@@ -128,7 +89,6 @@ class DeleteForAll implements MessageDeleteScope {
             (identical(other.hard, hard) || other.hard == hard));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, hard);
 
