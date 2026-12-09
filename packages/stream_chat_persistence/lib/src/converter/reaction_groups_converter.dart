@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:stream_chat/stream_chat.dart';
+import '../codec/reaction_group_codec.dart';
 import 'converter.dart';
 
 /// A [TypeConverter] that stores a message's [ReactionGroup]s as JSON text.
@@ -11,7 +12,7 @@ class ReactionGroupsConverter extends MapConverter<ReactionGroup> {
     final json = jsonDecode(fromDb) as Map<String, dynamic>;
     return json.map(
       (key, e) {
-        final group = ReactionGroup.fromData(e as Map<String, Object?>);
+        final group = reactionGroupFromData(e as Map<String, Object?>);
         return MapEntry(key, group);
       },
     );

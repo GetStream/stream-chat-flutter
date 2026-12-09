@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:stream_chat/stream_chat.dart';
+import '../codec/attachment_codec.dart';
 import '../db/drift_chat_database.dart';
 
 /// Useful mapping functions for [DraftMessageEntity]
@@ -20,7 +21,7 @@ extension DraftMessageEntityX on DraftMessageEntity {
         type: type,
         attachments: attachments.map((it) {
           final json = jsonDecode(it);
-          return Attachment.fromData(json);
+          return attachmentFromData(json);
         }).toList(),
         parentId: parentId,
         showInChannel: showInChannel,

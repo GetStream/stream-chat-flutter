@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:stream_chat/stream_chat.dart';
+import '../codec/attachment_codec.dart';
+import '../codec/user_group_codec.dart';
 import '../db/drift_chat_database.dart';
 
 /// Useful mapping functions for [MessageEntity]
@@ -21,7 +23,7 @@ extension MessageEntityX on MessageEntity {
     ownReactions: ownReactions,
     attachments: attachments.map((it) {
       final json = jsonDecode(it);
-      return Attachment.fromData(json);
+      return attachmentFromData(json);
     }).toList(),
     custom: custom ?? <String, Object>{},
     cid: channelCid,
@@ -59,7 +61,7 @@ extension MessageEntityX on MessageEntity {
     pinnedBy: pinnedBy,
     mentionedChannel: mentionedChannel,
     mentionedGroupIds: mentionedGroupIds,
-    mentionedGroups: mentionedGroups?.map((e) => UserGroup.fromData(jsonDecode(e))).toList(),
+    mentionedGroups: mentionedGroups?.map((e) => userGroupFromData(jsonDecode(e))).toList(),
     mentionedHere: mentionedHere,
     mentionedRoles: mentionedRoles,
     mentionedUsers: mentionedUsers.map((e) => User.fromJson(jsonDecode(e))).toList(),

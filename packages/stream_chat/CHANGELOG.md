@@ -72,7 +72,7 @@
 - `Role` no longer extends `Equatable`, so `props` is removed; it still compares by value and gains `copyWith`.
 - `StreamChatApi.device` and the `DeviceApi` it returned are removed; call `addDevice`, `getDevices`, `removeDevice` and `setPushPreferences` on `StreamChatClient`.
 - `StreamChatClient`'s user group methods return a `Result` instead of throwing; `deleteUserGroup` returns a `Result<void>`.
-- `UserGroup`, `UserGroupMember` and the user group responses no longer decode from or encode to JSON; `UserGroup` and `UserGroupMember` gain `fromData` and `toData`, which read and write only the format `stream_chat_persistence` stores them in.
+- `UserGroup`, `UserGroupMember` and the user group responses no longer decode from or encode to JSON.
 - The user group responses are immutable, built through a const constructor, and their `duration` is a non-nullable `String`.
 - `userGroup` is nullable on `GetUserGroupResponse`, `CreateUserGroupResponse`, `UpdateUserGroupResponse`, `AddUserGroupMembersResponse` and `RemoveUserGroupMembersResponse`.
 - `UserGroup`, `UserGroupMember` and the user group responses gain `copyWith`; the responses now compare by value, and `UserGroup` and `UserGroupMember` no longer extend `Equatable`, so `props` is removed.
@@ -92,7 +92,7 @@
 - `queryPolls` and `queryPollVotes` take `limit` (10 when omitted) and `next` instead of `PaginationParams`.
 - `Channel.castPollVote` and `removePollVote` return a failure instead of throwing an `ArgumentError` for an option or vote without an id.
 - `VotingVisibility` is an extension type over its wire string instead of an enum.
-- `Poll`, `PollOption`, `PollVote` and the poll responses no longer decode from or encode to JSON; `PollOption` gains `fromData` and `toData`, which read and write only the format `stream_chat_persistence` stores it in.
+- `Poll`, `PollOption`, `PollVote` and the poll responses no longer decode from or encode to JSON.
 - The poll responses are immutable, built through a const constructor, and their `duration` is a non-nullable `String`; `PollVoteResponse.vote` is nullable.
 - `Poll`, `PollOption` and `PollVote` no longer extend `Equatable`, so `props` is removed; they still compare by value, now including `custom`.
 - `Poll.copyWith`, `PollOption.copyWith` and `PollVote.copyWith` set a nullable field passed as `null` to `null` instead of keeping its value, and give `Poll.id` and the `createdAt` and `updatedAt` timestamps a fresh default when passed `null`.
@@ -134,6 +134,7 @@
 - `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `MessageReminder` no longer decode from or encode to JSON.
 - `Moderation`, `ReactionGroup`, `Reaction`, `Location` and `MessageReminder` no longer extend `Equatable`, so `props` is removed; they still compare by value.
 - `Action` compares by value instead of by identity.
+- `Attachment.fromData` and `toData` are removed; `stream_chat_persistence` reads and writes its own stored format.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
 - `StreamChatClient.updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing.
 - `StreamChatClient.partialUpdateUser` and `partialUpdateUsers` are renamed `updateUserPartial` and `updateUsersPartial`, and return a `Result<UpdateUsersResponse>` instead of throwing.
@@ -220,7 +221,7 @@
 - `addChannelMembers`, `inviteChannelMembers`, `Channel.addMembers` and `Channel.inviteMembers` take `ChannelMemberData`s instead of user ids.
 - The data a channel is created or updated with can no longer set its filter tags, config overrides or auto-translation settings.
 - `ChannelState`, `ChannelModel`, `Member` and `PredefinedFilter` no longer decode from or encode to JSON, and `ChannelModel.topLevelFields` is removed.
-- `ChannelConfig` no longer decodes from or encodes to JSON; it gains `fromData` and `toData`, which read and write only the format `stream_chat_persistence` stores it in.
+- `ChannelConfig` no longer decodes from or encodes to JSON.
 - `ChannelState`, `ChannelModel`, `ChannelConfig` and `PredefinedFilter` compare by value; `Member` no longer extends `Equatable`, so `props` is removed.
 - `copyWith` on `ChannelState`, `ChannelModel` and `Member` clears a nullable field passed as `null` and gives `createdAt`, `updatedAt`, `ChannelModel.config` and `Member.userId` their default again, where it kept the field.
 - `ChannelModel`'s `ownCapabilities` argument is a `List<ChannelCapability>`.

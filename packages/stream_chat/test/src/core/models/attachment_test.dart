@@ -248,19 +248,6 @@ void main() {
     expect(json['caption'], 'A cat');
   });
 
-  test('Attachment.fromData reads back the upload state written by toData, whatever the custom data holds', () {
-    final attachment = Attachment(
-      type: 'file',
-      uploadState: const UploadState.success(),
-      custom: const {'upload_state': 'custom', 'caption': 'A file'},
-    );
-
-    final stored = Attachment.fromData(attachment.toData());
-
-    expect(stored.uploadState, const UploadState.success());
-    expect(stored.custom['caption'], 'A file');
-  });
-
   test('Attachment.copyWith keeps the Giphy renditions', () {
     final attachment = Attachment(
       giphy: const {
@@ -269,16 +256,5 @@ void main() {
     );
 
     expect(attachment.copyWith(title: 'Cat').giphy, attachment.giphy);
-  });
-
-  test('Attachment.fromData reads back the Giphy renditions written by toData', () {
-    final attachment = Attachment(
-      type: 'giphy',
-      giphy: const {
-        'original': {'url': 'https://example.com/original.gif'},
-      },
-    );
-
-    expect(Attachment.fromData(attachment.toData()), attachment);
   });
 }

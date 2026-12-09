@@ -61,11 +61,6 @@ class Attachment extends Equatable {
     Serializer.moveToExtraDataFromRoot(json, topLevelFields),
   );
 
-  /// Create a new instance from a db data
-  factory Attachment.fromData(Map<String, dynamic> json) => _$AttachmentFromJson(
-    Serializer.moveToExtraDataFromRoot(json, _dataTopLevelFields),
-  );
-
   factory Attachment.fromOGAttachment(OGAttachmentResponse ogAttachment) => Attachment(
     type: ogAttachment.type,
     title: ogAttachment.title,
@@ -220,11 +215,6 @@ class Attachment extends Equatable {
     'file',
   ];
 
-  static const _dataTopLevelFields = [
-    ...topLevelFields,
-    ...dbSpecificTopLevelFields,
-  ];
-
   /// Serializes this attachment to JSON.
   ///
   /// Writes the entries of [custom] at the root, leaving out any named like one
@@ -232,14 +222,6 @@ class Attachment extends Equatable {
   Map<String, dynamic> toJson() =>
       Serializer.moveFromExtraDataToRoot(_$AttachmentToJson(this), topLevelFields: topLevelFields)
         ..removeWhere((key, value) => dbSpecificTopLevelFields.contains(key));
-
-  // The fields toData leaves custom data out of. A custom `id`, the id the
-  // attachment was sent with, replaces the local one.
-  static const _storedFields = [...topLevelFields, 'file', 'upload_state'];
-
-  /// Serialize to db data
-  Map<String, dynamic> toData() =>
-      Serializer.moveFromExtraDataToRoot(_$AttachmentToJson(this), topLevelFields: _storedFields);
 
   Attachment copyWith({
     String? id,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
+import 'package:stream_chat_persistence/src/codec/attachment_codec.dart';
 import 'package:stream_chat_persistence/src/db/drift_chat_database.dart';
 import 'package:stream_chat_persistence/src/mapper/pinned_message_mapper.dart';
 
@@ -178,7 +179,7 @@ void main() {
     for (var i = 0; i < message.attachments.length; i++) {
       final messageAttachment = message.attachments[i];
       final entityAttachmentData = jsonDecode(entity.attachments[i]);
-      final entityAttachment = Attachment.fromData(entityAttachmentData);
+      final entityAttachment = attachmentFromData(entityAttachmentData);
       expect(messageAttachment.id, entityAttachment.id);
       expect(messageAttachment.type, entityAttachment.type);
       expect(messageAttachment.assetUrl, entityAttachment.assetUrl);

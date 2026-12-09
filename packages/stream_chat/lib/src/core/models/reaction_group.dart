@@ -1,14 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../db/data_serializable.dart';
-
 part 'reaction_group.freezed.dart';
-part 'reaction_group.g.dart';
 
 /// The reactions of one type on a message, counted and scored together.
 @freezed
-// TODO(openapi-migration): remove in group 10
-@DataSerializable()
 class ReactionGroup with _$ReactionGroup {
   /// Creates a new [ReactionGroup].
   ///
@@ -20,11 +15,6 @@ class ReactionGroup with _$ReactionGroup {
     DateTime? lastReactionAt,
   }) : firstReactionAt = firstReactionAt ?? DateTime.timestamp(),
        lastReactionAt = lastReactionAt ?? DateTime.timestamp();
-
-  /// Creates a [ReactionGroup] from the map [toData] writes.
-  ///
-  /// It is not a codec for API payloads.
-  factory ReactionGroup.fromData(Map<String, dynamic> json) => _$ReactionGroupFromJson(json);
 
   /// The number of users that reacted with this reaction.
   @override
@@ -41,11 +31,6 @@ class ReactionGroup with _$ReactionGroup {
   /// The date of the last reaction in this group.
   @override
   final DateTime lastReactionAt;
-
-  /// Serializes this group to the format `stream_chat_persistence` stores.
-  ///
-  /// It is not a codec for API payloads.
-  Map<String, dynamic> toData() => _$ReactionGroupToJson(this);
 }
 
 /// A group of comparators for sorting [ReactionGroup]s.

@@ -110,8 +110,8 @@ includes a named response that carries only `duration` today, such as `HideChann
    other package or the sample app imports it. `generate_plan.py --check` enforces both.
 2. **Public models keep their v10 fields and defaults,** as `@freezed` classes (value equality, `copyWith`,
    `toString`) with no `fromJson`, `toJson` or json_serializable. Nullability follows v10 unless the spec is looser
-   (see the breaks above). A field the server adds is exposed later, as an additive change. The one exception to
-   "no JSON" is the temporary `@DataSerializable` storage codec in rule 8.
+   (see the breaks above). A field the server adds is exposed later, as an additive change. The offline cache's format
+   is not theirs either (rule 8).
 
    **A model uses freezed's `copyWith`.** It differs from a v10 hand-written one: `null` clears a nullable field
    instead of keeping it, `null` re-runs a constructor default (`id ?? Uuid().v4()`), and a constructor parameter
@@ -154,16 +154,12 @@ includes a named response that carries only `duration` today, such as `HideChann
    `lib/src/core/models/converters/v1_json_converters.dart`, marked
    `// TODO(openapi-migration): remove in group NN` and listed below. The group that migrates the parent deletes
    it, and `generate_plan.py --check` fails if a ticked group leaves one behind.
-8. **Persistence stores a model as JSON text through its `@DataSerializable` codec.** `DataSerializable`
-   (`lib/src/db/data_serializable.dart`) is a typedef for `JsonSerializable`, and the only class-level json_serializable
-   annotation a public model may carry. The model exposes the generated code as `fromData` and `toData`, which only
-   `stream_chat_persistence` calls; it never gains `fromJson` or `toJson`. A field holding another plain model
-   needs `@JsonKey(fromJson: ..., toJson: ...)` functions that call the nested `fromData` and `toData`, because
-   json_serializable only looks for `fromJson` and `toJson` on nested types; the parent then carries
-   `@DataSerializable` too. A plain model nested in a parent that is still json_serializable needs no codec: the
-   parent's rule-7 converter writes it. The codec is temporary: every use is marked
-   `// TODO(openapi-migration): remove in group 10` and listed below, and group 10 replaces every use and deletes
-   the typedef, so no later group adds one. The cache is disposable, so the stored format is ours to choose.
+8. **`stream_chat_persistence` owns the format it stores.** A model it keeps as JSON text — alone, as the
+   elements of a list column, or nested in another stored model — is written and read by a codec in
+   `stream_chat_persistence/lib/src/codec/<model>_codec.dart`: an extension adding `toData()` to the model and a
+   top-level `<model>FromData()` reading it back. The public model carries no storage surface. A plain model nested
+   in a parent that is still json_serializable needs no codec: the parent's rule-7 converter writes it. The cache is
+   disposable, so the stored format is ours to choose; a change to it bumps `schemaVersion`.
 9. **A migrated model names its custom data `custom`, and it is the wire's `custom`, verbatim, in both
    directions.** A response mapper copies the generated `custom` map into it and a request mapper sends it back as
    `custom`; neither filters it. A model whose group has not run still says `extraData`. A field the
@@ -186,7 +182,6 @@ includes a named response that carries only `duration` today, such as `HideChann
 | `LocationV1JsonConverter` | `Message.sharedLocation`, `GetActiveLiveLocationsResponse.activeLiveLocations`, `updateLiveLocation`'s response | [10](10-messages.md) |
 | `messageReminderFromV1Json` | `Message.reminder`, `Event.reminder` | WebSocket v2 (no group) |
 | `reactionFromV1Json` / `reactionsFromV1Json` | `Message.latestReactions` / `ownReactions`, `Event.reaction` | WebSocket v2 (no group) |
-| `DataSerializable` | `UserGroup`, `UserGroupMember`, `ReactionGroup`, `PollOption`, `ChannelConfig` (`fromData`, `toData`) | [10](10-messages.md) |
 | `ChannelModelV1JsonConverter` | `Event.channel`, `ChannelMute.channel`, `Draft.channel`, and the channel of a v1 `Location`, `MessageReminder` and `Thread` | WebSocket v2 (no group) |
 | `channelConfigFromV1Json` | `ChannelModel.config` | WebSocket v2 (no group) |
 | `memberFromV1Json` / `membersFromV1Json` | `Event.member` / `ChannelModel.members` | WebSocket v2 (no group) |

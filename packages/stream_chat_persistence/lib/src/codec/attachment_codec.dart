@@ -1,0 +1,185 @@
+import 'package:stream_chat/stream_chat.dart';
+
+// The keys an attachment's own fields are stored under. Everything else at
+// the root of a stored attachment is its custom data.
+const _fieldKeys = {
+  'type',
+  'title_link',
+  'title',
+  'thumb_url',
+  'text',
+  'pretext',
+  'og_scrape_url',
+  'image_url',
+  'footer_icon',
+  'footer',
+  'fields',
+  'fallback',
+  'color',
+  'author_name',
+  'author_link',
+  'author_icon',
+  'asset_url',
+  'actions',
+  'original_width',
+  'original_height',
+  'giphy',
+  'file',
+  'upload_state',
+};
+
+/// Writes an [Attachment] in the format the local database stores.
+extension AttachmentData on Attachment {
+  /// Serializes this attachment, its local file and upload state included.
+  ///
+  /// Custom data is written at the root, except an entry named like one of the
+  /// attachment's fields. A custom `id`, the id the attachment was sent with,
+  /// replaces the local one.
+  Map<String, Object?> toData() {
+    final data = <String, Object?>{
+      'type': ?rawType,
+      'title_link': ?titleLink,
+      'title': ?title,
+      'thumb_url': ?thumbUrl,
+      'text': ?text,
+      'pretext': ?pretext,
+      'og_scrape_url': ?ogScrapeUrl,
+      'image_url': ?imageUrl,
+      'footer_icon': ?footerIcon,
+      'footer': ?footer,
+      'fields': ?fields,
+      'fallback': ?fallback,
+      'color': ?color,
+      'author_name': ?authorName,
+      'author_link': ?authorLink,
+      'author_icon': ?authorIcon,
+      'asset_url': ?assetUrl,
+      'actions': ?actions?.map((it) => it.toData()).toList(),
+      'original_width': ?originalWidth,
+      'original_height': ?originalHeight,
+      'file': ?file?.toData(),
+      'upload_state': uploadState.toData(),
+      'id': id,
+      'giphy': ?giphy,
+    };
+
+    for (final MapEntry(:key, :value) in custom.entries) {
+      if (!_fieldKeys.contains(key)) data[key] = value;
+    }
+
+    return data;
+  }
+}
+
+/// Reads an [Attachment] written by [AttachmentData.toData].
+///
+/// Every root entry that is not one of the attachment's fields, or its id,
+/// becomes custom data. An attachment stored without an upload state reads as
+/// uploaded.
+Attachment attachmentFromData(Map<String, Object?> data) => Attachment(
+  id: data['id'] as String?,
+  type: data['type'] as String?,
+  titleLink: data['title_link'] as String?,
+  title: data['title'] as String?,
+  thumbUrl: data['thumb_url'] as String?,
+  text: data['text'] as String?,
+  pretext: data['pretext'] as String?,
+  ogScrapeUrl: data['og_scrape_url'] as String?,
+  imageUrl: data['image_url'] as String?,
+  footerIcon: data['footer_icon'] as String?,
+  footer: data['footer'] as String?,
+  fields: data['fields'],
+  fallback: data['fallback'] as String?,
+  color: data['color'] as String?,
+  authorName: data['author_name'] as String?,
+  authorLink: data['author_link'] as String?,
+  authorIcon: data['author_icon'] as String?,
+  assetUrl: data['asset_url'] as String?,
+  actions:
+      (data['actions'] as List<Object?>?)?.map((it) => actionFromData(it! as Map<String, Object?>)).toList() ??
+      const [],
+  originalWidth: (data['original_width'] as num?)?.toInt(),
+  originalHeight: (data['original_height'] as num?)?.toInt(),
+  custom: {
+    for (final MapEntry(:key, :value) in data.entries)
+      if (key != 'id' && !_fieldKeys.contains(key)) key: value,
+  },
+  file: switch (data['file']) {
+    final Map<String, Object?> file => attachmentFileFromData(file),
+    _ => null,
+  },
+  uploadState: switch (data['upload_state']) {
+    final Map<String, Object?> state => uploadStateFromData(state),
+    _ => const UploadState.success(),
+  },
+  giphy: data['giphy'] as Map<String, Object?>?,
+);
+
+/// Writes an [Action] in the format the local database stores.
+extension ActionData on Action {
+  /// Serializes this action, its value included even when it is null.
+  Map<String, Object?> toData() => {
+    'name': name,
+    'style': style,
+    'text': text,
+    'type': type,
+    'value': value,
+  };
+}
+
+/// Reads an [Action] written by [ActionData.toData].
+///
+/// A missing style reads as `default`.
+Action actionFromData(Map<String, Object?> data) => Action(
+  name: data['name']! as String,
+  style: data['style'] as String? ?? 'default',
+  text: data['text']! as String,
+  type: data['type']! as String,
+  value: data['value'] as String?,
+);
+
+/// Writes an [AttachmentFile] in the format the local database stores.
+extension AttachmentFileData on AttachmentFile {
+  /// Serializes this file's path, name and size; its bytes are not stored.
+  Map<String, Object?> toData() => {
+    'path': path,
+    'name': name,
+    'size': size,
+  };
+}
+
+/// Reads an [AttachmentFile] written by [AttachmentFileData.toData].
+AttachmentFile attachmentFileFromData(Map<String, Object?> data) => AttachmentFile(
+  size: (data['size'] as num?)?.toInt(),
+  path: data['path'] as String?,
+  name: data['name'] as String?,
+);
+
+/// Writes an [UploadState] in the format the local database stores.
+extension UploadStateData on UploadState {
+  /// Serializes this state, tagged with its kind under `runtimeType`.
+  Map<String, Object?> toData() => switch (this) {
+    UploadStatePreparing() => {'runtimeType': 'preparing'},
+    UploadStateInProgress(:final uploaded, :final total) => {
+      'uploaded': uploaded,
+      'total': total,
+      'runtimeType': 'inProgress',
+    },
+    UploadStateSuccess() => {'runtimeType': 'success'},
+    UploadStateFailed(:final error) => {'error': error, 'runtimeType': 'failed'},
+  };
+}
+
+/// Reads an [UploadState] written by [UploadStateData.toData].
+///
+/// Throws a [FormatException] for a kind it does not know.
+UploadState uploadStateFromData(Map<String, Object?> data) => switch (data['runtimeType']) {
+  'preparing' => const UploadState.preparing(),
+  'inProgress' => UploadState.inProgress(
+    uploaded: (data['uploaded']! as num).toInt(),
+    total: (data['total']! as num).toInt(),
+  ),
+  'success' => const UploadState.success(),
+  'failed' => UploadState.failed(error: data['error']! as String),
+  final kind => throw FormatException('Unknown upload state: $kind'),
+};
