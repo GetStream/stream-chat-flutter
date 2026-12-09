@@ -138,7 +138,7 @@
 - `Message`, `Attachment`, `Draft` and `DraftMessage` no longer decode from or encode to JSON: `fromJson`, `toJson`, `Message.topLevelFields`, `Attachment.topLevelFields`, `Attachment.dbSpecificTopLevelFields` and `DraftMessage.topLevelFields` are removed.
 - `Message`, `Attachment`, `Draft` and `DraftMessage` no longer extend `Equatable`, so `props` is removed; they still compare by the same values.
 - `Draft.copyWith` clears `channel`, `parentId`, `parentMessage` and `quotedMessage` when passed `null`, and takes the other fields as non-nullable values.
-- `MarkGroup`, `MessageMarker` and `OwnMark` no longer decode from or encode to JSON and no longer extend `Equatable`, so `props` is removed; they still compare by value. `MarkGroup.copyWith` takes non-nullable values.
+- `MarkGroup`, `MessageMarker`, `OwnMark` and `MessageMark` no longer decode from or encode to JSON and no longer extend `Equatable`, so `props` is removed; they still compare by value. `MarkGroup.copyWith` takes non-nullable values.
 - `fromJson` and `toJson` are removed from `AttachmentFile`, `UploadState`, `MessageState`, `OutgoingState`, `CompletedState`, `FailedState` and `MessageDeleteScope`.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
 - `StreamChatClient.updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing.
@@ -307,7 +307,7 @@
 ✅ Added
 
 - Added `GiphyImages` and `GiphyImageData`, the typed renditions of a Giphy attachment.
-- Added `copyWith` to `MessageMarker` and `OwnMark`.
+- Added `copyWith` to `MessageMarker`, `OwnMark` and `MessageMark`.
 - Added `CreateChannelData`, `UpdateChannelData` and `ChannelMemberData`; a member's channel role and custom data can be set when creating a channel, adding a member or inviting one.
 - Added `ChannelState.merge`.
 - Added `excludeExpiredBans` to `queryBannedUsers` on `StreamChatClient` and `Channel`, which leaves out bans whose expiry has passed.

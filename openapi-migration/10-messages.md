@@ -124,8 +124,8 @@ an endpoint, so the definition of done below stays open.
 - **`Attachment.giphy` is a `GiphyImages`,** seven required `GiphyImageData` renditions with `String`
   values, as the backend always sends them (approved). `giphyInfo` returns null for a rendition
   without an address or with a size that is not a number, where it threw on an empty one.
-- **`MarkGroup`, `MessageMarker`, `OwnMark`, `AttachmentFile`, `UploadState`, `MessageState` and
-  `MessageDeleteScope` lose their JSON** (approved). Persistence stores the states and marks through
+- **`MarkGroup`, `MessageMarker`, `OwnMark`, `MessageMark`, `AttachmentFile`, `UploadState`,
+  `MessageState` and `MessageDeleteScope` lose their JSON** (approved). Persistence stores the states and marks through
   its own codecs, in the same format.
 - **Left as they are, for a later decision:** the `fromJson`/`toJson` statics on `MessageType`,
   `AttachmentType` and `ModerationAction`, which the request mappers still use.

@@ -356,7 +356,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `Message.fromJson` / `toJson` / `topLevelFields`, `Attachment.fromJson` / `toJson` / `topLevelFields` / `dbSpecificTopLevelFields`, `Draft.fromJson` / `toJson`, `DraftMessage.fromJson` / `toJson` / `topLevelFields` | — | `removed` | The models are plain classes; construct them directly. The client reads messages off the API itself |
 | `Message` / `Attachment` / `Draft` / `DraftMessage extends Equatable`, `.props` | the same classes, compared by the same values | `removed` | Equality is unchanged; `props` is gone and they are no longer `Equatable`s |
 | `Draft.copyWith` keeping a field passed as `null` | freezed's `copyWith` | `retyped` | `null` clears `channel`, `parentId`, `parentMessage` and `quotedMessage`; the other fields take non-nullable values |
-| `MarkGroup` / `MessageMarker` / `OwnMark` `.fromJson` / `toJson`, `extends Equatable`, `.props` | the same classes, compared by value | `removed` | Plain classes; construct them directly. `MarkGroup.copyWith` takes non-nullable values; `MessageMarker` and `OwnMark` gain `copyWith` |
+| `MarkGroup` / `MessageMarker` / `OwnMark` / `MessageMark` `.fromJson` / `toJson`, `extends Equatable`, `.props` | the same classes, compared by value | `removed` | Plain classes; construct them directly. `MarkGroup.copyWith` takes non-nullable values; `MessageMarker`, `OwnMark` and `MessageMark` gain `copyWith` |
 | `AttachmentFile`, `UploadState`, `MessageState`, `OutgoingState`, `CompletedState`, `FailedState`, `MessageDeleteScope` `.fromJson` / `toJson` | — | `removed` | They no longer have a JSON codec; keep what you need with your own code |
 | `Reaction.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages, events and `sendReaction` still read and write reactions |
 | `Reaction extends Equatable`, `Reaction.props` | `Reaction` (value `==`) | `removed` | Equality and `merge` are unchanged; `props` is gone and `Reaction` is no longer an `Equatable` |
@@ -2477,10 +2477,10 @@ final url = (giphy?['fixed_height'] as Map?)?['url'] as String?;
 final url = attachment.giphy?.fixedHeight.url;
 ```
 
-**The marks and the local message state no longer serialize.** `MarkGroup`, `MessageMarker` and `OwnMark` lose
-`fromJson`, `toJson` and `Equatable`, and still compare by value; `MarkGroup.copyWith` takes non-nullable values.
-`AttachmentFile`, `UploadState`, `MessageState` and its nested states, and `MessageDeleteScope` lose `fromJson` and
-`toJson`.
+**The marks and the local message state no longer serialize.** `MarkGroup`, `MessageMarker`, `OwnMark` and
+`MessageMark` lose `fromJson`, `toJson` and `Equatable`, and still compare by value; `MarkGroup.copyWith` takes
+non-nullable values. `AttachmentFile`, `UploadState`, `MessageState` and its nested states, and `MessageDeleteScope`
+lose `fromJson` and `toJson`.
 
 **`Reaction` and `Location` are plain classes.** Neither decodes from or encodes to JSON any more, and neither is an
 `Equatable`; equality is unchanged, as is `Reaction.merge`. Messages, events, channel states, `sendReaction` and
