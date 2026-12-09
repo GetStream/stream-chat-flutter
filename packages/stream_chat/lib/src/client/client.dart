@@ -1800,8 +1800,7 @@ class StreamChatClient {
 
   /// Stops watching a channel on the current connection.
   ///
-  /// The connection stops receiving the channel's events. Membership is
-  /// unaffected.
+  /// The connection stops receiving the channel's events.
   Future<Result<void>> stopWatchingChannel(
     String channelId,
     String channelType,

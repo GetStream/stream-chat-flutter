@@ -2183,8 +2183,7 @@ class Channel {
 
   /// Stops watching this channel on the current connection.
   ///
-  /// The connection stops receiving this channel's events. Membership is
-  /// unaffected.
+  /// The connection stops receiving this channel's events.
   Future<Result<void>> stopWatching() async {
     _checkInitialized();
     return _client.stopWatchingChannel(id!, type);
