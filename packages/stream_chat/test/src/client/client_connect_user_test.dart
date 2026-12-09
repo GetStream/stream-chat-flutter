@@ -13,7 +13,6 @@ void main() {
     final client = StreamChatClient(
       'test-api-key',
       defaultApi: FakeDefaultApi(),
-      chatApi: FakeChatApi(),
       wsProvider: server.connect,
     );
     addTearDown(client.dispose);

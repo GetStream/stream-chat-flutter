@@ -17,6 +17,8 @@
 - `callLevel` is removed from `PushPreferenceInput` and `PushPreference`, along with the `CallLevel` type.
 - `PushPreferenceInput` no longer encodes to JSON, and compares by value.
 - `UpsertPushPreferencesResponse` no longer decodes from JSON. It is immutable, compares by value and gains `copyWith`, and its `duration` is a non-nullable `String`.
+- `StreamChatClient.stopChannelWatching` becomes `stopWatchingChannel` and returns a `Result<void>` instead of throwing. `Channel.stopWatching` returns a `Result<void>` too.
+- The hand-written REST layer is removed: `StreamChatApi`, `ChannelApi`, `StreamHttpClient`, `StreamHttpClientOptions`, `EmptyResponse` and `ErrorResponse`, and the `chatApi:` parameter of `StreamChatClient`. `chatApiInterceptors`, `httpClientAdapter`, `kDefaultConnectTimeout` and `kDefaultReceiveTimeout` stay.
 
 - Logging is rebuilt. `logLevel` and `logHandlerFunction` become one `logConfig`, `client.logger` is a `StreamLogger`, and `detachedLogger`, `defaultLogHandler` and `LogHandlerFunction` are removed along with the `package:logging` re-export. The default is unchanged: warnings and errors to the console. Supply a `StreamLogHandler` to route records into your own facility.
 - `LoggingInterceptor`, `InterceptStep` and `LogPrint` are no longer exported. The interceptor is installed by default and writes through the configured `StreamLogHandler`, so routing its output is a `logConfig` concern now.

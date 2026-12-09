@@ -992,9 +992,6 @@ GROUPS = [
         decisions=[
         ],
         risks=[
-            'When `sync` moves, check a real response decodes: its `events` are the generated `WSEvent` union, '
-            'which needed a generator patch to decode.',
-            '`sync` lives in `general_api.dart`, not `channel_api.dart`.',
             '**A member request\'s `custom` is stored as an entry named `custom`.** The generated '
             '`ChannelMemberRequest` always sends `custom`, and the server keeps it as one custom key rather than as '
             'the member\'s custom data, so every member v11 adds reads back with `custom: {\'custom\': null}` '
@@ -1044,7 +1041,7 @@ GROUPS = [
               `truncateChannel` and `queryMembers`, each a `StreamChatClient` method over `ChannelsRepository`.
               The repository does the routing: `getOrCreateChannel` calls the generated `getOrCreateChannel` when
               given an id and `getOrCreateDistinctChannel` otherwise, and the update, member and invite calls each
-              build their own `UpdateChannelRequest`. `sync` stays hand-written and moves with the WebSocket's move to v2.
+              build their own `UpdateChannelRequest`. `sync` moved over `GeneralRepository` with the WebSocket's move to v2.
             - **A single-channel query answers `ChannelStateResponse`,** a freezed envelope holding the
               `ChannelState`, from `queryChannel`, `watchChannel` and `Channel.query`, `watch` and `create`; the
               unused v10 class of that name goes. An answer read from the offline storage carries a `'0ms'`
@@ -1083,12 +1080,23 @@ GROUPS = [
               (`allowedFlagReasons`, `automodBehavior`, `automodThresholds`, `blocklist`, `blocklistBehavior`,
               `blocklists`, `countMessages`, `customEvents`, `grants`, `name`, `partitionSize`, `partitionTtl`,
               `quotes`, `reminders`) stay out, as on v1; exposing them later is additive. The mapper's TODO stays.
-            - **`stopWatching` stays hand-written for now:** the generated `stopWatchingChannel` sends no body
-              where the endpoint requires one. Fixing the generator or keeping the method hand-written is decided
-              separately; when it moves, it takes the spec's name, `stopWatchingChannel`.
+            - **`stopWatching` moves after a generator fix.** The generated `stopWatchingChannel` sent no body,
+              which that endpoint rejects (400 "invalid json data"); the Dart generator now sends `{}` for any
+              `POST`, `PUT` or `PATCH` whose request model has no fields, as the Kotlin one does
+              ([GetStream/chat#23048](https://github.com/GetStream/chat/pull/23048)). The regenerated client
+              changes `showChannel`, `stopWatchingChannel`, `unban` and `deleteQueue` only, and each was checked
+              live with `{}`. `StreamChatClient.stopChannelWatching` becomes `stopWatchingChannel`, returning
+              `Result<void>`, over `ChannelsRepository`; `Channel.stopWatching` keeps its name.
+            - **The hand-written HTTP layer goes with it.** `ChannelApi` was the last hand-written API, so
+              `StreamChatApi`, `StreamHttpClient`, `StreamHttpClientOptions`, `EmptyResponse`, `ErrorResponse` and
+              `StreamChatClient(chatApi:)` are removed. `chatApiInterceptors`, `httpClientAdapter`,
+              `kDefaultConnectTimeout` and `kDefaultReceiveTimeout` stay, now on the client.
+            - **Not exposed, and not planned:** `getChannel`, `getPinnedMessages`, `queryChannelBans`,
+              `groupedQueryChannels` and `deleteChannels`, and the beta `forkChannel`, `forkMessageIDs` and
+              `rewindChannel`. The SDK never offered them; adding one later is additive.
         """),
-        done=DONE + (
-            '- [ ] `stopWatching` moves: the generated `stopWatchingChannel` sends the `{}` body the endpoint\n'
+        done=DONE.replace('- [ ]', '- [x]') + (
+            '- [x] `stopWatching` moves: the generated `stopWatchingChannel` sends the `{}` body the endpoint\n'
             '      requires — by a generator fix and a regen, or by a transport rule for body-less `POST`s — a\n'
             '      live call returns a success, `StreamChatClient.stopChannelWatching` becomes `stopWatchingChannel`\n'
             '      over `ChannelsRepository`, and `ChannelApi` and `StreamChatApi.channel` are deleted.\n'

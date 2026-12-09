@@ -47,11 +47,8 @@ import '../../open_api/api.dart' show DefaultApi, WSEvent;
 import '../../version.dart';
 import '../core/api/attachment_file_uploader.dart';
 import '../core/api/requests.dart';
-import '../core/api/responses.dart';
-import '../core/api/stream_chat_api.dart';
 import '../core/error/stream_chat_exception.dart';
 import '../core/http/interceptor/additional_headers_interceptor.dart';
-import '../core/http/stream_http_client.dart';
 import '../core/models/app_settings.dart';
 import '../core/models/attachment_file.dart';
 import '../core/models/banned_user.dart';
@@ -197,6 +194,14 @@ import 'scheduled_messages/scheduled_message_list_state.dart';
 import 'scheduled_messages/scheduled_message_manager.dart';
 import 'sync_manager.dart';
 
+const _defaultBaseUrl = 'https://chat.stream-io-api.com';
+
+/// The default connect timeout of [StreamChatClient]'s requests.
+const kDefaultConnectTimeout = Duration(seconds: 30);
+
+/// The default receive timeout of [StreamChatClient]'s requests.
+const kDefaultReceiveTimeout = Duration(seconds: 30);
+
 /// The official Dart client for Stream Chat,
 /// a service for building chat applications.
 /// This library can be used on any Dart project and on both mobile and web apps
@@ -222,7 +227,6 @@ class StreamChatClient {
     String? baseWsUrl,
     Duration connectTimeout = kDefaultConnectTimeout,
     Duration receiveTimeout = kDefaultReceiveTimeout,
-    StreamChatApi? chatApi,
     @internal DefaultApi? defaultApi,
     @visibleForTesting WebSocketProvider? wsProvider,
     AttachmentFileUploaderProvider attachmentFileUploaderProvider = StreamAttachmentFileUploader.new,
@@ -235,34 +239,16 @@ class StreamChatClient {
 
     logger.i(() => 'Initiating new StreamChatClient');
 
-    final options = StreamHttpClientOptions(
-      baseUrl: baseURL,
-      connectTimeout: connectTimeout,
-      receiveTimeout: receiveTimeout,
-    );
-
-    _chatApi =
-        chatApi ??
-        StreamChatApi(
-          apiKey,
-          options: options,
-          tokenManager: _tokenManager,
-          connectionId: () => _connection.connectionId,
-          systemEnvironmentManager: _systemEnvironmentManager,
-          interceptors: chatApiInterceptors,
-          httpClientAdapter: httpClientAdapter,
-        );
+    final baseUrl = baseURL ?? _defaultBaseUrl;
 
     // Interceptors are added after construction because `AuthInterceptor`
     // replays requests through the client it is given.
     httpClient =
         StreamCoreHttpClient(
           options: BaseOptions(
-            baseUrl: options.baseUrl,
-            connectTimeout: options.connectTimeout,
-            receiveTimeout: options.receiveTimeout,
-            queryParameters: options.queryParameters,
-            headers: options.headers,
+            baseUrl: baseUrl,
+            connectTimeout: connectTimeout,
+            receiveTimeout: receiveTimeout,
           ),
           httpClientAdapter: httpClientAdapter,
         ).apply(
@@ -299,7 +285,7 @@ class StreamChatClient {
     _connection = ConnectionManager(
       request: ConnectRequest.forApi(
         apiKey: apiKey,
-        baseWsUrl ?? options.baseUrl,
+        baseWsUrl ?? baseUrl,
         environment: _systemEnvironmentManager,
       ),
       tokenManager: _tokenManager,
@@ -332,7 +318,6 @@ class StreamChatClient {
     state = ClientState(this);
   }
 
-  late final StreamChatApi _chatApi;
   late final AttachmentFileUploader _fileUploader;
 
   late final RolesRepository _rolesRepository;
@@ -358,14 +343,9 @@ class StreamChatClient {
   // Whether the open connection has an id to name on the requests that need one.
   bool get _hasConnectionId => _connection.connectionId != null;
 
-  /// The [Dio] the generated api client runs on, separate from the one
-  /// [StreamChatApi] holds for the hand-written wrappers.
+  /// The [Dio] the generated api client runs on.
   @visibleForTesting
   late final StreamCoreHttpClient httpClient;
-
-  /// The API this client requests through.
-  @internal
-  StreamChatApi get chatApi => _chatApi;
 
   /// This client state
   late ClientState state;
@@ -1818,11 +1798,14 @@ class StreamChatClient {
     Message? message,
   }) => _channelsRepository.inviteMembers(channelId, channelType, members, message: message);
 
-  /// Stop watching the channel
-  Future<EmptyResponse> stopChannelWatching(
+  /// Stops watching a channel on the current connection.
+  ///
+  /// The connection stops receiving the channel's events. Membership is
+  /// unaffected.
+  Future<Result<void>> stopWatchingChannel(
     String channelId,
     String channelType,
-  ) => _chatApi.channel.stopWatching(
+  ) => _channelsRepository.stopWatchingChannel(
     channelId,
     channelType,
   );

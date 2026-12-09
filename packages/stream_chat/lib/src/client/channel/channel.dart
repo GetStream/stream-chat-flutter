@@ -2181,10 +2181,13 @@ class Channel {
     );
   }
 
-  /// Stop watching the channel.
-  Future<EmptyResponse> stopWatching() async {
+  /// Stops watching this channel on the current connection.
+  ///
+  /// The connection stops receiving this channel's events. Membership is
+  /// unaffected.
+  Future<Result<void>> stopWatching() async {
     _checkInitialized();
-    return _client.stopChannelWatching(id!, type);
+    return _client.stopWatchingChannel(id!, type);
   }
 
   /// Fetches one page of the replies to the message with the id [parentId].

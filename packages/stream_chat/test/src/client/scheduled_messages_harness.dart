@@ -276,7 +276,6 @@ ScheduledMessageHarness useScheduledMessageClient({bool loaded = true}) {
     final client = harness.client = StreamChatClient(
       'test-api-key',
       defaultApi: defaultApi,
-      chatApi: FakeChatApi(),
       wsProvider: FakeChatServer().connect,
       attachmentFileUploaderProvider: (_) => fileUploader,
       logConfig: StreamLogConfig(handler: _CapturingHandler(harness.logs.add)),
