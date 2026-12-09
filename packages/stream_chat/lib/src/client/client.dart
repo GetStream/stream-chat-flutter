@@ -60,6 +60,7 @@ import '../db/chat_persistence_client.dart';
 import '../event_type.dart';
 import '../system_environment.dart';
 import '../ws/connection_status.dart';
+import '../ws/event_protocol.dart';
 import '../ws/websocket.dart';
 import 'channel/channel.dart';
 import 'channel_delivery_reporter.dart';
@@ -115,6 +116,7 @@ class StreamChatClient {
     HttpClientAdapter? httpClientAdapter,
     this.recoverStateOnReconnect = true,
     this.isLocalUnreadCountEnabled = false,
+    this.eventProtocol = EventProtocol.legacy,
   }) {
     logger.info('Initiating new StreamChatClient');
 
@@ -147,6 +149,7 @@ class StreamChatClient {
           systemEnvironmentManager: _systemEnvironmentManager,
           handler: handleEvent,
           logger: detachedLogger('🔌'),
+          eventProtocol: eventProtocol,
         );
 
     _retryPolicy =
@@ -249,6 +252,13 @@ class StreamChatClient {
   /// Channels with read events enabled are unaffected and keep relying on
   /// server-driven unread counts.
   final bool isLocalUnreadCountEnabled;
+
+  /// The version of the events this client's connections ask for.
+  ///
+  /// Defaults to [EventProtocol.legacy]. Consider [EventProtocol.v3] in apps
+  /// with large channels, where it leaves the members out of the channel some
+  /// events carry.
+  final EventProtocol eventProtocol;
 
   /// Returns `True` if the [chatPersistenceClient] is available and connected.
   /// Otherwise, returns `False`.

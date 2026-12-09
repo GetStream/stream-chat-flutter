@@ -450,7 +450,8 @@ class ChannelStateMutations {
     }
   }
 
-  /// Merges the updated [channel] model and replaces the member list.
+  /// Merges the updated [channel] model, and replaces the member list when
+  /// [channel] carries one.
   void onChannelUpdated(ChannelModel channel) {
     _state.updateChannelState(
       _state.channelState.copyWith(
