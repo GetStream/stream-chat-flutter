@@ -1364,11 +1364,15 @@ class _DefaultApi extends DefaultApi {
     );
   }
 
-  Future<QueueResponse> _deleteQueue({required String id}) async {
+  Future<QueueResponse> __deleteQueue({
+    required String id,
+    required Map<String, Object?> body,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(body);
     final _options = _setStreamType<Result<QueueResponse>>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
@@ -1391,9 +1395,12 @@ class _DefaultApi extends DefaultApi {
   }
 
   @override
-  Future<Result<QueueResponse>> deleteQueue({required String id}) {
+  Future<Result<QueueResponse>> _deleteQueue({
+    required String id,
+    required Map<String, Object?> body,
+  }) {
     return _ResultCallAdapter<QueueResponse>().adapt(
-      () => _deleteQueue(id: id),
+      () => __deleteQueue(id: id, body: body),
     );
   }
 
@@ -4616,14 +4623,16 @@ class _DefaultApi extends DefaultApi {
     );
   }
 
-  Future<ShowChannelResponse> _showChannel({
+  Future<ShowChannelResponse> __showChannel({
     required String type,
     required String id,
+    required Map<String, Object?> body,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(body);
     final _options = _setStreamType<Result<ShowChannelResponse>>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
@@ -4646,23 +4655,26 @@ class _DefaultApi extends DefaultApi {
   }
 
   @override
-  Future<Result<ShowChannelResponse>> showChannel({
+  Future<Result<ShowChannelResponse>> _showChannel({
     required String type,
     required String id,
+    required Map<String, Object?> body,
   }) {
     return _ResultCallAdapter<ShowChannelResponse>().adapt(
-      () => _showChannel(type: type, id: id),
+      () => __showChannel(type: type, id: id, body: body),
     );
   }
 
-  Future<DurationResponse> _stopWatchingChannel({
+  Future<DurationResponse> __stopWatchingChannel({
     required String type,
     required String id,
+    required Map<String, Object?> body,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(body);
     final _options = _setStreamType<Result<DurationResponse>>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
@@ -4685,12 +4697,13 @@ class _DefaultApi extends DefaultApi {
   }
 
   @override
-  Future<Result<DurationResponse>> stopWatchingChannel({
+  Future<Result<DurationResponse>> _stopWatchingChannel({
     required String type,
     required String id,
+    required Map<String, Object?> body,
   }) {
     return _ResultCallAdapter<DurationResponse>().adapt(
-      () => _stopWatchingChannel(type: type, id: id),
+      () => __stopWatchingChannel(type: type, id: id, body: body),
     );
   }
 
@@ -4913,11 +4926,12 @@ class _DefaultApi extends DefaultApi {
     );
   }
 
-  Future<UnbanResponse> _unban({
+  Future<UnbanResponse> __unban({
     required String targetUserId,
     String? channelCid,
     bool? removeFutureChannelsBan,
     String? channelType,
+    required Map<String, Object?> body,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -4928,7 +4942,8 @@ class _DefaultApi extends DefaultApi {
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(body);
     final _options = _setStreamType<Result<UnbanResponse>>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
@@ -4951,18 +4966,20 @@ class _DefaultApi extends DefaultApi {
   }
 
   @override
-  Future<Result<UnbanResponse>> unban({
+  Future<Result<UnbanResponse>> _unban({
     required String targetUserId,
     String? channelCid,
     bool? removeFutureChannelsBan,
     String? channelType,
+    required Map<String, Object?> body,
   }) {
     return _ResultCallAdapter<UnbanResponse>().adapt(
-      () => _unban(
+      () => __unban(
         targetUserId: targetUserId,
         channelCid: channelCid,
         removeFutureChannelsBan: removeFutureChannelsBan,
         channelType: channelType,
+        body: body,
       ),
     );
   }
