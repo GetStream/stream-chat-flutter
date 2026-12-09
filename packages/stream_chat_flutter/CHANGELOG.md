@@ -13,6 +13,7 @@
 🐞 Fixed
 
 - Fixed a playing voice recording stopping when its message is updated with the same recording.
+- Fixed "Mark as Unread" showing on thread replies that were not also sent to the channel, where it always failed.
 
 ## 10.8.0
 
