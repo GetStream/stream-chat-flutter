@@ -37,6 +37,8 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
     required this.markMessagesPending,
     this.markTypes,
     required this.maxMessageLength,
+    required this.messageDeleteWindow,
+    required this.messageEditWindow,
     required this.messageRetention,
     required this.mutes,
     required this.name,
@@ -141,6 +143,14 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
   @override
   @JsonKey(name: 'max_message_length')
   final int maxMessageLength;
+
+  @override
+  @JsonKey(name: 'message_delete_window')
+  final int messageDeleteWindow;
+
+  @override
+  @JsonKey(name: 'message_edit_window')
+  final int messageEditWindow;
 
   @override
   @JsonKey(name: 'message_retention')

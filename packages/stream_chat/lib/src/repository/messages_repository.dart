@@ -6,12 +6,14 @@ import '../core/models/draft_message.dart';
 import '../core/models/response/create_draft_response.dart';
 import '../core/models/response/get_draft_response.dart';
 import '../core/models/response/query_drafts_response.dart';
+import '../core/models/response/transcribe_message_response.dart';
 import 'mapper/drafts_mapper.dart';
 import 'mapper/filter_mapper.dart';
+import 'mapper/messages_mapper.dart';
 import 'mapper/result_mapper.dart';
 import 'mapper/sort_mapper.dart';
 
-/// Repository dedicated to the current user's message drafts.
+/// Repository dedicated to message operations.
 class MessagesRepository {
   /// Creates a new messages repository.
   const MessagesRepository(this._api);
@@ -84,6 +86,17 @@ class MessagesRepository {
         prev: prev,
       ),
     );
+
+    return result.map((response) => response.toModel());
+  }
+
+  /// Transcribes the voice recordings in the message with [messageId].
+  ///
+  /// {@macro transcribeMessage}
+  Future<Result<TranscribeMessageResponse>> transcribeMessage(
+    String messageId,
+  ) async {
+    final result = await _api.transcribeMessage(id: messageId);
 
     return result.map((response) => response.toModel());
   }

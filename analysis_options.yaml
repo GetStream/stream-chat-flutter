@@ -66,8 +66,6 @@ linter:
     - await_only_futures
     - camel_case_extensions
     - camel_case_types
-    - cascade_invocations
-
     - constant_identifier_names
     - curly_braces_in_flow_control_structures
     - directives_ordering

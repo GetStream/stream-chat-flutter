@@ -21,6 +21,7 @@ class AIVideoConfigResponse with _$AIVideoConfigResponse {
     this.async,
     this.audioConfig,
     required this.enabled,
+    this.keyframeConfig,
     this.ocrRules,
     this.ocrSeverityRules,
     required this.rules,
@@ -37,6 +38,10 @@ class AIVideoConfigResponse with _$AIVideoConfigResponse {
   @override
   @JsonKey(name: 'enabled')
   final bool enabled;
+
+  @override
+  @JsonKey(name: 'keyframe_config')
+  final KeyframeConfigResponse? keyframeConfig;
 
   @override
   @JsonKey(name: 'ocr_rules')

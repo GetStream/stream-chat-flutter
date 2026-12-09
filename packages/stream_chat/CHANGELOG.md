@@ -122,8 +122,8 @@
 - `UserBlock` no longer decodes from or encodes to JSON and no longer extends `Equatable`, so `props` is removed; it still compares by value.
 - `UserBlock.blockedUser`, `userId`, `blockedUserId` and `createdAt` are required and non-nullable, and `UserBlock.copyWith` takes every field as a non-nullable value.
 - `StreamChatApi.user`'s blocking methods are removed; use `blockUser`, `unblockUser` and `getBlockedUsers` on `StreamChatClient` instead.
-- `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `MessageReminder` no longer decode from or encode to JSON.
-- `Moderation`, `ReactionGroup`, `Reaction`, `Location` and `MessageReminder` no longer extend `Equatable`, so `props` is removed; they still compare by value.
+- `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location`, `MessageReminder`, `AttachmentTranscript` and `TranscriptLanguage` no longer decode from or encode to JSON.
+- `Moderation`, `ReactionGroup`, `Reaction`, `Location`, `MessageReminder`, `AttachmentTranscript` and `TranscriptLanguage` no longer extend `Equatable`, so `props` is removed; they still compare by value.
 - `Action` compares by value instead of by identity.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
 - `StreamChatClient.updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing.
@@ -139,6 +139,9 @@
 - `queryReminders` takes `limit`, `next` and `prev` instead of `PaginationParams`.
 - `CreateReminderResponse`, `UpdateReminderResponse` and `QueryRemindersResponse` are immutable, compare by value, and their `duration` is non-nullable.
 - `MessageReminderResponse` and `StreamChatApi.reminders` are removed.
+- `transcribeMessage` on `StreamChatClient` and `Channel` returns a `Result<TranscribeMessageResponse>` instead of throwing.
+- `TranscribeMessageResponse` no longer decodes from JSON, is immutable, built through a const constructor, compares by value, and its `duration` and `message` are non-nullable.
+- `StreamChatApi.message.transcribeMessage` is removed; call `transcribeMessage` on `StreamChatClient` or `Channel` instead.
 - The thread and draft calls on `StreamChatClient` and `Channel` return a `Result` instead of throwing.
 - `deleteDraft` returns a `Result<void>` instead of an `EmptyResponse`.
 - `partialUpdateThread` is renamed `updateThreadPartial`, and `UpdateThreadResponse` is renamed `UpdateThreadPartialResponse`.
@@ -219,7 +222,7 @@
 - Added `User.deactivatedAt`, `deletedAt`, `shadowBanned`, `blockedUserIds` and `nameOrId`; the constructors and `copyWith` accept the new fields.
 - Added `ChannelModel.muted`, `blocked`, `truncatedBy`, `autoTranslationEnabled` and `autoTranslationLanguage`, and `Member.notificationsMuted`, `status`, `banFromFutureChannels`, `futureChannelBanExpires` and `deletedAt`; the constructors and `copyWith` accept the new fields.
 - Added `Message.cid`, `html`, `mml` and `deletedReplyCount`, and `Attachment.giphy`.
-- Added `copyWith` to `Moderation`, `Action`, `ThreadOptions` and the thread and draft responses.
+- Added `copyWith` to `Moderation`, `Action`, `AttachmentTranscript`, `TranscriptLanguage`, `TranscribeMessageResponse`, `ThreadOptions` and the thread and draft responses.
 - Added a `prev` argument to `queryPolls`, `queryPollVotes`, `queryReminders`, `queryThreads` and `queryDrafts`, and a `prev` cursor on their responses, for paging backwards.
 
 🔒 Security
@@ -237,7 +240,7 @@
 
 ✅ Added
 
-- Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`.
+- Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`, also returned on `TranscribeMessageResponse.message`.
 
 🐞 Fixed
 

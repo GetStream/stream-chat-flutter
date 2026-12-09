@@ -100,6 +100,7 @@ import '../core/models/response/remove_user_group_members_response.dart';
 import '../core/models/response/search_roles_response.dart';
 import '../core/models/response/search_user_groups_response.dart';
 import '../core/models/response/show_channel_response.dart';
+import '../core/models/response/transcribe_message_response.dart';
 import '../core/models/response/unblock_user_response.dart';
 import '../core/models/response/update_channel_partial_response.dart';
 import '../core/models/response/update_member_partial_response.dart';
@@ -2205,8 +2206,20 @@ class StreamChatClient {
 
   /// Transcribes the voice recordings in the message with [messageId].
   ///
-  /// {@macro transcribeMessage}
-  Future<EmptyResponse> transcribeMessage(String messageId) => _chatApi.message.transcribeMessage(messageId);
+  /// {@template transcribeMessage}
+  /// Completes before the transcripts are ready, which later arrive on each
+  /// recording's [Attachment.voiceTranscript]. Recordings that already have a
+  /// transcript, including a failed one, are skipped, and come back with it in
+  /// [TranscribeMessageResponse.message].
+  ///
+  /// Fails if voice transcription is not enabled for the app, or if the
+  /// message is not a regular message or reply with a voice recording.
+  /// {@endtemplate}
+  Future<Result<TranscribeMessageResponse>> transcribeMessage(
+    String messageId,
+  ) {
+    return _messagesRepository.transcribeMessage(messageId);
+  }
 
   /// Saves [draft] as the current user's draft in channel [channelId].
   ///
