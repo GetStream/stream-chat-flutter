@@ -10,38 +10,14 @@ part of 'attachment_file.dart';
 // **************************************************************************
 
 T _$identity<T>(T value) => value;
-UploadState _$UploadStateFromJson(Map<String, dynamic> json) {
-  switch (json['runtimeType']) {
-    case 'preparing':
-      return UploadStatePreparing.fromJson(json);
-    case 'inProgress':
-      return UploadStateInProgress.fromJson(json);
-    case 'success':
-      return UploadStateSuccess.fromJson(json);
-    case 'failed':
-      return UploadStateFailed.fromJson(json);
-
-    default:
-      throw CheckedFromJsonException(
-        json,
-        'runtimeType',
-        'UploadState',
-        'Invalid union type "${json['runtimeType']}"!',
-      );
-  }
-}
 
 /// @nodoc
 mixin _$UploadState {
-  /// Serializes this UploadState to a JSON map.
-  Map<String, dynamic> toJson();
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is UploadState);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -57,25 +33,15 @@ class $UploadStateCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class UploadStatePreparing extends UploadState {
-  const UploadStatePreparing({final String? $type}) : $type = $type ?? 'preparing', super._();
-  factory UploadStatePreparing.fromJson(Map<String, dynamic> json) => _$UploadStatePreparingFromJson(json);
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$UploadStatePreparingToJson(this);
-  }
+  const UploadStatePreparing() : super._();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is UploadStatePreparing);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -102,21 +68,12 @@ class _$UploadStatePreparingCopyWithImpl<$Res> implements $UploadStatePreparingC
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class UploadStateInProgress extends UploadState {
-  const UploadStateInProgress({
-    required this.uploaded,
-    required this.total,
-    final String? $type,
-  }) : $type = $type ?? 'inProgress',
-       super._();
-  factory UploadStateInProgress.fromJson(Map<String, dynamic> json) => _$UploadStateInProgressFromJson(json);
+  const UploadStateInProgress({required this.uploaded, required this.total}) : super._();
 
   final int uploaded;
   final int total;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of UploadState
   /// with the given fields replaced by the non-null parameter values.
@@ -129,11 +86,6 @@ class UploadStateInProgress extends UploadState {
       );
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$UploadStateInProgressToJson(this);
-  }
-
-  @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
@@ -142,7 +94,6 @@ class UploadStateInProgress extends UploadState {
             (identical(other.total, total) || other.total == total));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, uploaded, total);
 
@@ -189,25 +140,15 @@ class _$UploadStateInProgressCopyWithImpl<$Res> implements $UploadStateInProgres
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class UploadStateSuccess extends UploadState {
-  const UploadStateSuccess({final String? $type}) : $type = $type ?? 'success', super._();
-  factory UploadStateSuccess.fromJson(Map<String, dynamic> json) => _$UploadStateSuccessFromJson(json);
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$UploadStateSuccessToJson(this);
-  }
+  const UploadStateSuccess() : super._();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is UploadStateSuccess);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -234,15 +175,11 @@ class _$UploadStateSuccessCopyWithImpl<$Res> implements $UploadStateSuccessCopyW
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class UploadStateFailed extends UploadState {
-  const UploadStateFailed({required this.error, final String? $type}) : $type = $type ?? 'failed', super._();
-  factory UploadStateFailed.fromJson(Map<String, dynamic> json) => _$UploadStateFailedFromJson(json);
+  const UploadStateFailed({required this.error}) : super._();
 
   final String error;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of UploadState
   /// with the given fields replaced by the non-null parameter values.
@@ -252,11 +189,6 @@ class UploadStateFailed extends UploadState {
       _$UploadStateFailedCopyWithImpl<UploadStateFailed>(this, _$identity);
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$UploadStateFailedToJson(this);
-  }
-
-  @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
@@ -264,7 +196,6 @@ class UploadStateFailed extends UploadState {
             (identical(other.error, error) || other.error == error));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, error);
 

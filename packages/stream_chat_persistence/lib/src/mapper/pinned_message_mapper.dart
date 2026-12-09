@@ -1,7 +1,10 @@
 import 'dart:convert';
 
 import 'package:stream_chat/stream_chat.dart';
+
 import '../codec/attachment_codec.dart';
+import '../codec/mark_codec.dart';
+import '../codec/message_state_codec.dart';
 import '../codec/user_group_codec.dart';
 import '../db/drift_chat_database.dart';
 
@@ -40,7 +43,7 @@ extension PinnedMessageEntityX on PinnedMessageEntity {
     messageTextUpdatedAt: messageTextUpdatedAt,
     id: id,
     type: type,
-    state: MessageState.fromJson(jsonDecode(state)),
+    state: messageStateFromData(jsonDecode(state)),
     command: command,
     parentId: parentId,
     quotedMessageId: quotedMessageId,
@@ -49,7 +52,7 @@ extension PinnedMessageEntityX on PinnedMessageEntity {
     poll: poll,
     reactionGroups: reactionGroups,
     markGroups: markGroups,
-    ownMarks: ownMarks?.map((it) => OwnMark.fromJson(jsonDecode(it))).toList(),
+    ownMarks: ownMarks?.map((it) => ownMarkFromData(jsonDecode(it))).toList(),
     replyCount: replyCount,
     showInChannel: showInChannel,
     text: messageText,
@@ -91,14 +94,14 @@ extension PMessageX on Message {
     replyCount: replyCount,
     reactionGroups: reactionGroups,
     markGroups: markGroups,
-    ownMarks: ownMarks?.map(jsonEncode).toList(),
+    ownMarks: ownMarks?.map((it) => jsonEncode(it.toData())).toList(),
     mentionedChannel: mentionedChannel,
     mentionedGroupIds: mentionedGroupIds,
     mentionedGroups: mentionedGroups?.map((e) => jsonEncode(e.toData())).toList(),
     mentionedHere: mentionedHere,
     mentionedRoles: mentionedRoles,
     mentionedUsers: mentionedUsers.map(jsonEncode).toList(),
-    state: jsonEncode(state.toJson()),
+    state: jsonEncode(state.toData()),
     remoteUpdatedAt: remoteUpdatedAt,
     localUpdatedAt: localUpdatedAt,
     custom: custom,

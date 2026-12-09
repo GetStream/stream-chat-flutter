@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'package:stream_chat_persistence/src/codec/attachment_codec.dart';
+import 'package:stream_chat_persistence/src/codec/message_state_codec.dart';
 import 'package:stream_chat_persistence/src/db/drift_chat_database.dart';
 import 'package:stream_chat_persistence/src/mapper/message_mapper.dart';
 
@@ -89,7 +90,7 @@ void main() {
       mentionedUsers: [
         jsonEncode(User(id: 'testuser')),
       ],
-      state: jsonEncode(MessageState.sent),
+      state: jsonEncode(MessageState.sent.toData()),
       localUpdatedAt: DateTime.now(),
       remoteUpdatedAt: DateTime.now().add(const Duration(seconds: 1)),
       messageTextUpdatedAt: DateTime.now().add(const Duration(minutes: 5)),
@@ -156,7 +157,7 @@ void main() {
     }
     expect(message.replyCount, entity.replyCount);
     expect(message.reactionGroups, entity.reactionGroups);
-    expect(message.state, MessageState.fromJson(jsonDecode(entity.state)));
+    expect(message.state, messageStateFromData(jsonDecode(entity.state)));
     expect(message.localUpdatedAt, isSameDateAs(entity.localUpdatedAt));
     expect(message.remoteUpdatedAt, isSameDateAs(entity.remoteUpdatedAt));
     expect(
@@ -324,7 +325,7 @@ void main() {
     expect(entity.mentionedHere, message.mentionedHere);
     expect(entity.mentionedRoles, message.mentionedRoles);
     expect(entity.mentionedUsers, message.mentionedUsers.map(jsonEncode).toList());
-    expect(entity.state, jsonEncode(message.state));
+    expect(entity.state, jsonEncode(message.state.toData()));
     expect(entity.localUpdatedAt, isSameDateAs(message.localUpdatedAt));
     expect(entity.remoteUpdatedAt, isSameDateAs(message.remoteUpdatedAt));
     expect(

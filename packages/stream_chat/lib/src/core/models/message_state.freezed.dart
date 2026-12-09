@@ -10,38 +10,14 @@ part of 'message_state.dart';
 // **************************************************************************
 
 T _$identity<T>(T value) => value;
-MessageState _$MessageStateFromJson(Map<String, dynamic> json) {
-  switch (json['runtimeType']) {
-    case 'initial':
-      return MessageInitial.fromJson(json);
-    case 'outgoing':
-      return MessageOutgoing.fromJson(json);
-    case 'completed':
-      return MessageCompleted.fromJson(json);
-    case 'failed':
-      return MessageFailed.fromJson(json);
-
-    default:
-      throw CheckedFromJsonException(
-        json,
-        'runtimeType',
-        'MessageState',
-        'Invalid union type "${json['runtimeType']}"!',
-      );
-  }
-}
 
 /// @nodoc
 mixin _$MessageState {
-  /// Serializes this MessageState to a JSON map.
-  Map<String, dynamic> toJson();
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is MessageState);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -57,25 +33,15 @@ class $MessageStateCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class MessageInitial implements MessageState {
-  const MessageInitial({final String? $type}) : $type = $type ?? 'initial';
-  factory MessageInitial.fromJson(Map<String, dynamic> json) => _$MessageInitialFromJson(json);
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$MessageInitialToJson(this);
-  }
+  const MessageInitial();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is MessageInitial);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -99,15 +65,11 @@ class _$MessageInitialCopyWithImpl<$Res> implements $MessageInitialCopyWith<$Res
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class MessageOutgoing implements MessageState {
-  const MessageOutgoing({required this.state, final String? $type}) : $type = $type ?? 'outgoing';
-  factory MessageOutgoing.fromJson(Map<String, dynamic> json) => _$MessageOutgoingFromJson(json);
+  const MessageOutgoing({required this.state});
 
   final OutgoingState state;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of MessageState
   /// with the given fields replaced by the non-null parameter values.
@@ -117,11 +79,6 @@ class MessageOutgoing implements MessageState {
       _$MessageOutgoingCopyWithImpl<MessageOutgoing>(this, _$identity);
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$MessageOutgoingToJson(this);
-  }
-
-  @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
@@ -129,7 +86,6 @@ class MessageOutgoing implements MessageState {
             (identical(other.state, state) || other.state == state));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, state);
 
@@ -184,15 +140,11 @@ class _$MessageOutgoingCopyWithImpl<$Res> implements $MessageOutgoingCopyWith<$R
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class MessageCompleted implements MessageState {
-  const MessageCompleted({required this.state, final String? $type}) : $type = $type ?? 'completed';
-  factory MessageCompleted.fromJson(Map<String, dynamic> json) => _$MessageCompletedFromJson(json);
+  const MessageCompleted({required this.state});
 
   final CompletedState state;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of MessageState
   /// with the given fields replaced by the non-null parameter values.
@@ -202,11 +154,6 @@ class MessageCompleted implements MessageState {
       _$MessageCompletedCopyWithImpl<MessageCompleted>(this, _$identity);
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$MessageCompletedToJson(this);
-  }
-
-  @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
@@ -214,7 +161,6 @@ class MessageCompleted implements MessageState {
             (identical(other.state, state) || other.state == state));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, state);
 
@@ -269,27 +215,18 @@ class _$MessageCompletedCopyWithImpl<$Res> implements $MessageCompletedCopyWith<
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class MessageFailed implements MessageState {
-  const MessageFailed({required this.state, this.reason, final String? $type}) : $type = $type ?? 'failed';
-  factory MessageFailed.fromJson(Map<String, dynamic> json) => _$MessageFailedFromJson(json);
+  const MessageFailed({required this.state, this.reason});
 
   final FailedState state;
   final Object? reason;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of MessageState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $MessageFailedCopyWith<MessageFailed> get copyWith => _$MessageFailedCopyWithImpl<MessageFailed>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$MessageFailedToJson(this);
-  }
 
   @override
   bool operator ==(Object other) {
@@ -300,7 +237,6 @@ class MessageFailed implements MessageState {
             const DeepCollectionEquality().equals(other.reason, reason));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
     runtimeType,
@@ -359,38 +295,13 @@ class _$MessageFailedCopyWithImpl<$Res> implements $MessageFailedCopyWith<$Res> 
   }
 }
 
-OutgoingState _$OutgoingStateFromJson(Map<String, dynamic> json) {
-  switch (json['runtimeType']) {
-    case 'sending':
-      return Sending.fromJson(json);
-    case 'updating':
-      return Updating.fromJson(json);
-    case 'partialUpdating':
-      return PartialUpdating.fromJson(json);
-    case 'deleting':
-      return Deleting.fromJson(json);
-
-    default:
-      throw CheckedFromJsonException(
-        json,
-        'runtimeType',
-        'OutgoingState',
-        'Invalid union type "${json['runtimeType']}"!',
-      );
-  }
-}
-
 /// @nodoc
 mixin _$OutgoingState {
-  /// Serializes this OutgoingState to a JSON map.
-  Map<String, dynamic> toJson();
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is OutgoingState);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -406,33 +317,20 @@ class $OutgoingStateCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class Sending implements OutgoingState {
-  const Sending({
-    this.skipPush = false,
-    this.skipEnrichUrl = false,
-    final String? $type,
-  }) : $type = $type ?? 'sending';
-  factory Sending.fromJson(Map<String, dynamic> json) => _$SendingFromJson(json);
+  const Sending({this.skipPush = false, this.skipEnrichUrl = false});
 
   @JsonKey()
   final bool skipPush;
   @JsonKey()
   final bool skipEnrichUrl;
 
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
   /// Create a copy of OutgoingState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $SendingCopyWith<Sending> get copyWith => _$SendingCopyWithImpl<Sending>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$SendingToJson(this);
-  }
 
   @override
   bool operator ==(Object other) {
@@ -443,7 +341,6 @@ class Sending implements OutgoingState {
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
 
@@ -487,33 +384,20 @@ class _$SendingCopyWithImpl<$Res> implements $SendingCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class Updating implements OutgoingState {
-  const Updating({
-    this.skipPush = false,
-    this.skipEnrichUrl = false,
-    final String? $type,
-  }) : $type = $type ?? 'updating';
-  factory Updating.fromJson(Map<String, dynamic> json) => _$UpdatingFromJson(json);
+  const Updating({this.skipPush = false, this.skipEnrichUrl = false});
 
   @JsonKey()
   final bool skipPush;
   @JsonKey()
   final bool skipEnrichUrl;
 
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
   /// Create a copy of OutgoingState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $UpdatingCopyWith<Updating> get copyWith => _$UpdatingCopyWithImpl<Updating>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$UpdatingToJson(this);
-  }
 
   @override
   bool operator ==(Object other) {
@@ -524,7 +408,6 @@ class Updating implements OutgoingState {
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
 
@@ -568,17 +451,14 @@ class _$UpdatingCopyWithImpl<$Res> implements $UpdatingCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class PartialUpdating implements OutgoingState {
   const PartialUpdating({
     final Map<String, Object?>? set,
     final List<String>? unset,
     this.skipEnrichUrl = false,
-    final String? $type,
   }) : _set = set,
-       _unset = unset,
-       $type = $type ?? 'partialUpdating';
-  factory PartialUpdating.fromJson(Map<String, dynamic> json) => _$PartialUpdatingFromJson(json);
+       _unset = unset;
 
   final Map<String, Object?>? _set;
   Map<String, Object?>? get set {
@@ -601,20 +481,12 @@ class PartialUpdating implements OutgoingState {
   @JsonKey()
   final bool skipEnrichUrl;
 
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
   /// Create a copy of OutgoingState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $PartialUpdatingCopyWith<PartialUpdating> get copyWith =>
       _$PartialUpdatingCopyWithImpl<PartialUpdating>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$PartialUpdatingToJson(this);
-  }
 
   @override
   bool operator ==(Object other) {
@@ -626,7 +498,6 @@ class PartialUpdating implements OutgoingState {
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
     runtimeType,
@@ -690,30 +561,18 @@ class _$PartialUpdatingCopyWithImpl<$Res> implements $PartialUpdatingCopyWith<$R
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class Deleting implements OutgoingState {
-  const Deleting({
-    this.scope = MessageDeleteScope.softDeleteForAll,
-    final String? $type,
-  }) : $type = $type ?? 'deleting';
-  factory Deleting.fromJson(Map<String, dynamic> json) => _$DeletingFromJson(json);
+  const Deleting({this.scope = MessageDeleteScope.softDeleteForAll});
 
   @JsonKey()
   final MessageDeleteScope scope;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of OutgoingState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $DeletingCopyWith<Deleting> get copyWith => _$DeletingCopyWithImpl<Deleting>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$DeletingToJson(this);
-  }
 
   @override
   bool operator ==(Object other) {
@@ -723,7 +582,6 @@ class Deleting implements OutgoingState {
             (identical(other.scope, scope) || other.scope == scope));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, scope);
 
@@ -774,36 +632,13 @@ class _$DeletingCopyWithImpl<$Res> implements $DeletingCopyWith<$Res> {
   }
 }
 
-CompletedState _$CompletedStateFromJson(Map<String, dynamic> json) {
-  switch (json['runtimeType']) {
-    case 'sent':
-      return Sent.fromJson(json);
-    case 'updated':
-      return Updated.fromJson(json);
-    case 'deleted':
-      return Deleted.fromJson(json);
-
-    default:
-      throw CheckedFromJsonException(
-        json,
-        'runtimeType',
-        'CompletedState',
-        'Invalid union type "${json['runtimeType']}"!',
-      );
-  }
-}
-
 /// @nodoc
 mixin _$CompletedState {
-  /// Serializes this CompletedState to a JSON map.
-  Map<String, dynamic> toJson();
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is CompletedState);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -819,25 +654,15 @@ class $CompletedStateCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class Sent implements CompletedState {
-  const Sent({final String? $type}) : $type = $type ?? 'sent';
-  factory Sent.fromJson(Map<String, dynamic> json) => _$SentFromJson(json);
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$SentToJson(this);
-  }
+  const Sent();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is Sent);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -861,25 +686,15 @@ class _$SentCopyWithImpl<$Res> implements $SentCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class Updated implements CompletedState {
-  const Updated({final String? $type}) : $type = $type ?? 'updated';
-  factory Updated.fromJson(Map<String, dynamic> json) => _$UpdatedFromJson(json);
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$UpdatedToJson(this);
-  }
+  const Updated();
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is Updated);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -903,30 +718,18 @@ class _$UpdatedCopyWithImpl<$Res> implements $UpdatedCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class Deleted implements CompletedState {
-  const Deleted({
-    this.scope = MessageDeleteScope.softDeleteForAll,
-    final String? $type,
-  }) : $type = $type ?? 'deleted';
-  factory Deleted.fromJson(Map<String, dynamic> json) => _$DeletedFromJson(json);
+  const Deleted({this.scope = MessageDeleteScope.softDeleteForAll});
 
   @JsonKey()
   final MessageDeleteScope scope;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of CompletedState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $DeletedCopyWith<Deleted> get copyWith => _$DeletedCopyWithImpl<Deleted>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$DeletedToJson(this);
-  }
 
   @override
   bool operator ==(Object other) {
@@ -936,7 +739,6 @@ class Deleted implements CompletedState {
             (identical(other.scope, scope) || other.scope == scope));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, scope);
 
@@ -987,38 +789,13 @@ class _$DeletedCopyWithImpl<$Res> implements $DeletedCopyWith<$Res> {
   }
 }
 
-FailedState _$FailedStateFromJson(Map<String, dynamic> json) {
-  switch (json['runtimeType']) {
-    case 'sendingFailed':
-      return SendingFailed.fromJson(json);
-    case 'updatingFailed':
-      return UpdatingFailed.fromJson(json);
-    case 'partialUpdatingFailed':
-      return PartialUpdatingFailed.fromJson(json);
-    case 'deletingFailed':
-      return DeletingFailed.fromJson(json);
-
-    default:
-      throw CheckedFromJsonException(
-        json,
-        'runtimeType',
-        'FailedState',
-        'Invalid union type "${json['runtimeType']}"!',
-      );
-  }
-}
-
 /// @nodoc
 mixin _$FailedState {
-  /// Serializes this FailedState to a JSON map.
-  Map<String, dynamic> toJson();
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType && other is FailedState);
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => runtimeType.hashCode;
 
@@ -1034,33 +811,20 @@ class $FailedStateCopyWith<$Res> {
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class SendingFailed implements FailedState {
-  const SendingFailed({
-    this.skipPush = false,
-    this.skipEnrichUrl = false,
-    final String? $type,
-  }) : $type = $type ?? 'sendingFailed';
-  factory SendingFailed.fromJson(Map<String, dynamic> json) => _$SendingFailedFromJson(json);
+  const SendingFailed({this.skipPush = false, this.skipEnrichUrl = false});
 
   @JsonKey()
   final bool skipPush;
   @JsonKey()
   final bool skipEnrichUrl;
 
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
   /// Create a copy of FailedState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $SendingFailedCopyWith<SendingFailed> get copyWith => _$SendingFailedCopyWithImpl<SendingFailed>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$SendingFailedToJson(this);
-  }
 
   @override
   bool operator ==(Object other) {
@@ -1071,7 +835,6 @@ class SendingFailed implements FailedState {
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
 
@@ -1118,22 +881,14 @@ class _$SendingFailedCopyWithImpl<$Res> implements $SendingFailedCopyWith<$Res> 
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class UpdatingFailed implements FailedState {
-  const UpdatingFailed({
-    this.skipPush = false,
-    this.skipEnrichUrl = false,
-    final String? $type,
-  }) : $type = $type ?? 'updatingFailed';
-  factory UpdatingFailed.fromJson(Map<String, dynamic> json) => _$UpdatingFailedFromJson(json);
+  const UpdatingFailed({this.skipPush = false, this.skipEnrichUrl = false});
 
   @JsonKey()
   final bool skipPush;
   @JsonKey()
   final bool skipEnrichUrl;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of FailedState
   /// with the given fields replaced by the non-null parameter values.
@@ -1141,11 +896,6 @@ class UpdatingFailed implements FailedState {
   @pragma('vm:prefer-inline')
   $UpdatingFailedCopyWith<UpdatingFailed> get copyWith =>
       _$UpdatingFailedCopyWithImpl<UpdatingFailed>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$UpdatingFailedToJson(this);
-  }
 
   @override
   bool operator ==(Object other) {
@@ -1156,7 +906,6 @@ class UpdatingFailed implements FailedState {
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
 
@@ -1203,17 +952,14 @@ class _$UpdatingFailedCopyWithImpl<$Res> implements $UpdatingFailedCopyWith<$Res
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class PartialUpdatingFailed implements FailedState {
   const PartialUpdatingFailed({
     final Map<String, Object?>? set,
     final List<String>? unset,
     this.skipEnrichUrl = false,
-    final String? $type,
   }) : _set = set,
-       _unset = unset,
-       $type = $type ?? 'partialUpdatingFailed';
-  factory PartialUpdatingFailed.fromJson(Map<String, dynamic> json) => _$PartialUpdatingFailedFromJson(json);
+       _unset = unset;
 
   final Map<String, Object?>? _set;
   Map<String, Object?>? get set {
@@ -1236,9 +982,6 @@ class PartialUpdatingFailed implements FailedState {
   @JsonKey()
   final bool skipEnrichUrl;
 
-  @JsonKey(name: 'runtimeType')
-  final String $type;
-
   /// Create a copy of FailedState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1250,11 +993,6 @@ class PartialUpdatingFailed implements FailedState {
       );
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$PartialUpdatingFailedToJson(this);
-  }
-
-  @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
@@ -1264,7 +1002,6 @@ class PartialUpdatingFailed implements FailedState {
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
     runtimeType,
@@ -1328,19 +1065,12 @@ class _$PartialUpdatingFailedCopyWithImpl<$Res> implements $PartialUpdatingFaile
 }
 
 /// @nodoc
-@JsonSerializable()
+
 class DeletingFailed implements FailedState {
-  const DeletingFailed({
-    this.scope = MessageDeleteScope.softDeleteForAll,
-    final String? $type,
-  }) : $type = $type ?? 'deletingFailed';
-  factory DeletingFailed.fromJson(Map<String, dynamic> json) => _$DeletingFailedFromJson(json);
+  const DeletingFailed({this.scope = MessageDeleteScope.softDeleteForAll});
 
   @JsonKey()
   final MessageDeleteScope scope;
-
-  @JsonKey(name: 'runtimeType')
-  final String $type;
 
   /// Create a copy of FailedState
   /// with the given fields replaced by the non-null parameter values.
@@ -1350,11 +1080,6 @@ class DeletingFailed implements FailedState {
       _$DeletingFailedCopyWithImpl<DeletingFailed>(this, _$identity);
 
   @override
-  Map<String, dynamic> toJson() {
-    return _$DeletingFailedToJson(this);
-  }
-
-  @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
@@ -1362,7 +1087,6 @@ class DeletingFailed implements FailedState {
             (identical(other.scope, scope) || other.scope == scope));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, scope);
 

@@ -8,10 +8,7 @@ import '../util/extension.dart';
 
 part 'attachment_file.freezed.dart';
 
-part 'attachment_file.g.dart';
-
 /// The class that contains the information about an attachment file
-@JsonSerializable()
 class AttachmentFile {
   /// Creates a new [AttachmentFile] instance.
   AttachmentFile({
@@ -33,9 +30,6 @@ class AttachmentFile {
        ),
        _name = name;
 
-  /// Create a new instance from a json
-  factory AttachmentFile.fromJson(Map<String, dynamic> json) => _$AttachmentFileFromJson(json);
-
   /// The absolute path for a cached copy of this file. It can be used to
   /// create a file instance with a descriptor for the given path.
   /// ```
@@ -53,7 +47,6 @@ class AttachmentFile {
 
   /// Byte data for this file. Particularly useful if you want to manipulate
   /// its data or easily upload to somewhere else.
-  @JsonKey(includeToJson: false, includeFromJson: false)
   final Uint8List? bytes;
 
   /// The file size in bytes.
@@ -74,9 +67,6 @@ class AttachmentFile {
 
   /// The mime type of this file.
   MediaType? get mediaType => name?.mediaType;
-
-  /// Serialize to json
-  Map<String, dynamic> toJson() => _$AttachmentFileToJson(this);
 
   /// Converts this [AttachmentFile] to a [MultipartFile].
   ///
@@ -145,9 +135,6 @@ sealed class UploadState with _$UploadState {
 
   /// Failed state of the union
   const factory UploadState.failed({required String error}) = UploadStateFailed;
-
-  /// Creates a new instance from a json
-  factory UploadState.fromJson(Map<String, dynamic> json) => _$UploadStateFromJson(json);
 
   /// Returns true if state is [UploadStatePreparing]
   bool get isPreparing => this is UploadStatePreparing;
