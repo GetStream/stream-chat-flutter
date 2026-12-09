@@ -831,6 +831,11 @@ GROUPS = [
             - **`MarkGroup`, `MessageMarker`, `OwnMark`, `MessageMark`, `AttachmentFile`, `UploadState`,
               `MessageState` and `MessageDeleteScope` lose their JSON** (approved). Persistence stores the states and marks through
               its own codecs, in the same format.
+            - **`Read` and `ScheduledMessageFailure` lose `Equatable`** (approved); nothing decoded `Read` from JSON
+              since the WebSocket moved to v2. `Read` takes freezed's `copyWith` (audited: `merge` and the local
+              unread state keep the last delivery and last read message with `??`, as v10 did).
+              `ScheduledMessageFailure` stays an open class hierarchy with hand-written equality, as its kinds can
+              grow.
             - **Left as they are, for a later decision:** the `fromJson`/`toJson` statics on `MessageType`,
               `AttachmentType` and `ModerationAction`, which the request mappers still use.
             """),

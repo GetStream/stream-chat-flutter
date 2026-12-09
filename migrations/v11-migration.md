@@ -491,7 +491,10 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `Channel.startTyping` / `stopTyping` / `keyStroke` → `Future<void>` | `Future<Result<void>>` | `retyped` | Returns a `Result` instead of throwing. Same arguments. A success when typing events are disabled and nothing is sent |
 | `Channel.stopAIResponse` → `Future<EmptyResponse>` | `Future<Result<void>>` | `retyped` | Returns a `Result` instead of throwing. Calling it before the channel is initialized still throws a `StateError` |
 | `KeyStrokeHandler.onStartTyping` / `onStopTyping` → `Future<void> Function([String?])` | `Future<Result<void>> Function([String?])` | `retyped` | Return a failure rather than throwing; calling the handler returns `Future<Result<void>>` with the failure of its typing start or stop |
-| `Read.toJson`, `ChannelPushPreference.toJson` | — | `removed` | These models only decode; `fromJson` stays. `Event` itself is removed — see [Real-time Events](#real-time-events) |
+| `ChannelPushPreference.toJson` | — | `removed` | It only decodes; `fromJson` stays. `Event` itself is removed — see [Real-time Events](#real-time-events) |
+| `Read.fromJson` / `toJson`, `Read extends Equatable`, `Read.props` | `Read` (value `==`) | `removed` | A plain class; construct it directly. Equality is unchanged |
+| `Read.copyWith` keeping a field passed as `null` | freezed's `copyWith` | `retyped` | `null` clears `lastReadMessageId`, `lastDeliveredAt` and `lastDeliveredMessageId`, and resets `unreadMessages` to zero |
+| `ScheduledMessageFailure extends Equatable`, `.props` | the same classes, compared by value | `removed` | Equality is unchanged |
 | `StreamChatApi.channel.sendEvent` | `StreamChatClient.sendEvent` | `removed` | The endpoint moved to the generated client |
 | `StreamChatClient.queryChannel` / `watchChannel` / `createChannel` → `Future<ChannelState>` | `Future<Result<ChannelStateResponse>>` | `retyped` | Returns a `Result` instead of throwing; read the state off `.channelState` |
 | `Channel.query` / `watch` / `create` → `Future<ChannelState>` | `Future<Result<ChannelStateResponse>>` | `retyped` | Returns a `Result` instead of throwing; read the state off `.channelState`. A state read from the offline storage answers with a `0ms` duration |
@@ -1194,8 +1197,9 @@ typing events are disabled, the typing calls send nothing and return a success.
 `Future<Result<void>> Function([String?])`, and calling the handler returns a `Result<void>` carrying the failure
 of its typing start or stop.
 
-**`Read` and `ChannelPushPreference` no longer encode to JSON.** They still decode
-with `fromJson`. Serialize the fields you need yourself if you stored them. `ChannelState` no longer encodes or
+**`ChannelPushPreference` no longer encodes to JSON.** It still decodes with `fromJson`. `Read` neither encodes nor
+decodes any more: it is a plain class, compared by value as before, and its `copyWith` clears a field passed as
+`null`. Serialize the fields you need yourself if you stored them. `ChannelState` no longer encodes or
 decodes at all — see [Channels and Members](#channels-and-members) — and `Event` is removed — see
 [Real-time Events](#real-time-events).
 

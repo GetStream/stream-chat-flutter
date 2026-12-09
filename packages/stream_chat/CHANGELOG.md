@@ -138,6 +138,7 @@
 - `Message`, `Attachment`, `Draft` and `DraftMessage` no longer decode from or encode to JSON: `fromJson`, `toJson`, `Message.topLevelFields`, `Attachment.topLevelFields`, `Attachment.dbSpecificTopLevelFields` and `DraftMessage.topLevelFields` are removed.
 - `Message`, `Attachment`, `Draft` and `DraftMessage` no longer extend `Equatable`, so `props` is removed; they still compare by the same values.
 - `Draft.copyWith` clears `channel`, `parentId`, `parentMessage` and `quotedMessage` when passed `null`, and takes the other fields as non-nullable values.
+- `Read.fromJson` is removed, and `Read` no longer extends `Equatable`, so `props` is removed; it still compares by value. `Read.copyWith` clears `lastReadMessageId`, `lastDeliveredAt` and `lastDeliveredMessageId` when passed `null`, and resets `unreadMessages` to zero.
 - `MarkGroup`, `MessageMarker`, `OwnMark` and `MessageMark` no longer decode from or encode to JSON and no longer extend `Equatable`, so `props` is removed; they still compare by value. `MarkGroup.copyWith` takes non-nullable values.
 - `fromJson` and `toJson` are removed from `AttachmentFile`, `UploadState`, `MessageState`, `OutgoingState`, `CompletedState`, `FailedState` and `MessageDeleteScope`.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
@@ -254,7 +255,7 @@
 - A local event, such as one passed to `handleEvent` without `isLocal: false`, no longer updates `ClientState.users`.
 - Every scheduled message call on `StreamChatClient`, and `Channel.scheduleMessage`, returns a `Result` instead of throwing. A misuse still throws a `StateError` or `ArgumentError`, such as scheduling for a time that isn't in the future.
 - `ScheduleMessageResponse`, `QueryScheduledMessagesResponse`, `UpdateScheduledMessageResponse`, `DeleteScheduledMessageResponse` and `SendScheduledMessageNowResponse` are immutable, no longer decode from JSON, and have a non-null `duration`.
-- `ScheduledMessage.fromJson` is removed, and `ScheduledMessage` no longer extends `Equatable`.
+- `ScheduledMessage.fromJson` is removed, and `ScheduledMessage` and `ScheduledMessageFailure` no longer extend `Equatable`; they still compare by value.
 - `ScheduledMessagesQuery` no longer extends `Equatable`, and its `copyWith` clears a field passed as `null` instead of keeping it.
 - `StreamChatApi.scheduledMessages` and `ScheduledMessagesApi` are removed.
 
