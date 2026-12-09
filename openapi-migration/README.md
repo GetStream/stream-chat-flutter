@@ -175,22 +175,13 @@ includes a named response that carries only `duration` today, such as `HideChann
 | Adapter | Field | Removed by |
 | --- | --- | --- |
 | `DeviceV1JsonConverter` | `OwnUser.devices` | [09](09-users.md) |
-| `userGroupsFromV1Json` | `Message.mentionedGroups` | [10](10-messages.md) |
-| `moderationFromV1Json` | `Message.moderation` | [10](10-messages.md) |
-| `reactionGroupsFromV1Json` | `Message.reactionGroups` | [10](10-messages.md) |
-| `ActionV1JsonConverter` | `Attachment.actions` | [10](10-messages.md) |
-| `LocationV1JsonConverter` | `Message.sharedLocation`, `GetActiveLiveLocationsResponse.activeLiveLocations`, `updateLiveLocation`'s response | [10](10-messages.md) |
-| `messageReminderFromV1Json` | `Message.reminder`, `Event.reminder` | WebSocket v2 (no group) |
-| `reactionFromV1Json` / `reactionsFromV1Json` | `Message.latestReactions` / `ownReactions`, `Event.reaction` | WebSocket v2 (no group) |
-| `ChannelModelV1JsonConverter` | `Event.channel`, `ChannelMute.channel`, `Draft.channel`, and the channel of a v1 `Location`, `MessageReminder` and `Thread` | WebSocket v2 (no group) |
-| `channelConfigFromV1Json` | `ChannelModel.config` | WebSocket v2 (no group) |
-| `memberFromV1Json` / `membersFromV1Json` | `Event.member` / `ChannelModel.members` | WebSocket v2 (no group) |
-| `pollFromV1Json` | `Message.poll`, `DraftMessage.poll`, `Event.poll` | WebSocket v2 (no group) |
+| `ChannelModelV1JsonConverter` | `ChannelMute.channel`, which `OwnUser.fromJson` reads in the offline cache | [09](09-users.md) |
+| `channelConfigFromV1Json` | the config of `ChannelMute.channel` | [09](09-users.md) |
+| `membersFromV1Json` | the members of `ChannelMute.channel` | [09](09-users.md) |
 | `pollVoteFromV1Json` | `Event.pollVote` | WebSocket v2 (no group) |
 | `threadFromV1Json` | `Event.thread` | WebSocket v2 (no group) |
 | The `user.updated` handler's JSON round trip | `OwnUser.privacySettings`, read out of `Event.user.custom` | WebSocket v2 (no group) |
 | `users_mapper.dart` (kept, re-pointed) | today's `User`, which still reads and writes JSON | [09](09-users.md) |
-| `messages_mapper.dart`, `attachments_mapper.dart`, `reactions_mapper.dart`, `locations_mapper.dart`, `drafts_mapper.dart` (kept, re-pointed) | today's `Message`, `Attachment`, `Reaction`, `Location`, `Draft` and `DraftMessage`, which still read and write JSON | [10](10-messages.md) |
 
 The `user.updated` round trip reads the privacy settings the current user's copy of the event carries, which `User` does
 not model and leaves in `custom`, so the handler can apply them as v10 did. When the WebSocket moves to v2, map the

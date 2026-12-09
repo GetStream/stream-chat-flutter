@@ -135,6 +135,12 @@
 - `Moderation`, `ReactionGroup`, `Reaction`, `Location` and `MessageReminder` no longer extend `Equatable`, so `props` is removed; they still compare by value.
 - `Action` compares by value instead of by identity.
 - `Attachment.fromData` and `toData` are removed; `stream_chat_persistence` reads and writes its own stored format.
+- `Message`, `Attachment`, `Draft` and `DraftMessage` no longer decode from or encode to JSON: `fromJson`, `toJson`, `Message.topLevelFields`, `Attachment.topLevelFields`, `Attachment.dbSpecificTopLevelFields` and `DraftMessage.topLevelFields` are removed.
+- `Message`, `Attachment`, `Draft` and `DraftMessage` no longer extend `Equatable`, so `props` is removed; they still compare by the same values.
+- `Draft.copyWith` clears `channel`, `parentId`, `parentMessage` and `quotedMessage` when passed `null`, and takes the other fields as non-nullable values.
+- `Attachment.giphy` is a `GiphyImages` instead of a map of renditions, and `Attachment.copyWith` takes one.
+- `MarkGroup`, `MessageMarker` and `OwnMark` no longer decode from or encode to JSON and no longer extend `Equatable`, so `props` is removed; they still compare by value. `MarkGroup.copyWith` takes non-nullable values.
+- `fromJson` and `toJson` are removed from `AttachmentFile`, `UploadState`, `MessageState`, `OutgoingState`, `CompletedState`, `FailedState` and `MessageDeleteScope`.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
 - `StreamChatClient.updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing.
 - `StreamChatClient.partialUpdateUser` and `partialUpdateUsers` are renamed `updateUserPartial` and `updateUsersPartial`, and return a `Result<UpdateUsersResponse>` instead of throwing.
@@ -178,7 +184,6 @@
 - `extraData` is renamed `custom` on `Message`, `Attachment`, `Reaction` and `DraftMessage`, and on `Channel.sendStaticLocation` and `startLiveLocationSharing`.
 - A custom entry named like one of the model's own fields is no longer sent.
 - A message's channel id, HTML, markup and deleted reply count, and an attachment's Giphy renditions, are fields instead of custom data.
-- `Message.toJson` no longer writes the message's channel id, HTML or deleted reply count.
 - `Reaction.topLevelFields` is removed.
 - The reaction calls on `StreamChatClient` and `Channel` return a `Result` instead of throwing.
 - `deleteReaction` returns a `DeleteReactionResponse` instead of an `EmptyResponse`.
@@ -205,7 +210,7 @@
 - `sendEvent` takes the event's `type`, `parentId` and `custom` data instead of an `Event`, on `StreamChatClient` and `Channel`, and returns a `Result<EventResponse>` carrying the sent event instead of throwing.
 - `Channel.startTyping`, `stopTyping`, `keyStroke` and `stopAIResponse` return a `Result<void>` instead of throwing.
 - `KeyStrokeHandler`'s `onStartTyping` and `onStopTyping` callbacks return a `Result<void>`, and calling the handler returns one instead of throwing.
-- `toJson` is removed from `ChannelState`, `Read`, `Draft`, `DraftMessage` and `ChannelPushPreference`.
+- `toJson` is removed from `ChannelState`, `Read` and `ChannelPushPreference`.
 - `StreamChatApi.channel.sendEvent` is removed.
 - `queryChannel`, `watchChannel` and `createChannel` on `StreamChatClient`, and `Channel.query`, `watch` and `create`, return a `Result<ChannelStateResponse>` instead of a `ChannelState`, and no longer throw.
 - `ChannelStateResponse` holds the `ChannelState` and the call's `duration`, and reports `0ms` for a state read from the offline storage.
@@ -256,6 +261,7 @@
 
 🐞 Fixed
 
+- `Attachment.giphyInfo` returns `null` for a rendition without an address or with a width or height that is not a number, where it threw on an empty one.
 - A push snooze set through `PushPreferenceInput.disabledUntil` in local time is no longer rejected.
 - Truncating a channel no longer removes the messages sent after its truncation time, or messages not sent yet.
 - Truncating a channel now also removes its thread replies from before the truncation, lowers an unread count higher than the messages left, and updates its last message time.
@@ -301,6 +307,8 @@
 
 ✅ Added
 
+- Added `GiphyImages` and `GiphyImageData`, the typed renditions of a Giphy attachment.
+- Added `copyWith` to `MessageMarker` and `OwnMark`.
 - Added `CreateChannelData`, `UpdateChannelData` and `ChannelMemberData`; a member's channel role and custom data can be set when creating a channel, adding a member or inviting one.
 - Added `ChannelState.merge`.
 - Added `excludeExpiredBans` to `queryBannedUsers` on `StreamChatClient` and `Channel`, which leaves out bans whose expiry has passed.

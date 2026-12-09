@@ -27,6 +27,10 @@
 - `StreamThreadListController` no longer reorders a thread when a reply it does not hold is deleted.
 - `StreamThreadListController` now marks a thread unread when it receives a mark-unread event for that thread.
 
+🔄 Changed
+
+- `StreamRestorableMessageComposerController` keeps a custom entry named like a message field when it restores the composed message, and no longer drops the channel, here, role and group mentions the text has lost before saving; they are still pruned when the message is sent.
+
 ## Upcoming
 
 ✅ Added

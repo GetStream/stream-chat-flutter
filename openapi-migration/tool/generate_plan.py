@@ -729,12 +729,6 @@ GROUPS = [
         decisions=[
             '`Message` is public, persisted, WebSocket-delivered and the most customised type in the SDK. Keep '
             'ours; treat the generated `MessageResponse` as a mapping source only.',
-            'Replace the temporary `@DataSerializable` storage codec (`UserGroup`, `UserGroupMember`, `ReactionGroup`): decide '
-            'between dedicated tables and codecs owned by `stream_chat_persistence` before `Message` and '
-            '`Attachment` become plain models, then delete the typedef and every `fromData`/`toData` it generates.',
-            'Type the Giphy renditions, and decide whether they are all required. `Attachment.giphy` still reads them '
-            'as an untyped map, which `AttachmentRequestMapper` fills out with empty values '
-            '([07](07-threads-and-drafts.md)).',
         ],
         risks=[],
         taken=textwrap.dedent("""\
@@ -812,6 +806,33 @@ GROUPS = [
             - **A reminder or location nests its message one level deep,** so the recursion ends there.
             - **`MessageWithChannelResponse` gets its mapper with its first consumer** (getMessage, search), not
               ahead of it.
+            - **`stream_chat_persistence` owns its stored format.** The temporary `@DataSerializable` typedef is
+              deleted, and with it `fromData`/`toData` on `UserGroup`, `UserGroupMember`, `ReactionGroup`,
+              `PollOption` and `ChannelConfig`, which were new in v11, and on `Attachment`, which v10 had (removed
+              as a break, approved). Persistence writes and reads each model through hand-written codecs in
+              `lib/src/codec/` (dedicated tables were considered and rejected). The stored bytes are unchanged,
+              so `schemaVersion` stays; literal-map tests pin every format.
+            - **`Message`, `Attachment`, `Draft` and `DraftMessage` are plain models.** They lose `fromJson`,
+              `toJson`, `topLevelFields` and `Equatable`; equality is unchanged. The copyWith audit, run on a probe
+              with only their JSON stripped, found that freezed cannot generate the `copyWith` of `Message`,
+              `DraftMessage` or `Attachment` (`type` is a `String` parameter over a typed field, and the dates, the
+              quoted message id and the poll id are backed by other fields), so those three are
+              `@Freezed(copyWith: false, equal: false)` with their hand-written `copyWith` and `==` (approved).
+              `Draft` takes freezed's `copyWith` and equality (audit clean). The v1 converters only these models
+              used are deleted; the channel ones `OwnUser` still reaches through `ChannelMute` move to
+              [09](09-users.md).
+            - **The composer restores its message through `MessageComposerRestorationCodec`,** a private codec in
+              `stream_chat_flutter_core`, instead of `Message.toJson`/`fromJson` (approved). It restores what the
+              JSON round trip did, except that custom data named like a field is kept and mentions are not
+              pruned before saving.
+            - **`Attachment.giphy` is a `GiphyImages`,** seven required `GiphyImageData` renditions with `String`
+              values, as the backend always sends them (approved). `giphyInfo` returns null for a rendition
+              without an address or with a size that is not a number, where it threw on an empty one.
+            - **`MarkGroup`, `MessageMarker`, `OwnMark`, `AttachmentFile`, `UploadState`, `MessageState` and
+              `MessageDeleteScope` lose their JSON** (approved). Persistence stores the states and marks through
+              its own codecs, in the same format.
+            - **Left as they are, for a later decision:** the `fromJson`/`toJson` statics on `MessageType`,
+              `AttachmentType` and `ModerationAction`, which the request mappers still use.
             """),
     ),
     dict(
