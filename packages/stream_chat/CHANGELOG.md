@@ -3,6 +3,7 @@
 ✅ Added
 
 - Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`, also returned on `TranscribeMessageResponse.message`.
+- Added `Member.isActive`, which is `false` for a member who rejected an invite to the channel.
 
 🐞 Fixed
 

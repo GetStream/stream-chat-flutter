@@ -8,7 +8,6 @@ import 'package:rxdart/rxdart.dart';
 import 'package:synchronized/synchronized.dart';
 
 import '../../../stream_chat.dart';
-import '../../core/util/member_predicates.dart';
 import '../attachment/attachment_uploader.dart';
 import '../attachment/message_attachment_uploader.dart';
 
@@ -225,10 +224,6 @@ class Channel {
     _checkInitialized();
     return state!.channelStateStream.map((cs) => cs.membership);
   }
-
-  // Whether the current user is a member of this channel and hasn't rejected
-  // an invite to it.
-  bool get _isActiveMember => membership?.isActive ?? false;
 
   /// Channel user creator.
   User? get createdBy {
@@ -1916,7 +1911,8 @@ class Channel {
       );
     }
 
-    if (!_isActiveMember) {
+    final isActiveMember = membership?.isActive ?? false;
+    if (!isActiveMember) {
       state!.markReadLocally(messageId: messageId);
       return EmptyResponse();
     }
@@ -1973,7 +1969,8 @@ class Channel {
       );
     }
 
-    if (!_isActiveMember) return EmptyResponse();
+    final isActiveMember = membership?.isActive ?? false;
+    if (!isActiveMember) return EmptyResponse();
 
     return _client.markChannelUnread(id!, type, messageId);
   }
@@ -2016,7 +2013,8 @@ class Channel {
       );
     }
 
-    if (!_isActiveMember) return EmptyResponse();
+    final isActiveMember = membership?.isActive ?? false;
+    if (!isActiveMember) return EmptyResponse();
 
     return _client.markChannelUnreadByTimestamp(id!, type, timestamp);
   }
@@ -2035,7 +2033,8 @@ class Channel {
       );
     }
 
-    if (!_isActiveMember) return EmptyResponse();
+    final isActiveMember = membership?.isActive ?? false;
+    if (!isActiveMember) return EmptyResponse();
 
     return _client.markThreadRead(id!, type, threadId);
   }
@@ -2054,7 +2053,8 @@ class Channel {
       );
     }
 
-    if (!_isActiveMember) return EmptyResponse();
+    final isActiveMember = membership?.isActive ?? false;
+    if (!isActiveMember) return EmptyResponse();
 
     return _client.markThreadUnread(id!, type, threadId);
   }

@@ -3,7 +3,6 @@ import '../../client/channel/channel_capability_check.dart';
 import '../models/message.dart';
 import '../models/message_mark.dart';
 import '../models/own_user.dart';
-import 'member_predicates.dart';
 
 /// Provides validation rules for message operations.
 ///
