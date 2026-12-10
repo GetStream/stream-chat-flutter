@@ -17,6 +17,7 @@ import '../core/util/extension.dart';
 import '../event_type.dart';
 import 'connect_user_details.dart';
 import 'connection_status.dart';
+import 'event_protocol.dart';
 import 'timer_helper.dart';
 
 /// Typedef which exposes an [Event] as the only parameter.
@@ -48,6 +49,7 @@ class WebSocket with TimerHelper {
     this.reconnectionMonitorTimeout = 40,
     this.maxReconnectAttempts = 6,
     this.queryParameters = const {},
+    this.eventProtocol = EventProtocol.legacy,
   });
 
   ///
@@ -55,6 +57,11 @@ class WebSocket with TimerHelper {
 
   /// Additional query parameters to be added to the websocket url
   final Map<String, Object?> queryParameters;
+
+  /// The version of the events this connection receives.
+  ///
+  /// Defaults to [EventProtocol.legacy].
+  final EventProtocol eventProtocol;
 
   /// WS base url
   final String baseUrl;
@@ -182,6 +189,7 @@ class WebSocket with TimerHelper {
       'user_details': includeUserDetails ? userDetails : {'id': userDetails.id},
       'user_token': token.rawValue,
       'server_determines_connection_id': true,
+      if (eventProtocol != EventProtocol.legacy) 'event_protocol': eventProtocol,
     };
 
     final userAgent = systemEnvironmentManager?.userAgent;
