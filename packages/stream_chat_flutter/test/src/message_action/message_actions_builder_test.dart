@@ -74,10 +74,12 @@ void main() {
     List<ChannelCapability> capabilities, {
     bool enableMutes = true,
     bool enableReplies = true,
+    Member? membership,
   }) {
     final customChannel = MockChannel(ownCapabilities: capabilities);
     final channelConfig = ChannelConfig(mutes: enableMutes, replies: enableReplies);
     when(() => customChannel.config).thenReturn(channelConfig);
+    when(() => customChannel.membership).thenReturn(membership ?? Member(userId: currentUser.id));
     return customChannel;
   }
 
@@ -545,6 +547,48 @@ void main() {
 
       actionsWithoutReadEvents.notExpects<MarkUnread>(
         reason: 'Mark unread unavailable without read events capability',
+      );
+    });
+
+    testWidgets('excludes mark unread for a user who is not a member', (tester) async {
+      final context = await _getContext(tester);
+
+      final channel = _getChannelWithCapabilities([ChannelCapability.readEvents]);
+      when(() => channel.membership).thenReturn(null);
+
+      final actions = StreamMessageActionsBuilder.buildActions(
+        context: context,
+        message: message,
+        channel: channel,
+        currentUser: currentUser,
+      );
+
+      actions.notExpects<MarkUnread>(
+        reason: 'A non-member cannot mark messages unread',
+      );
+    });
+
+    testWidgets('excludes mark unread for a member who rejected an invite', (tester) async {
+      final context = await _getContext(tester);
+
+      final channel = _getChannelWithCapabilities(
+        [ChannelCapability.readEvents],
+        membership: Member(
+          userId: currentUser.id,
+          invited: true,
+          inviteRejectedAt: DateTime(2023),
+        ),
+      );
+
+      final actions = StreamMessageActionsBuilder.buildActions(
+        context: context,
+        message: message,
+        channel: channel,
+        currentUser: currentUser,
+      );
+
+      actions.notExpects<MarkUnread>(
+        reason: 'A member who rejected an invite cannot mark messages unread',
       );
     });
 
