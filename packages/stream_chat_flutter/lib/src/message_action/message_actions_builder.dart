@@ -114,7 +114,7 @@ class StreamMessageActionsBuilder {
     final isInThreadView = listKind == .thread;
     final isThreadMessage = message.parentId != null;
     final isParentMessage = (message.replyCount ?? 0) > 0;
-    final canShowInChannel = message.showInChannel ?? true;
+    final canShowInChannel = message.showInChannel ?? false;
     final isPrivateMessage = message.hasRestrictedVisibility;
     final canSendReply = channel.canSendReply;
     final canPinMessage = channel.canPinMessage;
