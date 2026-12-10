@@ -34,4 +34,16 @@ void main() {
     expect(json['scheduled_messages_min_lead_time_seconds'], 60);
     expect(json['scheduled_messages_max_lead_time_seconds'], const Duration(days: 120).inSeconds);
   });
+
+  test('reads whether voice recordings are transcribed automatically', () {
+    final config = ChannelConfig.fromJson({'voice_transcription': true});
+
+    expect(config.voiceTranscription, isTrue);
+  });
+
+  test('leaves voice transcription off when the config omits it', () {
+    final config = ChannelConfig.fromJson({});
+
+    expect(config.voiceTranscription, isFalse);
+  });
 }

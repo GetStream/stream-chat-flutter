@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../util/serializer.dart';
 import 'action.dart';
 import 'attachment_file.dart';
+import 'attachment_transcript.dart';
 import 'converters/v1_json_converters.dart';
 import 'response/og_attachment_response.dart';
 
@@ -38,6 +39,7 @@ class Attachment extends Equatable {
     this.actions = const [],
     this.originalWidth,
     this.originalHeight,
+    this.voiceTranscript,
     Map<String, Object?> custom = const {},
     this.file,
     this.uploadState = const UploadState.preparing(),
@@ -150,6 +152,13 @@ class Attachment extends Equatable {
   /// The original height of the attached image.
   final int? originalHeight;
 
+  /// The transcript of this voice recording.
+  ///
+  /// Null until a transcript arrives. On a message loaded in a channel's
+  /// state, `Channel.transcribeMessage` sets a pending one right away.
+  @AttachmentTranscriptV1JsonConverter()
+  final AttachmentTranscript? voiceTranscript;
+
   final Uri? localUri;
 
   /// The file present inside this attachment.
@@ -209,6 +218,7 @@ class Attachment extends Equatable {
     'actions',
     'original_width',
     'original_height',
+    'voice_transcript',
     'giphy',
   ];
 
@@ -263,6 +273,7 @@ class Attachment extends Equatable {
     List<Action>? actions,
     int? originalWidth,
     int? originalHeight,
+    AttachmentTranscript? voiceTranscript,
     AttachmentFile? file,
     UploadState? uploadState,
     Map<String, Object?>? custom,
@@ -289,6 +300,7 @@ class Attachment extends Equatable {
     actions: actions ?? this.actions,
     originalWidth: originalWidth ?? this.originalWidth,
     originalHeight: originalHeight ?? this.originalHeight,
+    voiceTranscript: voiceTranscript ?? this.voiceTranscript,
     file: file ?? this.file,
     uploadState: uploadState ?? this.uploadState,
     custom: custom ?? this.custom,
@@ -318,6 +330,7 @@ class Attachment extends Equatable {
       actions: other.actions,
       originalWidth: other.originalWidth,
       originalHeight: other.originalHeight,
+      voiceTranscript: other.voiceTranscript,
       file: other.file,
       uploadState: other.uploadState,
       custom: other.custom,
@@ -348,6 +361,7 @@ class Attachment extends Equatable {
     actions,
     originalWidth,
     originalHeight,
+    voiceTranscript,
     file,
     uploadState,
     custom,

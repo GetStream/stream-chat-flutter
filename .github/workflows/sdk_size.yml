@@ -32,7 +32,7 @@ jobs:
     name: Measure Android Size
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,10 +48,6 @@ jobs:
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
-        with:
-          # Pinned, so a Flutter release doesn't change the sizes. Bump it on
-          # purpose; the next push to master then stores a new benchmark.
-          flutter-version: "3.50.0"
 
       - name: 🤖 Install Android NDK
         uses: ./.github/actions/install-android-ndk
@@ -92,7 +88,7 @@ jobs:
       || (contains(github.head_ref, 'release/') && github.event.pull_request.draft == false)
     timeout-minutes: 60
     # Pinned, so a runner image update doesn't change the iOS numbers.
-    runs-on: { group: scaleway-macos }
+    runs-on: xcode-27
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -102,14 +98,10 @@ jobs:
       - name: 🍎 Setup Xcode
         uses: ./.github/actions/setup-xcode
         with:
-          xcode-version: "26.6"
+          xcode-version: "27.2"
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
-        with:
-          # Pinned, so a Flutter release doesn't change the sizes. Bump it on
-          # purpose; the next push to master then stores a new benchmark.
-          flutter-version: "3.50.0"
 
       - name: 📏 Measure App Size
         run: dart run metrics/sdk_size/tool/measure.dart --platform ios

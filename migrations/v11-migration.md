@@ -95,13 +95,13 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Polls**](#polls) | Poll calls return a `Result`; eight responses become `PollResponse`, `PollOptionResponse` and `PollVoteResponse`; queries take `limit`/`next`/`prev`; `VotingVisibility` is an extension type; `extraData` is `custom` |
 | [**Message Reminders**](#message-reminders) | Reminder calls return a `Result`; `deleteReminder` answers a new `DeleteReminderResponse`; `queryReminders` takes `limit`/`next`/`prev`; `MessageReminder` no longer decodes JSON |
 | [**Threads & Drafts**](#threads--drafts) | Thread and draft calls return a `Result`; `partialUpdateThread` becomes `updateThreadPartial`; `deleteDraft` returns `Result<void>`; queries take `limit`/`next`/`prev`; `Thread` no longer decodes JSON, and its `extraData` is `custom` |
-| [**File Upload**](#file-upload) | Uploads return a `Result<UploadedFile>` and deletes a `Result<void>` instead of throwing; `AttachmentFileUploaderProvider` receives a `Dio` |
+| [**File Upload**](#file-upload) | Uploads return a `Result<UploadedFile>` and deletes a `Result<void>` instead of throwing; `AttachmentFileUploaderProvider` receives a `Dio`; `extraData` is `custom` |
 | [**Partial Updates**](#partial-updates) | Channel and member partial updates — `updatePartial`, `updateName`, `updateImage`, slow mode, pin and archive — return a `Result` instead of throwing; their responses take the API's names, `UpdateChannelPartialResponse` and `UpdateMemberPartialResponse`, and `partialMemberUpdate` becomes `updateMemberPartial` |
 | [**Channel Lifecycle**](#channel-lifecycle) | Hiding, showing and deleting a channel return a `Result` instead of throwing |
 | [**Read Receipts**](#read-receipts) | Marking read, unread and delivered return a `Result` instead of throwing; `ChannelDeliveryReporter`'s callback returns a `Result` |
 | [**Unread Counts**](#unread-counts) | `getUnreadCount` returns a `Result<GetUnreadCountResponse>` instead of throwing; the response and its `UnreadCounts*` models lose their JSON codecs and compare by value |
 | [**User Blocking**](#user-blocking) | `blockUser`, `unblockUser` and `getBlockedUsers` (was `queryBlockedUsers`) return a `Result` instead of throwing; their responses are renamed `BlockUserResponse` and `GetBlockedUsersResponse`, `unblockUser` answers a new `UnblockUserResponse`, and `UserBlock`'s fields are all non-nullable |
-| [**Messages**](#messages) | `Moderation`, `ReactionGroup`, `Action`, `Reaction` and `Location` no longer decode from or encode to JSON; `Action` compares by value; reaction calls return a `Result`, `getReactions` answers a new `GetReactionsResponse`, and the reaction queries take `limit`/`offset` or `limit`/`next`/`prev` |
+| [**Messages**](#messages) | `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `AttachmentTranscript` no longer decode from or encode to JSON; `Action` compares by value; reaction calls and `transcribeMessage` return a `Result`, `getReactions` answers a new `GetReactionsResponse`, and the reaction queries take `limit`/`offset` or `limit`/`next`/`prev` |
 | [**User Updates**](#user-updates) | `updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing; `partialUpdateUser(s)` becomes `updateUserPartial` / `updateUsersPartial` and `PartialUpdateUserRequest` becomes `UpdateUserPartialRequest`; `updateUser` no longer sends `role`, `teams` or `teamsRole`, and the returned users no longer carry their private fields in `extraData` |
 | [**Channel and Member Custom Data**](#channel-and-member-custom-data) | `extraData` is `custom` on `ChannelModel`, `Member` and `Channel`; the channel and member flags it carried are fields |
 | [**User Custom Data**](#user-custom-data) | `extraData` is `custom` on `User` and `OwnUser`; `name` is nullable and `nameOrId` falls back to the id; the user fields it carried are fields |
@@ -268,6 +268,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `sendImage` / `sendFile` / `uploadImage` / `uploadFile` → `Future<SendImageResponse>` and siblings | `Future<Result<UploadedFile>>` | `retyped` | On `StreamChatClient`, `Channel` and `AttachmentFileUploader`. Returns a `Result` instead of throwing |
 | `deleteImage` / `deleteFile` / `removeImage` / `removeFile` → `Future<EmptyResponse>` | `Future<Result<void>>` | `retyped` | On `StreamChatClient`, `Channel` and `AttachmentFileUploader`. Returns a `Result` instead of throwing |
 | `SendAttachmentResponse`, `SendFileResponse`, `SendImageResponse`, `UploadImageResponse`, `UploadFileResponse` | `UploadedFile` (`stream_core`) | `removed` | `.file` becomes `.fileUrl`; `.thumbUrl` is unchanged; `duration` is gone |
+| `sendImage(extraData: …)` / `sendFile(extraData: …)` / `deleteImage(extraData: …)` / `deleteFile(extraData: …)` | `custom:` | `renamed` | On `StreamChatClient`, `Channel` and `AttachmentFileUploader`; an uploader's overrides rename it too |
 | `AttachmentFileUploaderProvider` = `AttachmentFileUploader Function(StreamHttpClient)` | `AttachmentFileUploader Function(Dio)` | `retyped` | Receives the client's `Dio`; `StreamAttachmentFileUploader(dio)` builds the default |
 | `StreamChatApi.fileUploader`, `StreamChatApi(attachmentFileUploaderProvider:)` | `StreamChatClient(attachmentFileUploaderProvider:)` | `removed` | The uploader belongs to `StreamChatClient` |
 | `PartialUpdateChannelResponse` | `UpdateChannelPartialResponse` | `renamed` | The name of the API's response. Same fields: `duration`, `channel` and `members` |
@@ -367,6 +368,13 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `MessageReminder.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages and events still read reminders |
 | `MessageReminder extends Equatable`, `MessageReminder.props` | `MessageReminder` (value `==`) | `removed` | Equality and `merge` are unchanged; `props` is gone and `MessageReminder` is no longer an `Equatable` |
 | `Location.copyWith` / `MessageReminder.copyWith` / `Reaction.copyWith` / `ReactionGroup.copyWith` keeping a field passed as `null` | `copyWith` that clears a field passed as `null` | `retyped` | `null` clears a nullable field and resets `createdAt`, `updatedAt`, `firstReactionAt` and `lastReactionAt` to now; `MessageReminder.remindAt` already cleared |
+| `AttachmentTranscript.fromJson` / `toJson`, `TranscriptLanguage.fromJson` / `toJson` | — | `removed` | Plain classes; construct them directly. `Attachment.fromJson` and `toJson` still read and write a recording's transcript |
+| `AttachmentTranscript` / `TranscriptLanguage extends Equatable`, `props` | value `==`, plus `copyWith` | `removed` | Equality is unchanged; `props` is gone and neither is an `Equatable` |
+| `StreamChatClient.transcribeMessage` / `Channel.transcribeMessage` → `Future<TranscribeMessageResponse>` | `Future<Result<TranscribeMessageResponse>>` | `retyped` | Returns a `Result` instead of throwing. `Channel.transcribeMessage` still puts the message back when the request fails |
+| `TranscribeMessageResponse()..message = …` and its other setters | `TranscribeMessageResponse(duration: …, message: …)` | `retyped` | A plain class with a const constructor and final fields, compared by value, with `copyWith` |
+| `TranscribeMessageResponse.fromJson` | — | `removed` | Construct the response directly |
+| `TranscribeMessageResponse.duration` (`String?`) / `message` (`Message?`) | `String` / `Message` | `retyped` | Always present; drop any `!`, `?.` or null check |
+| `StreamChatApi.message.transcribeMessage` | `StreamChatClient.transcribeMessage` | `removed` | The endpoint moved to the generated client |
 | `StreamChatApi.reminders` (`RemindersApi`) | `StreamChatClient` reminder methods | `removed` | The endpoints moved to the generated client |
 | `Message.extraData` / `Attachment.extraData` / `Reaction.extraData` / `DraftMessage.extraData` | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` | `renamed` | The wire's name for it; also the constructor and `copyWith` arguments |
 | `Channel.sendStaticLocation(extraData: …)` / `startLiveLocationSharing(extraData: …)` | `sendStaticLocation(custom: …)` / `startLiveLocationSharing(custom: …)` | `renamed` | The message's custom data |
@@ -1597,6 +1605,9 @@ result.fold(
 returning `Result`s, and build the uploader from the `Dio` the provider hands it — the client's own, with its
 authentication and error handling.
 
+**The `extraData` argument of `sendImage`, `sendFile`, `deleteImage` and `deleteFile` is renamed `custom`**, on
+`StreamChatClient`, `Channel` and `AttachmentFileUploader`. A custom uploader renames it in its overrides.
+
 ```dart
 // v10
 StreamChatClient(apiKey, attachmentFileUploaderProvider: (httpClient) => MyUploader(httpClient));
@@ -1621,6 +1632,28 @@ holding them follows suit.
 `Equatable`; equality is unchanged, as is `Reaction.merge`. Messages, events, channel states, `sendReaction` and
 the live location calls still carry them as before. `copyWith` on `Reaction`, `Location` and `ReactionGroup` clears
 a nullable field passed as `null` and resets a date passed as `null` to now.
+
+**`AttachmentTranscript` and `TranscriptLanguage` are plain classes.** Neither decodes from or encodes to JSON any
+more, and neither is an `Equatable`: equality is unchanged, `props` is gone, and both gain `copyWith`. A recording
+still carries its transcript in `Attachment.voiceTranscript`, read from the API and the offline database as before.
+
+**`transcribeMessage` returns a `Result`.** On `StreamChatClient` and `Channel` it answers a
+`Result<TranscribeMessageResponse>`, and a failure arrives as a `Failure` rather than a thrown exception. The
+response is immutable, and its `message` is always there. `Channel.transcribeMessage` still marks the recordings
+pending right away and puts the message back when the request fails.
+
+```dart
+// v10
+try {
+  await channel.transcribeMessage(message);
+} on StreamChatError catch (e) {
+  report(e);
+}
+
+// v11
+final result = await channel.transcribeMessage(message);
+if (result case Failure(:final error)) report(error);
+```
 
 ```dart
 // v10
@@ -1735,7 +1768,8 @@ Work top to bottom; each item is independently verifiable.
 - [ ] Replace `ChatErrorCode` comparisons with `StreamErrorCode` constants
 - [ ] Apply every row of the [Symbol Map](#symbol-map)
 - [ ] Re-check custom data access: fields that used to arrive in `extraData` may now be typed properties
-- [ ] If you implement `AttachmentFileUploader`, return a `Result` from it — see [File Upload](#file-upload)
+- [ ] If you implement `AttachmentFileUploader`, return a `Result` from it and rename `extraData` to `custom` — see
+      [File Upload](#file-upload)
 - [ ] If you pass a custom `onMarkChannelsDelivered` to `ChannelDeliveryReporter`, return a `Result` from it — see
       [Read Receipts](#read-receipts)
 - [ ] If you persist models yourself, re-check nullability as endpoints move to the generated types, which are nullable wherever the API allows it

@@ -16,6 +16,7 @@ mixin _$AIVideoConfigResponse {
   bool? get async;
   AIAudioConfigResponse? get audioConfig;
   bool get enabled;
+  KeyframeConfigResponse? get keyframeConfig;
   List<OCRRule>? get ocrRules;
   List<BodyguardRule>? get ocrSeverityRules;
   List<AWSRekognitionRule> get rules;
@@ -38,6 +39,7 @@ mixin _$AIVideoConfigResponse {
             (identical(other.async, async) || other.async == async) &&
             (identical(other.audioConfig, audioConfig) || other.audioConfig == audioConfig) &&
             (identical(other.enabled, enabled) || other.enabled == enabled) &&
+            (identical(other.keyframeConfig, keyframeConfig) || other.keyframeConfig == keyframeConfig) &&
             const DeepCollectionEquality().equals(other.ocrRules, ocrRules) &&
             const DeepCollectionEquality().equals(
               other.ocrSeverityRules,
@@ -52,6 +54,7 @@ mixin _$AIVideoConfigResponse {
     async,
     audioConfig,
     enabled,
+    keyframeConfig,
     const DeepCollectionEquality().hash(ocrRules),
     const DeepCollectionEquality().hash(ocrSeverityRules),
     const DeepCollectionEquality().hash(rules),
@@ -59,7 +62,7 @@ mixin _$AIVideoConfigResponse {
 
   @override
   String toString() {
-    return 'AIVideoConfigResponse(async: $async, audioConfig: $audioConfig, enabled: $enabled, ocrRules: $ocrRules, ocrSeverityRules: $ocrSeverityRules, rules: $rules)';
+    return 'AIVideoConfigResponse(async: $async, audioConfig: $audioConfig, enabled: $enabled, keyframeConfig: $keyframeConfig, ocrRules: $ocrRules, ocrSeverityRules: $ocrSeverityRules, rules: $rules)';
   }
 }
 
@@ -74,6 +77,7 @@ abstract mixin class $AIVideoConfigResponseCopyWith<$Res> {
     bool? async,
     AIAudioConfigResponse? audioConfig,
     bool enabled,
+    KeyframeConfigResponse? keyframeConfig,
     List<OCRRule>? ocrRules,
     List<BodyguardRule>? ocrSeverityRules,
     List<AWSRekognitionRule> rules,
@@ -95,6 +99,7 @@ class _$AIVideoConfigResponseCopyWithImpl<$Res> implements $AIVideoConfigRespons
     Object? async = freezed,
     Object? audioConfig = freezed,
     Object? enabled = null,
+    Object? keyframeConfig = freezed,
     Object? ocrRules = freezed,
     Object? ocrSeverityRules = freezed,
     Object? rules = null,
@@ -113,6 +118,10 @@ class _$AIVideoConfigResponseCopyWithImpl<$Res> implements $AIVideoConfigRespons
             ? _self.enabled
             : enabled // ignore: cast_nullable_to_non_nullable
                   as bool,
+        keyframeConfig: freezed == keyframeConfig
+            ? _self.keyframeConfig
+            : keyframeConfig // ignore: cast_nullable_to_non_nullable
+                  as KeyframeConfigResponse?,
         ocrRules: freezed == ocrRules
             ? _self.ocrRules
             : ocrRules // ignore: cast_nullable_to_non_nullable

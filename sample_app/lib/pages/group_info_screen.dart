@@ -40,32 +40,27 @@ class GroupInfoScreen extends StatelessWidget {
           false => null,
         },
       ),
-      // Action / chevron icons share a uniform 20px size — set once at the
-      // top of the body so individual rows stay style-free.
       body: Builder(
         builder: (context) {
           final topInset = MediaQuery.paddingOf(context).top;
-          final content = IconTheme.merge(
-            data: const IconThemeData(size: 20),
-            child: SingleChildScrollView(
-              padding: .directional(
-                top: spacing.xxl + topInset,
-                bottom: spacing.xxxl,
-                start: spacing.md,
-                end: spacing.md,
-              ),
-              child: Column(
-                mainAxisSize: .min,
-                children: [
-                  const _GroupInfoHeader(),
-                  SizedBox(height: spacing.xxl),
-                  const _MediaSection(),
-                  SizedBox(height: spacing.md),
-                  const _MembersSection(),
-                  SizedBox(height: spacing.md),
-                  const _ActionsSection(),
-                ],
-              ),
+          final content = SingleChildScrollView(
+            padding: .directional(
+              top: spacing.xxl + topInset,
+              bottom: spacing.xxxl,
+              start: spacing.md,
+              end: spacing.md,
+            ),
+            child: Column(
+              mainAxisSize: .min,
+              children: [
+                const _GroupInfoHeader(),
+                SizedBox(height: spacing.xxl),
+                const _MediaSection(),
+                SizedBox(height: spacing.md),
+                const _MembersSection(),
+                SizedBox(height: spacing.md),
+                const _ActionsSection(),
+              ],
             ),
           );
 
@@ -110,6 +105,7 @@ class _GroupInfoHeader extends StatelessWidget {
                 if (!isMuted) return const SizedBox.shrink();
                 return Icon(
                   context.streamIcons.mute,
+                  size: 20,
                   color: colorScheme.textTertiary,
                 );
               },
@@ -437,15 +433,12 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
     final colorScheme = context.streamColorScheme;
 
     return StreamListTileTheme(
       data: StreamListTileThemeData(
         iconColor: destructive ? .all(colorScheme.accentError) : null,
         titleColor: destructive ? .all(colorScheme.accentError) : null,
-        minTileHeight: 44, // Matches the design's tap target size for action rows
-        contentPadding: .symmetric(horizontal: spacing.sm),
       ),
       child: StreamListTile(
         leading: icon,

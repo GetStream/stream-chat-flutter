@@ -119,7 +119,10 @@ class StreamDraftListController extends PagedValueNotifier<String, Draft> {
         if (disposed) return;
         _subscribeToDraftListEvents();
       },
-      onFailure: (error, _) => value = PagedValue.error(_chatException(error, 'Failed to load drafts')),
+      onFailure: (error, _) {
+        const message = 'Failed to load drafts';
+        value = PagedValue.error(_chatException(error, message));
+      },
     );
   }
 
@@ -143,13 +146,14 @@ class StreamDraftListController extends PagedValueNotifier<String, Draft> {
         );
       },
       onFailure: (error, _) {
-        value = previousValue.copyWith(error: _chatException(error, 'Failed to load more drafts'));
+        const message = 'Failed to load more drafts';
+        value = previousValue.copyWith(error: _chatException(error, message));
       },
     );
   }
 
   StreamChatException _chatException(Object error, String message) => switch (error) {
-    final StreamChatException error => error,
+    StreamChatException() => error,
     _ => StreamClientException(message: message, cause: error),
   };
 

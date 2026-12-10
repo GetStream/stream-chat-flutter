@@ -718,7 +718,8 @@ GROUPS = [
         match=owns('/api/v2/chat/messages', '/api/v2/chat/search',
                    unless=('/api/v2/chat/messages/{message_id}/polls',
                            '/api/v2/chat/messages/{message_id}/reminders',
-                           '/api/v2/chat/messages/{id}/reaction')),
+                           '/api/v2/chat/messages/{id}/reaction'),
+                   unless_ops=('POST /api/v2/chat/messages/{id}/transcribe',)),
         goal='The core of the SDK, and the group with the most customisation pressure on its models.',
         decisions=[
             '`Message` is public, persisted, WebSocket-delivered and the most customised type in the SDK. Keep '
@@ -1354,6 +1355,48 @@ GROUPS = [
             'concept too.',
             'Runs last, after every group that maps a model.',
         ],
+    ),
+    dict(
+        num='22', slug='voice-transcription', title='Voice Transcription',
+        hand=[],
+        match=only_ops('POST /api/v2/chat/messages/{id}/transcribe'),
+        goal='Move voice message transcription, which landed on `master` after the migration began, onto the '
+             'generated client in one piece: the request, the transcript on an attachment and the channel flag '
+             'that enables it.',
+        decisions=[],
+        taken=textwrap.dedent("""\
+            - **Split out of [10](10-messages.md), ahead of it.** `transcribeMessage` lived in
+              `message_api.dart`, which 10 claims, but nothing else in 10 depends on it, and the merge from
+              `master` that brought it in had left messages loaded through the generated client without their
+              transcripts.
+            - **`transcribeMessage` on `StreamChatClient` and `Channel` returns
+              `Result<TranscribeMessageResponse>`.** The response carries `duration` and the message, which
+              the spec requires, so `message` is non-nullable. It routes through a new `MessagesRepository`, and
+              `MessageApi.transcribeMessage` is deleted.
+            - **`Channel.transcribeMessage` keeps its optimistic state.** It marks the recordings without a
+              transcript pending before the request and puts the message back when the result is a `Failure`,
+              branching on the `Result` instead of catching. On `Success` it applies the returned message, as
+              `master`'s #3311 does, unless a recording in it is still pending: a pending one keeps getting its
+              transcript from `message.updated`, which may already have arrived.
+            - **The v2 route is the v1 handler.** `lib/chat/routes.go` mounts `TranscribeMessage` once; it is
+              gated by the app's `VoiceTranscription` feature on both paths, so the switch changes who can call it
+              for no one.
+            - **`AttachmentTranscript` and `TranscriptLanguage` are plain `@freezed` models,** ahead of
+              `Attachment`, as `Action` was. They lose `fromJson`, `toJson` and `Equatable`, and gain `copyWith`.
+              `Attachment.voiceTranscript` reads and writes through `AttachmentTranscriptV1JsonConverter`, which
+              stores the bytes v10 stored (`languages` always, `text` and `error` only when set), so no
+              `schemaVersion` bump.
+            - **A transcript with no status is failed when it carries an error, and completed otherwise,** in
+              the mapper and the converter alike. Transcripts stored before the status existed still arrive
+              without one, and they are always final: completed with text, or failed with an error.
+            - **`ChannelConfig.voiceTranscription` is mapped** from `ChannelConfigWithInfo`, which the merge
+              from `master` had left out.
+            """),
+        risks=[
+            '[10](10-messages.md) adds its own `MessagesRepository` methods and turns `Attachment` plain; '
+            'it deletes `AttachmentTranscriptV1JsonConverter` with the other attachment converters.',
+        ],
+        done=DONE.replace('- [ ]', '- [x]'),
     ),
 ]
 

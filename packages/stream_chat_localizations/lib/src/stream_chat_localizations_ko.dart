@@ -810,6 +810,32 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => '${_languageNameKo(languageCode)}에서 번역됨';
 
   @override
+  String get transcriptLabel => '텍스트 변환';
+
+  @override
+  String get transcribeLabel => '텍스트로 변환';
+
+  @override
+  String get transcribingLabel => '텍스트로 변환 중…';
+
+  @override
+  String get noSpeechDetectedLabel => '음성이 감지되지 않았습니다';
+
+  @override
+  String get transcriptUnavailableLabel => '텍스트 변환을 사용할 수 없음';
+
+  @override
+  String get viewFullTranscriptLabel => '전체 텍스트 보기';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return '${languageCodes.map(_languageNameKo).join(', ')}(으)로 변환됨';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => '음성 메시지를 텍스트로 변환할 수 없습니다';
+
+  @override
   String get createPollPromptLabel => '투표를 만들고 모두에게 투표하게 하세요!';
 
   @override
@@ -1389,9 +1415,8 @@ class _AccessibilityTranslationsKo extends AccessibilityTranslations {
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`). Falls back to the uppercased code
-// itself for anything unrecognized.
+// Display name for a language code, such as `es`. Falls back to the
+// uppercased code itself for anything unrecognized.
 String _languageNameKo(String code) => _languageNamesKo[code] ?? code.toUpperCase();
 
 const _languageNamesKo = <String, String>{
@@ -1399,10 +1424,19 @@ const _languageNamesKo = <String, String>{
   'sq': '알바니아어',
   'am': '암하라어',
   'ar': '아랍어',
+  'hy': '아르메니아어',
+  'as': '아삼어',
   'az': '아제르바이잔어',
+  'ba': '바슈키르어',
+  'eu': '바스크어',
+  'be': '벨라루스어',
   'bn': '벵골어',
   'bs': '보스니아어',
+  'br': '브르타뉴어',
   'bg': '불가리아어',
+  'my': '버마어',
+  'yue': '광둥어',
+  'ca': '카탈로니아어',
   'zh': '중국어(간체)',
   'zh-TW': '중국어(번체)',
   'hr': '크로아티아어',
@@ -1412,44 +1446,83 @@ const _languageNamesKo = <String, String>{
   'nl': '네덜란드어',
   'en': '영어',
   'et': '에스토니아어',
+  'fo': '페로어',
   'fi': '핀란드어',
   'fr': '프랑스어',
   'fr-CA': '프랑스어(캐나다)',
+  'gl': '갈리시아어',
   'ka': '조지아어',
   'de': '독일어',
   'el': '그리스어',
+  'gu': '구자라트어',
   'ht': '아이티 크리올어',
   'ha': '하우사어',
+  'haw': '하와이어',
   'he': '히브리어',
   'hi': '힌디어',
   'hu': '헝가리어',
+  'is': '아이슬란드어',
   'id': '인도네시아어',
   'it': '이탈리아어',
   'ja': '일본어',
+  'jw': '자바어',
+  'jv': '자바어',
+  'kn': '칸나다어',
+  'kk': '카자흐어',
+  'km': '크메르어',
   'ko': '한국어',
+  'lo': '라오어',
+  'la': '라틴어',
   'lv': '라트비아어',
+  'ln': '링갈라어',
   'lt': '리투아니아어',
+  'lb': '룩셈부르크어',
+  'mk': '마케도니아어',
+  'mg': '말라가시어',
   'ms': '말레이어',
+  'ml': '말라얄람어',
+  'mt': '몰타어',
+  'mi': '마오리어',
+  'mr': '마라티어',
+  'mn': '몽골어',
+  'ne': '네팔어',
   'no': '노르웨이어',
-  'fa': '페르시아어',
+  'nn': '노르웨이어(니노르스크)',
+  'oc': '오크어',
   'ps': '파슈토어',
+  'fa': '페르시아어',
   'pl': '폴란드어',
   'pt': '포르투갈어',
+  'pa': '펀자브어',
   'ro': '루마니아어',
   'ru': '러시아어',
+  'sa': '산스크리트어',
   'sr': '세르비아어',
+  'sn': '쇼나어',
+  'sd': '신디어',
+  'si': '싱할라어',
   'sk': '슬로바키아어',
   'sl': '슬로베니아어',
   'so': '소말리어',
   'es': '스페인어',
   'es-MX': '스페인어(멕시코)',
+  'su': '순다어',
   'sw': '스와힐리어',
   'sv': '스웨덴어',
   'tl': '타갈로그어',
+  'tg': '타지크어',
   'ta': '타밀어',
+  'tt': '타타르어',
+  'te': '텔루구어',
   'th': '태국어',
+  'bo': '티베트어',
   'tr': '터키어',
+  'tk': '투르크멘어',
   'uk': '우크라이나어',
   'ur': '우르두어',
+  'uz': '우즈베크어',
   'vi': '베트남어',
+  'cy': '웨일스어',
+  'yi': '이디시어',
+  'yo': '요루바어',
 };

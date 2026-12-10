@@ -28,7 +28,7 @@ jobs:
   # gate run everything; drafts run nothing.
   gate:
     name: Check Changes
-    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
     with:
       paths: |
         docs/**
@@ -40,7 +40,7 @@ jobs:
   analyze:
     needs: gate
     if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout
@@ -67,7 +67,7 @@ jobs:
   format:
     needs: gate
     if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout
@@ -96,7 +96,7 @@ jobs:
     name: Select Packages
     needs: gate
     if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     outputs:
       packages: ${{ steps.select.outputs.packages }}
@@ -160,7 +160,7 @@ jobs:
     name: test (${{ matrix.package }})
     needs: select-packages
     if: needs.select-packages.outputs.packages != '[]'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
       contents: read
@@ -217,7 +217,7 @@ jobs:
   test:
     needs: [gate, select-packages, test-package]
     if: ${{ !cancelled() && (needs.gate.result != 'success' || (github.event_name == 'push' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true))) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: 🚨 Check Results
@@ -228,7 +228,7 @@ jobs:
     name: build (${{ matrix.platform }})
     needs: gate
     if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
       fail-fast: false

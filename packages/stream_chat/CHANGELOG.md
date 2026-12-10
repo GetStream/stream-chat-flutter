@@ -94,6 +94,7 @@
 - `sendImage`, `sendFile`, `uploadImage` and `uploadFile`, on `StreamChatClient`, `Channel` and `AttachmentFileUploader`, return a `Result<UploadedFile>` instead of throwing; read the URL from `fileUrl` and a video's thumbnail from `thumbUrl`.
 - `deleteImage`, `deleteFile`, `removeImage` and `removeFile` return a `Result<void>` instead of throwing, and carry no value on success.
 - `SendAttachmentResponse`, `SendFileResponse`, `SendImageResponse`, `UploadImageResponse` and `UploadFileResponse` are removed in favor of `UploadedFile`.
+- The `extraData` argument of `sendImage`, `sendFile`, `deleteImage` and `deleteFile`, on `StreamChatClient`, `Channel` and `AttachmentFileUploader`, is renamed `custom`.
 - `AttachmentFileUploaderProvider` receives the client's `Dio` instead of a `StreamHttpClient`, and `StreamAttachmentFileUploader` is built from one.
 - `StreamChatApi.fileUploader` and `StreamChatApi`'s `attachmentFileUploaderProvider` are removed; pass `attachmentFileUploaderProvider` to `StreamChatClient` instead.
 - The partial channel updates on `StreamChatClient` and `Channel`, slow mode included, return a `Result<UpdateChannelPartialResponse>` instead of throwing.
@@ -121,8 +122,8 @@
 - `UserBlock` no longer decodes from or encodes to JSON and no longer extends `Equatable`, so `props` is removed; it still compares by value.
 - `UserBlock.blockedUser`, `userId`, `blockedUserId` and `createdAt` are required and non-nullable, and `UserBlock.copyWith` takes every field as a non-nullable value.
 - `StreamChatApi.user`'s blocking methods are removed; use `blockUser`, `unblockUser` and `getBlockedUsers` on `StreamChatClient` instead.
-- `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `MessageReminder` no longer decode from or encode to JSON.
-- `Moderation`, `ReactionGroup`, `Reaction`, `Location` and `MessageReminder` no longer extend `Equatable`, so `props` is removed; they still compare by value.
+- `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location`, `MessageReminder`, `AttachmentTranscript` and `TranscriptLanguage` no longer decode from or encode to JSON.
+- `Moderation`, `ReactionGroup`, `Reaction`, `Location`, `MessageReminder`, `AttachmentTranscript` and `TranscriptLanguage` no longer extend `Equatable`, so `props` is removed; they still compare by value.
 - `Action` compares by value instead of by identity.
 - `copyWith` on `Location`, `MessageReminder`, `Reaction` and `ReactionGroup` clears a nullable field passed as `null`, and resets a date passed as `null` to now.
 - `StreamChatClient.updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing.
@@ -138,12 +139,15 @@
 - `queryReminders` takes `limit`, `next` and `prev` instead of `PaginationParams`.
 - `CreateReminderResponse`, `UpdateReminderResponse` and `QueryRemindersResponse` are immutable, compare by value, and their `duration` is non-nullable.
 - `MessageReminderResponse` and `StreamChatApi.reminders` are removed.
+- `transcribeMessage` on `StreamChatClient` and `Channel` returns a `Result<TranscribeMessageResponse>` instead of throwing.
+- `TranscribeMessageResponse` no longer decodes from JSON, is immutable, built through a const constructor, compares by value, and its `duration` and `message` are non-nullable.
+- `StreamChatApi.message.transcribeMessage` is removed; call `transcribeMessage` on `StreamChatClient` or `Channel` instead.
 - The thread and draft calls on `StreamChatClient` and `Channel` return a `Result` instead of throwing.
 - `deleteDraft` returns a `Result<void>` instead of an `EmptyResponse`.
 - `partialUpdateThread` is renamed `updateThreadPartial`, and `UpdateThreadResponse` is renamed `UpdateThreadPartialResponse`.
 - `queryThreads` and `queryDrafts` take `limit`, `next` and `prev` instead of `PaginationParams`.
-- `QueryThreadsResponse`, `GetThreadResponse`, `UpdateThreadPartialResponse`, `CreateDraftResponse`, `GetDraftResponse` and `QueryDraftsResponse` are immutable, compare by value, and their `duration` is non-nullable.
-- `Thread`, `ThreadParticipant` and `ThreadOptions` no longer extend `Equatable`, so `props` is removed; they still compare by value, and `Thread` now compares `custom` too.
+- `QueryThreadsResponse`, `GetThreadResponse`, `UpdateThreadPartialResponse`, `CreateDraftResponse`, `GetDraftResponse` and `QueryDraftsResponse` no longer decode from JSON, are immutable, compare by value, and their `duration` is non-nullable.
+- `Thread`, `ThreadParticipant` and `ThreadOptions` no longer convert to or from JSON or extend `Equatable`, so `props` is removed; they still compare by value, and `Thread` now compares `custom` too.
 - `Thread.extraData` is renamed `custom`, and `Thread.topLevelFields` is removed.
 - `copyWith` on `Thread` and `ThreadParticipant` clears a nullable field passed as `null`, resets a date passed as `null` to now, and no longer accepts `null` for a field that is never null.
 - `DraftResponse` and `StreamChatApi.threads` are removed, and `StreamChatApi.message` loses the draft methods.
@@ -224,7 +228,7 @@
 - Added `User.deactivatedAt`, `deletedAt`, `shadowBanned`, `blockedUserIds` and `nameOrId`; the constructors and `copyWith` accept the new fields.
 - Added `ChannelModel.muted`, `blocked`, `truncatedBy`, `autoTranslationEnabled` and `autoTranslationLanguage`, and `Member.notificationsMuted`, `status`, `banFromFutureChannels`, `futureChannelBanExpires` and `deletedAt`; the constructors and `copyWith` accept the new fields.
 - Added `Message.cid`, `html`, `mml` and `deletedReplyCount`, and `Attachment.giphy`.
-- Added `copyWith` to `Moderation` and `Action`.
+- Added `copyWith` to `Moderation`, `Action`, `AttachmentTranscript`, `TranscriptLanguage`, `TranscribeMessageResponse`, `ThreadOptions` and the thread and draft responses.
 - Added a `prev` argument to `queryPolls`, `queryPollVotes`, `queryReminders`, `queryThreads` and `queryDrafts`, and a `prev` cursor on their responses, for paging backwards.
 - Added a `prev` cursor to `QueryReactionsResponse`.
 
@@ -240,6 +244,19 @@
 - Replaced the internal `InFlightCache` and `SystemEnvironmentManager` with shared implementations.
 
 ## Upcoming
+
+✅ Added
+
+- Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`, also returned on `TranscribeMessageResponse.message`.
+
+🐞 Fixed
+
+- Fixed `ChannelClientState.replaceMessage` adding a message the state didn't have, which a failed reaction could do.
+- Fixed connecting with a `Token.development` token, or any token with padded segments, failing with `jose` 0.3.7 and later.
+- Fixed `StreamChatClient.setPushPreferences` and `StreamChatClient.updateLiveLocation` failing for a `disabledUntil` or `endAt` given in local time.
+- Fixed `Channel.truncate` and `StreamChatClient.truncateChannel` failing whenever `truncatedAt` is given.
+
+## 10.8.0
 
 ✅ Added
 

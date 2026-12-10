@@ -14,13 +14,19 @@ import 'users_mapper.dart';
 /// Maps a generated [api.CreateDraftResponse] to a [CreateDraftResponse].
 extension CreateDraftResponseMapper on api.CreateDraftResponse {
   /// Converts this response into a [CreateDraftResponse].
-  CreateDraftResponse toModel() => CreateDraftResponse(duration: duration, draft: draft.toModel());
+  CreateDraftResponse toModel() => CreateDraftResponse(
+    duration: duration,
+    draft: draft.toModel(),
+  );
 }
 
 /// Maps a generated [api.GetDraftResponse] to a [GetDraftResponse].
 extension GetDraftResponseMapper on api.GetDraftResponse {
   /// Converts this response into a [GetDraftResponse].
-  GetDraftResponse toModel() => GetDraftResponse(duration: duration, draft: draft.toModel());
+  GetDraftResponse toModel() => GetDraftResponse(
+    duration: duration,
+    draft: draft.toModel(),
+  );
 }
 
 /// Maps a generated [api.QueryDraftsResponse] to a [QueryDraftsResponse].

@@ -254,6 +254,8 @@ export 'model/intent_topic_request.dart';
 export 'model/intent_topic_response.dart';
 export 'model/ip_content_count_rule_parameters.dart';
 export 'model/ip_flag_count_rule_parameters.dart';
+export 'model/keyframe_config_request.dart';
+export 'model/keyframe_config_response.dart';
 export 'model/keyframe_ocr_rule_parameters.dart';
 export 'model/keyframe_rule_parameters.dart';
 export 'model/label_response.dart';

@@ -113,7 +113,7 @@ void main() {
                 any(),
                 onSendProgress: any(named: 'onSendProgress'),
                 cancelToken: captureAny(named: 'cancelToken'),
-                extraData: any(named: 'extraData'),
+                custom: any(named: 'custom'),
               ),
             ).captured.single
             as CancelToken;
@@ -167,7 +167,7 @@ Channel _channel({Future<Result<UploadedFile>>? imageUpload}) {
         any(),
         onSendProgress: any(named: 'onSendProgress'),
         cancelToken: any(named: 'cancelToken'),
-        extraData: any(named: 'extraData'),
+        custom: any(named: 'custom'),
       ),
     ).thenAnswer((_) => imageUpload);
   }

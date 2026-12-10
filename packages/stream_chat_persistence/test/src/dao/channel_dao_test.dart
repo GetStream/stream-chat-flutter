@@ -47,6 +47,21 @@ void main() {
     expect(updatedChannel.truncatedBy?.id, truncatedBy.id);
   });
 
+  test('keeps whether voice recordings are transcribed automatically', () async {
+    const cid = 'testType:testId';
+    final channel = ChannelModel(
+      id: 'testId',
+      type: 'testType',
+      cid: cid,
+      config: ChannelConfig(voiceTranscription: true),
+    );
+    await channelDao.updateChannels([channel]);
+
+    final fetchedChannel = await channelDao.getChannelByCid(cid);
+
+    expect(fetchedChannel?.config.voiceTranscription, isTrue);
+  });
+
   test('deleteChannelByCids', () async {
     const id = 'testId';
     const cid = 'testCid';

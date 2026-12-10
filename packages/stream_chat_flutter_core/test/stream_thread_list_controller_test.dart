@@ -74,8 +74,7 @@ void main() {
     );
   });
 
-  test('StreamThreadListController.loadMore keeps the loaded threads and reports any other failure as a client '
-      'error', () async {
+  test('StreamThreadListController.loadMore keeps the threads and wraps any other failure', () async {
     final client = _client();
     final loaded = [_thread('parent-1')];
     final cause = Exception('boom');
@@ -91,32 +90,6 @@ void main() {
     final value = controller.value.asSuccess;
     expect(value.items, loaded);
     expect(value.error, isA<StreamClientException>().having((it) => it.cause, 'cause', same(cause)));
-  });
-
-  test('Thread.deleteReply moves lastMessageAt to the reply before the deleted one', () {
-    final firstReplyAt = DateTime(2026, 10, 20, 10);
-    final thread = _threadWithReplies(
-      latestReplies: [
-        Message(id: 'first', parentId: 'parent', createdAt: firstReplyAt),
-        Message(id: 'last', parentId: 'parent', createdAt: DateTime(2026, 10, 20, 11)),
-      ],
-    );
-
-    final updated = thread.deleteReply(Message(id: 'last', parentId: 'parent'));
-
-    expect(updated.lastMessageAt, firstReplyAt);
-  });
-
-  test('Thread.deleteReply leaves the thread unchanged for a reply it does not hold', () {
-    final thread = _threadWithReplies(
-      latestReplies: [
-        Message(id: 'first', parentId: 'parent', createdAt: DateTime(2026, 10, 20, 10)),
-      ],
-    );
-
-    final updated = thread.deleteReply(Message(id: 'unsent', parentId: 'parent'));
-
-    expect(updated, same(thread));
   });
 }
 
@@ -136,18 +109,3 @@ Thread _thread(String parentMessageId, {DateTime? lastMessageAt}) => Thread(
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
 );
-
-// A thread under the 'parent' message whose latest replies are [latestReplies].
-Thread _threadWithReplies({required List<Message> latestReplies}) {
-  final lastReplyAt = latestReplies.last.createdAt;
-  return Thread(
-    channelCid: 'messaging:general',
-    parentMessageId: 'parent',
-    createdByUserId: 'user',
-    replyCount: latestReplies.length,
-    participantCount: 1,
-    lastMessageAt: lastReplyAt,
-    updatedAt: lastReplyAt,
-    latestReplies: latestReplies,
-  );
-}

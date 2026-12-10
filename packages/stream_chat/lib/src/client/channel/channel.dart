@@ -1314,10 +1314,10 @@ class Channel {
     return _client.createDraft(draft, id!, type);
   }
 
-  /// Fetches the current user's draft in this channel, or in the thread of the
-  /// message with the id [parentId].
+  /// Fetches the current user's draft in this channel.
   ///
-  /// A channel or thread without a draft comes back as a failure.
+  /// With a [parentId], it fetches the draft in the thread of that message
+  /// instead. A channel or thread without a draft comes back as a failure.
   ///
   /// Throws a [StateError] if the channel is not initialized.
   Future<Result<GetDraftResponse>> getDraft({
@@ -1327,11 +1327,11 @@ class Channel {
     return _client.getDraft(id!, type, parentId: parentId);
   }
 
-  /// Deletes the current user's draft in this channel, or in the thread of the
-  /// message with the id [parentId].
+  /// Deletes the current user's draft in this channel.
   ///
-  /// The draft is removed from [state] right away, even if the request
-  /// fails. A channel or thread without a draft comes back as a failure.
+  /// With a [parentId], it deletes the draft in the thread of that message
+  /// instead. The draft is removed from [state] right away, even if the
+  /// request fails, and a missing draft comes back as a failure.
   ///
   /// Throws a [StateError] if the channel is not initialized.
   Future<Result<void>> deleteDraft({
@@ -1417,7 +1417,7 @@ class Channel {
     AttachmentFile file, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) {
     _checkInitialized();
     return _client.sendFile(
@@ -1426,7 +1426,7 @@ class Channel {
       type,
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,
-      extraData: extraData,
+      custom: custom,
     );
   }
 
@@ -1435,7 +1435,7 @@ class Channel {
     AttachmentFile file, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) {
     _checkInitialized();
     return _client.sendImage(
@@ -1444,7 +1444,7 @@ class Channel {
       type,
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,
-      extraData: extraData,
+      custom: custom,
     );
   }
 
@@ -1469,7 +1469,7 @@ class Channel {
   Future<Result<void>> deleteFile(
     String url, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) {
     _checkInitialized();
     return _client.deleteFile(
@@ -1477,7 +1477,7 @@ class Channel {
       id!,
       type,
       cancelToken: cancelToken,
-      extraData: extraData,
+      custom: custom,
     );
   }
 
@@ -1485,7 +1485,7 @@ class Channel {
   Future<Result<void>> deleteImage(
     String url, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) {
     _checkInitialized();
     return _client.deleteImage(
@@ -1493,7 +1493,7 @@ class Channel {
       id!,
       type,
       cancelToken: cancelToken,
-      extraData: extraData,
+      custom: custom,
     );
   }
 
@@ -2284,6 +2284,45 @@ class Channel {
     final response = await _client.translateMessage(messageId, language);
     state?.updateMessage(response.message);
     return response;
+  }
+
+  /// Transcribes the voice recordings in [message].
+  ///
+  /// {@macro transcribeMessage}
+  ///
+  /// When [message] is loaded in this channel, its recordings without a
+  /// transcript are pending until their transcripts arrive, and have none
+  /// again if the request fails.
+  Future<Result<TranscribeMessageResponse>> transcribeMessage(
+    Message message,
+  ) async {
+    final messageId = message.id;
+
+    const pending = AttachmentTranscript(status: .pending);
+    final attachments = message.attachments.map((it) {
+      if (it.type != .voiceRecording || it.voiceTranscript != null) return it;
+      return it.copyWith(voiceTranscript: pending);
+    });
+
+    final updatedMessage = message.copyWith(attachments: [...attachments]);
+
+    // Only a message already loaded in this channel is updated.
+    state?.updateMessage(updatedMessage, upsert: false);
+
+    final result = await _client.transcribeMessage(messageId);
+
+    result.onSuccess((response) {
+      final transcribed = response.message;
+      final isPending = transcribed.attachments.any(
+        (it) => it.voiceTranscript?.isPending ?? false,
+      );
+      // A pending result could overwrite a transcript that arrived first.
+      if (!isPending) state?.updateMessage(transcribed, upsert: false);
+    });
+    // Reset the message if the request fails.
+    result.onFailure((_, _) => state?.replaceMessage(message));
+
+    return result;
   }
 
   /// Creates a new channel.

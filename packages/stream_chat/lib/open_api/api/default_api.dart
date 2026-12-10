@@ -255,10 +255,18 @@ abstract interface class DefaultApi {
     @Path('vote_id') required String voteId,
   });
 
+  Future<Result<QueueResponse>> deleteQueue({
+    required String id,
+  }) => _deleteQueue(
+    id: id,
+    body: const <String, Object?>{},
+  );
+
   @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/moderation/queues/{id}/delete')
-  Future<Result<QueueResponse>> deleteQueue({
+  Future<Result<QueueResponse>> _deleteQueue({
     @Path('id') required String id,
+    @Body() required Map<String, Object?> body,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -910,18 +918,38 @@ abstract interface class DefaultApi {
     @Path('id') required String id,
   });
 
+  Future<Result<ShowChannelResponse>> showChannel({
+    required String type,
+    required String id,
+  }) => _showChannel(
+    type: type,
+    id: id,
+    body: const <String, Object?>{},
+  );
+
   @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/chat/channels/{type}/{id}/show')
-  Future<Result<ShowChannelResponse>> showChannel({
+  Future<Result<ShowChannelResponse>> _showChannel({
     @Path('type') required String type,
     @Path('id') required String id,
+    @Body() required Map<String, Object?> body,
   });
+
+  Future<Result<DurationResponse>> stopWatchingChannel({
+    required String type,
+    required String id,
+  }) => _stopWatchingChannel(
+    type: type,
+    id: id,
+    body: const <String, Object?>{},
+  );
 
   @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/chat/channels/{type}/{id}/stop-watching')
-  Future<Result<DurationResponse>> stopWatchingChannel({
+  Future<Result<DurationResponse>> _stopWatchingChannel({
     @Path('type') required String type,
     @Path('id') required String id,
+    @Body() required Map<String, Object?> body,
   });
 
   @UseCallAdapter(_ResultCallAdapter)
@@ -960,13 +988,30 @@ abstract interface class DefaultApi {
     @Body() TruncateChannelRequest? truncateChannelRequest,
   });
 
+  Future<Result<UnbanResponse>> unban({
+    required String targetUserId,
+    String? channelCid,
+    bool? removeFutureChannelsBan,
+    String? channelType,
+    String? feedFid,
+  }) => _unban(
+    targetUserId: targetUserId,
+    channelCid: channelCid,
+    removeFutureChannelsBan: removeFutureChannelsBan,
+    channelType: channelType,
+    feedFid: feedFid,
+    body: const <String, Object?>{},
+  );
+
   @UseCallAdapter(_ResultCallAdapter)
   @POST('/api/v2/moderation/unban')
-  Future<Result<UnbanResponse>> unban({
+  Future<Result<UnbanResponse>> _unban({
     @Query('target_user_id') required String targetUserId,
     @Query('channel_cid') String? channelCid,
     @Query('remove_future_channels_ban') bool? removeFutureChannelsBan,
     @Query('channel_type') String? channelType,
+    @Query('feed_fid') String? feedFid,
+    @Body() required Map<String, Object?> body,
   });
 
   @UseCallAdapter(_ResultCallAdapter)

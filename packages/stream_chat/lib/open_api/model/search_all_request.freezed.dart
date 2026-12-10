@@ -13,8 +13,10 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SearchAllRequest {
+  bool? get channelsMatchMemberNames;
   List<String>? get entities;
   int? get limit;
+  bool? get messagesIncludeMembers;
   Map<String, String>? get next;
   String? get query;
 
@@ -32,8 +34,15 @@ mixin _$SearchAllRequest {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SearchAllRequest &&
+            (identical(
+                  other.channelsMatchMemberNames,
+                  channelsMatchMemberNames,
+                ) ||
+                other.channelsMatchMemberNames == channelsMatchMemberNames) &&
             const DeepCollectionEquality().equals(other.entities, entities) &&
             (identical(other.limit, limit) || other.limit == limit) &&
+            (identical(other.messagesIncludeMembers, messagesIncludeMembers) ||
+                other.messagesIncludeMembers == messagesIncludeMembers) &&
             const DeepCollectionEquality().equals(other.next, next) &&
             (identical(other.query, query) || other.query == query));
   }
@@ -41,15 +50,17 @@ mixin _$SearchAllRequest {
   @override
   int get hashCode => Object.hash(
     runtimeType,
+    channelsMatchMemberNames,
     const DeepCollectionEquality().hash(entities),
     limit,
+    messagesIncludeMembers,
     const DeepCollectionEquality().hash(next),
     query,
   );
 
   @override
   String toString() {
-    return 'SearchAllRequest(entities: $entities, limit: $limit, next: $next, query: $query)';
+    return 'SearchAllRequest(channelsMatchMemberNames: $channelsMatchMemberNames, entities: $entities, limit: $limit, messagesIncludeMembers: $messagesIncludeMembers, next: $next, query: $query)';
   }
 }
 
@@ -61,8 +72,10 @@ abstract mixin class $SearchAllRequestCopyWith<$Res> {
   ) = _$SearchAllRequestCopyWithImpl;
   @useResult
   $Res call({
+    bool? channelsMatchMemberNames,
     List<String>? entities,
     int? limit,
+    bool? messagesIncludeMembers,
     Map<String, String>? next,
     String? query,
   });
@@ -80,13 +93,19 @@ class _$SearchAllRequestCopyWithImpl<$Res> implements $SearchAllRequestCopyWith<
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? channelsMatchMemberNames = freezed,
     Object? entities = freezed,
     Object? limit = freezed,
+    Object? messagesIncludeMembers = freezed,
     Object? next = freezed,
     Object? query = freezed,
   }) {
     return _then(
       SearchAllRequest(
+        channelsMatchMemberNames: freezed == channelsMatchMemberNames
+            ? _self.channelsMatchMemberNames
+            : channelsMatchMemberNames // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         entities: freezed == entities
             ? _self.entities
             : entities // ignore: cast_nullable_to_non_nullable
@@ -95,6 +114,10 @@ class _$SearchAllRequestCopyWithImpl<$Res> implements $SearchAllRequestCopyWith<
             ? _self.limit
             : limit // ignore: cast_nullable_to_non_nullable
                   as int?,
+        messagesIncludeMembers: freezed == messagesIncludeMembers
+            ? _self.messagesIncludeMembers
+            : messagesIncludeMembers // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         next: freezed == next
             ? _self.next
             : next // ignore: cast_nullable_to_non_nullable

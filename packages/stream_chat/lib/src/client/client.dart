@@ -104,6 +104,7 @@ import '../core/models/response/search_roles_response.dart';
 import '../core/models/response/search_user_groups_response.dart';
 import '../core/models/response/send_reaction_response.dart';
 import '../core/models/response/show_channel_response.dart';
+import '../core/models/response/transcribe_message_response.dart';
 import '../core/models/response/unblock_user_response.dart';
 import '../core/models/response/update_channel_partial_response.dart';
 import '../core/models/response/update_member_partial_response.dart';
@@ -1247,14 +1248,14 @@ class StreamChatClient {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.sendFile(
     file,
     channelId,
     channelType,
     onSendProgress: onSendProgress,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Uploads [image] to the channel [channelId] of type [channelType].
@@ -1266,14 +1267,14 @@ class StreamChatClient {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.sendImage(
     image,
     channelId,
     channelType,
     onSendProgress: onSendProgress,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Deletes the file at [url] from the channel [channelId] of type [channelType].
@@ -1282,13 +1283,13 @@ class StreamChatClient {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.deleteFile(
     url,
     channelId,
     channelType,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Deletes the image at [url] from the channel [channelId] of type [channelType].
@@ -1297,13 +1298,13 @@ class StreamChatClient {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) => _fileUploader.deleteImage(
     url,
     channelId,
     channelType,
     cancelToken: cancelToken,
-    extraData: extraData,
+    custom: custom,
   );
 
   /// Uploads [image] outside of any channel.
@@ -2205,8 +2206,24 @@ class StreamChatClient {
     language,
   );
 
-  /// Saves [draft] as the current user's draft in the channel with the id
-  /// [channelId] and type [channelType].
+  /// Transcribes the voice recordings in the message with [messageId].
+  ///
+  /// {@template transcribeMessage}
+  /// Completes before the transcripts are ready, which later arrive on each
+  /// recording's [Attachment.voiceTranscript]. Recordings that already have a
+  /// transcript, including a failed one, are skipped, and come back with it in
+  /// [TranscribeMessageResponse.message].
+  ///
+  /// Fails if voice transcription is not enabled for the app, or if the
+  /// message is not a regular message or reply with a voice recording.
+  /// {@endtemplate}
+  Future<Result<TranscribeMessageResponse>> transcribeMessage(
+    String messageId,
+  ) {
+    return _messagesRepository.transcribeMessage(messageId);
+  }
+
+  /// Saves [draft] as the current user's draft in channel [channelId].
   ///
   /// It replaces the draft the user already has there, or in the thread of the
   /// message [DraftMessage.parentId] names.
@@ -2216,8 +2233,7 @@ class StreamChatClient {
     String channelType,
   ) => _messagesRepository.createDraft(channelId, channelType, draft);
 
-  /// Fetches the current user's draft in the channel with the id [channelId]
-  /// and type [channelType].
+  /// Fetches the current user's draft in channel [channelId].
   ///
   /// With a [parentId], it fetches the draft in the thread of that message
   /// instead. A channel or thread without a draft comes back as a failure.
@@ -2227,8 +2243,7 @@ class StreamChatClient {
     String? parentId,
   }) => _messagesRepository.getDraft(channelId, channelType, parentId: parentId);
 
-  /// Deletes the current user's draft in the channel with the id [channelId]
-  /// and type [channelType].
+  /// Deletes the current user's draft in channel [channelId].
   ///
   /// With a [parentId], it deletes the draft in the thread of that message
   /// instead. A channel or thread without a draft comes back as a failure.
@@ -2238,20 +2253,25 @@ class StreamChatClient {
     String? parentId,
   }) => _messagesRepository.deleteDraft(channelId, channelType, parentId: parentId);
 
-  /// Fetches one page of the current user's drafts matching [filter], ordered
-  /// by [sort].
+  /// Fetches one page of the current user's drafts.
   ///
-  /// Up to [limit] drafts are returned. The next page is fetched by passing a
-  /// response's [QueryDraftsResponse.next] as [next], and the previous page by
-  /// passing its [QueryDraftsResponse.prev] as [prev]. At most one of [next]
-  /// and [prev] may be given.
+  /// Up to [limit] drafts matching [filter] are returned, ordered by [sort].
+  /// The next page is fetched by passing a response's
+  /// [QueryDraftsResponse.next] as [next], and the previous one by passing its
+  /// [QueryDraftsResponse.prev] as [prev]. At most one of the two may be given.
   Future<Result<QueryDraftsResponse>> queryDrafts({
     DraftFilter? filter,
     List<DraftSort>? sort,
     int? limit,
     String? next,
     String? prev,
-  }) => _messagesRepository.queryDrafts(filter: filter, sort: sort, limit: limit, next: next, prev: prev);
+  }) => _messagesRepository.queryDrafts(
+    filter: filter,
+    sort: sort,
+    limit: limit,
+    next: next,
+    prev: prev,
+  );
 
   /// Retrieves all the active live locations of the current user.
   Future<GetActiveLiveLocationsResponse> getActiveLiveLocations() async {
@@ -2376,15 +2396,16 @@ class StreamChatClient {
   /// only needed to pick up changes made during an active session.
   Future<Result<AppSettingsResponse>> getAppSettings() => _appSettingsManager.refresh();
 
-  /// Fetches one page of the current user's threads matching [filter], ordered
-  /// by [sort].
+  /// Fetches one page of the current user's threads.
   ///
-  /// Up to [limit] threads are returned, and [options] decides how much of each
-  /// thread they carry and whether the current user starts watching them. The
-  /// next page is fetched by passing a response's [QueryThreadsResponse.next]
-  /// as [next], and the previous page by passing its
-  /// [QueryThreadsResponse.prev] as [prev]. At most one of [next] and [prev]
-  /// may be given.
+  /// Up to [limit] threads matching [filter] are returned, ordered by [sort],
+  /// and [options] decides how much of each they carry and whether the current
+  /// user starts watching them.
+  ///
+  /// The next page is fetched by passing a response's
+  /// [QueryThreadsResponse.next] as [next], and the previous one by passing
+  /// its [QueryThreadsResponse.prev] as [prev]. At most one of the two may be
+  /// given.
   Future<Result<QueryThreadsResponse>> queryThreads({
     ThreadFilter? filter,
     List<ThreadSort>? sort,

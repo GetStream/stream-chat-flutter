@@ -583,7 +583,7 @@ void _stubImageUpload(
       any(),
       onSendProgress: any(named: 'onSendProgress'),
       cancelToken: any(named: 'cancelToken'),
-      extraData: any(named: 'extraData'),
+      custom: any(named: 'custom'),
     ),
   ).thenAnswer((invocation) => runSafely(() => answer(invocation)));
 }

@@ -18,11 +18,17 @@ part 'search_all_request.freezed.dart';
 @JsonSerializable()
 class SearchAllRequest with _$SearchAllRequest {
   const SearchAllRequest({
+    this.channelsMatchMemberNames,
     this.entities,
     this.limit,
+    this.messagesIncludeMembers,
     this.next,
     this.query,
   });
+
+  @override
+  @JsonKey(name: 'channels_match_member_names')
+  final bool? channelsMatchMemberNames;
 
   @override
   @JsonKey(name: 'entities')
@@ -31,6 +37,10 @@ class SearchAllRequest with _$SearchAllRequest {
   @override
   @JsonKey(name: 'limit')
   final int? limit;
+
+  @override
+  @JsonKey(name: 'messages_include_members')
+  final bool? messagesIncludeMembers;
 
   @override
   @JsonKey(name: 'next')

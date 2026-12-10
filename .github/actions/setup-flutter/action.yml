@@ -7,9 +7,12 @@ description: >
 
 inputs:
   flutter-version:
-    description: 'Flutter version to install. Empty selects the newest on the channel.'
+    description: >-
+      Flutter version to install. Empty selects the newest on the channel.
+      Pinned, so a Flutter release lands in its own pull request, with its own
+      size report, instead of in whichever runs next.
     required: false
-    default: '3.x'
+    default: '3.50.1'
   channel:
     description: 'Flutter release channel'
     required: false

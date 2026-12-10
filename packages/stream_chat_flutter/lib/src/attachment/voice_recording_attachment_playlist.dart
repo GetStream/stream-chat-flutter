@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
 import '../audio/audio_playlist_controller.dart';
+import '../audio/audio_playlist_state.dart';
 import '../utils/playback_start_tracker.dart';
 
 /// Signature for decorating each voice recording item in a playlist.
@@ -125,7 +126,8 @@ class StreamVoiceRecordingAttachmentPlaylist extends StatefulWidget {
 
 class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceRecordingAttachmentPlaylist>
     with WidgetsBindingObserver {
-  late final _playbackTracker = PlaybackStartTracker<Attachment>(
+  // Tracks the playing index, which stays put when its attachment updates.
+  late final _playbackTracker = PlaybackStartTracker<int>(
     onStarted: _handlePlaybackStarted,
   );
 
@@ -165,24 +167,32 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
   void _handlePlaylistChanged() {
     if (!mounted) return;
 
-    final playing = _controller.value.tracks.firstWhereOrNull((it) => it.state.isPlaying);
-    // Each track is keyed by the attachment it plays.
-    final attachment = playing?.key;
+    final tracks = _controller.value.tracks;
+    final index = tracks.indexWhere((it) => it.state.isPlaying);
     _playbackTracker.handleUpdate(
-      playing: attachment is Attachment ? attachment : null,
-      position: playing?.position ?? Duration.zero,
+      playing: index == -1 ? null : index,
+      position: index == -1 ? Duration.zero : tracks[index].position,
     );
   }
 
-  void _handlePlaybackStarted(Attachment attachment) {
+  void _handlePlaybackStarted(int index) {
     final onPlaybackStarted = widget.onPlaybackStarted;
     if (onPlaybackStarted == null) return;
+
+    final attachment = _attachmentOf(_controller.value.tracks[index]);
+    if (attachment == null) return;
 
     final details = AttachmentPlaybackStartedDetails(
       message: widget.message,
       attachment: attachment,
     );
     onPlaybackStarted(details);
+  }
+
+  // Each track is keyed by the attachment it plays.
+  Attachment? _attachmentOf(PlaylistTrack track) {
+    final key = track.key;
+    return key is Attachment ? key : null;
   }
 
   @override
@@ -216,8 +226,11 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
 
               final track = state.tracks[index];
 
+              final attachment = _attachmentOf(track);
               final child = StreamVoiceRecordingAttachment(
                 track: track,
+                transcript: attachment?.voiceTranscript,
+                onTranscribe: attachment != null ? _transcribeCallback(attachment) : null,
                 speed: state.speed,
                 showTitle: false,
                 title: widget.voiceRecordingTitle,
@@ -257,5 +270,33 @@ class _StreamVoiceRecordingAttachmentPlaylistState extends State<StreamVoiceReco
         );
       },
     );
+  }
+
+  // Asking for a transcript is offered only for a sent recording without one,
+  // to a user who may ask.
+  VoidCallback? _transcribeCallback(Attachment recording) {
+    if (recording.voiceTranscript != null) return null;
+
+    final channel = StreamChannel.maybeOf(context)?.channel;
+    if (channel == null || channel.state == null) return null;
+    if (!channel.canTranscribeVoiceMessage) return null;
+
+    final message = widget.message;
+    if (!message.state.isCompleted) return null;
+    if (!<MessageType>[.regular, .reply].contains(message.type)) return null;
+    if (!recording.uploadState.isSuccess) return null;
+
+    return () => _transcribe(channel, message);
+  }
+
+  Future<void> _transcribe(Channel channel, Message message) async {
+    final result = await channel.transcribeMessage(message);
+    result.onFailure((_, _) {
+      if (!mounted) return;
+
+      final messenger = StreamSnackbarMessenger.maybeOf(context);
+      final error = context.translations.transcribeVoiceMessageError;
+      messenger?.show(StreamSnackbar(message: Text(error), variant: .error));
+    });
   }
 }
