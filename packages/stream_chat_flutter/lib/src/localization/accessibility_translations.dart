@@ -38,9 +38,10 @@ abstract class AccessibilityTranslations {
   /// Subclasses forward the locale via `super.localeName` in their constructor.
   const AccessibilityTranslations({required this.localeName});
 
-  /// The BCP-47 locale name this translation instance targets (e.g. `'en'`,
-  /// `'de'`, `'fr'`). Used to bind [Intl.withLocale] / [DateFormat] to the
-  /// correct locale when formatting dates and durations for screen readers.
+  /// The BCP-47 locale name of this translation, such as `'de'`.
+  ///
+  /// Only the strings a subclass overrides can format for it; the inherited
+  /// defaults always format as US English.
   final String localeName;
 
   /// The tooltip for the send button in a [StreamMessageComposer].

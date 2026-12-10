@@ -118,11 +118,10 @@ abstract class GlobalStreamChatLocalizations extends StreamChatLocalizations {
   /// strings for the given `localeName`.
   const GlobalStreamChatLocalizations({required this.localeName});
 
-  /// The BCP-47 locale name this translation instance targets
-  /// (e.g. `'en'`, `'de'`, `'fr'`).
+  /// The BCP-47 locale name of this translation, such as `'de'`.
   ///
-  /// Formats only the strings a subclass overrides; the inherited defaults
-  /// always format as US English.
+  /// Only the strings a subclass overrides can format for it; the inherited
+  /// defaults always format as US English.
   final String localeName;
 
   // The time of [dateTime], in 24-hour format with [use24HourFormat].

@@ -18,8 +18,9 @@ void main() {
       _flutterSource('accessibility_translations.dart'),
       'AccessibilityTranslations',
     );
+  });
 
-    // Guards against the parser silently matching nothing.
+  test('reads the declared strings from the stream_chat_flutter source', () {
     expect(strings, contains('launchUrlError'));
     expect(accessibilityStrings, contains('sendMessageTooltip'));
   });

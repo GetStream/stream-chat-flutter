@@ -19,8 +19,8 @@ class _NnStreamChatLocalizationsDelegate extends LocalizationsDelegate<StreamCha
 /// A custom set of localizations for the 'nn' locale.
 ///
 /// Only [launchUrlError] is translated in this example. Every other string,
-/// including any added in a later release, uses the US English default.
-/// Override [accessibility] to translate the screen-reader strings too.
+/// including any added in a later release, uses the US English default. To
+/// translate the screen-reader strings too, consider overriding [accessibility].
 class NnStreamChatLocalizations extends GlobalStreamChatLocalizations {
   /// Create an instance of the translation bundle for Norwegian Nynorsk.
   const NnStreamChatLocalizations({super.localeName = 'nn'});

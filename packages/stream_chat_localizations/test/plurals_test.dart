@@ -10,6 +10,7 @@ final _strings = <String, String Function(StreamChatLocalizations l10n, int n)>{
   'membersCountText': (l10n, n) => l10n.membersCountText(n),
   'attachmentLimitExceedError': (l10n, n) => l10n.attachmentLimitExceedError(n),
   'pollQuestionValidationError': (l10n, n) => l10n.pollQuestionValidationError(-1, (min: n, max: null)) ?? '',
+  'pollQuestionMaxLengthError': (l10n, n) => l10n.pollQuestionValidationError(n + 1, (min: null, max: n)) ?? '',
   'voteCountLabel': (l10n, n) => l10n.voteCountLabel(count: n),
   'totalVoteCountLabel': (l10n, n) => l10n.totalVoteCountLabel(count: n),
   'newThreadsLabel': (l10n, n) => l10n.newThreadsLabel(count: n),
@@ -22,10 +23,29 @@ final _strings = <String, String Function(StreamChatLocalizations l10n, int n)>{
   'slowModeTooltip': (l10n, n) => l10n.accessibility.slowModeTooltip(seconds: n),
 };
 
+const _allButPoll = [
+  'threadReplyCountText',
+  'threadSeparatorText',
+  'resultCountText',
+  'membersCountText',
+  'attachmentLimitExceedError',
+  'voteCountLabel',
+  'totalVoteCountLabel',
+  'newThreadsLabel',
+  'filesAttachmentCountText',
+  'photosAttachmentCountText',
+  'videosAttachmentCountText',
+  'reactionsCountText',
+  'scheduleUserLimitReachedError',
+  'scheduledMessagesLimitText',
+  'slowModeTooltip',
+];
+const _all = [..._allButPoll, 'pollQuestionValidationError', 'pollQuestionMaxLengthError'];
+
 // The strings each locale inflects for a count of one.
 const _inflected = <String, List<String>>{
   'ca': _all,
-  'de': [..._allButPoll],
+  'de': _allButPoll,
   'es': _all,
   'fr': _all,
   'hi': [
@@ -42,6 +62,7 @@ const _inflected = <String, List<String>>{
     'resultCountText',
     'membersCountText',
     'pollQuestionValidationError',
+    'pollQuestionMaxLengthError',
     'voteCountLabel',
     'totalVoteCountLabel',
     'newThreadsLabel',
@@ -70,25 +91,6 @@ const _inflected = <String, List<String>>{
   'pt': _all,
 };
 
-const _allButPoll = [
-  'threadReplyCountText',
-  'threadSeparatorText',
-  'resultCountText',
-  'membersCountText',
-  'attachmentLimitExceedError',
-  'voteCountLabel',
-  'totalVoteCountLabel',
-  'newThreadsLabel',
-  'filesAttachmentCountText',
-  'photosAttachmentCountText',
-  'videosAttachmentCountText',
-  'reactionsCountText',
-  'scheduleUserLimitReachedError',
-  'scheduledMessagesLimitText',
-  'slowModeTooltip',
-];
-const _all = [..._allButPoll, 'pollQuestionValidationError'];
-
 // French reads a count of zero in the singular; the others in the plural.
 const _singularZero = {'fr'};
 
@@ -105,13 +107,15 @@ void main() {
       });
 
       for (final name in names) {
+        final zeroForm = _singularZero.contains(language) ? 'singular' : 'plural';
+
         test('$name uses a distinct singular for one', () {
           final counted = _strings[name]!;
 
           expect(_form(counted(l10n, 1), 1), isNot(_form(counted(l10n, 2), 2)));
         });
 
-        test('$name uses the expected form for zero', () {
+        test('$name uses the $zeroForm for zero', () {
           final counted = _strings[name]!;
           final reference = _singularZero.contains(language) ? 1 : 2;
 

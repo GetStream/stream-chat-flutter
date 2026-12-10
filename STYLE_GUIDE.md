@@ -1629,7 +1629,9 @@ extends `StreamChatLocalizations`. To add one:
    `packages/stream_chat_localizations/lib/src/stream_chat_localizations_*.dart`
    except English, which uses the default. `test/completeness_test.dart` fails
    for a locale that misses one.
-3. Read it in the widget via `context.translations.newString`.
+3. Write a counted string with `Intl.plural`, and list it in
+   `test/plurals_test.dart` for every locale that inflects it.
+4. Read it in the widget via `context.translations.newString`.
 
 Do not hardcode English strings in widgets — even when the string is a `Tooltip` label,
 route it through `StreamChatLocalizations`.

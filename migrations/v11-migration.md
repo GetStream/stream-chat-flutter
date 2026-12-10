@@ -388,6 +388,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | — | `ChatPersistenceClient.settleInterruptedRequests()` | `added` | Abstract: a custom persistence client must implement it |
 | — | `OutgoingState.partialUpdating` / `MessageState.partialUpdating(...)` | `added` | The state of a partial update, such as a pin, while it runs. An exhaustive `switch` over `OutgoingState` needs the new case |
 | `OutgoingState.when(sending: () => …, updating: () => …)` | `when(sending: (skipPush, skipEnrichUrl) => …, updating: (skipPush, skipEnrichUrl) => …, partialUpdating: (set, unset, skipEnrichUrl) => …)` | `retyped` | Also `whenOrNull` and `maybeWhen`; `map`, `mapOrNull` and `maybeMap` take a `partialUpdating` callback |
+| `unreadMessagesSeparatorText()` (override) | `unreadMessagesSeparatorLabel({required int count})` | `retyped` | The old method is no longer shown, so a class overriding only it shows the English "5 unread messages" |
 | _(more added per feature as PRs land)_ | | | |
 
 ---
@@ -1612,10 +1613,10 @@ options their requests were made with. `MessageState.settled` gives the failed s
 
 **Every string has a US English default.** A class that extends `StreamChatLocalizations` or
 `GlobalStreamChatLocalizations` overrides only the strings it translates; the rest, including strings added in later
-releases, show in US English. Screen-reader strings come from `accessibility`, so override it too. A class that
+releases, show in US English. To translate the screen-reader strings as well, override `accessibility`. A class that
 implements `StreamChatLocalizations` still has to add every string, so extend it instead.
 
-**The unread separator no longer falls back to `unreadMessagesSeparatorText`.** That method is no longer shown, so a
+**The unread separator no longer falls back to `unreadMessagesSeparatorText`.** Its text is no longer shown, so a
 class that overrides only it shows the counted English "5 unread messages".
 
 ```dart
@@ -1625,12 +1626,20 @@ String unreadMessagesSeparatorText() => 'Neue Nachrichten';
 
 // v11
 @override
-String unreadMessagesSeparatorLabel({required int count}) => '$count ungelesene Nachrichten';
+String unreadMessagesSeparatorLabel({required int count}) {
+  return Intl.plural(
+    count,
+    one: '$count ungelesene Nachricht',
+    other: '$count ungelesene Nachrichten',
+    locale: 'de',
+  );
+}
 ```
 
-**English formats dates as US English.** `StreamChatLocalizationsEn` formats the scheduled message dates as US English
-whatever its `localeName`, so `StreamChatLocalizationsEn(localeName: 'en_GB')` shows "Mon, Jan 15". Override those
-strings to format them for another English locale.
+**`StreamChatLocalizationsEn` formats dates as US English.** `scheduledMessageSendAtText`,
+`scheduledMessageScheduledForText`, `scheduleTomorrowText` and `scheduleWeekdayText` format as US English whatever its
+`localeName`, so `StreamChatLocalizationsEn(localeName: 'en_GB')` shows "Mon, Jan 15". Override them to format for
+another English locale.
 
 > **Why:** an abstract string broke every custom language each time the SDK added one. Defaults make an added string
 > safe and leave one English copy to maintain.

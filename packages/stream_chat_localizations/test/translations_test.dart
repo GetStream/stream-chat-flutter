@@ -232,8 +232,6 @@ void main() {
       expect(localizations.toggleBlockUnblockUserText(isBlocked: true), isNotNull);
       expect(localizations.toggleBlockUnblockUserText(isBlocked: false), isNotNull);
       expect(localizations.viewLibrary, isNotNull);
-      // ignore: deprecated_member_use
-      expect(localizations.unreadMessagesSeparatorText(), isNotNull);
       expect(localizations.enableFileAccessMessage, isNotNull);
       expect(localizations.allowFileAccessMessage, isNotNull);
       expect(localizations.unreadCountIndicatorLabel(unreadCount: 2), isNotNull);

@@ -174,9 +174,7 @@ abstract class Translations {
     );
   }
 
-  /// The count-less unread separator text.
-  ///
-  /// No longer shown; kept so existing overrides compile.
+  /// The unread separator text without a count, which is no longer shown.
   @Deprecated('No longer shown. Override unreadMessagesSeparatorLabel instead.')
   String unreadMessagesSeparatorText() => 'New messages';
 

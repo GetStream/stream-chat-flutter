@@ -3,7 +3,7 @@
 🛑️ Breaking
 
 - A language that translated only `unreadMessagesSeparatorText` now shows the counted English separator until it overrides `unreadMessagesSeparatorLabel`.
-- `StreamChatLocalizationsEn` formats dates as US English whatever its `localeName`.
+- `StreamChatLocalizationsEn` formats scheduled message dates as US English whatever its `localeName`.
 
 🔄 Changed
 
