@@ -1,17 +1,22 @@
 ## Upcoming Beta
 
+🛑️ Breaking
+
+- A language that translated only `unreadMessagesSeparatorText` now shows the counted English separator until it overrides `unreadMessagesSeparatorLabel`.
+- `StreamChatLocalizationsEn` formats dates as US English whatever its `localeName`.
+
 🔄 Changed
 
 - A language extending `GlobalStreamChatLocalizations` can override only the strings it translates; the rest show in US English.
 - English now shows the full attachment limit message, such as "Attachment limit exceeded: it's not possible to add more than 10 attachments".
-- A language that translated only `unreadMessagesSeparatorText` now shows the counted English separator until it overrides `unreadMessagesSeparatorLabel`.
+- French counts of zero now read in the singular, such as "0 résultat".
 
 🐞 Fixed
 
 - Fixed counted strings in Catalan, German, Spanish, French, Hindi, Italian, Norwegian and Portuguese using the plural for one, such as "1 Ergebnisse".
 - Fixed the German attachment limit error, which said the file size was exceeded.
 - Fixed the French thread separator showing "Replies" instead of "Réponses".
-- Fixed the Spanish, French, Hindi, Italian and Portuguese attachment limit errors starting with a blank line.
+- Fixed the Spanish, French, Hindi, Italian and Portuguese attachment limit errors ending with a line break.
 
 ## Upcoming
 

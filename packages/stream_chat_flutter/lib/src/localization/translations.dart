@@ -174,9 +174,10 @@ abstract class Translations {
     );
   }
 
-  /// The text for showing the unread messages count
-  /// in the [StreamMessageListView]
-  @Deprecated('Use unreadMessagesSeparatorLabel instead. Will be removed in the next major version.')
+  /// The count-less unread separator text.
+  ///
+  /// No longer shown; kept so existing overrides compile.
+  @Deprecated('No longer shown. Override unreadMessagesSeparatorLabel instead.')
   String unreadMessagesSeparatorText() => 'New messages';
 
   /// The label for the unread messages separator, such as "5 unread messages".
@@ -453,7 +454,7 @@ abstract class Translations {
   /// The question asked while showing delete conversation dialog
   String get deleteConversationQuestion => 'Are you sure you want to delete this conversation?';
 
-  /// The label for "Stream Chat"
+  /// The title of the channel list header, such as "Chats".
   String get streamChatLabel => 'Chats';
 
   /// The text for showing searching for network

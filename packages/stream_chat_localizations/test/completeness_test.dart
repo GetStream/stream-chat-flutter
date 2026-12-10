@@ -18,6 +18,10 @@ void main() {
       _flutterSource('accessibility_translations.dart'),
       'AccessibilityTranslations',
     );
+
+    // Guards against the parser silently matching nothing.
+    expect(strings, contains('launchUrlError'));
+    expect(accessibilityStrings, contains('sendMessageTooltip'));
   });
 
   final translatedLanguages = kStreamChatSupportedLanguages.where((it) => it != 'en');

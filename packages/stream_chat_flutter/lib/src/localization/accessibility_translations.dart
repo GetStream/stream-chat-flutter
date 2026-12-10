@@ -62,7 +62,7 @@ abstract class AccessibilityTranslations {
       seconds,
       one: 'Slow mode: $seconds second',
       other: 'Slow mode: $seconds seconds',
-      locale: localeName,
+      locale: 'en',
     );
   }
 
@@ -362,7 +362,7 @@ abstract class AccessibilityTranslations {
       count,
       one: '$count unread message',
       other: '$count unread messages',
-      locale: localeName,
+      locale: 'en',
     );
   }
 
@@ -471,7 +471,7 @@ abstract class AccessibilityTranslations {
       count,
       one: '$count attachment added',
       other: '$count attachments added',
-      locale: localeName,
+      locale: 'en',
     );
   }
 
@@ -482,7 +482,7 @@ abstract class AccessibilityTranslations {
       count,
       one: '$count attachment removed',
       other: '$count attachments removed',
-      locale: localeName,
+      locale: 'en',
     );
   }
 
@@ -524,10 +524,10 @@ abstract class AccessibilityTranslations {
     final minutes = duration.inMinutes.remainder(60);
     final seconds = duration.inSeconds.remainder(60);
     final parts = <String>[
-      if (hours > 0) Intl.plural(hours, one: '$hours hour', other: '$hours hours', locale: localeName),
-      if (minutes > 0) Intl.plural(minutes, one: '$minutes minute', other: '$minutes minutes', locale: localeName),
+      if (hours > 0) Intl.plural(hours, one: '$hours hour', other: '$hours hours', locale: 'en'),
+      if (minutes > 0) Intl.plural(minutes, one: '$minutes minute', other: '$minutes minutes', locale: 'en'),
       if (seconds > 0 || (hours == 0 && minutes == 0))
-        Intl.plural(seconds, one: '$seconds second', other: '$seconds seconds', locale: localeName),
+        Intl.plural(seconds, one: '$seconds second', other: '$seconds seconds', locale: 'en'),
     ];
     return parts.join(', ');
   }

@@ -1617,8 +1617,8 @@ Every new public widget in `stream_chat_flutter` should:
 ## Localization
 
 Every string has a US English default on `Translations` (or
-`AccessibilityTranslations`), so a new string never breaks a customer's
-locale. To add one:
+`AccessibilityTranslations`), so a new string never breaks a customer class that
+extends `StreamChatLocalizations`. To add one:
 
 1. Add the member, **with its US English body**, to `Translations` in
    `packages/stream_chat_flutter/lib/src/localization/translations.dart`, or to
