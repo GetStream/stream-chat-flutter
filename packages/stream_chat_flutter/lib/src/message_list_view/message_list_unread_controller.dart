@@ -212,8 +212,9 @@ class MessageListUnreadController {
   // since the first time that gate is evaluated might already be the
   // user's first genuine arrival at the bottom, which would otherwise be
   // burned on capturing the baseline instead of acting on it. Cleared once
-  // a mark-read actually goes through, or once `isMarkedAsUnread` itself
-  // clears (so a future mark-unread starts its own fresh snapshot).
+  // a mark-read actually goes through, or once both `isMarkedAsUnread` and
+  // a soft unread mark seen while open have cleared (so a future mark-unread
+  // starts its own fresh snapshot).
   //
   // Holds visible item *indices* rather than full [ItemPosition]s: comparing
   // full positions would latch divergence on a sub-pixel edge change from an
@@ -266,10 +267,8 @@ class MessageListUnreadController {
   // having reached the boundary.
   bool _unreadFromManualMarkUnread = false;
 
-  // Whether a soft unread mark arrived while this list was open. It's gated
-  // like a manual mark-unread, so the open list doesn't undo it before the
-  // user scrolls. A channel that opens with the mark already set is marked
-  // read as usual.
+  // Whether a soft unread mark arrived while this list was open, which gates
+  // mark-read on the viewport moving, like a manual mark-unread.
   bool _softMarkedWhileOpen = false;
 
   // Previous value of `channel.state.softUnread`, so
@@ -469,6 +468,7 @@ class MessageListUnreadController {
       _markUnreadViewportSnapshot = visibleIndices.isEmpty ? null : visibleIndices;
       _markUnreadViewportDiverged = false;
       _softMarkedWhileOpen = true;
+      _lastMarkReadAttempt = null;
     } else if (!softUnread && _softMarkedWhileOpen) {
       _softMarkedWhileOpen = false;
       if (!isMarkedAsUnread) {
@@ -525,9 +525,9 @@ class MessageListUnreadController {
 
     // Snapshot the viewport (or check it against an existing snapshot for
     // divergence) the first time it's genuinely laid out while marked as
-    // unread, in case the channel simply mounted in that state rather than
-    // [handleCurrentUserReadChanged] observing a live transition to hook
-    // the snapshot on. Doing this here — on every non-empty layout, before
+    // unread, or soft-marked while open, in case the channel simply mounted
+    // in that state rather than [handleCurrentUserReadChanged] observing a
+    // live transition to hook the snapshot on. Doing this here — on every non-empty layout, before
     // checking anything else below — rather than lazily inside
     // [_maybeMarkMessagesAsRead], matters: that gate is only ever evaluated
     // when a mark-read could fire, which for a channel the user opens and
@@ -769,12 +769,12 @@ class MessageListUnreadController {
   //  3. The bottom has been seen — either it's visible now ([isAtBottom]),
   //     or it was visible earlier and the user has since scrolled away
   //     (`hasSeenLastMessage`).
-  //  4. If there's an active manual mark-unread (`isMarkedAsUnread`), the
-  //     viewport must genuinely differ from the one snapshotted when it
+  //  4. If there's an active manual mark-unread (`isMarkedAsUnread`) or a
+  //     soft unread mark that arrived while open (`_softMarkedWhileOpen`),
+  //     the viewport must genuinely differ from the one snapshotted when it
   //     was first observed (`_markUnreadViewportSnapshot`) — otherwise the
-  //     anchor being immediately "visible" again (it's usually the very
-  //     message just marked, with nothing yet scrolled) would undo the
-  //     user's action instantly.
+  //     list, already showing what was just marked, would undo the user's
+  //     action instantly.
   //  5. The unread divider's anchor has actually been seen or scrolled past
   //     (`hasSeenFirstUnreadMessage`) — trivially satisfied when there is
   //     no boundary to see in the first place: the channel opened fully
