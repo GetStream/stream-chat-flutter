@@ -8,6 +8,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:synchronized/synchronized.dart';
 
 import '../../../stream_chat.dart';
+import '../../core/util/member_predicates.dart';
 import '../attachment/attachment_uploader.dart';
 import '../attachment/message_attachment_uploader.dart';
 
@@ -224,6 +225,10 @@ class Channel {
     _checkInitialized();
     return state!.channelStateStream.map((cs) => cs.membership);
   }
+
+  // Whether the current user is a member of this channel and hasn't rejected
+  // an invite to it.
+  bool get _isActiveMember => membership?.isActive ?? false;
 
   /// Channel user creator.
   User? get createdBy {
@@ -1886,16 +1891,16 @@ class Channel {
     return res;
   }
 
-  /// Mark all messages as read.
+  /// Marks all messages in the channel as read.
   ///
-  /// Optionally provide a [messageId] if you want to mark channel as
-  /// read from a particular message onwards.
+  /// If [messageId] is given, only messages up to it are marked as read.
   ///
-  /// If [usesLocalUnreadCount] is `true` for this channel, this updates the
-  /// unread count locally, on-device, without making a network request. In
-  /// that case [messageId] is recorded as the read boundary but does **not**
-  /// narrow the count: the channel is always treated as fully read and the
-  /// count drops to zero. See [ChannelClientState.markReadLocally].
+  /// If [usesLocalUnreadCount] is `true` for this channel, or the current user
+  /// isn't a member of it or rejected an invite to it, this updates the unread
+  /// count locally, on-device, without making a network request. In that case
+  /// [messageId] is recorded as the read boundary but does **not** narrow the
+  /// count: the channel is always treated as fully read and the count drops to
+  /// zero. See [ChannelClientState.markReadLocally].
   Future<EmptyResponse> markRead({String? messageId}) async {
     _checkInitialized();
 
@@ -1909,6 +1914,11 @@ class Channel {
         'Cannot mark as read: Channel does not support read events. '
         'Enable read_events in your channel type configuration.',
       );
+    }
+
+    if (!_isActiveMember) {
+      state!.markReadLocally(messageId: messageId);
+      return EmptyResponse();
     }
 
     return _client.markChannelRead(id!, type, messageId: messageId);
@@ -1925,6 +1935,9 @@ class Channel {
   /// unread count locally, on-device, without making a network request. The
   /// message must be part of the locally-known messages ([Channel.messages])
   /// for the count to be recomputed.
+  ///
+  /// If the current user isn't a member of the channel, or rejected an invite
+  /// to it, this does nothing unless [usesLocalUnreadCount] is `true`.
   Future<EmptyResponse> markUnread(String messageId) async {
     _checkInitialized();
 
@@ -1960,6 +1973,8 @@ class Channel {
       );
     }
 
+    if (!_isActiveMember) return EmptyResponse();
+
     return _client.markChannelUnread(id!, type, messageId);
   }
 
@@ -1974,6 +1989,9 @@ class Channel {
   ///
   /// If [usesLocalUnreadCount] is `true` for this channel, this updates the
   /// unread count locally, on-device, without making a network request.
+  ///
+  /// If the current user isn't a member of the channel, or rejected an invite
+  /// to it, this does nothing unless [usesLocalUnreadCount] is `true`.
   Future<EmptyResponse> markUnreadByTimestamp(DateTime timestamp) async {
     _checkInitialized();
 
@@ -1998,10 +2016,15 @@ class Channel {
       );
     }
 
+    if (!_isActiveMember) return EmptyResponse();
+
     return _client.markChannelUnreadByTimestamp(id!, type, timestamp);
   }
 
-  /// Mark the thread with [threadId] in the channel as read.
+  /// Marks the thread [threadId] as read.
+  ///
+  /// Does nothing if the current user isn't a member of the channel, or
+  /// rejected an invite to it.
   Future<EmptyResponse> markThreadRead(String threadId) async {
     _checkInitialized();
 
@@ -2012,10 +2035,15 @@ class Channel {
       );
     }
 
+    if (!_isActiveMember) return EmptyResponse();
+
     return _client.markThreadRead(id!, type, threadId);
   }
 
-  /// Mark the thread with [threadId] in the channel as unread.
+  /// Marks the thread [threadId] as unread.
+  ///
+  /// Does nothing if the current user isn't a member of the channel, or
+  /// rejected an invite to it.
   Future<EmptyResponse> markThreadUnread(String threadId) async {
     _checkInitialized();
 
@@ -2025,6 +2053,8 @@ class Channel {
         'Enable read_events in your channel type configuration.',
       );
     }
+
+    if (!_isActiveMember) return EmptyResponse();
 
     return _client.markThreadUnread(id!, type, threadId);
   }

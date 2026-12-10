@@ -475,12 +475,17 @@ class ChannelStateMutations {
   }
 
   /// Appends the added [member] to the member list.
+  ///
+  /// If [member] is the current user, it also becomes the membership.
   void onMemberAdded(Member member) {
     final existingMembers = _state.channelState.members ?? [];
+    final currentUserId = _client.state.currentUser?.id;
+    final isCurrentUser = currentUserId != null && member.userId == currentUserId;
 
     _state.updateChannelState(
       _state.channelState.copyWith(
         members: [...existingMembers, member],
+        membership: isCurrentUser ? member : null,
       ),
     );
   }

@@ -271,6 +271,48 @@ void main() {
         },
       );
 
+      test('should return false when the current user is not a member', () {
+        final message = _createMessage();
+        final channel = _createChannel(client, hasReadEvents: true, isMember: false);
+
+        expect(MessageRules.canCountAsUnread(message, channel), isFalse);
+      });
+
+      test('should return false when the current user rejected an invite', () {
+        final message = _createMessage();
+        final membership = Member(
+          userId: 'current-user-id',
+          invited: true,
+          inviteRejectedAt: DateTime(2023, 1, 1),
+        );
+        final channel = _createChannel(client, hasReadEvents: true, membership: membership);
+
+        expect(MessageRules.canCountAsUnread(message, channel), isFalse);
+      });
+
+      test('should return true when the current user has a pending invite', () {
+        final message = _createMessage();
+        final membership = Member(userId: 'current-user-id', invited: true);
+        final channel = _createChannel(client, hasReadEvents: true, membership: membership);
+
+        expect(MessageRules.canCountAsUnread(message, channel), isTrue);
+      });
+
+      test(
+        'should return true for a non-member when local unread count tracking '
+        'owns the count',
+        () {
+          final localClient = _createMockClient(
+            currentUser: client.state.currentUser,
+            isLocalUnreadCountEnabled: true,
+          );
+          final message = _createMessage();
+          final channel = _createChannel(localClient, isMember: false);
+
+          expect(MessageRules.canCountAsUnread(message, channel), isTrue);
+        },
+      );
+
       test('should return false when channel is muted', () {
         final message = _createMessage();
         final originalUser = client.state.currentUser;
@@ -468,6 +510,25 @@ void main() {
 
       test('should return true for valid deliverable message', () {
         final message = _createMessage();
+
+        expect(MessageRules.canMarkAsDelivered(message, channel), isTrue);
+      });
+
+      test('should return false when the current user is not a member', () {
+        final message = _createMessage();
+        final channel = _createChannel(client, hasDeliveryEvents: true, isMember: false);
+
+        expect(MessageRules.canMarkAsDelivered(message, channel), isFalse);
+      });
+
+      test('should return true when the current user rejected an invite', () {
+        final message = _createMessage();
+        final membership = Member(
+          userId: 'current-user-id',
+          invited: true,
+          inviteRejectedAt: DateTime(2023, 1, 1),
+        );
+        final channel = _createChannel(client, hasDeliveryEvents: true, membership: membership);
 
         expect(MessageRules.canMarkAsDelivered(message, channel), isTrue);
       });
@@ -845,8 +906,11 @@ Channel _createChannel(
   List<ChannelCapability>? capabilities,
   List<MessageMarkType> markTypes = const [],
   List<Read>? reads,
+  bool isMember = true,
+  Member? membership,
 }) {
   final channelState = ChannelState(
+    membership: membership ?? (isMember ? Member(userId: 'current-user-id') : null),
     channel: ChannelModel(
       cid: cid,
       config: ChannelConfig(

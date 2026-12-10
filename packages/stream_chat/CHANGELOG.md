@@ -10,6 +10,7 @@
 - Fixed connecting with a `Token.development` token, or any token with padded segments, failing with `jose` 0.3.7 and later.
 - Fixed `StreamChatClient.setPushPreferences` and `StreamChatClient.updateLiveLocation` failing for a `disabledUntil` or `endAt` given in local time.
 - Fixed `Channel.truncate` and `StreamChatClient.truncateChannel` failing whenever `truncatedAt` is given.
+- Fixed the unread count going up and never clearing in channels the current user isn't a member of, such as for guest and anonymous users.
 
 ## 10.8.0
 

@@ -442,8 +442,8 @@ class ChannelClientState {
   /// Marks the channel as read locally, without making a network request.
   ///
   /// Used for channels that track unread counts locally (see
-  /// [Channel.usesLocalUnreadCount]), since the server rejects the mark-read
-  /// endpoint for channels that have read events disabled.
+  /// [Channel.usesLocalUnreadCount]) and for channels the current user isn't a
+  /// member of.
   ///
   /// [messageId] only sets the resulting [Read.lastReadMessageId]; it does not
   /// narrow which messages stay unread. The count always drops to zero and

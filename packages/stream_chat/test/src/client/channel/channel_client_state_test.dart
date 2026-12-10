@@ -2211,6 +2211,67 @@ void main() {
         expect(channel.state!.channelState.members?.map((m) => m.userId), ['new-member']);
       });
 
+      test('${EventType.memberAdded} for the current user sets the membership', () async {
+        final channelState = _generateChannelState(channelId, channelType, isMember: false);
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        final member = Member(userId: client.state.currentUser!.id);
+        client.addEvent(
+          Event(cid: channel.cid, type: EventType.memberAdded, member: member),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.membership, member);
+      });
+
+      test('${EventType.memberAdded} for another user keeps the membership', () async {
+        final membership = channel.membership;
+
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.memberAdded,
+            member: Member(userId: 'new-member'),
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.membership, membership);
+      });
+
+      test('a message after the current user joins counts as unread', () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          isMember: false,
+        );
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.memberAdded,
+            member: Member(userId: client.state.currentUser!.id),
+          ),
+        );
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.messageNew,
+            message: Message(
+              id: 'message-id',
+              user: User(id: 'other-user'),
+            ),
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.state!.unreadCount, 1);
+      });
+
       test('${EventType.memberRemoved} removes the member and its read state', () async {
         channel.state!.updateChannelState(
           channel.state!.channelState.copyWith(
@@ -6463,6 +6524,7 @@ ChannelState _generateChannelState(
   DateTime? lastMessageAt,
   List<ChannelCapability>? ownCapabilities,
   bool mockChannelConfig = false,
+  bool isMember = true,
 }) {
   ChannelConfig? config;
   if (mockChannelConfig) {
@@ -6477,7 +6539,10 @@ ChannelState _generateChannelState(
     ownCapabilities: ownCapabilities,
     lastMessageAt: lastMessageAt,
   );
-  return ChannelState(channel: channel);
+  return ChannelState(
+    channel: channel,
+    membership: isMember ? Member(userId: 'test-user-id') : null,
+  );
 }
 
 Logger _createLogger(String name) {
