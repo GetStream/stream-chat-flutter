@@ -2985,17 +2985,16 @@ class ClientState {
 
   // Emits a synthetic `location.expired` event for the expired [location].
   void _handleLocationExpired(Location location) {
-    final state = channels[location.channelCid]?.state;
-    final loaded = [
-      ...?state?.messages,
-      ...?state?.threads.values.flattened,
-      ...?state?.pinnedMessages,
-    ];
+    final lastUpdatedAt = DateTime.timestamp();
 
     final locationExpiredEvent = Event(
       type: EventType.locationExpired,
       cid: location.channelCid,
-      message: expiredLocationMessage(location, loaded),
+      message: Message(
+        id: location.messageId,
+        updatedAt: lastUpdatedAt,
+        sharedLocation: location.copyWith(updatedAt: lastUpdatedAt),
+      ),
     );
 
     _client.handleEvent(locationExpiredEvent);

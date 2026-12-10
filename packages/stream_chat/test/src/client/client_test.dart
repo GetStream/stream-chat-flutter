@@ -4482,35 +4482,6 @@ void main() {
         expect(expiredEvents, hasLength(1));
       });
 
-      test("an auto-expired live location's event carries the rest of its message", () async {
-        final expiredEvents = <Event>[];
-        final sub = client.on(EventType.locationExpired).listen(expiredEvents.add);
-        addTearDown(sub.cancel);
-
-        final location = Location(
-          channelCid: 'test-channel:123',
-          messageId: 'message-123',
-          userId: userId,
-          latitude: 40.7128,
-          longitude: -74.0060,
-          createdByDeviceId: 'device-1',
-          endAt: DateTime.now().add(const Duration(milliseconds: 100)),
-        );
-        final channel = Channel.fromState(
-          client,
-          ChannelState(
-            channel: ChannelModel(cid: 'test-channel:123'),
-            messages: [Message(id: 'message-123', replyCount: 2, sharedLocation: location)],
-          ),
-        );
-        client.state.addChannels({'test-channel:123': channel});
-        client.state.activeLiveLocations = [location];
-
-        await delay(300);
-
-        expect(expiredEvents.single.message?.replyCount, 2);
-      });
-
       test('should ignore location events for other users', () async {
         final location = Location(
           channelCid: 'test-channel:123',

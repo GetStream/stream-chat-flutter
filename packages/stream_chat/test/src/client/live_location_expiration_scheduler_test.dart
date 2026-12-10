@@ -1,6 +1,5 @@
 import 'package:stream_chat/src/client/live_location_expiration_scheduler.dart';
 import 'package:stream_chat/src/core/models/location.dart';
-import 'package:stream_chat/src/core/models/message.dart';
 import 'package:test/test.dart';
 
 import '../utils.dart';
@@ -131,28 +130,6 @@ void main() {
 
       await delay(300);
       expect(expired, isEmpty);
-    });
-  });
-
-  group('expiredLocationMessage', () {
-    test('keeps the rest of a loaded message', () {
-      final location = _location();
-      final loaded = Message(id: 'msg1', text: 'here', replyCount: 2, sharedLocation: location);
-
-      final message = expiredLocationMessage(location, [loaded]);
-
-      expect(message.text, 'here');
-      expect(message.replyCount, 2);
-    });
-
-    test('rebuilds a message not loaded from its location', () {
-      final location = _location();
-
-      final message = expiredLocationMessage(location, const []);
-
-      expect(message.id, 'msg1');
-      expect(message.text, isNull);
-      expect(message.createdAt, location.createdAt);
     });
   });
 }

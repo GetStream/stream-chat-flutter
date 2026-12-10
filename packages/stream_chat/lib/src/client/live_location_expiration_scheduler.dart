@@ -1,9 +1,6 @@
 import 'dart:async';
 
-import 'package:collection/collection.dart';
-
 import '../core/models/location.dart';
-import '../core/models/message.dart';
 
 /// {@template liveLocationExpirationScheduler}
 /// Schedules a one-shot [Timer] per live [Location] that fires once at the
@@ -124,20 +121,4 @@ class _ScheduledExpiration {
 
   Location location;
   Timer timer;
-}
-
-/// The message in [loaded] that shares the expired [location].
-///
-/// A message missing from [loaded] is rebuilt from [location] alone.
-Message expiredLocationMessage(Location location, Iterable<Message> loaded) {
-  final expired = location.copyWith(updatedAt: DateTime.timestamp());
-
-  final message = loaded.firstWhereOrNull((it) => it.id == location.messageId);
-  if (message != null) return message.copyWith(sharedLocation: expired);
-
-  return Message(
-    id: location.messageId,
-    createdAt: location.createdAt,
-    sharedLocation: expired,
-  );
 }

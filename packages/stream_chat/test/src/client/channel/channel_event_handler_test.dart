@@ -858,28 +858,54 @@ void main() {
       verifyNever(() => mutations.onLocationShared(any()));
     });
 
-    test('location.updated applies the whole message', () {
+    test('a local location.updated delegates the location', () {
+      final message = Message(id: 'message-id', sharedLocation: location);
+      final event = Event(type: EventType.locationUpdated, message: message, isLocal: true);
+
+      handler.handleEvent(event);
+
+      verify(() => mutations.onLocationUpdated(location)).called(1);
+    });
+
+    test('a local location.expired delegates the location', () {
+      final message = Message(id: 'message-id', sharedLocation: location);
+      final event = Event(type: EventType.locationExpired, message: message, isLocal: true);
+
+      handler.handleEvent(event);
+
+      verify(() => mutations.onLocationExpired(location)).called(1);
+    });
+
+    test('a location.updated from the server applies the whole message', () {
       final message = Message(id: 'message-id', replyCount: 3, sharedLocation: location);
-      final event = Event(type: EventType.locationUpdated, message: message);
+      final event = Event(type: EventType.locationUpdated, message: message, isLocal: false);
 
       handler.handleEvent(event);
 
       verify(() => mutations.onMessageUpdated(message)).called(1);
+      verifyNever(() => mutations.onLocationUpdated(any()));
     });
 
-    test('location.expired applies the whole message', () {
+    test('a location.expired from the server applies the whole message', () {
       final message = Message(id: 'message-id', replyCount: 3, sharedLocation: location);
-      final event = Event(type: EventType.locationExpired, message: message);
+      final event = Event(type: EventType.locationExpired, message: message, isLocal: false);
 
       handler.handleEvent(event);
 
       verify(() => mutations.onMessageUpdated(message)).called(1);
+      verifyNever(() => mutations.onLocationExpired(any()));
     });
 
-    test('location.updated ignores events without a message', () {
+    test('location.updated ignores events without a location', () {
       handler.handleEvent(Event(type: EventType.locationUpdated));
 
-      verifyNever(() => mutations.onMessageUpdated(any()));
+      verifyNever(() => mutations.onLocationUpdated(any()));
+    });
+
+    test('location.expired ignores events without a location', () {
+      handler.handleEvent(Event(type: EventType.locationExpired));
+
+      verifyNever(() => mutations.onLocationExpired(any()));
     });
   });
 
