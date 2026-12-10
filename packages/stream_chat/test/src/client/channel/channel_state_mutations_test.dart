@@ -933,56 +933,5 @@ void main() {
 
       verify(() => state.addNewMessage(message)).called(1);
     });
-
-    test('onLocationUpdated applies the location to the message sharing it', () {
-      final message = Message(id: 'message-id', sharedLocation: createLocation());
-      when(() => state.messages).thenReturn([message]);
-      when(() => state.threads).thenReturn(const {});
-
-      final updatedLocation = createLocation(latitude: 42);
-      mutations.onLocationUpdated(updatedLocation);
-
-      final captured = verify(() => state.updateMessage(captureAny())).captured.single as Message;
-      expect(captured.sharedLocation, updatedLocation);
-    });
-
-    test('onLocationUpdated finds the message in a thread', () {
-      final message = Message(id: 'message-id', parentId: 'parent-id', sharedLocation: createLocation());
-      when(() => state.messages).thenReturn([]);
-      when(() => state.threads).thenReturn({
-        'parent-id': [message],
-      });
-
-      mutations.onLocationUpdated(createLocation(latitude: 42));
-
-      verify(() => state.updateMessage(any())).called(1);
-    });
-
-    test('onLocationUpdated ignores locations without a message id', () {
-      mutations.onLocationUpdated(createLocation(messageId: null));
-
-      verifyNever(() => state.updateMessage(any()));
-    });
-
-    test('onLocationUpdated ignores locations of unknown messages', () {
-      when(() => state.messages).thenReturn([]);
-      when(() => state.threads).thenReturn(const {});
-
-      mutations.onLocationUpdated(createLocation());
-
-      verifyNever(() => state.updateMessage(any()));
-    });
-
-    test('onLocationExpired applies the expired location', () {
-      final message = Message(id: 'message-id', sharedLocation: createLocation());
-      when(() => state.messages).thenReturn([message]);
-      when(() => state.threads).thenReturn(const {});
-
-      final expiredLocation = createLocation(latitude: 42);
-      mutations.onLocationExpired(expiredLocation);
-
-      final captured = verify(() => state.updateMessage(captureAny())).captured.single as Message;
-      expect(captured.sharedLocation, expiredLocation);
-    });
   });
 }

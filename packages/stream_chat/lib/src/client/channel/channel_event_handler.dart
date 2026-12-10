@@ -157,9 +157,8 @@ class ChannelEventHandler {
       case EventType.locationShared:
         _onLocationShared(event);
       case EventType.locationUpdated:
-        _onLocationUpdated(event);
       case EventType.locationExpired:
-        _onLocationExpired(event);
+        _onMessageUpdated(event);
       // channel push preference events
       case EventType.channelPushPreferenceUpdated:
         _onChannelPushPreferenceUpdated(event);
@@ -496,26 +495,6 @@ class ChannelEventHandler {
     if (message == null || message.sharedLocation == null) return;
 
     return _mutations.onLocationShared(message);
-  }
-
-  void _onLocationUpdated(Event event) {
-    // A local event carries only the location, not the whole message.
-    if (!event.isLocal) return _onMessageUpdated(event);
-
-    final location = event.message?.sharedLocation;
-    if (location == null) return;
-
-    return _mutations.onLocationUpdated(location);
-  }
-
-  void _onLocationExpired(Event event) {
-    // A local event carries only the location, not the whole message.
-    if (!event.isLocal) return _onMessageUpdated(event);
-
-    final location = event.message?.sharedLocation;
-    if (location == null) return;
-
-    return _mutations.onLocationExpired(location);
   }
 
   void _onChannelPushPreferenceUpdated(Event event) {

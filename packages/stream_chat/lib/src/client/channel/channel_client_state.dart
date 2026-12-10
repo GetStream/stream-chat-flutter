@@ -843,16 +843,12 @@ class ChannelClientState {
     final currentUserId = _channel.client.state.currentUser?.id;
     if (currentUserId == null || location.userId == currentUserId) return;
 
-    final lastUpdatedAt = DateTime.timestamp();
+    final loaded = [...messages, ...threads.values.flattened, ...pinnedMessages];
 
     final locationExpiredEvent = Event(
       type: EventType.locationExpired,
       cid: location.channelCid,
-      message: Message(
-        id: location.messageId,
-        updatedAt: lastUpdatedAt,
-        sharedLocation: location.copyWith(updatedAt: lastUpdatedAt),
-      ),
+      message: expiredLocationMessage(location, loaded),
     );
 
     _channel.client.handleEvent(locationExpiredEvent);

@@ -581,44 +581,8 @@ class ChannelStateMutations {
   /// Removes the deleted [reminder].
   void onReminderDeleted(MessageReminder reminder) => _state.deleteReminder(reminder);
 
-  Message? _findLocationMessage(String id) {
-    final message = _state.messages.firstWhereOrNull((it) {
-      return it.sharedLocation?.messageId == id;
-    });
-
-    if (message != null) return message;
-
-    return _state.threads.values.flattened.firstWhereOrNull((it) {
-      return it.sharedLocation?.messageId == id;
-    });
-  }
-
   /// Adds the [message] sharing a live location.
   void onLocationShared(Message message) => _state.addNewMessage(message);
-
-  /// Applies the updated [location] to the message sharing it.
-  void onLocationUpdated(Location location) {
-    final messageId = location.messageId;
-    if (messageId == null) return;
-
-    final oldMessage = _findLocationMessage(messageId);
-    if (oldMessage == null) return;
-
-    final updatedMessage = oldMessage.copyWith(sharedLocation: location);
-    return _state.updateMessage(updatedMessage);
-  }
-
-  /// Applies the expired [location] to the message sharing it.
-  void onLocationExpired(Location location) {
-    final messageId = location.messageId;
-    if (messageId == null) return;
-
-    final oldMessage = _findLocationMessage(messageId);
-    if (oldMessage == null) return;
-
-    final updatedMessage = oldMessage.copyWith(sharedLocation: location);
-    return _state.updateMessage(updatedMessage);
-  }
 
   /// Applies the updated channel [pushPreferences].
   void onChannelPushPreferenceUpdated(ChannelPushPreference pushPreferences) {
