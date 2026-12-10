@@ -2853,7 +2853,7 @@ class ClientState {
         // If a cid is provided, it means it's for a specific channel.
         if (event.cid != null) return;
 
-        // Update all channels' unread count to 0.
+        // Clear every channel's unread count and soft unread mark.
         for (final channel in channels.values) {
           channel.state?.unreadCount = 0;
           channel.state?.clearSoftUnread();

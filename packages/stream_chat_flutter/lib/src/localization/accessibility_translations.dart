@@ -328,7 +328,7 @@ abstract class AccessibilityTranslations {
 
   /// The screen-reader label for the unread dot on a channel list row.
   ///
-  /// Shown when the channel was marked unread without picking a message.
+  /// Announced when the channel was marked unread without picking a message.
   String get channelMarkedUnreadLabel;
 
   /// The tooltip for the save-poll button in a poll creator.

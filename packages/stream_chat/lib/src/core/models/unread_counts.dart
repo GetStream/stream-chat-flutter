@@ -27,7 +27,7 @@ class UnreadCountsChannel {
   /// Timestamp when the channel was last read by the user.
   final DateTime lastRead;
 
-  /// Whether the user marked the channel as unread without picking a message.
+  /// Whether the user marked the whole channel as unread.
   ///
   /// When `true`, [unreadCount] is `0`.
   @JsonKey(defaultValue: false)

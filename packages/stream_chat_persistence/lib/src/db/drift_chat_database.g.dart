@@ -10949,7 +10949,7 @@ class ReadEntity extends DataClass implements Insertable<ReadEntity> {
   /// Id of the last delivered message
   final String? lastDeliveredMessageId;
 
-  /// Whether the user marked the channel as unread without picking a message
+  /// Whether the user marked the whole channel as unread
   final bool softUnread;
   const ReadEntity({
     required this.lastRead,

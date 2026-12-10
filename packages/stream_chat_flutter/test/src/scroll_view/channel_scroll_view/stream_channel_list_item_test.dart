@@ -999,16 +999,9 @@ Future<void> _pumpChannelListItem(
   when(() => state.members).thenReturn(const []);
   when(() => state.membersStream).thenAnswer((_) => Stream.value(const []));
   when(() => state.draft).thenReturn(null);
-  when(() => state.draftStream).thenAnswer((_) => Stream.value(null));
-  when(() => state.read).thenReturn(const []);
   when(() => state.readStream).thenAnswer((_) => const Stream.empty());
-  when(() => state.typingEvents).thenReturn(const {});
-  when(() => state.typingEventsStream).thenAnswer((_) => Stream.value(const {}));
-  when(() => state.isUpToDate).thenReturn(true);
   when(() => state.channelState).thenReturn(ChannelState(channel: ChannelModel(cid: 'messaging:a')));
-  when(() => state.unreadCount).thenReturn(0);
   when(() => state.unreadCountStream).thenAnswer((_) => Stream.value(0));
-  when(() => state.softUnread).thenReturn(false);
   when(() => state.softUnreadStream).thenAnswer((_) => softUnreadStream);
 
   return tester.pumpWidget(

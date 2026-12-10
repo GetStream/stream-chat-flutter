@@ -27,7 +27,7 @@ class Reads extends Table {
   /// Id of the last delivered message
   TextColumn get lastDeliveredMessageId => text().nullable()();
 
-  /// Whether the user marked the channel as unread without picking a message.
+  /// Whether the user marked the whole channel as unread.
   BoolColumn get softUnread => boolean().withDefault(const Constant(false))();
 
   @override

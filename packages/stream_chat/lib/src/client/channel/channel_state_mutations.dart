@@ -44,9 +44,8 @@ class ChannelStateMutations {
 
   /// Adds the new [message], updating the watcher count when provided.
   ///
-  /// Also ends the author's typing in the [message]'s channel or thread, and
-  /// clears the soft unread mark when the current user wrote it, a thread
-  /// reply included.
+  /// Also ends the author's typing, and clears the soft unread mark when the
+  /// current user wrote the [message].
   void onMessageNew(Message message, {int? watcherCount}) {
     _state.addNewMessage(message);
 
@@ -467,9 +466,9 @@ class ChannelStateMutations {
   /// Clears the channel messages, applying the truncation system [message]
   /// when provided.
   void onChannelTruncated({Message? message}) {
-    _state
-      ..truncate()
-      ..clearSoftUnread();
+    _state.truncate();
+    // ignore: cascade_invocations
+    _state.clearSoftUnread();
     if (message != null) {
       _state.updateMessage(message);
     }

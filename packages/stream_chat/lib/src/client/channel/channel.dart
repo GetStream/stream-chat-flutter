@@ -1916,23 +1916,17 @@ class Channel {
 
   /// Marks the channel as unread, from [messageId] onwards or as a whole.
   ///
-  /// With a [messageId], all messages from that message onwards are marked as
-  /// unread, **including** the message itself. Contrast with
-  /// [markUnreadByTimestamp], which is exclusive: a message created at
-  /// exactly the given timestamp stays read.
+  /// With a [messageId], that message and every newer one become unread.
+  /// Contrast with [markUnreadByTimestamp], which leaves a message at exactly
+  /// the timestamp read.
   ///
-  /// Without a [messageId], the whole channel is marked as unread with no
-  /// count: [ChannelClientState.unreadCount] stays `0` and
-  /// [ChannelClientState.softUnread] becomes `true`. It does nothing if the
-  /// channel already has unread messages.
+  /// Without one, [ChannelClientState.softUnread] becomes `true` while
+  /// [ChannelClientState.unreadCount] stays `0`, unless the channel already has
+  /// unread messages. Reading, sending or reacting clears it; a new unread
+  /// message replaces it with a count.
   ///
-  /// The mark clears when the current user reads the channel, sends a message
-  /// or reacts in it, and turns into an unread count when a message that
-  /// counts as unread arrives.
-  ///
-  /// If [usesLocalUnreadCount] is `true` for this channel, the unread state is
-  /// updated on-device, without making a network request. A [messageId] must
-  /// then be one of the locally-known messages ([Channel.messages]).
+  /// When [usesLocalUnreadCount] is `true`, a [messageId] missing from the
+  /// locally known [ChannelClientState.messages] throws a [StreamChatError].
   Future<EmptyResponse> markUnread([String? messageId]) async {
     _checkInitialized();
 

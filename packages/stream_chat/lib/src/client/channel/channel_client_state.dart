@@ -445,11 +445,10 @@ class ChannelClientState {
     ]);
   }
 
-  /// Marks the whole channel as unread on-device, without a network request.
+  /// Marks the whole channel as unread on this device.
   ///
-  /// Does nothing when the channel already has unread messages. Used for
-  /// channels that track unread counts locally (see
-  /// [Channel.usesLocalUnreadCount]).
+  /// Does nothing when the channel already has unread messages. Meant for
+  /// channels where [Channel.usesLocalUnreadCount] is `true`.
   void markSoftUnreadLocally() {
     final currentUser = _client.state.currentUser;
     if (currentUser == null) return;
@@ -469,8 +468,6 @@ class ChannelClientState {
   }
 
   /// Clears the current user's [softUnread] mark, if any.
-  ///
-  /// Only meant for the SDK, which applies the activity that clears it.
   @internal
   void clearSoftUnread() {
     final existingUserRead = currentUserRead;
@@ -479,14 +476,11 @@ class ChannelClientState {
     updateRead([existingUserRead.copyWith(softUnread: false)]);
   }
 
-  /// Whether the current user explicitly marked a message in this channel as
-  /// unread during this session, without having read past that boundary
-  /// since.
+  /// Whether the current user marked a message unread in this session.
   ///
-  /// Set by [markUnreadLocally] and by a `notification.mark_unread` event for
-  /// the current user; cleared by [markReadLocally] and by a `message.read`
-  /// event for the current user. A [softUnread] mark does not set it. Intended
-  /// for UI-layer gating that shouldn't immediately undo a manual mark-unread.
+  /// Set by [markUnreadLocally] and [EventType.notificationMarkUnread], and
+  /// cleared by [markReadLocally] and [EventType.messageRead]. A [softUnread]
+  /// mark doesn't set it.
   bool get isMarkedAsUnread => _isMarkedAsUnread;
 
   /// Records whether the current user has an outstanding manual mark-unread.

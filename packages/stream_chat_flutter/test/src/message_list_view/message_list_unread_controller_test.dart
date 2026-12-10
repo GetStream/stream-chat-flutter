@@ -429,9 +429,9 @@ void main() {
       when(() => channelState.softUnread).thenReturn(true);
       when(() => channelState.currentUserRead).thenReturn(read());
       messages = [message(id: 'newest')];
-      final controller = buildController()
-        ..attach()
-        ..handleCurrentUserReadChanged();
+      final controller = buildController()..attach();
+      // ignore: cascade_invocations
+      controller.handleCurrentUserReadChanged();
 
       tick(controller, [2], isAtBottom: true);
 

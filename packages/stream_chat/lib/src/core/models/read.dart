@@ -41,10 +41,9 @@ class Read extends Equatable {
   /// The id of the last delivered message
   final String? lastDeliveredMessageId;
 
-  /// Whether the user marked the channel as unread without picking a message.
+  /// Whether the user marked the whole channel as unread.
   ///
-  /// Only ever `true` on the current user's own read, and only while
-  /// [unreadMessages] is `0`.
+  /// When `true`, [unreadMessages] is `0`.
   @JsonKey(defaultValue: false)
   final bool softUnread;
 

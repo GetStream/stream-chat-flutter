@@ -443,15 +443,8 @@ class MessageListUnreadController {
       _hasSeenFirstUnread.value = false;
       _unreadFromManualMarkUnread = true;
       // Each mark-unread starts its own session, so the snapshot is taken
-      // fresh here rather than kept from a previous one — but only from a
-      // viewport that has actually been laid out. `itemPositions` is still
-      // empty before the first frame, and capturing that would make the
-      // very first laid-out frame look like divergence, defeating guard 4
-      // and leaving the fallback in [handleItemPositionsChanged]
-      // unreachable. Left null instead, for that fallback to fill in.
-      final visibleIndices = _itemPositions().map((it) => it.index).toList();
-      _markUnreadViewportSnapshot = visibleIndices.isEmpty ? null : visibleIndices;
-      _markUnreadViewportDiverged = false;
+      // fresh here rather than kept from a previous one.
+      _snapshotMarkUnreadViewport();
     } else if (!isMarkedAsUnread) {
       _unreadFromManualMarkUnread = false;
       // A soft unread mark seen while open keeps using the snapshot.
@@ -463,10 +456,7 @@ class MessageListUnreadController {
 
     final softUnread = channel.state?.softUnread ?? false;
     if (softUnread && !_wasSoftUnread) {
-      // Same snapshot as a manual mark-unread, for the same reasons.
-      final visibleIndices = _itemPositions().map((it) => it.index).toList();
-      _markUnreadViewportSnapshot = visibleIndices.isEmpty ? null : visibleIndices;
-      _markUnreadViewportDiverged = false;
+      _snapshotMarkUnreadViewport();
       _softMarkedWhileOpen = true;
       _lastMarkReadAttempt = null;
     } else if (!softUnread && _softMarkedWhileOpen) {
@@ -479,6 +469,14 @@ class MessageListUnreadController {
     _wasSoftUnread = softUnread;
 
     _captureUnreadBaselineIfNeeded();
+  }
+
+  // Takes a fresh mark-unread viewport snapshot, left null until the list has
+  // been laid out so [handleItemPositionsChanged] can fill it in.
+  void _snapshotMarkUnreadViewport() {
+    final visibleIndices = _itemPositions().map((it) => it.index).toList();
+    _markUnreadViewportSnapshot = visibleIndices.isEmpty ? null : visibleIndices;
+    _markUnreadViewportDiverged = false;
   }
 
   /// Counts a freshly arrived [message] towards the divider's growing count
@@ -524,16 +522,11 @@ class MessageListUnreadController {
     _hasLaidOut.value = true;
 
     // Snapshot the viewport (or check it against an existing snapshot for
-    // divergence) the first time it's genuinely laid out while marked as
-    // unread, or soft-marked while open, in case the channel simply mounted
-    // in that state rather than [handleCurrentUserReadChanged] observing a
-    // live transition to hook the snapshot on. Doing this here — on every non-empty layout, before
-    // checking anything else below — rather than lazily inside
-    // [_maybeMarkMessagesAsRead], matters: that gate is only ever evaluated
-    // when a mark-read could fire, which for a channel the user opens and
-    // immediately scrolls all the way through might be the very first time
-    // they reach the bottom. Capturing the baseline there would burn that
-    // first genuine read on the snapshot itself instead of acting on it.
+    // divergence) on the first real layout while marked as unread or
+    // soft-marked while open, for when the channel mounted marked as unread
+    // or the mark arrived before the first layout. Done here rather than in
+    // [_maybeMarkMessagesAsRead], so a user who opens the channel and scrolls
+    // straight to the bottom doesn't spend that first read on the snapshot.
     if ((_channel()?.state?.isMarkedAsUnread ?? false) || _softMarkedWhileOpen) {
       _checkMarkUnreadViewportDivergence(itemPositions);
     }

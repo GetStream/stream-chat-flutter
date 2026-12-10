@@ -352,8 +352,7 @@ class ChannelEventHandler {
       softUnread: isSoftUnread,
     );
 
-    // A soft mark is cleared by reading the channel, so it must not gate
-    // auto mark-read.
+    // Only a mark from a message sets isMarkedAsUnread.
     if (isSoftUnread) return;
 
     // Only a mark-unread for the current user's own read state should gate

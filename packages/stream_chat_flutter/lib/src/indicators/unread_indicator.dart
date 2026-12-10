@@ -62,8 +62,7 @@ class StreamUnreadIndicator extends StatelessWidget {
   /// The cid of a channel whose unread messages are excluded from the total
   /// unread count.
   ///
-  /// A channel marked unread as a whole counts as one, as it does in the
-  /// total.
+  /// If that channel is marked unread as a whole, one is taken off the total.
   ///
   /// Only applies to the default (total) constructor; ignored by
   /// [StreamUnreadIndicator.channels] and [StreamUnreadIndicator.threads].

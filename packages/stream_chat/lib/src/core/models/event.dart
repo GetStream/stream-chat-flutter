@@ -177,7 +177,8 @@ class Event {
   /// The id of the last read message (notification.mark_read)
   final String? lastReadMessageId;
 
-  /// Whether the whole channel was marked unread (notification.mark_unread).
+  /// Whether the whole channel was marked unread, for
+  /// [EventType.notificationMarkUnread].
   final bool? softUnread;
 
   /// The draft sent with the event.

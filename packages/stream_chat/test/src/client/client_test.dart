@@ -6329,7 +6329,7 @@ void main() {
         final channel2 = softUnreadChannel('channel-2');
 
         client.handleEvent(Event(type: EventType.notificationMarkRead));
-        await delay(50);
+        await pumpEventQueue();
 
         expect(channel1.state?.softUnread, isFalse);
         expect(channel2.state?.softUnread, isFalse);
@@ -6340,7 +6340,7 @@ void main() {
 
         final softUnread = expectLater(state.softUnreadStream, emitsInOrder([true, false]));
 
-        await delay(10);
+        await pumpEventQueue();
         client.handleEvent(Event(type: EventType.notificationMarkRead));
 
         await softUnread;
@@ -6351,9 +6351,9 @@ void main() {
 
         final hasUnread = expectLater(state.hasUnreadStream, emitsInOrder([true, false, true]));
 
-        await delay(10);
+        await pumpEventQueue();
         client.handleEvent(Event(type: EventType.notificationMarkRead));
-        await delay(10);
+        await pumpEventQueue();
         state.unreadCount = 2;
 
         await hasUnread;
