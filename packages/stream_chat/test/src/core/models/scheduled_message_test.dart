@@ -71,10 +71,10 @@ void main() {
     expect(message.mentionedUsers.map((user) => user.id), ['bob']);
   });
 
-  test('ScheduledMessage.fromJson reads custom data as extra data', () {
+  test('ScheduledMessage.fromJson reads custom data as custom', () {
     final message = ScheduledMessage.fromJson(scheduledMessageJson()).message;
 
-    expect(message.extraData, {'mood': 'happy'});
+    expect(message.custom, {'mood': 'happy'});
   });
 
   test('ScheduledMessage.fromJson keeps a custom field named custom as it is', () {
@@ -87,7 +87,7 @@ void main() {
 
     final message = ScheduledMessage.fromJson(json).message;
 
-    expect(message.extraData, {
+    expect(message.custom, {
       'custom': {'mood': 'happy'},
     });
   });
@@ -101,7 +101,7 @@ void main() {
   test('ScheduledMessage tells apart a renamed channel', () {
     ScheduledMessage inChannel(String name) => ScheduledMessage(
       cid: 'messaging:general',
-      channel: ChannelModel(cid: 'messaging:general', extraData: {'name': name}),
+      channel: ChannelModel(cid: 'messaging:general', custom: {'name': name}),
       user: User(id: 'alice'),
       message: Message(id: 'scheduled-id', text: 'Good morning'),
       scheduledAt: DateTime.utc(2026, 11, 2, 9),

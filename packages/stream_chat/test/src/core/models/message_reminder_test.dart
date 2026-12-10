@@ -1,11 +1,12 @@
 // ignore_for_file: avoid_redundant_argument_values
 
 import 'package:stream_chat/src/core/models/channel_model.dart';
-import 'package:stream_chat/src/core/models/comparable_field.dart';
 import 'package:stream_chat/src/core/models/message.dart';
 import 'package:stream_chat/src/core/models/message_reminder.dart';
 import 'package:stream_chat/src/core/models/user.dart';
 import 'package:test/test.dart';
+
+import '../../utils.dart';
 
 void main() {
   group('MessageReminder', () {
@@ -78,42 +79,6 @@ void main() {
       expect(bookmarkReminder.channelCid, equals(channelCid));
       expect(bookmarkReminder.messageId, equals(messageId));
       expect(bookmarkReminder.userId, equals(userId));
-    });
-
-    test('should correctly serialize to JSON', () {
-      final json = messageReminder.toJson();
-
-      expect(json['channel_cid'], equals(channelCid));
-      expect(json['message_id'], equals(messageId));
-      expect(json['user_id'], equals(userId));
-      expect(json['remind_at'], isA<String>());
-      expect(json['created_at'], isA<String>());
-      expect(json['updated_at'], isA<String>());
-
-      // These fields should not be included in JSON
-      expect(json.containsKey('channel'), isFalse);
-      expect(json.containsKey('message'), isFalse);
-      expect(json.containsKey('user'), isFalse);
-    });
-
-    test('should correctly deserialize from JSON', () {
-      final json = {
-        'channel_cid': channelCid,
-        'message_id': messageId,
-        'user_id': userId,
-        'remind_at': remindAt.toIso8601String(),
-        'created_at': now.toIso8601String(),
-        'updated_at': now.toIso8601String(),
-      };
-
-      final deserializedReminder = MessageReminder.fromJson(json);
-
-      expect(deserializedReminder.channelCid, equals(channelCid));
-      expect(deserializedReminder.messageId, equals(messageId));
-      expect(deserializedReminder.userId, equals(userId));
-      expect(deserializedReminder.remindAt, equals(remindAt));
-      expect(deserializedReminder.createdAt, equals(now));
-      expect(deserializedReminder.updatedAt, equals(now));
     });
 
     test('should implement equality correctly', () {
@@ -258,6 +223,19 @@ void main() {
       expect(mergedReminder.updatedAt, equals(newUpdatedAt));
     });
 
+    test('MessageReminder.merge keeps the channel, message and user the other reminder lacks', () {
+      final channel = ChannelModel(cid: channelCid);
+      final message = Message(id: messageId, text: 'Remember me');
+      final user = User(id: userId);
+      final listedReminder = messageReminder.copyWith(channel: channel, message: message, user: user);
+      // An updated reminder can lack its channel, message and user.
+      final eventReminder = messageReminder.copyWith(updatedAt: now.add(const Duration(hours: 1)));
+
+      final mergedReminder = listedReminder.merge(eventReminder);
+
+      expect((mergedReminder.channel, mergedReminder.message, mergedReminder.user), (channel, message, user));
+    });
+
     test('should return original instance when merging with null', () {
       final mergedReminder = messageReminder.merge(null);
 
@@ -265,37 +243,57 @@ void main() {
       expect(identical(mergedReminder, messageReminder), isTrue);
     });
 
-    test('should implement ComparableFieldProvider interface', () {
-      // Test channelCid field
-      final channelCidField = messageReminder.getComparableField(
-        MessageReminderSortKey.channelCid,
-      );
-      expect(channelCidField, isA<ComparableField>());
-      expect(channelCidField?.value, equals(channelCid));
-
-      // Test remindAt field
-      final remindAtField = messageReminder.getComparableField(
-        MessageReminderSortKey.remindAt,
-      );
-      expect(remindAtField, isA<ComparableField>());
-      expect(remindAtField?.value, equals(remindAt));
-
-      // Test createdAt field
-      final createdAtField = messageReminder.getComparableField(
-        MessageReminderSortKey.createdAt,
-      );
-      expect(createdAtField, isA<ComparableField>());
-      expect(createdAtField?.value, equals(now));
-
-      // Test non-existent field
-      final nonExistentField = messageReminder.getComparableField('unknown');
-      expect(nonExistentField?.value, isNull);
+    test('MessageReminderSortField should name its remote fields', () {
+      expect(MessageReminderSortField.channelCid.remote, equals('channel_cid'));
+      expect(MessageReminderSortField.remindAt.remote, equals('remind_at'));
+      expect(MessageReminderSortField.createdAt.remote, equals('created_at'));
     });
 
-    test('MessageReminderSortKey should have defined constants', () {
-      expect(MessageReminderSortKey.channelCid, equals('channel_cid'));
-      expect(MessageReminderSortKey.remindAt, equals('remind_at'));
-      expect(MessageReminderSortKey.createdAt, equals('created_at'));
+    // Each field reads a different property off the model, and a wrong one
+    // sorts plausibly while ordering by something else entirely. These pin the
+    // getter, not just the remote name.
+    group('MessageReminderSortField ordering', () {
+      MessageReminder reminderWith({
+        String cid = channelCid,
+        String messageId = 'm1',
+        DateTime? remindAt,
+        DateTime? createdAt,
+      }) => MessageReminder(
+        channelCid: cid,
+        messageId: messageId,
+        userId: 'u1',
+        remindAt: remindAt,
+        createdAt: createdAt,
+      );
+
+      test('remindAt orders the sooner reminder first', () {
+        expectOrders(
+          MessageReminderSortField.remindAt,
+          reminderWith(remindAt: DateTime.utc(2024, 1, 1)),
+          reminderWith(remindAt: DateTime.utc(2024, 6, 1)),
+        );
+      });
+
+      test('createdAt orders the older reminder first', () {
+        expectOrders(
+          MessageReminderSortField.createdAt,
+          reminderWith(createdAt: DateTime.utc(2024, 1, 1)),
+          reminderWith(createdAt: DateTime.utc(2024, 6, 1)),
+        );
+      });
+
+      test('channelCid and messageId order lexically', () {
+        expectOrders(
+          MessageReminderSortField.channelCid,
+          reminderWith(cid: 'messaging:aaa'),
+          reminderWith(cid: 'messaging:bbb'),
+        );
+        expectOrders(
+          MessageReminderSortField.messageId,
+          reminderWith(messageId: 'a'),
+          reminderWith(messageId: 'b'),
+        );
+      });
     });
   });
 }

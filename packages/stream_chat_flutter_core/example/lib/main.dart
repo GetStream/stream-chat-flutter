@@ -67,9 +67,9 @@ class _HomeScreenState extends State<HomeScreen> {
   /// [StreamChannelListController].
   late final channelListController = StreamChannelListController(
     client: StreamChatCore.of(context).client,
-    filter: Filter.and([
-      Filter.equal('type', 'messaging'),
-      Filter.in_('members', [StreamChatCore.of(context).currentUser!.id]),
+    filter: .and([
+      ChannelFilter.equal(ChannelFilterField.type, 'messaging'),
+      ChannelFilter.in_(ChannelFilterField.members, [StreamChatCore.of(context).currentUser!.id]),
     ]),
   );
 
@@ -222,7 +222,7 @@ class _MessageScreenState extends State<MessageScreen> {
           stream: channel.state?.typingEventsStream.map((it) => it.keys),
           builder: (context, snapshot) {
             if (snapshot.hasData && snapshot.data!.isNotEmpty) {
-              return Text('${snapshot.data!.first.name} is typing...');
+              return Text('${snapshot.data!.first.nameOrId} is typing...');
             }
             return const SizedBox();
           },

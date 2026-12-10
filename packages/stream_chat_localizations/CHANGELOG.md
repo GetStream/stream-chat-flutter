@@ -1,8 +1,4 @@
-## Upcoming
-
-✅ Added
-
-- Added the voice message transcript strings for all supported locales, with names for the languages transcripts report.
+## Upcoming Beta
 
 🔄 Changed
 
@@ -16,6 +12,16 @@
 - Fixed the German attachment limit error, which said the file size was exceeded.
 - Fixed the French thread separator showing "Replies" instead of "Réponses".
 - Fixed the Spanish, French, Hindi, Italian and Portuguese attachment limit errors starting with a blank line.
+
+## Upcoming
+
+✅ Added
+
+- Added the voice message transcript strings for all supported locales, with names for the languages transcripts report.
+
+🔄 Changed
+
+- A language added by subclassing `GlobalStreamChatLocalizations` must add the voice message transcript strings.
 
 ## 10.8.0
 

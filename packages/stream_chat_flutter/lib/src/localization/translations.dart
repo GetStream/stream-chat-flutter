@@ -76,9 +76,9 @@ abstract class Translations {
     if (users.isEmpty) return '';
     final first = users.first;
     if (users.length == 1) {
-      return '${first.name} is typing';
+      return '${first.nameOrId} is typing';
     }
-    return '${first.name} and ${users.length - 1} more are typing';
+    return '${first.nameOrId} and ${users.length - 1} more are typing';
   }
 
   /// The label for "thread reply"
@@ -113,7 +113,7 @@ abstract class Translations {
   }) {
     final pinnedByCurrentUser = currentUser.id == pinnedBy.id;
     if (pinnedByCurrentUser) return 'Pinned by You';
-    return 'Pinned by ${pinnedBy.name}';
+    return 'Pinned by ${pinnedBy.nameOrId}';
   }
 
   /// The text for showing there are empty messages

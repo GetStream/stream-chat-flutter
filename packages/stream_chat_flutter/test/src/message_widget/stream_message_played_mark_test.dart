@@ -14,7 +14,7 @@ final _otherUser = User(id: 'han', name: 'Han Solo');
 final _voiceRecording = Attachment(
   type: AttachmentType.voiceRecording,
   assetUrl: 'https://example.com/voice.m4a',
-  extraData: const {'duration': 3},
+  custom: const {'duration': 3},
 );
 
 /// The channel `stream_thumbnail` asks the platform for thumbnail bytes on.

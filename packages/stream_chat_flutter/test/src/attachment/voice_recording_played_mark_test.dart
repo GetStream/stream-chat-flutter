@@ -13,7 +13,7 @@ final _voiceRecording = Attachment(
   type: AttachmentType.voiceRecording,
   title: 'voice.m4a',
   file: AttachmentFile(size: 10000, path: 'voice_recordings/voice.m4a'),
-  extraData: {
+  custom: {
     'duration': 300,
     'waveform_data': List.filled(50, 0.5),
   },
@@ -37,7 +37,13 @@ void main() {
     final channel = _channel();
     when(
       () => channel.markMessage(any(), any()),
-    ).thenAnswer((_) async => throw StreamChatNetworkError(ChatErrorCode.internalSystemError));
+    ).thenAnswer(
+      (_) async => throw const StreamApiException(
+        code: StreamErrorCode.internalError,
+        message: 'internal error',
+        statusCode: 500,
+      ),
+    );
     final message = _voiceMessage();
     await tester.pumpWidget(_wrap(channel, _item(message)));
     await tester.pump();

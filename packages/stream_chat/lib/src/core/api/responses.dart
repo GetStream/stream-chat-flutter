@@ -1,32 +1,22 @@
 import 'package:json_annotation/json_annotation.dart';
 import '../../client/client.dart';
-import '../error/error.dart';
-import '../models/app_settings.dart';
+import '../../ws/events/event.dart';
 import '../models/banned_user.dart';
 import '../models/channel_model.dart';
 import '../models/channel_state.dart';
-import '../models/device.dart';
+import '../models/converters/v1_json_converters.dart';
 import '../models/draft.dart';
-import '../models/event.dart';
 import '../models/location.dart';
 import '../models/member.dart';
 import '../models/message.dart';
 import '../models/message_mark.dart';
-import '../models/message_reminder.dart';
-import '../models/poll.dart';
-import '../models/poll_option.dart';
-import '../models/poll_vote.dart';
 import '../models/predefined_filter.dart';
 import '../models/push_preference.dart';
 import '../models/reaction.dart';
 import '../models/read.dart';
-import '../models/role.dart';
 import '../models/scheduled_message.dart';
 import '../models/thread.dart';
-import '../models/unread_counts.dart';
 import '../models/user.dart';
-import '../models/user_block.dart';
-import '../models/user_group.dart';
 
 part 'responses.g.dart';
 
@@ -34,16 +24,16 @@ class _BaseResponse {
   String? duration;
 }
 
-/// Model response for [StreamChatNetworkError] data
+/// The error payload the API returns on a failed request.
 @JsonSerializable()
 class ErrorResponse extends _BaseResponse {
-  /// The http error code
+  /// The error code identifying why the request failed.
   int? code;
 
   /// The message associated to the error code
   String? message;
 
-  /// The backend error code
+  /// The HTTP status of the failed request.
   @JsonKey(name: 'StatusCode')
   int? statusCode;
 
@@ -82,10 +72,9 @@ class QueryChannelsResponse extends _BaseResponse {
   @JsonKey(defaultValue: [])
   late List<ChannelState> channels;
 
-  /// Predefined filter spec as resolved by the server.
+  /// The predefined filter the query named, as resolved for it.
   ///
-  /// Populated when the request used `predefined_filter`. Contains the
-  /// preset name and the materialized `filter`/`sort` that were applied.
+  /// Null when the query named no predefined filter.
   @JsonKey(name: 'predefined_filter')
   PredefinedFilter? predefinedFilter;
 
@@ -100,19 +89,6 @@ class TranslateMessageResponse extends MessageResponse {
   static TranslateMessageResponse fromJson(Map<String, dynamic> json) => _$TranslateMessageResponseFromJson(json);
 }
 
-/// Model response for [StreamChatClient.transcribeMessage] api call.
-@JsonSerializable(createToJson: false)
-class TranscribeMessageResponse extends _BaseResponse {
-  /// The message as of the request, or null if none was returned.
-  ///
-  /// Each voice recording carries the transcript it already had, or a pending
-  /// one if it is now being transcribed.
-  Message? message;
-
-  /// Creates a new instance from [json].
-  static TranscribeMessageResponse fromJson(Map<String, dynamic> json) => _$TranscribeMessageResponseFromJson(json);
-}
-
 /// Model response for [StreamChatClient.queryChannels] api call
 @JsonSerializable(createToJson: false)
 class QueryMembersResponse extends _BaseResponse {
@@ -122,17 +98,6 @@ class QueryMembersResponse extends _BaseResponse {
 
   /// Create a new instance from a json
   static QueryMembersResponse fromJson(Map<String, dynamic> json) => _$QueryMembersResponseFromJson(json);
-}
-
-/// Model response for update member API calls, such as
-/// [StreamChatClient.updateMemberPartial]
-@JsonSerializable(createToJson: false)
-class PartialUpdateMemberResponse extends _BaseResponse {
-  /// The updated member state
-  late Member channelMember;
-
-  /// Create a new instance from a json
-  static PartialUpdateMemberResponse fromJson(Map<String, dynamic> json) => _$PartialUpdateMemberResponseFromJson(json);
 }
 
 /// Model response for [StreamChatClient.queryUsers] api call
@@ -162,6 +127,7 @@ class QueryBannedUsersResponse extends _BaseResponse {
 class QueryReactionsResponse extends _BaseResponse {
   /// List of reactions returned by the query
   @JsonKey(defaultValue: [])
+  @ReactionV1JsonConverter()
   late List<Reaction> reactions;
 
   /// The cursor for the next page of results.
@@ -184,52 +150,11 @@ class QueryRepliesResponse extends _BaseResponse {
   static QueryRepliesResponse fromJson(Map<String, dynamic> json) => _$QueryRepliesResponseFromJson(json);
 }
 
-/// Model response for [StreamChatClient.getDevices] api call
-@JsonSerializable(createToJson: false)
-class ListDevicesResponse extends _BaseResponse {
-  /// List of user devices
-  @JsonKey(defaultValue: [])
-  late List<Device> devices;
-
-  /// Create a new instance from a json
-  static ListDevicesResponse fromJson(Map<String, dynamic> json) => _$ListDevicesResponseFromJson(json);
-}
-
-/// Base Model response for [Channel.sendImage] and [Channel.sendFile] api call.
-@JsonSerializable(createToJson: false)
-class SendAttachmentResponse extends _BaseResponse {
-  /// The url of the uploaded attachment.
-  late String? file;
-
-  /// Create a new instance from a json
-  static SendAttachmentResponse fromJson(Map<String, dynamic> json) => _$SendAttachmentResponseFromJson(json);
-}
-
-/// Model response for [Channel.sendFile] api call
-@JsonSerializable(createToJson: false)
-class SendFileResponse extends SendAttachmentResponse {
-  /// The url of the uploaded video file.
-  ///
-  /// This is only present if the file is a video.
-  String? thumbUrl;
-
-  /// Create a new instance from a json
-  static SendFileResponse fromJson(Map<String, dynamic> json) => _$SendFileResponseFromJson(json);
-}
-
-/// Model response for [Channel.sendImage] api call
-typedef SendImageResponse = SendAttachmentResponse;
-
-/// Model response for [StreamChatClient.uploadImage] api call
-typedef UploadImageResponse = SendAttachmentResponse;
-
-/// Model response for [StreamChatClient.uploadFile] api call
-typedef UploadFileResponse = SendAttachmentResponse;
-
 /// Model response for [Channel.sendReaction] api call
 @JsonSerializable(createToJson: false)
 class SendReactionResponse extends MessageResponse {
   /// The reaction created by the api call
+  @ReactionV1JsonConverter()
   late Reaction reaction;
 
   /// Create a new instance from a json
@@ -271,30 +196,6 @@ final class QueryMessageMarksResponse extends _BaseResponse {
   static QueryMessageMarksResponse fromJson(Map<String, dynamic> json) => _$QueryMessageMarksResponseFromJson(json);
 }
 
-/// Model response for [StreamChatClient.connectGuestUser] api call
-@JsonSerializable(createToJson: false)
-class ConnectGuestUserResponse extends _BaseResponse {
-  /// Guest user access token
-  late String accessToken;
-
-  /// Guest user
-  late User user;
-
-  /// Create a new instance from a json
-  static ConnectGuestUserResponse fromJson(Map<String, dynamic> json) => _$ConnectGuestUserResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.updateUser] api call
-@JsonSerializable(createToJson: false)
-class UpdateUsersResponse extends _BaseResponse {
-  /// Updated users
-  @JsonKey(defaultValue: {})
-  late Map<String, User> users;
-
-  /// Create a new instance from a json
-  static UpdateUsersResponse fromJson(Map<String, dynamic> json) => _$UpdateUsersResponseFromJson(json);
-}
-
 /// Base Model response for message based api calls.
 class MessageResponse extends _BaseResponse {
   /// Message returned by the api call
@@ -324,7 +225,7 @@ class GetMessageResponse extends MessageResponse {
   /// Create a new instance from a json
   static GetMessageResponse fromJson(Map<String, dynamic> json) {
     final res = _$GetMessageResponseFromJson(json);
-    final jsonChannel = res.message.extraData.remove('channel');
+    final jsonChannel = res.message.custom.remove('channel');
     if (jsonChannel != null) {
       res.channel = ChannelModel.fromJson(jsonChannel as Map<String, dynamic>);
     }
@@ -374,20 +275,6 @@ class UpdateChannelResponse extends _BaseResponse {
 
   /// Create a new instance from a json
   static UpdateChannelResponse fromJson(Map<String, dynamic> json) => _$UpdateChannelResponseFromJson(json);
-}
-
-/// Model response for [Channel.updatePartial] api call
-@JsonSerializable(createToJson: false)
-class PartialUpdateChannelResponse extends _BaseResponse {
-  /// Updated channel
-  late ChannelModel channel;
-
-  /// Channel members
-  List<Member>? members;
-
-  /// Create a new instance from a json
-  static PartialUpdateChannelResponse fromJson(Map<String, dynamic> json) =>
-      _$PartialUpdateChannelResponseFromJson(json);
 }
 
 /// Model response for [Channel.inviteMembers] api call
@@ -518,182 +405,6 @@ class ChannelStateResponse extends _BaseResponse {
   static ChannelStateResponse fromJson(Map<String, dynamic> json) => _$ChannelStateResponseFromJson(json);
 }
 
-/// Model response for [Client.enrichUrl] api call.
-@JsonSerializable(createToJson: false)
-class OGAttachmentResponse extends _BaseResponse {
-  /// The URL of the page that was scraped.
-  late String ogScrapeUrl;
-
-  /// The URL of the asset.
-  String? assetUrl;
-
-  /// The URL of the author.
-  String? authorLink;
-
-  /// The name of the author.
-  String? authorName;
-
-  /// The URL of the image.
-  String? imageUrl;
-
-  /// The text of the attachment.
-  String? text;
-
-  /// The URL of the thumbnail.
-  String? thumbUrl;
-
-  /// The title of the attachment.
-  String? title;
-
-  /// The URL of the title.
-  String? titleLink;
-
-  /// The type of the attachment.
-  ///
-  /// 'video' | 'audio' | 'image'
-  String? type;
-
-  /// Create a new instance from a [json].
-  static OGAttachmentResponse fromJson(Map<String, dynamic> json) => _$OGAttachmentResponseFromJson(json);
-}
-
-/// Contains information about a [User] that was banned from a [Channel] or App.
-@JsonSerializable(createToJson: false)
-class UserBlockResponse extends _BaseResponse {
-  /// User that banned the [user].
-  @JsonKey(defaultValue: '')
-  late String blockedByUserId;
-
-  /// Reason for the ban.
-  @JsonKey(defaultValue: '')
-  late String blockedUserId;
-
-  /// Timestamp when the [user] was banned.
-  late DateTime createdAt;
-
-  /// Create a new instance from a json
-  static UserBlockResponse fromJson(Map<String, dynamic> json) => _$UserBlockResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.queryBlockedUsers] api call
-@JsonSerializable(createToJson: false)
-class BlockedUsersResponse extends _BaseResponse {
-  /// Updated users
-  @JsonKey(defaultValue: [])
-  late List<UserBlock> blocks;
-
-  /// Create a new instance from a json
-  static BlockedUsersResponse fromJson(Map<String, dynamic> json) => _$BlockedUsersResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.createPoll] api call
-@JsonSerializable(createToJson: false)
-class CreatePollResponse extends _BaseResponse {
-  /// Created poll
-  late Poll poll;
-
-  /// Create a new instance from a json
-  static CreatePollResponse fromJson(Map<String, dynamic> json) => _$CreatePollResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.getPoll] api call
-@JsonSerializable(createToJson: false)
-class GetPollResponse extends _BaseResponse {
-  /// Fetched poll
-  late Poll poll;
-
-  /// Create a new instance from a json
-  static GetPollResponse fromJson(Map<String, dynamic> json) => _$GetPollResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.updatePoll] api call
-@JsonSerializable(createToJson: false)
-class UpdatePollResponse extends _BaseResponse {
-  /// Updated poll
-  late Poll poll;
-
-  /// Create a new instance from a json
-  static UpdatePollResponse fromJson(Map<String, dynamic> json) => _$UpdatePollResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.createPollOption] api call
-@JsonSerializable(createToJson: false)
-class CreatePollOptionResponse extends _BaseResponse {
-  /// Created poll option
-  late PollOption pollOption;
-
-  /// Create a new instance from a json
-  static CreatePollOptionResponse fromJson(Map<String, dynamic> json) => _$CreatePollOptionResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.getPollOption] api call
-@JsonSerializable(createToJson: false)
-class GetPollOptionResponse extends _BaseResponse {
-  /// Fetched poll option
-  late PollOption pollOption;
-
-  /// Create a new instance from a json
-  static GetPollOptionResponse fromJson(Map<String, dynamic> json) => _$GetPollOptionResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.updatePollOption] api call
-@JsonSerializable(createToJson: false)
-class UpdatePollOptionResponse extends _BaseResponse {
-  /// Updated poll option
-  late PollOption pollOption;
-
-  /// Create a new instance from a json
-  static UpdatePollOptionResponse fromJson(Map<String, dynamic> json) => _$UpdatePollOptionResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.castPollVote] api call
-@JsonSerializable(createToJson: false)
-class CastPollVoteResponse extends _BaseResponse {
-  /// Casted vote
-  late PollVote vote;
-
-  /// Create a new instance from a json
-  static CastPollVoteResponse fromJson(Map<String, dynamic> json) => _$CastPollVoteResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.removePollVote] api call
-@JsonSerializable(createToJson: false)
-class RemovePollVoteResponse extends EmptyResponse {
-  /// Deleted vote
-  late PollVote vote;
-
-  /// Create a new instance from a json
-  static RemovePollVoteResponse fromJson(Map<String, dynamic> json) => _$RemovePollVoteResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.queryPolls] api call
-@JsonSerializable(createToJson: false)
-class QueryPollsResponse extends _BaseResponse {
-  /// List of polls returned by the query
-  @JsonKey(defaultValue: [])
-  late List<Poll> polls;
-
-  /// Poll id of where to start searching from for next [results]
-  late String? next;
-
-  /// Create a new instance from a json
-  static QueryPollsResponse fromJson(Map<String, dynamic> json) => _$QueryPollsResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.queryPollVotes] api call
-@JsonSerializable(createToJson: false)
-class QueryPollVotesResponse extends _BaseResponse {
-  /// List of poll votes returned by the query
-  @JsonKey(defaultValue: [])
-  late List<PollVote> votes;
-
-  /// Poll vote id of where to start searching from for next [results]
-  late String? next;
-
-  /// Create a new instance from a json
-  static QueryPollVotesResponse fromJson(Map<String, dynamic> json) => _$QueryPollVotesResponseFromJson(json);
-}
-
 /// Model response for [StreamChatClient.getThread] api call
 @JsonSerializable(createToJson: false)
 class GetThreadResponse extends _BaseResponse {
@@ -762,40 +473,6 @@ class QueryDraftsResponse extends _BaseResponse {
   static QueryDraftsResponse fromJson(Map<String, dynamic> json) => _$QueryDraftsResponseFromJson(json);
 }
 
-/// Base Model response for draft based api calls.
-class MessageReminderResponse extends _BaseResponse {
-  /// Draft returned by the api call
-  late MessageReminder reminder;
-}
-
-/// Model response for [StreamChatClient.createReminder] api call
-@JsonSerializable(createToJson: false)
-class CreateReminderResponse extends MessageReminderResponse {
-  /// Create a new instance from a json
-  static CreateReminderResponse fromJson(Map<String, dynamic> json) => _$CreateReminderResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.updateReminder] api call
-@JsonSerializable(createToJson: false)
-class UpdateReminderResponse extends MessageReminderResponse {
-  /// Create a new instance from a json
-  static UpdateReminderResponse fromJson(Map<String, dynamic> json) => _$UpdateReminderResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.queryReminders] api call
-@JsonSerializable(createToJson: false)
-class QueryRemindersResponse extends _BaseResponse {
-  /// List of reminders returned by the query
-  @JsonKey(defaultValue: [])
-  late List<MessageReminder> reminders;
-
-  /// The next page token
-  late String? next;
-
-  /// Create a new instance from a json
-  static QueryRemindersResponse fromJson(Map<String, dynamic> json) => _$QueryRemindersResponseFromJson(json);
-}
-
 /// Model response for the [StreamChatClient.queryScheduledMessages] API call.
 @JsonSerializable(createToJson: false)
 final class QueryScheduledMessagesResponse extends _BaseResponse {
@@ -858,38 +535,13 @@ final class SendScheduledMessageNowResponse extends _ScheduledMessageBaseRespons
       _$SendScheduledMessageNowResponseFromJson(json);
 }
 
-/// Model response for [StreamChatClient.getUnreadCount] api call
-@JsonSerializable(createToJson: false)
-class GetUnreadCountResponse extends _BaseResponse {
-  /// Total number of unread messages across all channels
-  late int totalUnreadCount;
-
-  /// Total number of threads with unread replies
-  late int totalUnreadThreadsCount;
-
-  /// Total number of unread messages grouped by team
-  late Map<String, int>? totalUnreadCountByTeam;
-
-  /// List of channels with unread messages
-  late List<UnreadCountsChannel> channels;
-
-  /// Summary of unread counts grouped by channel type
-  late List<UnreadCountsChannelType> channelType;
-
-  /// List of threads with unread replies
-  late List<UnreadCountsThread> threads;
-
-  /// Create a new instance from a json
-  static GetUnreadCountResponse fromJson(Map<String, dynamic> json) => _$GetUnreadCountResponseFromJson(json);
-}
-
 /// Model response for [StreamChatClient.setPushPreferences] api call
 @JsonSerializable(createToJson: false)
 class UpsertPushPreferencesResponse extends _BaseResponse {
   /// Mapping of user IDs to their push preferences.
   ///
   /// Users whose user-global preferences were not touched by the upsert call
-  /// (the server returns `null` for them) are omitted from this map.
+  /// are omitted from this map.
   @JsonKey(fromJson: _userPreferencesFromJson)
   late Map<String, PushPreference> userPreferences;
 
@@ -914,103 +566,10 @@ Map<String, PushPreference> _userPreferencesFromJson(Map<String, dynamic>? json)
 @JsonSerializable(createToJson: false)
 class GetActiveLiveLocationsResponse extends _BaseResponse {
   /// List of active live locations returned by the api call
+  @LocationV1JsonConverter()
   late List<Location> activeLiveLocations;
 
   /// Create a new instance from a json
   static GetActiveLiveLocationsResponse fromJson(Map<String, dynamic> json) =>
       _$GetActiveLiveLocationsResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.listUserGroups] api call
-@JsonSerializable(createToJson: false)
-class ListUserGroupsResponse extends _BaseResponse {
-  /// List of user groups returned by the api call
-  @JsonKey(defaultValue: [])
-  late List<UserGroup> userGroups;
-
-  /// Create a new instance from a json
-  static ListUserGroupsResponse fromJson(Map<String, dynamic> json) => _$ListUserGroupsResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.searchUserGroups] api call
-@JsonSerializable(createToJson: false)
-class SearchUserGroupsResponse extends _BaseResponse {
-  /// List of user groups returned by the api call
-  @JsonKey(defaultValue: [])
-  late List<UserGroup> userGroups;
-
-  /// Create a new instance from a json
-  static SearchUserGroupsResponse fromJson(Map<String, dynamic> json) => _$SearchUserGroupsResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.createUserGroup] api call
-@JsonSerializable(createToJson: false)
-class CreateUserGroupResponse extends _BaseResponse {
-  /// Created user group
-  late UserGroup userGroup;
-
-  /// Create a new instance from a json
-  static CreateUserGroupResponse fromJson(Map<String, dynamic> json) => _$CreateUserGroupResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.getUserGroup] api call
-@JsonSerializable(createToJson: false)
-class GetUserGroupResponse extends _BaseResponse {
-  /// Fetched user group
-  late UserGroup userGroup;
-
-  /// Create a new instance from a json
-  static GetUserGroupResponse fromJson(Map<String, dynamic> json) => _$GetUserGroupResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.updateUserGroup] api call
-@JsonSerializable(createToJson: false)
-class UpdateUserGroupResponse extends _BaseResponse {
-  /// Fetched user group
-  late UserGroup userGroup;
-
-  /// Create a new instance from a json
-  static UpdateUserGroupResponse fromJson(Map<String, dynamic> json) => _$UpdateUserGroupResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.addUserGroupMembers] api call
-@JsonSerializable(createToJson: false)
-class AddUserGroupMembersResponse extends _BaseResponse {
-  /// Fetched user group
-  late UserGroup userGroup;
-
-  /// Create a new instance from a json
-  static AddUserGroupMembersResponse fromJson(Map<String, dynamic> json) => _$AddUserGroupMembersResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.removeUserGroupMembers] api call
-@JsonSerializable(createToJson: false)
-class RemoveUserGroupMembersResponse extends _BaseResponse {
-  /// Fetched user group
-  late UserGroup userGroup;
-
-  /// Create a new instance from a json
-  static RemoveUserGroupMembersResponse fromJson(Map<String, dynamic> json) =>
-      _$RemoveUserGroupMembersResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.searchRoles] api call
-@JsonSerializable(createToJson: false)
-class SearchRolesResponse extends _BaseResponse {
-  /// List of roles returned by the api call
-  @JsonKey(defaultValue: [])
-  late List<Role> roles;
-
-  /// Create a new instance from a json
-  static SearchRolesResponse fromJson(Map<String, dynamic> json) => _$SearchRolesResponseFromJson(json);
-}
-
-/// Model response for [StreamChatClient.getAppSettings] api call.
-@JsonSerializable(createToJson: false)
-class GetAppSettingsResponse extends _BaseResponse {
-  /// The app settings.
-  late AppSettings app;
-
-  /// Creates a new instance from a json.
-  static GetAppSettingsResponse fromJson(Map<String, dynamic> json) => _$GetAppSettingsResponseFromJson(json);
 }

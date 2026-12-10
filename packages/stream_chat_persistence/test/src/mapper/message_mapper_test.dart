@@ -72,14 +72,16 @@ void main() {
       mentionedChannel: true,
       mentionedGroupIds: const ['testGroupId1', 'testGroupId2'],
       mentionedGroups: [
-        jsonEncode(
-          UserGroup(
-            id: 'testGroupId1',
-            name: 'Engineering',
-            createdAt: DateTime.now(),
-            updatedAt: DateTime.now(),
-          ),
-        ),
+        jsonEncode({
+          'created_at': '2024-01-02T00:00:00.000Z',
+          'description': 'The engineers',
+          'id': 'testGroupId1',
+          'members': [
+            {'created_at': '2024-01-03T00:00:00.000Z', 'group_id': 'testGroupId1', 'is_admin': true, 'user_id': 'u1'},
+          ],
+          'name': 'Engineering',
+          'updated_at': '2024-01-04T00:00:00.000Z',
+        }),
       ],
       mentionedHere: false,
       mentionedRoles: const ['admin', 'moderator'],
@@ -90,7 +92,7 @@ void main() {
       localUpdatedAt: DateTime.now(),
       remoteUpdatedAt: DateTime.now().add(const Duration(seconds: 1)),
       messageTextUpdatedAt: DateTime.now().add(const Duration(minutes: 5)),
-      extraData: {'extra_test_data': 'extraData'},
+      custom: {'extra_test_data': 'custom'},
       userId: user.id,
       channelRole: 'channel_member',
       localDeletedAt: DateTime.now(),
@@ -107,6 +109,9 @@ void main() {
         'language': 'en',
       },
       restrictedVisibility: const ['user-id-2'],
+      html: '<p>Hello</p>',
+      mml: '<mml>Hello</mml>',
+      deletedReplyCount: 2,
     );
     final message = entity.toMessage(
       user: user,
@@ -130,11 +135,18 @@ void main() {
     expect(message.showInChannel, entity.showInChannel);
     expect(message.mentionedChannel, entity.mentionedChannel);
     expect(message.mentionedGroupIds, entity.mentionedGroupIds);
-    for (var i = 0; i < (message.mentionedGroups?.length ?? 0); i++) {
-      final entityMentionedGroup = UserGroup.fromJson(jsonDecode(entity.mentionedGroups![i]));
-      expect(message.mentionedGroups![i].id, entityMentionedGroup.id);
-      expect(message.mentionedGroups![i].name, entityMentionedGroup.name);
-    }
+    expect(message.mentionedGroups, [
+      UserGroup(
+        createdAt: DateTime.utc(2024, 1, 2),
+        description: 'The engineers',
+        id: 'testGroupId1',
+        members: [
+          UserGroupMember(createdAt: DateTime.utc(2024, 1, 3), groupId: 'testGroupId1', isAdmin: true, userId: 'u1'),
+        ],
+        name: 'Engineering',
+        updatedAt: DateTime.utc(2024, 1, 4),
+      ),
+    ]);
     expect(message.mentionedHere, entity.mentionedHere);
     expect(message.mentionedRoles, entity.mentionedRoles);
     for (var i = 0; i < message.mentionedUsers.length; i++) {
@@ -150,7 +162,7 @@ void main() {
       message.messageTextUpdatedAt,
       isSameDateAs(entity.messageTextUpdatedAt),
     );
-    expect(message.extraData, entity.extraData);
+    expect(message.custom, entity.custom);
     expect(message.user!.id, entity.userId);
     expect(message.localDeletedAt, isSameDateAs(entity.localDeletedAt));
     expect(message.remoteDeletedAt, isSameDateAs(entity.remoteDeletedAt));
@@ -172,6 +184,10 @@ void main() {
       expect(messageAttachment.assetUrl, entityAttachment.assetUrl);
     }
     expect(message.restrictedVisibility, entity.restrictedVisibility);
+    expect(message.cid, entity.channelCid);
+    expect(message.html, entity.html);
+    expect(message.mml, entity.mml);
+    expect(message.deletedReplyCount, entity.deletedReplyCount);
   });
 
   test('toEntity should map message into MessageEntity', () {
@@ -223,10 +239,14 @@ void main() {
       mentionedGroupIds: const ['testGroupId1', 'testGroupId2'],
       mentionedGroups: [
         UserGroup(
+          createdAt: DateTime.utc(2024, 1, 2),
+          description: 'The engineers',
           id: 'testGroupId1',
+          members: [
+            UserGroupMember(createdAt: DateTime.utc(2024, 1, 3), groupId: 'testGroupId1', isAdmin: true, userId: 'u1'),
+          ],
           name: 'Engineering',
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
+          updatedAt: DateTime.utc(2024, 1, 4),
         ),
       ],
       mentionedHere: false,
@@ -252,7 +272,7 @@ void main() {
       localUpdatedAt: DateTime.now(),
       updatedAt: DateTime.now().add(const Duration(seconds: 1)),
       messageTextUpdatedAt: DateTime.now().add(const Duration(minutes: 5)),
-      extraData: const {'extra_test_data': 'extraData'},
+      custom: const {'extra_test_data': 'custom'},
       user: user,
       channelRole: 'channel_member',
       localDeletedAt: DateTime.now(),
@@ -269,6 +289,9 @@ void main() {
         'language': 'en',
       },
       restrictedVisibility: const ['user-id-2'],
+      html: '<p>Hello</p>',
+      mml: '<mml>Hello</mml>',
+      deletedReplyCount: 2,
     );
     final entity = message.toEntity(cid: cid);
     expect(entity, isA<MessageEntity>());
@@ -285,7 +308,18 @@ void main() {
     expect(entity.replyCount, message.replyCount);
     expect(entity.mentionedChannel, message.mentionedChannel);
     expect(entity.mentionedGroupIds, message.mentionedGroupIds);
-    expect(entity.mentionedGroups, message.mentionedGroups?.map(jsonEncode).toList());
+    expect(entity.mentionedGroups?.map(jsonDecode), [
+      {
+        'created_at': '2024-01-02T00:00:00.000Z',
+        'description': 'The engineers',
+        'id': 'testGroupId1',
+        'members': [
+          {'created_at': '2024-01-03T00:00:00.000Z', 'group_id': 'testGroupId1', 'is_admin': true, 'user_id': 'u1'},
+        ],
+        'name': 'Engineering',
+        'updated_at': '2024-01-04T00:00:00.000Z',
+      },
+    ]);
     expect(entity.mentionedHere, message.mentionedHere);
     expect(entity.mentionedRoles, message.mentionedRoles);
     expect(entity.mentionedUsers, message.mentionedUsers.map(jsonEncode).toList());
@@ -296,7 +330,7 @@ void main() {
       entity.messageTextUpdatedAt,
       isSameDateAs(message.messageTextUpdatedAt),
     );
-    expect(entity.extraData, message.extraData);
+    expect(entity.custom, message.custom);
     expect(entity.userId, message.user!.id);
     expect(entity.localDeletedAt, isSameDateAs(message.localDeletedAt));
     expect(entity.remoteDeletedAt, isSameDateAs(message.remoteDeletedAt));
@@ -314,5 +348,8 @@ void main() {
     );
     expect(entity.i18n, message.i18n);
     expect(entity.restrictedVisibility, message.restrictedVisibility);
+    expect(entity.html, message.html);
+    expect(entity.mml, message.mml);
+    expect(entity.deletedReplyCount, message.deletedReplyCount);
   });
 }

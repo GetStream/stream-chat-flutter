@@ -1030,8 +1030,8 @@ class DefaultStreamMessageItem extends StatelessWidget {
     EditMessage() => props.onEditMessageTap?.call(action.message),
     FlagMessage() => _maybeFlagMessage(context, action.message, channel),
     MarkUnread() => channel.markUnread(action.message.id),
-    MuteUser() => channel.client.muteUser(action.user.id),
-    UnmuteUser() => channel.client.unmuteUser(action.user.id),
+    MuteUser() => channel.client.moderation.muteUser(action.user.id),
+    UnmuteUser() => channel.client.moderation.unmuteUser(action.user.id),
     BlockUser() => channel.client.blockUser(action.user.id),
     UnblockUser() => channel.client.unblockUser(action.user.id),
     PinMessage() => channel.pinMessage(action.message),
@@ -1077,7 +1077,7 @@ class DefaultStreamMessageItem extends StatelessWidget {
   }
 
   // Shows a confirmation dialog before flagging the message.
-  Future<EmptyResponse?> _maybeFlagMessage(
+  Future<Result<void>?> _maybeFlagMessage(
     BuildContext context,
     Message message,
     Channel channel,
@@ -1096,7 +1096,7 @@ class DefaultStreamMessageItem extends StatelessWidget {
     if (confirmFlag != true) return null;
 
     final messageId = message.id;
-    return channel.client.flagMessage(messageId);
+    return channel.client.moderation.flagMessage(messageId);
   }
 
   // Toggles a reaction: removes it if already present, otherwise sends it.
@@ -1485,9 +1485,9 @@ class _MessageRowSemanticsState extends State<_MessageRowSemantics> {
     //
     // With no name there is nothing to attribute, so the body stands alone —
     // the message text, or "Message deleted" for a deleted message, which is
-    // already what the formatter returns for one. [User.name] falls back to
+    // already what the formatter returns for one. [User.nameOrId] falls back to
     // the user id, so this is close to unreachable.
-    final senderName = sender.name.trim();
+    final senderName = sender.nameOrId.trim();
     if (senderName.isEmpty) return body;
 
     return switch (isDeleted) {

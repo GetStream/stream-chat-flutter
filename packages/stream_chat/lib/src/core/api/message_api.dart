@@ -4,15 +4,14 @@ library;
 import 'dart:convert';
 
 import '../http/stream_http_client.dart';
+import '../models/converters/v1_json_converters.dart';
 import '../models/draft.dart';
 import '../models/draft_message.dart';
-import '../models/filter.dart';
 import '../models/message.dart';
 import '../models/message_mark.dart';
 import '../models/reaction.dart';
 import 'requests.dart';
 import 'responses.dart';
-import 'sort_order.dart';
 
 /// Defines the api dedicated to messages operations
 class MessageApi {
@@ -101,8 +100,8 @@ class MessageApi {
   ///
   /// Returns a [QueryDraftsResponse] containing the list of draft.
   Future<QueryDraftsResponse> queryDrafts({
-    Filter? filter,
-    SortOrder<Draft>? sort,
+    DraftFilter? filter,
+    List<DraftSort>? sort,
     PaginationParams? pagination,
   }) async {
     final response = await _client.post(
@@ -228,7 +227,7 @@ class MessageApi {
     final response = await _client.post(
       '/messages/$messageId/reaction',
       data: json.encode({
-        'reaction': reaction.toJson(),
+        'reaction': const ReactionV1JsonConverter().toJson(reaction),
         'skip_push': skipPush,
         'enforce_unique': enforceUnique,
       }),
@@ -268,8 +267,8 @@ class MessageApi {
   /// user ID, or creation date, sorting, and cursor-based pagination.
   Future<QueryReactionsResponse> queryReactions(
     String messageId, {
-    Filter? filter,
-    SortOrder<Reaction>? sort,
+    ReactionFilter? filter,
+    List<ReactionSort>? sort,
     PaginationParams? pagination,
   }) async {
     final response = await _client.post(
@@ -316,22 +315,6 @@ class MessageApi {
       data: {'language': language},
     );
     return TranslateMessageResponse.fromJson(response.data);
-  }
-
-  /// Transcribes the voice recordings in the message with [messageId].
-  ///
-  /// {@template transcribeMessage}
-  /// Completes before the transcripts are ready, which later arrive on each
-  /// recording's [Attachment.voiceTranscript]. Recordings that already have a
-  /// transcript, including a failed one, are skipped, and come back with it in
-  /// [TranscribeMessageResponse.message].
-  ///
-  /// Throws if voice transcription is not enabled for the app, or if the
-  /// message is not a regular message or reply with a voice recording.
-  /// {@endtemplate}
-  Future<TranscribeMessageResponse> transcribeMessage(String messageId) async {
-    final response = await _client.post('/messages/$messageId/transcribe');
-    return TranscribeMessageResponse.fromJson(response.data);
   }
 
   /// Lists all the message replies for the [parentId]

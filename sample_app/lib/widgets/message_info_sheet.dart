@@ -163,7 +163,7 @@ class _UserReadTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamListTile(
       leading: StreamUserAvatar(user: read.user, size: .md),
-      title: Text(read.user.name, maxLines: 1, overflow: .ellipsis),
+      title: Text(read.user.nameOrId, maxLines: 1, overflow: .ellipsis),
       trailing: Icon(
         context.streamIcons.checks,
         size: 18,

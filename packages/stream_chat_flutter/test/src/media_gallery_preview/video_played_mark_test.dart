@@ -42,7 +42,13 @@ void main() {
     final channel = _channel();
     when(
       () => channel.markMessage(any(), any()),
-    ).thenAnswer((_) async => throw StreamChatNetworkError(ChatErrorCode.internalSystemError));
+    ).thenAnswer(
+      (_) async => throw const StreamApiException(
+        code: StreamErrorCode.internalError,
+        message: 'internal error',
+        statusCode: 500,
+      ),
+    );
     final message = _videoMessage();
     await _openGallery(tester, channel, message);
 
