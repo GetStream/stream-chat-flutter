@@ -425,6 +425,17 @@ void main() {
       verify(() => channel.markRead()).called(1);
     });
 
+    test('marks read once the bottom is reached with a soft unread mark that keeps a lastReadMessageId', () {
+      when(() => channelState.softUnread).thenReturn(true);
+      when(() => channelState.currentUserRead).thenReturn(read(lastReadMessageId: 'older'));
+      messages = [message(id: 'newest'), message(id: 'older')];
+      final controller = buildController()..attach();
+
+      tick(controller, [2], isAtBottom: true);
+
+      verify(() => channel.markRead()).called(1);
+    });
+
     test('does not mark read while the channel is not up to date', () {
       when(() => channelState.isUpToDate).thenReturn(false);
       when(() => channelState.unreadCount).thenReturn(3);

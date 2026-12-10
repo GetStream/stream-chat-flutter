@@ -770,8 +770,8 @@ class MessageListUnreadController {
 
     final hasUnread = channel.state?.hasUnread ?? false;
     if (!hasUnread) {
-      // A mark that arrives once the channel is read, such as a second soft
-      // unread mark, leaves the attempt key unchanged, so it needs a fresh one.
+      // Forget the last attempt once the channel is read, so a later mark with
+      // the same key, such as a second soft unread mark, is still marked read.
       _lastMarkReadAttempt = null;
       return;
     }

@@ -414,7 +414,9 @@ class ChannelStateMutations {
 
   /// Applies an unread mark for the [user], preserving its delivery info.
   ///
-  /// Keeps the current [Read.lastRead] when [lastRead] is `null`.
+  /// Keeps the current [Read.lastRead] when [lastRead] is `null`, and the
+  /// current [Read.lastReadMessageId] when a [softUnread] mark has no
+  /// [lastReadMessageId].
   void onNotificationMarkUnread(
     User user, {
     DateTime? lastRead,
@@ -429,7 +431,7 @@ class ChannelStateMutations {
       user: user,
       lastRead: lastRead ?? currentRead?.lastRead ?? never,
       unreadMessages: unreadMessages,
-      lastReadMessageId: lastReadMessageId,
+      lastReadMessageId: lastReadMessageId ?? (softUnread ? currentRead?.lastReadMessageId : null),
       softUnread: softUnread,
       // Preserve delivery info as it's not part of the read event.
       lastDeliveredAt: currentRead?.lastDeliveredAt,

@@ -6783,7 +6783,7 @@ void main() {
     );
 
     test(
-      '.markUnread without a message id marks the channel soft unread',
+      '.markUnread without a message id calls markChannelUnread without one',
       () async {
         final channelState = _generateChannelState(
           channelId,

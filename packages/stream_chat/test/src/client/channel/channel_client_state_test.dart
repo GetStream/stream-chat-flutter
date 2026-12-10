@@ -3476,6 +3476,26 @@ void main() {
         expect(channel.state!.currentUserRead?.lastRead, lastRead);
       });
 
+      test(
+        '${EventType.notificationMarkUnread} with softUnread and no lastReadMessageId keeps the current one',
+        () async {
+          channel.state!.updateRead([
+            Read(user: currentUser(), lastRead: lastRead, lastReadMessageId: 'm-42'),
+          ]);
+
+          await dispatch(
+            Event(
+              type: EventType.notificationMarkUnread,
+              user: currentUser(),
+              unreadMessages: 0,
+              softUnread: true,
+            ),
+          );
+
+          expect(channel.state!.currentUserRead?.lastReadMessageId, 'm-42');
+        },
+      );
+
       test('${EventType.notificationMarkUnread} with softUnread does not set isMarkedAsUnread', () async {
         channel.state!.updateRead([Read(user: currentUser(), lastRead: lastRead)]);
 
@@ -3534,6 +3554,62 @@ void main() {
 
         expect(channel.state!.softUnread, isFalse);
         expect(channel.state!.unreadCount, 1);
+      });
+
+      test('${EventType.messageNew} with a thread-only reply from another user keeps softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.messageNew,
+            message: Message(
+              id: 'reply-1',
+              parentId: 'parent-1',
+              user: User(id: 'other-user'),
+              createdAt: DateTime(2025),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isTrue);
+        expect(channel.state!.unreadCount, 0);
+      });
+
+      test('${EventType.messageNew} with a silent message from another user keeps softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.messageNew,
+            message: Message(
+              id: 'silent-1',
+              silent: true,
+              user: User(id: 'other-user'),
+              createdAt: DateTime(2025),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isTrue);
+        expect(channel.state!.unreadCount, 0);
+      });
+
+      test('${EventType.messageNew} with a thread reply from the current user clears softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.messageNew,
+            message: Message(
+              id: 'reply-1',
+              parentId: 'parent-1',
+              user: currentUser(),
+              createdAt: DateTime(2025),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
       });
 
       test('${EventType.messageNew} from the current user clears softUnread', () async {
