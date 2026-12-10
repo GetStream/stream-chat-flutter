@@ -187,7 +187,5 @@ class _StreamChatLocalizationsDelegate extends LocalizationsDelegate<StreamChatL
   bool shouldReload(_StreamChatLocalizationsDelegate old) => false;
 
   @override
-  String toString() =>
-      'GlobalStreamChatLocalizations.delegate('
-      '${kStreamChatSupportedLanguages.length} locales)';
+  String toString() => 'GlobalStreamChatLocalizations.delegate(${kStreamChatSupportedLanguages.length} locales)';
 }
