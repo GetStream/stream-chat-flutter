@@ -10,7 +10,7 @@
 
 🔄 Changed
 
-- A class that implements or directly extends `Translations` or `StreamChatLocalizations` must add the voice message transcript strings and `AccessibilityTranslations.channelMarkedUnreadLabel`; extending `DefaultTranslations` provides them.
+- A class that implements or directly extends `Translations` or `StreamChatLocalizations` must add the voice message transcript strings; extending `DefaultTranslations` provides them.
 
 🐞 Fixed
 

@@ -7,7 +7,7 @@
 
 🔄 Changed
 
-- A language added by subclassing `GlobalStreamChatLocalizations` must add the voice message transcript strings and `AccessibilityTranslations.channelMarkedUnreadLabel`.
+- A language added by subclassing `GlobalStreamChatLocalizations` must add the voice message transcript strings.
 
 ## 10.8.0
 
