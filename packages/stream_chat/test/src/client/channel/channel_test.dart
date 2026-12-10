@@ -7031,7 +7031,7 @@ void main() {
 
         await expectLater(channel.markUnreadByTimestamp(DateTime(2023)), completes);
 
-        verifyNever(() => client.markChannelUnreadByTimestamp(channelId, channelType, DateTime(2023)));
+        verifyNever(() => client.markChannelUnreadByTimestamp(any(), any(), any()));
       },
     );
 
@@ -7113,7 +7113,7 @@ void main() {
 
         await expectLater(channel.markUnreadByTimestamp(DateTime(2023)), completes);
 
-        verifyNever(() => client.markChannelUnreadByTimestamp(channelId, channelType, DateTime(2023)));
+        verifyNever(() => client.markChannelUnreadByTimestamp(any(), any(), any()));
       },
     );
 
