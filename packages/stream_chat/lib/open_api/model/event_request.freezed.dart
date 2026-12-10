@@ -17,15 +17,6 @@ mixin _$EventRequest {
   String? get parentId;
   String get type;
 
-  /// Create a copy of EventRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $EventRequestCopyWith<EventRequest> get copyWith => _$EventRequestCopyWithImpl<EventRequest>(
-    this as EventRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -47,50 +38,5 @@ mixin _$EventRequest {
   @override
   String toString() {
     return 'EventRequest(custom: $custom, parentId: $parentId, type: $type)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $EventRequestCopyWith<$Res> {
-  factory $EventRequestCopyWith(
-    EventRequest value,
-    $Res Function(EventRequest) _then,
-  ) = _$EventRequestCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? custom, String? parentId, String type});
-}
-
-/// @nodoc
-class _$EventRequestCopyWithImpl<$Res> implements $EventRequestCopyWith<$Res> {
-  _$EventRequestCopyWithImpl(this._self, this._then);
-
-  final EventRequest _self;
-  final $Res Function(EventRequest) _then;
-
-  /// Create a copy of EventRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = freezed,
-    Object? parentId = freezed,
-    Object? type = null,
-  }) {
-    return _then(
-      EventRequest(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        parentId: freezed == parentId
-            ? _self.parentId
-            : parentId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -16,16 +16,6 @@ mixin _$UpdateChannelPartialRequest {
   Map<String, Object?>? get set;
   List<String>? get unset;
 
-  /// Create a copy of UpdateChannelPartialRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateChannelPartialRequestCopyWith<UpdateChannelPartialRequest> get copyWith =>
-      _$UpdateChannelPartialRequestCopyWithImpl<UpdateChannelPartialRequest>(
-        this as UpdateChannelPartialRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,42 +35,5 @@ mixin _$UpdateChannelPartialRequest {
   @override
   String toString() {
     return 'UpdateChannelPartialRequest(set: $set, unset: $unset)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateChannelPartialRequestCopyWith<$Res> {
-  factory $UpdateChannelPartialRequestCopyWith(
-    UpdateChannelPartialRequest value,
-    $Res Function(UpdateChannelPartialRequest) _then,
-  ) = _$UpdateChannelPartialRequestCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? set, List<String>? unset});
-}
-
-/// @nodoc
-class _$UpdateChannelPartialRequestCopyWithImpl<$Res> implements $UpdateChannelPartialRequestCopyWith<$Res> {
-  _$UpdateChannelPartialRequestCopyWithImpl(this._self, this._then);
-
-  final UpdateChannelPartialRequest _self;
-  final $Res Function(UpdateChannelPartialRequest) _then;
-
-  /// Create a copy of UpdateChannelPartialRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? set = freezed, Object? unset = freezed}) {
-    return _then(
-      UpdateChannelPartialRequest(
-        set: freezed == set
-            ? _self.set
-            : set // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        unset: freezed == unset
-            ? _self.unset
-            : unset // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-      ),
-    );
   }
 }

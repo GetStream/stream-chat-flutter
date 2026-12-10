@@ -16,16 +16,6 @@ mixin _$DeliveredMessagePayload {
   String? get cid;
   String? get id;
 
-  /// Create a copy of DeliveredMessagePayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeliveredMessagePayloadCopyWith<DeliveredMessagePayload> get copyWith =>
-      _$DeliveredMessagePayloadCopyWithImpl<DeliveredMessagePayload>(
-        this as DeliveredMessagePayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$DeliveredMessagePayload {
   @override
   String toString() {
     return 'DeliveredMessagePayload(cid: $cid, id: $id)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeliveredMessagePayloadCopyWith<$Res> {
-  factory $DeliveredMessagePayloadCopyWith(
-    DeliveredMessagePayload value,
-    $Res Function(DeliveredMessagePayload) _then,
-  ) = _$DeliveredMessagePayloadCopyWithImpl;
-  @useResult
-  $Res call({String? cid, String? id});
-}
-
-/// @nodoc
-class _$DeliveredMessagePayloadCopyWithImpl<$Res> implements $DeliveredMessagePayloadCopyWith<$Res> {
-  _$DeliveredMessagePayloadCopyWithImpl(this._self, this._then);
-
-  final DeliveredMessagePayload _self;
-  final $Res Function(DeliveredMessagePayload) _then;
-
-  /// Create a copy of DeliveredMessagePayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? cid = freezed, Object? id = freezed}) {
-    return _then(
-      DeliveredMessagePayload(
-        cid: freezed == cid
-            ? _self.cid
-            : cid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        id: freezed == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

@@ -16,15 +16,6 @@ mixin _$UnmuteResponse {
   String get duration;
   List<String>? get nonExistingUsers;
 
-  /// Create a copy of UnmuteResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UnmuteResponseCopyWith<UnmuteResponse> get copyWith => _$UnmuteResponseCopyWithImpl<UnmuteResponse>(
-    this as UnmuteResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -47,42 +38,5 @@ mixin _$UnmuteResponse {
   @override
   String toString() {
     return 'UnmuteResponse(duration: $duration, nonExistingUsers: $nonExistingUsers)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UnmuteResponseCopyWith<$Res> {
-  factory $UnmuteResponseCopyWith(
-    UnmuteResponse value,
-    $Res Function(UnmuteResponse) _then,
-  ) = _$UnmuteResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<String>? nonExistingUsers});
-}
-
-/// @nodoc
-class _$UnmuteResponseCopyWithImpl<$Res> implements $UnmuteResponseCopyWith<$Res> {
-  _$UnmuteResponseCopyWithImpl(this._self, this._then);
-
-  final UnmuteResponse _self;
-  final $Res Function(UnmuteResponse) _then;
-
-  /// Create a copy of UnmuteResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? nonExistingUsers = freezed}) {
-    return _then(
-      UnmuteResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        nonExistingUsers: freezed == nonExistingUsers
-            ? _self.nonExistingUsers
-            : nonExistingUsers // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-      ),
-    );
   }
 }

@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$RevealMediaRequest {
   String get itemId;
 
-  /// Create a copy of RevealMediaRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RevealMediaRequestCopyWith<RevealMediaRequest> get copyWith => _$RevealMediaRequestCopyWithImpl<RevealMediaRequest>(
-    this as RevealMediaRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$RevealMediaRequest {
   @override
   String toString() {
     return 'RevealMediaRequest(itemId: $itemId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RevealMediaRequestCopyWith<$Res> {
-  factory $RevealMediaRequestCopyWith(
-    RevealMediaRequest value,
-    $Res Function(RevealMediaRequest) _then,
-  ) = _$RevealMediaRequestCopyWithImpl;
-  @useResult
-  $Res call({String itemId});
-}
-
-/// @nodoc
-class _$RevealMediaRequestCopyWithImpl<$Res> implements $RevealMediaRequestCopyWith<$Res> {
-  _$RevealMediaRequestCopyWithImpl(this._self, this._then);
-
-  final RevealMediaRequest _self;
-  final $Res Function(RevealMediaRequest) _then;
-
-  /// Create a copy of RevealMediaRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? itemId = null}) {
-    return _then(
-      RevealMediaRequest(
-        itemId: null == itemId
-            ? _self.itemId
-            : itemId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

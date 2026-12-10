@@ -15,12 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$OnlyUserID {
   String get id;
 
-  /// Create a copy of OnlyUserID
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $OnlyUserIDCopyWith<OnlyUserID> get copyWith => _$OnlyUserIDCopyWithImpl<OnlyUserID>(this as OnlyUserID, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -33,38 +27,5 @@ mixin _$OnlyUserID {
   @override
   String toString() {
     return 'OnlyUserID(id: $id)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $OnlyUserIDCopyWith<$Res> {
-  factory $OnlyUserIDCopyWith(
-    OnlyUserID value,
-    $Res Function(OnlyUserID) _then,
-  ) = _$OnlyUserIDCopyWithImpl;
-  @useResult
-  $Res call({String id});
-}
-
-/// @nodoc
-class _$OnlyUserIDCopyWithImpl<$Res> implements $OnlyUserIDCopyWith<$Res> {
-  _$OnlyUserIDCopyWithImpl(this._self, this._then);
-
-  final OnlyUserID _self;
-  final $Res Function(OnlyUserID) _then;
-
-  /// Create a copy of OnlyUserID
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? id = null}) {
-    return _then(
-      OnlyUserID(
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -16,16 +16,6 @@ mixin _$AgentRecommendationPayload {
   String get reason;
   AgentRecommendationPayloadRecommendedAction get recommendedAction;
 
-  /// Create a copy of AgentRecommendationPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AgentRecommendationPayloadCopyWith<AgentRecommendationPayload> get copyWith =>
-      _$AgentRecommendationPayloadCopyWithImpl<AgentRecommendationPayload>(
-        this as AgentRecommendationPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,45 +31,5 @@ mixin _$AgentRecommendationPayload {
   @override
   String toString() {
     return 'AgentRecommendationPayload(reason: $reason, recommendedAction: $recommendedAction)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AgentRecommendationPayloadCopyWith<$Res> {
-  factory $AgentRecommendationPayloadCopyWith(
-    AgentRecommendationPayload value,
-    $Res Function(AgentRecommendationPayload) _then,
-  ) = _$AgentRecommendationPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    String reason,
-    AgentRecommendationPayloadRecommendedAction recommendedAction,
-  });
-}
-
-/// @nodoc
-class _$AgentRecommendationPayloadCopyWithImpl<$Res> implements $AgentRecommendationPayloadCopyWith<$Res> {
-  _$AgentRecommendationPayloadCopyWithImpl(this._self, this._then);
-
-  final AgentRecommendationPayload _self;
-  final $Res Function(AgentRecommendationPayload) _then;
-
-  /// Create a copy of AgentRecommendationPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? reason = null, Object? recommendedAction = null}) {
-    return _then(
-      AgentRecommendationPayload(
-        reason: null == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String,
-        recommendedAction: null == recommendedAction
-            ? _self.recommendedAction
-            : recommendedAction // ignore: cast_nullable_to_non_nullable
-                  as AgentRecommendationPayloadRecommendedAction,
-      ),
-    );
   }
 }

@@ -16,16 +16,6 @@ mixin _$ChatMessageMarkerResponse {
   DateTime get createdAt;
   String get userId;
 
-  /// Create a copy of ChatMessageMarkerResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChatMessageMarkerResponseCopyWith<ChatMessageMarkerResponse> get copyWith =>
-      _$ChatMessageMarkerResponseCopyWithImpl<ChatMessageMarkerResponse>(
-        this as ChatMessageMarkerResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$ChatMessageMarkerResponse {
   @override
   String toString() {
     return 'ChatMessageMarkerResponse(createdAt: $createdAt, userId: $userId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChatMessageMarkerResponseCopyWith<$Res> {
-  factory $ChatMessageMarkerResponseCopyWith(
-    ChatMessageMarkerResponse value,
-    $Res Function(ChatMessageMarkerResponse) _then,
-  ) = _$ChatMessageMarkerResponseCopyWithImpl;
-  @useResult
-  $Res call({DateTime createdAt, String userId});
-}
-
-/// @nodoc
-class _$ChatMessageMarkerResponseCopyWithImpl<$Res> implements $ChatMessageMarkerResponseCopyWith<$Res> {
-  _$ChatMessageMarkerResponseCopyWithImpl(this._self, this._then);
-
-  final ChatMessageMarkerResponse _self;
-  final $Res Function(ChatMessageMarkerResponse) _then;
-
-  /// Create a copy of ChatMessageMarkerResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? createdAt = null, Object? userId = null}) {
-    return _then(
-      ChatMessageMarkerResponse(
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

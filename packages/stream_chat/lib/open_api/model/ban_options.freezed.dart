@@ -19,12 +19,6 @@ mixin _$BanOptions {
   String? get reason;
   bool? get shadowBan;
 
-  /// Create a copy of BanOptions
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BanOptionsCopyWith<BanOptions> get copyWith => _$BanOptionsCopyWithImpl<BanOptions>(this as BanOptions, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -50,66 +44,5 @@ mixin _$BanOptions {
   @override
   String toString() {
     return 'BanOptions(deleteMessages: $deleteMessages, duration: $duration, ipBan: $ipBan, reason: $reason, shadowBan: $shadowBan)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BanOptionsCopyWith<$Res> {
-  factory $BanOptionsCopyWith(
-    BanOptions value,
-    $Res Function(BanOptions) _then,
-  ) = _$BanOptionsCopyWithImpl;
-  @useResult
-  $Res call({
-    DeleteMessages? deleteMessages,
-    int? duration,
-    bool? ipBan,
-    String? reason,
-    bool? shadowBan,
-  });
-}
-
-/// @nodoc
-class _$BanOptionsCopyWithImpl<$Res> implements $BanOptionsCopyWith<$Res> {
-  _$BanOptionsCopyWithImpl(this._self, this._then);
-
-  final BanOptions _self;
-  final $Res Function(BanOptions) _then;
-
-  /// Create a copy of BanOptions
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? deleteMessages = freezed,
-    Object? duration = freezed,
-    Object? ipBan = freezed,
-    Object? reason = freezed,
-    Object? shadowBan = freezed,
-  }) {
-    return _then(
-      BanOptions(
-        deleteMessages: freezed == deleteMessages
-            ? _self.deleteMessages
-            : deleteMessages // ignore: cast_nullable_to_non_nullable
-                  as DeleteMessages?,
-        duration: freezed == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        ipBan: freezed == ipBan
-            ? _self.ipBan
-            : ipBan // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        shadowBan: freezed == shadowBan
-            ? _self.shadowBan
-            : shadowBan // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

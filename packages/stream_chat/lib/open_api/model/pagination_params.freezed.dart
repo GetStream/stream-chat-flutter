@@ -20,15 +20,6 @@ mixin _$PaginationParams {
   int? get limit;
   int? get offset;
 
-  /// Create a copy of PaginationParams
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PaginationParamsCopyWith<PaginationParams> get copyWith => _$PaginationParamsCopyWithImpl<PaginationParams>(
-    this as PaginationParams,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,72 +39,5 @@ mixin _$PaginationParams {
   @override
   String toString() {
     return 'PaginationParams(idGt: $idGt, idGte: $idGte, idLt: $idLt, idLte: $idLte, limit: $limit, offset: $offset)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PaginationParamsCopyWith<$Res> {
-  factory $PaginationParamsCopyWith(
-    PaginationParams value,
-    $Res Function(PaginationParams) _then,
-  ) = _$PaginationParamsCopyWithImpl;
-  @useResult
-  $Res call({
-    int? idGt,
-    int? idGte,
-    int? idLt,
-    int? idLte,
-    int? limit,
-    int? offset,
-  });
-}
-
-/// @nodoc
-class _$PaginationParamsCopyWithImpl<$Res> implements $PaginationParamsCopyWith<$Res> {
-  _$PaginationParamsCopyWithImpl(this._self, this._then);
-
-  final PaginationParams _self;
-  final $Res Function(PaginationParams) _then;
-
-  /// Create a copy of PaginationParams
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? idGt = freezed,
-    Object? idGte = freezed,
-    Object? idLt = freezed,
-    Object? idLte = freezed,
-    Object? limit = freezed,
-    Object? offset = freezed,
-  }) {
-    return _then(
-      PaginationParams(
-        idGt: freezed == idGt
-            ? _self.idGt
-            : idGt // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        idGte: freezed == idGte
-            ? _self.idGte
-            : idGte // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        idLt: freezed == idLt
-            ? _self.idLt
-            : idLt // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        idLte: freezed == idLte
-            ? _self.idLte
-            : idLte // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        offset: freezed == offset
-            ? _self.offset
-            : offset // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

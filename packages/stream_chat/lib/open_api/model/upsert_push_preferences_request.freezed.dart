@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$UpsertPushPreferencesRequest {
   List<PushPreferenceInput> get preferences;
 
-  /// Create a copy of UpsertPushPreferencesRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpsertPushPreferencesRequestCopyWith<UpsertPushPreferencesRequest> get copyWith =>
-      _$UpsertPushPreferencesRequestCopyWithImpl<UpsertPushPreferencesRequest>(
-        this as UpsertPushPreferencesRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,38 +35,5 @@ mixin _$UpsertPushPreferencesRequest {
   @override
   String toString() {
     return 'UpsertPushPreferencesRequest(preferences: $preferences)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpsertPushPreferencesRequestCopyWith<$Res> {
-  factory $UpsertPushPreferencesRequestCopyWith(
-    UpsertPushPreferencesRequest value,
-    $Res Function(UpsertPushPreferencesRequest) _then,
-  ) = _$UpsertPushPreferencesRequestCopyWithImpl;
-  @useResult
-  $Res call({List<PushPreferenceInput> preferences});
-}
-
-/// @nodoc
-class _$UpsertPushPreferencesRequestCopyWithImpl<$Res> implements $UpsertPushPreferencesRequestCopyWith<$Res> {
-  _$UpsertPushPreferencesRequestCopyWithImpl(this._self, this._then);
-
-  final UpsertPushPreferencesRequest _self;
-  final $Res Function(UpsertPushPreferencesRequest) _then;
-
-  /// Create a copy of UpsertPushPreferencesRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? preferences = null}) {
-    return _then(
-      UpsertPushPreferencesRequest(
-        preferences: null == preferences
-            ? _self.preferences
-            : preferences // ignore: cast_nullable_to_non_nullable
-                  as List<PushPreferenceInput>,
-      ),
-    );
   }
 }

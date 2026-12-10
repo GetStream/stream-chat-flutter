@@ -83,7 +83,7 @@ void main() {
         (_) async => Result.success(
           api.CreateReminderResponse(
             duration: '0.01ms',
-            reminder: _generatedReminder(remindAt: null).copyWith(message: _generatedMessageWithCounts),
+            reminder: _generatedReminder(remindAt: null, message: _generatedMessageWithCounts),
           ),
         ),
       );
@@ -123,11 +123,14 @@ void main() {
 
 // A reminder as a write answers it: with the message and the user, but no
 // channel.
-api.ReminderResponseData _generatedReminder({required DateTime? remindAt}) => api.ReminderResponseData(
+api.ReminderResponseData _generatedReminder({
+  required DateTime? remindAt,
+  api.MessageResponse? message,
+}) => api.ReminderResponseData(
   channelCid: 'messaging:general',
   createdAt: DateTime.utc(2026, 1, 7),
   expiresAt: DateTime.utc(2027),
-  message: generatedMessage,
+  message: message ?? generatedMessage,
   messageId: 'message-id',
   remindAt: remindAt,
   updatedAt: DateTime.utc(2026, 1, 8),

@@ -16,16 +16,6 @@ mixin _$GetReactionsResponse {
   String get duration;
   List<ReactionResponse> get reactions;
 
-  /// Create a copy of GetReactionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GetReactionsResponseCopyWith<GetReactionsResponse> get copyWith =>
-      _$GetReactionsResponseCopyWithImpl<GetReactionsResponse>(
-        this as GetReactionsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,42 +35,5 @@ mixin _$GetReactionsResponse {
   @override
   String toString() {
     return 'GetReactionsResponse(duration: $duration, reactions: $reactions)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GetReactionsResponseCopyWith<$Res> {
-  factory $GetReactionsResponseCopyWith(
-    GetReactionsResponse value,
-    $Res Function(GetReactionsResponse) _then,
-  ) = _$GetReactionsResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<ReactionResponse> reactions});
-}
-
-/// @nodoc
-class _$GetReactionsResponseCopyWithImpl<$Res> implements $GetReactionsResponseCopyWith<$Res> {
-  _$GetReactionsResponseCopyWithImpl(this._self, this._then);
-
-  final GetReactionsResponse _self;
-  final $Res Function(GetReactionsResponse) _then;
-
-  /// Create a copy of GetReactionsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? reactions = null}) {
-    return _then(
-      GetReactionsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        reactions: null == reactions
-            ? _self.reactions
-            : reactions // ignore: cast_nullable_to_non_nullable
-                  as List<ReactionResponse>,
-      ),
-    );
   }
 }

@@ -24,16 +24,6 @@ mixin _$ModerationPayloadResponse {
   List<String>? get texts;
   List<String>? get videos;
 
-  /// Create a copy of ModerationPayloadResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ModerationPayloadResponseCopyWith<ModerationPayloadResponse> get copyWith =>
-      _$ModerationPayloadResponseCopyWithImpl<ModerationPayloadResponse>(
-        this as ModerationPayloadResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -78,96 +68,5 @@ mixin _$ModerationPayloadResponse {
   @override
   String toString() {
     return 'ModerationPayloadResponse(audios: $audios, custom: $custom, imageIds: $imageIds, imageOrderedKeys: $imageOrderedKeys, images: $images, otherMedia: $otherMedia, textIds: $textIds, textOrderedKeys: $textOrderedKeys, texts: $texts, videos: $videos)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ModerationPayloadResponseCopyWith<$Res> {
-  factory $ModerationPayloadResponseCopyWith(
-    ModerationPayloadResponse value,
-    $Res Function(ModerationPayloadResponse) _then,
-  ) = _$ModerationPayloadResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    List<String>? audios,
-    Map<String, Object?>? custom,
-    Map<String, String>? imageIds,
-    List<String>? imageOrderedKeys,
-    List<String>? images,
-    List<String>? otherMedia,
-    Map<String, String>? textIds,
-    List<String>? textOrderedKeys,
-    List<String>? texts,
-    List<String>? videos,
-  });
-}
-
-/// @nodoc
-class _$ModerationPayloadResponseCopyWithImpl<$Res> implements $ModerationPayloadResponseCopyWith<$Res> {
-  _$ModerationPayloadResponseCopyWithImpl(this._self, this._then);
-
-  final ModerationPayloadResponse _self;
-  final $Res Function(ModerationPayloadResponse) _then;
-
-  /// Create a copy of ModerationPayloadResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? audios = freezed,
-    Object? custom = freezed,
-    Object? imageIds = freezed,
-    Object? imageOrderedKeys = freezed,
-    Object? images = freezed,
-    Object? otherMedia = freezed,
-    Object? textIds = freezed,
-    Object? textOrderedKeys = freezed,
-    Object? texts = freezed,
-    Object? videos = freezed,
-  }) {
-    return _then(
-      ModerationPayloadResponse(
-        audios: freezed == audios
-            ? _self.audios
-            : audios // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        imageIds: freezed == imageIds
-            ? _self.imageIds
-            : imageIds // ignore: cast_nullable_to_non_nullable
-                  as Map<String, String>?,
-        imageOrderedKeys: freezed == imageOrderedKeys
-            ? _self.imageOrderedKeys
-            : imageOrderedKeys // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        images: freezed == images
-            ? _self.images
-            : images // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        otherMedia: freezed == otherMedia
-            ? _self.otherMedia
-            : otherMedia // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        textIds: freezed == textIds
-            ? _self.textIds
-            : textIds // ignore: cast_nullable_to_non_nullable
-                  as Map<String, String>?,
-        textOrderedKeys: freezed == textOrderedKeys
-            ? _self.textOrderedKeys
-            : textOrderedKeys // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        texts: freezed == texts
-            ? _self.texts
-            : texts // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        videos: freezed == videos
-            ? _self.videos
-            : videos // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-      ),
-    );
   }
 }

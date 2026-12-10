@@ -23,16 +23,6 @@ mixin _$QueryBannedUsersPayload {
   int? get offset;
   List<SortParamRequest>? get sort;
 
-  /// Create a copy of QueryBannedUsersPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryBannedUsersPayloadCopyWith<QueryBannedUsersPayload> get copyWith =>
-      _$QueryBannedUsersPayloadCopyWithImpl<QueryBannedUsersPayload>(
-        this as QueryBannedUsersPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -72,90 +62,5 @@ mixin _$QueryBannedUsersPayload {
   @override
   String toString() {
     return 'QueryBannedUsersPayload(createdAtAfter: $createdAtAfter, createdAtAfterOrEqual: $createdAtAfterOrEqual, createdAtBefore: $createdAtBefore, createdAtBeforeOrEqual: $createdAtBeforeOrEqual, excludeExpiredBans: $excludeExpiredBans, filterConditions: $filterConditions, limit: $limit, offset: $offset, sort: $sort)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryBannedUsersPayloadCopyWith<$Res> {
-  factory $QueryBannedUsersPayloadCopyWith(
-    QueryBannedUsersPayload value,
-    $Res Function(QueryBannedUsersPayload) _then,
-  ) = _$QueryBannedUsersPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime? createdAtAfter,
-    DateTime? createdAtAfterOrEqual,
-    DateTime? createdAtBefore,
-    DateTime? createdAtBeforeOrEqual,
-    bool? excludeExpiredBans,
-    Map<String, Object?> filterConditions,
-    int? limit,
-    int? offset,
-    List<SortParamRequest>? sort,
-  });
-}
-
-/// @nodoc
-class _$QueryBannedUsersPayloadCopyWithImpl<$Res> implements $QueryBannedUsersPayloadCopyWith<$Res> {
-  _$QueryBannedUsersPayloadCopyWithImpl(this._self, this._then);
-
-  final QueryBannedUsersPayload _self;
-  final $Res Function(QueryBannedUsersPayload) _then;
-
-  /// Create a copy of QueryBannedUsersPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdAtAfter = freezed,
-    Object? createdAtAfterOrEqual = freezed,
-    Object? createdAtBefore = freezed,
-    Object? createdAtBeforeOrEqual = freezed,
-    Object? excludeExpiredBans = freezed,
-    Object? filterConditions = null,
-    Object? limit = freezed,
-    Object? offset = freezed,
-    Object? sort = freezed,
-  }) {
-    return _then(
-      QueryBannedUsersPayload(
-        createdAtAfter: freezed == createdAtAfter
-            ? _self.createdAtAfter
-            : createdAtAfter // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        createdAtAfterOrEqual: freezed == createdAtAfterOrEqual
-            ? _self.createdAtAfterOrEqual
-            : createdAtAfterOrEqual // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        createdAtBefore: freezed == createdAtBefore
-            ? _self.createdAtBefore
-            : createdAtBefore // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        createdAtBeforeOrEqual: freezed == createdAtBeforeOrEqual
-            ? _self.createdAtBeforeOrEqual
-            : createdAtBeforeOrEqual // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        excludeExpiredBans: freezed == excludeExpiredBans
-            ? _self.excludeExpiredBans
-            : excludeExpiredBans // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        filterConditions: null == filterConditions
-            ? _self.filterConditions
-            : filterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        offset: freezed == offset
-            ? _self.offset
-            : offset // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-      ),
-    );
   }
 }

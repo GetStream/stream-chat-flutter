@@ -17,12 +17,6 @@ mixin _$Thresholds {
   LabelThresholds? get spam;
   LabelThresholds? get toxic;
 
-  /// Create a copy of Thresholds
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ThresholdsCopyWith<Thresholds> get copyWith => _$ThresholdsCopyWithImpl<Thresholds>(this as Thresholds, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,54 +33,5 @@ mixin _$Thresholds {
   @override
   String toString() {
     return 'Thresholds(explicit: $explicit, spam: $spam, toxic: $toxic)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ThresholdsCopyWith<$Res> {
-  factory $ThresholdsCopyWith(
-    Thresholds value,
-    $Res Function(Thresholds) _then,
-  ) = _$ThresholdsCopyWithImpl;
-  @useResult
-  $Res call({
-    LabelThresholds? explicit,
-    LabelThresholds? spam,
-    LabelThresholds? toxic,
-  });
-}
-
-/// @nodoc
-class _$ThresholdsCopyWithImpl<$Res> implements $ThresholdsCopyWith<$Res> {
-  _$ThresholdsCopyWithImpl(this._self, this._then);
-
-  final Thresholds _self;
-  final $Res Function(Thresholds) _then;
-
-  /// Create a copy of Thresholds
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? explicit = freezed,
-    Object? spam = freezed,
-    Object? toxic = freezed,
-  }) {
-    return _then(
-      Thresholds(
-        explicit: freezed == explicit
-            ? _self.explicit
-            : explicit // ignore: cast_nullable_to_non_nullable
-                  as LabelThresholds?,
-        spam: freezed == spam
-            ? _self.spam
-            : spam // ignore: cast_nullable_to_non_nullable
-                  as LabelThresholds?,
-        toxic: freezed == toxic
-            ? _self.toxic
-            : toxic // ignore: cast_nullable_to_non_nullable
-                  as LabelThresholds?,
-      ),
-    );
   }
 }

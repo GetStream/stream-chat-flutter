@@ -16,16 +16,6 @@ mixin _$DeleteChannelResponse {
   ChannelResponse? get channel;
   String get duration;
 
-  /// Create a copy of DeleteChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeleteChannelResponseCopyWith<DeleteChannelResponse> get copyWith =>
-      _$DeleteChannelResponseCopyWithImpl<DeleteChannelResponse>(
-        this as DeleteChannelResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$DeleteChannelResponse {
   @override
   String toString() {
     return 'DeleteChannelResponse(channel: $channel, duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeleteChannelResponseCopyWith<$Res> {
-  factory $DeleteChannelResponseCopyWith(
-    DeleteChannelResponse value,
-    $Res Function(DeleteChannelResponse) _then,
-  ) = _$DeleteChannelResponseCopyWithImpl;
-  @useResult
-  $Res call({ChannelResponse? channel, String duration});
-}
-
-/// @nodoc
-class _$DeleteChannelResponseCopyWithImpl<$Res> implements $DeleteChannelResponseCopyWith<$Res> {
-  _$DeleteChannelResponseCopyWithImpl(this._self, this._then);
-
-  final DeleteChannelResponse _self;
-  final $Res Function(DeleteChannelResponse) _then;
-
-  /// Create a copy of DeleteChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? channel = freezed, Object? duration = null}) {
-    return _then(
-      DeleteChannelResponse(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ChannelResponse?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

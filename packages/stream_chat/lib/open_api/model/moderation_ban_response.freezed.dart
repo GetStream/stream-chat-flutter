@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$ModerationBanResponse {
   String get duration;
 
-  /// Create a copy of ModerationBanResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ModerationBanResponseCopyWith<ModerationBanResponse> get copyWith =>
-      _$ModerationBanResponseCopyWithImpl<ModerationBanResponse>(
-        this as ModerationBanResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$ModerationBanResponse {
   @override
   String toString() {
     return 'ModerationBanResponse(duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ModerationBanResponseCopyWith<$Res> {
-  factory $ModerationBanResponseCopyWith(
-    ModerationBanResponse value,
-    $Res Function(ModerationBanResponse) _then,
-  ) = _$ModerationBanResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$ModerationBanResponseCopyWithImpl<$Res> implements $ModerationBanResponseCopyWith<$Res> {
-  _$ModerationBanResponseCopyWithImpl(this._self, this._then);
-
-  final ModerationBanResponse _self;
-  final $Res Function(ModerationBanResponse) _then;
-
-  /// Create a copy of ModerationBanResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      ModerationBanResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

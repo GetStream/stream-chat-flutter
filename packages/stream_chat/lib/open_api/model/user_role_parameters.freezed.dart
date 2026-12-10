@@ -16,15 +16,6 @@ mixin _$UserRoleParameters {
   String? get operator;
   String? get role;
 
-  /// Create a copy of UserRoleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserRoleParametersCopyWith<UserRoleParameters> get copyWith => _$UserRoleParametersCopyWithImpl<UserRoleParameters>(
-    this as UserRoleParameters,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -40,42 +31,5 @@ mixin _$UserRoleParameters {
   @override
   String toString() {
     return 'UserRoleParameters(operator: $operator, role: $role)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserRoleParametersCopyWith<$Res> {
-  factory $UserRoleParametersCopyWith(
-    UserRoleParameters value,
-    $Res Function(UserRoleParameters) _then,
-  ) = _$UserRoleParametersCopyWithImpl;
-  @useResult
-  $Res call({String? operator, String? role});
-}
-
-/// @nodoc
-class _$UserRoleParametersCopyWithImpl<$Res> implements $UserRoleParametersCopyWith<$Res> {
-  _$UserRoleParametersCopyWithImpl(this._self, this._then);
-
-  final UserRoleParameters _self;
-  final $Res Function(UserRoleParameters) _then;
-
-  /// Create a copy of UserRoleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? operator = freezed, Object? role = freezed}) {
-    return _then(
-      UserRoleParameters(
-        operator: freezed == operator
-            ? _self.operator
-            : operator // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        role: freezed == role
-            ? _self.role
-            : role // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

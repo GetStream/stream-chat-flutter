@@ -16,16 +16,6 @@ mixin _$DeleteChannelsResultResponse {
   String? get error;
   String get status;
 
-  /// Create a copy of DeleteChannelsResultResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeleteChannelsResultResponseCopyWith<DeleteChannelsResultResponse> get copyWith =>
-      _$DeleteChannelsResultResponseCopyWithImpl<DeleteChannelsResultResponse>(
-        this as DeleteChannelsResultResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$DeleteChannelsResultResponse {
   @override
   String toString() {
     return 'DeleteChannelsResultResponse(error: $error, status: $status)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeleteChannelsResultResponseCopyWith<$Res> {
-  factory $DeleteChannelsResultResponseCopyWith(
-    DeleteChannelsResultResponse value,
-    $Res Function(DeleteChannelsResultResponse) _then,
-  ) = _$DeleteChannelsResultResponseCopyWithImpl;
-  @useResult
-  $Res call({String? error, String status});
-}
-
-/// @nodoc
-class _$DeleteChannelsResultResponseCopyWithImpl<$Res> implements $DeleteChannelsResultResponseCopyWith<$Res> {
-  _$DeleteChannelsResultResponseCopyWithImpl(this._self, this._then);
-
-  final DeleteChannelsResultResponse _self;
-  final $Res Function(DeleteChannelsResultResponse) _then;
-
-  /// Create a copy of DeleteChannelsResultResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? error = freezed, Object? status = null}) {
-    return _then(
-      DeleteChannelsResultResponse(
-        error: freezed == error
-            ? _self.error
-            : error // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        status: null == status
-            ? _self.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

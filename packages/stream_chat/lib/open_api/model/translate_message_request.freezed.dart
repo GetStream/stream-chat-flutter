@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$TranslateMessageRequest {
   TranslateMessageRequestLanguage get language;
 
-  /// Create a copy of TranslateMessageRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $TranslateMessageRequestCopyWith<TranslateMessageRequest> get copyWith =>
-      _$TranslateMessageRequestCopyWithImpl<TranslateMessageRequest>(
-        this as TranslateMessageRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$TranslateMessageRequest {
   @override
   String toString() {
     return 'TranslateMessageRequest(language: $language)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $TranslateMessageRequestCopyWith<$Res> {
-  factory $TranslateMessageRequestCopyWith(
-    TranslateMessageRequest value,
-    $Res Function(TranslateMessageRequest) _then,
-  ) = _$TranslateMessageRequestCopyWithImpl;
-  @useResult
-  $Res call({TranslateMessageRequestLanguage language});
-}
-
-/// @nodoc
-class _$TranslateMessageRequestCopyWithImpl<$Res> implements $TranslateMessageRequestCopyWith<$Res> {
-  _$TranslateMessageRequestCopyWithImpl(this._self, this._then);
-
-  final TranslateMessageRequest _self;
-  final $Res Function(TranslateMessageRequest) _then;
-
-  /// Create a copy of TranslateMessageRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? language = null}) {
-    return _then(
-      TranslateMessageRequest(
-        language: null == language
-            ? _self.language
-            : language // ignore: cast_nullable_to_non_nullable
-                  as TranslateMessageRequestLanguage,
-      ),
-    );
   }
 }

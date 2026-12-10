@@ -19,16 +19,6 @@ mixin _$FloodIdenticalRuleParameters {
   String? get timeWindow;
   bool? get trackAcrossUsers;
 
-  /// Create a copy of FloodIdenticalRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $FloodIdenticalRuleParametersCopyWith<FloodIdenticalRuleParameters> get copyWith =>
-      _$FloodIdenticalRuleParametersCopyWithImpl<FloodIdenticalRuleParameters>(
-        this as FloodIdenticalRuleParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -54,66 +44,5 @@ mixin _$FloodIdenticalRuleParameters {
   @override
   String toString() {
     return 'FloodIdenticalRuleParameters(allowlist: $allowlist, minTextLength: $minTextLength, threshold: $threshold, timeWindow: $timeWindow, trackAcrossUsers: $trackAcrossUsers)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $FloodIdenticalRuleParametersCopyWith<$Res> {
-  factory $FloodIdenticalRuleParametersCopyWith(
-    FloodIdenticalRuleParameters value,
-    $Res Function(FloodIdenticalRuleParameters) _then,
-  ) = _$FloodIdenticalRuleParametersCopyWithImpl;
-  @useResult
-  $Res call({
-    List<String>? allowlist,
-    int? minTextLength,
-    int? threshold,
-    String? timeWindow,
-    bool? trackAcrossUsers,
-  });
-}
-
-/// @nodoc
-class _$FloodIdenticalRuleParametersCopyWithImpl<$Res> implements $FloodIdenticalRuleParametersCopyWith<$Res> {
-  _$FloodIdenticalRuleParametersCopyWithImpl(this._self, this._then);
-
-  final FloodIdenticalRuleParameters _self;
-  final $Res Function(FloodIdenticalRuleParameters) _then;
-
-  /// Create a copy of FloodIdenticalRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? allowlist = freezed,
-    Object? minTextLength = freezed,
-    Object? threshold = freezed,
-    Object? timeWindow = freezed,
-    Object? trackAcrossUsers = freezed,
-  }) {
-    return _then(
-      FloodIdenticalRuleParameters(
-        allowlist: freezed == allowlist
-            ? _self.allowlist
-            : allowlist // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        minTextLength: freezed == minTextLength
-            ? _self.minTextLength
-            : minTextLength // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        trackAcrossUsers: freezed == trackAcrossUsers
-            ? _self.trackAcrossUsers
-            : trackAcrossUsers // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

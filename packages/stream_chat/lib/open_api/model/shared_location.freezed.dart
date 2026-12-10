@@ -18,15 +18,6 @@ mixin _$SharedLocation {
   double get latitude;
   double get longitude;
 
-  /// Create a copy of SharedLocation
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SharedLocationCopyWith<SharedLocation> get copyWith => _$SharedLocationCopyWithImpl<SharedLocation>(
-    this as SharedLocation,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -44,60 +35,5 @@ mixin _$SharedLocation {
   @override
   String toString() {
     return 'SharedLocation(createdByDeviceId: $createdByDeviceId, endAt: $endAt, latitude: $latitude, longitude: $longitude)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SharedLocationCopyWith<$Res> {
-  factory $SharedLocationCopyWith(
-    SharedLocation value,
-    $Res Function(SharedLocation) _then,
-  ) = _$SharedLocationCopyWithImpl;
-  @useResult
-  $Res call({
-    String? createdByDeviceId,
-    DateTime? endAt,
-    double latitude,
-    double longitude,
-  });
-}
-
-/// @nodoc
-class _$SharedLocationCopyWithImpl<$Res> implements $SharedLocationCopyWith<$Res> {
-  _$SharedLocationCopyWithImpl(this._self, this._then);
-
-  final SharedLocation _self;
-  final $Res Function(SharedLocation) _then;
-
-  /// Create a copy of SharedLocation
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdByDeviceId = freezed,
-    Object? endAt = freezed,
-    Object? latitude = null,
-    Object? longitude = null,
-  }) {
-    return _then(
-      SharedLocation(
-        createdByDeviceId: freezed == createdByDeviceId
-            ? _self.createdByDeviceId
-            : createdByDeviceId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        endAt: freezed == endAt
-            ? _self.endAt
-            : endAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        latitude: null == latitude
-            ? _self.latitude
-            : latitude // ignore: cast_nullable_to_non_nullable
-                  as double,
-        longitude: null == longitude
-            ? _self.longitude
-            : longitude // ignore: cast_nullable_to_non_nullable
-                  as double,
-      ),
-    );
   }
 }

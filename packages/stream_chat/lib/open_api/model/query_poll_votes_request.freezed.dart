@@ -19,16 +19,6 @@ mixin _$QueryPollVotesRequest {
   String? get prev;
   List<SortParamRequest>? get sort;
 
-  /// Create a copy of QueryPollVotesRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryPollVotesRequestCopyWith<QueryPollVotesRequest> get copyWith =>
-      _$QueryPollVotesRequestCopyWithImpl<QueryPollVotesRequest>(
-        this as QueryPollVotesRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -54,66 +44,5 @@ mixin _$QueryPollVotesRequest {
   @override
   String toString() {
     return 'QueryPollVotesRequest(filter: $filter, limit: $limit, next: $next, prev: $prev, sort: $sort)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryPollVotesRequestCopyWith<$Res> {
-  factory $QueryPollVotesRequestCopyWith(
-    QueryPollVotesRequest value,
-    $Res Function(QueryPollVotesRequest) _then,
-  ) = _$QueryPollVotesRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? filter,
-    int? limit,
-    String? next,
-    String? prev,
-    List<SortParamRequest>? sort,
-  });
-}
-
-/// @nodoc
-class _$QueryPollVotesRequestCopyWithImpl<$Res> implements $QueryPollVotesRequestCopyWith<$Res> {
-  _$QueryPollVotesRequestCopyWithImpl(this._self, this._then);
-
-  final QueryPollVotesRequest _self;
-  final $Res Function(QueryPollVotesRequest) _then;
-
-  /// Create a copy of QueryPollVotesRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filter = freezed,
-    Object? limit = freezed,
-    Object? next = freezed,
-    Object? prev = freezed,
-    Object? sort = freezed,
-  }) {
-    return _then(
-      QueryPollVotesRequest(
-        filter: freezed == filter
-            ? _self.filter
-            : filter // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-      ),
-    );
   }
 }

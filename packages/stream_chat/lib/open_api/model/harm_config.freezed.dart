@@ -19,12 +19,6 @@ mixin _$HarmConfig {
   int get severity;
   int get threshold;
 
-  /// Create a copy of HarmConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $HarmConfigCopyWith<HarmConfig> get copyWith => _$HarmConfigCopyWithImpl<HarmConfig>(this as HarmConfig, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -53,66 +47,5 @@ mixin _$HarmConfig {
   @override
   String toString() {
     return 'HarmConfig(actionSequences: $actionSequences, cooldownPeriod: $cooldownPeriod, harmTypes: $harmTypes, severity: $severity, threshold: $threshold)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $HarmConfigCopyWith<$Res> {
-  factory $HarmConfigCopyWith(
-    HarmConfig value,
-    $Res Function(HarmConfig) _then,
-  ) = _$HarmConfigCopyWithImpl;
-  @useResult
-  $Res call({
-    List<ActionSequence> actionSequences,
-    int cooldownPeriod,
-    List<String> harmTypes,
-    int severity,
-    int threshold,
-  });
-}
-
-/// @nodoc
-class _$HarmConfigCopyWithImpl<$Res> implements $HarmConfigCopyWith<$Res> {
-  _$HarmConfigCopyWithImpl(this._self, this._then);
-
-  final HarmConfig _self;
-  final $Res Function(HarmConfig) _then;
-
-  /// Create a copy of HarmConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? actionSequences = null,
-    Object? cooldownPeriod = null,
-    Object? harmTypes = null,
-    Object? severity = null,
-    Object? threshold = null,
-  }) {
-    return _then(
-      HarmConfig(
-        actionSequences: null == actionSequences
-            ? _self.actionSequences
-            : actionSequences // ignore: cast_nullable_to_non_nullable
-                  as List<ActionSequence>,
-        cooldownPeriod: null == cooldownPeriod
-            ? _self.cooldownPeriod
-            : cooldownPeriod // ignore: cast_nullable_to_non_nullable
-                  as int,
-        harmTypes: null == harmTypes
-            ? _self.harmTypes
-            : harmTypes // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        severity: null == severity
-            ? _self.severity
-            : severity // ignore: cast_nullable_to_non_nullable
-                  as int,
-        threshold: null == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

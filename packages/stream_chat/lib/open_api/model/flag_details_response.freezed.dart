@@ -17,16 +17,6 @@ mixin _$FlagDetailsResponse {
   Map<String, Object?>? get extra;
   String get originalText;
 
-  /// Create a copy of FlagDetailsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $FlagDetailsResponseCopyWith<FlagDetailsResponse> get copyWith =>
-      _$FlagDetailsResponseCopyWithImpl<FlagDetailsResponse>(
-        this as FlagDetailsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,54 +38,5 @@ mixin _$FlagDetailsResponse {
   @override
   String toString() {
     return 'FlagDetailsResponse(automod: $automod, extra: $extra, originalText: $originalText)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $FlagDetailsResponseCopyWith<$Res> {
-  factory $FlagDetailsResponseCopyWith(
-    FlagDetailsResponse value,
-    $Res Function(FlagDetailsResponse) _then,
-  ) = _$FlagDetailsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    AutomodDetailsResponse? automod,
-    Map<String, Object?>? extra,
-    String originalText,
-  });
-}
-
-/// @nodoc
-class _$FlagDetailsResponseCopyWithImpl<$Res> implements $FlagDetailsResponseCopyWith<$Res> {
-  _$FlagDetailsResponseCopyWithImpl(this._self, this._then);
-
-  final FlagDetailsResponse _self;
-  final $Res Function(FlagDetailsResponse) _then;
-
-  /// Create a copy of FlagDetailsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? automod = freezed,
-    Object? extra = freezed,
-    Object? originalText = null,
-  }) {
-    return _then(
-      FlagDetailsResponse(
-        automod: freezed == automod
-            ? _self.automod
-            : automod // ignore: cast_nullable_to_non_nullable
-                  as AutomodDetailsResponse?,
-        extra: freezed == extra
-            ? _self.extra
-            : extra // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        originalText: null == originalText
-            ? _self.originalText
-            : originalText // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

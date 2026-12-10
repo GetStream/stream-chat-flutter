@@ -17,16 +17,6 @@ mixin _$VideoCallRuleConfig {
   List<String> get flaggedLabels;
   List<HarmConfig> get rules;
 
-  /// Create a copy of VideoCallRuleConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $VideoCallRuleConfigCopyWith<VideoCallRuleConfig> get copyWith =>
-      _$VideoCallRuleConfigCopyWithImpl<VideoCallRuleConfig>(
-        this as VideoCallRuleConfig,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,54 +41,5 @@ mixin _$VideoCallRuleConfig {
   @override
   String toString() {
     return 'VideoCallRuleConfig(flagAllLabels: $flagAllLabels, flaggedLabels: $flaggedLabels, rules: $rules)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $VideoCallRuleConfigCopyWith<$Res> {
-  factory $VideoCallRuleConfigCopyWith(
-    VideoCallRuleConfig value,
-    $Res Function(VideoCallRuleConfig) _then,
-  ) = _$VideoCallRuleConfigCopyWithImpl;
-  @useResult
-  $Res call({
-    bool flagAllLabels,
-    List<String> flaggedLabels,
-    List<HarmConfig> rules,
-  });
-}
-
-/// @nodoc
-class _$VideoCallRuleConfigCopyWithImpl<$Res> implements $VideoCallRuleConfigCopyWith<$Res> {
-  _$VideoCallRuleConfigCopyWithImpl(this._self, this._then);
-
-  final VideoCallRuleConfig _self;
-  final $Res Function(VideoCallRuleConfig) _then;
-
-  /// Create a copy of VideoCallRuleConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? flagAllLabels = null,
-    Object? flaggedLabels = null,
-    Object? rules = null,
-  }) {
-    return _then(
-      VideoCallRuleConfig(
-        flagAllLabels: null == flagAllLabels
-            ? _self.flagAllLabels
-            : flagAllLabels // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        flaggedLabels: null == flaggedLabels
-            ? _self.flaggedLabels
-            : flaggedLabels // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        rules: null == rules
-            ? _self.rules
-            : rules // ignore: cast_nullable_to_non_nullable
-                  as List<HarmConfig>,
-      ),
-    );
   }
 }

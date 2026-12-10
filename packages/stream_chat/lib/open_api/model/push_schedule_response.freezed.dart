@@ -16,16 +16,6 @@ mixin _$PushScheduleResponse {
   List<QuietHoursRuleResponse> get quietHours;
   String get timezone;
 
-  /// Create a copy of PushScheduleResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PushScheduleResponseCopyWith<PushScheduleResponse> get copyWith =>
-      _$PushScheduleResponseCopyWithImpl<PushScheduleResponse>(
-        this as PushScheduleResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,42 +38,5 @@ mixin _$PushScheduleResponse {
   @override
   String toString() {
     return 'PushScheduleResponse(quietHours: $quietHours, timezone: $timezone)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PushScheduleResponseCopyWith<$Res> {
-  factory $PushScheduleResponseCopyWith(
-    PushScheduleResponse value,
-    $Res Function(PushScheduleResponse) _then,
-  ) = _$PushScheduleResponseCopyWithImpl;
-  @useResult
-  $Res call({List<QuietHoursRuleResponse> quietHours, String timezone});
-}
-
-/// @nodoc
-class _$PushScheduleResponseCopyWithImpl<$Res> implements $PushScheduleResponseCopyWith<$Res> {
-  _$PushScheduleResponseCopyWithImpl(this._self, this._then);
-
-  final PushScheduleResponse _self;
-  final $Res Function(PushScheduleResponse) _then;
-
-  /// Create a copy of PushScheduleResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? quietHours = null, Object? timezone = null}) {
-    return _then(
-      PushScheduleResponse(
-        quietHours: null == quietHours
-            ? _self.quietHours
-            : quietHours // ignore: cast_nullable_to_non_nullable
-                  as List<QuietHoursRuleResponse>,
-        timezone: null == timezone
-            ? _self.timezone
-            : timezone // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

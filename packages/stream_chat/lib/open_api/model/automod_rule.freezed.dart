@@ -17,13 +17,6 @@ mixin _$AutomodRule {
   String get label;
   double get threshold;
 
-  /// Create a copy of AutomodRule
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AutomodRuleCopyWith<AutomodRule> get copyWith =>
-      _$AutomodRuleCopyWithImpl<AutomodRule>(this as AutomodRule, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -40,50 +33,5 @@ mixin _$AutomodRule {
   @override
   String toString() {
     return 'AutomodRule(action: $action, label: $label, threshold: $threshold)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AutomodRuleCopyWith<$Res> {
-  factory $AutomodRuleCopyWith(
-    AutomodRule value,
-    $Res Function(AutomodRule) _then,
-  ) = _$AutomodRuleCopyWithImpl;
-  @useResult
-  $Res call({ModerationAction action, String label, double threshold});
-}
-
-/// @nodoc
-class _$AutomodRuleCopyWithImpl<$Res> implements $AutomodRuleCopyWith<$Res> {
-  _$AutomodRuleCopyWithImpl(this._self, this._then);
-
-  final AutomodRule _self;
-  final $Res Function(AutomodRule) _then;
-
-  /// Create a copy of AutomodRule
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? action = null,
-    Object? label = null,
-    Object? threshold = null,
-  }) {
-    return _then(
-      AutomodRule(
-        action: null == action
-            ? _self.action
-            : action // ignore: cast_nullable_to_non_nullable
-                  as ModerationAction,
-        label: null == label
-            ? _self.label
-            : label // ignore: cast_nullable_to_non_nullable
-                  as String,
-        threshold: null == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as double,
-      ),
-    );
   }
 }

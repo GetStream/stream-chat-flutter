@@ -17,16 +17,6 @@ mixin _$ImageContentParameters {
   String? get labelOperator;
   double? get minConfidence;
 
-  /// Create a copy of ImageContentParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ImageContentParametersCopyWith<ImageContentParameters> get copyWith =>
-      _$ImageContentParametersCopyWithImpl<ImageContentParameters>(
-        this as ImageContentParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,54 +41,5 @@ mixin _$ImageContentParameters {
   @override
   String toString() {
     return 'ImageContentParameters(harmLabels: $harmLabels, labelOperator: $labelOperator, minConfidence: $minConfidence)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ImageContentParametersCopyWith<$Res> {
-  factory $ImageContentParametersCopyWith(
-    ImageContentParameters value,
-    $Res Function(ImageContentParameters) _then,
-  ) = _$ImageContentParametersCopyWithImpl;
-  @useResult
-  $Res call({
-    List<String>? harmLabels,
-    String? labelOperator,
-    double? minConfidence,
-  });
-}
-
-/// @nodoc
-class _$ImageContentParametersCopyWithImpl<$Res> implements $ImageContentParametersCopyWith<$Res> {
-  _$ImageContentParametersCopyWithImpl(this._self, this._then);
-
-  final ImageContentParameters _self;
-  final $Res Function(ImageContentParameters) _then;
-
-  /// Create a copy of ImageContentParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? harmLabels = freezed,
-    Object? labelOperator = freezed,
-    Object? minConfidence = freezed,
-  }) {
-    return _then(
-      ImageContentParameters(
-        harmLabels: freezed == harmLabels
-            ? _self.harmLabels
-            : harmLabels // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        labelOperator: freezed == labelOperator
-            ? _self.labelOperator
-            : labelOperator // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        minConfidence: freezed == minConfidence
-            ? _self.minConfidence
-            : minConfidence // ignore: cast_nullable_to_non_nullable
-                  as double?,
-      ),
-    );
   }
 }

@@ -19,16 +19,6 @@ mixin _$AutomodDetailsResponse {
   String? get originalMessageType;
   MessageModerationResult? get result;
 
-  /// Create a copy of AutomodDetailsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AutomodDetailsResponseCopyWith<AutomodDetailsResponse> get copyWith =>
-      _$AutomodDetailsResponseCopyWithImpl<AutomodDetailsResponse>(
-        this as AutomodDetailsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -58,66 +48,5 @@ mixin _$AutomodDetailsResponse {
   @override
   String toString() {
     return 'AutomodDetailsResponse(action: $action, imageLabels: $imageLabels, messageDetails: $messageDetails, originalMessageType: $originalMessageType, result: $result)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AutomodDetailsResponseCopyWith<$Res> {
-  factory $AutomodDetailsResponseCopyWith(
-    AutomodDetailsResponse value,
-    $Res Function(AutomodDetailsResponse) _then,
-  ) = _$AutomodDetailsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String? action,
-    List<String>? imageLabels,
-    FlagMessageDetailsResponse? messageDetails,
-    String? originalMessageType,
-    MessageModerationResult? result,
-  });
-}
-
-/// @nodoc
-class _$AutomodDetailsResponseCopyWithImpl<$Res> implements $AutomodDetailsResponseCopyWith<$Res> {
-  _$AutomodDetailsResponseCopyWithImpl(this._self, this._then);
-
-  final AutomodDetailsResponse _self;
-  final $Res Function(AutomodDetailsResponse) _then;
-
-  /// Create a copy of AutomodDetailsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? action = freezed,
-    Object? imageLabels = freezed,
-    Object? messageDetails = freezed,
-    Object? originalMessageType = freezed,
-    Object? result = freezed,
-  }) {
-    return _then(
-      AutomodDetailsResponse(
-        action: freezed == action
-            ? _self.action
-            : action // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        imageLabels: freezed == imageLabels
-            ? _self.imageLabels
-            : imageLabels // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        messageDetails: freezed == messageDetails
-            ? _self.messageDetails
-            : messageDetails // ignore: cast_nullable_to_non_nullable
-                  as FlagMessageDetailsResponse?,
-        originalMessageType: freezed == originalMessageType
-            ? _self.originalMessageType
-            : originalMessageType // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        result: freezed == result
-            ? _self.result
-            : result // ignore: cast_nullable_to_non_nullable
-                  as MessageModerationResult?,
-      ),
-    );
   }
 }

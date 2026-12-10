@@ -17,15 +17,6 @@ mixin _$ImageUploadRequest {
   List<ImageSize>? get uploadSizes;
   OnlyUserID? get user;
 
-  /// Create a copy of ImageUploadRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ImageUploadRequestCopyWith<ImageUploadRequest> get copyWith => _$ImageUploadRequestCopyWithImpl<ImageUploadRequest>(
-    this as ImageUploadRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -50,50 +41,5 @@ mixin _$ImageUploadRequest {
   @override
   String toString() {
     return 'ImageUploadRequest(file: $file, uploadSizes: $uploadSizes, user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ImageUploadRequestCopyWith<$Res> {
-  factory $ImageUploadRequestCopyWith(
-    ImageUploadRequest value,
-    $Res Function(ImageUploadRequest) _then,
-  ) = _$ImageUploadRequestCopyWithImpl;
-  @useResult
-  $Res call({String? file, List<ImageSize>? uploadSizes, OnlyUserID? user});
-}
-
-/// @nodoc
-class _$ImageUploadRequestCopyWithImpl<$Res> implements $ImageUploadRequestCopyWith<$Res> {
-  _$ImageUploadRequestCopyWithImpl(this._self, this._then);
-
-  final ImageUploadRequest _self;
-  final $Res Function(ImageUploadRequest) _then;
-
-  /// Create a copy of ImageUploadRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? file = freezed,
-    Object? uploadSizes = freezed,
-    Object? user = freezed,
-  }) {
-    return _then(
-      ImageUploadRequest(
-        file: freezed == file
-            ? _self.file
-            : file // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        uploadSizes: freezed == uploadSizes
-            ? _self.uploadSizes
-            : uploadSizes // ignore: cast_nullable_to_non_nullable
-                  as List<ImageSize>?,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as OnlyUserID?,
-      ),
-    );
   }
 }

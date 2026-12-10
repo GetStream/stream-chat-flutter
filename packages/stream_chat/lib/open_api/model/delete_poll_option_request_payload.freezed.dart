@@ -16,16 +16,6 @@ mixin _$DeletePollOptionRequestPayload {
   String? get optionId;
   String? get reason;
 
-  /// Create a copy of DeletePollOptionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeletePollOptionRequestPayloadCopyWith<DeletePollOptionRequestPayload> get copyWith =>
-      _$DeletePollOptionRequestPayloadCopyWithImpl<DeletePollOptionRequestPayload>(
-        this as DeletePollOptionRequestPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$DeletePollOptionRequestPayload {
   @override
   String toString() {
     return 'DeletePollOptionRequestPayload(optionId: $optionId, reason: $reason)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeletePollOptionRequestPayloadCopyWith<$Res> {
-  factory $DeletePollOptionRequestPayloadCopyWith(
-    DeletePollOptionRequestPayload value,
-    $Res Function(DeletePollOptionRequestPayload) _then,
-  ) = _$DeletePollOptionRequestPayloadCopyWithImpl;
-  @useResult
-  $Res call({String? optionId, String? reason});
-}
-
-/// @nodoc
-class _$DeletePollOptionRequestPayloadCopyWithImpl<$Res> implements $DeletePollOptionRequestPayloadCopyWith<$Res> {
-  _$DeletePollOptionRequestPayloadCopyWithImpl(this._self, this._then);
-
-  final DeletePollOptionRequestPayload _self;
-  final $Res Function(DeletePollOptionRequestPayload) _then;
-
-  /// Create a copy of DeletePollOptionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? optionId = freezed, Object? reason = freezed}) {
-    return _then(
-      DeletePollOptionRequestPayload(
-        optionId: freezed == optionId
-            ? _self.optionId
-            : optionId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

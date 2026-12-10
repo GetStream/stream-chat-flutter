@@ -16,13 +16,6 @@ mixin _$MuteRequest {
   List<String> get targetIds;
   int? get timeout;
 
-  /// Create a copy of MuteRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MuteRequestCopyWith<MuteRequest> get copyWith =>
-      _$MuteRequestCopyWithImpl<MuteRequest>(this as MuteRequest, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -42,42 +35,5 @@ mixin _$MuteRequest {
   @override
   String toString() {
     return 'MuteRequest(targetIds: $targetIds, timeout: $timeout)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MuteRequestCopyWith<$Res> {
-  factory $MuteRequestCopyWith(
-    MuteRequest value,
-    $Res Function(MuteRequest) _then,
-  ) = _$MuteRequestCopyWithImpl;
-  @useResult
-  $Res call({List<String> targetIds, int? timeout});
-}
-
-/// @nodoc
-class _$MuteRequestCopyWithImpl<$Res> implements $MuteRequestCopyWith<$Res> {
-  _$MuteRequestCopyWithImpl(this._self, this._then);
-
-  final MuteRequest _self;
-  final $Res Function(MuteRequest) _then;
-
-  /// Create a copy of MuteRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? targetIds = null, Object? timeout = freezed}) {
-    return _then(
-      MuteRequest(
-        targetIds: null == targetIds
-            ? _self.targetIds
-            : targetIds // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        timeout: freezed == timeout
-            ? _self.timeout
-            : timeout // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

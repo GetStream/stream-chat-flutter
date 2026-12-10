@@ -18,16 +18,6 @@ mixin _$MuteChannelResponse {
   String get duration;
   OwnUserResponse? get ownUser;
 
-  /// Create a copy of MuteChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MuteChannelResponseCopyWith<MuteChannelResponse> get copyWith =>
-      _$MuteChannelResponseCopyWithImpl<MuteChannelResponse>(
-        this as MuteChannelResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -54,60 +44,5 @@ mixin _$MuteChannelResponse {
   @override
   String toString() {
     return 'MuteChannelResponse(channelMute: $channelMute, channelMutes: $channelMutes, duration: $duration, ownUser: $ownUser)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MuteChannelResponseCopyWith<$Res> {
-  factory $MuteChannelResponseCopyWith(
-    MuteChannelResponse value,
-    $Res Function(MuteChannelResponse) _then,
-  ) = _$MuteChannelResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelMute? channelMute,
-    List<ChannelMute>? channelMutes,
-    String duration,
-    OwnUserResponse? ownUser,
-  });
-}
-
-/// @nodoc
-class _$MuteChannelResponseCopyWithImpl<$Res> implements $MuteChannelResponseCopyWith<$Res> {
-  _$MuteChannelResponseCopyWithImpl(this._self, this._then);
-
-  final MuteChannelResponse _self;
-  final $Res Function(MuteChannelResponse) _then;
-
-  /// Create a copy of MuteChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channelMute = freezed,
-    Object? channelMutes = freezed,
-    Object? duration = null,
-    Object? ownUser = freezed,
-  }) {
-    return _then(
-      MuteChannelResponse(
-        channelMute: freezed == channelMute
-            ? _self.channelMute
-            : channelMute // ignore: cast_nullable_to_non_nullable
-                  as ChannelMute?,
-        channelMutes: freezed == channelMutes
-            ? _self.channelMutes
-            : channelMutes // ignore: cast_nullable_to_non_nullable
-                  as List<ChannelMute>?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        ownUser: freezed == ownUser
-            ? _self.ownUser
-            : ownUser // ignore: cast_nullable_to_non_nullable
-                  as OwnUserResponse?,
-      ),
-    );
   }
 }

@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$IntentConfigResponse {
   List<IntentTopicResponse> get topics;
 
-  /// Create a copy of IntentConfigResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IntentConfigResponseCopyWith<IntentConfigResponse> get copyWith =>
-      _$IntentConfigResponseCopyWithImpl<IntentConfigResponse>(
-        this as IntentConfigResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$IntentConfigResponse {
   @override
   String toString() {
     return 'IntentConfigResponse(topics: $topics)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IntentConfigResponseCopyWith<$Res> {
-  factory $IntentConfigResponseCopyWith(
-    IntentConfigResponse value,
-    $Res Function(IntentConfigResponse) _then,
-  ) = _$IntentConfigResponseCopyWithImpl;
-  @useResult
-  $Res call({List<IntentTopicResponse> topics});
-}
-
-/// @nodoc
-class _$IntentConfigResponseCopyWithImpl<$Res> implements $IntentConfigResponseCopyWith<$Res> {
-  _$IntentConfigResponseCopyWithImpl(this._self, this._then);
-
-  final IntentConfigResponse _self;
-  final $Res Function(IntentConfigResponse) _then;
-
-  /// Create a copy of IntentConfigResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? topics = null}) {
-    return _then(
-      IntentConfigResponse(
-        topics: null == topics
-            ? _self.topics
-            : topics // ignore: cast_nullable_to_non_nullable
-                  as List<IntentTopicResponse>,
-      ),
-    );
   }
 }

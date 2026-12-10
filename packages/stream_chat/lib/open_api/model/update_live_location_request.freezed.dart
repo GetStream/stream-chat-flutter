@@ -18,16 +18,6 @@ mixin _$UpdateLiveLocationRequest {
   double? get longitude;
   String get messageId;
 
-  /// Create a copy of UpdateLiveLocationRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateLiveLocationRequestCopyWith<UpdateLiveLocationRequest> get copyWith =>
-      _$UpdateLiveLocationRequestCopyWithImpl<UpdateLiveLocationRequest>(
-        this as UpdateLiveLocationRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,60 +35,5 @@ mixin _$UpdateLiveLocationRequest {
   @override
   String toString() {
     return 'UpdateLiveLocationRequest(endAt: $endAt, latitude: $latitude, longitude: $longitude, messageId: $messageId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateLiveLocationRequestCopyWith<$Res> {
-  factory $UpdateLiveLocationRequestCopyWith(
-    UpdateLiveLocationRequest value,
-    $Res Function(UpdateLiveLocationRequest) _then,
-  ) = _$UpdateLiveLocationRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime? endAt,
-    double? latitude,
-    double? longitude,
-    String messageId,
-  });
-}
-
-/// @nodoc
-class _$UpdateLiveLocationRequestCopyWithImpl<$Res> implements $UpdateLiveLocationRequestCopyWith<$Res> {
-  _$UpdateLiveLocationRequestCopyWithImpl(this._self, this._then);
-
-  final UpdateLiveLocationRequest _self;
-  final $Res Function(UpdateLiveLocationRequest) _then;
-
-  /// Create a copy of UpdateLiveLocationRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? endAt = freezed,
-    Object? latitude = freezed,
-    Object? longitude = freezed,
-    Object? messageId = null,
-  }) {
-    return _then(
-      UpdateLiveLocationRequest(
-        endAt: freezed == endAt
-            ? _self.endAt
-            : endAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        latitude: freezed == latitude
-            ? _self.latitude
-            : latitude // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        longitude: freezed == longitude
-            ? _self.longitude
-            : longitude // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        messageId: null == messageId
-            ? _self.messageId
-            : messageId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

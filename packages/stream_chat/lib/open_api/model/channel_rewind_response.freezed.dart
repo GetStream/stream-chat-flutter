@@ -19,16 +19,6 @@ mixin _$ChannelRewindResponse {
   bool get inclusive;
   String get messageId;
 
-  /// Create a copy of ChannelRewindResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChannelRewindResponseCopyWith<ChannelRewindResponse> get copyWith =>
-      _$ChannelRewindResponseCopyWithImpl<ChannelRewindResponse>(
-        this as ChannelRewindResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -55,66 +45,5 @@ mixin _$ChannelRewindResponse {
   @override
   String toString() {
     return 'ChannelRewindResponse(createdAt: $createdAt, hiddenCountAtRewind: $hiddenCountAtRewind, id: $id, inclusive: $inclusive, messageId: $messageId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChannelRewindResponseCopyWith<$Res> {
-  factory $ChannelRewindResponseCopyWith(
-    ChannelRewindResponse value,
-    $Res Function(ChannelRewindResponse) _then,
-  ) = _$ChannelRewindResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime createdAt,
-    int hiddenCountAtRewind,
-    String id,
-    bool inclusive,
-    String messageId,
-  });
-}
-
-/// @nodoc
-class _$ChannelRewindResponseCopyWithImpl<$Res> implements $ChannelRewindResponseCopyWith<$Res> {
-  _$ChannelRewindResponseCopyWithImpl(this._self, this._then);
-
-  final ChannelRewindResponse _self;
-  final $Res Function(ChannelRewindResponse) _then;
-
-  /// Create a copy of ChannelRewindResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdAt = null,
-    Object? hiddenCountAtRewind = null,
-    Object? id = null,
-    Object? inclusive = null,
-    Object? messageId = null,
-  }) {
-    return _then(
-      ChannelRewindResponse(
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        hiddenCountAtRewind: null == hiddenCountAtRewind
-            ? _self.hiddenCountAtRewind
-            : hiddenCountAtRewind // ignore: cast_nullable_to_non_nullable
-                  as int,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        inclusive: null == inclusive
-            ? _self.inclusive
-            : inclusive // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        messageId: null == messageId
-            ? _self.messageId
-            : messageId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

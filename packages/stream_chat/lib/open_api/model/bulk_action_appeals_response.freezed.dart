@@ -17,16 +17,6 @@ mixin _$BulkActionAppealsResponse {
   List<BulkAppealError> get errors;
   List<BulkAppealResult> get results;
 
-  /// Create a copy of BulkActionAppealsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BulkActionAppealsResponseCopyWith<BulkActionAppealsResponse> get copyWith =>
-      _$BulkActionAppealsResponseCopyWithImpl<BulkActionAppealsResponse>(
-        this as BulkActionAppealsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,54 +38,5 @@ mixin _$BulkActionAppealsResponse {
   @override
   String toString() {
     return 'BulkActionAppealsResponse(duration: $duration, errors: $errors, results: $results)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BulkActionAppealsResponseCopyWith<$Res> {
-  factory $BulkActionAppealsResponseCopyWith(
-    BulkActionAppealsResponse value,
-    $Res Function(BulkActionAppealsResponse) _then,
-  ) = _$BulkActionAppealsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    List<BulkAppealError> errors,
-    List<BulkAppealResult> results,
-  });
-}
-
-/// @nodoc
-class _$BulkActionAppealsResponseCopyWithImpl<$Res> implements $BulkActionAppealsResponseCopyWith<$Res> {
-  _$BulkActionAppealsResponseCopyWithImpl(this._self, this._then);
-
-  final BulkActionAppealsResponse _self;
-  final $Res Function(BulkActionAppealsResponse) _then;
-
-  /// Create a copy of BulkActionAppealsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? errors = null,
-    Object? results = null,
-  }) {
-    return _then(
-      BulkActionAppealsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        errors: null == errors
-            ? _self.errors
-            : errors // ignore: cast_nullable_to_non_nullable
-                  as List<BulkAppealError>,
-        results: null == results
-            ? _self.results
-            : results // ignore: cast_nullable_to_non_nullable
-                  as List<BulkAppealResult>,
-      ),
-    );
   }
 }

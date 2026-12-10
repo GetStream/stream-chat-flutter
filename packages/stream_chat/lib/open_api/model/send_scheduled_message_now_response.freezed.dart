@@ -16,16 +16,6 @@ mixin _$SendScheduledMessageNowResponse {
   String get duration;
   ScheduledMessageResponse get scheduledMessage;
 
-  /// Create a copy of SendScheduledMessageNowResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SendScheduledMessageNowResponseCopyWith<SendScheduledMessageNowResponse> get copyWith =>
-      _$SendScheduledMessageNowResponseCopyWithImpl<SendScheduledMessageNowResponse>(
-        this as SendScheduledMessageNowResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$SendScheduledMessageNowResponse {
   @override
   String toString() {
     return 'SendScheduledMessageNowResponse(duration: $duration, scheduledMessage: $scheduledMessage)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SendScheduledMessageNowResponseCopyWith<$Res> {
-  factory $SendScheduledMessageNowResponseCopyWith(
-    SendScheduledMessageNowResponse value,
-    $Res Function(SendScheduledMessageNowResponse) _then,
-  ) = _$SendScheduledMessageNowResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, ScheduledMessageResponse scheduledMessage});
-}
-
-/// @nodoc
-class _$SendScheduledMessageNowResponseCopyWithImpl<$Res> implements $SendScheduledMessageNowResponseCopyWith<$Res> {
-  _$SendScheduledMessageNowResponseCopyWithImpl(this._self, this._then);
-
-  final SendScheduledMessageNowResponse _self;
-  final $Res Function(SendScheduledMessageNowResponse) _then;
-
-  /// Create a copy of SendScheduledMessageNowResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? scheduledMessage = null}) {
-    return _then(
-      SendScheduledMessageNowResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        scheduledMessage: null == scheduledMessage
-            ? _self.scheduledMessage
-            : scheduledMessage // ignore: cast_nullable_to_non_nullable
-                  as ScheduledMessageResponse,
-      ),
-    );
   }
 }

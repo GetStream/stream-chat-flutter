@@ -16,16 +16,6 @@ mixin _$GetPinnedMessagesResponse {
   String get duration;
   List<MessageResponse> get messages;
 
-  /// Create a copy of GetPinnedMessagesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GetPinnedMessagesResponseCopyWith<GetPinnedMessagesResponse> get copyWith =>
-      _$GetPinnedMessagesResponseCopyWithImpl<GetPinnedMessagesResponse>(
-        this as GetPinnedMessagesResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,42 +35,5 @@ mixin _$GetPinnedMessagesResponse {
   @override
   String toString() {
     return 'GetPinnedMessagesResponse(duration: $duration, messages: $messages)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GetPinnedMessagesResponseCopyWith<$Res> {
-  factory $GetPinnedMessagesResponseCopyWith(
-    GetPinnedMessagesResponse value,
-    $Res Function(GetPinnedMessagesResponse) _then,
-  ) = _$GetPinnedMessagesResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<MessageResponse> messages});
-}
-
-/// @nodoc
-class _$GetPinnedMessagesResponseCopyWithImpl<$Res> implements $GetPinnedMessagesResponseCopyWith<$Res> {
-  _$GetPinnedMessagesResponseCopyWithImpl(this._self, this._then);
-
-  final GetPinnedMessagesResponse _self;
-  final $Res Function(GetPinnedMessagesResponse) _then;
-
-  /// Create a copy of GetPinnedMessagesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? messages = null}) {
-    return _then(
-      GetPinnedMessagesResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        messages: null == messages
-            ? _self.messages
-            : messages // ignore: cast_nullable_to_non_nullable
-                  as List<MessageResponse>,
-      ),
-    );
   }
 }

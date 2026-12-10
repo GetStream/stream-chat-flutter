@@ -19,16 +19,6 @@ mixin _$ChannelBanScopeResponse {
   String? get reason;
   bool get shadow;
 
-  /// Create a copy of ChannelBanScopeResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChannelBanScopeResponseCopyWith<ChannelBanScopeResponse> get copyWith =>
-      _$ChannelBanScopeResponseCopyWithImpl<ChannelBanScopeResponse>(
-        this as ChannelBanScopeResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -47,66 +37,5 @@ mixin _$ChannelBanScopeResponse {
   @override
   String toString() {
     return 'ChannelBanScopeResponse(bannedBy: $bannedBy, createdAt: $createdAt, expires: $expires, reason: $reason, shadow: $shadow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChannelBanScopeResponseCopyWith<$Res> {
-  factory $ChannelBanScopeResponseCopyWith(
-    ChannelBanScopeResponse value,
-    $Res Function(ChannelBanScopeResponse) _then,
-  ) = _$ChannelBanScopeResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    UserResponse? bannedBy,
-    DateTime createdAt,
-    DateTime? expires,
-    String? reason,
-    bool shadow,
-  });
-}
-
-/// @nodoc
-class _$ChannelBanScopeResponseCopyWithImpl<$Res> implements $ChannelBanScopeResponseCopyWith<$Res> {
-  _$ChannelBanScopeResponseCopyWithImpl(this._self, this._then);
-
-  final ChannelBanScopeResponse _self;
-  final $Res Function(ChannelBanScopeResponse) _then;
-
-  /// Create a copy of ChannelBanScopeResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? bannedBy = freezed,
-    Object? createdAt = null,
-    Object? expires = freezed,
-    Object? reason = freezed,
-    Object? shadow = null,
-  }) {
-    return _then(
-      ChannelBanScopeResponse(
-        bannedBy: freezed == bannedBy
-            ? _self.bannedBy
-            : bannedBy // ignore: cast_nullable_to_non_nullable
-                  as UserResponse?,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        expires: freezed == expires
-            ? _self.expires
-            : expires // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        shadow: null == shadow
-            ? _self.shadow
-            : shadow // ignore: cast_nullable_to_non_nullable
-                  as bool,
-      ),
-    );
   }
 }

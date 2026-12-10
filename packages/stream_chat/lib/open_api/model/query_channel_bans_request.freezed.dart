@@ -20,16 +20,6 @@ mixin _$QueryChannelBansRequest {
   String? get next;
   String? get prev;
 
-  /// Create a copy of QueryChannelBansRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryChannelBansRequestCopyWith<QueryChannelBansRequest> get copyWith =>
-      _$QueryChannelBansRequestCopyWithImpl<QueryChannelBansRequest>(
-        this as QueryChannelBansRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -61,72 +51,5 @@ mixin _$QueryChannelBansRequest {
   @override
   String toString() {
     return 'QueryChannelBansRequest(excludeExpiredBans: $excludeExpiredBans, filterConditions: $filterConditions, includeTotal: $includeTotal, limit: $limit, next: $next, prev: $prev)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryChannelBansRequestCopyWith<$Res> {
-  factory $QueryChannelBansRequestCopyWith(
-    QueryChannelBansRequest value,
-    $Res Function(QueryChannelBansRequest) _then,
-  ) = _$QueryChannelBansRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? excludeExpiredBans,
-    Map<String, Object?>? filterConditions,
-    bool? includeTotal,
-    int? limit,
-    String? next,
-    String? prev,
-  });
-}
-
-/// @nodoc
-class _$QueryChannelBansRequestCopyWithImpl<$Res> implements $QueryChannelBansRequestCopyWith<$Res> {
-  _$QueryChannelBansRequestCopyWithImpl(this._self, this._then);
-
-  final QueryChannelBansRequest _self;
-  final $Res Function(QueryChannelBansRequest) _then;
-
-  /// Create a copy of QueryChannelBansRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? excludeExpiredBans = freezed,
-    Object? filterConditions = freezed,
-    Object? includeTotal = freezed,
-    Object? limit = freezed,
-    Object? next = freezed,
-    Object? prev = freezed,
-  }) {
-    return _then(
-      QueryChannelBansRequest(
-        excludeExpiredBans: freezed == excludeExpiredBans
-            ? _self.excludeExpiredBans
-            : excludeExpiredBans // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        filterConditions: freezed == filterConditions
-            ? _self.filterConditions
-            : filterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        includeTotal: freezed == includeTotal
-            ? _self.includeTotal
-            : includeTotal // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

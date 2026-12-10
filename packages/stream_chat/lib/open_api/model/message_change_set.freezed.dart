@@ -23,15 +23,6 @@ mixin _$MessageChangeSet {
   bool get silent;
   bool get text;
 
-  /// Create a copy of MessageChangeSet
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MessageChangeSetCopyWith<MessageChangeSet> get copyWith => _$MessageChangeSetCopyWithImpl<MessageChangeSet>(
-    this as MessageChangeSet,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -65,90 +56,5 @@ mixin _$MessageChangeSet {
   @override
   String toString() {
     return 'MessageChangeSet(attachments: $attachments, custom: $custom, html: $html, mentionedUserIds: $mentionedUserIds, mml: $mml, pin: $pin, quotedMessageId: $quotedMessageId, silent: $silent, text: $text)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MessageChangeSetCopyWith<$Res> {
-  factory $MessageChangeSetCopyWith(
-    MessageChangeSet value,
-    $Res Function(MessageChangeSet) _then,
-  ) = _$MessageChangeSetCopyWithImpl;
-  @useResult
-  $Res call({
-    bool attachments,
-    bool custom,
-    bool html,
-    bool mentionedUserIds,
-    bool mml,
-    bool pin,
-    bool quotedMessageId,
-    bool silent,
-    bool text,
-  });
-}
-
-/// @nodoc
-class _$MessageChangeSetCopyWithImpl<$Res> implements $MessageChangeSetCopyWith<$Res> {
-  _$MessageChangeSetCopyWithImpl(this._self, this._then);
-
-  final MessageChangeSet _self;
-  final $Res Function(MessageChangeSet) _then;
-
-  /// Create a copy of MessageChangeSet
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? attachments = null,
-    Object? custom = null,
-    Object? html = null,
-    Object? mentionedUserIds = null,
-    Object? mml = null,
-    Object? pin = null,
-    Object? quotedMessageId = null,
-    Object? silent = null,
-    Object? text = null,
-  }) {
-    return _then(
-      MessageChangeSet(
-        attachments: null == attachments
-            ? _self.attachments
-            : attachments // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        custom: null == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        html: null == html
-            ? _self.html
-            : html // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        mentionedUserIds: null == mentionedUserIds
-            ? _self.mentionedUserIds
-            : mentionedUserIds // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        mml: null == mml
-            ? _self.mml
-            : mml // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        pin: null == pin
-            ? _self.pin
-            : pin // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        quotedMessageId: null == quotedMessageId
-            ? _self.quotedMessageId
-            : quotedMessageId // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        silent: null == silent
-            ? _self.silent
-            : silent // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        text: null == text
-            ? _self.text
-            : text // ignore: cast_nullable_to_non_nullable
-                  as bool,
-      ),
-    );
   }
 }

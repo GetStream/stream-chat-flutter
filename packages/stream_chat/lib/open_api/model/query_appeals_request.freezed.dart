@@ -20,16 +20,6 @@ mixin _$QueryAppealsRequest {
   String? get prev;
   List<SortParamRequest>? get sort;
 
-  /// Create a copy of QueryAppealsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryAppealsRequestCopyWith<QueryAppealsRequest> get copyWith =>
-      _$QueryAppealsRequestCopyWithImpl<QueryAppealsRequest>(
-        this as QueryAppealsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -57,72 +47,5 @@ mixin _$QueryAppealsRequest {
   @override
   String toString() {
     return 'QueryAppealsRequest(filter: $filter, includeCount: $includeCount, limit: $limit, next: $next, prev: $prev, sort: $sort)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryAppealsRequestCopyWith<$Res> {
-  factory $QueryAppealsRequestCopyWith(
-    QueryAppealsRequest value,
-    $Res Function(QueryAppealsRequest) _then,
-  ) = _$QueryAppealsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? filter,
-    bool? includeCount,
-    int? limit,
-    String? next,
-    String? prev,
-    List<SortParamRequest>? sort,
-  });
-}
-
-/// @nodoc
-class _$QueryAppealsRequestCopyWithImpl<$Res> implements $QueryAppealsRequestCopyWith<$Res> {
-  _$QueryAppealsRequestCopyWithImpl(this._self, this._then);
-
-  final QueryAppealsRequest _self;
-  final $Res Function(QueryAppealsRequest) _then;
-
-  /// Create a copy of QueryAppealsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filter = freezed,
-    Object? includeCount = freezed,
-    Object? limit = freezed,
-    Object? next = freezed,
-    Object? prev = freezed,
-    Object? sort = freezed,
-  }) {
-    return _then(
-      QueryAppealsRequest(
-        filter: freezed == filter
-            ? _self.filter
-            : filter // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        includeCount: freezed == includeCount
-            ? _self.includeCount
-            : includeCount // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-      ),
-    );
   }
 }

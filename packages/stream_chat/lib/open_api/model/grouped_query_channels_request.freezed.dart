@@ -19,16 +19,6 @@ mixin _$GroupedQueryChannelsRequest {
   List<SortParamRequest>? get sort;
   bool? get watch;
 
-  /// Create a copy of GroupedQueryChannelsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GroupedQueryChannelsRequestCopyWith<GroupedQueryChannelsRequest> get copyWith =>
-      _$GroupedQueryChannelsRequestCopyWithImpl<GroupedQueryChannelsRequest>(
-        this as GroupedQueryChannelsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -54,66 +44,5 @@ mixin _$GroupedQueryChannelsRequest {
   @override
   String toString() {
     return 'GroupedQueryChannelsRequest(groups: $groups, limit: $limit, presence: $presence, sort: $sort, watch: $watch)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GroupedQueryChannelsRequestCopyWith<$Res> {
-  factory $GroupedQueryChannelsRequestCopyWith(
-    GroupedQueryChannelsRequest value,
-    $Res Function(GroupedQueryChannelsRequest) _then,
-  ) = _$GroupedQueryChannelsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, GroupedChannelsGroupRequest>? groups,
-    int? limit,
-    bool? presence,
-    List<SortParamRequest>? sort,
-    bool? watch,
-  });
-}
-
-/// @nodoc
-class _$GroupedQueryChannelsRequestCopyWithImpl<$Res> implements $GroupedQueryChannelsRequestCopyWith<$Res> {
-  _$GroupedQueryChannelsRequestCopyWithImpl(this._self, this._then);
-
-  final GroupedQueryChannelsRequest _self;
-  final $Res Function(GroupedQueryChannelsRequest) _then;
-
-  /// Create a copy of GroupedQueryChannelsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? groups = freezed,
-    Object? limit = freezed,
-    Object? presence = freezed,
-    Object? sort = freezed,
-    Object? watch = freezed,
-  }) {
-    return _then(
-      GroupedQueryChannelsRequest(
-        groups: freezed == groups
-            ? _self.groups
-            : groups // ignore: cast_nullable_to_non_nullable
-                  as Map<String, GroupedChannelsGroupRequest>?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        presence: freezed == presence
-            ? _self.presence
-            : presence // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-        watch: freezed == watch
-            ? _self.watch
-            : watch // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

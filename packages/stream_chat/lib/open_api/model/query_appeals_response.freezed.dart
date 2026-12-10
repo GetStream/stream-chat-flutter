@@ -20,16 +20,6 @@ mixin _$QueryAppealsResponse {
   String? get prev;
   int? get total;
 
-  /// Create a copy of QueryAppealsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryAppealsResponseCopyWith<QueryAppealsResponse> get copyWith =>
-      _$QueryAppealsResponseCopyWithImpl<QueryAppealsResponse>(
-        this as QueryAppealsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -57,72 +47,5 @@ mixin _$QueryAppealsResponse {
   @override
   String toString() {
     return 'QueryAppealsResponse(capped: $capped, duration: $duration, items: $items, next: $next, prev: $prev, total: $total)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryAppealsResponseCopyWith<$Res> {
-  factory $QueryAppealsResponseCopyWith(
-    QueryAppealsResponse value,
-    $Res Function(QueryAppealsResponse) _then,
-  ) = _$QueryAppealsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? capped,
-    String duration,
-    List<AppealItemResponse> items,
-    String? next,
-    String? prev,
-    int? total,
-  });
-}
-
-/// @nodoc
-class _$QueryAppealsResponseCopyWithImpl<$Res> implements $QueryAppealsResponseCopyWith<$Res> {
-  _$QueryAppealsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryAppealsResponse _self;
-  final $Res Function(QueryAppealsResponse) _then;
-
-  /// Create a copy of QueryAppealsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? capped = freezed,
-    Object? duration = null,
-    Object? items = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-    Object? total = freezed,
-  }) {
-    return _then(
-      QueryAppealsResponse(
-        capped: freezed == capped
-            ? _self.capped
-            : capped // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        items: null == items
-            ? _self.items
-            : items // ignore: cast_nullable_to_non_nullable
-                  as List<AppealItemResponse>,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        total: freezed == total
-            ? _self.total
-            : total // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

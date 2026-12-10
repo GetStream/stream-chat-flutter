@@ -17,16 +17,6 @@ mixin _$DeleteReactionResponse {
   MessageResponse get message;
   ReactionResponse get reaction;
 
-  /// Create a copy of DeleteReactionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeleteReactionResponseCopyWith<DeleteReactionResponse> get copyWith =>
-      _$DeleteReactionResponseCopyWithImpl<DeleteReactionResponse>(
-        this as DeleteReactionResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,54 +33,5 @@ mixin _$DeleteReactionResponse {
   @override
   String toString() {
     return 'DeleteReactionResponse(duration: $duration, message: $message, reaction: $reaction)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeleteReactionResponseCopyWith<$Res> {
-  factory $DeleteReactionResponseCopyWith(
-    DeleteReactionResponse value,
-    $Res Function(DeleteReactionResponse) _then,
-  ) = _$DeleteReactionResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    MessageResponse message,
-    ReactionResponse reaction,
-  });
-}
-
-/// @nodoc
-class _$DeleteReactionResponseCopyWithImpl<$Res> implements $DeleteReactionResponseCopyWith<$Res> {
-  _$DeleteReactionResponseCopyWithImpl(this._self, this._then);
-
-  final DeleteReactionResponse _self;
-  final $Res Function(DeleteReactionResponse) _then;
-
-  /// Create a copy of DeleteReactionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? message = null,
-    Object? reaction = null,
-  }) {
-    return _then(
-      DeleteReactionResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        message: null == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse,
-        reaction: null == reaction
-            ? _self.reaction
-            : reaction // ignore: cast_nullable_to_non_nullable
-                  as ReactionResponse,
-      ),
-    );
   }
 }

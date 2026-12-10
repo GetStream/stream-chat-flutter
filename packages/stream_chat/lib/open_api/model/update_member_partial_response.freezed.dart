@@ -16,16 +16,6 @@ mixin _$UpdateMemberPartialResponse {
   ChannelMemberResponse? get channelMember;
   String get duration;
 
-  /// Create a copy of UpdateMemberPartialResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateMemberPartialResponseCopyWith<UpdateMemberPartialResponse> get copyWith =>
-      _$UpdateMemberPartialResponseCopyWithImpl<UpdateMemberPartialResponse>(
-        this as UpdateMemberPartialResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$UpdateMemberPartialResponse {
   @override
   String toString() {
     return 'UpdateMemberPartialResponse(channelMember: $channelMember, duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateMemberPartialResponseCopyWith<$Res> {
-  factory $UpdateMemberPartialResponseCopyWith(
-    UpdateMemberPartialResponse value,
-    $Res Function(UpdateMemberPartialResponse) _then,
-  ) = _$UpdateMemberPartialResponseCopyWithImpl;
-  @useResult
-  $Res call({ChannelMemberResponse? channelMember, String duration});
-}
-
-/// @nodoc
-class _$UpdateMemberPartialResponseCopyWithImpl<$Res> implements $UpdateMemberPartialResponseCopyWith<$Res> {
-  _$UpdateMemberPartialResponseCopyWithImpl(this._self, this._then);
-
-  final UpdateMemberPartialResponse _self;
-  final $Res Function(UpdateMemberPartialResponse) _then;
-
-  /// Create a copy of UpdateMemberPartialResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? channelMember = freezed, Object? duration = null}) {
-    return _then(
-      UpdateMemberPartialResponse(
-        channelMember: freezed == channelMember
-            ? _self.channelMember
-            : channelMember // ignore: cast_nullable_to_non_nullable
-                  as ChannelMemberResponse?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

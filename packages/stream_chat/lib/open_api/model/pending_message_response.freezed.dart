@@ -17,16 +17,6 @@ mixin _$PendingMessageResponse {
   MessageResponse? get message;
   UserResponse? get user;
 
-  /// Create a copy of PendingMessageResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PendingMessageResponseCopyWith<PendingMessageResponse> get copyWith =>
-      _$PendingMessageResponseCopyWithImpl<PendingMessageResponse>(
-        this as PendingMessageResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,54 +33,5 @@ mixin _$PendingMessageResponse {
   @override
   String toString() {
     return 'PendingMessageResponse(channel: $channel, message: $message, user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PendingMessageResponseCopyWith<$Res> {
-  factory $PendingMessageResponseCopyWith(
-    PendingMessageResponse value,
-    $Res Function(PendingMessageResponse) _then,
-  ) = _$PendingMessageResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelResponse? channel,
-    MessageResponse? message,
-    UserResponse? user,
-  });
-}
-
-/// @nodoc
-class _$PendingMessageResponseCopyWithImpl<$Res> implements $PendingMessageResponseCopyWith<$Res> {
-  _$PendingMessageResponseCopyWithImpl(this._self, this._then);
-
-  final PendingMessageResponse _self;
-  final $Res Function(PendingMessageResponse) _then;
-
-  /// Create a copy of PendingMessageResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = freezed,
-    Object? message = freezed,
-    Object? user = freezed,
-  }) {
-    return _then(
-      PendingMessageResponse(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ChannelResponse?,
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse?,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse?,
-      ),
-    );
   }
 }

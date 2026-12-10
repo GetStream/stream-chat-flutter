@@ -18,16 +18,6 @@ mixin _$ScheduledMessageLocation {
   double? get latitude;
   double? get longitude;
 
-  /// Create a copy of ScheduledMessageLocation
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ScheduledMessageLocationCopyWith<ScheduledMessageLocation> get copyWith =>
-      _$ScheduledMessageLocationCopyWithImpl<ScheduledMessageLocation>(
-        this as ScheduledMessageLocation,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,60 +35,5 @@ mixin _$ScheduledMessageLocation {
   @override
   String toString() {
     return 'ScheduledMessageLocation(createdByDeviceId: $createdByDeviceId, endAt: $endAt, latitude: $latitude, longitude: $longitude)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ScheduledMessageLocationCopyWith<$Res> {
-  factory $ScheduledMessageLocationCopyWith(
-    ScheduledMessageLocation value,
-    $Res Function(ScheduledMessageLocation) _then,
-  ) = _$ScheduledMessageLocationCopyWithImpl;
-  @useResult
-  $Res call({
-    String createdByDeviceId,
-    DateTime? endAt,
-    double? latitude,
-    double? longitude,
-  });
-}
-
-/// @nodoc
-class _$ScheduledMessageLocationCopyWithImpl<$Res> implements $ScheduledMessageLocationCopyWith<$Res> {
-  _$ScheduledMessageLocationCopyWithImpl(this._self, this._then);
-
-  final ScheduledMessageLocation _self;
-  final $Res Function(ScheduledMessageLocation) _then;
-
-  /// Create a copy of ScheduledMessageLocation
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdByDeviceId = null,
-    Object? endAt = freezed,
-    Object? latitude = freezed,
-    Object? longitude = freezed,
-  }) {
-    return _then(
-      ScheduledMessageLocation(
-        createdByDeviceId: null == createdByDeviceId
-            ? _self.createdByDeviceId
-            : createdByDeviceId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        endAt: freezed == endAt
-            ? _self.endAt
-            : endAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        latitude: freezed == latitude
-            ? _self.latitude
-            : latitude // ignore: cast_nullable_to_non_nullable
-                  as double?,
-        longitude: freezed == longitude
-            ? _self.longitude
-            : longitude // ignore: cast_nullable_to_non_nullable
-                  as double?,
-      ),
-    );
   }
 }

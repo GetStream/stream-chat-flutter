@@ -20,16 +20,6 @@ mixin _$DeleteUserMessagesRequestPayload {
   String? get entityType;
   String? get reason;
 
-  /// Create a copy of DeleteUserMessagesRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeleteUserMessagesRequestPayloadCopyWith<DeleteUserMessagesRequestPayload> get copyWith =>
-      _$DeleteUserMessagesRequestPayloadCopyWithImpl<DeleteUserMessagesRequestPayload>(
-        this as DeleteUserMessagesRequestPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -57,72 +47,5 @@ mixin _$DeleteUserMessagesRequestPayload {
   @override
   String toString() {
     return 'DeleteUserMessagesRequestPayload(channelCid: $channelCid, deleteMessages: $deleteMessages, deleteReactions: $deleteReactions, entityId: $entityId, entityType: $entityType, reason: $reason)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeleteUserMessagesRequestPayloadCopyWith<$Res> {
-  factory $DeleteUserMessagesRequestPayloadCopyWith(
-    DeleteUserMessagesRequestPayload value,
-    $Res Function(DeleteUserMessagesRequestPayload) _then,
-  ) = _$DeleteUserMessagesRequestPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    String? channelCid,
-    DeleteMessages deleteMessages,
-    bool? deleteReactions,
-    String? entityId,
-    String? entityType,
-    String? reason,
-  });
-}
-
-/// @nodoc
-class _$DeleteUserMessagesRequestPayloadCopyWithImpl<$Res> implements $DeleteUserMessagesRequestPayloadCopyWith<$Res> {
-  _$DeleteUserMessagesRequestPayloadCopyWithImpl(this._self, this._then);
-
-  final DeleteUserMessagesRequestPayload _self;
-  final $Res Function(DeleteUserMessagesRequestPayload) _then;
-
-  /// Create a copy of DeleteUserMessagesRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channelCid = freezed,
-    Object? deleteMessages = null,
-    Object? deleteReactions = freezed,
-    Object? entityId = freezed,
-    Object? entityType = freezed,
-    Object? reason = freezed,
-  }) {
-    return _then(
-      DeleteUserMessagesRequestPayload(
-        channelCid: freezed == channelCid
-            ? _self.channelCid
-            : channelCid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        deleteMessages: null == deleteMessages
-            ? _self.deleteMessages
-            : deleteMessages // ignore: cast_nullable_to_non_nullable
-                  as DeleteMessages,
-        deleteReactions: freezed == deleteReactions
-            ? _self.deleteReactions
-            : deleteReactions // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        entityId: freezed == entityId
-            ? _self.entityId
-            : entityId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        entityType: freezed == entityType
-            ? _self.entityType
-            : entityType // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

@@ -23,15 +23,6 @@ mixin _$ChannelMetadata {
   String? get team;
   String get type;
 
-  /// Create a copy of ChannelMetadata
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChannelMetadataCopyWith<ChannelMetadata> get copyWith => _$ChannelMetadataCopyWithImpl<ChannelMetadata>(
-    this as ChannelMetadata,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -65,90 +56,5 @@ mixin _$ChannelMetadata {
   @override
   String toString() {
     return 'ChannelMetadata(cid: $cid, custom: $custom, id: $id, lastMessageAt: $lastMessageAt, memberCount: $memberCount, messageCount: $messageCount, pushLevel: $pushLevel, team: $team, type: $type)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChannelMetadataCopyWith<$Res> {
-  factory $ChannelMetadataCopyWith(
-    ChannelMetadata value,
-    $Res Function(ChannelMetadata) _then,
-  ) = _$ChannelMetadataCopyWithImpl;
-  @useResult
-  $Res call({
-    String cid,
-    Map<String, Object?> custom,
-    String id,
-    DateTime? lastMessageAt,
-    int? memberCount,
-    int? messageCount,
-    PushLevel? pushLevel,
-    String? team,
-    String type,
-  });
-}
-
-/// @nodoc
-class _$ChannelMetadataCopyWithImpl<$Res> implements $ChannelMetadataCopyWith<$Res> {
-  _$ChannelMetadataCopyWithImpl(this._self, this._then);
-
-  final ChannelMetadata _self;
-  final $Res Function(ChannelMetadata) _then;
-
-  /// Create a copy of ChannelMetadata
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? cid = null,
-    Object? custom = null,
-    Object? id = null,
-    Object? lastMessageAt = freezed,
-    Object? memberCount = freezed,
-    Object? messageCount = freezed,
-    Object? pushLevel = freezed,
-    Object? team = freezed,
-    Object? type = null,
-  }) {
-    return _then(
-      ChannelMetadata(
-        cid: null == cid
-            ? _self.cid
-            : cid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        custom: null == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        lastMessageAt: freezed == lastMessageAt
-            ? _self.lastMessageAt
-            : lastMessageAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        memberCount: freezed == memberCount
-            ? _self.memberCount
-            : memberCount // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        messageCount: freezed == messageCount
-            ? _self.messageCount
-            : messageCount // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        pushLevel: freezed == pushLevel
-            ? _self.pushLevel
-            : pushLevel // ignore: cast_nullable_to_non_nullable
-                  as PushLevel?,
-        team: freezed == team
-            ? _self.team
-            : team // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

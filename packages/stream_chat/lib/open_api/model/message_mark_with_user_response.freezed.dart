@@ -19,16 +19,6 @@ mixin _$MessageMarkWithUserResponse {
   UserResponse get user;
   String get userId;
 
-  /// Create a copy of MessageMarkWithUserResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MessageMarkWithUserResponseCopyWith<MessageMarkWithUserResponse> get copyWith =>
-      _$MessageMarkWithUserResponseCopyWithImpl<MessageMarkWithUserResponse>(
-        this as MessageMarkWithUserResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -47,66 +37,5 @@ mixin _$MessageMarkWithUserResponse {
   @override
   String toString() {
     return 'MessageMarkWithUserResponse(createdAt: $createdAt, messageId: $messageId, type: $type, user: $user, userId: $userId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MessageMarkWithUserResponseCopyWith<$Res> {
-  factory $MessageMarkWithUserResponseCopyWith(
-    MessageMarkWithUserResponse value,
-    $Res Function(MessageMarkWithUserResponse) _then,
-  ) = _$MessageMarkWithUserResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime createdAt,
-    String messageId,
-    String type,
-    UserResponse user,
-    String userId,
-  });
-}
-
-/// @nodoc
-class _$MessageMarkWithUserResponseCopyWithImpl<$Res> implements $MessageMarkWithUserResponseCopyWith<$Res> {
-  _$MessageMarkWithUserResponseCopyWithImpl(this._self, this._then);
-
-  final MessageMarkWithUserResponse _self;
-  final $Res Function(MessageMarkWithUserResponse) _then;
-
-  /// Create a copy of MessageMarkWithUserResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdAt = null,
-    Object? messageId = null,
-    Object? type = null,
-    Object? user = null,
-    Object? userId = null,
-  }) {
-    return _then(
-      MessageMarkWithUserResponse(
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        messageId: null == messageId
-            ? _self.messageId
-            : messageId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-        user: null == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

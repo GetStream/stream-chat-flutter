@@ -17,16 +17,6 @@ mixin _$UserReactionCountRuleParameters {
   int? get threshold;
   String? get timeWindow;
 
-  /// Create a copy of UserReactionCountRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserReactionCountRuleParametersCopyWith<UserReactionCountRuleParameters> get copyWith =>
-      _$UserReactionCountRuleParametersCopyWithImpl<UserReactionCountRuleParameters>(
-        this as UserReactionCountRuleParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,50 +33,5 @@ mixin _$UserReactionCountRuleParameters {
   @override
   String toString() {
     return 'UserReactionCountRuleParameters(count: $count, threshold: $threshold, timeWindow: $timeWindow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserReactionCountRuleParametersCopyWith<$Res> {
-  factory $UserReactionCountRuleParametersCopyWith(
-    UserReactionCountRuleParameters value,
-    $Res Function(UserReactionCountRuleParameters) _then,
-  ) = _$UserReactionCountRuleParametersCopyWithImpl;
-  @useResult
-  $Res call({String? count, int? threshold, String? timeWindow});
-}
-
-/// @nodoc
-class _$UserReactionCountRuleParametersCopyWithImpl<$Res> implements $UserReactionCountRuleParametersCopyWith<$Res> {
-  _$UserReactionCountRuleParametersCopyWithImpl(this._self, this._then);
-
-  final UserReactionCountRuleParameters _self;
-  final $Res Function(UserReactionCountRuleParameters) _then;
-
-  /// Create a copy of UserReactionCountRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? count = freezed,
-    Object? threshold = freezed,
-    Object? timeWindow = freezed,
-  }) {
-    return _then(
-      UserReactionCountRuleParameters(
-        count: freezed == count
-            ? _self.count
-            : count // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

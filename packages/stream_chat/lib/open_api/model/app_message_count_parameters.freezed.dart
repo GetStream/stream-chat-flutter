@@ -16,16 +16,6 @@ mixin _$AppMessageCountParameters {
   int? get threshold;
   String? get timeWindow;
 
-  /// Create a copy of AppMessageCountParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AppMessageCountParametersCopyWith<AppMessageCountParameters> get copyWith =>
-      _$AppMessageCountParametersCopyWithImpl<AppMessageCountParameters>(
-        this as AppMessageCountParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$AppMessageCountParameters {
   @override
   String toString() {
     return 'AppMessageCountParameters(threshold: $threshold, timeWindow: $timeWindow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AppMessageCountParametersCopyWith<$Res> {
-  factory $AppMessageCountParametersCopyWith(
-    AppMessageCountParameters value,
-    $Res Function(AppMessageCountParameters) _then,
-  ) = _$AppMessageCountParametersCopyWithImpl;
-  @useResult
-  $Res call({int? threshold, String? timeWindow});
-}
-
-/// @nodoc
-class _$AppMessageCountParametersCopyWithImpl<$Res> implements $AppMessageCountParametersCopyWith<$Res> {
-  _$AppMessageCountParametersCopyWithImpl(this._self, this._then);
-
-  final AppMessageCountParameters _self;
-  final $Res Function(AppMessageCountParameters) _then;
-
-  /// Create a copy of AppMessageCountParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? threshold = freezed, Object? timeWindow = freezed}) {
-    return _then(
-      AppMessageCountParameters(
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

@@ -17,16 +17,6 @@ mixin _$UpdateUsersResponse {
   String get membershipDeletionTaskId;
   Map<String, FullUserResponse> get users;
 
-  /// Create a copy of UpdateUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateUsersResponseCopyWith<UpdateUsersResponse> get copyWith =>
-      _$UpdateUsersResponseCopyWithImpl<UpdateUsersResponse>(
-        this as UpdateUsersResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -52,54 +42,5 @@ mixin _$UpdateUsersResponse {
   @override
   String toString() {
     return 'UpdateUsersResponse(duration: $duration, membershipDeletionTaskId: $membershipDeletionTaskId, users: $users)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateUsersResponseCopyWith<$Res> {
-  factory $UpdateUsersResponseCopyWith(
-    UpdateUsersResponse value,
-    $Res Function(UpdateUsersResponse) _then,
-  ) = _$UpdateUsersResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    String membershipDeletionTaskId,
-    Map<String, FullUserResponse> users,
-  });
-}
-
-/// @nodoc
-class _$UpdateUsersResponseCopyWithImpl<$Res> implements $UpdateUsersResponseCopyWith<$Res> {
-  _$UpdateUsersResponseCopyWithImpl(this._self, this._then);
-
-  final UpdateUsersResponse _self;
-  final $Res Function(UpdateUsersResponse) _then;
-
-  /// Create a copy of UpdateUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? membershipDeletionTaskId = null,
-    Object? users = null,
-  }) {
-    return _then(
-      UpdateUsersResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        membershipDeletionTaskId: null == membershipDeletionTaskId
-            ? _self.membershipDeletionTaskId
-            : membershipDeletionTaskId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        users: null == users
-            ? _self.users
-            : users // ignore: cast_nullable_to_non_nullable
-                  as Map<String, FullUserResponse>,
-      ),
-    );
   }
 }

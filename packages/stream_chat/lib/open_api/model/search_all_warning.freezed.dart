@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$SearchAllWarning {
   SearchAllWarningCode get code;
 
-  /// Create a copy of SearchAllWarning
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SearchAllWarningCopyWith<SearchAllWarning> get copyWith => _$SearchAllWarningCopyWithImpl<SearchAllWarning>(
-    this as SearchAllWarning,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$SearchAllWarning {
   @override
   String toString() {
     return 'SearchAllWarning(code: $code)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SearchAllWarningCopyWith<$Res> {
-  factory $SearchAllWarningCopyWith(
-    SearchAllWarning value,
-    $Res Function(SearchAllWarning) _then,
-  ) = _$SearchAllWarningCopyWithImpl;
-  @useResult
-  $Res call({SearchAllWarningCode code});
-}
-
-/// @nodoc
-class _$SearchAllWarningCopyWithImpl<$Res> implements $SearchAllWarningCopyWith<$Res> {
-  _$SearchAllWarningCopyWithImpl(this._self, this._then);
-
-  final SearchAllWarning _self;
-  final $Res Function(SearchAllWarning) _then;
-
-  /// Create a copy of SearchAllWarning
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? code = null}) {
-    return _then(
-      SearchAllWarning(
-        code: null == code
-            ? _self.code
-            : code // ignore: cast_nullable_to_non_nullable
-                  as SearchAllWarningCode,
-      ),
-    );
   }
 }

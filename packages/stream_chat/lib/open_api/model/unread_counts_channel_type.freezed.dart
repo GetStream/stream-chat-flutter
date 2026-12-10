@@ -17,16 +17,6 @@ mixin _$UnreadCountsChannelType {
   String get channelType;
   int get unreadCount;
 
-  /// Create a copy of UnreadCountsChannelType
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UnreadCountsChannelTypeCopyWith<UnreadCountsChannelType> get copyWith =>
-      _$UnreadCountsChannelTypeCopyWithImpl<UnreadCountsChannelType>(
-        this as UnreadCountsChannelType,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,50 +33,5 @@ mixin _$UnreadCountsChannelType {
   @override
   String toString() {
     return 'UnreadCountsChannelType(channelCount: $channelCount, channelType: $channelType, unreadCount: $unreadCount)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UnreadCountsChannelTypeCopyWith<$Res> {
-  factory $UnreadCountsChannelTypeCopyWith(
-    UnreadCountsChannelType value,
-    $Res Function(UnreadCountsChannelType) _then,
-  ) = _$UnreadCountsChannelTypeCopyWithImpl;
-  @useResult
-  $Res call({int channelCount, String channelType, int unreadCount});
-}
-
-/// @nodoc
-class _$UnreadCountsChannelTypeCopyWithImpl<$Res> implements $UnreadCountsChannelTypeCopyWith<$Res> {
-  _$UnreadCountsChannelTypeCopyWithImpl(this._self, this._then);
-
-  final UnreadCountsChannelType _self;
-  final $Res Function(UnreadCountsChannelType) _then;
-
-  /// Create a copy of UnreadCountsChannelType
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channelCount = null,
-    Object? channelType = null,
-    Object? unreadCount = null,
-  }) {
-    return _then(
-      UnreadCountsChannelType(
-        channelCount: null == channelCount
-            ? _self.channelCount
-            : channelCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        channelType: null == channelType
-            ? _self.channelType
-            : channelType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        unreadCount: null == unreadCount
-            ? _self.unreadCount
-            : unreadCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

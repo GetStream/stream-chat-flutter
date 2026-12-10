@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$BlockActionRequestPayload {
   String? get reason;
 
-  /// Create a copy of BlockActionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BlockActionRequestPayloadCopyWith<BlockActionRequestPayload> get copyWith =>
-      _$BlockActionRequestPayloadCopyWithImpl<BlockActionRequestPayload>(
-        this as BlockActionRequestPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$BlockActionRequestPayload {
   @override
   String toString() {
     return 'BlockActionRequestPayload(reason: $reason)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BlockActionRequestPayloadCopyWith<$Res> {
-  factory $BlockActionRequestPayloadCopyWith(
-    BlockActionRequestPayload value,
-    $Res Function(BlockActionRequestPayload) _then,
-  ) = _$BlockActionRequestPayloadCopyWithImpl;
-  @useResult
-  $Res call({String? reason});
-}
-
-/// @nodoc
-class _$BlockActionRequestPayloadCopyWithImpl<$Res> implements $BlockActionRequestPayloadCopyWith<$Res> {
-  _$BlockActionRequestPayloadCopyWithImpl(this._self, this._then);
-
-  final BlockActionRequestPayload _self;
-  final $Res Function(BlockActionRequestPayload) _then;
-
-  /// Create a copy of BlockActionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? reason = freezed}) {
-    return _then(
-      BlockActionRequestPayload(
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

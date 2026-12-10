@@ -22,15 +22,6 @@ mixin _$BanInfoResponse {
   bool? get shadow;
   UserResponse? get user;
 
-  /// Create a copy of BanInfoResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BanInfoResponseCopyWith<BanInfoResponse> get copyWith => _$BanInfoResponseCopyWithImpl<BanInfoResponse>(
-    this as BanInfoResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -62,84 +53,5 @@ mixin _$BanInfoResponse {
   @override
   String toString() {
     return 'BanInfoResponse(channel: $channel, channelCid: $channelCid, createdAt: $createdAt, createdBy: $createdBy, expires: $expires, reason: $reason, shadow: $shadow, user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BanInfoResponseCopyWith<$Res> {
-  factory $BanInfoResponseCopyWith(
-    BanInfoResponse value,
-    $Res Function(BanInfoResponse) _then,
-  ) = _$BanInfoResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelMetadata? channel,
-    String? channelCid,
-    DateTime createdAt,
-    UserResponse? createdBy,
-    DateTime? expires,
-    String? reason,
-    bool? shadow,
-    UserResponse? user,
-  });
-}
-
-/// @nodoc
-class _$BanInfoResponseCopyWithImpl<$Res> implements $BanInfoResponseCopyWith<$Res> {
-  _$BanInfoResponseCopyWithImpl(this._self, this._then);
-
-  final BanInfoResponse _self;
-  final $Res Function(BanInfoResponse) _then;
-
-  /// Create a copy of BanInfoResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = freezed,
-    Object? channelCid = freezed,
-    Object? createdAt = null,
-    Object? createdBy = freezed,
-    Object? expires = freezed,
-    Object? reason = freezed,
-    Object? shadow = freezed,
-    Object? user = freezed,
-  }) {
-    return _then(
-      BanInfoResponse(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ChannelMetadata?,
-        channelCid: freezed == channelCid
-            ? _self.channelCid
-            : channelCid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        createdBy: freezed == createdBy
-            ? _self.createdBy
-            : createdBy // ignore: cast_nullable_to_non_nullable
-                  as UserResponse?,
-        expires: freezed == expires
-            ? _self.expires
-            : expires // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        shadow: freezed == shadow
-            ? _self.shadow
-            : shadow // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse?,
-      ),
-    );
   }
 }

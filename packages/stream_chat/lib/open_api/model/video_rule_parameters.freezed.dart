@@ -17,16 +17,6 @@ mixin _$VideoRuleParameters {
   int? get threshold;
   String? get timeWindow;
 
-  /// Create a copy of VideoRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $VideoRuleParametersCopyWith<VideoRuleParameters> get copyWith =>
-      _$VideoRuleParametersCopyWithImpl<VideoRuleParameters>(
-        this as VideoRuleParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,50 +41,5 @@ mixin _$VideoRuleParameters {
   @override
   String toString() {
     return 'VideoRuleParameters(harmLabels: $harmLabels, threshold: $threshold, timeWindow: $timeWindow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $VideoRuleParametersCopyWith<$Res> {
-  factory $VideoRuleParametersCopyWith(
-    VideoRuleParameters value,
-    $Res Function(VideoRuleParameters) _then,
-  ) = _$VideoRuleParametersCopyWithImpl;
-  @useResult
-  $Res call({List<String>? harmLabels, int? threshold, String? timeWindow});
-}
-
-/// @nodoc
-class _$VideoRuleParametersCopyWithImpl<$Res> implements $VideoRuleParametersCopyWith<$Res> {
-  _$VideoRuleParametersCopyWithImpl(this._self, this._then);
-
-  final VideoRuleParameters _self;
-  final $Res Function(VideoRuleParameters) _then;
-
-  /// Create a copy of VideoRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? harmLabels = freezed,
-    Object? threshold = freezed,
-    Object? timeWindow = freezed,
-  }) {
-    return _then(
-      VideoRuleParameters(
-        harmLabels: freezed == harmLabels
-            ? _self.harmLabels
-            : harmLabels // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

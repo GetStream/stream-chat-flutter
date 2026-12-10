@@ -18,16 +18,6 @@ mixin _$SearchAllChannelsSection {
   String? get next;
   SearchAllWarning? get warning;
 
-  /// Create a copy of SearchAllChannelsSection
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SearchAllChannelsSectionCopyWith<SearchAllChannelsSection> get copyWith =>
-      _$SearchAllChannelsSectionCopyWithImpl<SearchAllChannelsSection>(
-        this as SearchAllChannelsSection,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,60 +41,5 @@ mixin _$SearchAllChannelsSection {
   @override
   String toString() {
     return 'SearchAllChannelsSection(channels: $channels, error: $error, next: $next, warning: $warning)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SearchAllChannelsSectionCopyWith<$Res> {
-  factory $SearchAllChannelsSectionCopyWith(
-    SearchAllChannelsSection value,
-    $Res Function(SearchAllChannelsSection) _then,
-  ) = _$SearchAllChannelsSectionCopyWithImpl;
-  @useResult
-  $Res call({
-    List<ChannelStateResponseFields>? channels,
-    SearchAllSectionError? error,
-    String? next,
-    SearchAllWarning? warning,
-  });
-}
-
-/// @nodoc
-class _$SearchAllChannelsSectionCopyWithImpl<$Res> implements $SearchAllChannelsSectionCopyWith<$Res> {
-  _$SearchAllChannelsSectionCopyWithImpl(this._self, this._then);
-
-  final SearchAllChannelsSection _self;
-  final $Res Function(SearchAllChannelsSection) _then;
-
-  /// Create a copy of SearchAllChannelsSection
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channels = freezed,
-    Object? error = freezed,
-    Object? next = freezed,
-    Object? warning = freezed,
-  }) {
-    return _then(
-      SearchAllChannelsSection(
-        channels: freezed == channels
-            ? _self.channels
-            : channels // ignore: cast_nullable_to_non_nullable
-                  as List<ChannelStateResponseFields>?,
-        error: freezed == error
-            ? _self.error
-            : error // ignore: cast_nullable_to_non_nullable
-                  as SearchAllSectionError?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        warning: freezed == warning
-            ? _self.warning
-            : warning // ignore: cast_nullable_to_non_nullable
-                  as SearchAllWarning?,
-      ),
-    );
   }
 }

@@ -17,16 +17,6 @@ mixin _$RewindChannelRequest {
   bool? get inclusive;
   String get messageId;
 
-  /// Create a copy of RewindChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RewindChannelRequestCopyWith<RewindChannelRequest> get copyWith =>
-      _$RewindChannelRequestCopyWithImpl<RewindChannelRequest>(
-        this as RewindChannelRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -44,50 +34,5 @@ mixin _$RewindChannelRequest {
   @override
   String toString() {
     return 'RewindChannelRequest(expectedLastMessageId: $expectedLastMessageId, inclusive: $inclusive, messageId: $messageId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RewindChannelRequestCopyWith<$Res> {
-  factory $RewindChannelRequestCopyWith(
-    RewindChannelRequest value,
-    $Res Function(RewindChannelRequest) _then,
-  ) = _$RewindChannelRequestCopyWithImpl;
-  @useResult
-  $Res call({String expectedLastMessageId, bool? inclusive, String messageId});
-}
-
-/// @nodoc
-class _$RewindChannelRequestCopyWithImpl<$Res> implements $RewindChannelRequestCopyWith<$Res> {
-  _$RewindChannelRequestCopyWithImpl(this._self, this._then);
-
-  final RewindChannelRequest _self;
-  final $Res Function(RewindChannelRequest) _then;
-
-  /// Create a copy of RewindChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? expectedLastMessageId = null,
-    Object? inclusive = freezed,
-    Object? messageId = null,
-  }) {
-    return _then(
-      RewindChannelRequest(
-        expectedLastMessageId: null == expectedLastMessageId
-            ? _self.expectedLastMessageId
-            : expectedLastMessageId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        inclusive: freezed == inclusive
-            ? _self.inclusive
-            : inclusive // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        messageId: null == messageId
-            ? _self.messageId
-            : messageId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -17,16 +17,6 @@ mixin _$KeyframeOCRRuleParameters {
   int? get threshold;
   String? get timeWindow;
 
-  /// Create a copy of KeyframeOCRRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $KeyframeOCRRuleParametersCopyWith<KeyframeOCRRuleParameters> get copyWith =>
-      _$KeyframeOCRRuleParametersCopyWithImpl<KeyframeOCRRuleParameters>(
-        this as KeyframeOCRRuleParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,50 +41,5 @@ mixin _$KeyframeOCRRuleParameters {
   @override
   String toString() {
     return 'KeyframeOCRRuleParameters(harmLabels: $harmLabels, threshold: $threshold, timeWindow: $timeWindow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $KeyframeOCRRuleParametersCopyWith<$Res> {
-  factory $KeyframeOCRRuleParametersCopyWith(
-    KeyframeOCRRuleParameters value,
-    $Res Function(KeyframeOCRRuleParameters) _then,
-  ) = _$KeyframeOCRRuleParametersCopyWithImpl;
-  @useResult
-  $Res call({List<String>? harmLabels, int? threshold, String? timeWindow});
-}
-
-/// @nodoc
-class _$KeyframeOCRRuleParametersCopyWithImpl<$Res> implements $KeyframeOCRRuleParametersCopyWith<$Res> {
-  _$KeyframeOCRRuleParametersCopyWithImpl(this._self, this._then);
-
-  final KeyframeOCRRuleParameters _self;
-  final $Res Function(KeyframeOCRRuleParameters) _then;
-
-  /// Create a copy of KeyframeOCRRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? harmLabels = freezed,
-    Object? threshold = freezed,
-    Object? timeWindow = freezed,
-  }) {
-    return _then(
-      KeyframeOCRRuleParameters(
-        harmLabels: freezed == harmLabels
-            ? _self.harmLabels
-            : harmLabels // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

@@ -17,16 +17,6 @@ mixin _$CreateMessageMarkResponse {
   String get duration;
   MessageMarkResponse get mark;
 
-  /// Create a copy of CreateMessageMarkResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CreateMessageMarkResponseCopyWith<CreateMessageMarkResponse> get copyWith =>
-      _$CreateMessageMarkResponseCopyWithImpl<CreateMessageMarkResponse>(
-        this as CreateMessageMarkResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,50 +33,5 @@ mixin _$CreateMessageMarkResponse {
   @override
   String toString() {
     return 'CreateMessageMarkResponse(created: $created, duration: $duration, mark: $mark)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CreateMessageMarkResponseCopyWith<$Res> {
-  factory $CreateMessageMarkResponseCopyWith(
-    CreateMessageMarkResponse value,
-    $Res Function(CreateMessageMarkResponse) _then,
-  ) = _$CreateMessageMarkResponseCopyWithImpl;
-  @useResult
-  $Res call({bool created, String duration, MessageMarkResponse mark});
-}
-
-/// @nodoc
-class _$CreateMessageMarkResponseCopyWithImpl<$Res> implements $CreateMessageMarkResponseCopyWith<$Res> {
-  _$CreateMessageMarkResponseCopyWithImpl(this._self, this._then);
-
-  final CreateMessageMarkResponse _self;
-  final $Res Function(CreateMessageMarkResponse) _then;
-
-  /// Create a copy of CreateMessageMarkResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? created = null,
-    Object? duration = null,
-    Object? mark = null,
-  }) {
-    return _then(
-      CreateMessageMarkResponse(
-        created: null == created
-            ? _self.created
-            : created // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        mark: null == mark
-            ? _self.mark
-            : mark // ignore: cast_nullable_to_non_nullable
-                  as MessageMarkResponse,
-      ),
-    );
   }
 }

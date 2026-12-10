@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$UnbanResponse {
   String get duration;
 
-  /// Create a copy of UnbanResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UnbanResponseCopyWith<UnbanResponse> get copyWith => _$UnbanResponseCopyWithImpl<UnbanResponse>(
-    this as UnbanResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$UnbanResponse {
   @override
   String toString() {
     return 'UnbanResponse(duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UnbanResponseCopyWith<$Res> {
-  factory $UnbanResponseCopyWith(
-    UnbanResponse value,
-    $Res Function(UnbanResponse) _then,
-  ) = _$UnbanResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$UnbanResponseCopyWithImpl<$Res> implements $UnbanResponseCopyWith<$Res> {
-  _$UnbanResponseCopyWithImpl(this._self, this._then);
-
-  final UnbanResponse _self;
-  final $Res Function(UnbanResponse) _then;
-
-  /// Create a copy of UnbanResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      UnbanResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

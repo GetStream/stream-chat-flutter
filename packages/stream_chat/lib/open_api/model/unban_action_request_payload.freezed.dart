@@ -19,16 +19,6 @@ mixin _$UnbanActionRequestPayload {
   bool? get restoreShadowedMessages;
   String? get targetUserId;
 
-  /// Create a copy of UnbanActionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UnbanActionRequestPayloadCopyWith<UnbanActionRequestPayload> get copyWith =>
-      _$UnbanActionRequestPayloadCopyWithImpl<UnbanActionRequestPayload>(
-        this as UnbanActionRequestPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -62,66 +52,5 @@ mixin _$UnbanActionRequestPayload {
   @override
   String toString() {
     return 'UnbanActionRequestPayload(channelCid: $channelCid, decisionReason: $decisionReason, removeFutureChannelsBan: $removeFutureChannelsBan, restoreShadowedMessages: $restoreShadowedMessages, targetUserId: $targetUserId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UnbanActionRequestPayloadCopyWith<$Res> {
-  factory $UnbanActionRequestPayloadCopyWith(
-    UnbanActionRequestPayload value,
-    $Res Function(UnbanActionRequestPayload) _then,
-  ) = _$UnbanActionRequestPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    String? channelCid,
-    String? decisionReason,
-    bool? removeFutureChannelsBan,
-    bool? restoreShadowedMessages,
-    String? targetUserId,
-  });
-}
-
-/// @nodoc
-class _$UnbanActionRequestPayloadCopyWithImpl<$Res> implements $UnbanActionRequestPayloadCopyWith<$Res> {
-  _$UnbanActionRequestPayloadCopyWithImpl(this._self, this._then);
-
-  final UnbanActionRequestPayload _self;
-  final $Res Function(UnbanActionRequestPayload) _then;
-
-  /// Create a copy of UnbanActionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channelCid = freezed,
-    Object? decisionReason = freezed,
-    Object? removeFutureChannelsBan = freezed,
-    Object? restoreShadowedMessages = freezed,
-    Object? targetUserId = freezed,
-  }) {
-    return _then(
-      UnbanActionRequestPayload(
-        channelCid: freezed == channelCid
-            ? _self.channelCid
-            : channelCid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        decisionReason: freezed == decisionReason
-            ? _self.decisionReason
-            : decisionReason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        removeFutureChannelsBan: freezed == removeFutureChannelsBan
-            ? _self.removeFutureChannelsBan
-            : removeFutureChannelsBan // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        restoreShadowedMessages: freezed == restoreShadowedMessages
-            ? _self.restoreShadowedMessages
-            : restoreShadowedMessages // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        targetUserId: freezed == targetUserId
-            ? _self.targetUserId
-            : targetUserId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

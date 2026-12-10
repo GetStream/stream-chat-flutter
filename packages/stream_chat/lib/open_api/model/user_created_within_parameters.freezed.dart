@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$UserCreatedWithinParameters {
   String? get maxAge;
 
-  /// Create a copy of UserCreatedWithinParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserCreatedWithinParametersCopyWith<UserCreatedWithinParameters> get copyWith =>
-      _$UserCreatedWithinParametersCopyWithImpl<UserCreatedWithinParameters>(
-        this as UserCreatedWithinParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$UserCreatedWithinParameters {
   @override
   String toString() {
     return 'UserCreatedWithinParameters(maxAge: $maxAge)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserCreatedWithinParametersCopyWith<$Res> {
-  factory $UserCreatedWithinParametersCopyWith(
-    UserCreatedWithinParameters value,
-    $Res Function(UserCreatedWithinParameters) _then,
-  ) = _$UserCreatedWithinParametersCopyWithImpl;
-  @useResult
-  $Res call({String? maxAge});
-}
-
-/// @nodoc
-class _$UserCreatedWithinParametersCopyWithImpl<$Res> implements $UserCreatedWithinParametersCopyWith<$Res> {
-  _$UserCreatedWithinParametersCopyWithImpl(this._self, this._then);
-
-  final UserCreatedWithinParameters _self;
-  final $Res Function(UserCreatedWithinParameters) _then;
-
-  /// Create a copy of UserCreatedWithinParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? maxAge = freezed}) {
-    return _then(
-      UserCreatedWithinParameters(
-        maxAge: freezed == maxAge
-            ? _self.maxAge
-            : maxAge // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

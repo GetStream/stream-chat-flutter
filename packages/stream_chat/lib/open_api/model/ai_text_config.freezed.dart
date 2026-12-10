@@ -19,15 +19,6 @@ mixin _$AITextConfig {
   List<BodyguardRule> get rules;
   List<BodyguardSeverityRule> get severityRules;
 
-  /// Create a copy of AITextConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AITextConfigCopyWith<AITextConfig> get copyWith => _$AITextConfigCopyWithImpl<AITextConfig>(
-    this as AITextConfig,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -56,66 +47,5 @@ mixin _$AITextConfig {
   @override
   String toString() {
     return 'AITextConfig(async: $async, enabled: $enabled, profile: $profile, rules: $rules, severityRules: $severityRules)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AITextConfigCopyWith<$Res> {
-  factory $AITextConfigCopyWith(
-    AITextConfig value,
-    $Res Function(AITextConfig) _then,
-  ) = _$AITextConfigCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? async,
-    bool enabled,
-    String profile,
-    List<BodyguardRule> rules,
-    List<BodyguardSeverityRule> severityRules,
-  });
-}
-
-/// @nodoc
-class _$AITextConfigCopyWithImpl<$Res> implements $AITextConfigCopyWith<$Res> {
-  _$AITextConfigCopyWithImpl(this._self, this._then);
-
-  final AITextConfig _self;
-  final $Res Function(AITextConfig) _then;
-
-  /// Create a copy of AITextConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? async = freezed,
-    Object? enabled = null,
-    Object? profile = null,
-    Object? rules = null,
-    Object? severityRules = null,
-  }) {
-    return _then(
-      AITextConfig(
-        async: freezed == async
-            ? _self.async
-            : async // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        profile: null == profile
-            ? _self.profile
-            : profile // ignore: cast_nullable_to_non_nullable
-                  as String,
-        rules: null == rules
-            ? _self.rules
-            : rules // ignore: cast_nullable_to_non_nullable
-                  as List<BodyguardRule>,
-        severityRules: null == severityRules
-            ? _self.severityRules
-            : severityRules // ignore: cast_nullable_to_non_nullable
-                  as List<BodyguardSeverityRule>,
-      ),
-    );
   }
 }

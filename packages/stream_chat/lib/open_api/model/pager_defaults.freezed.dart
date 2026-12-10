@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$PagerDefaults {
   int get limit;
 
-  /// Create a copy of PagerDefaults
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PagerDefaultsCopyWith<PagerDefaults> get copyWith => _$PagerDefaultsCopyWithImpl<PagerDefaults>(
-    this as PagerDefaults,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$PagerDefaults {
   @override
   String toString() {
     return 'PagerDefaults(limit: $limit)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PagerDefaultsCopyWith<$Res> {
-  factory $PagerDefaultsCopyWith(
-    PagerDefaults value,
-    $Res Function(PagerDefaults) _then,
-  ) = _$PagerDefaultsCopyWithImpl;
-  @useResult
-  $Res call({int limit});
-}
-
-/// @nodoc
-class _$PagerDefaultsCopyWithImpl<$Res> implements $PagerDefaultsCopyWith<$Res> {
-  _$PagerDefaultsCopyWithImpl(this._self, this._then);
-
-  final PagerDefaults _self;
-  final $Res Function(PagerDefaults) _then;
-
-  /// Create a copy of PagerDefaults
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? limit = null}) {
-    return _then(
-      PagerDefaults(
-        limit: null == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

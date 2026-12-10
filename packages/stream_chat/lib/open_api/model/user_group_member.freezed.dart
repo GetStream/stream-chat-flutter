@@ -19,15 +19,6 @@ mixin _$UserGroupMember {
   bool get isAdmin;
   String get userId;
 
-  /// Create a copy of UserGroupMember
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserGroupMemberCopyWith<UserGroupMember> get copyWith => _$UserGroupMemberCopyWithImpl<UserGroupMember>(
-    this as UserGroupMember,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -46,66 +37,5 @@ mixin _$UserGroupMember {
   @override
   String toString() {
     return 'UserGroupMember(appPk: $appPk, createdAt: $createdAt, groupId: $groupId, isAdmin: $isAdmin, userId: $userId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserGroupMemberCopyWith<$Res> {
-  factory $UserGroupMemberCopyWith(
-    UserGroupMember value,
-    $Res Function(UserGroupMember) _then,
-  ) = _$UserGroupMemberCopyWithImpl;
-  @useResult
-  $Res call({
-    int appPk,
-    DateTime createdAt,
-    String groupId,
-    bool isAdmin,
-    String userId,
-  });
-}
-
-/// @nodoc
-class _$UserGroupMemberCopyWithImpl<$Res> implements $UserGroupMemberCopyWith<$Res> {
-  _$UserGroupMemberCopyWithImpl(this._self, this._then);
-
-  final UserGroupMember _self;
-  final $Res Function(UserGroupMember) _then;
-
-  /// Create a copy of UserGroupMember
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? appPk = null,
-    Object? createdAt = null,
-    Object? groupId = null,
-    Object? isAdmin = null,
-    Object? userId = null,
-  }) {
-    return _then(
-      UserGroupMember(
-        appPk: null == appPk
-            ? _self.appPk
-            : appPk // ignore: cast_nullable_to_non_nullable
-                  as int,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        groupId: null == groupId
-            ? _self.groupId
-            : groupId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        isAdmin: null == isAdmin
-            ? _self.isAdmin
-            : isAdmin // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$TranscriptLanguageResponse {
   String get code;
 
-  /// Create a copy of TranscriptLanguageResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $TranscriptLanguageResponseCopyWith<TranscriptLanguageResponse> get copyWith =>
-      _$TranscriptLanguageResponseCopyWithImpl<TranscriptLanguageResponse>(
-        this as TranscriptLanguageResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$TranscriptLanguageResponse {
   @override
   String toString() {
     return 'TranscriptLanguageResponse(code: $code)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $TranscriptLanguageResponseCopyWith<$Res> {
-  factory $TranscriptLanguageResponseCopyWith(
-    TranscriptLanguageResponse value,
-    $Res Function(TranscriptLanguageResponse) _then,
-  ) = _$TranscriptLanguageResponseCopyWithImpl;
-  @useResult
-  $Res call({String code});
-}
-
-/// @nodoc
-class _$TranscriptLanguageResponseCopyWithImpl<$Res> implements $TranscriptLanguageResponseCopyWith<$Res> {
-  _$TranscriptLanguageResponseCopyWithImpl(this._self, this._then);
-
-  final TranscriptLanguageResponse _self;
-  final $Res Function(TranscriptLanguageResponse) _then;
-
-  /// Create a copy of TranscriptLanguageResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? code = null}) {
-    return _then(
-      TranscriptLanguageResponse(
-        code: null == code
-            ? _self.code
-            : code // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

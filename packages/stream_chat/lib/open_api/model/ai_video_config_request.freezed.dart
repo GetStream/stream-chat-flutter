@@ -21,16 +21,6 @@ mixin _$AIVideoConfigRequest {
   List<BodyguardRule>? get ocrSeverityRules;
   List<AWSRekognitionRule>? get rules;
 
-  /// Create a copy of AIVideoConfigRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AIVideoConfigRequestCopyWith<AIVideoConfigRequest> get copyWith =>
-      _$AIVideoConfigRequestCopyWithImpl<AIVideoConfigRequest>(
-        this as AIVideoConfigRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -63,78 +53,5 @@ mixin _$AIVideoConfigRequest {
   @override
   String toString() {
     return 'AIVideoConfigRequest(async: $async, audioConfig: $audioConfig, enabled: $enabled, keyframeConfig: $keyframeConfig, ocrRules: $ocrRules, ocrSeverityRules: $ocrSeverityRules, rules: $rules)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AIVideoConfigRequestCopyWith<$Res> {
-  factory $AIVideoConfigRequestCopyWith(
-    AIVideoConfigRequest value,
-    $Res Function(AIVideoConfigRequest) _then,
-  ) = _$AIVideoConfigRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? async,
-    AIAudioConfigRequest? audioConfig,
-    bool? enabled,
-    KeyframeConfigRequest? keyframeConfig,
-    List<OCRRule>? ocrRules,
-    List<BodyguardRule>? ocrSeverityRules,
-    List<AWSRekognitionRule>? rules,
-  });
-}
-
-/// @nodoc
-class _$AIVideoConfigRequestCopyWithImpl<$Res> implements $AIVideoConfigRequestCopyWith<$Res> {
-  _$AIVideoConfigRequestCopyWithImpl(this._self, this._then);
-
-  final AIVideoConfigRequest _self;
-  final $Res Function(AIVideoConfigRequest) _then;
-
-  /// Create a copy of AIVideoConfigRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? async = freezed,
-    Object? audioConfig = freezed,
-    Object? enabled = freezed,
-    Object? keyframeConfig = freezed,
-    Object? ocrRules = freezed,
-    Object? ocrSeverityRules = freezed,
-    Object? rules = freezed,
-  }) {
-    return _then(
-      AIVideoConfigRequest(
-        async: freezed == async
-            ? _self.async
-            : async // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        audioConfig: freezed == audioConfig
-            ? _self.audioConfig
-            : audioConfig // ignore: cast_nullable_to_non_nullable
-                  as AIAudioConfigRequest?,
-        enabled: freezed == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        keyframeConfig: freezed == keyframeConfig
-            ? _self.keyframeConfig
-            : keyframeConfig // ignore: cast_nullable_to_non_nullable
-                  as KeyframeConfigRequest?,
-        ocrRules: freezed == ocrRules
-            ? _self.ocrRules
-            : ocrRules // ignore: cast_nullable_to_non_nullable
-                  as List<OCRRule>?,
-        ocrSeverityRules: freezed == ocrSeverityRules
-            ? _self.ocrSeverityRules
-            : ocrSeverityRules // ignore: cast_nullable_to_non_nullable
-                  as List<BodyguardRule>?,
-        rules: freezed == rules
-            ? _self.rules
-            : rules // ignore: cast_nullable_to_non_nullable
-                  as List<AWSRekognitionRule>?,
-      ),
-    );
   }
 }

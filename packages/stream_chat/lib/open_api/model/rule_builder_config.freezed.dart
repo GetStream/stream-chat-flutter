@@ -16,15 +16,6 @@ mixin _$RuleBuilderConfig {
   bool? get async;
   List<RuleBuilderRule>? get rules;
 
-  /// Create a copy of RuleBuilderConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RuleBuilderConfigCopyWith<RuleBuilderConfig> get copyWith => _$RuleBuilderConfigCopyWithImpl<RuleBuilderConfig>(
-    this as RuleBuilderConfig,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -44,42 +35,5 @@ mixin _$RuleBuilderConfig {
   @override
   String toString() {
     return 'RuleBuilderConfig(async: $async, rules: $rules)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RuleBuilderConfigCopyWith<$Res> {
-  factory $RuleBuilderConfigCopyWith(
-    RuleBuilderConfig value,
-    $Res Function(RuleBuilderConfig) _then,
-  ) = _$RuleBuilderConfigCopyWithImpl;
-  @useResult
-  $Res call({bool? async, List<RuleBuilderRule>? rules});
-}
-
-/// @nodoc
-class _$RuleBuilderConfigCopyWithImpl<$Res> implements $RuleBuilderConfigCopyWith<$Res> {
-  _$RuleBuilderConfigCopyWithImpl(this._self, this._then);
-
-  final RuleBuilderConfig _self;
-  final $Res Function(RuleBuilderConfig) _then;
-
-  /// Create a copy of RuleBuilderConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? async = freezed, Object? rules = freezed}) {
-    return _then(
-      RuleBuilderConfig(
-        async: freezed == async
-            ? _self.async
-            : async // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        rules: freezed == rules
-            ? _self.rules
-            : rules // ignore: cast_nullable_to_non_nullable
-                  as List<RuleBuilderRule>?,
-      ),
-    );
   }
 }

@@ -21,16 +21,6 @@ mixin _$BulkActionAppealsRequest {
   UnbanActionRequestPayload? get unban;
   UnblockActionRequestPayload? get unblock;
 
-  /// Create a copy of BulkActionAppealsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BulkActionAppealsRequestCopyWith<BulkActionAppealsRequest> get copyWith =>
-      _$BulkActionAppealsRequestCopyWithImpl<BulkActionAppealsRequest>(
-        this as BulkActionAppealsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -60,78 +50,5 @@ mixin _$BulkActionAppealsRequest {
   @override
   String toString() {
     return 'BulkActionAppealsRequest(actionType: $actionType, appealIds: $appealIds, markReviewed: $markReviewed, rejectAppeal: $rejectAppeal, restore: $restore, unban: $unban, unblock: $unblock)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BulkActionAppealsRequestCopyWith<$Res> {
-  factory $BulkActionAppealsRequestCopyWith(
-    BulkActionAppealsRequest value,
-    $Res Function(BulkActionAppealsRequest) _then,
-  ) = _$BulkActionAppealsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    BulkActionAppealsRequestActionType actionType,
-    List<String> appealIds,
-    MarkReviewedRequestPayload? markReviewed,
-    RejectAppealRequestPayload? rejectAppeal,
-    RestoreActionRequestPayload? restore,
-    UnbanActionRequestPayload? unban,
-    UnblockActionRequestPayload? unblock,
-  });
-}
-
-/// @nodoc
-class _$BulkActionAppealsRequestCopyWithImpl<$Res> implements $BulkActionAppealsRequestCopyWith<$Res> {
-  _$BulkActionAppealsRequestCopyWithImpl(this._self, this._then);
-
-  final BulkActionAppealsRequest _self;
-  final $Res Function(BulkActionAppealsRequest) _then;
-
-  /// Create a copy of BulkActionAppealsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? actionType = null,
-    Object? appealIds = null,
-    Object? markReviewed = freezed,
-    Object? rejectAppeal = freezed,
-    Object? restore = freezed,
-    Object? unban = freezed,
-    Object? unblock = freezed,
-  }) {
-    return _then(
-      BulkActionAppealsRequest(
-        actionType: null == actionType
-            ? _self.actionType
-            : actionType // ignore: cast_nullable_to_non_nullable
-                  as BulkActionAppealsRequestActionType,
-        appealIds: null == appealIds
-            ? _self.appealIds
-            : appealIds // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        markReviewed: freezed == markReviewed
-            ? _self.markReviewed
-            : markReviewed // ignore: cast_nullable_to_non_nullable
-                  as MarkReviewedRequestPayload?,
-        rejectAppeal: freezed == rejectAppeal
-            ? _self.rejectAppeal
-            : rejectAppeal // ignore: cast_nullable_to_non_nullable
-                  as RejectAppealRequestPayload?,
-        restore: freezed == restore
-            ? _self.restore
-            : restore // ignore: cast_nullable_to_non_nullable
-                  as RestoreActionRequestPayload?,
-        unban: freezed == unban
-            ? _self.unban
-            : unban // ignore: cast_nullable_to_non_nullable
-                  as UnbanActionRequestPayload?,
-        unblock: freezed == unblock
-            ? _self.unblock
-            : unblock // ignore: cast_nullable_to_non_nullable
-                  as UnblockActionRequestPayload?,
-      ),
-    );
   }
 }

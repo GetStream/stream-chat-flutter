@@ -19,15 +19,6 @@ mixin _$CreateQueueRequest {
   List<Map<String, Object?>>? get sort;
   CreateQueueRequestType get type;
 
-  /// Create a copy of CreateQueueRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CreateQueueRequestCopyWith<CreateQueueRequest> get copyWith => _$CreateQueueRequestCopyWithImpl<CreateQueueRequest>(
-    this as CreateQueueRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -53,66 +44,5 @@ mixin _$CreateQueueRequest {
   @override
   String toString() {
     return 'CreateQueueRequest(description: $description, filters: $filters, name: $name, sort: $sort, type: $type)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CreateQueueRequestCopyWith<$Res> {
-  factory $CreateQueueRequestCopyWith(
-    CreateQueueRequest value,
-    $Res Function(CreateQueueRequest) _then,
-  ) = _$CreateQueueRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    String? description,
-    Map<String, Object?>? filters,
-    String name,
-    List<Map<String, Object?>>? sort,
-    CreateQueueRequestType type,
-  });
-}
-
-/// @nodoc
-class _$CreateQueueRequestCopyWithImpl<$Res> implements $CreateQueueRequestCopyWith<$Res> {
-  _$CreateQueueRequestCopyWithImpl(this._self, this._then);
-
-  final CreateQueueRequest _self;
-  final $Res Function(CreateQueueRequest) _then;
-
-  /// Create a copy of CreateQueueRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? description = freezed,
-    Object? filters = freezed,
-    Object? name = null,
-    Object? sort = freezed,
-    Object? type = null,
-  }) {
-    return _then(
-      CreateQueueRequest(
-        description: freezed == description
-            ? _self.description
-            : description // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        filters: freezed == filters
-            ? _self.filters
-            : filters // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<Map<String, Object?>>?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as CreateQueueRequestType,
-      ),
-    );
   }
 }

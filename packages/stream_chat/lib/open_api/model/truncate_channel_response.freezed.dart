@@ -17,16 +17,6 @@ mixin _$TruncateChannelResponse {
   String get duration;
   MessageResponse? get message;
 
-  /// Create a copy of TruncateChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $TruncateChannelResponseCopyWith<TruncateChannelResponse> get copyWith =>
-      _$TruncateChannelResponseCopyWithImpl<TruncateChannelResponse>(
-        this as TruncateChannelResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,54 +33,5 @@ mixin _$TruncateChannelResponse {
   @override
   String toString() {
     return 'TruncateChannelResponse(channel: $channel, duration: $duration, message: $message)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $TruncateChannelResponseCopyWith<$Res> {
-  factory $TruncateChannelResponseCopyWith(
-    TruncateChannelResponse value,
-    $Res Function(TruncateChannelResponse) _then,
-  ) = _$TruncateChannelResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelResponse? channel,
-    String duration,
-    MessageResponse? message,
-  });
-}
-
-/// @nodoc
-class _$TruncateChannelResponseCopyWithImpl<$Res> implements $TruncateChannelResponseCopyWith<$Res> {
-  _$TruncateChannelResponseCopyWithImpl(this._self, this._then);
-
-  final TruncateChannelResponse _self;
-  final $Res Function(TruncateChannelResponse) _then;
-
-  /// Create a copy of TruncateChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = freezed,
-    Object? duration = null,
-    Object? message = freezed,
-  }) {
-    return _then(
-      TruncateChannelResponse(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ChannelResponse?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse?,
-      ),
-    );
   }
 }

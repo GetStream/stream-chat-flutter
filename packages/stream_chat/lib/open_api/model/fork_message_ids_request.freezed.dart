@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$ForkMessageIDsRequest {
   List<String> get sourceMessageIds;
 
-  /// Create a copy of ForkMessageIDsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ForkMessageIDsRequestCopyWith<ForkMessageIDsRequest> get copyWith =>
-      _$ForkMessageIDsRequestCopyWithImpl<ForkMessageIDsRequest>(
-        this as ForkMessageIDsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,38 +35,5 @@ mixin _$ForkMessageIDsRequest {
   @override
   String toString() {
     return 'ForkMessageIDsRequest(sourceMessageIds: $sourceMessageIds)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ForkMessageIDsRequestCopyWith<$Res> {
-  factory $ForkMessageIDsRequestCopyWith(
-    ForkMessageIDsRequest value,
-    $Res Function(ForkMessageIDsRequest) _then,
-  ) = _$ForkMessageIDsRequestCopyWithImpl;
-  @useResult
-  $Res call({List<String> sourceMessageIds});
-}
-
-/// @nodoc
-class _$ForkMessageIDsRequestCopyWithImpl<$Res> implements $ForkMessageIDsRequestCopyWith<$Res> {
-  _$ForkMessageIDsRequestCopyWithImpl(this._self, this._then);
-
-  final ForkMessageIDsRequest _self;
-  final $Res Function(ForkMessageIDsRequest) _then;
-
-  /// Create a copy of ForkMessageIDsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? sourceMessageIds = null}) {
-    return _then(
-      ForkMessageIDsRequest(
-        sourceMessageIds: null == sourceMessageIds
-            ? _self.sourceMessageIds
-            : sourceMessageIds // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-      ),
-    );
   }
 }

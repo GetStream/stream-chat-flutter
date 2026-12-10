@@ -19,13 +19,6 @@ mixin _$ChannelMute {
   DateTime get updatedAt;
   UserResponse? get user;
 
-  /// Create a copy of ChannelMute
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChannelMuteCopyWith<ChannelMute> get copyWith =>
-      _$ChannelMuteCopyWithImpl<ChannelMute>(this as ChannelMute, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -44,66 +37,5 @@ mixin _$ChannelMute {
   @override
   String toString() {
     return 'ChannelMute(channel: $channel, createdAt: $createdAt, expires: $expires, updatedAt: $updatedAt, user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChannelMuteCopyWith<$Res> {
-  factory $ChannelMuteCopyWith(
-    ChannelMute value,
-    $Res Function(ChannelMute) _then,
-  ) = _$ChannelMuteCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelResponse? channel,
-    DateTime createdAt,
-    DateTime? expires,
-    DateTime updatedAt,
-    UserResponse? user,
-  });
-}
-
-/// @nodoc
-class _$ChannelMuteCopyWithImpl<$Res> implements $ChannelMuteCopyWith<$Res> {
-  _$ChannelMuteCopyWithImpl(this._self, this._then);
-
-  final ChannelMute _self;
-  final $Res Function(ChannelMute) _then;
-
-  /// Create a copy of ChannelMute
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = freezed,
-    Object? createdAt = null,
-    Object? expires = freezed,
-    Object? updatedAt = null,
-    Object? user = freezed,
-  }) {
-    return _then(
-      ChannelMute(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ChannelResponse?,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        expires: freezed == expires
-            ? _self.expires
-            : expires // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        updatedAt: null == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse?,
-      ),
-    );
   }
 }

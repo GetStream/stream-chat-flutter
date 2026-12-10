@@ -18,16 +18,6 @@ mixin _$FlagMessageDetailsResponse {
   bool? get skipPush;
   String? get updatedById;
 
-  /// Create a copy of FlagMessageDetailsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $FlagMessageDetailsResponseCopyWith<FlagMessageDetailsResponse> get copyWith =>
-      _$FlagMessageDetailsResponseCopyWithImpl<FlagMessageDetailsResponse>(
-        this as FlagMessageDetailsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,60 +35,5 @@ mixin _$FlagMessageDetailsResponse {
   @override
   String toString() {
     return 'FlagMessageDetailsResponse(pinChanged: $pinChanged, shouldEnrich: $shouldEnrich, skipPush: $skipPush, updatedById: $updatedById)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $FlagMessageDetailsResponseCopyWith<$Res> {
-  factory $FlagMessageDetailsResponseCopyWith(
-    FlagMessageDetailsResponse value,
-    $Res Function(FlagMessageDetailsResponse) _then,
-  ) = _$FlagMessageDetailsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? pinChanged,
-    bool? shouldEnrich,
-    bool? skipPush,
-    String? updatedById,
-  });
-}
-
-/// @nodoc
-class _$FlagMessageDetailsResponseCopyWithImpl<$Res> implements $FlagMessageDetailsResponseCopyWith<$Res> {
-  _$FlagMessageDetailsResponseCopyWithImpl(this._self, this._then);
-
-  final FlagMessageDetailsResponse _self;
-  final $Res Function(FlagMessageDetailsResponse) _then;
-
-  /// Create a copy of FlagMessageDetailsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? pinChanged = freezed,
-    Object? shouldEnrich = freezed,
-    Object? skipPush = freezed,
-    Object? updatedById = freezed,
-  }) {
-    return _then(
-      FlagMessageDetailsResponse(
-        pinChanged: freezed == pinChanged
-            ? _self.pinChanged
-            : pinChanged // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        shouldEnrich: freezed == shouldEnrich
-            ? _self.shouldEnrich
-            : shouldEnrich // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        skipPush: freezed == skipPush
-            ? _self.skipPush
-            : skipPush // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        updatedById: freezed == updatedById
-            ? _self.updatedById
-            : updatedById // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

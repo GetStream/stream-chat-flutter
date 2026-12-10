@@ -16,16 +16,6 @@ mixin _$CallViolationCountParameters {
   int? get threshold;
   String? get timeWindow;
 
-  /// Create a copy of CallViolationCountParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallViolationCountParametersCopyWith<CallViolationCountParameters> get copyWith =>
-      _$CallViolationCountParametersCopyWithImpl<CallViolationCountParameters>(
-        this as CallViolationCountParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$CallViolationCountParameters {
   @override
   String toString() {
     return 'CallViolationCountParameters(threshold: $threshold, timeWindow: $timeWindow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallViolationCountParametersCopyWith<$Res> {
-  factory $CallViolationCountParametersCopyWith(
-    CallViolationCountParameters value,
-    $Res Function(CallViolationCountParameters) _then,
-  ) = _$CallViolationCountParametersCopyWithImpl;
-  @useResult
-  $Res call({int? threshold, String? timeWindow});
-}
-
-/// @nodoc
-class _$CallViolationCountParametersCopyWithImpl<$Res> implements $CallViolationCountParametersCopyWith<$Res> {
-  _$CallViolationCountParametersCopyWithImpl(this._self, this._then);
-
-  final CallViolationCountParameters _self;
-  final $Res Function(CallViolationCountParameters) _then;
-
-  /// Create a copy of CallViolationCountParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? threshold = freezed, Object? timeWindow = freezed}) {
-    return _then(
-      CallViolationCountParameters(
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

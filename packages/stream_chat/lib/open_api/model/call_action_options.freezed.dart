@@ -21,15 +21,6 @@ mixin _$CallActionOptions {
   String? get reason;
   String? get warningText;
 
-  /// Create a copy of CallActionOptions
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CallActionOptionsCopyWith<CallActionOptions> get copyWith => _$CallActionOptionsCopyWithImpl<CallActionOptions>(
-    this as CallActionOptions,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -59,78 +50,5 @@ mixin _$CallActionOptions {
   @override
   String toString() {
     return 'CallActionOptions(duration: $duration, flagReason: $flagReason, kickReason: $kickReason, muteAudio: $muteAudio, muteVideo: $muteVideo, reason: $reason, warningText: $warningText)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CallActionOptionsCopyWith<$Res> {
-  factory $CallActionOptionsCopyWith(
-    CallActionOptions value,
-    $Res Function(CallActionOptions) _then,
-  ) = _$CallActionOptionsCopyWithImpl;
-  @useResult
-  $Res call({
-    int? duration,
-    String? flagReason,
-    String? kickReason,
-    bool? muteAudio,
-    bool? muteVideo,
-    String? reason,
-    String? warningText,
-  });
-}
-
-/// @nodoc
-class _$CallActionOptionsCopyWithImpl<$Res> implements $CallActionOptionsCopyWith<$Res> {
-  _$CallActionOptionsCopyWithImpl(this._self, this._then);
-
-  final CallActionOptions _self;
-  final $Res Function(CallActionOptions) _then;
-
-  /// Create a copy of CallActionOptions
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = freezed,
-    Object? flagReason = freezed,
-    Object? kickReason = freezed,
-    Object? muteAudio = freezed,
-    Object? muteVideo = freezed,
-    Object? reason = freezed,
-    Object? warningText = freezed,
-  }) {
-    return _then(
-      CallActionOptions(
-        duration: freezed == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        flagReason: freezed == flagReason
-            ? _self.flagReason
-            : flagReason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        kickReason: freezed == kickReason
-            ? _self.kickReason
-            : kickReason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        muteAudio: freezed == muteAudio
-            ? _self.muteAudio
-            : muteAudio // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        muteVideo: freezed == muteVideo
-            ? _self.muteVideo
-            : muteVideo // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        warningText: freezed == warningText
-            ? _self.warningText
-            : warningText // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

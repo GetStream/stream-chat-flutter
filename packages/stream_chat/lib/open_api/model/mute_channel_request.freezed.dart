@@ -16,15 +16,6 @@ mixin _$MuteChannelRequest {
   List<String>? get channelCids;
   int? get expiration;
 
-  /// Create a copy of MuteChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MuteChannelRequestCopyWith<MuteChannelRequest> get copyWith => _$MuteChannelRequestCopyWithImpl<MuteChannelRequest>(
-    this as MuteChannelRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -47,42 +38,5 @@ mixin _$MuteChannelRequest {
   @override
   String toString() {
     return 'MuteChannelRequest(channelCids: $channelCids, expiration: $expiration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MuteChannelRequestCopyWith<$Res> {
-  factory $MuteChannelRequestCopyWith(
-    MuteChannelRequest value,
-    $Res Function(MuteChannelRequest) _then,
-  ) = _$MuteChannelRequestCopyWithImpl;
-  @useResult
-  $Res call({List<String>? channelCids, int? expiration});
-}
-
-/// @nodoc
-class _$MuteChannelRequestCopyWithImpl<$Res> implements $MuteChannelRequestCopyWith<$Res> {
-  _$MuteChannelRequestCopyWithImpl(this._self, this._then);
-
-  final MuteChannelRequest _self;
-  final $Res Function(MuteChannelRequest) _then;
-
-  /// Create a copy of MuteChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? channelCids = freezed, Object? expiration = freezed}) {
-    return _then(
-      MuteChannelRequest(
-        channelCids: freezed == channelCids
-            ? _self.channelCids
-            : channelCids // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        expiration: freezed == expiration
-            ? _self.expiration
-            : expiration // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

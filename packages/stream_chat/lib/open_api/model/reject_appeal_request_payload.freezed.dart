@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$RejectAppealRequestPayload {
   String get decisionReason;
 
-  /// Create a copy of RejectAppealRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RejectAppealRequestPayloadCopyWith<RejectAppealRequestPayload> get copyWith =>
-      _$RejectAppealRequestPayloadCopyWithImpl<RejectAppealRequestPayload>(
-        this as RejectAppealRequestPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$RejectAppealRequestPayload {
   @override
   String toString() {
     return 'RejectAppealRequestPayload(decisionReason: $decisionReason)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RejectAppealRequestPayloadCopyWith<$Res> {
-  factory $RejectAppealRequestPayloadCopyWith(
-    RejectAppealRequestPayload value,
-    $Res Function(RejectAppealRequestPayload) _then,
-  ) = _$RejectAppealRequestPayloadCopyWithImpl;
-  @useResult
-  $Res call({String decisionReason});
-}
-
-/// @nodoc
-class _$RejectAppealRequestPayloadCopyWithImpl<$Res> implements $RejectAppealRequestPayloadCopyWith<$Res> {
-  _$RejectAppealRequestPayloadCopyWithImpl(this._self, this._then);
-
-  final RejectAppealRequestPayload _self;
-  final $Res Function(RejectAppealRequestPayload) _then;
-
-  /// Create a copy of RejectAppealRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? decisionReason = null}) {
-    return _then(
-      RejectAppealRequestPayload(
-        decisionReason: null == decisionReason
-            ? _self.decisionReason
-            : decisionReason // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

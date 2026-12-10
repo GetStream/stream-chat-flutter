@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$HideChannelRequest {
   bool? get clearHistory;
 
-  /// Create a copy of HideChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $HideChannelRequestCopyWith<HideChannelRequest> get copyWith => _$HideChannelRequestCopyWithImpl<HideChannelRequest>(
-    this as HideChannelRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$HideChannelRequest {
   @override
   String toString() {
     return 'HideChannelRequest(clearHistory: $clearHistory)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $HideChannelRequestCopyWith<$Res> {
-  factory $HideChannelRequestCopyWith(
-    HideChannelRequest value,
-    $Res Function(HideChannelRequest) _then,
-  ) = _$HideChannelRequestCopyWithImpl;
-  @useResult
-  $Res call({bool? clearHistory});
-}
-
-/// @nodoc
-class _$HideChannelRequestCopyWithImpl<$Res> implements $HideChannelRequestCopyWith<$Res> {
-  _$HideChannelRequestCopyWithImpl(this._self, this._then);
-
-  final HideChannelRequest _self;
-  final $Res Function(HideChannelRequest) _then;
-
-  /// Create a copy of HideChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? clearHistory = freezed}) {
-    return _then(
-      HideChannelRequest(
-        clearHistory: freezed == clearHistory
-            ? _self.clearHistory
-            : clearHistory // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

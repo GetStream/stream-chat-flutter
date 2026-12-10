@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$MessageActionRequest {
   Map<String, String> get formData;
 
-  /// Create a copy of MessageActionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MessageActionRequestCopyWith<MessageActionRequest> get copyWith =>
-      _$MessageActionRequestCopyWithImpl<MessageActionRequest>(
-        this as MessageActionRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$MessageActionRequest {
   @override
   String toString() {
     return 'MessageActionRequest(formData: $formData)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MessageActionRequestCopyWith<$Res> {
-  factory $MessageActionRequestCopyWith(
-    MessageActionRequest value,
-    $Res Function(MessageActionRequest) _then,
-  ) = _$MessageActionRequestCopyWithImpl;
-  @useResult
-  $Res call({Map<String, String> formData});
-}
-
-/// @nodoc
-class _$MessageActionRequestCopyWithImpl<$Res> implements $MessageActionRequestCopyWith<$Res> {
-  _$MessageActionRequestCopyWithImpl(this._self, this._then);
-
-  final MessageActionRequest _self;
-  final $Res Function(MessageActionRequest) _then;
-
-  /// Create a copy of MessageActionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? formData = null}) {
-    return _then(
-      MessageActionRequest(
-        formData: null == formData
-            ? _self.formData
-            : formData // ignore: cast_nullable_to_non_nullable
-                  as Map<String, String>,
-      ),
-    );
   }
 }

@@ -104,23 +104,33 @@ const generatedPizza = api.PollOptionResponseData(
 
 const pizza = PollOption(id: 'pizza', text: 'Pizza', textI18n: {'it': 'Pizza'}, custom: {'color': 'red'});
 
-final generatedPoll = api.PollResponseData(
+final generatedPoll = buildGeneratedPoll();
+
+/// [generatedPoll], with the given fields in place of its own.
+api.PollResponseData buildGeneratedPoll({
+  Map<String, Object?> custom = const {'topic': 'food'},
+  bool? isClosed = true,
+  Map<String, List<api.PollVoteResponseData>>? latestVotesByOption,
+  api.VotingVisibility votingVisibility = api.VotingVisibility.anonymous,
+}) => api.PollResponseData(
   allowAnswers: true,
   allowUserSuggestedOptions: true,
   answersCount: 1,
   createdAt: DateTime.utc(2024, 4, 17),
   createdBy: generatedVoter,
   createdById: 'luke',
-  custom: const {'topic': 'food'},
+  custom: custom,
   description: 'Pick one',
   descriptionI18n: const {'it': 'Scegline uno'},
   enforceUniqueVote: false,
   id: 'poll-id',
-  isClosed: true,
+  isClosed: isClosed,
   latestAnswers: [generatedAnswer],
-  latestVotesByOption: {
-    'pizza': [generatedVote],
-  },
+  latestVotesByOption:
+      latestVotesByOption ??
+      {
+        'pizza': [generatedVote],
+      },
   maxVotesAllowed: 2,
   name: 'Lunch?',
   nameI18n: const {'it': 'Pranzo?'},
@@ -129,7 +139,7 @@ final generatedPoll = api.PollResponseData(
   updatedAt: DateTime.utc(2024, 4, 18),
   voteCount: 1,
   voteCountsByOption: const {'pizza': 1},
-  votingVisibility: api.VotingVisibility.anonymous,
+  votingVisibility: votingVisibility,
 );
 
 final poll = Poll(

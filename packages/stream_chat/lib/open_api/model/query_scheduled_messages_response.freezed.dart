@@ -17,16 +17,6 @@ mixin _$QueryScheduledMessagesResponse {
   String? get next;
   List<ScheduledMessageResponse> get scheduledMessages;
 
-  /// Create a copy of QueryScheduledMessagesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryScheduledMessagesResponseCopyWith<QueryScheduledMessagesResponse> get copyWith =>
-      _$QueryScheduledMessagesResponseCopyWithImpl<QueryScheduledMessagesResponse>(
-        this as QueryScheduledMessagesResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,54 +41,5 @@ mixin _$QueryScheduledMessagesResponse {
   @override
   String toString() {
     return 'QueryScheduledMessagesResponse(duration: $duration, next: $next, scheduledMessages: $scheduledMessages)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryScheduledMessagesResponseCopyWith<$Res> {
-  factory $QueryScheduledMessagesResponseCopyWith(
-    QueryScheduledMessagesResponse value,
-    $Res Function(QueryScheduledMessagesResponse) _then,
-  ) = _$QueryScheduledMessagesResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    String? next,
-    List<ScheduledMessageResponse> scheduledMessages,
-  });
-}
-
-/// @nodoc
-class _$QueryScheduledMessagesResponseCopyWithImpl<$Res> implements $QueryScheduledMessagesResponseCopyWith<$Res> {
-  _$QueryScheduledMessagesResponseCopyWithImpl(this._self, this._then);
-
-  final QueryScheduledMessagesResponse _self;
-  final $Res Function(QueryScheduledMessagesResponse) _then;
-
-  /// Create a copy of QueryScheduledMessagesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? next = freezed,
-    Object? scheduledMessages = null,
-  }) {
-    return _then(
-      QueryScheduledMessagesResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        scheduledMessages: null == scheduledMessages
-            ? _self.scheduledMessages
-            : scheduledMessages // ignore: cast_nullable_to_non_nullable
-                  as List<ScheduledMessageResponse>,
-      ),
-    );
   }
 }

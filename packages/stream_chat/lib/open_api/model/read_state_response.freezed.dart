@@ -21,15 +21,6 @@ mixin _$ReadStateResponse {
   int get unreadMessages;
   UserResponse get user;
 
-  /// Create a copy of ReadStateResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ReadStateResponseCopyWith<ReadStateResponse> get copyWith => _$ReadStateResponseCopyWithImpl<ReadStateResponse>(
-    this as ReadStateResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -60,78 +51,5 @@ mixin _$ReadStateResponse {
   @override
   String toString() {
     return 'ReadStateResponse(lastDeliveredAt: $lastDeliveredAt, lastDeliveredMessageId: $lastDeliveredMessageId, lastRead: $lastRead, lastReadMessageId: $lastReadMessageId, softUnread: $softUnread, unreadMessages: $unreadMessages, user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ReadStateResponseCopyWith<$Res> {
-  factory $ReadStateResponseCopyWith(
-    ReadStateResponse value,
-    $Res Function(ReadStateResponse) _then,
-  ) = _$ReadStateResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime? lastDeliveredAt,
-    String? lastDeliveredMessageId,
-    DateTime lastRead,
-    String? lastReadMessageId,
-    bool? softUnread,
-    int unreadMessages,
-    UserResponse user,
-  });
-}
-
-/// @nodoc
-class _$ReadStateResponseCopyWithImpl<$Res> implements $ReadStateResponseCopyWith<$Res> {
-  _$ReadStateResponseCopyWithImpl(this._self, this._then);
-
-  final ReadStateResponse _self;
-  final $Res Function(ReadStateResponse) _then;
-
-  /// Create a copy of ReadStateResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? lastDeliveredAt = freezed,
-    Object? lastDeliveredMessageId = freezed,
-    Object? lastRead = null,
-    Object? lastReadMessageId = freezed,
-    Object? softUnread = freezed,
-    Object? unreadMessages = null,
-    Object? user = null,
-  }) {
-    return _then(
-      ReadStateResponse(
-        lastDeliveredAt: freezed == lastDeliveredAt
-            ? _self.lastDeliveredAt
-            : lastDeliveredAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        lastDeliveredMessageId: freezed == lastDeliveredMessageId
-            ? _self.lastDeliveredMessageId
-            : lastDeliveredMessageId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        lastRead: null == lastRead
-            ? _self.lastRead
-            : lastRead // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        lastReadMessageId: freezed == lastReadMessageId
-            ? _self.lastReadMessageId
-            : lastReadMessageId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        softUnread: freezed == softUnread
-            ? _self.softUnread
-            : softUnread // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        unreadMessages: null == unreadMessages
-            ? _self.unreadMessages
-            : unreadMessages // ignore: cast_nullable_to_non_nullable
-                  as int,
-        user: null == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse,
-      ),
-    );
   }
 }

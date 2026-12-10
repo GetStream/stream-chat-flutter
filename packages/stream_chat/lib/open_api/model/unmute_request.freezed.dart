@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$UnmuteRequest {
   List<String> get targetIds;
 
-  /// Create a copy of UnmuteRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UnmuteRequestCopyWith<UnmuteRequest> get copyWith => _$UnmuteRequestCopyWithImpl<UnmuteRequest>(
-    this as UnmuteRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$UnmuteRequest {
   @override
   String toString() {
     return 'UnmuteRequest(targetIds: $targetIds)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UnmuteRequestCopyWith<$Res> {
-  factory $UnmuteRequestCopyWith(
-    UnmuteRequest value,
-    $Res Function(UnmuteRequest) _then,
-  ) = _$UnmuteRequestCopyWithImpl;
-  @useResult
-  $Res call({List<String> targetIds});
-}
-
-/// @nodoc
-class _$UnmuteRequestCopyWithImpl<$Res> implements $UnmuteRequestCopyWith<$Res> {
-  _$UnmuteRequestCopyWithImpl(this._self, this._then);
-
-  final UnmuteRequest _self;
-  final $Res Function(UnmuteRequest) _then;
-
-  /// Create a copy of UnmuteRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? targetIds = null}) {
-    return _then(
-      UnmuteRequest(
-        targetIds: null == targetIds
-            ? _self.targetIds
-            : targetIds // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-      ),
-    );
   }
 }

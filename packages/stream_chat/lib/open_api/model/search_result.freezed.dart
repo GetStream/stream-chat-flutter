@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$SearchResult {
   SearchResultMessage? get message;
 
-  /// Create a copy of SearchResult
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SearchResultCopyWith<SearchResult> get copyWith => _$SearchResultCopyWithImpl<SearchResult>(
-    this as SearchResult,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$SearchResult {
   @override
   String toString() {
     return 'SearchResult(message: $message)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SearchResultCopyWith<$Res> {
-  factory $SearchResultCopyWith(
-    SearchResult value,
-    $Res Function(SearchResult) _then,
-  ) = _$SearchResultCopyWithImpl;
-  @useResult
-  $Res call({SearchResultMessage? message});
-}
-
-/// @nodoc
-class _$SearchResultCopyWithImpl<$Res> implements $SearchResultCopyWith<$Res> {
-  _$SearchResultCopyWithImpl(this._self, this._then);
-
-  final SearchResult _self;
-  final $Res Function(SearchResult) _then;
-
-  /// Create a copy of SearchResult
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? message = freezed}) {
-    return _then(
-      SearchResult(
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as SearchResultMessage?,
-      ),
-    );
   }
 }

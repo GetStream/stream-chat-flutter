@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$HideChannelResponse {
   String get duration;
 
-  /// Create a copy of HideChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $HideChannelResponseCopyWith<HideChannelResponse> get copyWith =>
-      _$HideChannelResponseCopyWithImpl<HideChannelResponse>(
-        this as HideChannelResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$HideChannelResponse {
   @override
   String toString() {
     return 'HideChannelResponse(duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $HideChannelResponseCopyWith<$Res> {
-  factory $HideChannelResponseCopyWith(
-    HideChannelResponse value,
-    $Res Function(HideChannelResponse) _then,
-  ) = _$HideChannelResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$HideChannelResponseCopyWithImpl<$Res> implements $HideChannelResponseCopyWith<$Res> {
-  _$HideChannelResponseCopyWithImpl(this._self, this._then);
-
-  final HideChannelResponse _self;
-  final $Res Function(HideChannelResponse) _then;
-
-  /// Create a copy of HideChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      HideChannelResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

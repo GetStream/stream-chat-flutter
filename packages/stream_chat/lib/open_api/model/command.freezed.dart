@@ -20,12 +20,6 @@ mixin _$Command {
   String get set;
   DateTime? get updatedAt;
 
-  /// Create a copy of Command
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CommandCopyWith<Command> get copyWith => _$CommandCopyWithImpl<Command>(this as Command, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -53,69 +47,5 @@ mixin _$Command {
   @override
   String toString() {
     return 'Command(args: $args, createdAt: $createdAt, description: $description, name: $name, set: $set, updatedAt: $updatedAt)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CommandCopyWith<$Res> {
-  factory $CommandCopyWith(Command value, $Res Function(Command) _then) = _$CommandCopyWithImpl;
-  @useResult
-  $Res call({
-    String args,
-    DateTime? createdAt,
-    String description,
-    String name,
-    String set,
-    DateTime? updatedAt,
-  });
-}
-
-/// @nodoc
-class _$CommandCopyWithImpl<$Res> implements $CommandCopyWith<$Res> {
-  _$CommandCopyWithImpl(this._self, this._then);
-
-  final Command _self;
-  final $Res Function(Command) _then;
-
-  /// Create a copy of Command
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? args = null,
-    Object? createdAt = freezed,
-    Object? description = null,
-    Object? name = null,
-    Object? set = null,
-    Object? updatedAt = freezed,
-  }) {
-    return _then(
-      Command(
-        args: null == args
-            ? _self.args
-            : args // ignore: cast_nullable_to_non_nullable
-                  as String,
-        createdAt: freezed == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        description: null == description
-            ? _self.description
-            : description // ignore: cast_nullable_to_non_nullable
-                  as String,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        set: null == set
-            ? _self.set
-            : set // ignore: cast_nullable_to_non_nullable
-                  as String,
-        updatedAt: freezed == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-      ),
-    );
   }
 }

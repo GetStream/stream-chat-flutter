@@ -18,16 +18,6 @@ mixin _$ChannelMemberRequest {
   MemberUserRequest? get user;
   String? get userId;
 
-  /// Create a copy of ChannelMemberRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChannelMemberRequestCopyWith<ChannelMemberRequest> get copyWith =>
-      _$ChannelMemberRequestCopyWithImpl<ChannelMemberRequest>(
-        this as ChannelMemberRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,60 +41,5 @@ mixin _$ChannelMemberRequest {
   @override
   String toString() {
     return 'ChannelMemberRequest(channelRole: $channelRole, custom: $custom, user: $user, userId: $userId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChannelMemberRequestCopyWith<$Res> {
-  factory $ChannelMemberRequestCopyWith(
-    ChannelMemberRequest value,
-    $Res Function(ChannelMemberRequest) _then,
-  ) = _$ChannelMemberRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    String? channelRole,
-    Map<String, Object?>? custom,
-    MemberUserRequest? user,
-    String? userId,
-  });
-}
-
-/// @nodoc
-class _$ChannelMemberRequestCopyWithImpl<$Res> implements $ChannelMemberRequestCopyWith<$Res> {
-  _$ChannelMemberRequestCopyWithImpl(this._self, this._then);
-
-  final ChannelMemberRequest _self;
-  final $Res Function(ChannelMemberRequest) _then;
-
-  /// Create a copy of ChannelMemberRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channelRole = freezed,
-    Object? custom = freezed,
-    Object? user = freezed,
-    Object? userId = freezed,
-  }) {
-    return _then(
-      ChannelMemberRequest(
-        channelRole: freezed == channelRole
-            ? _self.channelRole
-            : channelRole // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as MemberUserRequest?,
-        userId: freezed == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }
