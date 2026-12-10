@@ -550,23 +550,25 @@ void main() {
       });
     });
 
-    test('a soft unread mark set again after a read earns a fresh attempt', () {
-      when(() => channelState.softUnread).thenReturn(true);
+    test('a soft unread mark that arrives while open waits for the viewport to move', () {
       when(() => channelState.currentUserRead).thenReturn(read());
-      messages = [message(id: 'newest')];
+      messages = [message(id: 'newest'), message(id: 'older')];
 
       fakeAsync((async) {
         final controller = buildController()..attach();
-        tick(controller, [2], isAtBottom: true);
-
-        async.elapse(const Duration(seconds: 1));
-        when(() => channelState.softUnread).thenReturn(false);
-        tick(controller, [2], isAtBottom: true);
+        tick(controller, [2, 3], isAtBottom: true);
 
         when(() => channelState.softUnread).thenReturn(true);
-        tick(controller, [2], isAtBottom: true);
+        controller.handleCurrentUserReadChanged();
+        tick(controller, [2, 3], isAtBottom: true);
+        async.elapse(const Duration(seconds: 1));
 
-        verify(() => channel.markRead()).called(2);
+        verifyNever(() => channel.markRead());
+
+        tick(controller, [2], isAtBottom: true);
+        async.elapse(const Duration(seconds: 1));
+
+        verify(() => channel.markRead()).called(1);
       });
     });
 

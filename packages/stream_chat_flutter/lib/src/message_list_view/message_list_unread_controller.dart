@@ -266,6 +266,16 @@ class MessageListUnreadController {
   // having reached the boundary.
   bool _unreadFromManualMarkUnread = false;
 
+  // Whether a soft unread mark arrived while this list was open. It's gated
+  // like a manual mark-unread, so the open list doesn't undo it before the
+  // user scrolls. A channel that opens with the mark already set is marked
+  // read as usual.
+  bool _softMarkedWhileOpen = false;
+
+  // Previous value of `channel.state.softUnread`, so
+  // [handleCurrentUserReadChanged] acts only on a new soft unread mark.
+  bool _wasSoftUnread = false;
+
   /// The unread divider's frozen open-time count and, once resolved, the id
   /// of the message it anchors to.
   ValueListenable<({int count, String? anchorId})> get unreadDivider => _unreadDivider;
@@ -354,6 +364,8 @@ class MessageListUnreadController {
     _wasMarkedAsUnread = channelState?.isMarkedAsUnread ?? false;
     _lastReadBoundary = _readBoundaryOf(channelState?.currentUserRead);
     _unreadFromManualMarkUnread = _wasMarkedAsUnread;
+    _wasSoftUnread = channelState?.softUnread ?? false;
+    _softMarkedWhileOpen = false;
     _captureUnreadBaselineIfNeeded();
   }
 
@@ -443,9 +455,28 @@ class MessageListUnreadController {
       _markUnreadViewportDiverged = false;
     } else if (!isMarkedAsUnread) {
       _unreadFromManualMarkUnread = false;
-      _markUnreadViewportSnapshot = null;
-      _markUnreadViewportDiverged = false;
+      // A soft unread mark seen while open keeps using the snapshot.
+      if (!_softMarkedWhileOpen) {
+        _markUnreadViewportSnapshot = null;
+        _markUnreadViewportDiverged = false;
+      }
     }
+
+    final softUnread = channel.state?.softUnread ?? false;
+    if (softUnread && !_wasSoftUnread) {
+      // Same snapshot as a manual mark-unread, for the same reasons.
+      final visibleIndices = _itemPositions().map((it) => it.index).toList();
+      _markUnreadViewportSnapshot = visibleIndices.isEmpty ? null : visibleIndices;
+      _markUnreadViewportDiverged = false;
+      _softMarkedWhileOpen = true;
+    } else if (!softUnread && _softMarkedWhileOpen) {
+      _softMarkedWhileOpen = false;
+      if (!isMarkedAsUnread) {
+        _markUnreadViewportSnapshot = null;
+        _markUnreadViewportDiverged = false;
+      }
+    }
+    _wasSoftUnread = softUnread;
 
     _captureUnreadBaselineIfNeeded();
   }
@@ -503,7 +534,7 @@ class MessageListUnreadController {
     // immediately scrolls all the way through might be the very first time
     // they reach the bottom. Capturing the baseline there would burn that
     // first genuine read on the snapshot itself instead of acting on it.
-    if (_channel()?.state?.isMarkedAsUnread ?? false) {
+    if ((_channel()?.state?.isMarkedAsUnread ?? false) || _softMarkedWhileOpen) {
       _checkMarkUnreadViewportDivergence(itemPositions);
     }
 
@@ -796,7 +827,7 @@ class MessageListUnreadController {
     if (!hasSeenLastMessage) return;
     if (!hasSeenFirstUnreadMessage) return;
 
-    if (isMarkedAsUnread) {
+    if (isMarkedAsUnread || _softMarkedWhileOpen) {
       // [handleItemPositionsChanged] already keeps this up to date on
       // every position-changed tick; this call only matters as a fallback
       // if this is ever reached some other way. See
