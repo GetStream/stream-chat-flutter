@@ -499,6 +499,9 @@ class ChannelEventHandler {
   }
 
   void _onLocationUpdated(Event event) {
+    // A local event carries only the location, not the whole message.
+    if (!event.isLocal) return _onMessageUpdated(event);
+
     final location = event.message?.sharedLocation;
     if (location == null) return;
 
@@ -506,6 +509,9 @@ class ChannelEventHandler {
   }
 
   void _onLocationExpired(Event event) {
+    // A local event carries only the location, not the whole message.
+    if (!event.isLocal) return _onMessageUpdated(event);
+
     final location = event.message?.sharedLocation;
     if (location == null) return;
 
