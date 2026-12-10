@@ -425,10 +425,7 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get replyToMessageLabel => 'संदेश का जवाब';
 
   @override
-  String attachmentLimitExceedError(int limit) =>
-      '''
-अटैचमेंट लिमिट: $limit अटैचमेंट से अधिक जोड़ना संभव नहीं है
-  ''';
+  String attachmentLimitExceedError(int limit) => 'अटैचमेंट लिमिट: $limit अटैचमेंट से अधिक जोड़ना संभव नहीं है';
 
   @override
   String get viewLibrary => 'पुस्तकालय देखिये';
@@ -707,8 +704,13 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
 
   @override
   String newThreadsLabel({required int count}) {
-    if (count == 1) return '1 नया थ्रेड';
-    return '$count नए थ्रेड्स';
+    return Intl.plural(
+      count,
+      zero: '$count नए थ्रेड्स',
+      one: '$count नया थ्रेड',
+      other: '$count नए थ्रेड्स',
+      locale: localeName,
+    );
   }
 
   @override
@@ -755,13 +757,37 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get linkAttachmentText => 'लिंक';
 
   @override
-  String filesAttachmentCountText(int count) => count == 1 ? 'फ़ाइल' : '$count फ़ाइलें';
+  String filesAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count फ़ाइलें',
+      one: 'फ़ाइल',
+      other: '$count फ़ाइलें',
+      locale: localeName,
+    );
+  }
 
   @override
-  String photosAttachmentCountText(int count) => count == 1 ? 'फ़ोटो' : '$count फ़ोटो';
+  String photosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count फ़ोटो',
+      one: 'फ़ोटो',
+      other: '$count फ़ोटो',
+      locale: localeName,
+    );
+  }
 
   @override
-  String videosAttachmentCountText(int count) => count == 1 ? 'वीडियो' : '$count वीडियो';
+  String videosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count वीडियो',
+      one: 'वीडियो',
+      other: '$count वीडियो',
+      locale: localeName,
+    );
+  }
 
   @override
   String get pollYouVotedText => 'आपने वोट दिया';
@@ -886,7 +912,15 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get tapToRemoveReactionLabel => 'हटाने के लिए टैप करें';
 
   @override
-  String reactionsCountText(int count) => '$count प्रतिक्रियाएँ';
+  String reactionsCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count प्रतिक्रियाएँ',
+      one: '$count प्रतिक्रिया',
+      other: '$count प्रतिक्रियाएँ',
+      locale: localeName,
+    );
+  }
 
   @override
   String get justNowLabel => 'अभी अभी';
@@ -1056,8 +1090,15 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String scheduleLimitReachedLabel({required int limit}) => 'सीमा पूरी हो गई (अधिकतम $limit)';
 
   @override
-  String scheduleUserLimitReachedError({required int limit}) =>
-      'आप $limit शेड्यूल किए गए संदेशों की सीमा तक पहुँच गए हैं।';
+  String scheduleUserLimitReachedError({required int limit}) {
+    return Intl.plural(
+      limit,
+      zero: 'आप $limit शेड्यूल किए गए संदेशों की सीमा तक पहुँच गए हैं।',
+      one: 'आप $limit शेड्यूल किए गए संदेश की सीमा तक पहुँच गए हैं।',
+      other: 'आप $limit शेड्यूल किए गए संदेशों की सीमा तक पहुँच गए हैं।',
+      locale: localeName,
+    );
+  }
 
   @override
   String get scheduleMessageError => 'संदेश शेड्यूल नहीं हो सका। फिर से कोशिश करें';

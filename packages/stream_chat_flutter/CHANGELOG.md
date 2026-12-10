@@ -8,12 +8,16 @@
 
 🔄 Changed
 
-- A class that implements or directly extends `Translations` or `StreamChatLocalizations` must add the voice message transcript strings; extending `DefaultTranslations` provides them.
+- A `StreamChatLocalizations` or `AccessibilityTranslations` subclass now shows US English for any string it does not override.
+- A class implementing `StreamChatLocalizations` must add the voice message transcript strings.
+- The default English channel list title is now "Chats".
+- The default English photo and file access messages no longer break onto a second line.
 
 🐞 Fixed
 
 - Fixed a playing voice recording stopping when its message is updated with the same recording.
 - Fixed "Mark as Unread" showing on thread replies that were not also sent to the channel, where it always failed.
+- Fixed default English strings such as "1 results" and "1 attachments" to use the singular for a count of one.
 
 ## 10.8.0
 

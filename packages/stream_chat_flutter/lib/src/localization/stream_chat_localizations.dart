@@ -3,11 +3,18 @@ import 'translations.dart' show Translations;
 
 /// Defines the localized resource values used by the StreamChatFlutter widgets.
 ///
+/// Every string has a US English default, so a subclass overrides only the
+/// strings it translates. Prefer extending this class over implementing it,
+/// which requires adding every string a later release introduces.
+///
 /// See also:
 ///
 ///  * [GlobalStreamChatLocalizations], which provides stream chat localizations
 ///    for many languages.
-abstract class StreamChatLocalizations implements Translations {
+abstract class StreamChatLocalizations extends Translations {
+  /// Creates a [StreamChatLocalizations].
+  const StreamChatLocalizations();
+
   /// The `StreamChatLocalizations` from the closest [Localizations] instance
   /// that encloses the given context.
   ///

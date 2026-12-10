@@ -51,7 +51,14 @@ class StreamChatLocalizationsEs extends GlobalStreamChatLocalizations {
   String get onlyVisibleToYouText => 'Sólo visible para usted';
 
   @override
-  String threadReplyCountText(int count) => '$count respuestas al hilo de discusión';
+  String threadReplyCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count respuesta al hilo de discusión',
+      other: '$count respuestas al hilo de discusión',
+      locale: localeName,
+    );
+  }
 
   @override
   String attachmentsUploadProgressText({
@@ -82,7 +89,14 @@ class StreamChatLocalizationsEs extends GlobalStreamChatLocalizations {
   String get loadingMessagesError => 'Hubo un error mientras se cargaba el mensaje';
 
   @override
-  String resultCountText(int count) => '$count resultados';
+  String resultCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count resultado',
+      other: '$count resultados',
+      locale: localeName,
+    );
+  }
 
   @override
   String get messageDeletedText => 'Este mensaje ha sido borrado.';
@@ -110,8 +124,12 @@ class StreamChatLocalizationsEs extends GlobalStreamChatLocalizations {
 
   @override
   String threadSeparatorText(int replyCount) {
-    if (replyCount == 1) return '1 respuesta';
-    return '$replyCount respuestas';
+    return Intl.plural(
+      replyCount,
+      one: '$replyCount respuesta',
+      other: '$replyCount respuestas',
+      locale: localeName,
+    );
   }
 
   @override
@@ -349,8 +367,12 @@ class StreamChatLocalizationsEs extends GlobalStreamChatLocalizations {
 
   @override
   String membersCountText(int count) {
-    if (count == 1) return '1 miembro';
-    return '$count miembros';
+    return Intl.plural(
+      count,
+      one: '$count miembro',
+      other: '$count miembros',
+      locale: localeName,
+    );
   }
 
   @override
@@ -427,10 +449,14 @@ class StreamChatLocalizationsEs extends GlobalStreamChatLocalizations {
   String get replyToMessageLabel => 'Responder al Mensaje';
 
   @override
-  String attachmentLimitExceedError(int limit) =>
-      '''
-No es posible añadir más de $limit archivos adjuntos
-  ''';
+  String attachmentLimitExceedError(int limit) {
+    return Intl.plural(
+      limit,
+      one: 'No es posible añadir más de $limit archivo adjunto',
+      other: 'No es posible añadir más de $limit archivos adjuntos',
+      locale: localeName,
+    );
+  }
 
   @override
   String get viewLibrary => 'Ver Librería';
@@ -554,12 +580,22 @@ No es posible añadir más de $limit archivos adjuntos
 
     // Check if the question is too short.
     if (min != null && length < min) {
-      return 'La pregunta debe tener al menos $min caracteres';
+      return Intl.plural(
+        min,
+        one: 'La pregunta debe tener al menos $min carácter',
+        other: 'La pregunta debe tener al menos $min caracteres',
+        locale: localeName,
+      );
     }
 
     // Check if the question is too long.
     if (max != null && length > max) {
-      return 'La pregunta no puede tener más de $max caracteres';
+      return Intl.plural(
+        max,
+        one: 'La pregunta no puede tener más de $max carácter',
+        other: 'La pregunta no puede tener más de $max caracteres',
+        locale: localeName,
+      );
     }
 
     return null;
@@ -685,18 +721,26 @@ No es posible añadir más de $limit archivos adjuntos
   String get viewAllLabel => 'Ver todo';
 
   @override
-  String voteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 votos',
-    1 => '1 voto',
-    _ => '$count votos',
-  };
+  String voteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes voto',
+      other: '$votes votos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String totalVoteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 votos en total',
-    1 => '1 voto en total',
-    _ => '$count votos en total',
-  };
+  String totalVoteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes voto en total',
+      other: '$votes votos en total',
+      locale: localeName,
+    );
+  }
 
   @override
   String get noPollVotesLabel => 'No hay votos en la encuesta actualmente';
@@ -709,8 +753,12 @@ No es posible añadir más de $limit archivos adjuntos
 
   @override
   String newThreadsLabel({required int count}) {
-    if (count == 1) return '1 nuevo hilo';
-    return '$count nuevos hilos';
+    return Intl.plural(
+      count,
+      one: '$count nuevo hilo',
+      other: '$count nuevos hilos',
+      locale: localeName,
+    );
   }
 
   @override
@@ -757,13 +805,34 @@ No es posible añadir más de $limit archivos adjuntos
   String get linkAttachmentText => 'Enlace';
 
   @override
-  String filesAttachmentCountText(int count) => count == 1 ? 'Archivo' : '$count archivos';
+  String filesAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Archivo',
+      other: '$count archivos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String photosAttachmentCountText(int count) => count == 1 ? 'Foto' : '$count fotos';
+  String photosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Foto',
+      other: '$count fotos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String videosAttachmentCountText(int count) => count == 1 ? 'Vídeo' : '$count vídeos';
+  String videosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Vídeo',
+      other: '$count vídeos',
+      locale: localeName,
+    );
+  }
 
   @override
   String get pollYouVotedText => 'Has votado';
@@ -888,7 +957,14 @@ No es posible añadir más de $limit archivos adjuntos
   String get tapToRemoveReactionLabel => 'Toca para eliminar';
 
   @override
-  String reactionsCountText(int count) => '$count reacciones';
+  String reactionsCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count reacción',
+      other: '$count reacciones',
+      locale: localeName,
+    );
+  }
 
   @override
   String get justNowLabel => 'Ahora mismo';
@@ -1059,8 +1135,14 @@ No es posible añadir más de $limit archivos adjuntos
   String scheduleLimitReachedLabel({required int limit}) => 'Límite alcanzado (máx. $limit)';
 
   @override
-  String scheduleUserLimitReachedError({required int limit}) =>
-      'Has alcanzado tu límite de $limit mensajes programados.';
+  String scheduleUserLimitReachedError({required int limit}) {
+    return Intl.plural(
+      limit,
+      one: 'Has alcanzado tu límite de $limit mensaje programado.',
+      other: 'Has alcanzado tu límite de $limit mensajes programados.',
+      locale: localeName,
+    );
+  }
 
   @override
   String get scheduleMessageError => 'No se pudo programar el mensaje. Inténtalo de nuevo';
@@ -1106,7 +1188,12 @@ No es posible añadir más de $limit archivos adjuntos
 
   @override
   String scheduledMessagesLimitText({required int count, required int limit}) {
-    return '$count de $limit mensajes programados';
+    return Intl.plural(
+      limit,
+      one: '$count de $limit mensaje programado',
+      other: '$count de $limit mensajes programados',
+      locale: localeName,
+    );
   }
 }
 
@@ -1124,8 +1211,12 @@ class _AccessibilityTranslationsEs extends AccessibilityTranslations {
 
   @override
   String slowModeTooltip({required int seconds}) {
-    if (seconds == 1) return 'Modo lento: 1 segundo';
-    return 'Modo lento: $seconds segundos';
+    return Intl.plural(
+      seconds,
+      one: 'Modo lento: $seconds segundo',
+      other: 'Modo lento: $seconds segundos',
+      locale: localeName,
+    );
   }
 
   @override

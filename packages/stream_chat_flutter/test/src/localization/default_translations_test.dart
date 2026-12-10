@@ -200,4 +200,45 @@ void main() {
     expect(translations.pollSomeoneCreatedText('TestUser'), isNotNull);
     expect(translations.systemMessageLabel, isNotNull);
   });
+
+  test('Default translations use the singular noun for a count of one', () {
+    const translations = DefaultTranslations.instance;
+
+    expect(translations.resultCountText(1), '1 result');
+    expect(
+      translations.attachmentLimitExceedError(1),
+      "Attachment limit exceeded: it's not possible to add more than 1 attachment",
+    );
+    expect(
+      translations.pollQuestionValidationError(0, (min: 1, max: null)),
+      'Question must be at least 1 character long',
+    );
+    expect(
+      translations.scheduleUserLimitReachedError(limit: 1),
+      "You've reached your limit of 1 scheduled message.",
+    );
+    expect(
+      translations.scheduledMessagesLimitText(count: 1, limit: 1),
+      '1 of 1 scheduled message',
+    );
+  });
+
+  test('Default translations use the plural noun for zero and for more than one', () {
+    const translations = DefaultTranslations.instance;
+
+    expect(translations.resultCountText(0), '0 results');
+    expect(translations.resultCountText(2), '2 results');
+    expect(translations.voteCountLabel(count: 3), '3 votes');
+  });
+
+  test('Default vote count reads zero votes when no count is given', () {
+    expect(DefaultTranslations.instance.voteCountLabel(), '0 votes');
+  });
+
+  test('Default scheduled message limit text pluralizes by the limit', () {
+    expect(
+      DefaultTranslations.instance.scheduledMessagesLimitText(count: 1, limit: 10),
+      '1 of 10 scheduled messages',
+    );
+  });
 }

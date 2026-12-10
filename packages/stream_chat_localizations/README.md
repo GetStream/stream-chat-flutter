@@ -97,7 +97,7 @@ class MyApp extends StatelessWidget {
 
 ## Adding a New Language
 
-To add a new language, create a new class extending `GlobalStreamChatLocalizations` and create a delegate for it, adding it to the `delegates` array.
+To add a new language, create a new class extending `GlobalStreamChatLocalizations` and create a delegate for it, adding it to the `delegates` array. Override the strings you translate; the rest, including strings added in later releases, use the US English default.
 
 Check out [this example](https://github.com/GetStream/stream-chat-flutter/blob/master/packages/stream_chat_localizations/example/lib/add_new_lang.dart) to see how to add a new language.
 
