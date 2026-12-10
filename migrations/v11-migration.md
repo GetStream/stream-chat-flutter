@@ -107,7 +107,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Message Custom Data**](#message-custom-data) | `extraData` is `custom` on `Message`, `Attachment`, `Reaction` and `DraftMessage`; a message's channel id, HTML, markup and deleted reply count, and an attachment's Giphy renditions, are fields |
 | [**Channel Truncation**](#channel-truncation) | `ChannelClientState.truncate` truncates the channel instead of emptying the loaded messages, which is now `clearMessages`; `ChatPersistenceClient.truncateChannel` is required |
 | [**Message States**](#message-states) | `MessageState.sending` and `.updating` are factories carrying the request's options; a partial update has its own `partialUpdating` state |
-| [**Localizations**](#localizations) | Every string has a US English default; the unread separator no longer falls back to `unreadMessagesSeparatorText`; English formats dates as US English |
+| [**Localizations**](#localizations) | Every string has a US English default; `unreadMessagesSeparatorText` is removed; English formats dates as US English |
 | _(filled in per feature as PRs land)_ | |
 
 ---
@@ -388,7 +388,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | — | `ChatPersistenceClient.settleInterruptedRequests()` | `added` | Abstract: a custom persistence client must implement it |
 | — | `OutgoingState.partialUpdating` / `MessageState.partialUpdating(...)` | `added` | The state of a partial update, such as a pin, while it runs. An exhaustive `switch` over `OutgoingState` needs the new case |
 | `OutgoingState.when(sending: () => …, updating: () => …)` | `when(sending: (skipPush, skipEnrichUrl) => …, updating: (skipPush, skipEnrichUrl) => …, partialUpdating: (set, unset, skipEnrichUrl) => …)` | `retyped` | Also `whenOrNull` and `maybeWhen`; `map`, `mapOrNull` and `maybeMap` take a `partialUpdating` callback |
-| `unreadMessagesSeparatorText()` (override) | `unreadMessagesSeparatorLabel({required int count})` | `retyped` | The old method is no longer shown, so a class overriding only it shows the English "5 unread messages" |
+| `Translations.unreadMessagesSeparatorText()` | `unreadMessagesSeparatorLabel({required int count})` | `removed` | Deprecated since 10.5.0; the separator shows the count |
 | _(more added per feature as PRs land)_ | | | |
 
 ---
@@ -1616,8 +1616,8 @@ options their requests were made with. `MessageState.settled` gives the failed s
 releases, show in US English. To translate the screen-reader strings as well, override `accessibility`. A class that
 implements `StreamChatLocalizations` still has to add every string, so extend it instead.
 
-**The unread separator no longer falls back to `unreadMessagesSeparatorText`.** Its text is no longer shown, so a
-class that overrides only it shows the counted English "5 unread messages".
+**`unreadMessagesSeparatorText` is removed.** Override `unreadMessagesSeparatorLabel`, which shows the count, to
+translate the unread separator.
 
 ```dart
 // v10

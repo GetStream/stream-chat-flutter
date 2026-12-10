@@ -519,9 +519,6 @@ Il file è troppo grande per essere caricato. Il limite è di $limitInMB MB.''';
   String get linkDisabledError => 'I links sono disattivati';
 
   @override
-  String unreadMessagesSeparatorText() => 'Nuovi messaggi';
-
-  @override
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(
       count,

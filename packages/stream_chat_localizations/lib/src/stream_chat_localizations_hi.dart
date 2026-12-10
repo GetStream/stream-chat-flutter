@@ -497,9 +497,6 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get linkDisabledError => 'लिंक भेजना प्रतिबंधित';
 
   @override
-  String unreadMessagesSeparatorText() => 'नए संदेश।';
-
-  @override
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(
       count,

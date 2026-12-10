@@ -528,9 +528,6 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   String get linkDisabledError => 'Les liens sont désactivés';
 
   @override
-  String unreadMessagesSeparatorText() => 'Nouveaux messages';
-
-  @override
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(
       count,

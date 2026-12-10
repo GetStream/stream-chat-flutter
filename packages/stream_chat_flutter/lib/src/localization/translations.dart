@@ -174,10 +174,6 @@ abstract class Translations {
     );
   }
 
-  /// The unread separator text without a count, which is no longer shown.
-  @Deprecated('No longer shown. Override unreadMessagesSeparatorLabel instead.')
-  String unreadMessagesSeparatorText() => 'New messages';
-
   /// The label for the unread messages separator, such as "5 unread messages".
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(

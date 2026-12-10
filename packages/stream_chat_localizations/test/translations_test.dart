@@ -749,19 +749,6 @@ void main() {
     });
   }
 
-  for (final language in kStreamChatSupportedLanguages.where((it) => it != 'en')) {
-    test('$language keeps its translated unreadMessagesSeparatorText', () async {
-      final localizations = await GlobalStreamChatLocalizations.delegate.load(Locale(language));
-
-      expect(
-        // ignore: deprecated_member_use
-        localizations.unreadMessagesSeparatorText(),
-        // ignore: deprecated_member_use
-        isNot(DefaultTranslations.instance.unreadMessagesSeparatorText()),
-      );
-    });
-  }
-
   test('every translation language has a display name in the default translations', () {
     const translations = DefaultTranslations.instance;
     expectEveryLanguageNamed(translations.translatedFromLanguageText, locale: 'default');

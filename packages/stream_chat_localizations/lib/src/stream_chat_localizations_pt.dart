@@ -532,9 +532,6 @@ class StreamChatLocalizationsPt extends GlobalStreamChatLocalizations {
   String get viewLibrary => 'Ver biblioteca';
 
   @override
-  String unreadMessagesSeparatorText() => 'Novas mensagens';
-
-  @override
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(
       count,

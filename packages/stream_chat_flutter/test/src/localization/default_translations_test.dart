@@ -182,7 +182,6 @@ void main() {
     expect(translations.fileText, isNotNull);
     expect(translations.replyToMessageLabel, isNotNull);
     expect(translations.unreadCountIndicatorLabel(unreadCount: 2), isNotNull);
-    expect(translations.unreadMessagesSeparatorText(), isNotNull);
     expect(translations.unreadMessagesSeparatorLabel(count: 1), '1 unread message');
     expect(translations.unreadMessagesSeparatorLabel(count: 2), '2 unread messages');
     expect(translations.markUnreadError, isNotNull);

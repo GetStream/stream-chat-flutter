@@ -37,13 +37,9 @@ class FooStreamChatLocalizationsDelegate extends LocalizationsDelegate<StreamCha
   bool shouldReload(FooStreamChatLocalizationsDelegate old) => false;
 }
 
-/// A new language that translates only the deprecated count-less separator.
-class LegacyStreamChatLocalizations extends GlobalStreamChatLocalizations {
-  const LegacyStreamChatLocalizations() : super(localeName: 'nn');
-
-  @override
-  // ignore: deprecated_member_use
-  String unreadMessagesSeparatorText() => 'custom new messages';
+/// A new language that translates none of the strings.
+class UntranslatedStreamChatLocalizations extends GlobalStreamChatLocalizations {
+  const UntranslatedStreamChatLocalizations() : super(localeName: 'nn');
 }
 
 Widget buildFrame({
@@ -286,7 +282,7 @@ void main() {
   test(
     'a subclass that does not override unreadMessagesSeparatorLabel shows the counted English label',
     () {
-      const localizations = LegacyStreamChatLocalizations();
+      const localizations = UntranslatedStreamChatLocalizations();
 
       expect(localizations.unreadMessagesSeparatorLabel(count: 1), '1 unread message');
       expect(localizations.unreadMessagesSeparatorLabel(count: 5), '5 unread messages');
