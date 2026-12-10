@@ -148,7 +148,8 @@ class MessageRules {
   /// * The message is a thread reply not shown in the channel
   /// * The message has no sender
   /// * There is no current user
-  /// * The current user isn't a member of the channel
+  /// * The current user isn't a member of the channel, or rejected an invite
+  ///   to it
   /// * The message was sent by the current user
   /// * The message is restricted (not visible to the current user)
   /// * The message was created before or at the last read time
@@ -169,8 +170,9 @@ class MessageRules {
     // Don't deliver receipts if the channel doesn't support delivery receipts.
     if (!channel.canUseDeliveryReceipts) return false;
 
-    // Don't deliver receipts if the current user isn't a member of the channel.
-    if (channel.state?.channelState.membership == null) return false;
+    // Don't deliver receipts if the current user isn't an active member.
+    final isActiveMember = channel.state?.channelState.membership?.isActive ?? false;
+    if (!isActiveMember) return false;
 
     // Don't deliver receipts if the channel is muted.
     if (channel.isMuted) return false;

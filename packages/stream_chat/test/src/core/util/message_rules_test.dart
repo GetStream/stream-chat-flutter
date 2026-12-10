@@ -521,7 +521,7 @@ void main() {
         expect(MessageRules.canMarkAsDelivered(message, channel), isFalse);
       });
 
-      test('should return true when the current user rejected an invite', () {
+      test('should return false when the current user rejected an invite', () {
         final message = _createMessage();
         final membership = Member(
           userId: 'current-user-id',
@@ -530,7 +530,7 @@ void main() {
         );
         final channel = _createChannel(client, hasDeliveryEvents: true, membership: membership);
 
-        expect(MessageRules.canMarkAsDelivered(message, channel), isTrue);
+        expect(MessageRules.canMarkAsDelivered(message, channel), isFalse);
       });
 
       test('should return false when user disabled delivery receipts', () {

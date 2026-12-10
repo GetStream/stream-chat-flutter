@@ -679,7 +679,7 @@ class StreamChatPersistenceClient extends ChatPersistenceClient {
       currentUserId,
     );
     return [
-      for (final s in envelopes) s.copyWith(membership: memberships[s.channel?.cid]),
+      for (final s in envelopes) s.copyWith(membership: memberships[s.channel?.cid] ?? s.membership),
     ];
   }
 }

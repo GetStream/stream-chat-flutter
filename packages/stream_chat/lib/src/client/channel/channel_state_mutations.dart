@@ -485,12 +485,14 @@ class ChannelStateMutations {
     _state.updateChannelState(
       _state.channelState.copyWith(
         members: [...existingMembers, member],
-        membership: isCurrentUser ? member : null,
+        membership: isCurrentUser ? member : _state.channelState.membership,
       ),
     );
   }
 
-  /// Removes the [user]'s membership and read state.
+  /// Removes [user] from the members, along with their read state.
+  ///
+  /// If [user] is the current user, the membership is cleared too.
   void onMemberRemoved(User user) => _removeMember(user);
 
   /// Merges the updated [user] into the matching member and membership.
@@ -520,9 +522,13 @@ class ChannelStateMutations {
   }
 
   /// Replaces the matching [member] and membership.
+  ///
+  /// If [member] is the current user, it also becomes the membership.
   void onMemberUpdated(Member member) {
     final existingMembers = _state.channelState.members ?? [];
     final existingMembership = _state.channelState.membership;
+    final currentUserId = _client.state.currentUser?.id;
+    final isCurrentUser = currentUserId != null && member.userId == currentUserId;
 
     Member? maybeUpdateMember(Member? existingMember) {
       if (existingMember == null) return null;
@@ -532,7 +538,7 @@ class ChannelStateMutations {
 
     _state.updateChannelState(
       _state.channelState.copyWith(
-        membership: maybeUpdateMember(existingMembership),
+        membership: isCurrentUser ? member : maybeUpdateMember(existingMembership),
         members: [...existingMembers.map(maybeUpdateMember).nonNulls],
       ),
     );

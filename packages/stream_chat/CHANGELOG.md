@@ -5,6 +5,10 @@
 - Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`, also returned on `TranscribeMessageResponse.message`.
 - Added `Member.isActive`, which is `false` for a member who rejected an invite to the channel.
 
+🔄 Changed
+
+- `Channel` no longer sends read, unread or delivery requests for a user who isn't a member of the channel or rejected an invite to it.
+
 🐞 Fixed
 
 - Fixed `ChannelClientState.replaceMessage` adding a message the state didn't have, which a failed reaction could do.

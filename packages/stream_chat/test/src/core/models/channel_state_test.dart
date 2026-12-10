@@ -100,6 +100,19 @@ void main() {
       expect(channelState.draft, equals(draft));
     });
 
+    test('copyWith clears the membership when membership is null', () {
+      final channelState = ChannelState(membership: Member(userId: 'user1'));
+
+      expect(channelState.copyWith(membership: null).membership, isNull);
+    });
+
+    test('copyWith keeps the membership when membership is omitted', () {
+      final membership = Member(userId: 'user1');
+      final channelState = ChannelState(membership: membership);
+
+      expect(channelState.copyWith().membership, membership);
+    });
+
     group('ComparableFieldProvider', () {
       test('should return ComparableField for channel.lastMessageAt', () {
         final channelState = createChannelState(
