@@ -48,6 +48,7 @@ onto Stream's OpenAPI-generated API client.
     - [Channel Truncation](#channel-truncation)
     - [Message States](#message-states)
     - [Localizations](#localizations)
+    - [Material and Cupertino](#material-and-cupertino)
 - [Migration Checklist](#migration-checklist)
 - [For AI Agents](#for-ai-agents)
 - [Contributing to this guide](#contributing-to-this-guide)
@@ -108,6 +109,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Channel Truncation**](#channel-truncation) | `ChannelClientState.truncate` truncates the channel instead of emptying the loaded messages, which is now `clearMessages`; `ChatPersistenceClient.truncateChannel` is required |
 | [**Message States**](#message-states) | `MessageState.sending` and `.updating` are factories carrying the request's options; a partial update has its own `partialUpdating` state |
 | [**Localizations**](#localizations) | Every string has a US English default; `unreadMessagesSeparatorText` is removed; English formats dates as US English |
+| [**Material and Cupertino**](#material-and-cupertino) | The UI package is built on `material_ui` and `cupertino_ui`; apps import `package:material_ui/material_ui.dart` and use its `MaterialApp` |
 | _(filled in per feature as PRs land)_ | |
 
 ---
@@ -1644,6 +1646,61 @@ another English locale.
 > **Why:** an abstract string broke every custom language each time the SDK added one. Defaults make an added string
 > safe and leave one English copy to maintain.
 
+### Material and Cupertino
+
+`stream_chat_flutter` is built on [`material_ui`](https://pub.dev/packages/material_ui) and
+[`cupertino_ui`](https://pub.dev/packages/cupertino_ui) instead of Flutter's own `material.dart` and
+`cupertino.dart`. The two libraries declare their own `ThemeData`, `ThemeExtension` and `MaterialLocalizations`
+types, unrelated to Flutter's, so the SDK reads its theme and localizations only from `material_ui`'s `MaterialApp`.
+
+#### Key Changes:
+
+- Stream's theme extensions, such as `StreamChatThemeData` and `StreamTheme`, are `material_ui` `ThemeExtension`s.
+  Set through Flutter's own `ThemeData`, they are no longer read.
+- The SDK's widgets look up `material_ui`'s `MaterialLocalizations`. An app still built on Flutter's own
+  `MaterialApp` provides none, so the first SDK sheet or dialog it opens throws
+  `No MaterialLocalizations found`.
+- `GlobalMaterialLocalizations` and `GlobalCupertinoLocalizations`, re-exported from `stream_chat_localizations`,
+  come from `material_ui` and `cupertino_ui`.
+
+#### Migration Steps:
+
+Add `material_ui` (and `cupertino_ui`, if you use Cupertino widgets) to your dependencies and replace the
+Material and Cupertino imports throughout your app:
+
+**Before:**
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+
+MaterialApp(
+  theme: ThemeData(extensions: [StreamTheme(brightness: Brightness.light)]),
+  localizationsDelegates: const [
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ],
+  home: const ChannelListPage(),
+);
+```
+
+**After:**
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+import 'package:stream_chat_localizations/stream_chat_localizations.dart';
+
+MaterialApp(
+  theme: ThemeData(extensions: [StreamTheme(brightness: Brightness.light)]),
+  localizationsDelegates: GlobalStreamChatLocalizations.delegates,
+  home: const ChannelListPage(),
+);
+```
+
+The code reads the same; only the imports change. If you use a package that is still built on Flutter's own
+Material library, wrap its widgets in `material_ui`'s `MaterialUiCompatibilityBridge` until it moves to
+`material_ui`, so they see your theme and localizations.
+
 ---
 
 ## Migration Checklist
@@ -1674,6 +1731,8 @@ Work top to bottom; each item is independently verifiable.
 - [ ] If you implement `ChatPersistenceClient`, implement `settleInterruptedRequests` — see [Message States](#message-states)
 - [ ] If you translate the SDK yourself, override `unreadMessagesSeparatorLabel` instead of `unreadMessagesSeparatorText` — see
       [Localizations](#localizations)
+- [ ] Replace `package:flutter/material.dart` and `package:flutter/cupertino.dart` with `material_ui` and `cupertino_ui`,
+      and use `material_ui`'s `MaterialApp` — see [Material and Cupertino](#material-and-cupertino)
 - [ ] Run `dart analyze` and your test suite; the analyzer finds most of the mechanical work for you
 
 ---

@@ -89,8 +89,8 @@ command:
       latlong2: ^0.9.1
       lottie: ^3.3.3
       markdown: ^7.3.0
-      material_ui: ^1.0.0
       marionette_flutter: ^0.6.0
+      material_ui: ^1.0.0
       media_kit: ^1.2.6
       media_kit_libs_video: ^1.0.6
       media_kit_video: ^2.0.1
@@ -117,9 +117,9 @@ command:
       svg_icon_widget: ^0.0.1
       # `stream_core` and `stream_core_flutter` come from the merge commit of
       # GetStream/stream-core-flutter#293 on `stream_core_flutter_v1`, which
-      # moves `stream_core_flutter` to `material_ui`. Pinned to a SHA rather than a branch: pub treats a branch
-      # ref and a resolved SHA as different sources, so a branch name fails to
-      # solve.
+      # moves `stream_core_flutter` to `material_ui`. Pinned to a SHA rather
+      # than a branch: pub treats a branch ref and a resolved SHA as different
+      # sources, so a branch name fails to solve.
       #
       # `stream_core_flutter` declares a hosted `stream_core`, which names a
       # second source for a package taken here from git — and pub allows a

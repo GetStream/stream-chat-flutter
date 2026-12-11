@@ -82,10 +82,13 @@ final class _Composer {
 
 /// The attachment picker and the poll creator it leads to.
 abstract final class AttachmentPickerPage {
-  /// The poll tab's tooltip excludes itself from semantics, so `find.byTooltip`
-  /// falls back to matching Flutter's own `Tooltip` type, which material_ui's
-  /// `Tooltip` is not.
-  static Finder get pollTab => find.byWidgetPredicate((it) => it is Tooltip && it.message == 'Create a new poll');
+  /// The attachment picker's poll tab, matched by its tooltip message.
+  ///
+  /// `find.byTooltip` misses it: the tooltip is excluded from semantics.
+  static Finder get pollTab => find.byWidgetPredicate(
+    (it) => it is Tooltip && it.message == 'Create a new poll',
+    description: 'poll tab tooltip',
+  );
 
   static Finder get pollCreatorTitle => find.text('Create Poll');
 

@@ -68,9 +68,10 @@ document; the section link is provided.
 - Material and Cupertino come from `package:material_ui/material_ui.dart` and
   `package:cupertino_ui/cupertino_ui.dart`, never Flutter's own `material.dart` or
   `cupertino.dart`; the two declare unrelated `ThemeData`, `ThemeExtension` and
-  `MaterialLocalizations` types. `migrate_design_widgets` enforces this. A dependency
-  still built on Flutter's own Material library is wrapped in
-  `MaterialUiCompatibilityBridge`, with a `TODO(material-ui)` naming what it waits for.
+  `MaterialLocalizations` types. `migrate_design_widgets` enforces this. In the SDK
+  packages, a dependency whose widgets read Flutter's own `Theme` or
+  `MaterialLocalizations` is wrapped in `MaterialUiCompatibilityBridge`, with a
+  `TODO(material-ui)` naming what it waits for.
 - Prefer named parameters for booleans (`avoid_positional_boolean_parameters`). A
   positional `bool` at a call site tells the reader nothing.
 - File names are `snake_case.dart` (`file_names`). Imports follow the standard order:

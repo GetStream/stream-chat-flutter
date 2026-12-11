@@ -2,14 +2,14 @@
 
 🛑️ Breaking
 
-- Built on [`material_ui`](https://pub.dev/packages/material_ui) and [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) instead of Flutter's own `material.dart` and `cupertino.dart`. Import `package:material_ui/material_ui.dart` in your app and use its `MaterialApp`: `StreamChatThemeData`, `StreamTheme` and the other theme extensions now belong to `material_ui`'s `ThemeData`, and the components read `material_ui`'s `MaterialLocalizations`. A theme or localizations set up through Flutter's own `MaterialApp` is no longer seen.
+- Built on [`material_ui`](https://pub.dev/packages/material_ui) and [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) instead of Flutter's `material.dart` and `cupertino.dart`. Import `package:material_ui/material_ui.dart` and use its `MaterialApp`; Stream theme extensions and localizations set through Flutter's own `MaterialApp` are no longer read.
 - `errorBuilder` on the paged scroll views (`StreamChannelListView`, `StreamUserListView`, `StreamMemberListView`, `StreamThreadListView`, `StreamPollVoteListView`, `StreamReactionListView`, `StreamMessageSearchListView`, `StreamScheduledMessageListView`, `StreamPhotoGallery` and the grid variants) now receives a `StreamChatException` instead of a `StreamChatError`.
 - `AttachmentLimitReachedError`, `AttachmentTooLargeError` and `AttachmentBlockedError` now extend the sealed `AttachmentValidationError` rather than `StreamChatError`, and `StreamAttachmentValidator.validate` and `validateCount` return one. A refused attachment is not a failed call, so it is no longer one of the `StreamException` kinds.
 - Removed the deprecated `Translations.unreadMessagesSeparatorText`; override `unreadMessagesSeparatorLabel` to translate the unread separator.
 
 🔄 Changed
 
-- The reaction details sheet, `showConfirmationBottomSheet`, `showInfoBottomSheet`, the composer's error sheet and the poll dialogs dim the screen behind them with `StreamColorScheme.backgroundScrim`, like the SDK's other modals, rather than with the framework's default barrier color.
+- The reaction details sheet, `showConfirmationBottomSheet`, `showInfoBottomSheet`, the composer's error sheet and the poll dialogs now dim the screen with `StreamColorScheme.backgroundScrim`.
 - The default channel error state keys its copy off the failure kind rather than a transport enum, so "slow connection" now covers every timeout and "no internet" covers every other failure to reach the server.
 - `StreamUserAvatar` shows its placeholder icon for a user with no name, instead of initials taken from their id.
 - A `StreamChatLocalizations` or `AccessibilityTranslations` subclass now shows US English for any string it does not override.

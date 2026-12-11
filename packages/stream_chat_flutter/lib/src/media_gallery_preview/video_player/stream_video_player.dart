@@ -214,12 +214,7 @@ class _StreamVideoPlayerDefaultState extends State<DefaultStreamVideoPlayer>
     super.build(context);
     if (_error != null) return const Center(child: StreamImageErrorPlaceholder());
     if (_player.controller case final controller?) {
-      // chewie releases before 1.18.0 build their controls with Flutter's own
-      // Material library, which reads its own Theme and MaterialLocalizations.
-      // The bridge maps both from material_ui so those controls keep working.
-      //
-      // TODO(material-ui): drop once the minimum Flutter version allows
-      // requiring chewie ^1.18.0, which is built on material_ui.
+      // TODO(material-ui): drop the bridge once chewie ^1.18.0 is required.
       // ignore: deprecated_member_use
       return MaterialUiCompatibilityBridge(child: Chewie(controller: controller));
     }
@@ -291,7 +286,7 @@ class _ChewieVideoPlayer {
   // compatibility bridge around the inline player, so the page needs a bridge
   // too. Otherwise the same as chewie's default fullscreen page.
   //
-  // TODO(material-ui): drop together with the bridge around the inline player.
+  // TODO(material-ui): drop once chewie ^1.18.0 is required.
   static Widget _buildFullScreenPage(
     BuildContext context,
     Animation<double> animation,

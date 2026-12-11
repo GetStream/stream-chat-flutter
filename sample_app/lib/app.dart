@@ -191,11 +191,7 @@ class _StreamChatSampleAppState extends State<StreamChatSampleApp>
                       themeMode: config.themeMode,
                       locale: config.locale,
                       supportedLocales: supportedLocales,
-                      localizationsDelegates: const [
-                        GlobalStreamChatLocalizations.delegate,
-                        GlobalMaterialLocalizations.delegate,
-                        GlobalWidgetsLocalizations.delegate,
-                      ],
+                      localizationsDelegates: GlobalStreamChatLocalizations.delegates,
                       builder: (context, child) => _ComponentSurfaceStyleOverrides(
                         config: config,
                         child: ListenableBuilder(
