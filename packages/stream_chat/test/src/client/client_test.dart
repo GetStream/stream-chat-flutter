@@ -5363,6 +5363,7 @@ void main() {
       client.state.currentUser = OwnUser.fromUser(user).copyWith(
         totalUnreadCount: 5,
         unreadChannels: 2,
+        unreadThreads: 1,
       );
 
       client.handleEvent(
