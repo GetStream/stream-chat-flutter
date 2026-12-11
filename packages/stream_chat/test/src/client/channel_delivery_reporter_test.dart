@@ -552,6 +552,7 @@ Channel _createChannel(
   Read? currentUserRead,
 }) {
   final channelState = ChannelState(
+    membership: Member(userId: client.state.currentUser?.id),
     channel: ChannelModel(
       cid: cid,
       config: ChannelConfig(deliveryEvents: hasDeliveryCapability),

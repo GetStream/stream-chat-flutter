@@ -80,15 +80,20 @@ class ChannelClientState {
     );
   }
 
-  // Removes the member and their read state from the channel state.
+  // Removes the member and their read state from the channel state, and the
+  // membership too if the member is the current user.
   void _removeMember(User user) {
     // Writes the state directly: the read list merge in [updateChannelState]
     // would undo the read removal.
     final existingMembers = channelState.members ?? const <Member>[];
     final existingReads = channelState.read ?? const <Read>[];
+    final existingMembership = channelState.membership;
+    final isCurrentUser = existingMembership?.userId == user.id;
+
     _channelState = channelState.copyWith(
       members: existingMembers.where((member) => member.userId != user.id).toList(),
       read: existingReads.where((read) => read.user.id != user.id).toList(),
+      membership: isCurrentUser ? null : existingMembership,
     );
   }
 
@@ -442,14 +447,15 @@ class ChannelClientState {
   /// Marks the channel as read locally, without making a network request.
   ///
   /// Used for channels that track unread counts locally (see
-  /// [Channel.usesLocalUnreadCount]), since the server rejects the mark-read
-  /// endpoint for channels that have read events disabled.
+  /// [Channel.usesLocalUnreadCount]), which have no read events to send a read
+  /// request with, and for channels the current user isn't a member of or
+  /// rejected an invite to, where a read request can't clear the count.
   ///
   /// [messageId] only sets the resulting [Read.lastReadMessageId]; it does not
   /// narrow which messages stay unread. The count always drops to zero and
   /// [Read.lastRead] is always `now`, so messages newer than [messageId] are
-  /// marked read as well. This differs from the server, which recomputes the
-  /// count as the number of messages after [messageId], and from
+  /// marked read as well. This differs from [Channel.markRead] on a channel
+  /// with read events, which keeps messages after [messageId] unread, and from
   /// [markUnreadLocally], which does recompute from the locally-known
   /// messages. Callers that need a partial boundary should use
   /// [markUnreadLocally] instead.
@@ -598,7 +604,7 @@ class ChannelClientState {
       watchers: newWatchers.toList(),
       watcherCount: updatedState.watcherCount,
       members: updatedState.members,
-      membership: updatedState.membership,
+      membership: updatedState.membership ?? _channelState.membership,
       read: newReads.toList(),
       draft: updatedState.draft,
       pinnedMessages: newPinnedMessages,

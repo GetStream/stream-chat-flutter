@@ -70,9 +70,11 @@ class MessageRules {
   ///
   /// Returns `false` for the current user's own messages, messages from muted
   /// users, silent/shadowed/ephemeral messages, thread-only replies, restricted
-  /// messages, and messages already read. Also returns `false` if the channel
-  /// is muted, or doesn't support read events unless
-  /// [Channel.usesLocalUnreadCount] is enabled for the channel.
+  /// messages, messages already read, and every message in a muted channel.
+  ///
+  /// Unless [Channel.usesLocalUnreadCount] is enabled, also returns `false` if
+  /// the channel doesn't support read events, or if the current user isn't a
+  /// member of it or rejected an invite to it.
   static bool canCountAsUnread(
     Message message,
     Channel channel,
@@ -90,6 +92,10 @@ class MessageRules {
     if (!channel.canUseReadReceipts && !channel.usesLocalUnreadCount) {
       return false;
     }
+
+    // Don't count for non-members, unless the count is tracked locally.
+    final isActiveMember = channel.state?.channelState.membership?.isActive ?? false;
+    if (!isActiveMember && !channel.usesLocalUnreadCount) return false;
 
     // Don't count if the channel is muted.
     if (channel.isMuted) return false;
@@ -142,6 +148,8 @@ class MessageRules {
   /// * The message is a thread reply not shown in the channel
   /// * The message has no sender
   /// * There is no current user
+  /// * The current user isn't a member of the channel, or rejected an invite
+  ///   to it
   /// * The message was sent by the current user
   /// * The message is restricted (not visible to the current user)
   /// * The message was created before or at the last read time
@@ -161,6 +169,10 @@ class MessageRules {
 
     // Don't deliver receipts if the channel doesn't support delivery receipts.
     if (!channel.canUseDeliveryReceipts) return false;
+
+    // Don't deliver receipts if the current user isn't an active member.
+    final isActiveMember = channel.state?.channelState.membership?.isActive ?? false;
+    if (!isActiveMember) return false;
 
     // Don't deliver receipts if the channel is muted.
     if (channel.isMuted) return false;
