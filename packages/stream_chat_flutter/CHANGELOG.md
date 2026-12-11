@@ -18,6 +18,7 @@
 - Fixed a playing voice recording stopping when its message is updated with the same recording.
 - Fixed "Mark as Unread" showing on thread replies that were not also sent to the channel, where it always failed.
 - Fixed "Mark as Unread" showing in channels the current user isn't a member of, where it did nothing.
+- Fixed a voice recording paused by the system, such as for a phone call, being sent cut off; it now stops for review.
 
 ## 10.8.0
 

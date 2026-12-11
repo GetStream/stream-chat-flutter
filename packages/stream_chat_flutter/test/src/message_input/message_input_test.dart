@@ -1194,6 +1194,7 @@ void main() {
       // of pending timers.
       when(() => mockRecorder.onAmplitudeChanged(any())).thenAnswer((_) => const Stream.empty());
       when(() => mockRecorder.dispose()).thenAnswer((_) async {});
+      when(() => mockRecorder.onStateChanged()).thenAnswer((_) => const Stream.empty());
 
       audioRecorderController = StreamAudioRecorderController.raw(
         recorder: mockRecorder,

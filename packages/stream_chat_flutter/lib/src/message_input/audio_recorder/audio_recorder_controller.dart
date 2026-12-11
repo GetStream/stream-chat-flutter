@@ -73,6 +73,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
       await _recorder.start(config, path: tempPath);
       _startDurationTimer();
       _listenToAmplitude();
+      _listenToRecorderState();
 
       // Reset the per-session flag so a new recording starts in a known state
       // regardless of how the previous session ended.
@@ -90,21 +91,10 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   /// Note: [name] only works on web platform.
   Future<void> stopRecord({String? name}) async {
     // Only stop the recorder if it is currently recording.
-    if (value case final RecordStateRecording state) {
-      final path = await _recorder.stop();
+    if (value is! RecordStateRecording) return;
 
-      // Stop the duration timer.
-      _durationTimer?.cancel();
-      _durationTimer = null;
-      _stopListeningToAmplitude();
-
-      if (path == null) throw Exception('Failed to stop the recorder');
-      final fileName = name ?? 'audio.${config.encoder.extension}';
-      final attachment = await state.toAttachment(path: path, name: fileName);
-
-      // Update the state to stopped.
-      value = RecordStateStopped(audioRecording: attachment);
-    }
+    final attachment = await finishRecord(name: name);
+    if (attachment != null) value = RecordStateStopped(audioRecording: attachment);
   }
 
   /// Similar to [stopRecord] but does not update any state. Returns the
@@ -122,17 +112,11 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     // Finish the recorder if it is currently recording.
     if (value case final RecordStateRecording state) {
       final path = await _recorder.stop();
-
-      // Stop the duration timer.
-      _durationTimer?.cancel();
-      _durationTimer = null;
-      _stopListeningToAmplitude();
+      _stopTracking();
 
       if (path == null) throw Exception('Failed to stop the recorder');
       final fileName = name ?? 'audio.${config.encoder.extension}';
-      final attachment = await state.toAttachment(path: path, name: fileName);
-
-      return attachment;
+      return state.toAttachment(path: path, name: fileName);
     }
 
     return null;
@@ -158,7 +142,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     if (value case RecordStateRecording() || RecordStateStopped()) {
       if (discardTrack) await _recorder.cancel();
       _wasLastCancelled = discardTrack;
-      _stopListeningToAmplitude();
+      _stopTracking();
 
       // Update the state to idle.
       value = const RecordStateIdle();
@@ -262,6 +246,36 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     }
   }
 
+  // Only listened to while recording, to catch the recorder pausing on its
+  // own, such as on a phone call or when the input device goes away.
+  StreamSubscription<RecordState>? _recorderStateSubscription;
+  void _listenToRecorderState() {
+    _recorderStateSubscription ??= _recorder.onStateChanged().listen(_onRecorderStateChanged);
+  }
+
+  void _stopListeningToRecorderState() {
+    _recorderStateSubscription?.cancel();
+    _recorderStateSubscription = null;
+  }
+
+  // The controller never pauses the recorder, so a pause comes from the
+  // platform; unless it resumes on its own, stop and keep the take.
+  void _onRecorderStateChanged(RecordState state) {
+    if (value is! RecordStateRecording) return;
+
+    final resumes = config.audioInterruption == .pauseResume;
+    if (state == RecordState.record) {
+      _startDurationTimer();
+    } else if (state == RecordState.pause && resumes) {
+      _stopDurationTimer();
+    } else if (state == RecordState.pause) {
+      // Unsubscribe first: the state stays recording until the stop
+      // completes, so another pause would stop the recorder twice.
+      _stopListeningToRecorderState();
+      stopRecord();
+    }
+  }
+
   Timer? _durationTimer;
   void _startDurationTimer() {
     _durationTimer ??= Timer.periodic(const Duration(seconds: 1), (_) {
@@ -272,13 +286,22 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     });
   }
 
-  @override
-  void dispose() {
+  void _stopDurationTimer() {
     _durationTimer?.cancel();
     _durationTimer = null;
+  }
+
+  void _stopTracking() {
+    _stopDurationTimer();
+    _stopListeningToAmplitude();
+    _stopListeningToRecorderState();
+  }
+
+  @override
+  void dispose() {
+    _stopTracking();
     _infoTimer?.cancel();
     _infoTimer = null;
-    _stopListeningToAmplitude();
     _recorder.dispose();
     super.dispose();
   }
