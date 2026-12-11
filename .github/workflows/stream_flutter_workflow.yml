@@ -89,6 +89,27 @@ jobs:
       - name: ✅ Validate Formatting
         run: ./.github/workflows/scripts/validate-formatting.sh
 
+  # Gates cognitive complexity on the declarations a PR touches. `targets`
+  # leaves out `stream_chat_flutter/lib/scrollable_positioned_list`, a vendored
+  # copy of a third-party package.
+  complexity:
+    needs: gate
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
+    uses: GetStream/stream-core-flutter/.github/workflows/cognitive_complexity.yml@e9b460df41b7f479c21d66922cbc681f56c5fb78 # ci/reusable-cognitive-complexity
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      targets: >-
+        packages/stream_chat/lib
+        packages/stream_chat_flutter/lib/conditional_parent_builder
+        packages/stream_chat_flutter/lib/platform_widget_builder
+        packages/stream_chat_flutter/lib/src
+        packages/stream_chat_flutter/lib/stream_chat_flutter.dart
+        packages/stream_chat_flutter_core/lib
+        packages/stream_chat_localizations/lib
+        packages/stream_chat_persistence/lib
+
   # Picks the packages to test, with their minimum coverage: on pull requests
   # the changed packages and their dependents, on master pushes every package.
   select-packages:
