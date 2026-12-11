@@ -144,6 +144,13 @@ void main() {
       expect(amplitudeController.hasListener, isFalse);
     });
 
+    test('stops listening for recorder state changes', () async {
+      await controller.startRecord();
+      await controller.stopRecord();
+
+      expect(recorderStateController.hasListener, isFalse);
+    });
+
     test('updates the waveform on the next recording', () async {
       when(() => mockRecorder.cancel()).thenAnswer((_) async {});
       final amplitude = MockAmplitude();
@@ -199,6 +206,23 @@ void main() {
       await controller.cancelRecord();
 
       expect(amplitudeController.hasListener, isFalse);
+    });
+
+    test("does not count the canceled recording's time toward the next one", () {
+      fakeAsync((async) {
+        controller.startRecord();
+        async.flushMicrotasks();
+        async.elapse(const Duration(milliseconds: 500));
+
+        controller.cancelRecord();
+        async.flushMicrotasks();
+        controller.startRecord();
+        async.flushMicrotasks();
+        async.elapse(const Duration(milliseconds: 600));
+
+        final state = controller.value as RecordStateRecording;
+        expect(state.duration, Duration.zero);
+      });
     });
   });
 

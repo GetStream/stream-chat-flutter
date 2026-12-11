@@ -91,22 +91,10 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   /// Note: [name] only works on web platform.
   Future<void> stopRecord({String? name}) async {
     // Only stop the recorder if it is currently recording.
-    if (value case final RecordStateRecording state) {
-      final path = await _recorder.stop();
+    if (value is! RecordStateRecording) return;
 
-      // Stop the duration timer.
-      _durationTimer?.cancel();
-      _durationTimer = null;
-      _stopListeningToAmplitude();
-      _stopListeningToRecorderState();
-
-      if (path == null) throw Exception('Failed to stop the recorder');
-      final fileName = name ?? 'audio.${config.encoder.extension}';
-      final attachment = await state.toAttachment(path: path, name: fileName);
-
-      // Update the state to stopped.
-      value = RecordStateStopped(audioRecording: attachment);
-    }
+    final attachment = await finishRecord(name: name);
+    if (attachment != null) value = RecordStateStopped(audioRecording: attachment);
   }
 
   /// Similar to [stopRecord] but does not update any state. Returns the
@@ -124,18 +112,11 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     // Finish the recorder if it is currently recording.
     if (value case final RecordStateRecording state) {
       final path = await _recorder.stop();
-
-      // Stop the duration timer.
-      _durationTimer?.cancel();
-      _durationTimer = null;
-      _stopListeningToAmplitude();
-      _stopListeningToRecorderState();
+      _stopTracking();
 
       if (path == null) throw Exception('Failed to stop the recorder');
       final fileName = name ?? 'audio.${config.encoder.extension}';
-      final attachment = await state.toAttachment(path: path, name: fileName);
-
-      return attachment;
+      return state.toAttachment(path: path, name: fileName);
     }
 
     return null;
@@ -161,8 +142,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     if (value case RecordStateRecording() || RecordStateStopped()) {
       if (discardTrack) await _recorder.cancel();
       _wasLastCancelled = discardTrack;
-      _stopListeningToAmplitude();
-      _stopListeningToRecorderState();
+      _stopTracking();
 
       // Update the state to idle.
       value = const RecordStateIdle();
@@ -287,9 +267,10 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     if (state == RecordState.record) {
       _startDurationTimer();
     } else if (state == RecordState.pause && resumes) {
-      _durationTimer?.cancel();
-      _durationTimer = null;
+      _stopDurationTimer();
     } else if (state == RecordState.pause) {
+      // Unsubscribe first: the state stays recording until the stop
+      // completes, so another pause would stop the recorder twice.
       _stopListeningToRecorderState();
       stopRecord();
     }
@@ -305,14 +286,22 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     });
   }
 
-  @override
-  void dispose() {
+  void _stopDurationTimer() {
     _durationTimer?.cancel();
     _durationTimer = null;
-    _infoTimer?.cancel();
-    _infoTimer = null;
+  }
+
+  void _stopTracking() {
+    _stopDurationTimer();
     _stopListeningToAmplitude();
     _stopListeningToRecorderState();
+  }
+
+  @override
+  void dispose() {
+    _stopTracking();
+    _infoTimer?.cancel();
+    _infoTimer = null;
     _recorder.dispose();
     super.dispose();
   }
