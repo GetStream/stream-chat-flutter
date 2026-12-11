@@ -1318,6 +1318,9 @@ class _AccessibilityTranslationsHi extends AccessibilityTranslations {
   String get channelPinnedLabel => 'पिन किया गया';
 
   @override
+  String get channelMarkedUnreadLabel => 'अपठित के रूप में चिह्नित';
+
+  @override
   String get savePollTooltip => 'पोल सहेजें';
 
   @override

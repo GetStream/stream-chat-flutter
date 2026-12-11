@@ -233,6 +233,8 @@ Future<void> _onChannelDetailAction(
     ViewChannelInfo(:final user) => _pushChannelInfo(context, channel, user),
     PinChannel() => channel.pin(),
     UnpinChannel() => channel.unpin(),
+    MarkChannelRead() => channel.markRead(),
+    MarkChannelUnread() => channel.markUnread(),
     MuteChannelMember(:final user) => client.muteUser(user.id),
     UnmuteChannelMember(:final user) => client.unmuteUser(user.id),
     BlockChannelMember(:final user) => client.blockUser(user.id),

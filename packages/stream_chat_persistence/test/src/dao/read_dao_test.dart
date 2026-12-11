@@ -23,10 +23,11 @@ void main() {
       (index) => Read(
         lastRead: DateTime.now(),
         user: users[index],
-        unreadMessages: index + 10,
+        unreadMessages: index.isEven ? 0 : index + 10,
         lastReadMessageId: 'lastMessageId$index',
         lastDeliveredAt: DateTime.now(),
         lastDeliveredMessageId: 'lastDeliveredMessageId$index',
+        softUnread: index.isEven,
       ),
     );
 
@@ -58,6 +59,7 @@ void main() {
       expect(fetchedRead.unreadMessages, insertedRead.unreadMessages);
       expect(fetchedRead.lastDeliveredAt, isSameDateAs(insertedRead.lastDeliveredAt));
       expect(fetchedRead.lastDeliveredMessageId, insertedRead.lastDeliveredMessageId);
+      expect(fetchedRead.softUnread, insertedRead.softUnread);
     }
   });
 

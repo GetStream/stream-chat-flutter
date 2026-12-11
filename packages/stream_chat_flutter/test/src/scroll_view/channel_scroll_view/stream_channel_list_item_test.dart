@@ -653,6 +653,27 @@ void main() {
     });
   });
 
+  testWidgets('StreamChannelListItem shows the unread dot only while the channel is marked unread', (tester) async {
+    final handle = tester.ensureSemantics();
+    final softUnread = StreamController<bool>.broadcast();
+    addTearDown(softUnread.close);
+
+    await _pumpChannelListItem(tester, softUnreadStream: softUnread.stream);
+
+    final markedUnread = find.bySemanticsLabel(RegExp('marked as unread'));
+    expect(markedUnread, findsNothing);
+
+    softUnread.add(true);
+    await tester.pump();
+    expect(markedUnread, findsOneWidget);
+
+    softUnread.add(false);
+    await tester.pumpAndSettle();
+    expect(markedUnread, findsNothing);
+
+    handle.dispose();
+  });
+
   group('StreamChannelListTile a11y', () {
     Widget wrap(Widget child) => MaterialApp(
       theme: ThemeData(extensions: [StreamTheme()]),
@@ -744,6 +765,51 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('General')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('unread')), findsNothing);
 
+      handle.dispose();
+    });
+
+    testWidgets('softUnread adds the "marked as unread" fragment to the merged label', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        wrap(
+          StreamChannelListTile(
+            avatar: const _SilentAvatar(),
+            title: const Text('General'),
+            subtitle: const Text('Hi'),
+            timestamp: const Text('2h'),
+            softUnread: true,
+            onTap: () {},
+          ),
+        ),
+      );
+
+      expect(
+        find.bySemanticsLabel(RegExp('General.*2h.*marked as unread.*Hi', dotAll: true)),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('an unread count takes the place of the softUnread dot', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        wrap(
+          StreamChannelListTile(
+            avatar: const _SilentAvatar(),
+            title: const Text('General'),
+            subtitle: const Text('Hi'),
+            timestamp: const Text('2h'),
+            unreadCount: 2,
+            softUnread: true,
+            onTap: () {},
+          ),
+        ),
+      );
+
+      expect(find.bySemanticsLabel(RegExp('2 unread')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('marked as unread')), findsNothing);
       handle.dispose();
     });
 
@@ -899,6 +965,56 @@ void main() {
     expect(_previewIcon(tester).color, Colors.green);
     expect(_deletedMessageColor(tester), colorScheme.textTertiary);
   });
+}
+
+// Pumps a list item for a read channel with no messages, whose soft unread
+// state follows [softUnreadStream].
+Future<void> _pumpChannelListItem(
+  WidgetTester tester, {
+  required Stream<bool> softUnreadStream,
+}) {
+  final client = MockClient();
+  final clientState = MockClientState();
+  final currentUser = OwnUser(id: 'me');
+  final channel = MockChannel(id: 'a', type: 'messaging');
+  final state = MockChannelState();
+
+  when(() => client.state).thenReturn(clientState);
+  when(() => clientState.currentUser).thenReturn(currentUser);
+  when(() => clientState.currentUserStream).thenAnswer((_) => Stream.value(currentUser));
+
+  when(() => channel.client).thenReturn(client);
+  when(() => channel.state).thenReturn(state);
+  when(() => channel.name).thenReturn('General');
+  when(() => channel.nameStream).thenAnswer((_) => Stream.value('General'));
+  when(() => channel.image).thenReturn(null);
+  when(() => channel.imageStream).thenAnswer((_) => Stream.value(null));
+  when(() => channel.isMuted).thenReturn(false);
+  when(() => channel.isMutedStream).thenAnswer((_) => Stream.value(false));
+  when(() => channel.isPinned).thenReturn(false);
+  when(() => channel.isPinnedStream).thenAnswer((_) => Stream.value(false));
+
+  when(() => state.messages).thenReturn(<Message>[]);
+  when(() => state.messagesStream).thenAnswer((_) => Stream.value(<Message>[]));
+  when(() => state.members).thenReturn(const []);
+  when(() => state.membersStream).thenAnswer((_) => Stream.value(const []));
+  when(() => state.draft).thenReturn(null);
+  when(() => state.readStream).thenAnswer((_) => const Stream.empty());
+  when(() => state.channelState).thenReturn(ChannelState(channel: ChannelModel(cid: 'messaging:a')));
+  when(() => state.unreadCountStream).thenAnswer((_) => Stream.value(0));
+  when(() => state.softUnreadStream).thenAnswer((_) => softUnreadStream);
+
+  return tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: StreamChat(
+          client: client,
+          themeData: StreamChatThemeData(),
+          child: StreamChannelListItem(channel: channel, onTap: () {}),
+        ),
+      ),
+    ),
+  );
 }
 
 // Pumps a channel list tile whose subtitle previews [message].

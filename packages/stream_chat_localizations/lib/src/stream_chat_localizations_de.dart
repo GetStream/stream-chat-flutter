@@ -1323,6 +1323,9 @@ class _AccessibilityTranslationsDe extends AccessibilityTranslations {
   String get channelPinnedLabel => 'angeheftet';
 
   @override
+  String get channelMarkedUnreadLabel => 'als ungelesen markiert';
+
+  @override
   String get savePollTooltip => 'Umfrage speichern';
 
   @override

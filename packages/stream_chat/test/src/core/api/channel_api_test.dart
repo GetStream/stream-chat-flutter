@@ -1000,6 +1000,24 @@ void main() {
     verifyNoMoreInteractions(client);
   });
 
+  test('markUnread without a message id posts an empty body', () async {
+    const channelId = 'test-channel-id';
+    const channelType = 'test-channel-type';
+
+    final path = '${_getChannelUrl(channelId, channelType)}/unread';
+
+    when(
+      () => client.post(path, data: <String, Object?>{}),
+    ).thenAnswer((_) async => successResponse(path, data: <String, dynamic>{}));
+
+    final res = await channelApi.markUnread(channelId, channelType);
+
+    expect(res, isNotNull);
+
+    verify(() => client.post(path, data: <String, Object?>{})).called(1);
+    verifyNoMoreInteractions(client);
+  });
+
   test('markUnreadByTimestamp', () async {
     const channelId = 'test-channel-id';
     const channelType = 'test-channel-type';

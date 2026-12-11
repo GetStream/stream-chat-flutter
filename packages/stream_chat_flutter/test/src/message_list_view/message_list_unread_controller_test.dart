@@ -414,6 +414,41 @@ void main() {
       verify(() => channel.markRead()).called(1);
     });
 
+    test('marks read once the bottom is reached with a soft unread mark', () {
+      when(() => channelState.softUnread).thenReturn(true);
+      when(() => channelState.currentUserRead).thenReturn(read());
+      messages = [message(id: 'newest')];
+      final controller = buildController()..attach();
+
+      tick(controller, [2], isAtBottom: true);
+
+      verify(() => channel.markRead()).called(1);
+    });
+
+    test('a channel opened with a soft unread mark is marked read without waiting for the viewport', () {
+      when(() => channelState.softUnread).thenReturn(true);
+      when(() => channelState.currentUserRead).thenReturn(read());
+      messages = [message(id: 'newest')];
+      final controller = buildController()..attach();
+      // ignore: cascade_invocations
+      controller.handleCurrentUserReadChanged();
+
+      tick(controller, [2], isAtBottom: true);
+
+      verify(() => channel.markRead()).called(1);
+    });
+
+    test('marks read once the bottom is reached with a soft unread mark that keeps a lastReadMessageId', () {
+      when(() => channelState.softUnread).thenReturn(true);
+      when(() => channelState.currentUserRead).thenReturn(read(lastReadMessageId: 'older'));
+      messages = [message(id: 'newest'), message(id: 'older')];
+      final controller = buildController()..attach();
+
+      tick(controller, [2], isAtBottom: true);
+
+      verify(() => channel.markRead()).called(1);
+    });
+
     test('does not mark read while the channel is not up to date', () {
       when(() => channelState.isUpToDate).thenReturn(false);
       when(() => channelState.unreadCount).thenReturn(3);
@@ -525,6 +560,53 @@ void main() {
         tick(controller, [2], isAtBottom: true);
 
         verify(() => channel.markRead()).called(2);
+      });
+    });
+
+    group('with a soft unread mark that arrives while open', () {
+      setUp(() {
+        when(() => channelState.currentUserRead).thenReturn(read());
+        messages = [message(id: 'newest'), message(id: 'older')];
+      });
+
+      MessageListUnreadController openThenSoftMark() {
+        final controller = buildController()..attach();
+        tick(controller, [2, 3], isAtBottom: true);
+        when(() => channelState.softUnread).thenReturn(true);
+        controller.handleCurrentUserReadChanged();
+        return controller;
+      }
+
+      test('does not mark read while the viewport has not moved', () {
+        final controller = openThenSoftMark();
+
+        tick(controller, [2, 3], isAtBottom: true);
+
+        verifyNever(() => channel.markRead());
+      });
+
+      test('marks read once the viewport genuinely differs', () {
+        final controller = openThenSoftMark();
+
+        tick(controller, [2], isAtBottom: true);
+
+        verify(() => channel.markRead()).called(1);
+      });
+
+      test('a second mark earns a fresh attempt once the viewport moves again', () {
+        fakeAsync((async) {
+          final controller = openThenSoftMark();
+          tick(controller, [2], isAtBottom: true);
+          async.elapse(const Duration(seconds: 1));
+
+          when(() => channelState.softUnread).thenReturn(false);
+          controller.handleCurrentUserReadChanged();
+          when(() => channelState.softUnread).thenReturn(true);
+          controller.handleCurrentUserReadChanged();
+          tick(controller, [2, 3], isAtBottom: true);
+
+          verify(() => channel.markRead()).called(2);
+        });
       });
     });
 

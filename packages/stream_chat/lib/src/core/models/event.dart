@@ -47,6 +47,7 @@ class Event {
     this.lastReadAt,
     this.unreadMessages,
     this.lastReadMessageId,
+    this.softUnread,
     this.draft,
     this.reminder,
     this.mark,
@@ -176,6 +177,10 @@ class Event {
   /// The id of the last read message (notification.mark_read)
   final String? lastReadMessageId;
 
+  /// Whether the whole channel was marked unread, for
+  /// [EventType.notificationMarkUnread].
+  final bool? softUnread;
+
   /// The draft sent with the event.
   final Draft? draft;
 
@@ -258,6 +263,7 @@ class Event {
     'last_read_at',
     'unread_messages',
     'last_read_message_id',
+    'soft_unread',
     'draft',
     'reminder',
     'mark',
@@ -309,6 +315,7 @@ class Event {
     DateTime? lastReadAt,
     int? unreadMessages,
     String? lastReadMessageId,
+    bool? softUnread,
     Draft? draft,
     MessageReminder? reminder,
     MessageMark? mark,
@@ -353,6 +360,7 @@ class Event {
     lastReadAt: lastReadAt ?? this.lastReadAt,
     unreadMessages: unreadMessages ?? this.unreadMessages,
     lastReadMessageId: lastReadMessageId ?? this.lastReadMessageId,
+    softUnread: softUnread ?? this.softUnread,
     draft: draft ?? this.draft,
     reminder: reminder ?? this.reminder,
     mark: mark ?? this.mark,
