@@ -31,7 +31,7 @@ dev_dependencies:
   alchemist: ^0.15.0
   device_preview: ^1.2.0
   emojis: ^0.9.9
-  flutter_slidable: ^4.0.3
+  flutter_slidable: ^5.2.0
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5

@@ -27,7 +27,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_slidable: ^4.0.3
+  flutter_slidable: ^5.2.0
   material_ui: ^1.0.0
   stream_chat_flutter: ^10.8.0
   stream_chat_localizations: ^10.8.0

@@ -70,7 +70,7 @@ command:
       flutter_markdown: ^0.7.7+1
       flutter_portal: ^1.1.4
       flutter_secure_storage: ^10.3.1
-      flutter_slidable: ^4.0.3
+      flutter_slidable: ^5.2.0
       flutter_svg: ^2.3.0
       flutter_timezone: ^5.1.1
       freezed_annotation: ^3.0.0
