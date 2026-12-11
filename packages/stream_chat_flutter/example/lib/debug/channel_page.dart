@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+
 import 'actions/add_user.dart';
 import 'actions/ban_user.dart';
 import 'actions/mute_user.dart';

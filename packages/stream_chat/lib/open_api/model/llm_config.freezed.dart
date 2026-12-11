@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'llm_config.dart';
@@ -9,56 +9,54 @@ part of 'llm_config.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$LLMConfig {
-  String? get appContext;
-  bool? get async;
-  List<String>? get contextCustomKeys;
-  String? get customKeysContextDescription;
-  bool get enabled;
-  List<LLMRule> get rules;
-  Map<String, String>? get severityDescriptions;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as LLMConfig;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is LLMConfig &&
-            (identical(other.appContext, appContext) || other.appContext == appContext) &&
-            (identical(other.async, async) || other.async == async) &&
+            (identical(other.appContext, _this.appContext) || other.appContext == _this.appContext) &&
+            (identical(other.async, _this.async) || other.async == _this.async) &&
             const DeepCollectionEquality().equals(
               other.contextCustomKeys,
-              contextCustomKeys,
+              _this.contextCustomKeys,
             ) &&
             (identical(
                   other.customKeysContextDescription,
-                  customKeysContextDescription,
+                  _this.customKeysContextDescription,
                 ) ||
-                other.customKeysContextDescription == customKeysContextDescription) &&
-            (identical(other.enabled, enabled) || other.enabled == enabled) &&
-            const DeepCollectionEquality().equals(other.rules, rules) &&
+                other.customKeysContextDescription == _this.customKeysContextDescription) &&
+            (identical(other.enabled, _this.enabled) || other.enabled == _this.enabled) &&
+            const DeepCollectionEquality().equals(other.rules, _this.rules) &&
             const DeepCollectionEquality().equals(
               other.severityDescriptions,
-              severityDescriptions,
+              _this.severityDescriptions,
             ));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    appContext,
-    async,
-    const DeepCollectionEquality().hash(contextCustomKeys),
-    customKeysContextDescription,
-    enabled,
-    const DeepCollectionEquality().hash(rules),
-    const DeepCollectionEquality().hash(severityDescriptions),
-  );
+  int get hashCode {
+    final _this = this as LLMConfig;
+    return Object.hash(
+      runtimeType,
+      _this.appContext,
+      _this.async,
+      const DeepCollectionEquality().hash(_this.contextCustomKeys),
+      _this.customKeysContextDescription,
+      _this.enabled,
+      const DeepCollectionEquality().hash(_this.rules),
+      const DeepCollectionEquality().hash(_this.severityDescriptions),
+    );
+  }
 
   @override
   String toString() {
-    return 'LLMConfig(appContext: $appContext, async: $async, contextCustomKeys: $contextCustomKeys, customKeysContextDescription: $customKeysContextDescription, enabled: $enabled, rules: $rules, severityDescriptions: $severityDescriptions)';
+    final _this = this as LLMConfig;
+    return 'LLMConfig(appContext: ${_this.appContext}, async: ${_this.async}, contextCustomKeys: ${_this.contextCustomKeys}, customKeysContextDescription: ${_this.customKeysContextDescription}, enabled: ${_this.enabled}, rules: ${_this.rules}, severityDescriptions: ${_this.severityDescriptions})';
   }
 }

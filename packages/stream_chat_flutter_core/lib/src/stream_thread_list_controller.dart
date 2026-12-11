@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import 'paged_value_notifier.dart';
 import 'stream_thread_list_event_handler.dart';
 

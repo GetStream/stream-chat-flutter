@@ -6,12 +6,11 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 import 'location/location_user_marker.dart';
 
-typedef MarkerBuilder =
-    Widget Function(
-      BuildContext context,
-      Animation<double> animation,
-      MarkerSize markerSize,
-    );
+typedef MarkerBuilder = Widget Function(
+  BuildContext context,
+  Animation<double> animation,
+  MarkerSize markerSize,
+);
 
 class SimpleMapView extends StatefulWidget {
   const SimpleMapView({

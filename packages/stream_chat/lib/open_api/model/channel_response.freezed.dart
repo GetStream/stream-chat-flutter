@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'channel_response.dart';
@@ -9,127 +9,109 @@ part of 'channel_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelResponse {
-  int? get activeMemberCount;
-  bool? get autoTranslationEnabled;
-  String? get autoTranslationLanguage;
-  bool? get blocked;
-  String get cid;
-  ChannelConfigWithInfo? get config;
-  int? get cooldown;
-  DateTime get createdAt;
-  UserResponse? get createdBy;
-  Map<String, Object?> get custom;
-  DateTime? get deletedAt;
-  bool get disabled;
-  List<String>? get filterTags;
-  ChannelForkSummary? get fork;
-  bool get frozen;
-  bool? get hidden;
-  DateTime? get hideMessagesBefore;
-  String get id;
-  DateTime? get lastMessageAt;
-  int? get memberCount;
-  List<ChannelMemberResponse>? get members;
-  int? get messageCount;
-  DateTime? get muteExpiresAt;
-  bool? get muted;
-  List<ChannelOwnCapability>? get ownCapabilities;
-  String? get team;
-  DateTime? get truncatedAt;
-  UserResponse? get truncatedBy;
-  String get type;
-  DateTime get updatedAt;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as ChannelResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ChannelResponse &&
-            (identical(other.activeMemberCount, activeMemberCount) || other.activeMemberCount == activeMemberCount) &&
-            (identical(other.autoTranslationEnabled, autoTranslationEnabled) ||
-                other.autoTranslationEnabled == autoTranslationEnabled) &&
+            (identical(other.activeMemberCount, _this.activeMemberCount) ||
+                other.activeMemberCount == _this.activeMemberCount) &&
+            (identical(
+                  other.autoTranslationEnabled,
+                  _this.autoTranslationEnabled,
+                ) ||
+                other.autoTranslationEnabled == _this.autoTranslationEnabled) &&
             (identical(
                   other.autoTranslationLanguage,
-                  autoTranslationLanguage,
+                  _this.autoTranslationLanguage,
                 ) ||
-                other.autoTranslationLanguage == autoTranslationLanguage) &&
-            (identical(other.blocked, blocked) || other.blocked == blocked) &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.config, config) || other.config == config) &&
-            (identical(other.cooldown, cooldown) || other.cooldown == cooldown) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.createdBy, createdBy) || other.createdBy == createdBy) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt) &&
-            (identical(other.disabled, disabled) || other.disabled == disabled) &&
+                other.autoTranslationLanguage == _this.autoTranslationLanguage) &&
+            (identical(other.blocked, _this.blocked) || other.blocked == _this.blocked) &&
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.config, _this.config) || other.config == _this.config) &&
+            (identical(other.cooldown, _this.cooldown) || other.cooldown == _this.cooldown) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt) &&
+            (identical(other.disabled, _this.disabled) || other.disabled == _this.disabled) &&
             const DeepCollectionEquality().equals(
               other.filterTags,
-              filterTags,
+              _this.filterTags,
             ) &&
-            (identical(other.fork, fork) || other.fork == fork) &&
-            (identical(other.frozen, frozen) || other.frozen == frozen) &&
-            (identical(other.hidden, hidden) || other.hidden == hidden) &&
-            (identical(other.hideMessagesBefore, hideMessagesBefore) ||
-                other.hideMessagesBefore == hideMessagesBefore) &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt) &&
-            (identical(other.memberCount, memberCount) || other.memberCount == memberCount) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.messageCount, messageCount) || other.messageCount == messageCount) &&
-            (identical(other.muteExpiresAt, muteExpiresAt) || other.muteExpiresAt == muteExpiresAt) &&
-            (identical(other.muted, muted) || other.muted == muted) &&
+            (identical(other.fork, _this.fork) || other.fork == _this.fork) &&
+            (identical(other.frozen, _this.frozen) || other.frozen == _this.frozen) &&
+            (identical(other.hidden, _this.hidden) || other.hidden == _this.hidden) &&
+            (identical(other.hideMessagesBefore, _this.hideMessagesBefore) ||
+                other.hideMessagesBefore == _this.hideMessagesBefore) &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.lastMessageAt, _this.lastMessageAt) || other.lastMessageAt == _this.lastMessageAt) &&
+            (identical(other.memberCount, _this.memberCount) || other.memberCount == _this.memberCount) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.messageCount, _this.messageCount) || other.messageCount == _this.messageCount) &&
+            (identical(other.muteExpiresAt, _this.muteExpiresAt) || other.muteExpiresAt == _this.muteExpiresAt) &&
+            (identical(other.muted, _this.muted) || other.muted == _this.muted) &&
             const DeepCollectionEquality().equals(
               other.ownCapabilities,
-              ownCapabilities,
+              _this.ownCapabilities,
             ) &&
-            (identical(other.team, team) || other.team == team) &&
-            (identical(other.truncatedAt, truncatedAt) || other.truncatedAt == truncatedAt) &&
-            (identical(other.truncatedBy, truncatedBy) || other.truncatedBy == truncatedBy) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+            (identical(other.team, _this.team) || other.team == _this.team) &&
+            (identical(other.truncatedAt, _this.truncatedAt) || other.truncatedAt == _this.truncatedAt) &&
+            (identical(other.truncatedBy, _this.truncatedBy) || other.truncatedBy == _this.truncatedBy) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    activeMemberCount,
-    autoTranslationEnabled,
-    autoTranslationLanguage,
-    blocked,
-    cid,
-    config,
-    cooldown,
-    createdAt,
-    createdBy,
-    const DeepCollectionEquality().hash(custom),
-    deletedAt,
-    disabled,
-    const DeepCollectionEquality().hash(filterTags),
-    fork,
-    frozen,
-    hidden,
-    hideMessagesBefore,
-    id,
-    lastMessageAt,
-    memberCount,
-    const DeepCollectionEquality().hash(members),
-    messageCount,
-    muteExpiresAt,
-    muted,
-    const DeepCollectionEquality().hash(ownCapabilities),
-    team,
-    truncatedAt,
-    truncatedBy,
-    type,
-    updatedAt,
-  ]);
+  int get hashCode {
+    final _this = this as ChannelResponse;
+    return Object.hashAll([
+      runtimeType,
+      _this.activeMemberCount,
+      _this.autoTranslationEnabled,
+      _this.autoTranslationLanguage,
+      _this.blocked,
+      _this.cid,
+      _this.config,
+      _this.cooldown,
+      _this.createdAt,
+      _this.createdBy,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.deletedAt,
+      _this.disabled,
+      const DeepCollectionEquality().hash(_this.filterTags),
+      _this.fork,
+      _this.frozen,
+      _this.hidden,
+      _this.hideMessagesBefore,
+      _this.id,
+      _this.lastMessageAt,
+      _this.memberCount,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.messageCount,
+      _this.muteExpiresAt,
+      _this.muted,
+      const DeepCollectionEquality().hash(_this.ownCapabilities),
+      _this.team,
+      _this.truncatedAt,
+      _this.truncatedBy,
+      _this.type,
+      _this.updatedAt,
+    ]);
+  }
 
   @override
   String toString() {
-    return 'ChannelResponse(activeMemberCount: $activeMemberCount, autoTranslationEnabled: $autoTranslationEnabled, autoTranslationLanguage: $autoTranslationLanguage, blocked: $blocked, cid: $cid, config: $config, cooldown: $cooldown, createdAt: $createdAt, createdBy: $createdBy, custom: $custom, deletedAt: $deletedAt, disabled: $disabled, filterTags: $filterTags, fork: $fork, frozen: $frozen, hidden: $hidden, hideMessagesBefore: $hideMessagesBefore, id: $id, lastMessageAt: $lastMessageAt, memberCount: $memberCount, members: $members, messageCount: $messageCount, muteExpiresAt: $muteExpiresAt, muted: $muted, ownCapabilities: $ownCapabilities, team: $team, truncatedAt: $truncatedAt, truncatedBy: $truncatedBy, type: $type, updatedAt: $updatedAt)';
+    final _this = this as ChannelResponse;
+    return 'ChannelResponse(activeMemberCount: ${_this.activeMemberCount}, autoTranslationEnabled: ${_this.autoTranslationEnabled}, autoTranslationLanguage: ${_this.autoTranslationLanguage}, blocked: ${_this.blocked}, cid: ${_this.cid}, config: ${_this.config}, cooldown: ${_this.cooldown}, createdAt: ${_this.createdAt}, createdBy: ${_this.createdBy}, custom: ${_this.custom}, deletedAt: ${_this.deletedAt}, disabled: ${_this.disabled}, filterTags: ${_this.filterTags}, fork: ${_this.fork}, frozen: ${_this.frozen}, hidden: ${_this.hidden}, hideMessagesBefore: ${_this.hideMessagesBefore}, id: ${_this.id}, lastMessageAt: ${_this.lastMessageAt}, memberCount: ${_this.memberCount}, members: ${_this.members}, messageCount: ${_this.messageCount}, muteExpiresAt: ${_this.muteExpiresAt}, muted: ${_this.muted}, ownCapabilities: ${_this.ownCapabilities}, team: ${_this.team}, truncatedAt: ${_this.truncatedAt}, truncatedBy: ${_this.truncatedBy}, type: ${_this.type}, updatedAt: ${_this.updatedAt})';
   }
 }

@@ -30,21 +30,17 @@ class AttachmentTranscript with _$AttachmentTranscript {
   ///
   /// A final transcript is [TranscriptStatus.failed] when it has an [error],
   /// and [TranscriptStatus.completed] otherwise.
-  @override
   final TranscriptStatus status;
 
   /// The words spoken in the recording.
   ///
   /// Null while pending, after a failure, or when nothing was said.
-  @override
   final String? text;
 
   /// The languages detected in the recording.
-  @override
   final List<TranscriptLanguage> languages;
 
   /// Why the recording could not be transcribed, or null when it was.
-  @override
   final TranscriptError? error;
 
   /// Whether the recording is still being transcribed.
@@ -67,7 +63,6 @@ class TranscriptLanguage with _$TranscriptLanguage {
   const TranscriptLanguage({required this.code});
 
   /// The language's code, such as `en`.
-  @override
   final String code;
 }
 

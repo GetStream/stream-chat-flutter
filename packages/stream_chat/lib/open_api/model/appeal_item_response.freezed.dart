@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'appeal_item_response.dart';
@@ -9,111 +9,106 @@ part of 'appeal_item_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AppealItemResponse {
-  List<ActionLogResponse>? get actions;
-  String? get aiTextSeverity;
-  String get appealReason;
-  String? get appealReasonLanguage;
-  List<String>? get attachments;
-  String? get channelCid;
-  String? get configKey;
-  DateTime get createdAt;
-  String? get decisionReason;
-  ModerationPayload? get entityContent;
-  String get entityId;
-  String get entityType;
-  List<String>? get flagLabels;
-  List<String>? get flagTypes;
-  List<ModerationFlagResponse>? get flags;
-  String get id;
-  List<String>? get languages;
-  ActionLogResponse? get moderationAction;
-  ActionLogResponse? get originalModerationAction;
-  String? get recommendedAction;
-  String? get reviewQueueItemId;
-  int? get severity;
-  String get status;
-  DateTime get updatedAt;
-  UserResponse? get user;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as AppealItemResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is AppealItemResponse &&
-            const DeepCollectionEquality().equals(other.actions, actions) &&
-            (identical(other.aiTextSeverity, aiTextSeverity) || other.aiTextSeverity == aiTextSeverity) &&
-            (identical(other.appealReason, appealReason) || other.appealReason == appealReason) &&
-            (identical(other.appealReasonLanguage, appealReasonLanguage) ||
-                other.appealReasonLanguage == appealReasonLanguage) &&
+            const DeepCollectionEquality().equals(
+              other.actions,
+              _this.actions,
+            ) &&
+            (identical(other.aiTextSeverity, _this.aiTextSeverity) || other.aiTextSeverity == _this.aiTextSeverity) &&
+            (identical(other.appealReason, _this.appealReason) || other.appealReason == _this.appealReason) &&
+            (identical(
+                  other.appealReasonLanguage,
+                  _this.appealReasonLanguage,
+                ) ||
+                other.appealReasonLanguage == _this.appealReasonLanguage) &&
             const DeepCollectionEquality().equals(
               other.attachments,
-              attachments,
+              _this.attachments,
             ) &&
-            (identical(other.channelCid, channelCid) || other.channelCid == channelCid) &&
-            (identical(other.configKey, configKey) || other.configKey == configKey) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.decisionReason, decisionReason) || other.decisionReason == decisionReason) &&
-            (identical(other.entityContent, entityContent) || other.entityContent == entityContent) &&
-            (identical(other.entityId, entityId) || other.entityId == entityId) &&
-            (identical(other.entityType, entityType) || other.entityType == entityType) &&
+            (identical(other.channelCid, _this.channelCid) || other.channelCid == _this.channelCid) &&
+            (identical(other.configKey, _this.configKey) || other.configKey == _this.configKey) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.decisionReason, _this.decisionReason) || other.decisionReason == _this.decisionReason) &&
+            (identical(other.entityContent, _this.entityContent) || other.entityContent == _this.entityContent) &&
+            (identical(other.entityId, _this.entityId) || other.entityId == _this.entityId) &&
+            (identical(other.entityType, _this.entityType) || other.entityType == _this.entityType) &&
             const DeepCollectionEquality().equals(
               other.flagLabels,
-              flagLabels,
+              _this.flagLabels,
             ) &&
-            const DeepCollectionEquality().equals(other.flagTypes, flagTypes) &&
-            const DeepCollectionEquality().equals(other.flags, flags) &&
-            (identical(other.id, id) || other.id == id) &&
-            const DeepCollectionEquality().equals(other.languages, languages) &&
-            (identical(other.moderationAction, moderationAction) || other.moderationAction == moderationAction) &&
+            const DeepCollectionEquality().equals(
+              other.flagTypes,
+              _this.flagTypes,
+            ) &&
+            const DeepCollectionEquality().equals(other.flags, _this.flags) &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            const DeepCollectionEquality().equals(
+              other.languages,
+              _this.languages,
+            ) &&
+            (identical(other.moderationAction, _this.moderationAction) ||
+                other.moderationAction == _this.moderationAction) &&
             (identical(
                   other.originalModerationAction,
-                  originalModerationAction,
+                  _this.originalModerationAction,
                 ) ||
-                other.originalModerationAction == originalModerationAction) &&
-            (identical(other.recommendedAction, recommendedAction) || other.recommendedAction == recommendedAction) &&
-            (identical(other.reviewQueueItemId, reviewQueueItemId) || other.reviewQueueItemId == reviewQueueItemId) &&
-            (identical(other.severity, severity) || other.severity == severity) &&
-            (identical(other.status, status) || other.status == status) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt) &&
-            (identical(other.user, user) || other.user == user));
+                other.originalModerationAction == _this.originalModerationAction) &&
+            (identical(other.recommendedAction, _this.recommendedAction) ||
+                other.recommendedAction == _this.recommendedAction) &&
+            (identical(other.reviewQueueItemId, _this.reviewQueueItemId) ||
+                other.reviewQueueItemId == _this.reviewQueueItemId) &&
+            (identical(other.severity, _this.severity) || other.severity == _this.severity) &&
+            (identical(other.status, _this.status) || other.status == _this.status) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    const DeepCollectionEquality().hash(actions),
-    aiTextSeverity,
-    appealReason,
-    appealReasonLanguage,
-    const DeepCollectionEquality().hash(attachments),
-    channelCid,
-    configKey,
-    createdAt,
-    decisionReason,
-    entityContent,
-    entityId,
-    entityType,
-    const DeepCollectionEquality().hash(flagLabels),
-    const DeepCollectionEquality().hash(flagTypes),
-    const DeepCollectionEquality().hash(flags),
-    id,
-    const DeepCollectionEquality().hash(languages),
-    moderationAction,
-    originalModerationAction,
-    recommendedAction,
-    reviewQueueItemId,
-    severity,
-    status,
-    updatedAt,
-    user,
-  ]);
+  int get hashCode {
+    final _this = this as AppealItemResponse;
+    return Object.hashAll([
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.actions),
+      _this.aiTextSeverity,
+      _this.appealReason,
+      _this.appealReasonLanguage,
+      const DeepCollectionEquality().hash(_this.attachments),
+      _this.channelCid,
+      _this.configKey,
+      _this.createdAt,
+      _this.decisionReason,
+      _this.entityContent,
+      _this.entityId,
+      _this.entityType,
+      const DeepCollectionEquality().hash(_this.flagLabels),
+      const DeepCollectionEquality().hash(_this.flagTypes),
+      const DeepCollectionEquality().hash(_this.flags),
+      _this.id,
+      const DeepCollectionEquality().hash(_this.languages),
+      _this.moderationAction,
+      _this.originalModerationAction,
+      _this.recommendedAction,
+      _this.reviewQueueItemId,
+      _this.severity,
+      _this.status,
+      _this.updatedAt,
+      _this.user,
+    ]);
+  }
 
   @override
   String toString() {
-    return 'AppealItemResponse(actions: $actions, aiTextSeverity: $aiTextSeverity, appealReason: $appealReason, appealReasonLanguage: $appealReasonLanguage, attachments: $attachments, channelCid: $channelCid, configKey: $configKey, createdAt: $createdAt, decisionReason: $decisionReason, entityContent: $entityContent, entityId: $entityId, entityType: $entityType, flagLabels: $flagLabels, flagTypes: $flagTypes, flags: $flags, id: $id, languages: $languages, moderationAction: $moderationAction, originalModerationAction: $originalModerationAction, recommendedAction: $recommendedAction, reviewQueueItemId: $reviewQueueItemId, severity: $severity, status: $status, updatedAt: $updatedAt, user: $user)';
+    final _this = this as AppealItemResponse;
+    return 'AppealItemResponse(actions: ${_this.actions}, aiTextSeverity: ${_this.aiTextSeverity}, appealReason: ${_this.appealReason}, appealReasonLanguage: ${_this.appealReasonLanguage}, attachments: ${_this.attachments}, channelCid: ${_this.channelCid}, configKey: ${_this.configKey}, createdAt: ${_this.createdAt}, decisionReason: ${_this.decisionReason}, entityContent: ${_this.entityContent}, entityId: ${_this.entityId}, entityType: ${_this.entityType}, flagLabels: ${_this.flagLabels}, flagTypes: ${_this.flagTypes}, flags: ${_this.flags}, id: ${_this.id}, languages: ${_this.languages}, moderationAction: ${_this.moderationAction}, originalModerationAction: ${_this.originalModerationAction}, recommendedAction: ${_this.recommendedAction}, reviewQueueItemId: ${_this.reviewQueueItemId}, severity: ${_this.severity}, status: ${_this.status}, updatedAt: ${_this.updatedAt}, user: ${_this.user})';
   }
 }

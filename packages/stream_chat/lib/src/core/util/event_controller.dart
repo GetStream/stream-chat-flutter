@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:rxdart/rxdart.dart';
+
 import '../../ws/events/event.dart';
 
 /// A function that inspects an event and optionally resolves it into a

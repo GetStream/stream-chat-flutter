@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// A platform-adaptive dialog action button that renders appropriately based on

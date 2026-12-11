@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'message_state.dart';
@@ -9,6 +9,7 @@ part of 'message_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 MessageState _$MessageStateFromJson(Map<String, dynamic> json) {
   switch (json['runtimeType']) {
@@ -59,7 +60,7 @@ class $MessageStateCopyWith<$Res> {
 /// @nodoc
 @JsonSerializable()
 class MessageInitial implements MessageState {
-  const MessageInitial({final String? $type}) : $type = $type ?? 'initial';
+  const MessageInitial({String? $type}) : $type = $type ?? 'initial';
   factory MessageInitial.fromJson(Map<String, dynamic> json) => _$MessageInitialFromJson(json);
 
   @JsonKey(name: 'runtimeType')
@@ -101,7 +102,7 @@ class _$MessageInitialCopyWithImpl<$Res> implements $MessageInitialCopyWith<$Res
 /// @nodoc
 @JsonSerializable()
 class MessageOutgoing implements MessageState {
-  const MessageOutgoing({required this.state, final String? $type}) : $type = $type ?? 'outgoing';
+  const MessageOutgoing({required this.state, String? $type}) : $type = $type ?? 'outgoing';
   factory MessageOutgoing.fromJson(Map<String, dynamic> json) => _$MessageOutgoingFromJson(json);
 
   final OutgoingState state;
@@ -131,7 +132,9 @@ class MessageOutgoing implements MessageState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, state);
+  int get hashCode {
+    return Object.hash(runtimeType, state);
+  }
 
   @override
   String toString() {
@@ -186,7 +189,7 @@ class _$MessageOutgoingCopyWithImpl<$Res> implements $MessageOutgoingCopyWith<$R
 /// @nodoc
 @JsonSerializable()
 class MessageCompleted implements MessageState {
-  const MessageCompleted({required this.state, final String? $type}) : $type = $type ?? 'completed';
+  const MessageCompleted({required this.state, String? $type}) : $type = $type ?? 'completed';
   factory MessageCompleted.fromJson(Map<String, dynamic> json) => _$MessageCompletedFromJson(json);
 
   final CompletedState state;
@@ -216,7 +219,9 @@ class MessageCompleted implements MessageState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, state);
+  int get hashCode {
+    return Object.hash(runtimeType, state);
+  }
 
   @override
   String toString() {
@@ -271,7 +276,7 @@ class _$MessageCompletedCopyWithImpl<$Res> implements $MessageCompletedCopyWith<
 /// @nodoc
 @JsonSerializable()
 class MessageFailed implements MessageState {
-  const MessageFailed({required this.state, this.reason, final String? $type}) : $type = $type ?? 'failed';
+  const MessageFailed({required this.state, this.reason, String? $type}) : $type = $type ?? 'failed';
   factory MessageFailed.fromJson(Map<String, dynamic> json) => _$MessageFailedFromJson(json);
 
   final FailedState state;
@@ -302,11 +307,13 @@ class MessageFailed implements MessageState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    state,
-    const DeepCollectionEquality().hash(reason),
-  );
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      state,
+      const DeepCollectionEquality().hash(reason),
+    );
+  }
 
   @override
   String toString() {
@@ -411,7 +418,7 @@ class Sending implements OutgoingState {
   const Sending({
     this.skipPush = false,
     this.skipEnrichUrl = false,
-    final String? $type,
+    String? $type,
   }) : $type = $type ?? 'sending';
   factory Sending.fromJson(Map<String, dynamic> json) => _$SendingFromJson(json);
 
@@ -445,7 +452,9 @@ class Sending implements OutgoingState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  int get hashCode {
+    return Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  }
 
   @override
   String toString() {
@@ -492,7 +501,7 @@ class Updating implements OutgoingState {
   const Updating({
     this.skipPush = false,
     this.skipEnrichUrl = false,
-    final String? $type,
+    String? $type,
   }) : $type = $type ?? 'updating';
   factory Updating.fromJson(Map<String, dynamic> json) => _$UpdatingFromJson(json);
 
@@ -526,7 +535,9 @@ class Updating implements OutgoingState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  int get hashCode {
+    return Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  }
 
   @override
   String toString() {
@@ -571,10 +582,10 @@ class _$UpdatingCopyWithImpl<$Res> implements $UpdatingCopyWith<$Res> {
 @JsonSerializable()
 class PartialUpdating implements OutgoingState {
   const PartialUpdating({
-    final Map<String, Object?>? set,
-    final List<String>? unset,
+    Map<String, Object?>? set,
+    List<String>? unset,
     this.skipEnrichUrl = false,
-    final String? $type,
+    String? $type,
   }) : _set = set,
        _unset = unset,
        $type = $type ?? 'partialUpdating';
@@ -621,19 +632,21 @@ class PartialUpdating implements OutgoingState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PartialUpdating &&
-            const DeepCollectionEquality().equals(other._set, _set) &&
-            const DeepCollectionEquality().equals(other._unset, _unset) &&
+            const DeepCollectionEquality().equals(other.set, _set) &&
+            const DeepCollectionEquality().equals(other.unset, _unset) &&
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(_set),
-    const DeepCollectionEquality().hash(_unset),
-    skipEnrichUrl,
-  );
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_set),
+      const DeepCollectionEquality().hash(_unset),
+      skipEnrichUrl,
+    );
+  }
 
   @override
   String toString() {
@@ -694,7 +707,7 @@ class _$PartialUpdatingCopyWithImpl<$Res> implements $PartialUpdatingCopyWith<$R
 class Deleting implements OutgoingState {
   const Deleting({
     this.scope = MessageDeleteScope.softDeleteForAll,
-    final String? $type,
+    String? $type,
   }) : $type = $type ?? 'deleting';
   factory Deleting.fromJson(Map<String, dynamic> json) => _$DeletingFromJson(json);
 
@@ -725,7 +738,9 @@ class Deleting implements OutgoingState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, scope);
+  int get hashCode {
+    return Object.hash(runtimeType, scope);
+  }
 
   @override
   String toString() {
@@ -821,7 +836,7 @@ class $CompletedStateCopyWith<$Res> {
 /// @nodoc
 @JsonSerializable()
 class Sent implements CompletedState {
-  const Sent({final String? $type}) : $type = $type ?? 'sent';
+  const Sent({String? $type}) : $type = $type ?? 'sent';
   factory Sent.fromJson(Map<String, dynamic> json) => _$SentFromJson(json);
 
   @JsonKey(name: 'runtimeType')
@@ -863,7 +878,7 @@ class _$SentCopyWithImpl<$Res> implements $SentCopyWith<$Res> {
 /// @nodoc
 @JsonSerializable()
 class Updated implements CompletedState {
-  const Updated({final String? $type}) : $type = $type ?? 'updated';
+  const Updated({String? $type}) : $type = $type ?? 'updated';
   factory Updated.fromJson(Map<String, dynamic> json) => _$UpdatedFromJson(json);
 
   @JsonKey(name: 'runtimeType')
@@ -907,7 +922,7 @@ class _$UpdatedCopyWithImpl<$Res> implements $UpdatedCopyWith<$Res> {
 class Deleted implements CompletedState {
   const Deleted({
     this.scope = MessageDeleteScope.softDeleteForAll,
-    final String? $type,
+    String? $type,
   }) : $type = $type ?? 'deleted';
   factory Deleted.fromJson(Map<String, dynamic> json) => _$DeletedFromJson(json);
 
@@ -938,7 +953,9 @@ class Deleted implements CompletedState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, scope);
+  int get hashCode {
+    return Object.hash(runtimeType, scope);
+  }
 
   @override
   String toString() {
@@ -1039,7 +1056,7 @@ class SendingFailed implements FailedState {
   const SendingFailed({
     this.skipPush = false,
     this.skipEnrichUrl = false,
-    final String? $type,
+    String? $type,
   }) : $type = $type ?? 'sendingFailed';
   factory SendingFailed.fromJson(Map<String, dynamic> json) => _$SendingFailedFromJson(json);
 
@@ -1073,7 +1090,9 @@ class SendingFailed implements FailedState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  int get hashCode {
+    return Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  }
 
   @override
   String toString() {
@@ -1123,7 +1142,7 @@ class UpdatingFailed implements FailedState {
   const UpdatingFailed({
     this.skipPush = false,
     this.skipEnrichUrl = false,
-    final String? $type,
+    String? $type,
   }) : $type = $type ?? 'updatingFailed';
   factory UpdatingFailed.fromJson(Map<String, dynamic> json) => _$UpdatingFailedFromJson(json);
 
@@ -1158,7 +1177,9 @@ class UpdatingFailed implements FailedState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  int get hashCode {
+    return Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  }
 
   @override
   String toString() {
@@ -1206,10 +1227,10 @@ class _$UpdatingFailedCopyWithImpl<$Res> implements $UpdatingFailedCopyWith<$Res
 @JsonSerializable()
 class PartialUpdatingFailed implements FailedState {
   const PartialUpdatingFailed({
-    final Map<String, Object?>? set,
-    final List<String>? unset,
+    Map<String, Object?>? set,
+    List<String>? unset,
     this.skipEnrichUrl = false,
-    final String? $type,
+    String? $type,
   }) : _set = set,
        _unset = unset,
        $type = $type ?? 'partialUpdatingFailed';
@@ -1259,19 +1280,21 @@ class PartialUpdatingFailed implements FailedState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PartialUpdatingFailed &&
-            const DeepCollectionEquality().equals(other._set, _set) &&
-            const DeepCollectionEquality().equals(other._unset, _unset) &&
+            const DeepCollectionEquality().equals(other.set, _set) &&
+            const DeepCollectionEquality().equals(other.unset, _unset) &&
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(_set),
-    const DeepCollectionEquality().hash(_unset),
-    skipEnrichUrl,
-  );
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_set),
+      const DeepCollectionEquality().hash(_unset),
+      skipEnrichUrl,
+    );
+  }
 
   @override
   String toString() {
@@ -1332,7 +1355,7 @@ class _$PartialUpdatingFailedCopyWithImpl<$Res> implements $PartialUpdatingFaile
 class DeletingFailed implements FailedState {
   const DeletingFailed({
     this.scope = MessageDeleteScope.softDeleteForAll,
-    final String? $type,
+    String? $type,
   }) : $type = $type ?? 'deletingFailed';
   factory DeletingFailed.fromJson(Map<String, dynamic> json) => _$DeletingFailedFromJson(json);
 
@@ -1364,7 +1387,9 @@ class DeletingFailed implements FailedState {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, scope);
+  int get hashCode {
+    return Object.hash(runtimeType, scope);
+  }
 
   @override
   String toString() {

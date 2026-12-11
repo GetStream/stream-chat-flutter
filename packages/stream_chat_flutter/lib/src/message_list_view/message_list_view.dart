@@ -48,12 +48,11 @@ enum SpacingType {
 ///
 /// Use [DefaultStreamMessageItem] to build the default UI, optionally modifying
 /// the props via [StreamMessageItemProps.copyWith] first.
-typedef StreamMessageItemBuilder =
-    Widget Function(
-      BuildContext context,
-      Message message,
-      StreamMessageItemProps defaultProps,
-    );
+typedef StreamMessageItemBuilder = Widget Function(
+  BuildContext context,
+  Message message,
+  StreamMessageItemProps defaultProps,
+);
 
 /// {@template streamMessageListView}
 /// ![screenshot](https://raw.githubusercontent.com/GetStream/stream-chat-flutter/master/packages/stream_chat_flutter/screenshots/message_listview.png)

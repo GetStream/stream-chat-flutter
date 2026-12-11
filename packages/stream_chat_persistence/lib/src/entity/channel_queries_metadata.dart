@@ -1,5 +1,6 @@
 // coverage:ignore-file
 import 'package:drift/drift.dart';
+
 import '../converter/converter.dart';
 
 /// Represents a [ChannelQueriesMetadata] table in `DriftChatDatabase`.

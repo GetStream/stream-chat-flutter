@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'message_moderation_result.dart';
@@ -9,60 +9,60 @@ part of 'message_moderation_result.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MessageModerationResult {
-  String get action;
-  ModerationResponse? get aiModerationResponse;
-  String? get blockedWord;
-  String? get blocklistName;
-  DateTime get createdAt;
-  String get messageId;
-  String? get moderatedBy;
-  Thresholds? get moderationThresholds;
-  DateTime get updatedAt;
-  bool get userBadKarma;
-  double get userKarma;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as MessageModerationResult;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MessageModerationResult &&
-            (identical(other.action, action) || other.action == action) &&
-            (identical(other.aiModerationResponse, aiModerationResponse) ||
-                other.aiModerationResponse == aiModerationResponse) &&
-            (identical(other.blockedWord, blockedWord) || other.blockedWord == blockedWord) &&
-            (identical(other.blocklistName, blocklistName) || other.blocklistName == blocklistName) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.moderatedBy, moderatedBy) || other.moderatedBy == moderatedBy) &&
-            (identical(other.moderationThresholds, moderationThresholds) ||
-                other.moderationThresholds == moderationThresholds) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt) &&
-            (identical(other.userBadKarma, userBadKarma) || other.userBadKarma == userBadKarma) &&
-            (identical(other.userKarma, userKarma) || other.userKarma == userKarma));
+            (identical(other.action, _this.action) || other.action == _this.action) &&
+            (identical(
+                  other.aiModerationResponse,
+                  _this.aiModerationResponse,
+                ) ||
+                other.aiModerationResponse == _this.aiModerationResponse) &&
+            (identical(other.blockedWord, _this.blockedWord) || other.blockedWord == _this.blockedWord) &&
+            (identical(other.blocklistName, _this.blocklistName) || other.blocklistName == _this.blocklistName) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.moderatedBy, _this.moderatedBy) || other.moderatedBy == _this.moderatedBy) &&
+            (identical(
+                  other.moderationThresholds,
+                  _this.moderationThresholds,
+                ) ||
+                other.moderationThresholds == _this.moderationThresholds) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt) &&
+            (identical(other.userBadKarma, _this.userBadKarma) || other.userBadKarma == _this.userBadKarma) &&
+            (identical(other.userKarma, _this.userKarma) || other.userKarma == _this.userKarma));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    action,
-    aiModerationResponse,
-    blockedWord,
-    blocklistName,
-    createdAt,
-    messageId,
-    moderatedBy,
-    moderationThresholds,
-    updatedAt,
-    userBadKarma,
-    userKarma,
-  );
+  int get hashCode {
+    final _this = this as MessageModerationResult;
+    return Object.hash(
+      runtimeType,
+      _this.action,
+      _this.aiModerationResponse,
+      _this.blockedWord,
+      _this.blocklistName,
+      _this.createdAt,
+      _this.messageId,
+      _this.moderatedBy,
+      _this.moderationThresholds,
+      _this.updatedAt,
+      _this.userBadKarma,
+      _this.userKarma,
+    );
+  }
 
   @override
   String toString() {
-    return 'MessageModerationResult(action: $action, aiModerationResponse: $aiModerationResponse, blockedWord: $blockedWord, blocklistName: $blocklistName, createdAt: $createdAt, messageId: $messageId, moderatedBy: $moderatedBy, moderationThresholds: $moderationThresholds, updatedAt: $updatedAt, userBadKarma: $userBadKarma, userKarma: $userKarma)';
+    final _this = this as MessageModerationResult;
+    return 'MessageModerationResult(action: ${_this.action}, aiModerationResponse: ${_this.aiModerationResponse}, blockedWord: ${_this.blockedWord}, blocklistName: ${_this.blocklistName}, createdAt: ${_this.createdAt}, messageId: ${_this.messageId}, moderatedBy: ${_this.moderatedBy}, moderationThresholds: ${_this.moderationThresholds}, updatedAt: ${_this.updatedAt}, userBadKarma: ${_this.userBadKarma}, userKarma: ${_this.userKarma})';
   }
 }

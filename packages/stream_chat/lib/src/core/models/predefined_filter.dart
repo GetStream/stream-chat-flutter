@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+
 import 'channel_state.dart';
 
 part 'predefined_filter.g.dart';

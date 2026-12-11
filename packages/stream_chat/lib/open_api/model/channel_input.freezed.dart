@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'channel_input.dart';
@@ -9,72 +9,74 @@ part of 'channel_input.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelInput {
-  bool? get autoTranslationEnabled;
-  String? get autoTranslationLanguage;
-  ChannelConfigOverrides? get configOverrides;
-  UserRequest? get createdBy;
-  String? get createdById;
-  Map<String, Object?>? get custom;
-  bool? get disabled;
-  List<String>? get filterTags;
-  bool? get frozen;
-  List<ChannelMemberRequest>? get invites;
-  List<ChannelMemberRequest>? get members;
-  String? get team;
-  String? get truncatedById;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as ChannelInput;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ChannelInput &&
-            (identical(other.autoTranslationEnabled, autoTranslationEnabled) ||
-                other.autoTranslationEnabled == autoTranslationEnabled) &&
+            (identical(
+                  other.autoTranslationEnabled,
+                  _this.autoTranslationEnabled,
+                ) ||
+                other.autoTranslationEnabled == _this.autoTranslationEnabled) &&
             (identical(
                   other.autoTranslationLanguage,
-                  autoTranslationLanguage,
+                  _this.autoTranslationLanguage,
                 ) ||
-                other.autoTranslationLanguage == autoTranslationLanguage) &&
-            (identical(other.configOverrides, configOverrides) || other.configOverrides == configOverrides) &&
-            (identical(other.createdBy, createdBy) || other.createdBy == createdBy) &&
-            (identical(other.createdById, createdById) || other.createdById == createdById) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.disabled, disabled) || other.disabled == disabled) &&
+                other.autoTranslationLanguage == _this.autoTranslationLanguage) &&
+            (identical(other.configOverrides, _this.configOverrides) ||
+                other.configOverrides == _this.configOverrides) &&
+            (identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy) &&
+            (identical(other.createdById, _this.createdById) || other.createdById == _this.createdById) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.disabled, _this.disabled) || other.disabled == _this.disabled) &&
             const DeepCollectionEquality().equals(
               other.filterTags,
-              filterTags,
+              _this.filterTags,
             ) &&
-            (identical(other.frozen, frozen) || other.frozen == frozen) &&
-            const DeepCollectionEquality().equals(other.invites, invites) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.team, team) || other.team == team) &&
-            (identical(other.truncatedById, truncatedById) || other.truncatedById == truncatedById));
+            (identical(other.frozen, _this.frozen) || other.frozen == _this.frozen) &&
+            const DeepCollectionEquality().equals(
+              other.invites,
+              _this.invites,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.team, _this.team) || other.team == _this.team) &&
+            (identical(other.truncatedById, _this.truncatedById) || other.truncatedById == _this.truncatedById));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    autoTranslationEnabled,
-    autoTranslationLanguage,
-    configOverrides,
-    createdBy,
-    createdById,
-    const DeepCollectionEquality().hash(custom),
-    disabled,
-    const DeepCollectionEquality().hash(filterTags),
-    frozen,
-    const DeepCollectionEquality().hash(invites),
-    const DeepCollectionEquality().hash(members),
-    team,
-    truncatedById,
-  );
+  int get hashCode {
+    final _this = this as ChannelInput;
+    return Object.hash(
+      runtimeType,
+      _this.autoTranslationEnabled,
+      _this.autoTranslationLanguage,
+      _this.configOverrides,
+      _this.createdBy,
+      _this.createdById,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.disabled,
+      const DeepCollectionEquality().hash(_this.filterTags),
+      _this.frozen,
+      const DeepCollectionEquality().hash(_this.invites),
+      const DeepCollectionEquality().hash(_this.members),
+      _this.team,
+      _this.truncatedById,
+    );
+  }
 
   @override
   String toString() {
-    return 'ChannelInput(autoTranslationEnabled: $autoTranslationEnabled, autoTranslationLanguage: $autoTranslationLanguage, configOverrides: $configOverrides, createdBy: $createdBy, createdById: $createdById, custom: $custom, disabled: $disabled, filterTags: $filterTags, frozen: $frozen, invites: $invites, members: $members, team: $team, truncatedById: $truncatedById)';
+    final _this = this as ChannelInput;
+    return 'ChannelInput(autoTranslationEnabled: ${_this.autoTranslationEnabled}, autoTranslationLanguage: ${_this.autoTranslationLanguage}, configOverrides: ${_this.configOverrides}, createdBy: ${_this.createdBy}, createdById: ${_this.createdById}, custom: ${_this.custom}, disabled: ${_this.disabled}, filterTags: ${_this.filterTags}, frozen: ${_this.frozen}, invites: ${_this.invites}, members: ${_this.members}, team: ${_this.team}, truncatedById: ${_this.truncatedById})';
   }
 }

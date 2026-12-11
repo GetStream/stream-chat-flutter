@@ -18,10 +18,8 @@ class DeleteChannelResponse with _$DeleteChannelResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The deleted channel.
-  @override
   final ChannelModel? channel;
 }

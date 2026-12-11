@@ -1,4 +1,5 @@
 import 'package:stream_chat/stream_chat.dart';
+
 import 'stream_thread_list_controller.dart';
 
 /// Contains handlers that are called from [StreamThreadListController] for

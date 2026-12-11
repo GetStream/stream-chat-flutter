@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:stream_core/stream_core.dart' show LocationCoordinate;
+
 import 'channel_model.dart';
 import 'message.dart';
 
@@ -38,47 +39,36 @@ class Location with _$Location {
   /// The channel CID where the message exists.
   ///
   /// Only set on a location that has been received, not on one built locally.
-  @override
   final String? channelCid;
 
   /// The channel where the message exists.
-  @override
   final ChannelModel? channel;
 
   /// The ID of the message that contains the shared location.
-  @override
   final String? messageId;
 
   /// The message that contains the shared location.
-  @override
   final Message? message;
 
   /// The ID of the user who shared the location.
-  @override
   final String? userId;
 
   /// The latitude of the shared location.
-  @override
   final double latitude;
 
   /// The longitude of the shared location.
-  @override
   final double longitude;
 
   /// The ID of the device that shared the location.
-  @override
   final String? createdByDeviceId;
 
   /// The date at which the shared location will end.
-  @override
   final DateTime? endAt;
 
   /// The date at which the location was shared.
-  @override
   final DateTime createdAt;
 
   /// The date at which the location was last updated.
-  @override
   final DateTime updatedAt;
 
   /// Whether this is a live location whose [endAt] is still in the future.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import 'better_stream_builder.dart';
 import 'stream_channel.dart';
 import 'typedef.dart';

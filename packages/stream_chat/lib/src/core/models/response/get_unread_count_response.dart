@@ -27,33 +27,26 @@ class GetUnreadCountResponse with _$GetUnreadCountResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The number of unread messages across all of the user's channels.
-  @override
   final int totalUnreadCount;
 
   /// The number of threads with unread replies.
-  @override
   final int totalUnreadThreadsCount;
 
   /// The number of unread messages in each of the user's teams, keyed by team.
   ///
   /// Null when the counts are not broken down by team. Otherwise each of the
   /// user's teams has an entry, `0` when nothing in it is unread.
-  @override
   final Map<String, int>? totalUnreadCountByTeam;
 
   /// The channels that have unread messages.
-  @override
   final List<UnreadCountsChannel> channels;
 
   /// The channel types that have unread messages.
-  @override
   final List<UnreadCountsChannelType> channelType;
 
   /// The threads that have unread replies.
-  @override
   final List<UnreadCountsThread> threads;
 }

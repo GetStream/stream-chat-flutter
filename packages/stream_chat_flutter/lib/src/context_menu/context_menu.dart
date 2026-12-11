@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../stream_chat_flutter.dart';
 
 const double _kContextMenuScreenPadding = 8;
@@ -7,11 +8,10 @@ const double _kContextMenuScreenPadding = 8;
 ///
 /// This builder can be used to customize the appearance of the menu
 /// container by wrapping [menuItems] in additional UI elements.
-typedef ContextMenuContainerBuilder =
-    Widget Function(
-      BuildContext context,
-      List<Widget> menuItems,
-    );
+typedef ContextMenuContainerBuilder = Widget Function(
+  BuildContext context,
+  List<Widget> menuItems,
+);
 
 /// A widget that displays a context menu anchored to a specific [Offset].
 ///

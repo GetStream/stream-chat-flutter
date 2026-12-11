@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'reaction_group_user_response.dart';
@@ -9,29 +9,31 @@ part of 'reaction_group_user_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ReactionGroupUserResponse {
-  DateTime get createdAt;
-  UserResponse? get user;
-  String get userId;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as ReactionGroupUserResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ReactionGroupUserResponse &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.userId, userId) || other.userId == userId));
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.userId, _this.userId) || other.userId == _this.userId));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, createdAt, user, userId);
+  int get hashCode {
+    final _this = this as ReactionGroupUserResponse;
+    return Object.hash(runtimeType, _this.createdAt, _this.user, _this.userId);
+  }
 
   @override
   String toString() {
-    return 'ReactionGroupUserResponse(createdAt: $createdAt, user: $user, userId: $userId)';
+    final _this = this as ReactionGroupUserResponse;
+    return 'ReactionGroupUserResponse(createdAt: ${_this.createdAt}, user: ${_this.user}, userId: ${_this.userId})';
   }
 }

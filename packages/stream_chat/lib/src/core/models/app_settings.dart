@@ -28,22 +28,17 @@ class AppSettings with _$AppSettings {
   });
 
   /// The display name of the application.
-  @override
   final String name;
 
   /// The upload rules applied to non-image attachments.
-  @override
   final UploadConfig fileUploadConfig;
 
   /// The upload rules applied to image attachments.
-  @override
   final UploadConfig imageUploadConfig;
 
   /// Whether automatic message translation is enabled for the app.
-  @override
   final bool autoTranslationEnabled;
 
   /// Whether asynchronous URL enrichment is enabled for the app.
-  @override
   final bool asyncUrlEnrichEnabled;
 }

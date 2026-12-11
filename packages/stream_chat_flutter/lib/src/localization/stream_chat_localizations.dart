@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+
 import 'translations.dart' show Translations;
 
 /// Defines the localized resource values used by the StreamChatFlutter widgets.

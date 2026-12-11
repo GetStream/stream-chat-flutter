@@ -18,18 +18,14 @@ class BlockUserResponse with _$BlockUserResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The id of the user who placed the block.
-  @override
   final String blockedByUserId;
 
   /// The id of the blocked user.
-  @override
   final String blockedUserId;
 
   /// The time the block was placed.
-  @override
   final DateTime createdAt;
 }

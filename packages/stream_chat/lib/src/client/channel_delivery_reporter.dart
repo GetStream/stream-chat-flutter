@@ -17,10 +17,9 @@ import 'channel/channel.dart';
 /// See also:
 ///
 ///  * [StreamChatClient.markChannelsDelivered], which matches this signature.
-typedef MarkChannelsDelivered =
-    Future<Result<void>> Function(
-      Iterable<MessageDelivery> deliveries,
-    );
+typedef MarkChannelsDelivered = Future<Result<void>> Function(
+  Iterable<MessageDelivery> deliveries,
+);
 
 /// Manages the delivery reporting for channel messages.
 ///

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:stream_chat/stream_chat.dart';
+
 import 'paged_value_notifier.dart';
 
 /// The default channel page limit to load.

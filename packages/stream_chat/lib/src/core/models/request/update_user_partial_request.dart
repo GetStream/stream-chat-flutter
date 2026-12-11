@@ -20,14 +20,11 @@ class UpdateUserPartialRequest with _$UpdateUserPartialRequest {
   });
 
   /// The id of the user to update.
-  @override
   final String id;
 
   /// The fields to set, keyed by name.
-  @override
   final Map<String, Object?>? set;
 
   /// The names of the fields to remove.
-  @override
   final List<String>? unset;
 }

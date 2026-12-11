@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'action.dart';
@@ -9,16 +9,11 @@ part of 'action.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Action {
-  String get name;
-  String get style;
-  String get text;
-  String get type;
-  String? get value;
-
   /// Create a copy of Action
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,22 +22,34 @@ mixin _$Action {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as Action;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is Action &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.style, style) || other.style == style) &&
-            (identical(other.text, text) || other.text == text) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.value, value) || other.value == value));
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.style, _this.style) || other.style == _this.style) &&
+            (identical(other.text, _this.text) || other.text == _this.text) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.value, _this.value) || other.value == _this.value));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, style, text, type, value);
+  int get hashCode {
+    final _this = this as Action;
+    return Object.hash(
+      runtimeType,
+      _this.name,
+      _this.style,
+      _this.text,
+      _this.type,
+      _this.value,
+    );
+  }
 
   @override
   String toString() {
-    return 'Action(name: $name, style: $style, text: $text, type: $type, value: $value)';
+    final _this = this as Action;
+    return 'Action(name: ${_this.name}, style: ${_this.style}, text: ${_this.text}, type: ${_this.type}, value: ${_this.value})';
   }
 }
 
@@ -50,7 +57,13 @@ mixin _$Action {
 abstract mixin class $ActionCopyWith<$Res> {
   factory $ActionCopyWith(Action value, $Res Function(Action) _then) = _$ActionCopyWithImpl;
   @useResult
-  $Res call({String name, String style, String text, String type, String? value});
+  $Res call({
+    String name,
+    String style,
+    String text,
+    String type,
+    String? value,
+  });
 }
 
 /// @nodoc

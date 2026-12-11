@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_banned_users_payload.dart';
@@ -9,58 +9,61 @@ part of 'query_banned_users_payload.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryBannedUsersPayload {
-  DateTime? get createdAtAfter;
-  DateTime? get createdAtAfterOrEqual;
-  DateTime? get createdAtBefore;
-  DateTime? get createdAtBeforeOrEqual;
-  bool? get excludeExpiredBans;
-  Map<String, Object?> get filterConditions;
-  int? get limit;
-  int? get offset;
-  List<SortParamRequest>? get sort;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as QueryBannedUsersPayload;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryBannedUsersPayload &&
-            (identical(other.createdAtAfter, createdAtAfter) || other.createdAtAfter == createdAtAfter) &&
-            (identical(other.createdAtAfterOrEqual, createdAtAfterOrEqual) ||
-                other.createdAtAfterOrEqual == createdAtAfterOrEqual) &&
-            (identical(other.createdAtBefore, createdAtBefore) || other.createdAtBefore == createdAtBefore) &&
-            (identical(other.createdAtBeforeOrEqual, createdAtBeforeOrEqual) ||
-                other.createdAtBeforeOrEqual == createdAtBeforeOrEqual) &&
-            (identical(other.excludeExpiredBans, excludeExpiredBans) ||
-                other.excludeExpiredBans == excludeExpiredBans) &&
+            (identical(other.createdAtAfter, _this.createdAtAfter) || other.createdAtAfter == _this.createdAtAfter) &&
+            (identical(
+                  other.createdAtAfterOrEqual,
+                  _this.createdAtAfterOrEqual,
+                ) ||
+                other.createdAtAfterOrEqual == _this.createdAtAfterOrEqual) &&
+            (identical(other.createdAtBefore, _this.createdAtBefore) ||
+                other.createdAtBefore == _this.createdAtBefore) &&
+            (identical(
+                  other.createdAtBeforeOrEqual,
+                  _this.createdAtBeforeOrEqual,
+                ) ||
+                other.createdAtBeforeOrEqual == _this.createdAtBeforeOrEqual) &&
+            (identical(other.excludeExpiredBans, _this.excludeExpiredBans) ||
+                other.excludeExpiredBans == _this.excludeExpiredBans) &&
             const DeepCollectionEquality().equals(
               other.filterConditions,
-              filterConditions,
+              _this.filterConditions,
             ) &&
-            (identical(other.limit, limit) || other.limit == limit) &&
-            (identical(other.offset, offset) || other.offset == offset) &&
-            const DeepCollectionEquality().equals(other.sort, sort));
+            (identical(other.limit, _this.limit) || other.limit == _this.limit) &&
+            (identical(other.offset, _this.offset) || other.offset == _this.offset) &&
+            const DeepCollectionEquality().equals(other.sort, _this.sort));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    createdAtAfter,
-    createdAtAfterOrEqual,
-    createdAtBefore,
-    createdAtBeforeOrEqual,
-    excludeExpiredBans,
-    const DeepCollectionEquality().hash(filterConditions),
-    limit,
-    offset,
-    const DeepCollectionEquality().hash(sort),
-  );
+  int get hashCode {
+    final _this = this as QueryBannedUsersPayload;
+    return Object.hash(
+      runtimeType,
+      _this.createdAtAfter,
+      _this.createdAtAfterOrEqual,
+      _this.createdAtBefore,
+      _this.createdAtBeforeOrEqual,
+      _this.excludeExpiredBans,
+      const DeepCollectionEquality().hash(_this.filterConditions),
+      _this.limit,
+      _this.offset,
+      const DeepCollectionEquality().hash(_this.sort),
+    );
+  }
 
   @override
   String toString() {
-    return 'QueryBannedUsersPayload(createdAtAfter: $createdAtAfter, createdAtAfterOrEqual: $createdAtAfterOrEqual, createdAtBefore: $createdAtBefore, createdAtBeforeOrEqual: $createdAtBeforeOrEqual, excludeExpiredBans: $excludeExpiredBans, filterConditions: $filterConditions, limit: $limit, offset: $offset, sort: $sort)';
+    final _this = this as QueryBannedUsersPayload;
+    return 'QueryBannedUsersPayload(createdAtAfter: ${_this.createdAtAfter}, createdAtAfterOrEqual: ${_this.createdAtAfterOrEqual}, createdAtBefore: ${_this.createdAtBefore}, createdAtBeforeOrEqual: ${_this.createdAtBeforeOrEqual}, excludeExpiredBans: ${_this.excludeExpiredBans}, filterConditions: ${_this.filterConditions}, limit: ${_this.limit}, offset: ${_this.offset}, sort: ${_this.sort})';
   }
 }

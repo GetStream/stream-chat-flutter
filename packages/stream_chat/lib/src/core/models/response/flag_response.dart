@@ -12,13 +12,11 @@ class FlagResponse with _$FlagResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// Identifies the flagged item in the review queue.
   ///
   /// Moderator-facing review actions are addressed to this id rather than to
   /// the message or user that was flagged.
-  @override
   final String itemId;
 }
