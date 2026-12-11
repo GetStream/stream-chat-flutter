@@ -1,5 +1,7 @@
 // ignore_for_file: cascade_invocations
 
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -351,7 +353,7 @@ void main() {
       controller.lockRecord();
 
       recorderStateController.add(RecordState.pause);
-      await pumpEventQueue();
+      await _untilStopped(controller);
 
       expect(controller.value, isA<RecordStateStopped>());
       verify(() => mockRecorder.stop()).called(1);
@@ -361,7 +363,7 @@ void main() {
       await controller.startRecord();
 
       recorderStateController.add(RecordState.pause);
-      await pumpEventQueue();
+      await _untilStopped(controller);
 
       expect(controller.value, isA<RecordStateStopped>());
     });
@@ -435,4 +437,20 @@ void main() {
       expect(recordingState.waveform, isNotEmpty);
     });
   });
+}
+
+// Stopping reads the recording from disk, which pumping the event queue does
+// not wait for.
+Future<void> _untilStopped(StreamAudioRecorderController controller) {
+  if (controller.value is RecordStateStopped) return Future.value();
+
+  final stopped = Completer<void>();
+  void listener() {
+    if (controller.value is! RecordStateStopped) return;
+    controller.removeListener(listener);
+    stopped.complete();
+  }
+
+  controller.addListener(listener);
+  return stopped.future;
 }
