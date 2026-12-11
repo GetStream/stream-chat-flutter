@@ -55,6 +55,7 @@ class ReactionDetailSheet extends StatefulWidget {
 
     return showModalBottomSheet<MessageAction>(
       context: context,
+      barrierColor: colorScheme.backgroundScrim,
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,

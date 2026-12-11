@@ -9,6 +9,7 @@
 
 🔄 Changed
 
+- The reaction details sheet, `showConfirmationBottomSheet`, `showInfoBottomSheet`, the composer's error sheet and the poll dialogs dim the screen behind them with `StreamColorScheme.backgroundScrim`, like the SDK's other modals, rather than with the framework's default barrier color.
 - The default channel error state keys its copy off the failure kind rather than a transport enum, so "slow connection" now covers every timeout and "no internet" covers every other failure to reach the server.
 - `StreamUserAvatar` shows its placeholder icon for a user with no name, instead of initials taken from their id.
 - A `StreamChatLocalizations` or `AccessibilityTranslations` subclass now shows US English for any string it does not override.

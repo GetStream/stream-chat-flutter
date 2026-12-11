@@ -1785,6 +1785,7 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
     if (!mounted) return;
     showModalBottomSheet(
       backgroundColor: context.streamColorScheme.backgroundElevation1,
+      barrierColor: context.streamColorScheme.backgroundScrim,
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(

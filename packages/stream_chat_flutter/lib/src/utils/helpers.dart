@@ -65,6 +65,7 @@ Future<bool?> showConfirmationBottomSheet(
   final textTheme = context.streamTextTheme;
   return showModalBottomSheet(
     backgroundColor: colorScheme.backgroundElevation1,
+    barrierColor: colorScheme.backgroundScrim,
     context: context,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.only(
@@ -148,6 +149,7 @@ Future<bool?> showInfoBottomSheet(
   final textTheme = context.streamTextTheme;
   return showModalBottomSheet(
     backgroundColor: colorScheme.backgroundElevation1,
+    barrierColor: colorScheme.backgroundScrim,
     context: context,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.only(

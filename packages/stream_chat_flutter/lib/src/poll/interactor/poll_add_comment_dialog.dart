@@ -18,6 +18,7 @@ Future<String?> showPollAddCommentDialog({
   String initialValue = '',
 }) => showDialog<String?>(
   context: context,
+  barrierColor: context.streamColorScheme.backgroundScrim,
   barrierDismissible: false,
   builder: (_) => PollAddCommentDialog(
     initialValue: initialValue,

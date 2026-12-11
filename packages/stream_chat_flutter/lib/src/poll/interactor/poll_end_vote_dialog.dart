@@ -14,6 +14,7 @@ Future<bool?> showPollEndVoteDialog({
 }) {
   return showDialog<bool?>(
     context: context,
+    barrierColor: context.streamColorScheme.backgroundScrim,
     builder: (_) => const PollEndVoteDialog(),
   );
 }

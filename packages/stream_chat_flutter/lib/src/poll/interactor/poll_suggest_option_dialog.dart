@@ -19,6 +19,7 @@ Future<String?> showPollSuggestOptionDialog({
   String initialOption = '',
 }) => showDialog<String?>(
   context: context,
+  barrierColor: context.streamColorScheme.backgroundScrim,
   barrierDismissible: false,
   builder: (_) => PollSuggestOptionDialog(
     initialOption: initialOption,
