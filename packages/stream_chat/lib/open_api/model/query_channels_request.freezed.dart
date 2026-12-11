@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_channels_request.dart';
@@ -9,90 +9,81 @@ part of 'query_channels_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryChannelsRequest {
-  Map<String, Object?>? get filterConditions;
-  Map<String, Object?>? get filterValues;
-  bool? get includeActiveMemberCount;
-  bool? get includeScheduledMessages;
-  int? get limit;
-  List<String>? get memberCustomInclude;
-  int? get memberLimit;
-  int? get messageLimit;
-  int? get offset;
-  String? get predefinedFilter;
-  bool? get presence;
-  List<SortParamRequest>? get sort;
-  Map<String, Object?>? get sortValues;
-  bool? get state;
-  bool? get watch;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as QueryChannelsRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryChannelsRequest &&
             const DeepCollectionEquality().equals(
               other.filterConditions,
-              filterConditions,
+              _this.filterConditions,
             ) &&
             const DeepCollectionEquality().equals(
               other.filterValues,
-              filterValues,
+              _this.filterValues,
             ) &&
             (identical(
                   other.includeActiveMemberCount,
-                  includeActiveMemberCount,
+                  _this.includeActiveMemberCount,
                 ) ||
-                other.includeActiveMemberCount == includeActiveMemberCount) &&
+                other.includeActiveMemberCount == _this.includeActiveMemberCount) &&
             (identical(
                   other.includeScheduledMessages,
-                  includeScheduledMessages,
+                  _this.includeScheduledMessages,
                 ) ||
-                other.includeScheduledMessages == includeScheduledMessages) &&
-            (identical(other.limit, limit) || other.limit == limit) &&
+                other.includeScheduledMessages == _this.includeScheduledMessages) &&
+            (identical(other.limit, _this.limit) || other.limit == _this.limit) &&
             const DeepCollectionEquality().equals(
               other.memberCustomInclude,
-              memberCustomInclude,
+              _this.memberCustomInclude,
             ) &&
-            (identical(other.memberLimit, memberLimit) || other.memberLimit == memberLimit) &&
-            (identical(other.messageLimit, messageLimit) || other.messageLimit == messageLimit) &&
-            (identical(other.offset, offset) || other.offset == offset) &&
-            (identical(other.predefinedFilter, predefinedFilter) || other.predefinedFilter == predefinedFilter) &&
-            (identical(other.presence, presence) || other.presence == presence) &&
-            const DeepCollectionEquality().equals(other.sort, sort) &&
+            (identical(other.memberLimit, _this.memberLimit) || other.memberLimit == _this.memberLimit) &&
+            (identical(other.messageLimit, _this.messageLimit) || other.messageLimit == _this.messageLimit) &&
+            (identical(other.offset, _this.offset) || other.offset == _this.offset) &&
+            (identical(other.predefinedFilter, _this.predefinedFilter) ||
+                other.predefinedFilter == _this.predefinedFilter) &&
+            (identical(other.presence, _this.presence) || other.presence == _this.presence) &&
+            const DeepCollectionEquality().equals(other.sort, _this.sort) &&
             const DeepCollectionEquality().equals(
               other.sortValues,
-              sortValues,
+              _this.sortValues,
             ) &&
-            (identical(other.state, state) || other.state == state) &&
-            (identical(other.watch, watch) || other.watch == watch));
+            (identical(other.state, _this.state) || other.state == _this.state) &&
+            (identical(other.watch, _this.watch) || other.watch == _this.watch));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(filterConditions),
-    const DeepCollectionEquality().hash(filterValues),
-    includeActiveMemberCount,
-    includeScheduledMessages,
-    limit,
-    const DeepCollectionEquality().hash(memberCustomInclude),
-    memberLimit,
-    messageLimit,
-    offset,
-    predefinedFilter,
-    presence,
-    const DeepCollectionEquality().hash(sort),
-    const DeepCollectionEquality().hash(sortValues),
-    state,
-    watch,
-  );
+  int get hashCode {
+    final _this = this as QueryChannelsRequest;
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.filterConditions),
+      const DeepCollectionEquality().hash(_this.filterValues),
+      _this.includeActiveMemberCount,
+      _this.includeScheduledMessages,
+      _this.limit,
+      const DeepCollectionEquality().hash(_this.memberCustomInclude),
+      _this.memberLimit,
+      _this.messageLimit,
+      _this.offset,
+      _this.predefinedFilter,
+      _this.presence,
+      const DeepCollectionEquality().hash(_this.sort),
+      const DeepCollectionEquality().hash(_this.sortValues),
+      _this.state,
+      _this.watch,
+    );
+  }
 
   @override
   String toString() {
-    return 'QueryChannelsRequest(filterConditions: $filterConditions, filterValues: $filterValues, includeActiveMemberCount: $includeActiveMemberCount, includeScheduledMessages: $includeScheduledMessages, limit: $limit, memberCustomInclude: $memberCustomInclude, memberLimit: $memberLimit, messageLimit: $messageLimit, offset: $offset, predefinedFilter: $predefinedFilter, presence: $presence, sort: $sort, sortValues: $sortValues, state: $state, watch: $watch)';
+    final _this = this as QueryChannelsRequest;
+    return 'QueryChannelsRequest(filterConditions: ${_this.filterConditions}, filterValues: ${_this.filterValues}, includeActiveMemberCount: ${_this.includeActiveMemberCount}, includeScheduledMessages: ${_this.includeScheduledMessages}, limit: ${_this.limit}, memberCustomInclude: ${_this.memberCustomInclude}, memberLimit: ${_this.memberLimit}, messageLimit: ${_this.messageLimit}, offset: ${_this.offset}, predefinedFilter: ${_this.predefinedFilter}, presence: ${_this.presence}, sort: ${_this.sort}, sortValues: ${_this.sortValues}, state: ${_this.state}, watch: ${_this.watch})';
   }
 }

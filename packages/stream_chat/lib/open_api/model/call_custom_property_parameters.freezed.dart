@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'call_custom_property_parameters.dart';
@@ -9,37 +9,39 @@ part of 'call_custom_property_parameters.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CallCustomPropertyParameters {
-  Object? get expectedValue;
-  String? get operator;
-  String? get propertyKey;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as CallCustomPropertyParameters;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is CallCustomPropertyParameters &&
             const DeepCollectionEquality().equals(
               other.expectedValue,
-              expectedValue,
+              _this.expectedValue,
             ) &&
-            (identical(other.operator, operator) || other.operator == operator) &&
-            (identical(other.propertyKey, propertyKey) || other.propertyKey == propertyKey));
+            (identical(other.operator, _this.operator) || other.operator == _this.operator) &&
+            (identical(other.propertyKey, _this.propertyKey) || other.propertyKey == _this.propertyKey));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(expectedValue),
-    operator,
-    propertyKey,
-  );
+  int get hashCode {
+    final _this = this as CallCustomPropertyParameters;
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.expectedValue),
+      _this.operator,
+      _this.propertyKey,
+    );
+  }
 
   @override
   String toString() {
-    return 'CallCustomPropertyParameters(expectedValue: $expectedValue, operator: $operator, propertyKey: $propertyKey)';
+    final _this = this as CallCustomPropertyParameters;
+    return 'CallCustomPropertyParameters(expectedValue: ${_this.expectedValue}, operator: ${_this.operator}, propertyKey: ${_this.propertyKey})';
   }
 }

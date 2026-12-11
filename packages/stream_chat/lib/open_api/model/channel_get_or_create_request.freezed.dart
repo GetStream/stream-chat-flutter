@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'channel_get_or_create_request.dart';
@@ -9,66 +9,60 @@ part of 'channel_get_or_create_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelGetOrCreateRequest {
-  ChannelInput? get data;
-  bool? get hideForCreator;
-  bool? get includeScheduledMessages;
-  List<String>? get memberCustomInclude;
-  PaginationParams? get members;
-  MessagePaginationParams? get messages;
-  bool? get presence;
-  bool? get state;
-  bool? get threadUnreadCounts;
-  bool? get watch;
-  PaginationParams? get watchers;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as ChannelGetOrCreateRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ChannelGetOrCreateRequest &&
-            (identical(other.data, data) || other.data == data) &&
-            (identical(other.hideForCreator, hideForCreator) || other.hideForCreator == hideForCreator) &&
+            (identical(other.data, _this.data) || other.data == _this.data) &&
+            (identical(other.hideForCreator, _this.hideForCreator) || other.hideForCreator == _this.hideForCreator) &&
             (identical(
                   other.includeScheduledMessages,
-                  includeScheduledMessages,
+                  _this.includeScheduledMessages,
                 ) ||
-                other.includeScheduledMessages == includeScheduledMessages) &&
+                other.includeScheduledMessages == _this.includeScheduledMessages) &&
             const DeepCollectionEquality().equals(
               other.memberCustomInclude,
-              memberCustomInclude,
+              _this.memberCustomInclude,
             ) &&
-            (identical(other.members, members) || other.members == members) &&
-            (identical(other.messages, messages) || other.messages == messages) &&
-            (identical(other.presence, presence) || other.presence == presence) &&
-            (identical(other.state, state) || other.state == state) &&
-            (identical(other.threadUnreadCounts, threadUnreadCounts) ||
-                other.threadUnreadCounts == threadUnreadCounts) &&
-            (identical(other.watch, watch) || other.watch == watch) &&
-            (identical(other.watchers, watchers) || other.watchers == watchers));
+            (identical(other.members, _this.members) || other.members == _this.members) &&
+            (identical(other.messages, _this.messages) || other.messages == _this.messages) &&
+            (identical(other.presence, _this.presence) || other.presence == _this.presence) &&
+            (identical(other.state, _this.state) || other.state == _this.state) &&
+            (identical(other.threadUnreadCounts, _this.threadUnreadCounts) ||
+                other.threadUnreadCounts == _this.threadUnreadCounts) &&
+            (identical(other.watch, _this.watch) || other.watch == _this.watch) &&
+            (identical(other.watchers, _this.watchers) || other.watchers == _this.watchers));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    data,
-    hideForCreator,
-    includeScheduledMessages,
-    const DeepCollectionEquality().hash(memberCustomInclude),
-    members,
-    messages,
-    presence,
-    state,
-    threadUnreadCounts,
-    watch,
-    watchers,
-  );
+  int get hashCode {
+    final _this = this as ChannelGetOrCreateRequest;
+    return Object.hash(
+      runtimeType,
+      _this.data,
+      _this.hideForCreator,
+      _this.includeScheduledMessages,
+      const DeepCollectionEquality().hash(_this.memberCustomInclude),
+      _this.members,
+      _this.messages,
+      _this.presence,
+      _this.state,
+      _this.threadUnreadCounts,
+      _this.watch,
+      _this.watchers,
+    );
+  }
 
   @override
   String toString() {
-    return 'ChannelGetOrCreateRequest(data: $data, hideForCreator: $hideForCreator, includeScheduledMessages: $includeScheduledMessages, memberCustomInclude: $memberCustomInclude, members: $members, messages: $messages, presence: $presence, state: $state, threadUnreadCounts: $threadUnreadCounts, watch: $watch, watchers: $watchers)';
+    final _this = this as ChannelGetOrCreateRequest;
+    return 'ChannelGetOrCreateRequest(data: ${_this.data}, hideForCreator: ${_this.hideForCreator}, includeScheduledMessages: ${_this.includeScheduledMessages}, memberCustomInclude: ${_this.memberCustomInclude}, members: ${_this.members}, messages: ${_this.messages}, presence: ${_this.presence}, state: ${_this.state}, threadUnreadCounts: ${_this.threadUnreadCounts}, watch: ${_this.watch}, watchers: ${_this.watchers})';
   }
 }

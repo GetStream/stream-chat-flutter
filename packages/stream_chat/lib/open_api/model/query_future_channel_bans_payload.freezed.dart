@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_future_channel_bans_payload.dart';
@@ -9,55 +9,58 @@ part of 'query_future_channel_bans_payload.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryFutureChannelBansPayload {
-  DateTime? get createdAtAfter;
-  DateTime? get createdAtAfterOrEqual;
-  DateTime? get createdAtBefore;
-  DateTime? get createdAtBeforeOrEqual;
-  bool? get excludeExpiredBans;
-  bool? get includeTotal;
-  int? get limit;
-  int? get offset;
-  String? get targetUserId;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as QueryFutureChannelBansPayload;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryFutureChannelBansPayload &&
-            (identical(other.createdAtAfter, createdAtAfter) || other.createdAtAfter == createdAtAfter) &&
-            (identical(other.createdAtAfterOrEqual, createdAtAfterOrEqual) ||
-                other.createdAtAfterOrEqual == createdAtAfterOrEqual) &&
-            (identical(other.createdAtBefore, createdAtBefore) || other.createdAtBefore == createdAtBefore) &&
-            (identical(other.createdAtBeforeOrEqual, createdAtBeforeOrEqual) ||
-                other.createdAtBeforeOrEqual == createdAtBeforeOrEqual) &&
-            (identical(other.excludeExpiredBans, excludeExpiredBans) ||
-                other.excludeExpiredBans == excludeExpiredBans) &&
-            (identical(other.includeTotal, includeTotal) || other.includeTotal == includeTotal) &&
-            (identical(other.limit, limit) || other.limit == limit) &&
-            (identical(other.offset, offset) || other.offset == offset) &&
-            (identical(other.targetUserId, targetUserId) || other.targetUserId == targetUserId));
+            (identical(other.createdAtAfter, _this.createdAtAfter) || other.createdAtAfter == _this.createdAtAfter) &&
+            (identical(
+                  other.createdAtAfterOrEqual,
+                  _this.createdAtAfterOrEqual,
+                ) ||
+                other.createdAtAfterOrEqual == _this.createdAtAfterOrEqual) &&
+            (identical(other.createdAtBefore, _this.createdAtBefore) ||
+                other.createdAtBefore == _this.createdAtBefore) &&
+            (identical(
+                  other.createdAtBeforeOrEqual,
+                  _this.createdAtBeforeOrEqual,
+                ) ||
+                other.createdAtBeforeOrEqual == _this.createdAtBeforeOrEqual) &&
+            (identical(other.excludeExpiredBans, _this.excludeExpiredBans) ||
+                other.excludeExpiredBans == _this.excludeExpiredBans) &&
+            (identical(other.includeTotal, _this.includeTotal) || other.includeTotal == _this.includeTotal) &&
+            (identical(other.limit, _this.limit) || other.limit == _this.limit) &&
+            (identical(other.offset, _this.offset) || other.offset == _this.offset) &&
+            (identical(other.targetUserId, _this.targetUserId) || other.targetUserId == _this.targetUserId));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    createdAtAfter,
-    createdAtAfterOrEqual,
-    createdAtBefore,
-    createdAtBeforeOrEqual,
-    excludeExpiredBans,
-    includeTotal,
-    limit,
-    offset,
-    targetUserId,
-  );
+  int get hashCode {
+    final _this = this as QueryFutureChannelBansPayload;
+    return Object.hash(
+      runtimeType,
+      _this.createdAtAfter,
+      _this.createdAtAfterOrEqual,
+      _this.createdAtBefore,
+      _this.createdAtBeforeOrEqual,
+      _this.excludeExpiredBans,
+      _this.includeTotal,
+      _this.limit,
+      _this.offset,
+      _this.targetUserId,
+    );
+  }
 
   @override
   String toString() {
-    return 'QueryFutureChannelBansPayload(createdAtAfter: $createdAtAfter, createdAtAfterOrEqual: $createdAtAfterOrEqual, createdAtBefore: $createdAtBefore, createdAtBeforeOrEqual: $createdAtBeforeOrEqual, excludeExpiredBans: $excludeExpiredBans, includeTotal: $includeTotal, limit: $limit, offset: $offset, targetUserId: $targetUserId)';
+    final _this = this as QueryFutureChannelBansPayload;
+    return 'QueryFutureChannelBansPayload(createdAtAfter: ${_this.createdAtAfter}, createdAtAfterOrEqual: ${_this.createdAtAfterOrEqual}, createdAtBefore: ${_this.createdAtBefore}, createdAtBeforeOrEqual: ${_this.createdAtBeforeOrEqual}, excludeExpiredBans: ${_this.excludeExpiredBans}, includeTotal: ${_this.includeTotal}, limit: ${_this.limit}, offset: ${_this.offset}, targetUserId: ${_this.targetUserId})';
   }
 }

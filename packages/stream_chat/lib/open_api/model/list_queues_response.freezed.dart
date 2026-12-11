@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'list_queues_response.dart';
@@ -9,31 +9,34 @@ part of 'list_queues_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ListQueuesResponse {
-  String get duration;
-  List<ModerationQueueResponse> get queues;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as ListQueuesResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ListQueuesResponse &&
-            (identical(other.duration, duration) || other.duration == duration) &&
-            const DeepCollectionEquality().equals(other.queues, queues));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            const DeepCollectionEquality().equals(other.queues, _this.queues));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    duration,
-    const DeepCollectionEquality().hash(queues),
-  );
+  int get hashCode {
+    final _this = this as ListQueuesResponse;
+    return Object.hash(
+      runtimeType,
+      _this.duration,
+      const DeepCollectionEquality().hash(_this.queues),
+    );
+  }
 
   @override
   String toString() {
-    return 'ListQueuesResponse(duration: $duration, queues: $queues)';
+    final _this = this as ListQueuesResponse;
+    return 'ListQueuesResponse(duration: ${_this.duration}, queues: ${_this.queues})';
   }
 }

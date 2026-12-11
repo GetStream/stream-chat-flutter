@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'feeds_reaction_group_response.dart';
@@ -9,29 +9,37 @@ part of 'feeds_reaction_group_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$FeedsReactionGroupResponse {
-  int get count;
-  DateTime get firstReactionAt;
-  DateTime get lastReactionAt;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as FeedsReactionGroupResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is FeedsReactionGroupResponse &&
-            (identical(other.count, count) || other.count == count) &&
-            (identical(other.firstReactionAt, firstReactionAt) || other.firstReactionAt == firstReactionAt) &&
-            (identical(other.lastReactionAt, lastReactionAt) || other.lastReactionAt == lastReactionAt));
+            (identical(other.count, _this.count) || other.count == _this.count) &&
+            (identical(other.firstReactionAt, _this.firstReactionAt) ||
+                other.firstReactionAt == _this.firstReactionAt) &&
+            (identical(other.lastReactionAt, _this.lastReactionAt) || other.lastReactionAt == _this.lastReactionAt));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, count, firstReactionAt, lastReactionAt);
+  int get hashCode {
+    final _this = this as FeedsReactionGroupResponse;
+    return Object.hash(
+      runtimeType,
+      _this.count,
+      _this.firstReactionAt,
+      _this.lastReactionAt,
+    );
+  }
 
   @override
   String toString() {
-    return 'FeedsReactionGroupResponse(count: $count, firstReactionAt: $firstReactionAt, lastReactionAt: $lastReactionAt)';
+    final _this = this as FeedsReactionGroupResponse;
+    return 'FeedsReactionGroupResponse(count: ${_this.count}, firstReactionAt: ${_this.firstReactionAt}, lastReactionAt: ${_this.lastReactionAt})';
   }
 }

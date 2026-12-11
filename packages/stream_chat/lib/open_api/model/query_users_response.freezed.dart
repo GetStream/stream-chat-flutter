@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_users_response.dart';
@@ -9,31 +9,34 @@ part of 'query_users_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryUsersResponse {
-  String get duration;
-  List<FullUserResponse> get users;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as QueryUsersResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryUsersResponse &&
-            (identical(other.duration, duration) || other.duration == duration) &&
-            const DeepCollectionEquality().equals(other.users, users));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            const DeepCollectionEquality().equals(other.users, _this.users));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    duration,
-    const DeepCollectionEquality().hash(users),
-  );
+  int get hashCode {
+    final _this = this as QueryUsersResponse;
+    return Object.hash(
+      runtimeType,
+      _this.duration,
+      const DeepCollectionEquality().hash(_this.users),
+    );
+  }
 
   @override
   String toString() {
-    return 'QueryUsersResponse(duration: $duration, users: $users)';
+    final _this = this as QueryUsersResponse;
+    return 'QueryUsersResponse(duration: ${_this.duration}, users: ${_this.users})';
   }
 }

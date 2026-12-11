@@ -19,13 +19,11 @@ class TranscribeMessageResponse with _$TranscribeMessageResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The message as of the request.
   ///
   /// Each voice recording carries the transcript it already had, or a pending
   /// one if it is now being transcribed.
-  @override
   final Message message;
 }

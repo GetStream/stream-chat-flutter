@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_message_marks_response.dart';
@@ -9,34 +9,36 @@ part of 'query_message_marks_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryMessageMarksResponse {
-  String get duration;
-  List<MessageMarkWithUserResponse> get marks;
-  String? get next;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as QueryMessageMarksResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryMessageMarksResponse &&
-            (identical(other.duration, duration) || other.duration == duration) &&
-            const DeepCollectionEquality().equals(other.marks, marks) &&
-            (identical(other.next, next) || other.next == next));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            const DeepCollectionEquality().equals(other.marks, _this.marks) &&
+            (identical(other.next, _this.next) || other.next == _this.next));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    duration,
-    const DeepCollectionEquality().hash(marks),
-    next,
-  );
+  int get hashCode {
+    final _this = this as QueryMessageMarksResponse;
+    return Object.hash(
+      runtimeType,
+      _this.duration,
+      const DeepCollectionEquality().hash(_this.marks),
+      _this.next,
+    );
+  }
 
   @override
   String toString() {
-    return 'QueryMessageMarksResponse(duration: $duration, marks: $marks, next: $next)';
+    final _this = this as QueryMessageMarksResponse;
+    return 'QueryMessageMarksResponse(duration: ${_this.duration}, marks: ${_this.marks}, next: ${_this.next})';
   }
 }

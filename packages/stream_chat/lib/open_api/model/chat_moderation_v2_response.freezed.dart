@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'chat_moderation_v2_response.dart';
@@ -9,57 +9,64 @@ part of 'chat_moderation_v2_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChatModerationV2Response {
-  String get action;
-  String? get blocklistMatched;
-  List<String>? get blocklistsMatched;
-  List<String>? get imageHarms;
-  String get originalText;
-  bool? get platformCircumvented;
-  String? get semanticFilterMatched;
-  List<String>? get textHarms;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as ChatModerationV2Response;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ChatModerationV2Response &&
-            (identical(other.action, action) || other.action == action) &&
-            (identical(other.blocklistMatched, blocklistMatched) || other.blocklistMatched == blocklistMatched) &&
+            (identical(other.action, _this.action) || other.action == _this.action) &&
+            (identical(other.blocklistMatched, _this.blocklistMatched) ||
+                other.blocklistMatched == _this.blocklistMatched) &&
             const DeepCollectionEquality().equals(
               other.blocklistsMatched,
-              blocklistsMatched,
+              _this.blocklistsMatched,
             ) &&
             const DeepCollectionEquality().equals(
               other.imageHarms,
-              imageHarms,
+              _this.imageHarms,
             ) &&
-            (identical(other.originalText, originalText) || other.originalText == originalText) &&
-            (identical(other.platformCircumvented, platformCircumvented) ||
-                other.platformCircumvented == platformCircumvented) &&
-            (identical(other.semanticFilterMatched, semanticFilterMatched) ||
-                other.semanticFilterMatched == semanticFilterMatched) &&
-            const DeepCollectionEquality().equals(other.textHarms, textHarms));
+            (identical(other.originalText, _this.originalText) || other.originalText == _this.originalText) &&
+            (identical(
+                  other.platformCircumvented,
+                  _this.platformCircumvented,
+                ) ||
+                other.platformCircumvented == _this.platformCircumvented) &&
+            (identical(
+                  other.semanticFilterMatched,
+                  _this.semanticFilterMatched,
+                ) ||
+                other.semanticFilterMatched == _this.semanticFilterMatched) &&
+            const DeepCollectionEquality().equals(
+              other.textHarms,
+              _this.textHarms,
+            ));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    action,
-    blocklistMatched,
-    const DeepCollectionEquality().hash(blocklistsMatched),
-    const DeepCollectionEquality().hash(imageHarms),
-    originalText,
-    platformCircumvented,
-    semanticFilterMatched,
-    const DeepCollectionEquality().hash(textHarms),
-  );
+  int get hashCode {
+    final _this = this as ChatModerationV2Response;
+    return Object.hash(
+      runtimeType,
+      _this.action,
+      _this.blocklistMatched,
+      const DeepCollectionEquality().hash(_this.blocklistsMatched),
+      const DeepCollectionEquality().hash(_this.imageHarms),
+      _this.originalText,
+      _this.platformCircumvented,
+      _this.semanticFilterMatched,
+      const DeepCollectionEquality().hash(_this.textHarms),
+    );
+  }
 
   @override
   String toString() {
-    return 'ChatModerationV2Response(action: $action, blocklistMatched: $blocklistMatched, blocklistsMatched: $blocklistsMatched, imageHarms: $imageHarms, originalText: $originalText, platformCircumvented: $platformCircumvented, semanticFilterMatched: $semanticFilterMatched, textHarms: $textHarms)';
+    final _this = this as ChatModerationV2Response;
+    return 'ChatModerationV2Response(action: ${_this.action}, blocklistMatched: ${_this.blocklistMatched}, blocklistsMatched: ${_this.blocklistsMatched}, imageHarms: ${_this.imageHarms}, originalText: ${_this.originalText}, platformCircumvented: ${_this.platformCircumvented}, semanticFilterMatched: ${_this.semanticFilterMatched}, textHarms: ${_this.textHarms})';
   }
 }

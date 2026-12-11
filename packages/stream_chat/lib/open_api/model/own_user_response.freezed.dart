@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'own_user_response.dart';
@@ -9,124 +9,110 @@ part of 'own_user_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$OwnUserResponse {
-  int? get avgResponseTime;
-  bool get banned;
-  List<String> get blockedUserIds;
-  List<ChannelMute> get channelMutes;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  DateTime? get deactivatedAt;
-  DateTime? get deletedAt;
-  List<DeviceResponse> get devices;
-  String get id;
-  String? get image;
-  bool get invisible;
-  String get language;
-  DateTime? get lastActive;
-  List<String>? get latestHiddenChannels;
-  List<UserMuteResponse> get mutes;
-  String? get name;
-  bool get online;
-  PrivacySettingsResponse? get privacySettings;
-  PushPreferencesResponse? get pushPreferences;
-  String get role;
-  List<String> get teams;
-  Map<String, String>? get teamsRole;
-  int get totalUnreadCount;
-  Map<String, int>? get totalUnreadCountByTeam;
-  int get unreadChannels;
-  int get unreadCount;
-  int get unreadThreads;
-  DateTime get updatedAt;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as OwnUserResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is OwnUserResponse &&
-            (identical(other.avgResponseTime, avgResponseTime) || other.avgResponseTime == avgResponseTime) &&
-            (identical(other.banned, banned) || other.banned == banned) &&
+            (identical(other.avgResponseTime, _this.avgResponseTime) ||
+                other.avgResponseTime == _this.avgResponseTime) &&
+            (identical(other.banned, _this.banned) || other.banned == _this.banned) &&
             const DeepCollectionEquality().equals(
               other.blockedUserIds,
-              blockedUserIds,
+              _this.blockedUserIds,
             ) &&
             const DeepCollectionEquality().equals(
               other.channelMutes,
-              channelMutes,
+              _this.channelMutes,
             ) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.deactivatedAt, deactivatedAt) || other.deactivatedAt == deactivatedAt) &&
-            (identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt) &&
-            const DeepCollectionEquality().equals(other.devices, devices) &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.image, image) || other.image == image) &&
-            (identical(other.invisible, invisible) || other.invisible == invisible) &&
-            (identical(other.language, language) || other.language == language) &&
-            (identical(other.lastActive, lastActive) || other.lastActive == lastActive) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.deactivatedAt, _this.deactivatedAt) || other.deactivatedAt == _this.deactivatedAt) &&
+            (identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt) &&
+            const DeepCollectionEquality().equals(
+              other.devices,
+              _this.devices,
+            ) &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.image, _this.image) || other.image == _this.image) &&
+            (identical(other.invisible, _this.invisible) || other.invisible == _this.invisible) &&
+            (identical(other.language, _this.language) || other.language == _this.language) &&
+            (identical(other.lastActive, _this.lastActive) || other.lastActive == _this.lastActive) &&
             const DeepCollectionEquality().equals(
               other.latestHiddenChannels,
-              latestHiddenChannels,
+              _this.latestHiddenChannels,
             ) &&
-            const DeepCollectionEquality().equals(other.mutes, mutes) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.online, online) || other.online == online) &&
-            (identical(other.privacySettings, privacySettings) || other.privacySettings == privacySettings) &&
-            (identical(other.pushPreferences, pushPreferences) || other.pushPreferences == pushPreferences) &&
-            (identical(other.role, role) || other.role == role) &&
-            const DeepCollectionEquality().equals(other.teams, teams) &&
-            const DeepCollectionEquality().equals(other.teamsRole, teamsRole) &&
-            (identical(other.totalUnreadCount, totalUnreadCount) || other.totalUnreadCount == totalUnreadCount) &&
+            const DeepCollectionEquality().equals(other.mutes, _this.mutes) &&
+            (identical(other.name, _this.name) || other.name == _this.name) &&
+            (identical(other.online, _this.online) || other.online == _this.online) &&
+            (identical(other.privacySettings, _this.privacySettings) ||
+                other.privacySettings == _this.privacySettings) &&
+            (identical(other.pushPreferences, _this.pushPreferences) ||
+                other.pushPreferences == _this.pushPreferences) &&
+            (identical(other.role, _this.role) || other.role == _this.role) &&
+            const DeepCollectionEquality().equals(other.teams, _this.teams) &&
+            const DeepCollectionEquality().equals(
+              other.teamsRole,
+              _this.teamsRole,
+            ) &&
+            (identical(other.totalUnreadCount, _this.totalUnreadCount) ||
+                other.totalUnreadCount == _this.totalUnreadCount) &&
             const DeepCollectionEquality().equals(
               other.totalUnreadCountByTeam,
-              totalUnreadCountByTeam,
+              _this.totalUnreadCountByTeam,
             ) &&
-            (identical(other.unreadChannels, unreadChannels) || other.unreadChannels == unreadChannels) &&
-            (identical(other.unreadCount, unreadCount) || other.unreadCount == unreadCount) &&
-            (identical(other.unreadThreads, unreadThreads) || other.unreadThreads == unreadThreads) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+            (identical(other.unreadChannels, _this.unreadChannels) || other.unreadChannels == _this.unreadChannels) &&
+            (identical(other.unreadCount, _this.unreadCount) || other.unreadCount == _this.unreadCount) &&
+            (identical(other.unreadThreads, _this.unreadThreads) || other.unreadThreads == _this.unreadThreads) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    avgResponseTime,
-    banned,
-    const DeepCollectionEquality().hash(blockedUserIds),
-    const DeepCollectionEquality().hash(channelMutes),
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    deactivatedAt,
-    deletedAt,
-    const DeepCollectionEquality().hash(devices),
-    id,
-    image,
-    invisible,
-    language,
-    lastActive,
-    const DeepCollectionEquality().hash(latestHiddenChannels),
-    const DeepCollectionEquality().hash(mutes),
-    name,
-    online,
-    privacySettings,
-    pushPreferences,
-    role,
-    const DeepCollectionEquality().hash(teams),
-    const DeepCollectionEquality().hash(teamsRole),
-    totalUnreadCount,
-    const DeepCollectionEquality().hash(totalUnreadCountByTeam),
-    unreadChannels,
-    unreadCount,
-    unreadThreads,
-    updatedAt,
-  ]);
+  int get hashCode {
+    final _this = this as OwnUserResponse;
+    return Object.hashAll([
+      runtimeType,
+      _this.avgResponseTime,
+      _this.banned,
+      const DeepCollectionEquality().hash(_this.blockedUserIds),
+      const DeepCollectionEquality().hash(_this.channelMutes),
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.deactivatedAt,
+      _this.deletedAt,
+      const DeepCollectionEquality().hash(_this.devices),
+      _this.id,
+      _this.image,
+      _this.invisible,
+      _this.language,
+      _this.lastActive,
+      const DeepCollectionEquality().hash(_this.latestHiddenChannels),
+      const DeepCollectionEquality().hash(_this.mutes),
+      _this.name,
+      _this.online,
+      _this.privacySettings,
+      _this.pushPreferences,
+      _this.role,
+      const DeepCollectionEquality().hash(_this.teams),
+      const DeepCollectionEquality().hash(_this.teamsRole),
+      _this.totalUnreadCount,
+      const DeepCollectionEquality().hash(_this.totalUnreadCountByTeam),
+      _this.unreadChannels,
+      _this.unreadCount,
+      _this.unreadThreads,
+      _this.updatedAt,
+    ]);
+  }
 
   @override
   String toString() {
-    return 'OwnUserResponse(avgResponseTime: $avgResponseTime, banned: $banned, blockedUserIds: $blockedUserIds, channelMutes: $channelMutes, createdAt: $createdAt, custom: $custom, deactivatedAt: $deactivatedAt, deletedAt: $deletedAt, devices: $devices, id: $id, image: $image, invisible: $invisible, language: $language, lastActive: $lastActive, latestHiddenChannels: $latestHiddenChannels, mutes: $mutes, name: $name, online: $online, privacySettings: $privacySettings, pushPreferences: $pushPreferences, role: $role, teams: $teams, teamsRole: $teamsRole, totalUnreadCount: $totalUnreadCount, totalUnreadCountByTeam: $totalUnreadCountByTeam, unreadChannels: $unreadChannels, unreadCount: $unreadCount, unreadThreads: $unreadThreads, updatedAt: $updatedAt)';
+    final _this = this as OwnUserResponse;
+    return 'OwnUserResponse(avgResponseTime: ${_this.avgResponseTime}, banned: ${_this.banned}, blockedUserIds: ${_this.blockedUserIds}, channelMutes: ${_this.channelMutes}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, deactivatedAt: ${_this.deactivatedAt}, deletedAt: ${_this.deletedAt}, devices: ${_this.devices}, id: ${_this.id}, image: ${_this.image}, invisible: ${_this.invisible}, language: ${_this.language}, lastActive: ${_this.lastActive}, latestHiddenChannels: ${_this.latestHiddenChannels}, mutes: ${_this.mutes}, name: ${_this.name}, online: ${_this.online}, privacySettings: ${_this.privacySettings}, pushPreferences: ${_this.pushPreferences}, role: ${_this.role}, teams: ${_this.teams}, teamsRole: ${_this.teamsRole}, totalUnreadCount: ${_this.totalUnreadCount}, totalUnreadCountByTeam: ${_this.totalUnreadCountByTeam}, unreadChannels: ${_this.unreadChannels}, unreadCount: ${_this.unreadCount}, unreadThreads: ${_this.unreadThreads}, updatedAt: ${_this.updatedAt})';
   }
 }
