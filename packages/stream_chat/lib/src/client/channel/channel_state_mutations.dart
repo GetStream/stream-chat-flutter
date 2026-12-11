@@ -411,6 +411,9 @@ class ChannelStateMutations {
     _state.updateRead([updatedRead]);
   }
 
+  /// Clears the current user's soft unread mark.
+  void onSoftUnreadCleared() => _state.clearSoftUnread();
+
   /// Applies an unread mark for the [user], preserving its delivery info.
   ///
   /// Keeps the current [Read.lastRead] when [lastRead] is `null`, and the

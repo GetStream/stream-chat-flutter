@@ -3527,6 +3527,29 @@ void main() {
         expect(channel.state!.unreadCount, 3);
       });
 
+      test('${EventType.notificationSoftUnreadCleared} for the current user clears softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(type: EventType.notificationSoftUnreadCleared, user: currentUser()),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+      });
+
+      test('${EventType.notificationSoftUnreadCleared} for another user keeps softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.notificationSoftUnreadCleared,
+            user: User(id: 'other-user'),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isTrue);
+      });
+
       test('${EventType.messageRead} from the current user clears softUnread', () async {
         seedSoftUnread();
 

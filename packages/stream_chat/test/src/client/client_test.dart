@@ -5358,6 +5358,29 @@ void main() {
         expect(state.unreadChannels, 33);
       },
     );
+
+    test('${EventType.notificationSoftUnreadCleared} updates the unread totals', () async {
+      client.state.currentUser = OwnUser.fromUser(user).copyWith(
+        totalUnreadCount: 5,
+        unreadChannels: 2,
+      );
+
+      client.handleEvent(
+        Event(
+          type: EventType.notificationSoftUnreadCleared,
+          cid: 'messaging:123',
+          user: user,
+          totalUnreadCount: 4,
+          unreadChannels: 1,
+          unreadThreads: 0,
+        ),
+      );
+      await Future.delayed(Duration.zero);
+
+      expect(client.state.totalUnreadCount, 4);
+      expect(client.state.unreadChannels, 1);
+      expect(client.state.unreadThreads, 0);
+    });
   });
 
   group('PersistenceConnectionTests', () {

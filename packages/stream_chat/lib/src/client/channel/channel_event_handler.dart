@@ -106,6 +106,8 @@ class ChannelEventHandler {
         _onMessageRead(event);
       case EventType.notificationMarkUnread:
         _onNotificationMarkUnread(event);
+      case EventType.notificationSoftUnreadCleared:
+        _onSoftUnreadCleared(event);
       case EventType.messageDelivered:
         _onMessageDelivered(event);
       // channel events
@@ -361,6 +363,13 @@ class ChannelEventHandler {
     if (event.isFromUser(userId: currentUser?.id)) {
       _channel.state?.isMarkedAsUnread = true;
     }
+  }
+
+  void _onSoftUnreadCleared(Event event) {
+    final currentUser = _client.state.currentUser;
+    if (!event.isFromUser(userId: currentUser?.id)) return;
+
+    _mutations.onSoftUnreadCleared();
   }
 
   void _onMessageDelivered(Event event) {
