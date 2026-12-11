@@ -17,6 +17,7 @@ Message createTestMessage({
   Poll? poll,
   MessageType type = MessageType.regular,
   int? replyCount,
+  bool? showInChannel,
 }) {
   final message = Message(
     id: id,
@@ -28,6 +29,7 @@ Message createTestMessage({
     type: type,
     deletedAt: type == MessageType.deleted ? DateTime.now() : null,
     replyCount: replyCount,
+    showInChannel: showInChannel,
     moderation: switch (type) {
       MessageType.error => const Moderation(
         action: ModerationAction.bounce,
@@ -573,6 +575,61 @@ void main() {
           reason:
               'Mark unread should not be available for own messages, '
               'even if it is a parent message',
+        );
+      },
+    );
+
+    testWidgets(
+      'excludes mark unread for a thread reply not sent to the channel',
+      (tester) async {
+        final context = await _getContext(tester);
+
+        final channel = _getChannelWithCapabilities([
+          ChannelCapability.sendMessage,
+          ChannelCapability.sendReply,
+          ChannelCapability.readEvents,
+        ]);
+
+        final threadOnlyReply = createTestMessage(parentId: 'parent-message');
+
+        final actions = StreamMessageActionsBuilder.buildActions(
+          context: context,
+          message: threadOnlyReply,
+          channel: channel,
+          currentUser: currentUser,
+        );
+
+        actions.notExpects<MarkUnread>(
+          reason: 'A reply not sent to the channel cannot be marked unread',
+        );
+      },
+    );
+
+    testWidgets(
+      'includes mark unread for a thread reply also sent to the channel',
+      (tester) async {
+        final context = await _getContext(tester);
+
+        final channel = _getChannelWithCapabilities([
+          ChannelCapability.sendMessage,
+          ChannelCapability.sendReply,
+          ChannelCapability.readEvents,
+        ]);
+
+        final alsoInChannelReply = createTestMessage(
+          parentId: 'parent-message',
+          showInChannel: true,
+        );
+
+        final actions = StreamMessageActionsBuilder.buildActions(
+          context: context,
+          message: alsoInChannelReply,
+          channel: channel,
+          currentUser: currentUser,
+        );
+
+        actions.expects<MarkUnread>(
+          reason: 'A reply also sent to the channel can be marked unread',
         );
       },
     );

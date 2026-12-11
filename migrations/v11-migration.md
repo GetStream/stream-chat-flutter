@@ -47,6 +47,7 @@ onto Stream's OpenAPI-generated API client.
     - [Message Custom Data](#message-custom-data)
     - [Channel Truncation](#channel-truncation)
     - [Message States](#message-states)
+    - [Localizations](#localizations)
 - [Migration Checklist](#migration-checklist)
 - [For AI Agents](#for-ai-agents)
 - [Contributing to this guide](#contributing-to-this-guide)
@@ -106,6 +107,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Message Custom Data**](#message-custom-data) | `extraData` is `custom` on `Message`, `Attachment`, `Reaction` and `DraftMessage`; a message's channel id, HTML, markup and deleted reply count, and an attachment's Giphy renditions, are fields |
 | [**Channel Truncation**](#channel-truncation) | `ChannelClientState.truncate` truncates the channel instead of emptying the loaded messages, which is now `clearMessages`; `ChatPersistenceClient.truncateChannel` is required |
 | [**Message States**](#message-states) | `MessageState.sending` and `.updating` are factories carrying the request's options; a partial update has its own `partialUpdating` state |
+| [**Localizations**](#localizations) | Every string has a US English default; `unreadMessagesSeparatorText` is removed; English formats dates as US English |
 | _(filled in per feature as PRs land)_ | |
 
 ---
@@ -386,6 +388,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | — | `ChatPersistenceClient.settleInterruptedRequests()` | `added` | Abstract: a custom persistence client must implement it |
 | — | `OutgoingState.partialUpdating` / `MessageState.partialUpdating(...)` | `added` | The state of a partial update, such as a pin, while it runs. An exhaustive `switch` over `OutgoingState` needs the new case |
 | `OutgoingState.when(sending: () => …, updating: () => …)` | `when(sending: (skipPush, skipEnrichUrl) => …, updating: (skipPush, skipEnrichUrl) => …, partialUpdating: (set, unset, skipEnrichUrl) => …)` | `retyped` | Also `whenOrNull` and `maybeWhen`; `map`, `mapOrNull` and `maybeMap` take a `partialUpdating` callback |
+| `Translations.unreadMessagesSeparatorText()` | `unreadMessagesSeparatorLabel({required int count})` | `removed` | Deprecated since 10.5.0; the separator shows the count |
 | _(more added per feature as PRs land)_ | | | |
 
 ---
@@ -1606,6 +1609,41 @@ options their requests were made with. `MessageState.settled` gives the failed s
 > **Why:** each request in progress now keeps what is needed to send it again, mirroring its failed state, so a
 > send, edit or delete interrupted by the app closing is retried as it was made.
 
+### Localizations
+
+**Every string has a US English default.** A class that extends `StreamChatLocalizations` or
+`GlobalStreamChatLocalizations` overrides only the strings it translates; the rest, including strings added in later
+releases, show in US English. To translate the screen-reader strings as well, override `accessibility`. A class that
+implements `StreamChatLocalizations` still has to add every string, so extend it instead.
+
+**`unreadMessagesSeparatorText` is removed.** Override `unreadMessagesSeparatorLabel`, which shows the count, to
+translate the unread separator.
+
+```dart
+// v10
+@override
+String unreadMessagesSeparatorText() => 'Neue Nachrichten';
+
+// v11
+@override
+String unreadMessagesSeparatorLabel({required int count}) {
+  return Intl.plural(
+    count,
+    one: '$count ungelesene Nachricht',
+    other: '$count ungelesene Nachrichten',
+    locale: 'de',
+  );
+}
+```
+
+**`StreamChatLocalizationsEn` formats dates as US English.** `scheduledMessageSendAtText`,
+`scheduledMessageScheduledForText`, `scheduleTomorrowText` and `scheduleWeekdayText` format as US English whatever its
+`localeName`, so `StreamChatLocalizationsEn(localeName: 'en_GB')` shows "Mon, Jan 15". Override them to format for
+another English locale.
+
+> **Why:** an abstract string broke every custom language each time the SDK added one. Defaults make an added string
+> safe and leave one English copy to maintain.
+
 ---
 
 ## Migration Checklist
@@ -1634,6 +1672,8 @@ Work top to bottom; each item is independently verifiable.
 - [ ] Add `()` to `MessageState.sending` and `MessageState.updating`, and handle `OutgoingState.partialUpdating` in exhaustive
       `switch`es — see [Message States](#message-states)
 - [ ] If you implement `ChatPersistenceClient`, implement `settleInterruptedRequests` — see [Message States](#message-states)
+- [ ] If you translate the SDK yourself, override `unreadMessagesSeparatorLabel` instead of `unreadMessagesSeparatorText` — see
+      [Localizations](#localizations)
 - [ ] Run `dart analyze` and your test suite; the analyzer finds most of the mechanical work for you
 
 ---

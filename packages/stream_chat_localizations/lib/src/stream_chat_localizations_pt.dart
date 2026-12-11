@@ -51,7 +51,15 @@ class StreamChatLocalizationsPt extends GlobalStreamChatLocalizations {
   String get onlyVisibleToYouText => 'Visível apenas para você';
 
   @override
-  String threadReplyCountText(int count) => '$count respostas na conversa';
+  String threadReplyCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count respostas na conversa',
+      one: '$count resposta na conversa',
+      other: '$count respostas na conversa',
+      locale: localeName,
+    );
+  }
 
   @override
   String attachmentsUploadProgressText({
@@ -79,7 +87,15 @@ class StreamChatLocalizationsPt extends GlobalStreamChatLocalizations {
   String get loadingMessagesError => 'Ocorreu um problema ao carregar a mensagem';
 
   @override
-  String resultCountText(int count) => '$count resultados';
+  String resultCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count resultados',
+      one: '$count resultado',
+      other: '$count resultados',
+      locale: localeName,
+    );
+  }
 
   @override
   String get messageDeletedText => 'Esta mensagem foi excluída.';
@@ -107,8 +123,13 @@ class StreamChatLocalizationsPt extends GlobalStreamChatLocalizations {
 
   @override
   String threadSeparatorText(int replyCount) {
-    if (replyCount == 1) return '1 resposta';
-    return '$replyCount respostas';
+    return Intl.plural(
+      replyCount,
+      zero: '$replyCount respostas',
+      one: '$replyCount resposta',
+      other: '$replyCount respostas',
+      locale: localeName,
+    );
   }
 
   @override
@@ -345,8 +366,13 @@ class StreamChatLocalizationsPt extends GlobalStreamChatLocalizations {
 
   @override
   String membersCountText(int count) {
-    if (count == 1) return '1 membro';
-    return '$count membros';
+    return Intl.plural(
+      count,
+      zero: '$count membros',
+      one: '$count membro',
+      other: '$count membros',
+      locale: localeName,
+    );
   }
 
   @override
@@ -423,10 +449,15 @@ class StreamChatLocalizationsPt extends GlobalStreamChatLocalizations {
   String get replyToMessageLabel => 'Responder à mensagem';
 
   @override
-  String attachmentLimitExceedError(int limit) =>
-      '''
-Não é possível adicionar mais de $limit arquivos de uma vez
-  ''';
+  String attachmentLimitExceedError(int limit) {
+    return Intl.plural(
+      limit,
+      zero: 'Não é possível adicionar mais de $limit arquivos de uma vez',
+      one: 'Não é possível adicionar mais de $limit arquivo de uma vez',
+      other: 'Não é possível adicionar mais de $limit arquivos de uma vez',
+      locale: localeName,
+    );
+  }
 
   @override
   String slowModeOnLabel(int cooldownTimeOut) => 'Modo lento, aguarde ${cooldownTimeOut}s\u2026';
@@ -501,9 +532,6 @@ Não é possível adicionar mais de $limit arquivos de uma vez
   String get viewLibrary => 'Ver biblioteca';
 
   @override
-  String unreadMessagesSeparatorText() => 'Novas mensagens';
-
-  @override
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(
       count,
@@ -553,12 +581,24 @@ Não é possível adicionar mais de $limit arquivos de uma vez
 
     // Check if the question is too short.
     if (min != null && length < min) {
-      return 'A pergunta deve ter pelo menos $min caracteres';
+      return Intl.plural(
+        min,
+        zero: 'A pergunta deve ter pelo menos $min caracteres',
+        one: 'A pergunta deve ter pelo menos $min caractere',
+        other: 'A pergunta deve ter pelo menos $min caracteres',
+        locale: localeName,
+      );
     }
 
     // Check if the question is too long.
     if (max != null && length > max) {
-      return 'A pergunta deve ter, no máximo, $max caracteres';
+      return Intl.plural(
+        max,
+        zero: 'A pergunta deve ter, no máximo, $max caracteres',
+        one: 'A pergunta deve ter, no máximo, $max caractere',
+        other: 'A pergunta deve ter, no máximo, $max caracteres',
+        locale: localeName,
+      );
     }
 
     return null;
@@ -684,18 +724,28 @@ Não é possível adicionar mais de $limit arquivos de uma vez
   String get viewAllLabel => 'Ver tudo';
 
   @override
-  String voteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 votos',
-    1 => '1 voto',
-    _ => '$count votos',
-  };
+  String voteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      zero: '$votes votos',
+      one: '$votes voto',
+      other: '$votes votos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String totalVoteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 votos no total',
-    1 => '1 voto no total',
-    _ => '$count votos no total',
-  };
+  String totalVoteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      zero: '$votes votos no total',
+      one: '$votes voto no total',
+      other: '$votes votos no total',
+      locale: localeName,
+    );
+  }
 
   @override
   String get noPollVotesLabel => 'Não há votos no momento';
@@ -708,8 +758,13 @@ Não é possível adicionar mais de $limit arquivos de uma vez
 
   @override
   String newThreadsLabel({required int count}) {
-    if (count == 1) return '1 novo tópico';
-    return '$count novos tópicos';
+    return Intl.plural(
+      count,
+      zero: '$count novos tópicos',
+      one: '$count novo tópico',
+      other: '$count novos tópicos',
+      locale: localeName,
+    );
   }
 
   @override
@@ -756,13 +811,37 @@ Não é possível adicionar mais de $limit arquivos de uma vez
   String get linkAttachmentText => 'Link';
 
   @override
-  String filesAttachmentCountText(int count) => count == 1 ? 'Arquivo' : '$count arquivos';
+  String filesAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count arquivos',
+      one: 'Arquivo',
+      other: '$count arquivos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String photosAttachmentCountText(int count) => count == 1 ? 'Foto' : '$count fotos';
+  String photosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count fotos',
+      one: 'Foto',
+      other: '$count fotos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String videosAttachmentCountText(int count) => count == 1 ? 'Vídeo' : '$count vídeos';
+  String videosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count vídeos',
+      one: 'Vídeo',
+      other: '$count vídeos',
+      locale: localeName,
+    );
+  }
 
   @override
   String get pollYouVotedText => 'Você votou';
@@ -887,7 +966,15 @@ Não é possível adicionar mais de $limit arquivos de uma vez
   String get tapToRemoveReactionLabel => 'Toque para remover';
 
   @override
-  String reactionsCountText(int count) => '$count reações';
+  String reactionsCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count reações',
+      one: '$count reação',
+      other: '$count reações',
+      locale: localeName,
+    );
+  }
 
   @override
   String get justNowLabel => 'Agora mesmo';
@@ -1058,7 +1145,15 @@ Não é possível adicionar mais de $limit arquivos de uma vez
   String scheduleLimitReachedLabel({required int limit}) => 'Limite atingido (máx. $limit)';
 
   @override
-  String scheduleUserLimitReachedError({required int limit}) => 'Você atingiu o limite de $limit mensagens agendadas.';
+  String scheduleUserLimitReachedError({required int limit}) {
+    return Intl.plural(
+      limit,
+      zero: 'Você atingiu o limite de $limit mensagens agendadas.',
+      one: 'Você atingiu o limite de $limit mensagem agendada.',
+      other: 'Você atingiu o limite de $limit mensagens agendadas.',
+      locale: localeName,
+    );
+  }
 
   @override
   String get scheduleMessageError => 'Não foi possível agendar a mensagem. Tente novamente';
@@ -1104,7 +1199,13 @@ Não é possível adicionar mais de $limit arquivos de uma vez
 
   @override
   String scheduledMessagesLimitText({required int count, required int limit}) {
-    return '$count de $limit mensagens agendadas';
+    return Intl.plural(
+      limit,
+      zero: '$count de $limit mensagens agendadas',
+      one: '$count de $limit mensagem agendada',
+      other: '$count de $limit mensagens agendadas',
+      locale: localeName,
+    );
   }
 }
 
@@ -1122,8 +1223,13 @@ class _AccessibilityTranslationsPt extends AccessibilityTranslations {
 
   @override
   String slowModeTooltip({required int seconds}) {
-    if (seconds == 1) return 'Modo lento: 1 segundo';
-    return 'Modo lento: $seconds segundos';
+    return Intl.plural(
+      seconds,
+      zero: 'Modo lento: $seconds segundos',
+      one: 'Modo lento: $seconds segundo',
+      other: 'Modo lento: $seconds segundos',
+      locale: localeName,
+    );
   }
 
   @override

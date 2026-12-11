@@ -4,11 +4,19 @@
 
 - `errorBuilder` on the paged scroll views (`StreamChannelListView`, `StreamUserListView`, `StreamMemberListView`, `StreamThreadListView`, `StreamPollVoteListView`, `StreamReactionListView`, `StreamMessageSearchListView`, `StreamScheduledMessageListView`, `StreamPhotoGallery` and the grid variants) now receives a `StreamChatException` instead of a `StreamChatError`.
 - `AttachmentLimitReachedError`, `AttachmentTooLargeError` and `AttachmentBlockedError` now extend the sealed `AttachmentValidationError` rather than `StreamChatError`, and `StreamAttachmentValidator.validate` and `validateCount` return one. A refused attachment is not a failed call, so it is no longer one of the `StreamException` kinds.
+- Removed the deprecated `Translations.unreadMessagesSeparatorText`; override `unreadMessagesSeparatorLabel` to translate the unread separator.
 
 🔄 Changed
 
 - The default channel error state keys its copy off the failure kind rather than a transport enum, so "slow connection" now covers every timeout and "no internet" covers every other failure to reach the server.
 - `StreamUserAvatar` shows its placeholder icon for a user with no name, instead of initials taken from their id.
+- A `StreamChatLocalizations` or `AccessibilityTranslations` subclass now shows US English for any string it does not override.
+- The default English channel list title is now "Chats".
+- The default English photo and file access messages no longer break onto a second line.
+
+🐞 Fixed
+
+- Fixed default English strings such as "1 results" and "1 attachments" to use the singular for a count of one.
 
 ## Upcoming
 
@@ -25,6 +33,7 @@
 🐞 Fixed
 
 - Fixed a playing voice recording stopping when its message is updated with the same recording.
+- Fixed "Mark as Unread" showing on thread replies that were not also sent to the channel, where it always failed.
 
 ## 10.8.0
 

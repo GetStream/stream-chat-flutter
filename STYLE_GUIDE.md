@@ -112,8 +112,9 @@ document; the section link is provided.
 - PR titles follow [Conventional Commits](https://www.conventionalcommits.org/):
   `fix(scope): …`, `feat(scope): …`, `refactor(scope)!: …` for breaking changes.
   → [PR titles and commits](#pr-titles-and-commits)
-- When adding a new UI string, add it to `stream_chat_localizations` and to the
-  `Translations` interface. → [Localization](#localization)
+- When adding a new UI string, give it a US English body on `Translations` (or
+  `AccessibilityTranslations`) and translate it in every non-English locale.
+  → [Localization](#localization)
 
 
 ## Public API stability
@@ -1615,19 +1616,22 @@ Every new public widget in `stream_chat_flutter` should:
 
 ## Localization
 
-UI strings live in `stream_chat_localizations`. Adding a new string means:
+Every string has a US English default on `Translations` (or
+`AccessibilityTranslations`), so a new string never breaks a customer class that
+extends `StreamChatLocalizations`. To add one:
 
-1. Add an abstract getter to the `Translations` interface in
-   `packages/stream_chat_localizations/lib/src/translations.dart`.
-2. Implement the getter for every supported locale in the corresponding
-   `translations_*.dart` file.
-3. Add an assertion for the new getter to
-   `packages/stream_chat_localizations/test/translations_test.dart` — that test
-   iterates over `kStreamChatSupportedLanguages` and asserts each field is
-   non-null, so it's what catches a locale that forgot to implement the getter.
-4. Reference it via `StreamChatLocalizations.of(context)?.newString ?? 'fallback'` in
-   the widget.
-5. If the fallback isn't the same as the English translation, document why.
+1. Add the member, **with its US English body**, to `Translations` in
+   `packages/stream_chat_flutter/lib/src/localization/translations.dart`, or to
+   `AccessibilityTranslations` in `accessibility_translations.dart` for a
+   screen-reader string. Never add an abstract member: it breaks every customer
+   class that adds a language.
+2. Override it in every bundled locale in
+   `packages/stream_chat_localizations/lib/src/stream_chat_localizations_*.dart`
+   except English, which uses the default. `test/completeness_test.dart` fails
+   for a locale that misses one.
+3. Write a counted string with `Intl.plural`, and list it in
+   `test/plurals_test.dart` for every locale that inflects it.
+4. Read it in the widget via `context.translations.newString`.
 
 Do not hardcode English strings in widgets — even when the string is a `Tooltip` label,
 route it through `StreamChatLocalizations`.

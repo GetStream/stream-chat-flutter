@@ -30,7 +30,7 @@ void main() {
 
       final userAvatar = tester.widget<StreamUserAvatar>(find.byType(StreamUserAvatar));
       expect(userAvatar.user, clientState.currentUser);
-      expect(find.text('Stream Chat'), findsOneWidget);
+      expect(find.text('Chats'), findsOneWidget);
     },
   );
 

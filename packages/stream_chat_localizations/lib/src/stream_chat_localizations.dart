@@ -113,36 +113,21 @@ GlobalStreamChatLocalizations? getStreamChatTranslation(Locale locale) {
 /// )
 /// ```
 ///
-abstract class GlobalStreamChatLocalizations implements StreamChatLocalizations {
+abstract class GlobalStreamChatLocalizations extends StreamChatLocalizations {
   /// Initializes an object that defines the StreamChat widget's localized
   /// strings for the given `localeName`.
   const GlobalStreamChatLocalizations({required this.localeName});
 
-  /// The BCP-47 locale name this translation instance targets
-  /// (e.g. `'en'`, `'de'`, `'fr'`).
+  /// The BCP-47 locale name of this translation, such as `'de'`.
+  ///
+  /// Only the strings a subclass overrides can format for it; the inherited
+  /// defaults always format as US English.
   final String localeName;
 
   // The time of [dateTime], in 24-hour format with [use24HourFormat].
   String _formatTime(DateTime dateTime, {required bool use24HourFormat}) {
     final format = use24HourFormat ? DateFormat.Hm(localeName) : DateFormat.jm(localeName);
     return format.format(dateTime);
-  }
-
-  /// The label for the unread messages separator, e.g. "5 unread messages".
-  ///
-  /// Falls back to the count-less `unreadMessagesSeparatorText`, so a
-  /// subclass written before this method existed keeps rendering the custom
-  /// text it already overrides instead of reverting to the built-in copy.
-  /// The bundled locales override this to include the count.
-  ///
-  /// Note that the fallback only helps classes that extend (or mix in)
-  /// [GlobalStreamChatLocalizations]: Dart does not inherit method bodies
-  /// through `implements`, so a class implementing [StreamChatLocalizations]
-  /// directly has to add this member. See the CHANGELOG for the migration.
-  @override
-  String unreadMessagesSeparatorLabel({required int count}) {
-    // ignore: deprecated_member_use
-    return unreadMessagesSeparatorText();
   }
 
   /// A [LocalizationsDelegate] for [StreamChatLocalizations].
@@ -204,7 +189,5 @@ class _StreamChatLocalizationsDelegate extends LocalizationsDelegate<StreamChatL
   bool shouldReload(_StreamChatLocalizationsDelegate old) => false;
 
   @override
-  String toString() =>
-      'GlobalStreamChatLocalizations.delegate('
-      '${kStreamChatSupportedLanguages.length} locales)';
+  String toString() => 'GlobalStreamChatLocalizations.delegate(${kStreamChatSupportedLanguages.length} locales)';
 }
