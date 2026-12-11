@@ -283,6 +283,30 @@ class _ChewieVideoPlayer {
       videoPlayerController: video,
       autoInitialize: true,
       aspectRatio: video.value.aspectRatio,
+      routePageBuilder: _buildFullScreenPage,
+    );
+  }
+
+  // Chewie pushes its fullscreen page as a route of its own, outside the
+  // compatibility bridge around the inline player, so the page needs a bridge
+  // too. Otherwise the same as chewie's default fullscreen page.
+  //
+  // TODO(material-ui): drop together with the bridge around the inline player.
+  static Widget _buildFullScreenPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    ChewieControllerProvider controllerProvider,
+  ) {
+    // ignore: deprecated_member_use
+    return MaterialUiCompatibilityBridge(
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: ColoredBox(
+          color: const Color(0xFF000000),
+          child: Center(child: controllerProvider),
+        ),
+      ),
     );
   }
 
