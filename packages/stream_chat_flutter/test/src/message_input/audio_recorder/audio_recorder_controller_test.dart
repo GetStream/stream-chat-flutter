@@ -1,5 +1,6 @@
 // ignore_for_file: cascade_invocations
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -21,9 +22,11 @@ void main() {
   const config = RecordConfig(numChannels: 1);
   late StreamAudioRecorderController controller;
   late PublishSubject<Amplitude> amplitudeController;
+  late PublishSubject<RecordState> recorderStateController;
 
   setUpAll(() {
     registerFallbackValue(Duration.zero);
+    registerFallbackValue(const RecordConfig());
   });
 
   setUp(() {
@@ -35,6 +38,9 @@ void main() {
     amplitudeController = PublishSubject<Amplitude>();
     when(() => mockRecorder.onAmplitudeChanged(any())).thenAnswer((_) => amplitudeController.stream);
 
+    recorderStateController = PublishSubject<RecordState>();
+    when(() => mockRecorder.onStateChanged()).thenAnswer((_) => recorderStateController.stream);
+
     controller = StreamAudioRecorderController.raw(
       config: config,
       recorder: mockRecorder,
@@ -43,6 +49,7 @@ void main() {
 
   tearDown(() {
     amplitudeController.close();
+    recorderStateController.close();
     controller.dispose();
   });
 
@@ -303,6 +310,84 @@ void main() {
     test('is a no-op when no info message is being shown', () {
       controller.hideInfo();
       expect((controller.value as RecordStateIdle).message, isNull);
+    });
+  });
+
+  group('when the platform pauses the recorder', () {
+    const testPath = './test/src/message_input/audio_recorder/assets/audio.m4a';
+
+    setUp(() {
+      when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
+      when(() => mockRecorder.start(any(), path: any(named: 'path'))).thenAnswer((_) async {});
+      when(() => mockRecorder.stop()).thenAnswer((_) async => testPath);
+    });
+
+    test('stops a locked recording for review', () async {
+      await controller.startRecord();
+      controller.lockRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+
+      expect(controller.value, isA<RecordStateStopped>());
+      verify(() => mockRecorder.stop()).called(1);
+    });
+
+    test('stops a held recording for review', () async {
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+
+      expect(controller.value, isA<RecordStateStopped>());
+    });
+
+    test('stops listening for recorder state changes', () async {
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+
+      expect(recorderStateController.hasListener, isFalse);
+    });
+
+    test('keeps recording when the platform resumes it', () async {
+      final controller = StreamAudioRecorderController.raw(
+        recorder: mockRecorder,
+        config: const RecordConfig(audioInterruption: .pauseResume),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.startRecord();
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+
+      expect(controller.value, isA<RecordStateRecording>());
+      verifyNever(() => mockRecorder.stop());
+    });
+
+    test('leaves the paused time out of the duration', () {
+      fakeAsync((async) {
+        final controller = StreamAudioRecorderController.raw(
+          recorder: mockRecorder,
+          config: const RecordConfig(audioInterruption: .pauseResume),
+        );
+        addTearDown(controller.dispose);
+
+        controller.startRecord();
+        async.flushMicrotasks();
+
+        async.elapse(const Duration(seconds: 2));
+        recorderStateController.add(RecordState.pause);
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 5));
+        recorderStateController.add(RecordState.record);
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 1));
+
+        final state = controller.value as RecordStateRecording;
+        expect(state.duration, const Duration(seconds: 3));
+      });
     });
   });
 
