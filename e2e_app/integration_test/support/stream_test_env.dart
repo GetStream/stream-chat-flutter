@@ -268,6 +268,30 @@ class StreamTestEnv {
     await _waitForConnection(online ? ConnectionStatus.connected : ConnectionStatus.disconnected);
   }
 
+  /// Waits until no message is still on its way to the server, or until
+  /// [timeout] passes.
+  ///
+  /// Waits on real time rather than pumping, because a test that failed while a
+  /// pump was running leaves it guarded.
+  Future<void> _waitForOutgoingMessages({
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    final client = authController.client;
+    if (client == null) return;
+
+    bool hasOutgoing() => client.state.channels.values.any((channel) {
+      final state = channel.state;
+      if (state == null) return false;
+      final threadMessages = state.threads.values.expand((it) => it);
+      return state.messages.followedBy(threadMessages).any((it) => it.state.isOutgoing);
+    });
+
+    final end = DateTime.now().add(timeout);
+    while (hasOutgoing() && DateTime.now().isBefore(end)) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+  }
+
   Future<void> _waitForConnection(
     ConnectionStatus status, {
     // Generous: StreamChatCore debounces connectivity changes ~3s before
@@ -285,6 +309,10 @@ class StreamTestEnv {
   Future<void> tearDown() async {
     await _connectionStatusSubscription?.cancel();
     try {
+      // A test can end while a send it started is still waiting on its
+      // attachments to upload. Resetting the client then removes the user,
+      // and the send fails once the upload completes, failing the test.
+      await _waitForOutgoingMessages();
       // Unmount the app while the client is still alive. A test that fails with
       // a page open leaves its widgets mounted, and disposing the client first
       // makes their deactivate() throw (the composer saves its draft on the way
