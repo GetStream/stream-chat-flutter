@@ -34,10 +34,15 @@ if ! git rev-parse --quiet --verify "${PR_HEAD_SHA}^{commit}" >/dev/null; then
 fi
 
 # Whitespace-only changes (a formatter run) don't change the schema, and a
-# schema bump drops every table on upgrade, so they don't count.
+# schema bump drops every table on upgrade, so they don't count. Each file is
+# checked on its own because some git versions still list a file under
+# --name-only when -w leaves no difference in it.
 MODIFIED_FILES=$(
-  git diff --name-only -w --ignore-blank-lines "origin/${BASE_BRANCH}...${PR_HEAD_SHA}" -- "$ENTITY_DIR" \
-    | grep -E '\.dart$' || true
+  git diff --name-only "origin/${BASE_BRANCH}...${PR_HEAD_SHA}" -- "$ENTITY_DIR" \
+    | grep -E '\.dart$' \
+    | while IFS= read -r f; do
+        git diff --quiet -w --ignore-blank-lines "origin/${BASE_BRANCH}...${PR_HEAD_SHA}" -- "$f" || echo "$f"
+      done || true
 )
 
 if [ -z "$MODIFIED_FILES" ]; then
