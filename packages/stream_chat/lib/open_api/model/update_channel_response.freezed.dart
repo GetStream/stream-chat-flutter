@@ -18,16 +18,6 @@ mixin _$UpdateChannelResponse {
   List<ChannelMemberResponse> get members;
   MessageResponse? get message;
 
-  /// Create a copy of UpdateChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateChannelResponseCopyWith<UpdateChannelResponse> get copyWith =>
-      _$UpdateChannelResponseCopyWithImpl<UpdateChannelResponse>(
-        this as UpdateChannelResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,60 +41,5 @@ mixin _$UpdateChannelResponse {
   @override
   String toString() {
     return 'UpdateChannelResponse(channel: $channel, duration: $duration, members: $members, message: $message)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateChannelResponseCopyWith<$Res> {
-  factory $UpdateChannelResponseCopyWith(
-    UpdateChannelResponse value,
-    $Res Function(UpdateChannelResponse) _then,
-  ) = _$UpdateChannelResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelResponse? channel,
-    String duration,
-    List<ChannelMemberResponse> members,
-    MessageResponse? message,
-  });
-}
-
-/// @nodoc
-class _$UpdateChannelResponseCopyWithImpl<$Res> implements $UpdateChannelResponseCopyWith<$Res> {
-  _$UpdateChannelResponseCopyWithImpl(this._self, this._then);
-
-  final UpdateChannelResponse _self;
-  final $Res Function(UpdateChannelResponse) _then;
-
-  /// Create a copy of UpdateChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = freezed,
-    Object? duration = null,
-    Object? members = null,
-    Object? message = freezed,
-  }) {
-    return _then(
-      UpdateChannelResponse(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ChannelResponse?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        members: null == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<ChannelMemberResponse>,
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse?,
-      ),
-    );
   }
 }

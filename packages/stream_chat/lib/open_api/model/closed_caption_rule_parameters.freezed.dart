@@ -20,16 +20,6 @@ mixin _$ClosedCaptionRuleParameters {
   int? get threshold;
   String? get timeWindow;
 
-  /// Create a copy of ClosedCaptionRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ClosedCaptionRuleParametersCopyWith<ClosedCaptionRuleParameters> get copyWith =>
-      _$ClosedCaptionRuleParametersCopyWithImpl<ClosedCaptionRuleParameters>(
-        this as ClosedCaptionRuleParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -66,72 +56,5 @@ mixin _$ClosedCaptionRuleParameters {
   @override
   String toString() {
     return 'ClosedCaptionRuleParameters(harmLabels: $harmLabels, llmHarmLabels: $llmHarmLabels, severities: $severities, severity: $severity, threshold: $threshold, timeWindow: $timeWindow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ClosedCaptionRuleParametersCopyWith<$Res> {
-  factory $ClosedCaptionRuleParametersCopyWith(
-    ClosedCaptionRuleParameters value,
-    $Res Function(ClosedCaptionRuleParameters) _then,
-  ) = _$ClosedCaptionRuleParametersCopyWithImpl;
-  @useResult
-  $Res call({
-    List<String>? harmLabels,
-    Map<String, String>? llmHarmLabels,
-    List<String>? severities,
-    String? severity,
-    int? threshold,
-    String? timeWindow,
-  });
-}
-
-/// @nodoc
-class _$ClosedCaptionRuleParametersCopyWithImpl<$Res> implements $ClosedCaptionRuleParametersCopyWith<$Res> {
-  _$ClosedCaptionRuleParametersCopyWithImpl(this._self, this._then);
-
-  final ClosedCaptionRuleParameters _self;
-  final $Res Function(ClosedCaptionRuleParameters) _then;
-
-  /// Create a copy of ClosedCaptionRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? harmLabels = freezed,
-    Object? llmHarmLabels = freezed,
-    Object? severities = freezed,
-    Object? severity = freezed,
-    Object? threshold = freezed,
-    Object? timeWindow = freezed,
-  }) {
-    return _then(
-      ClosedCaptionRuleParameters(
-        harmLabels: freezed == harmLabels
-            ? _self.harmLabels
-            : harmLabels // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        llmHarmLabels: freezed == llmHarmLabels
-            ? _self.llmHarmLabels
-            : llmHarmLabels // ignore: cast_nullable_to_non_nullable
-                  as Map<String, String>?,
-        severities: freezed == severities
-            ? _self.severities
-            : severities // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        severity: freezed == severity
-            ? _self.severity
-            : severity // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

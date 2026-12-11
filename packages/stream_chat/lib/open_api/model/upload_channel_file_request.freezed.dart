@@ -16,16 +16,6 @@ mixin _$UploadChannelFileRequest {
   String? get file;
   OnlyUserID? get user;
 
-  /// Create a copy of UploadChannelFileRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UploadChannelFileRequestCopyWith<UploadChannelFileRequest> get copyWith =>
-      _$UploadChannelFileRequestCopyWithImpl<UploadChannelFileRequest>(
-        this as UploadChannelFileRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$UploadChannelFileRequest {
   @override
   String toString() {
     return 'UploadChannelFileRequest(file: $file, user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UploadChannelFileRequestCopyWith<$Res> {
-  factory $UploadChannelFileRequestCopyWith(
-    UploadChannelFileRequest value,
-    $Res Function(UploadChannelFileRequest) _then,
-  ) = _$UploadChannelFileRequestCopyWithImpl;
-  @useResult
-  $Res call({String? file, OnlyUserID? user});
-}
-
-/// @nodoc
-class _$UploadChannelFileRequestCopyWithImpl<$Res> implements $UploadChannelFileRequestCopyWith<$Res> {
-  _$UploadChannelFileRequestCopyWithImpl(this._self, this._then);
-
-  final UploadChannelFileRequest _self;
-  final $Res Function(UploadChannelFileRequest) _then;
-
-  /// Create a copy of UploadChannelFileRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? file = freezed, Object? user = freezed}) {
-    return _then(
-      UploadChannelFileRequest(
-        file: freezed == file
-            ? _self.file
-            : file // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as OnlyUserID?,
-      ),
-    );
   }
 }

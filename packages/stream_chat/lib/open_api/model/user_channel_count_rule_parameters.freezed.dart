@@ -16,16 +16,6 @@ mixin _$UserChannelCountRuleParameters {
   int? get threshold;
   String? get timeWindow;
 
-  /// Create a copy of UserChannelCountRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserChannelCountRuleParametersCopyWith<UserChannelCountRuleParameters> get copyWith =>
-      _$UserChannelCountRuleParametersCopyWithImpl<UserChannelCountRuleParameters>(
-        this as UserChannelCountRuleParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$UserChannelCountRuleParameters {
   @override
   String toString() {
     return 'UserChannelCountRuleParameters(threshold: $threshold, timeWindow: $timeWindow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserChannelCountRuleParametersCopyWith<$Res> {
-  factory $UserChannelCountRuleParametersCopyWith(
-    UserChannelCountRuleParameters value,
-    $Res Function(UserChannelCountRuleParameters) _then,
-  ) = _$UserChannelCountRuleParametersCopyWithImpl;
-  @useResult
-  $Res call({int? threshold, String? timeWindow});
-}
-
-/// @nodoc
-class _$UserChannelCountRuleParametersCopyWithImpl<$Res> implements $UserChannelCountRuleParametersCopyWith<$Res> {
-  _$UserChannelCountRuleParametersCopyWithImpl(this._self, this._then);
-
-  final UserChannelCountRuleParameters _self;
-  final $Res Function(UserChannelCountRuleParameters) _then;
-
-  /// Create a copy of UserChannelCountRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? threshold = freezed, Object? timeWindow = freezed}) {
-    return _then(
-      UserChannelCountRuleParameters(
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

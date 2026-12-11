@@ -17,15 +17,6 @@ mixin _$SortParamRequest {
   String? get field;
   SortParamType? get type;
 
-  /// Create a copy of SortParamRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SortParamRequestCopyWith<SortParamRequest> get copyWith => _$SortParamRequestCopyWithImpl<SortParamRequest>(
-    this as SortParamRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -42,50 +33,5 @@ mixin _$SortParamRequest {
   @override
   String toString() {
     return 'SortParamRequest(direction: $direction, field: $field, type: $type)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SortParamRequestCopyWith<$Res> {
-  factory $SortParamRequestCopyWith(
-    SortParamRequest value,
-    $Res Function(SortParamRequest) _then,
-  ) = _$SortParamRequestCopyWithImpl;
-  @useResult
-  $Res call({int? direction, String? field, SortParamType? type});
-}
-
-/// @nodoc
-class _$SortParamRequestCopyWithImpl<$Res> implements $SortParamRequestCopyWith<$Res> {
-  _$SortParamRequestCopyWithImpl(this._self, this._then);
-
-  final SortParamRequest _self;
-  final $Res Function(SortParamRequest) _then;
-
-  /// Create a copy of SortParamRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? direction = freezed,
-    Object? field = freezed,
-    Object? type = freezed,
-  }) {
-    return _then(
-      SortParamRequest(
-        direction: freezed == direction
-            ? _self.direction
-            : direction // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        field: freezed == field
-            ? _self.field
-            : field // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        type: freezed == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as SortParamType?,
-      ),
-    );
   }
 }

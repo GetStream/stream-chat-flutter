@@ -17,15 +17,6 @@ mixin _$LabelResponse {
   String get name;
   List<int>? get phraseListIds;
 
-  /// Create a copy of LabelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $LabelResponseCopyWith<LabelResponse> get copyWith => _$LabelResponseCopyWithImpl<LabelResponse>(
-    this as LabelResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -53,50 +44,5 @@ mixin _$LabelResponse {
   @override
   String toString() {
     return 'LabelResponse(harmLabels: $harmLabels, name: $name, phraseListIds: $phraseListIds)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $LabelResponseCopyWith<$Res> {
-  factory $LabelResponseCopyWith(
-    LabelResponse value,
-    $Res Function(LabelResponse) _then,
-  ) = _$LabelResponseCopyWithImpl;
-  @useResult
-  $Res call({List<String>? harmLabels, String name, List<int>? phraseListIds});
-}
-
-/// @nodoc
-class _$LabelResponseCopyWithImpl<$Res> implements $LabelResponseCopyWith<$Res> {
-  _$LabelResponseCopyWithImpl(this._self, this._then);
-
-  final LabelResponse _self;
-  final $Res Function(LabelResponse) _then;
-
-  /// Create a copy of LabelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? harmLabels = freezed,
-    Object? name = null,
-    Object? phraseListIds = freezed,
-  }) {
-    return _then(
-      LabelResponse(
-        harmLabels: freezed == harmLabels
-            ? _self.harmLabels
-            : harmLabels // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        phraseListIds: freezed == phraseListIds
-            ? _self.phraseListIds
-            : phraseListIds // ignore: cast_nullable_to_non_nullable
-                  as List<int>?,
-      ),
-    );
   }
 }

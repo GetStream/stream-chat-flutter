@@ -16,15 +16,6 @@ mixin _$GetAppealResponse {
   String get duration;
   AppealItemResponse? get item;
 
-  /// Create a copy of GetAppealResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GetAppealResponseCopyWith<GetAppealResponse> get copyWith => _$GetAppealResponseCopyWithImpl<GetAppealResponse>(
-    this as GetAppealResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -40,42 +31,5 @@ mixin _$GetAppealResponse {
   @override
   String toString() {
     return 'GetAppealResponse(duration: $duration, item: $item)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GetAppealResponseCopyWith<$Res> {
-  factory $GetAppealResponseCopyWith(
-    GetAppealResponse value,
-    $Res Function(GetAppealResponse) _then,
-  ) = _$GetAppealResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, AppealItemResponse? item});
-}
-
-/// @nodoc
-class _$GetAppealResponseCopyWithImpl<$Res> implements $GetAppealResponseCopyWith<$Res> {
-  _$GetAppealResponseCopyWithImpl(this._self, this._then);
-
-  final GetAppealResponse _self;
-  final $Res Function(GetAppealResponse) _then;
-
-  /// Create a copy of GetAppealResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? item = freezed}) {
-    return _then(
-      GetAppealResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        item: freezed == item
-            ? _self.item
-            : item // ignore: cast_nullable_to_non_nullable
-                  as AppealItemResponse?,
-      ),
-    );
   }
 }

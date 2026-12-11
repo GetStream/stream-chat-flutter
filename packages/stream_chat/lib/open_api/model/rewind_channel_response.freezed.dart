@@ -17,16 +17,6 @@ mixin _$RewindChannelResponse {
   String get duration;
   ChannelRewindResponse get rewind;
 
-  /// Create a copy of RewindChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RewindChannelResponseCopyWith<RewindChannelResponse> get copyWith =>
-      _$RewindChannelResponseCopyWithImpl<RewindChannelResponse>(
-        this as RewindChannelResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,54 +33,5 @@ mixin _$RewindChannelResponse {
   @override
   String toString() {
     return 'RewindChannelResponse(channel: $channel, duration: $duration, rewind: $rewind)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RewindChannelResponseCopyWith<$Res> {
-  factory $RewindChannelResponseCopyWith(
-    RewindChannelResponse value,
-    $Res Function(RewindChannelResponse) _then,
-  ) = _$RewindChannelResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelResponse? channel,
-    String duration,
-    ChannelRewindResponse rewind,
-  });
-}
-
-/// @nodoc
-class _$RewindChannelResponseCopyWithImpl<$Res> implements $RewindChannelResponseCopyWith<$Res> {
-  _$RewindChannelResponseCopyWithImpl(this._self, this._then);
-
-  final RewindChannelResponse _self;
-  final $Res Function(RewindChannelResponse) _then;
-
-  /// Create a copy of RewindChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = freezed,
-    Object? duration = null,
-    Object? rewind = null,
-  }) {
-    return _then(
-      RewindChannelResponse(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ChannelResponse?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        rewind: null == rewind
-            ? _self.rewind
-            : rewind // ignore: cast_nullable_to_non_nullable
-                  as ChannelRewindResponse,
-      ),
-    );
   }
 }

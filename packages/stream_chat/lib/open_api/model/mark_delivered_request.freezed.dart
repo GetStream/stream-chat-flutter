@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$MarkDeliveredRequest {
   List<DeliveredMessagePayload>? get latestDeliveredMessages;
 
-  /// Create a copy of MarkDeliveredRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MarkDeliveredRequestCopyWith<MarkDeliveredRequest> get copyWith =>
-      _$MarkDeliveredRequestCopyWithImpl<MarkDeliveredRequest>(
-        this as MarkDeliveredRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,38 +35,5 @@ mixin _$MarkDeliveredRequest {
   @override
   String toString() {
     return 'MarkDeliveredRequest(latestDeliveredMessages: $latestDeliveredMessages)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MarkDeliveredRequestCopyWith<$Res> {
-  factory $MarkDeliveredRequestCopyWith(
-    MarkDeliveredRequest value,
-    $Res Function(MarkDeliveredRequest) _then,
-  ) = _$MarkDeliveredRequestCopyWithImpl;
-  @useResult
-  $Res call({List<DeliveredMessagePayload>? latestDeliveredMessages});
-}
-
-/// @nodoc
-class _$MarkDeliveredRequestCopyWithImpl<$Res> implements $MarkDeliveredRequestCopyWith<$Res> {
-  _$MarkDeliveredRequestCopyWithImpl(this._self, this._then);
-
-  final MarkDeliveredRequest _self;
-  final $Res Function(MarkDeliveredRequest) _then;
-
-  /// Create a copy of MarkDeliveredRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? latestDeliveredMessages = freezed}) {
-    return _then(
-      MarkDeliveredRequest(
-        latestDeliveredMessages: freezed == latestDeliveredMessages
-            ? _self.latestDeliveredMessages
-            : latestDeliveredMessages // ignore: cast_nullable_to_non_nullable
-                  as List<DeliveredMessagePayload>?,
-      ),
-    );
   }
 }

@@ -16,16 +16,6 @@ mixin _$GetUserGroupResponse {
   String get duration;
   UserGroupResponse? get userGroup;
 
-  /// Create a copy of GetUserGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GetUserGroupResponseCopyWith<GetUserGroupResponse> get copyWith =>
-      _$GetUserGroupResponseCopyWithImpl<GetUserGroupResponse>(
-        this as GetUserGroupResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$GetUserGroupResponse {
   @override
   String toString() {
     return 'GetUserGroupResponse(duration: $duration, userGroup: $userGroup)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GetUserGroupResponseCopyWith<$Res> {
-  factory $GetUserGroupResponseCopyWith(
-    GetUserGroupResponse value,
-    $Res Function(GetUserGroupResponse) _then,
-  ) = _$GetUserGroupResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, UserGroupResponse? userGroup});
-}
-
-/// @nodoc
-class _$GetUserGroupResponseCopyWithImpl<$Res> implements $GetUserGroupResponseCopyWith<$Res> {
-  _$GetUserGroupResponseCopyWithImpl(this._self, this._then);
-
-  final GetUserGroupResponse _self;
-  final $Res Function(GetUserGroupResponse) _then;
-
-  /// Create a copy of GetUserGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? userGroup = freezed}) {
-    return _then(
-      GetUserGroupResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userGroup: freezed == userGroup
-            ? _self.userGroup
-            : userGroup // ignore: cast_nullable_to_non_nullable
-                  as UserGroupResponse?,
-      ),
-    );
   }
 }

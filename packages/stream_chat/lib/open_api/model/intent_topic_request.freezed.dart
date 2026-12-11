@@ -16,15 +16,6 @@ mixin _$IntentTopicRequest {
   String? get description;
   String get label;
 
-  /// Create a copy of IntentTopicRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IntentTopicRequestCopyWith<IntentTopicRequest> get copyWith => _$IntentTopicRequestCopyWithImpl<IntentTopicRequest>(
-    this as IntentTopicRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -40,42 +31,5 @@ mixin _$IntentTopicRequest {
   @override
   String toString() {
     return 'IntentTopicRequest(description: $description, label: $label)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IntentTopicRequestCopyWith<$Res> {
-  factory $IntentTopicRequestCopyWith(
-    IntentTopicRequest value,
-    $Res Function(IntentTopicRequest) _then,
-  ) = _$IntentTopicRequestCopyWithImpl;
-  @useResult
-  $Res call({String? description, String label});
-}
-
-/// @nodoc
-class _$IntentTopicRequestCopyWithImpl<$Res> implements $IntentTopicRequestCopyWith<$Res> {
-  _$IntentTopicRequestCopyWithImpl(this._self, this._then);
-
-  final IntentTopicRequest _self;
-  final $Res Function(IntentTopicRequest) _then;
-
-  /// Create a copy of IntentTopicRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? description = freezed, Object? label = null}) {
-    return _then(
-      IntentTopicRequest(
-        description: freezed == description
-            ? _self.description
-            : description // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        label: null == label
-            ? _self.label
-            : label // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

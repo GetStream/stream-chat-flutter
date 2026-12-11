@@ -21,16 +21,6 @@ mixin _$ScheduledMessageChannelResponse {
   String? get name;
   String get type;
 
-  /// Create a copy of ScheduledMessageChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ScheduledMessageChannelResponseCopyWith<ScheduledMessageChannelResponse> get copyWith =>
-      _$ScheduledMessageChannelResponseCopyWithImpl<ScheduledMessageChannelResponse>(
-        this as ScheduledMessageChannelResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -60,78 +50,5 @@ mixin _$ScheduledMessageChannelResponse {
   @override
   String toString() {
     return 'ScheduledMessageChannelResponse(cid: $cid, id: $id, image: $image, memberCount: $memberCount, members: $members, name: $name, type: $type)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ScheduledMessageChannelResponseCopyWith<$Res> {
-  factory $ScheduledMessageChannelResponseCopyWith(
-    ScheduledMessageChannelResponse value,
-    $Res Function(ScheduledMessageChannelResponse) _then,
-  ) = _$ScheduledMessageChannelResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String cid,
-    String id,
-    String? image,
-    int memberCount,
-    List<ChannelMemberResponse> members,
-    String? name,
-    String type,
-  });
-}
-
-/// @nodoc
-class _$ScheduledMessageChannelResponseCopyWithImpl<$Res> implements $ScheduledMessageChannelResponseCopyWith<$Res> {
-  _$ScheduledMessageChannelResponseCopyWithImpl(this._self, this._then);
-
-  final ScheduledMessageChannelResponse _self;
-  final $Res Function(ScheduledMessageChannelResponse) _then;
-
-  /// Create a copy of ScheduledMessageChannelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? cid = null,
-    Object? id = null,
-    Object? image = freezed,
-    Object? memberCount = null,
-    Object? members = null,
-    Object? name = freezed,
-    Object? type = null,
-  }) {
-    return _then(
-      ScheduledMessageChannelResponse(
-        cid: null == cid
-            ? _self.cid
-            : cid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        image: freezed == image
-            ? _self.image
-            : image // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        memberCount: null == memberCount
-            ? _self.memberCount
-            : memberCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        members: null == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<ChannelMemberResponse>,
-        name: freezed == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

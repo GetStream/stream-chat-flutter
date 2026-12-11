@@ -18,16 +18,6 @@ mixin _$AIImageLabelDefinition {
   String get key;
   String get label;
 
-  /// Create a copy of AIImageLabelDefinition
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AIImageLabelDefinitionCopyWith<AIImageLabelDefinition> get copyWith =>
-      _$AIImageLabelDefinitionCopyWithImpl<AIImageLabelDefinition>(
-        this as AIImageLabelDefinition,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,55 +35,5 @@ mixin _$AIImageLabelDefinition {
   @override
   String toString() {
     return 'AIImageLabelDefinition(description: $description, group: $group, key: $key, label: $label)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AIImageLabelDefinitionCopyWith<$Res> {
-  factory $AIImageLabelDefinitionCopyWith(
-    AIImageLabelDefinition value,
-    $Res Function(AIImageLabelDefinition) _then,
-  ) = _$AIImageLabelDefinitionCopyWithImpl;
-  @useResult
-  $Res call({String description, String group, String key, String label});
-}
-
-/// @nodoc
-class _$AIImageLabelDefinitionCopyWithImpl<$Res> implements $AIImageLabelDefinitionCopyWith<$Res> {
-  _$AIImageLabelDefinitionCopyWithImpl(this._self, this._then);
-
-  final AIImageLabelDefinition _self;
-  final $Res Function(AIImageLabelDefinition) _then;
-
-  /// Create a copy of AIImageLabelDefinition
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? description = null,
-    Object? group = null,
-    Object? key = null,
-    Object? label = null,
-  }) {
-    return _then(
-      AIImageLabelDefinition(
-        description: null == description
-            ? _self.description
-            : description // ignore: cast_nullable_to_non_nullable
-                  as String,
-        group: null == group
-            ? _self.group
-            : group // ignore: cast_nullable_to_non_nullable
-                  as String,
-        key: null == key
-            ? _self.key
-            : key // ignore: cast_nullable_to_non_nullable
-                  as String,
-        label: null == label
-            ? _self.label
-            : label // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -18,16 +18,6 @@ mixin _$QueryDraftsResponse {
   String? get next;
   String? get prev;
 
-  /// Create a copy of QueryDraftsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryDraftsResponseCopyWith<QueryDraftsResponse> get copyWith =>
-      _$QueryDraftsResponseCopyWithImpl<QueryDraftsResponse>(
-        this as QueryDraftsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,60 +41,5 @@ mixin _$QueryDraftsResponse {
   @override
   String toString() {
     return 'QueryDraftsResponse(drafts: $drafts, duration: $duration, next: $next, prev: $prev)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryDraftsResponseCopyWith<$Res> {
-  factory $QueryDraftsResponseCopyWith(
-    QueryDraftsResponse value,
-    $Res Function(QueryDraftsResponse) _then,
-  ) = _$QueryDraftsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    List<DraftResponse> drafts,
-    String duration,
-    String? next,
-    String? prev,
-  });
-}
-
-/// @nodoc
-class _$QueryDraftsResponseCopyWithImpl<$Res> implements $QueryDraftsResponseCopyWith<$Res> {
-  _$QueryDraftsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryDraftsResponse _self;
-  final $Res Function(QueryDraftsResponse) _then;
-
-  /// Create a copy of QueryDraftsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? drafts = null,
-    Object? duration = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-  }) {
-    return _then(
-      QueryDraftsResponse(
-        drafts: null == drafts
-            ? _self.drafts
-            : drafts // ignore: cast_nullable_to_non_nullable
-                  as List<DraftResponse>,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

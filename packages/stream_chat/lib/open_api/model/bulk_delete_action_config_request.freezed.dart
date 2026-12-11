@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$BulkDeleteActionConfigRequest {
   List<String> get ids;
 
-  /// Create a copy of BulkDeleteActionConfigRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BulkDeleteActionConfigRequestCopyWith<BulkDeleteActionConfigRequest> get copyWith =>
-      _$BulkDeleteActionConfigRequestCopyWithImpl<BulkDeleteActionConfigRequest>(
-        this as BulkDeleteActionConfigRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$BulkDeleteActionConfigRequest {
   @override
   String toString() {
     return 'BulkDeleteActionConfigRequest(ids: $ids)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BulkDeleteActionConfigRequestCopyWith<$Res> {
-  factory $BulkDeleteActionConfigRequestCopyWith(
-    BulkDeleteActionConfigRequest value,
-    $Res Function(BulkDeleteActionConfigRequest) _then,
-  ) = _$BulkDeleteActionConfigRequestCopyWithImpl;
-  @useResult
-  $Res call({List<String> ids});
-}
-
-/// @nodoc
-class _$BulkDeleteActionConfigRequestCopyWithImpl<$Res> implements $BulkDeleteActionConfigRequestCopyWith<$Res> {
-  _$BulkDeleteActionConfigRequestCopyWithImpl(this._self, this._then);
-
-  final BulkDeleteActionConfigRequest _self;
-  final $Res Function(BulkDeleteActionConfigRequest) _then;
-
-  /// Create a copy of BulkDeleteActionConfigRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? ids = null}) {
-    return _then(
-      BulkDeleteActionConfigRequest(
-        ids: null == ids
-            ? _self.ids
-            : ids // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-      ),
-    );
   }
 }

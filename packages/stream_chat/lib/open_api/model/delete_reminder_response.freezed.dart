@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$DeleteReminderResponse {
   String get duration;
 
-  /// Create a copy of DeleteReminderResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeleteReminderResponseCopyWith<DeleteReminderResponse> get copyWith =>
-      _$DeleteReminderResponseCopyWithImpl<DeleteReminderResponse>(
-        this as DeleteReminderResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$DeleteReminderResponse {
   @override
   String toString() {
     return 'DeleteReminderResponse(duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeleteReminderResponseCopyWith<$Res> {
-  factory $DeleteReminderResponseCopyWith(
-    DeleteReminderResponse value,
-    $Res Function(DeleteReminderResponse) _then,
-  ) = _$DeleteReminderResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$DeleteReminderResponseCopyWithImpl<$Res> implements $DeleteReminderResponseCopyWith<$Res> {
-  _$DeleteReminderResponseCopyWithImpl(this._self, this._then);
-
-  final DeleteReminderResponse _self;
-  final $Res Function(DeleteReminderResponse) _then;
-
-  /// Create a copy of DeleteReminderResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      DeleteReminderResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

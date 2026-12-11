@@ -16,15 +16,6 @@ mixin _$MessageUpdate {
   MessageChangeSet? get changeSet;
   String? get oldText;
 
-  /// Create a copy of MessageUpdate
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MessageUpdateCopyWith<MessageUpdate> get copyWith => _$MessageUpdateCopyWithImpl<MessageUpdate>(
-    this as MessageUpdate,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -40,42 +31,5 @@ mixin _$MessageUpdate {
   @override
   String toString() {
     return 'MessageUpdate(changeSet: $changeSet, oldText: $oldText)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MessageUpdateCopyWith<$Res> {
-  factory $MessageUpdateCopyWith(
-    MessageUpdate value,
-    $Res Function(MessageUpdate) _then,
-  ) = _$MessageUpdateCopyWithImpl;
-  @useResult
-  $Res call({MessageChangeSet? changeSet, String? oldText});
-}
-
-/// @nodoc
-class _$MessageUpdateCopyWithImpl<$Res> implements $MessageUpdateCopyWith<$Res> {
-  _$MessageUpdateCopyWithImpl(this._self, this._then);
-
-  final MessageUpdate _self;
-  final $Res Function(MessageUpdate) _then;
-
-  /// Create a copy of MessageUpdate
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? changeSet = freezed, Object? oldText = freezed}) {
-    return _then(
-      MessageUpdate(
-        changeSet: freezed == changeSet
-            ? _self.changeSet
-            : changeSet // ignore: cast_nullable_to_non_nullable
-                  as MessageChangeSet?,
-        oldText: freezed == oldText
-            ? _self.oldText
-            : oldText // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

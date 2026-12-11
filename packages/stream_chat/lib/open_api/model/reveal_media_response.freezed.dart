@@ -16,16 +16,6 @@ mixin _$RevealMediaResponse {
   String get duration;
   MediaDisplayResponse get mediaDisplay;
 
-  /// Create a copy of RevealMediaResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RevealMediaResponseCopyWith<RevealMediaResponse> get copyWith =>
-      _$RevealMediaResponseCopyWithImpl<RevealMediaResponse>(
-        this as RevealMediaResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$RevealMediaResponse {
   @override
   String toString() {
     return 'RevealMediaResponse(duration: $duration, mediaDisplay: $mediaDisplay)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RevealMediaResponseCopyWith<$Res> {
-  factory $RevealMediaResponseCopyWith(
-    RevealMediaResponse value,
-    $Res Function(RevealMediaResponse) _then,
-  ) = _$RevealMediaResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, MediaDisplayResponse mediaDisplay});
-}
-
-/// @nodoc
-class _$RevealMediaResponseCopyWithImpl<$Res> implements $RevealMediaResponseCopyWith<$Res> {
-  _$RevealMediaResponseCopyWithImpl(this._self, this._then);
-
-  final RevealMediaResponse _self;
-  final $Res Function(RevealMediaResponse) _then;
-
-  /// Create a copy of RevealMediaResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? mediaDisplay = null}) {
-    return _then(
-      RevealMediaResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        mediaDisplay: null == mediaDisplay
-            ? _self.mediaDisplay
-            : mediaDisplay // ignore: cast_nullable_to_non_nullable
-                  as MediaDisplayResponse,
-      ),
-    );
   }
 }

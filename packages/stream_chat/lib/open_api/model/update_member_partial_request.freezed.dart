@@ -16,16 +16,6 @@ mixin _$UpdateMemberPartialRequest {
   Map<String, Object?>? get set;
   List<String>? get unset;
 
-  /// Create a copy of UpdateMemberPartialRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateMemberPartialRequestCopyWith<UpdateMemberPartialRequest> get copyWith =>
-      _$UpdateMemberPartialRequestCopyWithImpl<UpdateMemberPartialRequest>(
-        this as UpdateMemberPartialRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,42 +35,5 @@ mixin _$UpdateMemberPartialRequest {
   @override
   String toString() {
     return 'UpdateMemberPartialRequest(set: $set, unset: $unset)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateMemberPartialRequestCopyWith<$Res> {
-  factory $UpdateMemberPartialRequestCopyWith(
-    UpdateMemberPartialRequest value,
-    $Res Function(UpdateMemberPartialRequest) _then,
-  ) = _$UpdateMemberPartialRequestCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? set, List<String>? unset});
-}
-
-/// @nodoc
-class _$UpdateMemberPartialRequestCopyWithImpl<$Res> implements $UpdateMemberPartialRequestCopyWith<$Res> {
-  _$UpdateMemberPartialRequestCopyWithImpl(this._self, this._then);
-
-  final UpdateMemberPartialRequest _self;
-  final $Res Function(UpdateMemberPartialRequest) _then;
-
-  /// Create a copy of UpdateMemberPartialRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? set = freezed, Object? unset = freezed}) {
-    return _then(
-      UpdateMemberPartialRequest(
-        set: freezed == set
-            ? _self.set
-            : set // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        unset: freezed == unset
-            ? _self.unset
-            : unset // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-      ),
-    );
   }
 }

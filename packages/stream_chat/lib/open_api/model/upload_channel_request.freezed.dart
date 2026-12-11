@@ -17,16 +17,6 @@ mixin _$UploadChannelRequest {
   List<ImageSize>? get uploadSizes;
   OnlyUserID? get user;
 
-  /// Create a copy of UploadChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UploadChannelRequestCopyWith<UploadChannelRequest> get copyWith =>
-      _$UploadChannelRequestCopyWithImpl<UploadChannelRequest>(
-        this as UploadChannelRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,50 +41,5 @@ mixin _$UploadChannelRequest {
   @override
   String toString() {
     return 'UploadChannelRequest(file: $file, uploadSizes: $uploadSizes, user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UploadChannelRequestCopyWith<$Res> {
-  factory $UploadChannelRequestCopyWith(
-    UploadChannelRequest value,
-    $Res Function(UploadChannelRequest) _then,
-  ) = _$UploadChannelRequestCopyWithImpl;
-  @useResult
-  $Res call({String? file, List<ImageSize>? uploadSizes, OnlyUserID? user});
-}
-
-/// @nodoc
-class _$UploadChannelRequestCopyWithImpl<$Res> implements $UploadChannelRequestCopyWith<$Res> {
-  _$UploadChannelRequestCopyWithImpl(this._self, this._then);
-
-  final UploadChannelRequest _self;
-  final $Res Function(UploadChannelRequest) _then;
-
-  /// Create a copy of UploadChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? file = freezed,
-    Object? uploadSizes = freezed,
-    Object? user = freezed,
-  }) {
-    return _then(
-      UploadChannelRequest(
-        file: freezed == file
-            ? _self.file
-            : file // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        uploadSizes: freezed == uploadSizes
-            ? _self.uploadSizes
-            : uploadSizes // ignore: cast_nullable_to_non_nullable
-                  as List<ImageSize>?,
-        user: freezed == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as OnlyUserID?,
-      ),
-    );
   }
 }

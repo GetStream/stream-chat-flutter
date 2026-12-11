@@ -16,16 +16,6 @@ mixin _$CreateUserGroupResponse {
   String get duration;
   UserGroupResponse? get userGroup;
 
-  /// Create a copy of CreateUserGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CreateUserGroupResponseCopyWith<CreateUserGroupResponse> get copyWith =>
-      _$CreateUserGroupResponseCopyWithImpl<CreateUserGroupResponse>(
-        this as CreateUserGroupResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$CreateUserGroupResponse {
   @override
   String toString() {
     return 'CreateUserGroupResponse(duration: $duration, userGroup: $userGroup)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CreateUserGroupResponseCopyWith<$Res> {
-  factory $CreateUserGroupResponseCopyWith(
-    CreateUserGroupResponse value,
-    $Res Function(CreateUserGroupResponse) _then,
-  ) = _$CreateUserGroupResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, UserGroupResponse? userGroup});
-}
-
-/// @nodoc
-class _$CreateUserGroupResponseCopyWithImpl<$Res> implements $CreateUserGroupResponseCopyWith<$Res> {
-  _$CreateUserGroupResponseCopyWithImpl(this._self, this._then);
-
-  final CreateUserGroupResponse _self;
-  final $Res Function(CreateUserGroupResponse) _then;
-
-  /// Create a copy of CreateUserGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? userGroup = freezed}) {
-    return _then(
-      CreateUserGroupResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        userGroup: freezed == userGroup
-            ? _self.userGroup
-            : userGroup // ignore: cast_nullable_to_non_nullable
-                  as UserGroupResponse?,
-      ),
-    );
   }
 }

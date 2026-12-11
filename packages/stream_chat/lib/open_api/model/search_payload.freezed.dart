@@ -24,15 +24,6 @@ mixin _$SearchPayload {
   String? get query;
   List<SortParamRequest>? get sort;
 
-  /// Create a copy of SearchPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SearchPayloadCopyWith<SearchPayload> get copyWith => _$SearchPayloadCopyWithImpl<SearchPayload>(
-    this as SearchPayload,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -75,96 +66,5 @@ mixin _$SearchPayload {
   @override
   String toString() {
     return 'SearchPayload(filterConditions: $filterConditions, forceDefaultSearch: $forceDefaultSearch, forceSqlV2Backend: $forceSqlV2Backend, limit: $limit, messageFilterConditions: $messageFilterConditions, messageOptions: $messageOptions, next: $next, offset: $offset, query: $query, sort: $sort)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SearchPayloadCopyWith<$Res> {
-  factory $SearchPayloadCopyWith(
-    SearchPayload value,
-    $Res Function(SearchPayload) _then,
-  ) = _$SearchPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?> filterConditions,
-    bool? forceDefaultSearch,
-    bool? forceSqlV2Backend,
-    int? limit,
-    Map<String, Object?>? messageFilterConditions,
-    MessageOptions? messageOptions,
-    String? next,
-    int? offset,
-    String? query,
-    List<SortParamRequest>? sort,
-  });
-}
-
-/// @nodoc
-class _$SearchPayloadCopyWithImpl<$Res> implements $SearchPayloadCopyWith<$Res> {
-  _$SearchPayloadCopyWithImpl(this._self, this._then);
-
-  final SearchPayload _self;
-  final $Res Function(SearchPayload) _then;
-
-  /// Create a copy of SearchPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filterConditions = null,
-    Object? forceDefaultSearch = freezed,
-    Object? forceSqlV2Backend = freezed,
-    Object? limit = freezed,
-    Object? messageFilterConditions = freezed,
-    Object? messageOptions = freezed,
-    Object? next = freezed,
-    Object? offset = freezed,
-    Object? query = freezed,
-    Object? sort = freezed,
-  }) {
-    return _then(
-      SearchPayload(
-        filterConditions: null == filterConditions
-            ? _self.filterConditions
-            : filterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-        forceDefaultSearch: freezed == forceDefaultSearch
-            ? _self.forceDefaultSearch
-            : forceDefaultSearch // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        forceSqlV2Backend: freezed == forceSqlV2Backend
-            ? _self.forceSqlV2Backend
-            : forceSqlV2Backend // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        messageFilterConditions: freezed == messageFilterConditions
-            ? _self.messageFilterConditions
-            : messageFilterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        messageOptions: freezed == messageOptions
-            ? _self.messageOptions
-            : messageOptions // ignore: cast_nullable_to_non_nullable
-                  as MessageOptions?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        offset: freezed == offset
-            ? _self.offset
-            : offset // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        query: freezed == query
-            ? _self.query
-            : query // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-      ),
-    );
   }
 }

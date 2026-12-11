@@ -17,12 +17,6 @@ mixin _$HookEvents {
   String get name;
   List<String> get products;
 
-  /// Create a copy of HookEvents
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $HookEventsCopyWith<HookEvents> get copyWith => _$HookEventsCopyWithImpl<HookEvents>(this as HookEvents, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -44,50 +38,5 @@ mixin _$HookEvents {
   @override
   String toString() {
     return 'HookEvents(description: $description, name: $name, products: $products)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $HookEventsCopyWith<$Res> {
-  factory $HookEventsCopyWith(
-    HookEvents value,
-    $Res Function(HookEvents) _then,
-  ) = _$HookEventsCopyWithImpl;
-  @useResult
-  $Res call({String description, String name, List<String> products});
-}
-
-/// @nodoc
-class _$HookEventsCopyWithImpl<$Res> implements $HookEventsCopyWith<$Res> {
-  _$HookEventsCopyWithImpl(this._self, this._then);
-
-  final HookEvents _self;
-  final $Res Function(HookEvents) _then;
-
-  /// Create a copy of HookEvents
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? description = null,
-    Object? name = null,
-    Object? products = null,
-  }) {
-    return _then(
-      HookEvents(
-        description: null == description
-            ? _self.description
-            : description // ignore: cast_nullable_to_non_nullable
-                  as String,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        products: null == products
-            ? _self.products
-            : products // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-      ),
-    );
   }
 }

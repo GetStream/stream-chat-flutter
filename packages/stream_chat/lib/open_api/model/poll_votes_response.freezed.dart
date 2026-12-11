@@ -18,15 +18,6 @@ mixin _$PollVotesResponse {
   String? get prev;
   List<PollVoteResponseData> get votes;
 
-  /// Create a copy of PollVotesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PollVotesResponseCopyWith<PollVotesResponse> get copyWith => _$PollVotesResponseCopyWithImpl<PollVotesResponse>(
-    this as PollVotesResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -50,60 +41,5 @@ mixin _$PollVotesResponse {
   @override
   String toString() {
     return 'PollVotesResponse(duration: $duration, next: $next, prev: $prev, votes: $votes)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PollVotesResponseCopyWith<$Res> {
-  factory $PollVotesResponseCopyWith(
-    PollVotesResponse value,
-    $Res Function(PollVotesResponse) _then,
-  ) = _$PollVotesResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    String? next,
-    String? prev,
-    List<PollVoteResponseData> votes,
-  });
-}
-
-/// @nodoc
-class _$PollVotesResponseCopyWithImpl<$Res> implements $PollVotesResponseCopyWith<$Res> {
-  _$PollVotesResponseCopyWithImpl(this._self, this._then);
-
-  final PollVotesResponse _self;
-  final $Res Function(PollVotesResponse) _then;
-
-  /// Create a copy of PollVotesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-    Object? votes = null,
-  }) {
-    return _then(
-      PollVotesResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        votes: null == votes
-            ? _self.votes
-            : votes // ignore: cast_nullable_to_non_nullable
-                  as List<PollVoteResponseData>,
-      ),
-    );
   }
 }

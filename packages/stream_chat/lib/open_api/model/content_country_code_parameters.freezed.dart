@@ -16,16 +16,6 @@ mixin _$ContentCountryCodeParameters {
   List<String>? get countryCodes;
   String? get operator;
 
-  /// Create a copy of ContentCountryCodeParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ContentCountryCodeParametersCopyWith<ContentCountryCodeParameters> get copyWith =>
-      _$ContentCountryCodeParametersCopyWithImpl<ContentCountryCodeParameters>(
-        this as ContentCountryCodeParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,42 +38,5 @@ mixin _$ContentCountryCodeParameters {
   @override
   String toString() {
     return 'ContentCountryCodeParameters(countryCodes: $countryCodes, operator: $operator)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ContentCountryCodeParametersCopyWith<$Res> {
-  factory $ContentCountryCodeParametersCopyWith(
-    ContentCountryCodeParameters value,
-    $Res Function(ContentCountryCodeParameters) _then,
-  ) = _$ContentCountryCodeParametersCopyWithImpl;
-  @useResult
-  $Res call({List<String>? countryCodes, String? operator});
-}
-
-/// @nodoc
-class _$ContentCountryCodeParametersCopyWithImpl<$Res> implements $ContentCountryCodeParametersCopyWith<$Res> {
-  _$ContentCountryCodeParametersCopyWithImpl(this._self, this._then);
-
-  final ContentCountryCodeParameters _self;
-  final $Res Function(ContentCountryCodeParameters) _then;
-
-  /// Create a copy of ContentCountryCodeParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? countryCodes = freezed, Object? operator = freezed}) {
-    return _then(
-      ContentCountryCodeParameters(
-        countryCodes: freezed == countryCodes
-            ? _self.countryCodes
-            : countryCodes // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        operator: freezed == operator
-            ? _self.operator
-            : operator // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

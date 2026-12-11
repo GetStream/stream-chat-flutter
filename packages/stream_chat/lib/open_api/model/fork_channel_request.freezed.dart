@@ -17,15 +17,6 @@ mixin _$ForkChannelRequest {
   bool? get excludeAttachments;
   String get messageId;
 
-  /// Create a copy of ForkChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ForkChannelRequestCopyWith<ForkChannelRequest> get copyWith => _$ForkChannelRequestCopyWithImpl<ForkChannelRequest>(
-    this as ForkChannelRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,54 +34,5 @@ mixin _$ForkChannelRequest {
   @override
   String toString() {
     return 'ForkChannelRequest(channel: $channel, excludeAttachments: $excludeAttachments, messageId: $messageId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ForkChannelRequestCopyWith<$Res> {
-  factory $ForkChannelRequestCopyWith(
-    ForkChannelRequest value,
-    $Res Function(ForkChannelRequest) _then,
-  ) = _$ForkChannelRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    ForkChannelTarget channel,
-    bool? excludeAttachments,
-    String messageId,
-  });
-}
-
-/// @nodoc
-class _$ForkChannelRequestCopyWithImpl<$Res> implements $ForkChannelRequestCopyWith<$Res> {
-  _$ForkChannelRequestCopyWithImpl(this._self, this._then);
-
-  final ForkChannelRequest _self;
-  final $Res Function(ForkChannelRequest) _then;
-
-  /// Create a copy of ForkChannelRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = null,
-    Object? excludeAttachments = freezed,
-    Object? messageId = null,
-  }) {
-    return _then(
-      ForkChannelRequest(
-        channel: null == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ForkChannelTarget,
-        excludeAttachments: freezed == excludeAttachments
-            ? _self.excludeAttachments
-            : excludeAttachments // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        messageId: null == messageId
-            ? _self.messageId
-            : messageId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

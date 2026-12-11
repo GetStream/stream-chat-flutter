@@ -16,16 +16,6 @@ mixin _$GroupedQueryChannelsResponse {
   String get duration;
   Map<String, GroupedChannelsBucket> get groups;
 
-  /// Create a copy of GroupedQueryChannelsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GroupedQueryChannelsResponseCopyWith<GroupedQueryChannelsResponse> get copyWith =>
-      _$GroupedQueryChannelsResponseCopyWithImpl<GroupedQueryChannelsResponse>(
-        this as GroupedQueryChannelsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,42 +35,5 @@ mixin _$GroupedQueryChannelsResponse {
   @override
   String toString() {
     return 'GroupedQueryChannelsResponse(duration: $duration, groups: $groups)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GroupedQueryChannelsResponseCopyWith<$Res> {
-  factory $GroupedQueryChannelsResponseCopyWith(
-    GroupedQueryChannelsResponse value,
-    $Res Function(GroupedQueryChannelsResponse) _then,
-  ) = _$GroupedQueryChannelsResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, Map<String, GroupedChannelsBucket> groups});
-}
-
-/// @nodoc
-class _$GroupedQueryChannelsResponseCopyWithImpl<$Res> implements $GroupedQueryChannelsResponseCopyWith<$Res> {
-  _$GroupedQueryChannelsResponseCopyWithImpl(this._self, this._then);
-
-  final GroupedQueryChannelsResponse _self;
-  final $Res Function(GroupedQueryChannelsResponse) _then;
-
-  /// Create a copy of GroupedQueryChannelsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? groups = null}) {
-    return _then(
-      GroupedQueryChannelsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        groups: null == groups
-            ? _self.groups
-            : groups // ignore: cast_nullable_to_non_nullable
-                  as Map<String, GroupedChannelsBucket>,
-      ),
-    );
   }
 }

@@ -16,16 +16,6 @@ mixin _$QueryBannedUsersResponse {
   List<BanResponse> get bans;
   String get duration;
 
-  /// Create a copy of QueryBannedUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryBannedUsersResponseCopyWith<QueryBannedUsersResponse> get copyWith =>
-      _$QueryBannedUsersResponseCopyWithImpl<QueryBannedUsersResponse>(
-        this as QueryBannedUsersResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,42 +35,5 @@ mixin _$QueryBannedUsersResponse {
   @override
   String toString() {
     return 'QueryBannedUsersResponse(bans: $bans, duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryBannedUsersResponseCopyWith<$Res> {
-  factory $QueryBannedUsersResponseCopyWith(
-    QueryBannedUsersResponse value,
-    $Res Function(QueryBannedUsersResponse) _then,
-  ) = _$QueryBannedUsersResponseCopyWithImpl;
-  @useResult
-  $Res call({List<BanResponse> bans, String duration});
-}
-
-/// @nodoc
-class _$QueryBannedUsersResponseCopyWithImpl<$Res> implements $QueryBannedUsersResponseCopyWith<$Res> {
-  _$QueryBannedUsersResponseCopyWithImpl(this._self, this._then);
-
-  final QueryBannedUsersResponse _self;
-  final $Res Function(QueryBannedUsersResponse) _then;
-
-  /// Create a copy of QueryBannedUsersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? bans = null, Object? duration = null}) {
-    return _then(
-      QueryBannedUsersResponse(
-        bans: null == bans
-            ? _self.bans
-            : bans // ignore: cast_nullable_to_non_nullable
-                  as List<BanResponse>,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

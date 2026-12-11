@@ -16,16 +16,6 @@ mixin _$UpdateScheduledMessageRequest {
   MessageRequest? get message;
   DateTime? get scheduledAt;
 
-  /// Create a copy of UpdateScheduledMessageRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateScheduledMessageRequestCopyWith<UpdateScheduledMessageRequest> get copyWith =>
-      _$UpdateScheduledMessageRequestCopyWithImpl<UpdateScheduledMessageRequest>(
-        this as UpdateScheduledMessageRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$UpdateScheduledMessageRequest {
   @override
   String toString() {
     return 'UpdateScheduledMessageRequest(message: $message, scheduledAt: $scheduledAt)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateScheduledMessageRequestCopyWith<$Res> {
-  factory $UpdateScheduledMessageRequestCopyWith(
-    UpdateScheduledMessageRequest value,
-    $Res Function(UpdateScheduledMessageRequest) _then,
-  ) = _$UpdateScheduledMessageRequestCopyWithImpl;
-  @useResult
-  $Res call({MessageRequest? message, DateTime? scheduledAt});
-}
-
-/// @nodoc
-class _$UpdateScheduledMessageRequestCopyWithImpl<$Res> implements $UpdateScheduledMessageRequestCopyWith<$Res> {
-  _$UpdateScheduledMessageRequestCopyWithImpl(this._self, this._then);
-
-  final UpdateScheduledMessageRequest _self;
-  final $Res Function(UpdateScheduledMessageRequest) _then;
-
-  /// Create a copy of UpdateScheduledMessageRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? message = freezed, Object? scheduledAt = freezed}) {
-    return _then(
-      UpdateScheduledMessageRequest(
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageRequest?,
-        scheduledAt: freezed == scheduledAt
-            ? _self.scheduledAt
-            : scheduledAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-      ),
-    );
   }
 }

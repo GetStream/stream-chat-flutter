@@ -17,16 +17,6 @@ mixin _$AutomodPlatformCircumventionConfig {
   bool get enabled;
   List<AutomodRule> get rules;
 
-  /// Create a copy of AutomodPlatformCircumventionConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AutomodPlatformCircumventionConfigCopyWith<AutomodPlatformCircumventionConfig> get copyWith =>
-      _$AutomodPlatformCircumventionConfigCopyWithImpl<AutomodPlatformCircumventionConfig>(
-        this as AutomodPlatformCircumventionConfig,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,51 +38,5 @@ mixin _$AutomodPlatformCircumventionConfig {
   @override
   String toString() {
     return 'AutomodPlatformCircumventionConfig(async: $async, enabled: $enabled, rules: $rules)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AutomodPlatformCircumventionConfigCopyWith<$Res> {
-  factory $AutomodPlatformCircumventionConfigCopyWith(
-    AutomodPlatformCircumventionConfig value,
-    $Res Function(AutomodPlatformCircumventionConfig) _then,
-  ) = _$AutomodPlatformCircumventionConfigCopyWithImpl;
-  @useResult
-  $Res call({bool? async, bool enabled, List<AutomodRule> rules});
-}
-
-/// @nodoc
-class _$AutomodPlatformCircumventionConfigCopyWithImpl<$Res>
-    implements $AutomodPlatformCircumventionConfigCopyWith<$Res> {
-  _$AutomodPlatformCircumventionConfigCopyWithImpl(this._self, this._then);
-
-  final AutomodPlatformCircumventionConfig _self;
-  final $Res Function(AutomodPlatformCircumventionConfig) _then;
-
-  /// Create a copy of AutomodPlatformCircumventionConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? async = freezed,
-    Object? enabled = null,
-    Object? rules = null,
-  }) {
-    return _then(
-      AutomodPlatformCircumventionConfig(
-        async: freezed == async
-            ? _self.async
-            : async // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        rules: null == rules
-            ? _self.rules
-            : rules // ignore: cast_nullable_to_non_nullable
-                  as List<AutomodRule>,
-      ),
-    );
   }
 }

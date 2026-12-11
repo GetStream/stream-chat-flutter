@@ -16,16 +16,6 @@ mixin _$UpdateMessagePartialResponse {
   String get duration;
   MessageResponse? get message;
 
-  /// Create a copy of UpdateMessagePartialResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateMessagePartialResponseCopyWith<UpdateMessagePartialResponse> get copyWith =>
-      _$UpdateMessagePartialResponseCopyWithImpl<UpdateMessagePartialResponse>(
-        this as UpdateMessagePartialResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$UpdateMessagePartialResponse {
   @override
   String toString() {
     return 'UpdateMessagePartialResponse(duration: $duration, message: $message)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateMessagePartialResponseCopyWith<$Res> {
-  factory $UpdateMessagePartialResponseCopyWith(
-    UpdateMessagePartialResponse value,
-    $Res Function(UpdateMessagePartialResponse) _then,
-  ) = _$UpdateMessagePartialResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, MessageResponse? message});
-}
-
-/// @nodoc
-class _$UpdateMessagePartialResponseCopyWithImpl<$Res> implements $UpdateMessagePartialResponseCopyWith<$Res> {
-  _$UpdateMessagePartialResponseCopyWithImpl(this._self, this._then);
-
-  final UpdateMessagePartialResponse _self;
-  final $Res Function(UpdateMessagePartialResponse) _then;
-
-  /// Create a copy of UpdateMessagePartialResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? message = freezed}) {
-    return _then(
-      UpdateMessagePartialResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageResponse?,
-      ),
-    );
   }
 }

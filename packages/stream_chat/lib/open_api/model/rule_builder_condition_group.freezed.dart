@@ -16,16 +16,6 @@ mixin _$RuleBuilderConditionGroup {
   List<RuleBuilderCondition>? get conditions;
   String? get logic;
 
-  /// Create a copy of RuleBuilderConditionGroup
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $RuleBuilderConditionGroupCopyWith<RuleBuilderConditionGroup> get copyWith =>
-      _$RuleBuilderConditionGroupCopyWithImpl<RuleBuilderConditionGroup>(
-        this as RuleBuilderConditionGroup,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,42 +38,5 @@ mixin _$RuleBuilderConditionGroup {
   @override
   String toString() {
     return 'RuleBuilderConditionGroup(conditions: $conditions, logic: $logic)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $RuleBuilderConditionGroupCopyWith<$Res> {
-  factory $RuleBuilderConditionGroupCopyWith(
-    RuleBuilderConditionGroup value,
-    $Res Function(RuleBuilderConditionGroup) _then,
-  ) = _$RuleBuilderConditionGroupCopyWithImpl;
-  @useResult
-  $Res call({List<RuleBuilderCondition>? conditions, String? logic});
-}
-
-/// @nodoc
-class _$RuleBuilderConditionGroupCopyWithImpl<$Res> implements $RuleBuilderConditionGroupCopyWith<$Res> {
-  _$RuleBuilderConditionGroupCopyWithImpl(this._self, this._then);
-
-  final RuleBuilderConditionGroup _self;
-  final $Res Function(RuleBuilderConditionGroup) _then;
-
-  /// Create a copy of RuleBuilderConditionGroup
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? conditions = freezed, Object? logic = freezed}) {
-    return _then(
-      RuleBuilderConditionGroup(
-        conditions: freezed == conditions
-            ? _self.conditions
-            : conditions // ignore: cast_nullable_to_non_nullable
-                  as List<RuleBuilderCondition>?,
-        logic: freezed == logic
-            ? _self.logic
-            : logic // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

@@ -18,16 +18,6 @@ mixin _$QueryModerationConfigsResponse {
   String? get next;
   String? get prev;
 
-  /// Create a copy of QueryModerationConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryModerationConfigsResponseCopyWith<QueryModerationConfigsResponse> get copyWith =>
-      _$QueryModerationConfigsResponseCopyWithImpl<QueryModerationConfigsResponse>(
-        this as QueryModerationConfigsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,60 +41,5 @@ mixin _$QueryModerationConfigsResponse {
   @override
   String toString() {
     return 'QueryModerationConfigsResponse(configs: $configs, duration: $duration, next: $next, prev: $prev)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryModerationConfigsResponseCopyWith<$Res> {
-  factory $QueryModerationConfigsResponseCopyWith(
-    QueryModerationConfigsResponse value,
-    $Res Function(QueryModerationConfigsResponse) _then,
-  ) = _$QueryModerationConfigsResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    List<ConfigResponse> configs,
-    String duration,
-    String? next,
-    String? prev,
-  });
-}
-
-/// @nodoc
-class _$QueryModerationConfigsResponseCopyWithImpl<$Res> implements $QueryModerationConfigsResponseCopyWith<$Res> {
-  _$QueryModerationConfigsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryModerationConfigsResponse _self;
-  final $Res Function(QueryModerationConfigsResponse) _then;
-
-  /// Create a copy of QueryModerationConfigsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? configs = null,
-    Object? duration = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-  }) {
-    return _then(
-      QueryModerationConfigsResponse(
-        configs: null == configs
-            ? _self.configs
-            : configs // ignore: cast_nullable_to_non_nullable
-                  as List<ConfigResponse>,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

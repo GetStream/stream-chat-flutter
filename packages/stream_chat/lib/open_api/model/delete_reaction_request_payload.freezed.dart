@@ -18,16 +18,6 @@ mixin _$DeleteReactionRequestPayload {
   bool? get hardDelete;
   String? get reason;
 
-  /// Create a copy of DeleteReactionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeleteReactionRequestPayloadCopyWith<DeleteReactionRequestPayload> get copyWith =>
-      _$DeleteReactionRequestPayloadCopyWithImpl<DeleteReactionRequestPayload>(
-        this as DeleteReactionRequestPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,60 +35,5 @@ mixin _$DeleteReactionRequestPayload {
   @override
   String toString() {
     return 'DeleteReactionRequestPayload(entityId: $entityId, entityType: $entityType, hardDelete: $hardDelete, reason: $reason)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeleteReactionRequestPayloadCopyWith<$Res> {
-  factory $DeleteReactionRequestPayloadCopyWith(
-    DeleteReactionRequestPayload value,
-    $Res Function(DeleteReactionRequestPayload) _then,
-  ) = _$DeleteReactionRequestPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    String? entityId,
-    String? entityType,
-    bool? hardDelete,
-    String? reason,
-  });
-}
-
-/// @nodoc
-class _$DeleteReactionRequestPayloadCopyWithImpl<$Res> implements $DeleteReactionRequestPayloadCopyWith<$Res> {
-  _$DeleteReactionRequestPayloadCopyWithImpl(this._self, this._then);
-
-  final DeleteReactionRequestPayload _self;
-  final $Res Function(DeleteReactionRequestPayload) _then;
-
-  /// Create a copy of DeleteReactionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? entityId = freezed,
-    Object? entityType = freezed,
-    Object? hardDelete = freezed,
-    Object? reason = freezed,
-  }) {
-    return _then(
-      DeleteReactionRequestPayload(
-        entityId: freezed == entityId
-            ? _self.entityId
-            : entityId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        entityType: freezed == entityType
-            ? _self.entityType
-            : entityType // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        hardDelete: freezed == hardDelete
-            ? _self.hardDelete
-            : hardDelete // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

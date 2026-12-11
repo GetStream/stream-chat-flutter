@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$DeletePollAnswerRequestPayload {
   String? get reason;
 
-  /// Create a copy of DeletePollAnswerRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $DeletePollAnswerRequestPayloadCopyWith<DeletePollAnswerRequestPayload> get copyWith =>
-      _$DeletePollAnswerRequestPayloadCopyWithImpl<DeletePollAnswerRequestPayload>(
-        this as DeletePollAnswerRequestPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$DeletePollAnswerRequestPayload {
   @override
   String toString() {
     return 'DeletePollAnswerRequestPayload(reason: $reason)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $DeletePollAnswerRequestPayloadCopyWith<$Res> {
-  factory $DeletePollAnswerRequestPayloadCopyWith(
-    DeletePollAnswerRequestPayload value,
-    $Res Function(DeletePollAnswerRequestPayload) _then,
-  ) = _$DeletePollAnswerRequestPayloadCopyWithImpl;
-  @useResult
-  $Res call({String? reason});
-}
-
-/// @nodoc
-class _$DeletePollAnswerRequestPayloadCopyWithImpl<$Res> implements $DeletePollAnswerRequestPayloadCopyWith<$Res> {
-  _$DeletePollAnswerRequestPayloadCopyWithImpl(this._self, this._then);
-
-  final DeletePollAnswerRequestPayload _self;
-  final $Res Function(DeletePollAnswerRequestPayload) _then;
-
-  /// Create a copy of DeletePollAnswerRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? reason = freezed}) {
-    return _then(
-      DeletePollAnswerRequestPayload(
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

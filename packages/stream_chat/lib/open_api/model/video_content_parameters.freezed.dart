@@ -16,16 +16,6 @@ mixin _$VideoContentParameters {
   List<String>? get harmLabels;
   String? get labelOperator;
 
-  /// Create a copy of VideoContentParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $VideoContentParametersCopyWith<VideoContentParameters> get copyWith =>
-      _$VideoContentParametersCopyWithImpl<VideoContentParameters>(
-        this as VideoContentParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,42 +38,5 @@ mixin _$VideoContentParameters {
   @override
   String toString() {
     return 'VideoContentParameters(harmLabels: $harmLabels, labelOperator: $labelOperator)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $VideoContentParametersCopyWith<$Res> {
-  factory $VideoContentParametersCopyWith(
-    VideoContentParameters value,
-    $Res Function(VideoContentParameters) _then,
-  ) = _$VideoContentParametersCopyWithImpl;
-  @useResult
-  $Res call({List<String>? harmLabels, String? labelOperator});
-}
-
-/// @nodoc
-class _$VideoContentParametersCopyWithImpl<$Res> implements $VideoContentParametersCopyWith<$Res> {
-  _$VideoContentParametersCopyWithImpl(this._self, this._then);
-
-  final VideoContentParameters _self;
-  final $Res Function(VideoContentParameters) _then;
-
-  /// Create a copy of VideoContentParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? harmLabels = freezed, Object? labelOperator = freezed}) {
-    return _then(
-      VideoContentParameters(
-        harmLabels: freezed == harmLabels
-            ? _self.harmLabels
-            : harmLabels // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        labelOperator: freezed == labelOperator
-            ? _self.labelOperator
-            : labelOperator // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

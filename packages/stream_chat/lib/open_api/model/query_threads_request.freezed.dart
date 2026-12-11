@@ -23,16 +23,6 @@ mixin _$QueryThreadsRequest {
   List<SortParamRequest>? get sort;
   bool? get watch;
 
-  /// Create a copy of QueryThreadsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryThreadsRequestCopyWith<QueryThreadsRequest> get copyWith =>
-      _$QueryThreadsRequestCopyWithImpl<QueryThreadsRequest>(
-        this as QueryThreadsRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -66,90 +56,5 @@ mixin _$QueryThreadsRequest {
   @override
   String toString() {
     return 'QueryThreadsRequest(filter: $filter, limit: $limit, memberLimit: $memberLimit, next: $next, participantLimit: $participantLimit, prev: $prev, replyLimit: $replyLimit, sort: $sort, watch: $watch)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryThreadsRequestCopyWith<$Res> {
-  factory $QueryThreadsRequestCopyWith(
-    QueryThreadsRequest value,
-    $Res Function(QueryThreadsRequest) _then,
-  ) = _$QueryThreadsRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? filter,
-    int? limit,
-    int? memberLimit,
-    String? next,
-    int? participantLimit,
-    String? prev,
-    int? replyLimit,
-    List<SortParamRequest>? sort,
-    bool? watch,
-  });
-}
-
-/// @nodoc
-class _$QueryThreadsRequestCopyWithImpl<$Res> implements $QueryThreadsRequestCopyWith<$Res> {
-  _$QueryThreadsRequestCopyWithImpl(this._self, this._then);
-
-  final QueryThreadsRequest _self;
-  final $Res Function(QueryThreadsRequest) _then;
-
-  /// Create a copy of QueryThreadsRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filter = freezed,
-    Object? limit = freezed,
-    Object? memberLimit = freezed,
-    Object? next = freezed,
-    Object? participantLimit = freezed,
-    Object? prev = freezed,
-    Object? replyLimit = freezed,
-    Object? sort = freezed,
-    Object? watch = freezed,
-  }) {
-    return _then(
-      QueryThreadsRequest(
-        filter: freezed == filter
-            ? _self.filter
-            : filter // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        memberLimit: freezed == memberLimit
-            ? _self.memberLimit
-            : memberLimit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        participantLimit: freezed == participantLimit
-            ? _self.participantLimit
-            : participantLimit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        replyLimit: freezed == replyLimit
-            ? _self.replyLimit
-            : replyLimit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-        watch: freezed == watch
-            ? _self.watch
-            : watch // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$BypassActionRequest {
   bool? get enabled;
 
-  /// Create a copy of BypassActionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BypassActionRequestCopyWith<BypassActionRequest> get copyWith =>
-      _$BypassActionRequestCopyWithImpl<BypassActionRequest>(
-        this as BypassActionRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$BypassActionRequest {
   @override
   String toString() {
     return 'BypassActionRequest(enabled: $enabled)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BypassActionRequestCopyWith<$Res> {
-  factory $BypassActionRequestCopyWith(
-    BypassActionRequest value,
-    $Res Function(BypassActionRequest) _then,
-  ) = _$BypassActionRequestCopyWithImpl;
-  @useResult
-  $Res call({bool? enabled});
-}
-
-/// @nodoc
-class _$BypassActionRequestCopyWithImpl<$Res> implements $BypassActionRequestCopyWith<$Res> {
-  _$BypassActionRequestCopyWithImpl(this._self, this._then);
-
-  final BypassActionRequest _self;
-  final $Res Function(BypassActionRequest) _then;
-
-  /// Create a copy of BypassActionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? enabled = freezed}) {
-    return _then(
-      BypassActionRequest(
-        enabled: freezed == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

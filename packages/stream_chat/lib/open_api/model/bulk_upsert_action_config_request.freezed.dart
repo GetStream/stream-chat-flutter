@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$BulkUpsertActionConfigRequest {
   List<UpsertActionConfigItem> get actionConfigs;
 
-  /// Create a copy of BulkUpsertActionConfigRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BulkUpsertActionConfigRequestCopyWith<BulkUpsertActionConfigRequest> get copyWith =>
-      _$BulkUpsertActionConfigRequestCopyWithImpl<BulkUpsertActionConfigRequest>(
-        this as BulkUpsertActionConfigRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,38 +35,5 @@ mixin _$BulkUpsertActionConfigRequest {
   @override
   String toString() {
     return 'BulkUpsertActionConfigRequest(actionConfigs: $actionConfigs)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BulkUpsertActionConfigRequestCopyWith<$Res> {
-  factory $BulkUpsertActionConfigRequestCopyWith(
-    BulkUpsertActionConfigRequest value,
-    $Res Function(BulkUpsertActionConfigRequest) _then,
-  ) = _$BulkUpsertActionConfigRequestCopyWithImpl;
-  @useResult
-  $Res call({List<UpsertActionConfigItem> actionConfigs});
-}
-
-/// @nodoc
-class _$BulkUpsertActionConfigRequestCopyWithImpl<$Res> implements $BulkUpsertActionConfigRequestCopyWith<$Res> {
-  _$BulkUpsertActionConfigRequestCopyWithImpl(this._self, this._then);
-
-  final BulkUpsertActionConfigRequest _self;
-  final $Res Function(BulkUpsertActionConfigRequest) _then;
-
-  /// Create a copy of BulkUpsertActionConfigRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? actionConfigs = null}) {
-    return _then(
-      BulkUpsertActionConfigRequest(
-        actionConfigs: null == actionConfigs
-            ? _self.actionConfigs
-            : actionConfigs // ignore: cast_nullable_to_non_nullable
-                  as List<UpsertActionConfigItem>,
-      ),
-    );
   }
 }

@@ -16,16 +16,6 @@ mixin _$BulkUpsertActionConfigResponse {
   List<ModerationActionConfigResponse> get actionConfigs;
   String get duration;
 
-  /// Create a copy of BulkUpsertActionConfigResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BulkUpsertActionConfigResponseCopyWith<BulkUpsertActionConfigResponse> get copyWith =>
-      _$BulkUpsertActionConfigResponseCopyWithImpl<BulkUpsertActionConfigResponse>(
-        this as BulkUpsertActionConfigResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,45 +38,5 @@ mixin _$BulkUpsertActionConfigResponse {
   @override
   String toString() {
     return 'BulkUpsertActionConfigResponse(actionConfigs: $actionConfigs, duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BulkUpsertActionConfigResponseCopyWith<$Res> {
-  factory $BulkUpsertActionConfigResponseCopyWith(
-    BulkUpsertActionConfigResponse value,
-    $Res Function(BulkUpsertActionConfigResponse) _then,
-  ) = _$BulkUpsertActionConfigResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    List<ModerationActionConfigResponse> actionConfigs,
-    String duration,
-  });
-}
-
-/// @nodoc
-class _$BulkUpsertActionConfigResponseCopyWithImpl<$Res> implements $BulkUpsertActionConfigResponseCopyWith<$Res> {
-  _$BulkUpsertActionConfigResponseCopyWithImpl(this._self, this._then);
-
-  final BulkUpsertActionConfigResponse _self;
-  final $Res Function(BulkUpsertActionConfigResponse) _then;
-
-  /// Create a copy of BulkUpsertActionConfigResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? actionConfigs = null, Object? duration = null}) {
-    return _then(
-      BulkUpsertActionConfigResponse(
-        actionConfigs: null == actionConfigs
-            ? _self.actionConfigs
-            : actionConfigs // ignore: cast_nullable_to_non_nullable
-                  as List<ModerationActionConfigResponse>,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

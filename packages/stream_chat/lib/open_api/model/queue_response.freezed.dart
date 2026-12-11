@@ -16,15 +16,6 @@ mixin _$QueueResponse {
   String get duration;
   ModerationQueueResponse? get queue;
 
-  /// Create a copy of QueueResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueueResponseCopyWith<QueueResponse> get copyWith => _$QueueResponseCopyWithImpl<QueueResponse>(
-    this as QueueResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -40,42 +31,5 @@ mixin _$QueueResponse {
   @override
   String toString() {
     return 'QueueResponse(duration: $duration, queue: $queue)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueueResponseCopyWith<$Res> {
-  factory $QueueResponseCopyWith(
-    QueueResponse value,
-    $Res Function(QueueResponse) _then,
-  ) = _$QueueResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, ModerationQueueResponse? queue});
-}
-
-/// @nodoc
-class _$QueueResponseCopyWithImpl<$Res> implements $QueueResponseCopyWith<$Res> {
-  _$QueueResponseCopyWithImpl(this._self, this._then);
-
-  final QueueResponse _self;
-  final $Res Function(QueueResponse) _then;
-
-  /// Create a copy of QueueResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? queue = freezed}) {
-    return _then(
-      QueueResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        queue: freezed == queue
-            ? _self.queue
-            : queue // ignore: cast_nullable_to_non_nullable
-                  as ModerationQueueResponse?,
-      ),
-    );
   }
 }

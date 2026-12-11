@@ -17,16 +17,6 @@ mixin _$AddUserGroupMembersRequest {
   List<String> get memberIds;
   String? get teamId;
 
-  /// Create a copy of AddUserGroupMembersRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AddUserGroupMembersRequestCopyWith<AddUserGroupMembersRequest> get copyWith =>
-      _$AddUserGroupMembersRequestCopyWithImpl<AddUserGroupMembersRequest>(
-        this as AddUserGroupMembersRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,50 +38,5 @@ mixin _$AddUserGroupMembersRequest {
   @override
   String toString() {
     return 'AddUserGroupMembersRequest(asAdmin: $asAdmin, memberIds: $memberIds, teamId: $teamId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AddUserGroupMembersRequestCopyWith<$Res> {
-  factory $AddUserGroupMembersRequestCopyWith(
-    AddUserGroupMembersRequest value,
-    $Res Function(AddUserGroupMembersRequest) _then,
-  ) = _$AddUserGroupMembersRequestCopyWithImpl;
-  @useResult
-  $Res call({bool? asAdmin, List<String> memberIds, String? teamId});
-}
-
-/// @nodoc
-class _$AddUserGroupMembersRequestCopyWithImpl<$Res> implements $AddUserGroupMembersRequestCopyWith<$Res> {
-  _$AddUserGroupMembersRequestCopyWithImpl(this._self, this._then);
-
-  final AddUserGroupMembersRequest _self;
-  final $Res Function(AddUserGroupMembersRequest) _then;
-
-  /// Create a copy of AddUserGroupMembersRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? asAdmin = freezed,
-    Object? memberIds = null,
-    Object? teamId = freezed,
-  }) {
-    return _then(
-      AddUserGroupMembersRequest(
-        asAdmin: freezed == asAdmin
-            ? _self.asAdmin
-            : asAdmin // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        memberIds: null == memberIds
-            ? _self.memberIds
-            : memberIds // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        teamId: freezed == teamId
-            ? _self.teamId
-            : teamId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

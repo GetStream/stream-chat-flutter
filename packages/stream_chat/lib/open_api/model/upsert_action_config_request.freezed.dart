@@ -22,16 +22,6 @@ mixin _$UpsertActionConfigRequest {
   int get order;
   String? get queueType;
 
-  /// Create a copy of UpsertActionConfigRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpsertActionConfigRequestCopyWith<UpsertActionConfigRequest> get copyWith =>
-      _$UpsertActionConfigRequestCopyWithImpl<UpsertActionConfigRequest>(
-        this as UpsertActionConfigRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -63,84 +53,5 @@ mixin _$UpsertActionConfigRequest {
   @override
   String toString() {
     return 'UpsertActionConfigRequest(action: $action, custom: $custom, description: $description, entityType: $entityType, icon: $icon, id: $id, order: $order, queueType: $queueType)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpsertActionConfigRequestCopyWith<$Res> {
-  factory $UpsertActionConfigRequestCopyWith(
-    UpsertActionConfigRequest value,
-    $Res Function(UpsertActionConfigRequest) _then,
-  ) = _$UpsertActionConfigRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    String action,
-    Map<String, Object?>? custom,
-    String? description,
-    String entityType,
-    String? icon,
-    String? id,
-    int order,
-    String? queueType,
-  });
-}
-
-/// @nodoc
-class _$UpsertActionConfigRequestCopyWithImpl<$Res> implements $UpsertActionConfigRequestCopyWith<$Res> {
-  _$UpsertActionConfigRequestCopyWithImpl(this._self, this._then);
-
-  final UpsertActionConfigRequest _self;
-  final $Res Function(UpsertActionConfigRequest) _then;
-
-  /// Create a copy of UpsertActionConfigRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? action = null,
-    Object? custom = freezed,
-    Object? description = freezed,
-    Object? entityType = null,
-    Object? icon = freezed,
-    Object? id = freezed,
-    Object? order = null,
-    Object? queueType = freezed,
-  }) {
-    return _then(
-      UpsertActionConfigRequest(
-        action: null == action
-            ? _self.action
-            : action // ignore: cast_nullable_to_non_nullable
-                  as String,
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        description: freezed == description
-            ? _self.description
-            : description // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        entityType: null == entityType
-            ? _self.entityType
-            : entityType // ignore: cast_nullable_to_non_nullable
-                  as String,
-        icon: freezed == icon
-            ? _self.icon
-            : icon // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        id: freezed == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        order: null == order
-            ? _self.order
-            : order // ignore: cast_nullable_to_non_nullable
-                  as int,
-        queueType: freezed == queueType
-            ? _self.queueType
-            : queueType // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

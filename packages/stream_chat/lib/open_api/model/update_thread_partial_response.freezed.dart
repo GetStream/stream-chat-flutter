@@ -16,16 +16,6 @@ mixin _$UpdateThreadPartialResponse {
   String get duration;
   ThreadResponse get thread;
 
-  /// Create a copy of UpdateThreadPartialResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateThreadPartialResponseCopyWith<UpdateThreadPartialResponse> get copyWith =>
-      _$UpdateThreadPartialResponseCopyWithImpl<UpdateThreadPartialResponse>(
-        this as UpdateThreadPartialResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$UpdateThreadPartialResponse {
   @override
   String toString() {
     return 'UpdateThreadPartialResponse(duration: $duration, thread: $thread)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateThreadPartialResponseCopyWith<$Res> {
-  factory $UpdateThreadPartialResponseCopyWith(
-    UpdateThreadPartialResponse value,
-    $Res Function(UpdateThreadPartialResponse) _then,
-  ) = _$UpdateThreadPartialResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, ThreadResponse thread});
-}
-
-/// @nodoc
-class _$UpdateThreadPartialResponseCopyWithImpl<$Res> implements $UpdateThreadPartialResponseCopyWith<$Res> {
-  _$UpdateThreadPartialResponseCopyWithImpl(this._self, this._then);
-
-  final UpdateThreadPartialResponse _self;
-  final $Res Function(UpdateThreadPartialResponse) _then;
-
-  /// Create a copy of UpdateThreadPartialResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? thread = null}) {
-    return _then(
-      UpdateThreadPartialResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        thread: null == thread
-            ? _self.thread
-            : thread // ignore: cast_nullable_to_non_nullable
-                  as ThreadResponse,
-      ),
-    );
   }
 }

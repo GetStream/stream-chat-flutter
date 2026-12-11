@@ -16,15 +16,6 @@ mixin _$GetDraftResponse {
   DraftResponse get draft;
   String get duration;
 
-  /// Create a copy of GetDraftResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GetDraftResponseCopyWith<GetDraftResponse> get copyWith => _$GetDraftResponseCopyWithImpl<GetDraftResponse>(
-    this as GetDraftResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -40,42 +31,5 @@ mixin _$GetDraftResponse {
   @override
   String toString() {
     return 'GetDraftResponse(draft: $draft, duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GetDraftResponseCopyWith<$Res> {
-  factory $GetDraftResponseCopyWith(
-    GetDraftResponse value,
-    $Res Function(GetDraftResponse) _then,
-  ) = _$GetDraftResponseCopyWithImpl;
-  @useResult
-  $Res call({DraftResponse draft, String duration});
-}
-
-/// @nodoc
-class _$GetDraftResponseCopyWithImpl<$Res> implements $GetDraftResponseCopyWith<$Res> {
-  _$GetDraftResponseCopyWithImpl(this._self, this._then);
-
-  final GetDraftResponse _self;
-  final $Res Function(GetDraftResponse) _then;
-
-  /// Create a copy of GetDraftResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? draft = null, Object? duration = null}) {
-    return _then(
-      GetDraftResponse(
-        draft: null == draft
-            ? _self.draft
-            : draft // ignore: cast_nullable_to_non_nullable
-                  as DraftResponse,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

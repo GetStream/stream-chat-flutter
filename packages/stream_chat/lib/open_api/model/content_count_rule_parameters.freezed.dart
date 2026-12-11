@@ -16,16 +16,6 @@ mixin _$ContentCountRuleParameters {
   int? get threshold;
   String? get timeWindow;
 
-  /// Create a copy of ContentCountRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ContentCountRuleParametersCopyWith<ContentCountRuleParameters> get copyWith =>
-      _$ContentCountRuleParametersCopyWithImpl<ContentCountRuleParameters>(
-        this as ContentCountRuleParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$ContentCountRuleParameters {
   @override
   String toString() {
     return 'ContentCountRuleParameters(threshold: $threshold, timeWindow: $timeWindow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ContentCountRuleParametersCopyWith<$Res> {
-  factory $ContentCountRuleParametersCopyWith(
-    ContentCountRuleParameters value,
-    $Res Function(ContentCountRuleParameters) _then,
-  ) = _$ContentCountRuleParametersCopyWithImpl;
-  @useResult
-  $Res call({int? threshold, String? timeWindow});
-}
-
-/// @nodoc
-class _$ContentCountRuleParametersCopyWithImpl<$Res> implements $ContentCountRuleParametersCopyWith<$Res> {
-  _$ContentCountRuleParametersCopyWithImpl(this._self, this._then);
-
-  final ContentCountRuleParameters _self;
-  final $Res Function(ContentCountRuleParameters) _then;
-
-  /// Create a copy of ContentCountRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? threshold = freezed, Object? timeWindow = freezed}) {
-    return _then(
-      ContentCountRuleParameters(
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

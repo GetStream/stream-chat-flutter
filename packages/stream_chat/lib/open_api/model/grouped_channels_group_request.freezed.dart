@@ -18,16 +18,6 @@ mixin _$GroupedChannelsGroupRequest {
   String? get next;
   String? get prev;
 
-  /// Create a copy of GroupedChannelsGroupRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GroupedChannelsGroupRequestCopyWith<GroupedChannelsGroupRequest> get copyWith =>
-      _$GroupedChannelsGroupRequestCopyWithImpl<GroupedChannelsGroupRequest>(
-        this as GroupedChannelsGroupRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -54,60 +44,5 @@ mixin _$GroupedChannelsGroupRequest {
   @override
   String toString() {
     return 'GroupedChannelsGroupRequest(filterConditions: $filterConditions, limit: $limit, next: $next, prev: $prev)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GroupedChannelsGroupRequestCopyWith<$Res> {
-  factory $GroupedChannelsGroupRequestCopyWith(
-    GroupedChannelsGroupRequest value,
-    $Res Function(GroupedChannelsGroupRequest) _then,
-  ) = _$GroupedChannelsGroupRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? filterConditions,
-    int? limit,
-    String? next,
-    String? prev,
-  });
-}
-
-/// @nodoc
-class _$GroupedChannelsGroupRequestCopyWithImpl<$Res> implements $GroupedChannelsGroupRequestCopyWith<$Res> {
-  _$GroupedChannelsGroupRequestCopyWithImpl(this._self, this._then);
-
-  final GroupedChannelsGroupRequest _self;
-  final $Res Function(GroupedChannelsGroupRequest) _then;
-
-  /// Create a copy of GroupedChannelsGroupRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filterConditions = freezed,
-    Object? limit = freezed,
-    Object? next = freezed,
-    Object? prev = freezed,
-  }) {
-    return _then(
-      GroupedChannelsGroupRequest(
-        filterConditions: freezed == filterConditions
-            ? _self.filterConditions
-            : filterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

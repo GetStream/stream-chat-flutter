@@ -588,9 +588,12 @@ Message _expectedQuotedMessage(String attachmentId) => Message(
 );
 
 /// A generated message with the id [id] and only the fields the API always
-/// sends.
-api.MessageResponse generatedLeafMessage(String id) => api.MessageResponse(
-  attachments: const [],
+/// sends, carrying [attachments] if given.
+api.MessageResponse generatedLeafMessage(
+  String id, {
+  List<api.Attachment> attachments = const [],
+}) => api.MessageResponse(
+  attachments: attachments,
   cid: 'messaging:general',
   createdAt: DateTime.utc(2025, 12, 1),
   custom: const {},

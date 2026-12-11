@@ -16,16 +16,6 @@ mixin _$ForkMessageIDsResponse {
   String get duration;
   Map<String, String> get messageIdMap;
 
-  /// Create a copy of ForkMessageIDsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ForkMessageIDsResponseCopyWith<ForkMessageIDsResponse> get copyWith =>
-      _$ForkMessageIDsResponseCopyWithImpl<ForkMessageIDsResponse>(
-        this as ForkMessageIDsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,42 +38,5 @@ mixin _$ForkMessageIDsResponse {
   @override
   String toString() {
     return 'ForkMessageIDsResponse(duration: $duration, messageIdMap: $messageIdMap)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ForkMessageIDsResponseCopyWith<$Res> {
-  factory $ForkMessageIDsResponseCopyWith(
-    ForkMessageIDsResponse value,
-    $Res Function(ForkMessageIDsResponse) _then,
-  ) = _$ForkMessageIDsResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, Map<String, String> messageIdMap});
-}
-
-/// @nodoc
-class _$ForkMessageIDsResponseCopyWithImpl<$Res> implements $ForkMessageIDsResponseCopyWith<$Res> {
-  _$ForkMessageIDsResponseCopyWithImpl(this._self, this._then);
-
-  final ForkMessageIDsResponse _self;
-  final $Res Function(ForkMessageIDsResponse) _then;
-
-  /// Create a copy of ForkMessageIDsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? messageIdMap = null}) {
-    return _then(
-      ForkMessageIDsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        messageIdMap: null == messageIdMap
-            ? _self.messageIdMap
-            : messageIdMap // ignore: cast_nullable_to_non_nullable
-                  as Map<String, String>,
-      ),
-    );
   }
 }

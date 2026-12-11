@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$PublishConfigVersionRequest {
   String? get team;
 
-  /// Create a copy of PublishConfigVersionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PublishConfigVersionRequestCopyWith<PublishConfigVersionRequest> get copyWith =>
-      _$PublishConfigVersionRequestCopyWithImpl<PublishConfigVersionRequest>(
-        this as PublishConfigVersionRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$PublishConfigVersionRequest {
   @override
   String toString() {
     return 'PublishConfigVersionRequest(team: $team)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PublishConfigVersionRequestCopyWith<$Res> {
-  factory $PublishConfigVersionRequestCopyWith(
-    PublishConfigVersionRequest value,
-    $Res Function(PublishConfigVersionRequest) _then,
-  ) = _$PublishConfigVersionRequestCopyWithImpl;
-  @useResult
-  $Res call({String? team});
-}
-
-/// @nodoc
-class _$PublishConfigVersionRequestCopyWithImpl<$Res> implements $PublishConfigVersionRequestCopyWith<$Res> {
-  _$PublishConfigVersionRequestCopyWithImpl(this._self, this._then);
-
-  final PublishConfigVersionRequest _self;
-  final $Res Function(PublishConfigVersionRequest) _then;
-
-  /// Create a copy of PublishConfigVersionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? team = freezed}) {
-    return _then(
-      PublishConfigVersionRequest(
-        team: freezed == team
-            ? _self.team
-            : team // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

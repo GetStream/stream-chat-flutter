@@ -3,7 +3,7 @@
 // Spec:      chat-clientside-api (API v241.40.11)
 // Source:    protocol @ openapi-v241.40.11
 // Checksum:  625098a3531c05ba084f0a54c062f5942bcc0ef622febe1be111c4918def5974
-// Generator: GetStream/chat @ v241.41.3-142-gfe55acd689
+// Generator: GetStream/chat @ v241.44.3-3-gc901604c4c
 
 // ignore_for_file: directives_ordering
 

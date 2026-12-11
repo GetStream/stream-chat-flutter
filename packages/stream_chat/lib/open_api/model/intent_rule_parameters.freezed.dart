@@ -16,16 +16,6 @@ mixin _$IntentRuleParameters {
   int? get threshold;
   String get topic;
 
-  /// Create a copy of IntentRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $IntentRuleParametersCopyWith<IntentRuleParameters> get copyWith =>
-      _$IntentRuleParametersCopyWithImpl<IntentRuleParameters>(
-        this as IntentRuleParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$IntentRuleParameters {
   @override
   String toString() {
     return 'IntentRuleParameters(threshold: $threshold, topic: $topic)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $IntentRuleParametersCopyWith<$Res> {
-  factory $IntentRuleParametersCopyWith(
-    IntentRuleParameters value,
-    $Res Function(IntentRuleParameters) _then,
-  ) = _$IntentRuleParametersCopyWithImpl;
-  @useResult
-  $Res call({int? threshold, String topic});
-}
-
-/// @nodoc
-class _$IntentRuleParametersCopyWithImpl<$Res> implements $IntentRuleParametersCopyWith<$Res> {
-  _$IntentRuleParametersCopyWithImpl(this._self, this._then);
-
-  final IntentRuleParameters _self;
-  final $Res Function(IntentRuleParameters) _then;
-
-  /// Create a copy of IntentRuleParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? threshold = freezed, Object? topic = null}) {
-    return _then(
-      IntentRuleParameters(
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        topic: null == topic
-            ? _self.topic
-            : topic // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

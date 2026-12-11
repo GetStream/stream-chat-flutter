@@ -19,16 +19,6 @@ mixin _$CountReviewQueueResponse {
   bool get pending;
   int get total;
 
-  /// Create a copy of CountReviewQueueResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CountReviewQueueResponseCopyWith<CountReviewQueueResponse> get copyWith =>
-      _$CountReviewQueueResponseCopyWithImpl<CountReviewQueueResponse>(
-        this as CountReviewQueueResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -47,66 +37,5 @@ mixin _$CountReviewQueueResponse {
   @override
   String toString() {
     return 'CountReviewQueueResponse(capped: $capped, computedAt: $computedAt, duration: $duration, pending: $pending, total: $total)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CountReviewQueueResponseCopyWith<$Res> {
-  factory $CountReviewQueueResponseCopyWith(
-    CountReviewQueueResponse value,
-    $Res Function(CountReviewQueueResponse) _then,
-  ) = _$CountReviewQueueResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    bool capped,
-    DateTime? computedAt,
-    String duration,
-    bool pending,
-    int total,
-  });
-}
-
-/// @nodoc
-class _$CountReviewQueueResponseCopyWithImpl<$Res> implements $CountReviewQueueResponseCopyWith<$Res> {
-  _$CountReviewQueueResponseCopyWithImpl(this._self, this._then);
-
-  final CountReviewQueueResponse _self;
-  final $Res Function(CountReviewQueueResponse) _then;
-
-  /// Create a copy of CountReviewQueueResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? capped = null,
-    Object? computedAt = freezed,
-    Object? duration = null,
-    Object? pending = null,
-    Object? total = null,
-  }) {
-    return _then(
-      CountReviewQueueResponse(
-        capped: null == capped
-            ? _self.capped
-            : capped // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        computedAt: freezed == computedAt
-            ? _self.computedAt
-            : computedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        pending: null == pending
-            ? _self.pending
-            : pending // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        total: null == total
-            ? _self.total
-            : total // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

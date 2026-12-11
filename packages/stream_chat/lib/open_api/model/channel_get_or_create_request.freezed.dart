@@ -25,16 +25,6 @@ mixin _$ChannelGetOrCreateRequest {
   bool? get watch;
   PaginationParams? get watchers;
 
-  /// Create a copy of ChannelGetOrCreateRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChannelGetOrCreateRequestCopyWith<ChannelGetOrCreateRequest> get copyWith =>
-      _$ChannelGetOrCreateRequestCopyWithImpl<ChannelGetOrCreateRequest>(
-        this as ChannelGetOrCreateRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -80,102 +70,5 @@ mixin _$ChannelGetOrCreateRequest {
   @override
   String toString() {
     return 'ChannelGetOrCreateRequest(data: $data, hideForCreator: $hideForCreator, includeScheduledMessages: $includeScheduledMessages, memberCustomInclude: $memberCustomInclude, members: $members, messages: $messages, presence: $presence, state: $state, threadUnreadCounts: $threadUnreadCounts, watch: $watch, watchers: $watchers)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChannelGetOrCreateRequestCopyWith<$Res> {
-  factory $ChannelGetOrCreateRequestCopyWith(
-    ChannelGetOrCreateRequest value,
-    $Res Function(ChannelGetOrCreateRequest) _then,
-  ) = _$ChannelGetOrCreateRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    ChannelInput? data,
-    bool? hideForCreator,
-    bool? includeScheduledMessages,
-    List<String>? memberCustomInclude,
-    PaginationParams? members,
-    MessagePaginationParams? messages,
-    bool? presence,
-    bool? state,
-    bool? threadUnreadCounts,
-    bool? watch,
-    PaginationParams? watchers,
-  });
-}
-
-/// @nodoc
-class _$ChannelGetOrCreateRequestCopyWithImpl<$Res> implements $ChannelGetOrCreateRequestCopyWith<$Res> {
-  _$ChannelGetOrCreateRequestCopyWithImpl(this._self, this._then);
-
-  final ChannelGetOrCreateRequest _self;
-  final $Res Function(ChannelGetOrCreateRequest) _then;
-
-  /// Create a copy of ChannelGetOrCreateRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-    Object? hideForCreator = freezed,
-    Object? includeScheduledMessages = freezed,
-    Object? memberCustomInclude = freezed,
-    Object? members = freezed,
-    Object? messages = freezed,
-    Object? presence = freezed,
-    Object? state = freezed,
-    Object? threadUnreadCounts = freezed,
-    Object? watch = freezed,
-    Object? watchers = freezed,
-  }) {
-    return _then(
-      ChannelGetOrCreateRequest(
-        data: freezed == data
-            ? _self.data
-            : data // ignore: cast_nullable_to_non_nullable
-                  as ChannelInput?,
-        hideForCreator: freezed == hideForCreator
-            ? _self.hideForCreator
-            : hideForCreator // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        includeScheduledMessages: freezed == includeScheduledMessages
-            ? _self.includeScheduledMessages
-            : includeScheduledMessages // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        memberCustomInclude: freezed == memberCustomInclude
-            ? _self.memberCustomInclude
-            : memberCustomInclude // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        members: freezed == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as PaginationParams?,
-        messages: freezed == messages
-            ? _self.messages
-            : messages // ignore: cast_nullable_to_non_nullable
-                  as MessagePaginationParams?,
-        presence: freezed == presence
-            ? _self.presence
-            : presence // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        state: freezed == state
-            ? _self.state
-            : state // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        threadUnreadCounts: freezed == threadUnreadCounts
-            ? _self.threadUnreadCounts
-            : threadUnreadCounts // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        watch: freezed == watch
-            ? _self.watch
-            : watch // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        watchers: freezed == watchers
-            ? _self.watchers
-            : watchers // ignore: cast_nullable_to_non_nullable
-                  as PaginationParams?,
-      ),
-    );
   }
 }

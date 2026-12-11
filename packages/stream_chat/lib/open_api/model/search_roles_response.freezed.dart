@@ -16,16 +16,6 @@ mixin _$SearchRolesResponse {
   String get duration;
   List<Role> get roles;
 
-  /// Create a copy of SearchRolesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SearchRolesResponseCopyWith<SearchRolesResponse> get copyWith =>
-      _$SearchRolesResponseCopyWithImpl<SearchRolesResponse>(
-        this as SearchRolesResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,42 +35,5 @@ mixin _$SearchRolesResponse {
   @override
   String toString() {
     return 'SearchRolesResponse(duration: $duration, roles: $roles)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SearchRolesResponseCopyWith<$Res> {
-  factory $SearchRolesResponseCopyWith(
-    SearchRolesResponse value,
-    $Res Function(SearchRolesResponse) _then,
-  ) = _$SearchRolesResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<Role> roles});
-}
-
-/// @nodoc
-class _$SearchRolesResponseCopyWithImpl<$Res> implements $SearchRolesResponseCopyWith<$Res> {
-  _$SearchRolesResponseCopyWithImpl(this._self, this._then);
-
-  final SearchRolesResponse _self;
-  final $Res Function(SearchRolesResponse) _then;
-
-  /// Create a copy of SearchRolesResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? roles = null}) {
-    return _then(
-      SearchRolesResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        roles: null == roles
-            ? _self.roles
-            : roles // ignore: cast_nullable_to_non_nullable
-                  as List<Role>,
-      ),
-    );
   }
 }

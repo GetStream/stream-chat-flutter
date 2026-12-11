@@ -19,15 +19,6 @@ mixin _$BlockListConfig {
   bool? get matchSubstring;
   List<BlockListRule> get rules;
 
-  /// Create a copy of BlockListConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BlockListConfigCopyWith<BlockListConfig> get copyWith => _$BlockListConfigCopyWithImpl<BlockListConfig>(
-    this as BlockListConfig,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -53,66 +44,5 @@ mixin _$BlockListConfig {
   @override
   String toString() {
     return 'BlockListConfig(async: $async, enabled: $enabled, explicitUrlsOnly: $explicitUrlsOnly, matchSubstring: $matchSubstring, rules: $rules)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BlockListConfigCopyWith<$Res> {
-  factory $BlockListConfigCopyWith(
-    BlockListConfig value,
-    $Res Function(BlockListConfig) _then,
-  ) = _$BlockListConfigCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? async,
-    bool enabled,
-    bool? explicitUrlsOnly,
-    bool? matchSubstring,
-    List<BlockListRule> rules,
-  });
-}
-
-/// @nodoc
-class _$BlockListConfigCopyWithImpl<$Res> implements $BlockListConfigCopyWith<$Res> {
-  _$BlockListConfigCopyWithImpl(this._self, this._then);
-
-  final BlockListConfig _self;
-  final $Res Function(BlockListConfig) _then;
-
-  /// Create a copy of BlockListConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? async = freezed,
-    Object? enabled = null,
-    Object? explicitUrlsOnly = freezed,
-    Object? matchSubstring = freezed,
-    Object? rules = null,
-  }) {
-    return _then(
-      BlockListConfig(
-        async: freezed == async
-            ? _self.async
-            : async // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        enabled: null == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        explicitUrlsOnly: freezed == explicitUrlsOnly
-            ? _self.explicitUrlsOnly
-            : explicitUrlsOnly // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        matchSubstring: freezed == matchSubstring
-            ? _self.matchSubstring
-            : matchSubstring // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        rules: null == rules
-            ? _self.rules
-            : rules // ignore: cast_nullable_to_non_nullable
-                  as List<BlockListRule>,
-      ),
-    );
   }
 }

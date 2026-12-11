@@ -16,16 +16,6 @@ mixin _$PublishConfigVersionResponse {
   ConfigResponse? get config;
   String get duration;
 
-  /// Create a copy of PublishConfigVersionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PublishConfigVersionResponseCopyWith<PublishConfigVersionResponse> get copyWith =>
-      _$PublishConfigVersionResponseCopyWithImpl<PublishConfigVersionResponse>(
-        this as PublishConfigVersionResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$PublishConfigVersionResponse {
   @override
   String toString() {
     return 'PublishConfigVersionResponse(config: $config, duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PublishConfigVersionResponseCopyWith<$Res> {
-  factory $PublishConfigVersionResponseCopyWith(
-    PublishConfigVersionResponse value,
-    $Res Function(PublishConfigVersionResponse) _then,
-  ) = _$PublishConfigVersionResponseCopyWithImpl;
-  @useResult
-  $Res call({ConfigResponse? config, String duration});
-}
-
-/// @nodoc
-class _$PublishConfigVersionResponseCopyWithImpl<$Res> implements $PublishConfigVersionResponseCopyWith<$Res> {
-  _$PublishConfigVersionResponseCopyWithImpl(this._self, this._then);
-
-  final PublishConfigVersionResponse _self;
-  final $Res Function(PublishConfigVersionResponse) _then;
-
-  /// Create a copy of PublishConfigVersionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? config = freezed, Object? duration = null}) {
-    return _then(
-      PublishConfigVersionResponse(
-        config: freezed == config
-            ? _self.config
-            : config // ignore: cast_nullable_to_non_nullable
-                  as ConfigResponse?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

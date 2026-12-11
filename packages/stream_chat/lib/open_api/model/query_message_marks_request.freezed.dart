@@ -17,16 +17,6 @@ mixin _$QueryMessageMarksRequest {
   int? get limit;
   String? get next;
 
-  /// Create a copy of QueryMessageMarksRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryMessageMarksRequestCopyWith<QueryMessageMarksRequest> get copyWith =>
-      _$QueryMessageMarksRequestCopyWithImpl<QueryMessageMarksRequest>(
-        this as QueryMessageMarksRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,50 +33,5 @@ mixin _$QueryMessageMarksRequest {
   @override
   String toString() {
     return 'QueryMessageMarksRequest(filter: $filter, limit: $limit, next: $next)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryMessageMarksRequestCopyWith<$Res> {
-  factory $QueryMessageMarksRequestCopyWith(
-    QueryMessageMarksRequest value,
-    $Res Function(QueryMessageMarksRequest) _then,
-  ) = _$QueryMessageMarksRequestCopyWithImpl;
-  @useResult
-  $Res call({QueryMessageMarksFilter? filter, int? limit, String? next});
-}
-
-/// @nodoc
-class _$QueryMessageMarksRequestCopyWithImpl<$Res> implements $QueryMessageMarksRequestCopyWith<$Res> {
-  _$QueryMessageMarksRequestCopyWithImpl(this._self, this._then);
-
-  final QueryMessageMarksRequest _self;
-  final $Res Function(QueryMessageMarksRequest) _then;
-
-  /// Create a copy of QueryMessageMarksRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filter = freezed,
-    Object? limit = freezed,
-    Object? next = freezed,
-  }) {
-    return _then(
-      QueryMessageMarksRequest(
-        filter: freezed == filter
-            ? _self.filter
-            : filter // ignore: cast_nullable_to_non_nullable
-                  as QueryMessageMarksFilter?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

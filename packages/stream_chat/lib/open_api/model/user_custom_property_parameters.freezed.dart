@@ -17,16 +17,6 @@ mixin _$UserCustomPropertyParameters {
   String? get operator;
   String? get propertyKey;
 
-  /// Create a copy of UserCustomPropertyParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserCustomPropertyParametersCopyWith<UserCustomPropertyParameters> get copyWith =>
-      _$UserCustomPropertyParametersCopyWithImpl<UserCustomPropertyParameters>(
-        this as UserCustomPropertyParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,47 +41,5 @@ mixin _$UserCustomPropertyParameters {
   @override
   String toString() {
     return 'UserCustomPropertyParameters(expectedValue: $expectedValue, operator: $operator, propertyKey: $propertyKey)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserCustomPropertyParametersCopyWith<$Res> {
-  factory $UserCustomPropertyParametersCopyWith(
-    UserCustomPropertyParameters value,
-    $Res Function(UserCustomPropertyParameters) _then,
-  ) = _$UserCustomPropertyParametersCopyWithImpl;
-  @useResult
-  $Res call({Object? expectedValue, String? operator, String? propertyKey});
-}
-
-/// @nodoc
-class _$UserCustomPropertyParametersCopyWithImpl<$Res> implements $UserCustomPropertyParametersCopyWith<$Res> {
-  _$UserCustomPropertyParametersCopyWithImpl(this._self, this._then);
-
-  final UserCustomPropertyParameters _self;
-  final $Res Function(UserCustomPropertyParameters) _then;
-
-  /// Create a copy of UserCustomPropertyParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? expectedValue = freezed,
-    Object? operator = freezed,
-    Object? propertyKey = freezed,
-  }) {
-    return _then(
-      UserCustomPropertyParameters(
-        expectedValue: freezed == expectedValue ? _self.expectedValue : expectedValue,
-        operator: freezed == operator
-            ? _self.operator
-            : operator // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        propertyKey: freezed == propertyKey
-            ? _self.propertyKey
-            : propertyKey // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

@@ -16,16 +16,6 @@ mixin _$ScheduledMessagesFilter {
   String? get cid;
   List<ScheduledMessageQueryStatus>? get status;
 
-  /// Create a copy of ScheduledMessagesFilter
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ScheduledMessagesFilterCopyWith<ScheduledMessagesFilter> get copyWith =>
-      _$ScheduledMessagesFilterCopyWithImpl<ScheduledMessagesFilter>(
-        this as ScheduledMessagesFilter,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,42 +35,5 @@ mixin _$ScheduledMessagesFilter {
   @override
   String toString() {
     return 'ScheduledMessagesFilter(cid: $cid, status: $status)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ScheduledMessagesFilterCopyWith<$Res> {
-  factory $ScheduledMessagesFilterCopyWith(
-    ScheduledMessagesFilter value,
-    $Res Function(ScheduledMessagesFilter) _then,
-  ) = _$ScheduledMessagesFilterCopyWithImpl;
-  @useResult
-  $Res call({String? cid, List<ScheduledMessageQueryStatus>? status});
-}
-
-/// @nodoc
-class _$ScheduledMessagesFilterCopyWithImpl<$Res> implements $ScheduledMessagesFilterCopyWith<$Res> {
-  _$ScheduledMessagesFilterCopyWithImpl(this._self, this._then);
-
-  final ScheduledMessagesFilter _self;
-  final $Res Function(ScheduledMessagesFilter) _then;
-
-  /// Create a copy of ScheduledMessagesFilter
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? cid = freezed, Object? status = freezed}) {
-    return _then(
-      ScheduledMessagesFilter(
-        cid: freezed == cid
-            ? _self.cid
-            : cid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        status: freezed == status
-            ? _self.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as List<ScheduledMessageQueryStatus>?,
-      ),
-    );
   }
 }

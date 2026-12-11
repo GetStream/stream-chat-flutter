@@ -23,16 +23,6 @@ mixin _$BanActionRequestPayload {
   String? get targetUserId;
   int? get timeout;
 
-  /// Create a copy of BanActionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BanActionRequestPayloadCopyWith<BanActionRequestPayload> get copyWith =>
-      _$BanActionRequestPayloadCopyWithImpl<BanActionRequestPayload>(
-        this as BanActionRequestPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -67,90 +57,5 @@ mixin _$BanActionRequestPayload {
   @override
   String toString() {
     return 'BanActionRequestPayload(banFromFutureChannels: $banFromFutureChannels, channelBanOnly: $channelBanOnly, channelCid: $channelCid, deleteMessages: $deleteMessages, ipBan: $ipBan, reason: $reason, shadow: $shadow, targetUserId: $targetUserId, timeout: $timeout)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BanActionRequestPayloadCopyWith<$Res> {
-  factory $BanActionRequestPayloadCopyWith(
-    BanActionRequestPayload value,
-    $Res Function(BanActionRequestPayload) _then,
-  ) = _$BanActionRequestPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    bool? banFromFutureChannels,
-    bool? channelBanOnly,
-    String? channelCid,
-    DeleteMessages? deleteMessages,
-    bool? ipBan,
-    String? reason,
-    bool? shadow,
-    String? targetUserId,
-    int? timeout,
-  });
-}
-
-/// @nodoc
-class _$BanActionRequestPayloadCopyWithImpl<$Res> implements $BanActionRequestPayloadCopyWith<$Res> {
-  _$BanActionRequestPayloadCopyWithImpl(this._self, this._then);
-
-  final BanActionRequestPayload _self;
-  final $Res Function(BanActionRequestPayload) _then;
-
-  /// Create a copy of BanActionRequestPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? banFromFutureChannels = freezed,
-    Object? channelBanOnly = freezed,
-    Object? channelCid = freezed,
-    Object? deleteMessages = freezed,
-    Object? ipBan = freezed,
-    Object? reason = freezed,
-    Object? shadow = freezed,
-    Object? targetUserId = freezed,
-    Object? timeout = freezed,
-  }) {
-    return _then(
-      BanActionRequestPayload(
-        banFromFutureChannels: freezed == banFromFutureChannels
-            ? _self.banFromFutureChannels
-            : banFromFutureChannels // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        channelBanOnly: freezed == channelBanOnly
-            ? _self.channelBanOnly
-            : channelBanOnly // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        channelCid: freezed == channelCid
-            ? _self.channelCid
-            : channelCid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        deleteMessages: freezed == deleteMessages
-            ? _self.deleteMessages
-            : deleteMessages // ignore: cast_nullable_to_non_nullable
-                  as DeleteMessages?,
-        ipBan: freezed == ipBan
-            ? _self.ipBan
-            : ipBan // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        reason: freezed == reason
-            ? _self.reason
-            : reason // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        shadow: freezed == shadow
-            ? _self.shadow
-            : shadow // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        targetUserId: freezed == targetUserId
-            ? _self.targetUserId
-            : targetUserId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        timeout: freezed == timeout
-            ? _self.timeout
-            : timeout // ignore: cast_nullable_to_non_nullable
-                  as int?,
-      ),
-    );
   }
 }

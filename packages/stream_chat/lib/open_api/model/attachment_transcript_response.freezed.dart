@@ -18,16 +18,6 @@ mixin _$AttachmentTranscriptResponse {
   String? get status;
   String? get text;
 
-  /// Create a copy of AttachmentTranscriptResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AttachmentTranscriptResponseCopyWith<AttachmentTranscriptResponse> get copyWith =>
-      _$AttachmentTranscriptResponseCopyWithImpl<AttachmentTranscriptResponse>(
-        this as AttachmentTranscriptResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,60 +41,5 @@ mixin _$AttachmentTranscriptResponse {
   @override
   String toString() {
     return 'AttachmentTranscriptResponse(error: $error, languages: $languages, status: $status, text: $text)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AttachmentTranscriptResponseCopyWith<$Res> {
-  factory $AttachmentTranscriptResponseCopyWith(
-    AttachmentTranscriptResponse value,
-    $Res Function(AttachmentTranscriptResponse) _then,
-  ) = _$AttachmentTranscriptResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String? error,
-    List<TranscriptLanguageResponse>? languages,
-    String? status,
-    String? text,
-  });
-}
-
-/// @nodoc
-class _$AttachmentTranscriptResponseCopyWithImpl<$Res> implements $AttachmentTranscriptResponseCopyWith<$Res> {
-  _$AttachmentTranscriptResponseCopyWithImpl(this._self, this._then);
-
-  final AttachmentTranscriptResponse _self;
-  final $Res Function(AttachmentTranscriptResponse) _then;
-
-  /// Create a copy of AttachmentTranscriptResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? error = freezed,
-    Object? languages = freezed,
-    Object? status = freezed,
-    Object? text = freezed,
-  }) {
-    return _then(
-      AttachmentTranscriptResponse(
-        error: freezed == error
-            ? _self.error
-            : error // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        languages: freezed == languages
-            ? _self.languages
-            : languages // ignore: cast_nullable_to_non_nullable
-                  as List<TranscriptLanguageResponse>?,
-        status: freezed == status
-            ? _self.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        text: freezed == text
-            ? _self.text
-            : text // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

@@ -21,16 +21,6 @@ mixin _$FeedsReactionResponse {
   DateTime get updatedAt;
   UserResponse get user;
 
-  /// Create a copy of FeedsReactionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $FeedsReactionResponseCopyWith<FeedsReactionResponse> get copyWith =>
-      _$FeedsReactionResponseCopyWithImpl<FeedsReactionResponse>(
-        this as FeedsReactionResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -60,78 +50,5 @@ mixin _$FeedsReactionResponse {
   @override
   String toString() {
     return 'FeedsReactionResponse(activityId: $activityId, commentId: $commentId, createdAt: $createdAt, custom: $custom, type: $type, updatedAt: $updatedAt, user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $FeedsReactionResponseCopyWith<$Res> {
-  factory $FeedsReactionResponseCopyWith(
-    FeedsReactionResponse value,
-    $Res Function(FeedsReactionResponse) _then,
-  ) = _$FeedsReactionResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String activityId,
-    String? commentId,
-    DateTime createdAt,
-    Map<String, Object?>? custom,
-    String type,
-    DateTime updatedAt,
-    UserResponse user,
-  });
-}
-
-/// @nodoc
-class _$FeedsReactionResponseCopyWithImpl<$Res> implements $FeedsReactionResponseCopyWith<$Res> {
-  _$FeedsReactionResponseCopyWithImpl(this._self, this._then);
-
-  final FeedsReactionResponse _self;
-  final $Res Function(FeedsReactionResponse) _then;
-
-  /// Create a copy of FeedsReactionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? activityId = null,
-    Object? commentId = freezed,
-    Object? createdAt = null,
-    Object? custom = freezed,
-    Object? type = null,
-    Object? updatedAt = null,
-    Object? user = null,
-  }) {
-    return _then(
-      FeedsReactionResponse(
-        activityId: null == activityId
-            ? _self.activityId
-            : activityId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        commentId: freezed == commentId
-            ? _self.commentId
-            : commentId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-        updatedAt: null == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        user: null == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse,
-      ),
-    );
   }
 }

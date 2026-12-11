@@ -17,15 +17,6 @@ mixin _$SyncResponse {
   List<WSEvent> get events;
   List<String>? get inaccessibleCids;
 
-  /// Create a copy of SyncResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SyncResponseCopyWith<SyncResponse> get copyWith => _$SyncResponseCopyWithImpl<SyncResponse>(
-    this as SyncResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -50,54 +41,5 @@ mixin _$SyncResponse {
   @override
   String toString() {
     return 'SyncResponse(duration: $duration, events: $events, inaccessibleCids: $inaccessibleCids)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SyncResponseCopyWith<$Res> {
-  factory $SyncResponseCopyWith(
-    SyncResponse value,
-    $Res Function(SyncResponse) _then,
-  ) = _$SyncResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    List<WSEvent> events,
-    List<String>? inaccessibleCids,
-  });
-}
-
-/// @nodoc
-class _$SyncResponseCopyWithImpl<$Res> implements $SyncResponseCopyWith<$Res> {
-  _$SyncResponseCopyWithImpl(this._self, this._then);
-
-  final SyncResponse _self;
-  final $Res Function(SyncResponse) _then;
-
-  /// Create a copy of SyncResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? events = null,
-    Object? inaccessibleCids = freezed,
-  }) {
-    return _then(
-      SyncResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        events: null == events
-            ? _self.events
-            : events // ignore: cast_nullable_to_non_nullable
-                  as List<WSEvent>,
-        inaccessibleCids: freezed == inaccessibleCids
-            ? _self.inaccessibleCids
-            : inaccessibleCids // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-      ),
-    );
   }
 }

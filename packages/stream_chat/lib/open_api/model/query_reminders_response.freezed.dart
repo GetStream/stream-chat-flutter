@@ -18,16 +18,6 @@ mixin _$QueryRemindersResponse {
   String? get prev;
   List<ReminderResponseData> get reminders;
 
-  /// Create a copy of QueryRemindersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryRemindersResponseCopyWith<QueryRemindersResponse> get copyWith =>
-      _$QueryRemindersResponseCopyWithImpl<QueryRemindersResponse>(
-        this as QueryRemindersResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -51,60 +41,5 @@ mixin _$QueryRemindersResponse {
   @override
   String toString() {
     return 'QueryRemindersResponse(duration: $duration, next: $next, prev: $prev, reminders: $reminders)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryRemindersResponseCopyWith<$Res> {
-  factory $QueryRemindersResponseCopyWith(
-    QueryRemindersResponse value,
-    $Res Function(QueryRemindersResponse) _then,
-  ) = _$QueryRemindersResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    String? next,
-    String? prev,
-    List<ReminderResponseData> reminders,
-  });
-}
-
-/// @nodoc
-class _$QueryRemindersResponseCopyWithImpl<$Res> implements $QueryRemindersResponseCopyWith<$Res> {
-  _$QueryRemindersResponseCopyWithImpl(this._self, this._then);
-
-  final QueryRemindersResponse _self;
-  final $Res Function(QueryRemindersResponse) _then;
-
-  /// Create a copy of QueryRemindersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-    Object? reminders = null,
-  }) {
-    return _then(
-      QueryRemindersResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        reminders: null == reminders
-            ? _self.reminders
-            : reminders // ignore: cast_nullable_to_non_nullable
-                  as List<ReminderResponseData>,
-      ),
-    );
   }
 }

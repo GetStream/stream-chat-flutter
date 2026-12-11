@@ -21,12 +21,6 @@ mixin _$Images {
   ImageData get fixedWidthStill;
   ImageData get original;
 
-  /// Create a copy of Images
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ImagesCopyWith<Images> get copyWith => _$ImagesCopyWithImpl<Images>(this as Images, _$identity);
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -58,75 +52,5 @@ mixin _$Images {
   @override
   String toString() {
     return 'Images(fixedHeight: $fixedHeight, fixedHeightDownsampled: $fixedHeightDownsampled, fixedHeightStill: $fixedHeightStill, fixedWidth: $fixedWidth, fixedWidthDownsampled: $fixedWidthDownsampled, fixedWidthStill: $fixedWidthStill, original: $original)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ImagesCopyWith<$Res> {
-  factory $ImagesCopyWith(Images value, $Res Function(Images) _then) = _$ImagesCopyWithImpl;
-  @useResult
-  $Res call({
-    ImageData fixedHeight,
-    ImageData fixedHeightDownsampled,
-    ImageData fixedHeightStill,
-    ImageData fixedWidth,
-    ImageData fixedWidthDownsampled,
-    ImageData fixedWidthStill,
-    ImageData original,
-  });
-}
-
-/// @nodoc
-class _$ImagesCopyWithImpl<$Res> implements $ImagesCopyWith<$Res> {
-  _$ImagesCopyWithImpl(this._self, this._then);
-
-  final Images _self;
-  final $Res Function(Images) _then;
-
-  /// Create a copy of Images
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? fixedHeight = null,
-    Object? fixedHeightDownsampled = null,
-    Object? fixedHeightStill = null,
-    Object? fixedWidth = null,
-    Object? fixedWidthDownsampled = null,
-    Object? fixedWidthStill = null,
-    Object? original = null,
-  }) {
-    return _then(
-      Images(
-        fixedHeight: null == fixedHeight
-            ? _self.fixedHeight
-            : fixedHeight // ignore: cast_nullable_to_non_nullable
-                  as ImageData,
-        fixedHeightDownsampled: null == fixedHeightDownsampled
-            ? _self.fixedHeightDownsampled
-            : fixedHeightDownsampled // ignore: cast_nullable_to_non_nullable
-                  as ImageData,
-        fixedHeightStill: null == fixedHeightStill
-            ? _self.fixedHeightStill
-            : fixedHeightStill // ignore: cast_nullable_to_non_nullable
-                  as ImageData,
-        fixedWidth: null == fixedWidth
-            ? _self.fixedWidth
-            : fixedWidth // ignore: cast_nullable_to_non_nullable
-                  as ImageData,
-        fixedWidthDownsampled: null == fixedWidthDownsampled
-            ? _self.fixedWidthDownsampled
-            : fixedWidthDownsampled // ignore: cast_nullable_to_non_nullable
-                  as ImageData,
-        fixedWidthStill: null == fixedWidthStill
-            ? _self.fixedWidthStill
-            : fixedWidthStill // ignore: cast_nullable_to_non_nullable
-                  as ImageData,
-        original: null == original
-            ? _self.original
-            : original // ignore: cast_nullable_to_non_nullable
-                  as ImageData,
-      ),
-    );
   }
 }

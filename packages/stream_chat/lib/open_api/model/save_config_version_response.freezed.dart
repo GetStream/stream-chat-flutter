@@ -17,16 +17,6 @@ mixin _$SaveConfigVersionResponse {
   int? get publishedVersion;
   ConfigVersionResponse get version;
 
-  /// Create a copy of SaveConfigVersionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SaveConfigVersionResponseCopyWith<SaveConfigVersionResponse> get copyWith =>
-      _$SaveConfigVersionResponseCopyWithImpl<SaveConfigVersionResponse>(
-        this as SaveConfigVersionResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,54 +33,5 @@ mixin _$SaveConfigVersionResponse {
   @override
   String toString() {
     return 'SaveConfigVersionResponse(duration: $duration, publishedVersion: $publishedVersion, version: $version)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SaveConfigVersionResponseCopyWith<$Res> {
-  factory $SaveConfigVersionResponseCopyWith(
-    SaveConfigVersionResponse value,
-    $Res Function(SaveConfigVersionResponse) _then,
-  ) = _$SaveConfigVersionResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    int? publishedVersion,
-    ConfigVersionResponse version,
-  });
-}
-
-/// @nodoc
-class _$SaveConfigVersionResponseCopyWithImpl<$Res> implements $SaveConfigVersionResponseCopyWith<$Res> {
-  _$SaveConfigVersionResponseCopyWithImpl(this._self, this._then);
-
-  final SaveConfigVersionResponse _self;
-  final $Res Function(SaveConfigVersionResponse) _then;
-
-  /// Create a copy of SaveConfigVersionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? publishedVersion = freezed,
-    Object? version = null,
-  }) {
-    return _then(
-      SaveConfigVersionResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        publishedVersion: freezed == publishedVersion
-            ? _self.publishedVersion
-            : publishedVersion // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        version: null == version
-            ? _self.version
-            : version // ignore: cast_nullable_to_non_nullable
-                  as ConfigVersionResponse,
-      ),
-    );
   }
 }

@@ -19,16 +19,6 @@ mixin _$QueryMessageFlagsPayload {
   bool? get showDeletedMessages;
   List<SortParamRequest>? get sort;
 
-  /// Create a copy of QueryMessageFlagsPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryMessageFlagsPayloadCopyWith<QueryMessageFlagsPayload> get copyWith =>
-      _$QueryMessageFlagsPayloadCopyWithImpl<QueryMessageFlagsPayload>(
-        this as QueryMessageFlagsPayload,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -58,66 +48,5 @@ mixin _$QueryMessageFlagsPayload {
   @override
   String toString() {
     return 'QueryMessageFlagsPayload(filterConditions: $filterConditions, limit: $limit, offset: $offset, showDeletedMessages: $showDeletedMessages, sort: $sort)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryMessageFlagsPayloadCopyWith<$Res> {
-  factory $QueryMessageFlagsPayloadCopyWith(
-    QueryMessageFlagsPayload value,
-    $Res Function(QueryMessageFlagsPayload) _then,
-  ) = _$QueryMessageFlagsPayloadCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? filterConditions,
-    int? limit,
-    int? offset,
-    bool? showDeletedMessages,
-    List<SortParamRequest>? sort,
-  });
-}
-
-/// @nodoc
-class _$QueryMessageFlagsPayloadCopyWithImpl<$Res> implements $QueryMessageFlagsPayloadCopyWith<$Res> {
-  _$QueryMessageFlagsPayloadCopyWithImpl(this._self, this._then);
-
-  final QueryMessageFlagsPayload _self;
-  final $Res Function(QueryMessageFlagsPayload) _then;
-
-  /// Create a copy of QueryMessageFlagsPayload
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? filterConditions = freezed,
-    Object? limit = freezed,
-    Object? offset = freezed,
-    Object? showDeletedMessages = freezed,
-    Object? sort = freezed,
-  }) {
-    return _then(
-      QueryMessageFlagsPayload(
-        filterConditions: freezed == filterConditions
-            ? _self.filterConditions
-            : filterConditions // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        limit: freezed == limit
-            ? _self.limit
-            : limit // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        offset: freezed == offset
-            ? _self.offset
-            : offset // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        showDeletedMessages: freezed == showDeletedMessages
-            ? _self.showDeletedMessages
-            : showDeletedMessages // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        sort: freezed == sort
-            ? _self.sort
-            : sort // ignore: cast_nullable_to_non_nullable
-                  as List<SortParamRequest>?,
-      ),
-    );
   }
 }

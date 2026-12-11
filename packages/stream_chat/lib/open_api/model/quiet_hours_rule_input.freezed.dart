@@ -17,16 +17,6 @@ mixin _$QuietHoursRuleInput {
   String get end;
   String get start;
 
-  /// Create a copy of QuietHoursRuleInput
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QuietHoursRuleInputCopyWith<QuietHoursRuleInput> get copyWith =>
-      _$QuietHoursRuleInputCopyWithImpl<QuietHoursRuleInput>(
-        this as QuietHoursRuleInput,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,50 +38,5 @@ mixin _$QuietHoursRuleInput {
   @override
   String toString() {
     return 'QuietHoursRuleInput(days: $days, end: $end, start: $start)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QuietHoursRuleInputCopyWith<$Res> {
-  factory $QuietHoursRuleInputCopyWith(
-    QuietHoursRuleInput value,
-    $Res Function(QuietHoursRuleInput) _then,
-  ) = _$QuietHoursRuleInputCopyWithImpl;
-  @useResult
-  $Res call({List<QuietHoursRuleInputDays>? days, String end, String start});
-}
-
-/// @nodoc
-class _$QuietHoursRuleInputCopyWithImpl<$Res> implements $QuietHoursRuleInputCopyWith<$Res> {
-  _$QuietHoursRuleInputCopyWithImpl(this._self, this._then);
-
-  final QuietHoursRuleInput _self;
-  final $Res Function(QuietHoursRuleInput) _then;
-
-  /// Create a copy of QuietHoursRuleInput
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? days = freezed,
-    Object? end = null,
-    Object? start = null,
-  }) {
-    return _then(
-      QuietHoursRuleInput(
-        days: freezed == days
-            ? _self.days
-            : days // ignore: cast_nullable_to_non_nullable
-                  as List<QuietHoursRuleInputDays>?,
-        end: null == end
-            ? _self.end
-            : end // ignore: cast_nullable_to_non_nullable
-                  as String,
-        start: null == start
-            ? _self.start
-            : start // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

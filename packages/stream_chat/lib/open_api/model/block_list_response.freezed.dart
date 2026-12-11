@@ -26,15 +26,6 @@ mixin _$BlockListResponse {
   DateTime? get updatedAt;
   List<String> get words;
 
-  /// Create a copy of BlockListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $BlockListResponseCopyWith<BlockListResponse> get copyWith => _$BlockListResponseCopyWithImpl<BlockListResponse>(
-    this as BlockListResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -84,108 +75,5 @@ mixin _$BlockListResponse {
   @override
   String toString() {
     return 'BlockListResponse(createdAt: $createdAt, id: $id, isConfusableFoldingEnabled: $isConfusableFoldingEnabled, isLeetCheckEnabled: $isLeetCheckEnabled, isPluralCheckEnabled: $isPluralCheckEnabled, isSubstringMatchingEnabled: $isSubstringMatchingEnabled, name: $name, ownerUserId: $ownerUserId, team: $team, type: $type, updatedAt: $updatedAt, words: $words)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $BlockListResponseCopyWith<$Res> {
-  factory $BlockListResponseCopyWith(
-    BlockListResponse value,
-    $Res Function(BlockListResponse) _then,
-  ) = _$BlockListResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime? createdAt,
-    String? id,
-    bool isConfusableFoldingEnabled,
-    bool isLeetCheckEnabled,
-    bool isPluralCheckEnabled,
-    bool isSubstringMatchingEnabled,
-    String name,
-    String? ownerUserId,
-    String? team,
-    String type,
-    DateTime? updatedAt,
-    List<String> words,
-  });
-}
-
-/// @nodoc
-class _$BlockListResponseCopyWithImpl<$Res> implements $BlockListResponseCopyWith<$Res> {
-  _$BlockListResponseCopyWithImpl(this._self, this._then);
-
-  final BlockListResponse _self;
-  final $Res Function(BlockListResponse) _then;
-
-  /// Create a copy of BlockListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdAt = freezed,
-    Object? id = freezed,
-    Object? isConfusableFoldingEnabled = null,
-    Object? isLeetCheckEnabled = null,
-    Object? isPluralCheckEnabled = null,
-    Object? isSubstringMatchingEnabled = null,
-    Object? name = null,
-    Object? ownerUserId = freezed,
-    Object? team = freezed,
-    Object? type = null,
-    Object? updatedAt = freezed,
-    Object? words = null,
-  }) {
-    return _then(
-      BlockListResponse(
-        createdAt: freezed == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        id: freezed == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        isConfusableFoldingEnabled: null == isConfusableFoldingEnabled
-            ? _self.isConfusableFoldingEnabled
-            : isConfusableFoldingEnabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        isLeetCheckEnabled: null == isLeetCheckEnabled
-            ? _self.isLeetCheckEnabled
-            : isLeetCheckEnabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        isPluralCheckEnabled: null == isPluralCheckEnabled
-            ? _self.isPluralCheckEnabled
-            : isPluralCheckEnabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        isSubstringMatchingEnabled: null == isSubstringMatchingEnabled
-            ? _self.isSubstringMatchingEnabled
-            : isSubstringMatchingEnabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        name: null == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String,
-        ownerUserId: freezed == ownerUserId
-            ? _self.ownerUserId
-            : ownerUserId // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        team: freezed == team
-            ? _self.team
-            : team // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-        updatedAt: freezed == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        words: null == words
-            ? _self.words
-            : words // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-      ),
-    );
   }
 }

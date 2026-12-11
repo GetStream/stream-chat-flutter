@@ -18,16 +18,6 @@ mixin _$UserIdenticalImageCountParameters {
   int? get threshold;
   String? get timeWindow;
 
-  /// Create a copy of UserIdenticalImageCountParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UserIdenticalImageCountParametersCopyWith<UserIdenticalImageCountParameters> get copyWith =>
-      _$UserIdenticalImageCountParametersCopyWithImpl<UserIdenticalImageCountParameters>(
-        this as UserIdenticalImageCountParameters,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -52,61 +42,5 @@ mixin _$UserIdenticalImageCountParameters {
   @override
   String toString() {
     return 'UserIdenticalImageCountParameters(match: $match, similarityDistance: $similarityDistance, threshold: $threshold, timeWindow: $timeWindow)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UserIdenticalImageCountParametersCopyWith<$Res> {
-  factory $UserIdenticalImageCountParametersCopyWith(
-    UserIdenticalImageCountParameters value,
-    $Res Function(UserIdenticalImageCountParameters) _then,
-  ) = _$UserIdenticalImageCountParametersCopyWithImpl;
-  @useResult
-  $Res call({
-    String? match,
-    int? similarityDistance,
-    int? threshold,
-    String? timeWindow,
-  });
-}
-
-/// @nodoc
-class _$UserIdenticalImageCountParametersCopyWithImpl<$Res>
-    implements $UserIdenticalImageCountParametersCopyWith<$Res> {
-  _$UserIdenticalImageCountParametersCopyWithImpl(this._self, this._then);
-
-  final UserIdenticalImageCountParameters _self;
-  final $Res Function(UserIdenticalImageCountParameters) _then;
-
-  /// Create a copy of UserIdenticalImageCountParameters
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? match = freezed,
-    Object? similarityDistance = freezed,
-    Object? threshold = freezed,
-    Object? timeWindow = freezed,
-  }) {
-    return _then(
-      UserIdenticalImageCountParameters(
-        match: freezed == match
-            ? _self.match
-            : match // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        similarityDistance: freezed == similarityDistance
-            ? _self.similarityDistance
-            : similarityDistance // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        threshold: freezed == threshold
-            ? _self.threshold
-            : threshold // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        timeWindow: freezed == timeWindow
-            ? _self.timeWindow
-            : timeWindow // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

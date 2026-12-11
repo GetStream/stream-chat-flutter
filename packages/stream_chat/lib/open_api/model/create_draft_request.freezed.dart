@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$CreateDraftRequest {
   MessageRequest get message;
 
-  /// Create a copy of CreateDraftRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CreateDraftRequestCopyWith<CreateDraftRequest> get copyWith => _$CreateDraftRequestCopyWithImpl<CreateDraftRequest>(
-    this as CreateDraftRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$CreateDraftRequest {
   @override
   String toString() {
     return 'CreateDraftRequest(message: $message)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CreateDraftRequestCopyWith<$Res> {
-  factory $CreateDraftRequestCopyWith(
-    CreateDraftRequest value,
-    $Res Function(CreateDraftRequest) _then,
-  ) = _$CreateDraftRequestCopyWithImpl;
-  @useResult
-  $Res call({MessageRequest message});
-}
-
-/// @nodoc
-class _$CreateDraftRequestCopyWithImpl<$Res> implements $CreateDraftRequestCopyWith<$Res> {
-  _$CreateDraftRequestCopyWithImpl(this._self, this._then);
-
-  final CreateDraftRequest _self;
-  final $Res Function(CreateDraftRequest) _then;
-
-  /// Create a copy of CreateDraftRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? message = null}) {
-    return _then(
-      CreateDraftRequest(
-        message: null == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as MessageRequest,
-      ),
-    );
   }
 }

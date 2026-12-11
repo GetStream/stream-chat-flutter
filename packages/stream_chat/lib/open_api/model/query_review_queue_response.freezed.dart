@@ -22,16 +22,6 @@ mixin _$QueryReviewQueueResponse {
   String? get prev;
   Map<String, Object?> get stats;
 
-  /// Create a copy of QueryReviewQueueResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryReviewQueueResponseCopyWith<QueryReviewQueueResponse> get copyWith =>
-      _$QueryReviewQueueResponseCopyWithImpl<QueryReviewQueueResponse>(
-        this as QueryReviewQueueResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -69,84 +59,5 @@ mixin _$QueryReviewQueueResponse {
   @override
   String toString() {
     return 'QueryReviewQueueResponse(actionConfig: $actionConfig, defaultActionConfig: $defaultActionConfig, duration: $duration, filterConfig: $filterConfig, items: $items, next: $next, prev: $prev, stats: $stats)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryReviewQueueResponseCopyWith<$Res> {
-  factory $QueryReviewQueueResponseCopyWith(
-    QueryReviewQueueResponse value,
-    $Res Function(QueryReviewQueueResponse) _then,
-  ) = _$QueryReviewQueueResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, List<ModerationActionConfigResponse>> actionConfig,
-    Map<String, List<ModerationActionConfigResponse>>? defaultActionConfig,
-    String duration,
-    FilterConfigResponse? filterConfig,
-    List<ReviewQueueItemResponse> items,
-    String? next,
-    String? prev,
-    Map<String, Object?> stats,
-  });
-}
-
-/// @nodoc
-class _$QueryReviewQueueResponseCopyWithImpl<$Res> implements $QueryReviewQueueResponseCopyWith<$Res> {
-  _$QueryReviewQueueResponseCopyWithImpl(this._self, this._then);
-
-  final QueryReviewQueueResponse _self;
-  final $Res Function(QueryReviewQueueResponse) _then;
-
-  /// Create a copy of QueryReviewQueueResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? actionConfig = null,
-    Object? defaultActionConfig = freezed,
-    Object? duration = null,
-    Object? filterConfig = freezed,
-    Object? items = null,
-    Object? next = freezed,
-    Object? prev = freezed,
-    Object? stats = null,
-  }) {
-    return _then(
-      QueryReviewQueueResponse(
-        actionConfig: null == actionConfig
-            ? _self.actionConfig
-            : actionConfig // ignore: cast_nullable_to_non_nullable
-                  as Map<String, List<ModerationActionConfigResponse>>,
-        defaultActionConfig: freezed == defaultActionConfig
-            ? _self.defaultActionConfig
-            : defaultActionConfig // ignore: cast_nullable_to_non_nullable
-                  as Map<String, List<ModerationActionConfigResponse>>?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        filterConfig: freezed == filterConfig
-            ? _self.filterConfig
-            : filterConfig // ignore: cast_nullable_to_non_nullable
-                  as FilterConfigResponse?,
-        items: null == items
-            ? _self.items
-            : items // ignore: cast_nullable_to_non_nullable
-                  as List<ReviewQueueItemResponse>,
-        next: freezed == next
-            ? _self.next
-            : next // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        prev: freezed == prev
-            ? _self.prev
-            : prev // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        stats: null == stats
-            ? _self.stats
-            : stats // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>,
-      ),
-    );
   }
 }

@@ -16,15 +16,6 @@ mixin _$MembersResponse {
   String get duration;
   List<ChannelMemberResponse> get members;
 
-  /// Create a copy of MembersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MembersResponseCopyWith<MembersResponse> get copyWith => _$MembersResponseCopyWithImpl<MembersResponse>(
-    this as MembersResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -44,42 +35,5 @@ mixin _$MembersResponse {
   @override
   String toString() {
     return 'MembersResponse(duration: $duration, members: $members)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MembersResponseCopyWith<$Res> {
-  factory $MembersResponseCopyWith(
-    MembersResponse value,
-    $Res Function(MembersResponse) _then,
-  ) = _$MembersResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<ChannelMemberResponse> members});
-}
-
-/// @nodoc
-class _$MembersResponseCopyWithImpl<$Res> implements $MembersResponseCopyWith<$Res> {
-  _$MembersResponseCopyWithImpl(this._self, this._then);
-
-  final MembersResponse _self;
-  final $Res Function(MembersResponse) _then;
-
-  /// Create a copy of MembersResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? members = null}) {
-    return _then(
-      MembersResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        members: null == members
-            ? _self.members
-            : members // ignore: cast_nullable_to_non_nullable
-                  as List<ChannelMemberResponse>,
-      ),
-    );
   }
 }

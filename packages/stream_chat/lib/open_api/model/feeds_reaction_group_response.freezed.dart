@@ -17,16 +17,6 @@ mixin _$FeedsReactionGroupResponse {
   DateTime get firstReactionAt;
   DateTime get lastReactionAt;
 
-  /// Create a copy of FeedsReactionGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $FeedsReactionGroupResponseCopyWith<FeedsReactionGroupResponse> get copyWith =>
-      _$FeedsReactionGroupResponseCopyWithImpl<FeedsReactionGroupResponse>(
-        this as FeedsReactionGroupResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -43,50 +33,5 @@ mixin _$FeedsReactionGroupResponse {
   @override
   String toString() {
     return 'FeedsReactionGroupResponse(count: $count, firstReactionAt: $firstReactionAt, lastReactionAt: $lastReactionAt)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $FeedsReactionGroupResponseCopyWith<$Res> {
-  factory $FeedsReactionGroupResponseCopyWith(
-    FeedsReactionGroupResponse value,
-    $Res Function(FeedsReactionGroupResponse) _then,
-  ) = _$FeedsReactionGroupResponseCopyWithImpl;
-  @useResult
-  $Res call({int count, DateTime firstReactionAt, DateTime lastReactionAt});
-}
-
-/// @nodoc
-class _$FeedsReactionGroupResponseCopyWithImpl<$Res> implements $FeedsReactionGroupResponseCopyWith<$Res> {
-  _$FeedsReactionGroupResponseCopyWithImpl(this._self, this._then);
-
-  final FeedsReactionGroupResponse _self;
-  final $Res Function(FeedsReactionGroupResponse) _then;
-
-  /// Create a copy of FeedsReactionGroupResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? count = null,
-    Object? firstReactionAt = null,
-    Object? lastReactionAt = null,
-  }) {
-    return _then(
-      FeedsReactionGroupResponse(
-        count: null == count
-            ? _self.count
-            : count // ignore: cast_nullable_to_non_nullable
-                  as int,
-        firstReactionAt: null == firstReactionAt
-            ? _self.firstReactionAt
-            : firstReactionAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        lastReactionAt: null == lastReactionAt
-            ? _self.lastReactionAt
-            : lastReactionAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-      ),
-    );
   }
 }

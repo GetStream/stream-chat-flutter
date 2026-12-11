@@ -21,15 +21,6 @@ mixin _$MemberUserRequest {
   String? get name;
   PrivacySettingsResponse? get privacySettings;
 
-  /// Create a copy of MemberUserRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MemberUserRequestCopyWith<MemberUserRequest> get copyWith => _$MemberUserRequestCopyWithImpl<MemberUserRequest>(
-    this as MemberUserRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -59,78 +50,5 @@ mixin _$MemberUserRequest {
   @override
   String toString() {
     return 'MemberUserRequest(custom: $custom, id: $id, image: $image, invisible: $invisible, language: $language, name: $name, privacySettings: $privacySettings)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MemberUserRequestCopyWith<$Res> {
-  factory $MemberUserRequestCopyWith(
-    MemberUserRequest value,
-    $Res Function(MemberUserRequest) _then,
-  ) = _$MemberUserRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, Object?>? custom,
-    String id,
-    String? image,
-    bool? invisible,
-    String? language,
-    String? name,
-    PrivacySettingsResponse? privacySettings,
-  });
-}
-
-/// @nodoc
-class _$MemberUserRequestCopyWithImpl<$Res> implements $MemberUserRequestCopyWith<$Res> {
-  _$MemberUserRequestCopyWithImpl(this._self, this._then);
-
-  final MemberUserRequest _self;
-  final $Res Function(MemberUserRequest) _then;
-
-  /// Create a copy of MemberUserRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = freezed,
-    Object? id = null,
-    Object? image = freezed,
-    Object? invisible = freezed,
-    Object? language = freezed,
-    Object? name = freezed,
-    Object? privacySettings = freezed,
-  }) {
-    return _then(
-      MemberUserRequest(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        image: freezed == image
-            ? _self.image
-            : image // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        invisible: freezed == invisible
-            ? _self.invisible
-            : invisible // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        language: freezed == language
-            ? _self.language
-            : language // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        name: freezed == name
-            ? _self.name
-            : name // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        privacySettings: freezed == privacySettings
-            ? _self.privacySettings
-            : privacySettings // ignore: cast_nullable_to_non_nullable
-                  as PrivacySettingsResponse?,
-      ),
-    );
   }
 }

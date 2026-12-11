@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$CreateGuestRequest {
   UserRequest get user;
 
-  /// Create a copy of CreateGuestRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CreateGuestRequestCopyWith<CreateGuestRequest> get copyWith => _$CreateGuestRequestCopyWithImpl<CreateGuestRequest>(
-    this as CreateGuestRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$CreateGuestRequest {
   @override
   String toString() {
     return 'CreateGuestRequest(user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CreateGuestRequestCopyWith<$Res> {
-  factory $CreateGuestRequestCopyWith(
-    CreateGuestRequest value,
-    $Res Function(CreateGuestRequest) _then,
-  ) = _$CreateGuestRequestCopyWithImpl;
-  @useResult
-  $Res call({UserRequest user});
-}
-
-/// @nodoc
-class _$CreateGuestRequestCopyWithImpl<$Res> implements $CreateGuestRequestCopyWith<$Res> {
-  _$CreateGuestRequestCopyWithImpl(this._self, this._then);
-
-  final CreateGuestRequest _self;
-  final $Res Function(CreateGuestRequest) _then;
-
-  /// Create a copy of CreateGuestRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? user = null}) {
-    return _then(
-      CreateGuestRequest(
-        user: null == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserRequest,
-      ),
-    );
   }
 }

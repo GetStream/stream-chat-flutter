@@ -18,15 +18,6 @@ mixin _$SearchAllResponse {
   SearchAllMessagesSection? get messages;
   SearchAllUsersSection? get users;
 
-  /// Create a copy of SearchAllResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SearchAllResponseCopyWith<SearchAllResponse> get copyWith => _$SearchAllResponseCopyWithImpl<SearchAllResponse>(
-    this as SearchAllResponse,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -44,60 +35,5 @@ mixin _$SearchAllResponse {
   @override
   String toString() {
     return 'SearchAllResponse(channels: $channels, duration: $duration, messages: $messages, users: $users)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SearchAllResponseCopyWith<$Res> {
-  factory $SearchAllResponseCopyWith(
-    SearchAllResponse value,
-    $Res Function(SearchAllResponse) _then,
-  ) = _$SearchAllResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    SearchAllChannelsSection? channels,
-    String duration,
-    SearchAllMessagesSection? messages,
-    SearchAllUsersSection? users,
-  });
-}
-
-/// @nodoc
-class _$SearchAllResponseCopyWithImpl<$Res> implements $SearchAllResponseCopyWith<$Res> {
-  _$SearchAllResponseCopyWithImpl(this._self, this._then);
-
-  final SearchAllResponse _self;
-  final $Res Function(SearchAllResponse) _then;
-
-  /// Create a copy of SearchAllResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channels = freezed,
-    Object? duration = null,
-    Object? messages = freezed,
-    Object? users = freezed,
-  }) {
-    return _then(
-      SearchAllResponse(
-        channels: freezed == channels
-            ? _self.channels
-            : channels // ignore: cast_nullable_to_non_nullable
-                  as SearchAllChannelsSection?,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        messages: freezed == messages
-            ? _self.messages
-            : messages // ignore: cast_nullable_to_non_nullable
-                  as SearchAllMessagesSection?,
-        users: freezed == users
-            ? _self.users
-            : users // ignore: cast_nullable_to_non_nullable
-                  as SearchAllUsersSection?,
-      ),
-    );
   }
 }

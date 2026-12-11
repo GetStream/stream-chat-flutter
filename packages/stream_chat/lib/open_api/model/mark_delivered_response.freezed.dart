@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$MarkDeliveredResponse {
   String get duration;
 
-  /// Create a copy of MarkDeliveredResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $MarkDeliveredResponseCopyWith<MarkDeliveredResponse> get copyWith =>
-      _$MarkDeliveredResponseCopyWithImpl<MarkDeliveredResponse>(
-        this as MarkDeliveredResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$MarkDeliveredResponse {
   @override
   String toString() {
     return 'MarkDeliveredResponse(duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $MarkDeliveredResponseCopyWith<$Res> {
-  factory $MarkDeliveredResponseCopyWith(
-    MarkDeliveredResponse value,
-    $Res Function(MarkDeliveredResponse) _then,
-  ) = _$MarkDeliveredResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration});
-}
-
-/// @nodoc
-class _$MarkDeliveredResponseCopyWithImpl<$Res> implements $MarkDeliveredResponseCopyWith<$Res> {
-  _$MarkDeliveredResponseCopyWithImpl(this._self, this._then);
-
-  final MarkDeliveredResponse _self;
-  final $Res Function(MarkDeliveredResponse) _then;
-
-  /// Create a copy of MarkDeliveredResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null}) {
-    return _then(
-      MarkDeliveredResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

@@ -17,15 +17,6 @@ mixin _$PollOptionRequest {
   String get id;
   String? get text;
 
-  /// Create a copy of PollOptionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $PollOptionRequestCopyWith<PollOptionRequest> get copyWith => _$PollOptionRequestCopyWithImpl<PollOptionRequest>(
-    this as PollOptionRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -47,50 +38,5 @@ mixin _$PollOptionRequest {
   @override
   String toString() {
     return 'PollOptionRequest(custom: $custom, id: $id, text: $text)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $PollOptionRequestCopyWith<$Res> {
-  factory $PollOptionRequestCopyWith(
-    PollOptionRequest value,
-    $Res Function(PollOptionRequest) _then,
-  ) = _$PollOptionRequestCopyWithImpl;
-  @useResult
-  $Res call({Map<String, Object?>? custom, String id, String? text});
-}
-
-/// @nodoc
-class _$PollOptionRequestCopyWithImpl<$Res> implements $PollOptionRequestCopyWith<$Res> {
-  _$PollOptionRequestCopyWithImpl(this._self, this._then);
-
-  final PollOptionRequest _self;
-  final $Res Function(PollOptionRequest) _then;
-
-  /// Create a copy of PollOptionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? custom = freezed,
-    Object? id = null,
-    Object? text = freezed,
-  }) {
-    return _then(
-      PollOptionRequest(
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        text: freezed == text
-            ? _self.text
-            : text // ignore: cast_nullable_to_non_nullable
-                  as String?,
-      ),
-    );
   }
 }

@@ -15,16 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$CastPollVoteRequest {
   VoteData? get vote;
 
-  /// Create a copy of CastPollVoteRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $CastPollVoteRequestCopyWith<CastPollVoteRequest> get copyWith =>
-      _$CastPollVoteRequestCopyWithImpl<CastPollVoteRequest>(
-        this as CastPollVoteRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -39,38 +29,5 @@ mixin _$CastPollVoteRequest {
   @override
   String toString() {
     return 'CastPollVoteRequest(vote: $vote)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $CastPollVoteRequestCopyWith<$Res> {
-  factory $CastPollVoteRequestCopyWith(
-    CastPollVoteRequest value,
-    $Res Function(CastPollVoteRequest) _then,
-  ) = _$CastPollVoteRequestCopyWithImpl;
-  @useResult
-  $Res call({VoteData? vote});
-}
-
-/// @nodoc
-class _$CastPollVoteRequestCopyWithImpl<$Res> implements $CastPollVoteRequestCopyWith<$Res> {
-  _$CastPollVoteRequestCopyWithImpl(this._self, this._then);
-
-  final CastPollVoteRequest _self;
-  final $Res Function(CastPollVoteRequest) _then;
-
-  /// Create a copy of CastPollVoteRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? vote = freezed}) {
-    return _then(
-      CastPollVoteRequest(
-        vote: freezed == vote
-            ? _self.vote
-            : vote // ignore: cast_nullable_to_non_nullable
-                  as VoteData?,
-      ),
-    );
   }
 }

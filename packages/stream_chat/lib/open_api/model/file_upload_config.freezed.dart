@@ -19,15 +19,6 @@ mixin _$FileUploadConfig {
   List<String> get blockedMimeTypes;
   int get sizeLimit;
 
-  /// Create a copy of FileUploadConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $FileUploadConfigCopyWith<FileUploadConfig> get copyWith => _$FileUploadConfigCopyWithImpl<FileUploadConfig>(
-    this as FileUploadConfig,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -65,66 +56,5 @@ mixin _$FileUploadConfig {
   @override
   String toString() {
     return 'FileUploadConfig(allowedFileExtensions: $allowedFileExtensions, allowedMimeTypes: $allowedMimeTypes, blockedFileExtensions: $blockedFileExtensions, blockedMimeTypes: $blockedMimeTypes, sizeLimit: $sizeLimit)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $FileUploadConfigCopyWith<$Res> {
-  factory $FileUploadConfigCopyWith(
-    FileUploadConfig value,
-    $Res Function(FileUploadConfig) _then,
-  ) = _$FileUploadConfigCopyWithImpl;
-  @useResult
-  $Res call({
-    List<String> allowedFileExtensions,
-    List<String> allowedMimeTypes,
-    List<String> blockedFileExtensions,
-    List<String> blockedMimeTypes,
-    int sizeLimit,
-  });
-}
-
-/// @nodoc
-class _$FileUploadConfigCopyWithImpl<$Res> implements $FileUploadConfigCopyWith<$Res> {
-  _$FileUploadConfigCopyWithImpl(this._self, this._then);
-
-  final FileUploadConfig _self;
-  final $Res Function(FileUploadConfig) _then;
-
-  /// Create a copy of FileUploadConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? allowedFileExtensions = null,
-    Object? allowedMimeTypes = null,
-    Object? blockedFileExtensions = null,
-    Object? blockedMimeTypes = null,
-    Object? sizeLimit = null,
-  }) {
-    return _then(
-      FileUploadConfig(
-        allowedFileExtensions: null == allowedFileExtensions
-            ? _self.allowedFileExtensions
-            : allowedFileExtensions // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        allowedMimeTypes: null == allowedMimeTypes
-            ? _self.allowedMimeTypes
-            : allowedMimeTypes // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        blockedFileExtensions: null == blockedFileExtensions
-            ? _self.blockedFileExtensions
-            : blockedFileExtensions // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        blockedMimeTypes: null == blockedMimeTypes
-            ? _self.blockedMimeTypes
-            : blockedMimeTypes // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-        sizeLimit: null == sizeLimit
-            ? _self.sizeLimit
-            : sizeLimit // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
   }
 }

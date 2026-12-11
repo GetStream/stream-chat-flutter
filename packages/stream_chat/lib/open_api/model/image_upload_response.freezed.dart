@@ -18,16 +18,6 @@ mixin _$ImageUploadResponse {
   String? get thumbUrl;
   List<ImageSize>? get uploadSizes;
 
-  /// Create a copy of ImageUploadResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ImageUploadResponseCopyWith<ImageUploadResponse> get copyWith =>
-      _$ImageUploadResponseCopyWithImpl<ImageUploadResponse>(
-        this as ImageUploadResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -54,60 +44,5 @@ mixin _$ImageUploadResponse {
   @override
   String toString() {
     return 'ImageUploadResponse(duration: $duration, file: $file, thumbUrl: $thumbUrl, uploadSizes: $uploadSizes)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ImageUploadResponseCopyWith<$Res> {
-  factory $ImageUploadResponseCopyWith(
-    ImageUploadResponse value,
-    $Res Function(ImageUploadResponse) _then,
-  ) = _$ImageUploadResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    String duration,
-    String? file,
-    String? thumbUrl,
-    List<ImageSize>? uploadSizes,
-  });
-}
-
-/// @nodoc
-class _$ImageUploadResponseCopyWithImpl<$Res> implements $ImageUploadResponseCopyWith<$Res> {
-  _$ImageUploadResponseCopyWithImpl(this._self, this._then);
-
-  final ImageUploadResponse _self;
-  final $Res Function(ImageUploadResponse) _then;
-
-  /// Create a copy of ImageUploadResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? duration = null,
-    Object? file = freezed,
-    Object? thumbUrl = freezed,
-    Object? uploadSizes = freezed,
-  }) {
-    return _then(
-      ImageUploadResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        file: freezed == file
-            ? _self.file
-            : file // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        thumbUrl: freezed == thumbUrl
-            ? _self.thumbUrl
-            : thumbUrl // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        uploadSizes: freezed == uploadSizes
-            ? _self.uploadSizes
-            : uploadSizes // ignore: cast_nullable_to_non_nullable
-                  as List<ImageSize>?,
-      ),
-    );
   }
 }

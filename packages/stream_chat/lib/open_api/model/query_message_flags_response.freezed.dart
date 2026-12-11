@@ -16,16 +16,6 @@ mixin _$QueryMessageFlagsResponse {
   String get duration;
   List<MessageFlagResponse> get flags;
 
-  /// Create a copy of QueryMessageFlagsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $QueryMessageFlagsResponseCopyWith<QueryMessageFlagsResponse> get copyWith =>
-      _$QueryMessageFlagsResponseCopyWithImpl<QueryMessageFlagsResponse>(
-        this as QueryMessageFlagsResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -45,42 +35,5 @@ mixin _$QueryMessageFlagsResponse {
   @override
   String toString() {
     return 'QueryMessageFlagsResponse(duration: $duration, flags: $flags)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $QueryMessageFlagsResponseCopyWith<$Res> {
-  factory $QueryMessageFlagsResponseCopyWith(
-    QueryMessageFlagsResponse value,
-    $Res Function(QueryMessageFlagsResponse) _then,
-  ) = _$QueryMessageFlagsResponseCopyWithImpl;
-  @useResult
-  $Res call({String duration, List<MessageFlagResponse> flags});
-}
-
-/// @nodoc
-class _$QueryMessageFlagsResponseCopyWithImpl<$Res> implements $QueryMessageFlagsResponseCopyWith<$Res> {
-  _$QueryMessageFlagsResponseCopyWithImpl(this._self, this._then);
-
-  final QueryMessageFlagsResponse _self;
-  final $Res Function(QueryMessageFlagsResponse) _then;
-
-  /// Create a copy of QueryMessageFlagsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? duration = null, Object? flags = null}) {
-    return _then(
-      QueryMessageFlagsResponse(
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-        flags: null == flags
-            ? _self.flags
-            : flags // ignore: cast_nullable_to_non_nullable
-                  as List<MessageFlagResponse>,
-      ),
-    );
   }
 }

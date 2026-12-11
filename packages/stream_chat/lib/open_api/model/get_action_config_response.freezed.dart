@@ -16,16 +16,6 @@ mixin _$GetActionConfigResponse {
   Map<String, List<ModerationActionConfigResponse>> get actionConfig;
   String get duration;
 
-  /// Create a copy of GetActionConfigResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GetActionConfigResponseCopyWith<GetActionConfigResponse> get copyWith =>
-      _$GetActionConfigResponseCopyWithImpl<GetActionConfigResponse>(
-        this as GetActionConfigResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -48,45 +38,5 @@ mixin _$GetActionConfigResponse {
   @override
   String toString() {
     return 'GetActionConfigResponse(actionConfig: $actionConfig, duration: $duration)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GetActionConfigResponseCopyWith<$Res> {
-  factory $GetActionConfigResponseCopyWith(
-    GetActionConfigResponse value,
-    $Res Function(GetActionConfigResponse) _then,
-  ) = _$GetActionConfigResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    Map<String, List<ModerationActionConfigResponse>> actionConfig,
-    String duration,
-  });
-}
-
-/// @nodoc
-class _$GetActionConfigResponseCopyWithImpl<$Res> implements $GetActionConfigResponseCopyWith<$Res> {
-  _$GetActionConfigResponseCopyWithImpl(this._self, this._then);
-
-  final GetActionConfigResponse _self;
-  final $Res Function(GetActionConfigResponse) _then;
-
-  /// Create a copy of GetActionConfigResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? actionConfig = null, Object? duration = null}) {
-    return _then(
-      GetActionConfigResponse(
-        actionConfig: null == actionConfig
-            ? _self.actionConfig
-            : actionConfig // ignore: cast_nullable_to_non_nullable
-                  as Map<String, List<ModerationActionConfigResponse>>,
-        duration: null == duration
-            ? _self.duration
-            : duration // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

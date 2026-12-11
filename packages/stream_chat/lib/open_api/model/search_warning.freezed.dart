@@ -18,15 +18,6 @@ mixin _$SearchWarning {
   int get warningCode;
   String get warningDescription;
 
-  /// Create a copy of SearchWarning
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $SearchWarningCopyWith<SearchWarning> get copyWith => _$SearchWarningCopyWithImpl<SearchWarning>(
-    this as SearchWarning,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -55,60 +46,5 @@ mixin _$SearchWarning {
   @override
   String toString() {
     return 'SearchWarning(channelSearchCids: $channelSearchCids, channelSearchCount: $channelSearchCount, warningCode: $warningCode, warningDescription: $warningDescription)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $SearchWarningCopyWith<$Res> {
-  factory $SearchWarningCopyWith(
-    SearchWarning value,
-    $Res Function(SearchWarning) _then,
-  ) = _$SearchWarningCopyWithImpl;
-  @useResult
-  $Res call({
-    List<String>? channelSearchCids,
-    int? channelSearchCount,
-    int warningCode,
-    String warningDescription,
-  });
-}
-
-/// @nodoc
-class _$SearchWarningCopyWithImpl<$Res> implements $SearchWarningCopyWith<$Res> {
-  _$SearchWarningCopyWithImpl(this._self, this._then);
-
-  final SearchWarning _self;
-  final $Res Function(SearchWarning) _then;
-
-  /// Create a copy of SearchWarning
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channelSearchCids = freezed,
-    Object? channelSearchCount = freezed,
-    Object? warningCode = null,
-    Object? warningDescription = null,
-  }) {
-    return _then(
-      SearchWarning(
-        channelSearchCids: freezed == channelSearchCids
-            ? _self.channelSearchCids
-            : channelSearchCids // ignore: cast_nullable_to_non_nullable
-                  as List<String>?,
-        channelSearchCount: freezed == channelSearchCount
-            ? _self.channelSearchCount
-            : channelSearchCount // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        warningCode: null == warningCode
-            ? _self.warningCode
-            : warningCode // ignore: cast_nullable_to_non_nullable
-                  as int,
-        warningDescription: null == warningDescription
-            ? _self.warningDescription
-            : warningDescription // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

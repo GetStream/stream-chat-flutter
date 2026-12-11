@@ -15,15 +15,6 @@ T _$identity<T>(T value) => value;
 mixin _$GoogleVisionConfig {
   bool? get enabled;
 
-  /// Create a copy of GoogleVisionConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GoogleVisionConfigCopyWith<GoogleVisionConfig> get copyWith => _$GoogleVisionConfigCopyWithImpl<GoogleVisionConfig>(
-    this as GoogleVisionConfig,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,38 +29,5 @@ mixin _$GoogleVisionConfig {
   @override
   String toString() {
     return 'GoogleVisionConfig(enabled: $enabled)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GoogleVisionConfigCopyWith<$Res> {
-  factory $GoogleVisionConfigCopyWith(
-    GoogleVisionConfig value,
-    $Res Function(GoogleVisionConfig) _then,
-  ) = _$GoogleVisionConfigCopyWithImpl;
-  @useResult
-  $Res call({bool? enabled});
-}
-
-/// @nodoc
-class _$GoogleVisionConfigCopyWithImpl<$Res> implements $GoogleVisionConfigCopyWith<$Res> {
-  _$GoogleVisionConfigCopyWithImpl(this._self, this._then);
-
-  final GoogleVisionConfig _self;
-  final $Res Function(GoogleVisionConfig) _then;
-
-  /// Create a copy of GoogleVisionConfig
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? enabled = freezed}) {
-    return _then(
-      GoogleVisionConfig(
-        enabled: freezed == enabled
-            ? _self.enabled
-            : enabled // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
   }
 }

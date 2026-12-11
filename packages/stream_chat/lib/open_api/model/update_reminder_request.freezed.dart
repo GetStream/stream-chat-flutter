@@ -16,16 +16,6 @@ mixin _$UpdateReminderRequest {
   DateTime? get expiresAt;
   DateTime? get remindAt;
 
-  /// Create a copy of UpdateReminderRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $UpdateReminderRequestCopyWith<UpdateReminderRequest> get copyWith =>
-      _$UpdateReminderRequestCopyWithImpl<UpdateReminderRequest>(
-        this as UpdateReminderRequest,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -41,42 +31,5 @@ mixin _$UpdateReminderRequest {
   @override
   String toString() {
     return 'UpdateReminderRequest(expiresAt: $expiresAt, remindAt: $remindAt)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $UpdateReminderRequestCopyWith<$Res> {
-  factory $UpdateReminderRequestCopyWith(
-    UpdateReminderRequest value,
-    $Res Function(UpdateReminderRequest) _then,
-  ) = _$UpdateReminderRequestCopyWithImpl;
-  @useResult
-  $Res call({DateTime? expiresAt, DateTime? remindAt});
-}
-
-/// @nodoc
-class _$UpdateReminderRequestCopyWithImpl<$Res> implements $UpdateReminderRequestCopyWith<$Res> {
-  _$UpdateReminderRequestCopyWithImpl(this._self, this._then);
-
-  final UpdateReminderRequest _self;
-  final $Res Function(UpdateReminderRequest) _then;
-
-  /// Create a copy of UpdateReminderRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? expiresAt = freezed, Object? remindAt = freezed}) {
-    return _then(
-      UpdateReminderRequest(
-        expiresAt: freezed == expiresAt
-            ? _self.expiresAt
-            : expiresAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        remindAt: freezed == remindAt
-            ? _self.remindAt
-            : remindAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-      ),
-    );
   }
 }

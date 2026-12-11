@@ -24,16 +24,6 @@ mixin _$ScheduledMessageResponse {
   DateTime get updatedAt;
   UserResponse get user;
 
-  /// Create a copy of ScheduledMessageResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ScheduledMessageResponseCopyWith<ScheduledMessageResponse> get copyWith =>
-      _$ScheduledMessageResponseCopyWithImpl<ScheduledMessageResponse>(
-        this as ScheduledMessageResponse,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -69,96 +59,5 @@ mixin _$ScheduledMessageResponse {
   @override
   String toString() {
     return 'ScheduledMessageResponse(channel: $channel, cid: $cid, createdAt: $createdAt, failureReason: $failureReason, id: $id, message: $message, scheduledAt: $scheduledAt, status: $status, updatedAt: $updatedAt, user: $user)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ScheduledMessageResponseCopyWith<$Res> {
-  factory $ScheduledMessageResponseCopyWith(
-    ScheduledMessageResponse value,
-    $Res Function(ScheduledMessageResponse) _then,
-  ) = _$ScheduledMessageResponseCopyWithImpl;
-  @useResult
-  $Res call({
-    ScheduledMessageChannelResponse? channel,
-    String cid,
-    DateTime createdAt,
-    ScheduledMessageFailureReason? failureReason,
-    String id,
-    ScheduledMessageContentResponse message,
-    DateTime scheduledAt,
-    ScheduledMessageStatus status,
-    DateTime updatedAt,
-    UserResponse user,
-  });
-}
-
-/// @nodoc
-class _$ScheduledMessageResponseCopyWithImpl<$Res> implements $ScheduledMessageResponseCopyWith<$Res> {
-  _$ScheduledMessageResponseCopyWithImpl(this._self, this._then);
-
-  final ScheduledMessageResponse _self;
-  final $Res Function(ScheduledMessageResponse) _then;
-
-  /// Create a copy of ScheduledMessageResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channel = freezed,
-    Object? cid = null,
-    Object? createdAt = null,
-    Object? failureReason = freezed,
-    Object? id = null,
-    Object? message = null,
-    Object? scheduledAt = null,
-    Object? status = null,
-    Object? updatedAt = null,
-    Object? user = null,
-  }) {
-    return _then(
-      ScheduledMessageResponse(
-        channel: freezed == channel
-            ? _self.channel
-            : channel // ignore: cast_nullable_to_non_nullable
-                  as ScheduledMessageChannelResponse?,
-        cid: null == cid
-            ? _self.cid
-            : cid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        failureReason: freezed == failureReason
-            ? _self.failureReason
-            : failureReason // ignore: cast_nullable_to_non_nullable
-                  as ScheduledMessageFailureReason?,
-        id: null == id
-            ? _self.id
-            : id // ignore: cast_nullable_to_non_nullable
-                  as String,
-        message: null == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as ScheduledMessageContentResponse,
-        scheduledAt: null == scheduledAt
-            ? _self.scheduledAt
-            : scheduledAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        status: null == status
-            ? _self.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as ScheduledMessageStatus,
-        updatedAt: null == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        user: null == user
-            ? _self.user
-            : user // ignore: cast_nullable_to_non_nullable
-                  as UserResponse,
-      ),
-    );
   }
 }

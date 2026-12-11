@@ -24,16 +24,6 @@ mixin _$ChatSharedLocationResponseData {
   DateTime get updatedAt;
   String get userId;
 
-  /// Create a copy of ChatSharedLocationResponseData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ChatSharedLocationResponseDataCopyWith<ChatSharedLocationResponseData> get copyWith =>
-      _$ChatSharedLocationResponseDataCopyWithImpl<ChatSharedLocationResponseData>(
-        this as ChatSharedLocationResponseData,
-        _$identity,
-      );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -69,96 +59,5 @@ mixin _$ChatSharedLocationResponseData {
   @override
   String toString() {
     return 'ChatSharedLocationResponseData(channelCid: $channelCid, createdAt: $createdAt, createdByDeviceId: $createdByDeviceId, endAt: $endAt, latitude: $latitude, longitude: $longitude, message: $message, messageId: $messageId, updatedAt: $updatedAt, userId: $userId)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ChatSharedLocationResponseDataCopyWith<$Res> {
-  factory $ChatSharedLocationResponseDataCopyWith(
-    ChatSharedLocationResponseData value,
-    $Res Function(ChatSharedLocationResponseData) _then,
-  ) = _$ChatSharedLocationResponseDataCopyWithImpl;
-  @useResult
-  $Res call({
-    String channelCid,
-    DateTime createdAt,
-    String createdByDeviceId,
-    DateTime? endAt,
-    double latitude,
-    double longitude,
-    ChatMessageResponse? message,
-    String messageId,
-    DateTime updatedAt,
-    String userId,
-  });
-}
-
-/// @nodoc
-class _$ChatSharedLocationResponseDataCopyWithImpl<$Res> implements $ChatSharedLocationResponseDataCopyWith<$Res> {
-  _$ChatSharedLocationResponseDataCopyWithImpl(this._self, this._then);
-
-  final ChatSharedLocationResponseData _self;
-  final $Res Function(ChatSharedLocationResponseData) _then;
-
-  /// Create a copy of ChatSharedLocationResponseData
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? channelCid = null,
-    Object? createdAt = null,
-    Object? createdByDeviceId = null,
-    Object? endAt = freezed,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? message = freezed,
-    Object? messageId = null,
-    Object? updatedAt = null,
-    Object? userId = null,
-  }) {
-    return _then(
-      ChatSharedLocationResponseData(
-        channelCid: null == channelCid
-            ? _self.channelCid
-            : channelCid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        createdAt: null == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        createdByDeviceId: null == createdByDeviceId
-            ? _self.createdByDeviceId
-            : createdByDeviceId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        endAt: freezed == endAt
-            ? _self.endAt
-            : endAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        latitude: null == latitude
-            ? _self.latitude
-            : latitude // ignore: cast_nullable_to_non_nullable
-                  as double,
-        longitude: null == longitude
-            ? _self.longitude
-            : longitude // ignore: cast_nullable_to_non_nullable
-                  as double,
-        message: freezed == message
-            ? _self.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as ChatMessageResponse?,
-        messageId: null == messageId
-            ? _self.messageId
-            : messageId // ignore: cast_nullable_to_non_nullable
-                  as String,
-        updatedAt: null == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
-        userId: null == userId
-            ? _self.userId
-            : userId // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
   }
 }

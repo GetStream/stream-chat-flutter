@@ -18,15 +18,6 @@ mixin _$AWSRekognitionRule {
   double get minConfidence;
   Map<String, Object?>? get subclassifications;
 
-  /// Create a copy of AWSRekognitionRule
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $AWSRekognitionRuleCopyWith<AWSRekognitionRule> get copyWith => _$AWSRekognitionRuleCopyWithImpl<AWSRekognitionRule>(
-    this as AWSRekognitionRule,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -53,60 +44,5 @@ mixin _$AWSRekognitionRule {
   @override
   String toString() {
     return 'AWSRekognitionRule(action: $action, label: $label, minConfidence: $minConfidence, subclassifications: $subclassifications)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $AWSRekognitionRuleCopyWith<$Res> {
-  factory $AWSRekognitionRuleCopyWith(
-    AWSRekognitionRule value,
-    $Res Function(AWSRekognitionRule) _then,
-  ) = _$AWSRekognitionRuleCopyWithImpl;
-  @useResult
-  $Res call({
-    ModerationAction action,
-    String label,
-    double minConfidence,
-    Map<String, Object?>? subclassifications,
-  });
-}
-
-/// @nodoc
-class _$AWSRekognitionRuleCopyWithImpl<$Res> implements $AWSRekognitionRuleCopyWith<$Res> {
-  _$AWSRekognitionRuleCopyWithImpl(this._self, this._then);
-
-  final AWSRekognitionRule _self;
-  final $Res Function(AWSRekognitionRule) _then;
-
-  /// Create a copy of AWSRekognitionRule
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? action = null,
-    Object? label = null,
-    Object? minConfidence = null,
-    Object? subclassifications = freezed,
-  }) {
-    return _then(
-      AWSRekognitionRule(
-        action: null == action
-            ? _self.action
-            : action // ignore: cast_nullable_to_non_nullable
-                  as ModerationAction,
-        label: null == label
-            ? _self.label
-            : label // ignore: cast_nullable_to_non_nullable
-                  as String,
-        minConfidence: null == minConfidence
-            ? _self.minConfidence
-            : minConfidence // ignore: cast_nullable_to_non_nullable
-                  as double,
-        subclassifications: freezed == subclassifications
-            ? _self.subclassifications
-            : subclassifications // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-      ),
-    );
   }
 }

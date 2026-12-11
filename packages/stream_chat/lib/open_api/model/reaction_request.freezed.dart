@@ -19,15 +19,6 @@ mixin _$ReactionRequest {
   String get type;
   DateTime? get updatedAt;
 
-  /// Create a copy of ReactionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $ReactionRequestCopyWith<ReactionRequest> get copyWith => _$ReactionRequestCopyWithImpl<ReactionRequest>(
-    this as ReactionRequest,
-    _$identity,
-  );
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -53,66 +44,5 @@ mixin _$ReactionRequest {
   @override
   String toString() {
     return 'ReactionRequest(createdAt: $createdAt, custom: $custom, score: $score, type: $type, updatedAt: $updatedAt)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $ReactionRequestCopyWith<$Res> {
-  factory $ReactionRequestCopyWith(
-    ReactionRequest value,
-    $Res Function(ReactionRequest) _then,
-  ) = _$ReactionRequestCopyWithImpl;
-  @useResult
-  $Res call({
-    DateTime? createdAt,
-    Map<String, Object?>? custom,
-    int? score,
-    String type,
-    DateTime? updatedAt,
-  });
-}
-
-/// @nodoc
-class _$ReactionRequestCopyWithImpl<$Res> implements $ReactionRequestCopyWith<$Res> {
-  _$ReactionRequestCopyWithImpl(this._self, this._then);
-
-  final ReactionRequest _self;
-  final $Res Function(ReactionRequest) _then;
-
-  /// Create a copy of ReactionRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? createdAt = freezed,
-    Object? custom = freezed,
-    Object? score = freezed,
-    Object? type = null,
-    Object? updatedAt = freezed,
-  }) {
-    return _then(
-      ReactionRequest(
-        createdAt: freezed == createdAt
-            ? _self.createdAt
-            : createdAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-        custom: freezed == custom
-            ? _self.custom
-            : custom // ignore: cast_nullable_to_non_nullable
-                  as Map<String, Object?>?,
-        score: freezed == score
-            ? _self.score
-            : score // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        type: null == type
-            ? _self.type
-            : type // ignore: cast_nullable_to_non_nullable
-                  as String,
-        updatedAt: freezed == updatedAt
-            ? _self.updatedAt
-            : updatedAt // ignore: cast_nullable_to_non_nullable
-                  as DateTime?,
-      ),
-    );
   }
 }
