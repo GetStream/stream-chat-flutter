@@ -114,12 +114,13 @@ class StreamMessageActionsBuilder {
     final isInThreadView = listKind == .thread;
     final isThreadMessage = message.parentId != null;
     final isParentMessage = (message.replyCount ?? 0) > 0;
-    final canShowInChannel = message.showInChannel ?? true;
+    final canShowInChannel = message.showInChannel ?? false;
     final isPrivateMessage = message.hasRestrictedVisibility;
     final canSendReply = channel.canSendReply;
     final canPinMessage = channel.canPinMessage;
     final canQuoteMessage = channel.canQuoteMessage;
     final canReceiveReadEvents = channel.canUseReadReceipts;
+    final isActiveMember = channel.membership?.isActive ?? false;
     final canUpdateAnyMessage = channel.canUpdateAnyMessage;
     final canUpdateOwnMessage = channel.canUpdateOwnMessage;
     final canDeleteAnyMessage = channel.canDeleteAnyMessage;
@@ -185,8 +186,8 @@ class StreamMessageActionsBuilder {
       );
     }
 
-    // Mark unread action is only available for other users' messages.
-    if (canReceiveReadEvents && !isSentByCurrentUser) {
+    // Only members can mark other users' messages unread.
+    if (canReceiveReadEvents && isActiveMember && !isSentByCurrentUser) {
       StreamContextMenuAction<MessageAction> markUnreadAction() {
         return StreamContextMenuAction(
           value: MarkUnread(message: message),

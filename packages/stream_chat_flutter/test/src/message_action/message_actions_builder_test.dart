@@ -17,6 +17,7 @@ Message createTestMessage({
   Poll? poll,
   MessageType type = MessageType.regular,
   int? replyCount,
+  bool? showInChannel,
 }) {
   final message = Message(
     id: id,
@@ -28,6 +29,7 @@ Message createTestMessage({
     type: type,
     deletedAt: type == MessageType.deleted ? DateTime.now() : null,
     replyCount: replyCount,
+    showInChannel: showInChannel,
     moderation: switch (type) {
       MessageType.error => const Moderation(
         action: ModerationAction.bounce,
@@ -72,10 +74,12 @@ void main() {
     List<ChannelCapability> capabilities, {
     bool enableMutes = true,
     bool enableReplies = true,
+    Member? membership,
   }) {
     final customChannel = MockChannel(ownCapabilities: capabilities);
     final channelConfig = ChannelConfig(mutes: enableMutes, replies: enableReplies);
     when(() => customChannel.config).thenReturn(channelConfig);
+    when(() => customChannel.membership).thenReturn(membership ?? Member(userId: currentUser.id));
     return customChannel;
   }
 
@@ -546,6 +550,48 @@ void main() {
       );
     });
 
+    testWidgets('excludes mark unread for a user who is not a member', (tester) async {
+      final context = await _getContext(tester);
+
+      final channel = _getChannelWithCapabilities([ChannelCapability.readEvents]);
+      when(() => channel.membership).thenReturn(null);
+
+      final actions = StreamMessageActionsBuilder.buildActions(
+        context: context,
+        message: message,
+        channel: channel,
+        currentUser: currentUser,
+      );
+
+      actions.notExpects<MarkUnread>(
+        reason: 'A non-member cannot mark messages unread',
+      );
+    });
+
+    testWidgets('excludes mark unread for a member who rejected an invite', (tester) async {
+      final context = await _getContext(tester);
+
+      final channel = _getChannelWithCapabilities(
+        [ChannelCapability.readEvents],
+        membership: Member(
+          userId: currentUser.id,
+          invited: true,
+          inviteRejectedAt: DateTime(2023),
+        ),
+      );
+
+      final actions = StreamMessageActionsBuilder.buildActions(
+        context: context,
+        message: message,
+        channel: channel,
+        currentUser: currentUser,
+      );
+
+      actions.notExpects<MarkUnread>(
+        reason: 'A member who rejected an invite cannot mark messages unread',
+      );
+    });
+
     testWidgets(
       'excludes mark unread action for own messages even if parent message',
       (tester) async {
@@ -573,6 +619,61 @@ void main() {
           reason:
               'Mark unread should not be available for own messages, '
               'even if it is a parent message',
+        );
+      },
+    );
+
+    testWidgets(
+      'excludes mark unread for a thread reply not sent to the channel',
+      (tester) async {
+        final context = await _getContext(tester);
+
+        final channel = _getChannelWithCapabilities([
+          ChannelCapability.sendMessage,
+          ChannelCapability.sendReply,
+          ChannelCapability.readEvents,
+        ]);
+
+        final threadOnlyReply = createTestMessage(parentId: 'parent-message');
+
+        final actions = StreamMessageActionsBuilder.buildActions(
+          context: context,
+          message: threadOnlyReply,
+          channel: channel,
+          currentUser: currentUser,
+        );
+
+        actions.notExpects<MarkUnread>(
+          reason: 'A reply not sent to the channel cannot be marked unread',
+        );
+      },
+    );
+
+    testWidgets(
+      'includes mark unread for a thread reply also sent to the channel',
+      (tester) async {
+        final context = await _getContext(tester);
+
+        final channel = _getChannelWithCapabilities([
+          ChannelCapability.sendMessage,
+          ChannelCapability.sendReply,
+          ChannelCapability.readEvents,
+        ]);
+
+        final alsoInChannelReply = createTestMessage(
+          parentId: 'parent-message',
+          showInChannel: true,
+        );
+
+        final actions = StreamMessageActionsBuilder.buildActions(
+          context: context,
+          message: alsoInChannelReply,
+          channel: channel,
+          currentUser: currentUser,
+        );
+
+        actions.expects<MarkUnread>(
+          reason: 'A reply also sent to the channel can be marked unread',
         );
       },
     );
