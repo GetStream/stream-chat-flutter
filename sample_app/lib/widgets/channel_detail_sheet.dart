@@ -41,6 +41,20 @@ final class UnpinChannel extends ChannelDetailAction {
   const UnpinChannel();
 }
 
+/// User tapped _Mark as Read_ — caller is expected to invoke
+/// [Channel.markRead].
+final class MarkChannelRead extends ChannelDetailAction {
+  /// {@macro channelDetailAction}
+  const MarkChannelRead();
+}
+
+/// User tapped _Mark as Unread_ — caller is expected to invoke
+/// [Channel.markUnread] without a message, marking the whole channel unread.
+final class MarkChannelUnread extends ChannelDetailAction {
+  /// {@macro channelDetailAction}
+  const MarkChannelUnread();
+}
+
 /// User tapped _Mute User_ — caller is expected to invoke
 /// [StreamChatClient.muteUser] for [user].
 final class MuteChannelMember extends ChannelDetailAction {
@@ -123,8 +137,8 @@ Future<ChannelDetailAction?> showChannelDetailSheet({
 ///  * A header with the channel avatar, name (with mute / pin state
 ///    indicators), and member count.
 ///  * A list of channel actions — _View Info_, _Pin / Unpin Chat_,
-///    _Mute / Unmute User_, _Block / Unblock User_ (1-1 only),
-///    _Leave Group_, _Delete Group / Conversation_.
+///    _Mark as Read / Unread_, _Mute / Unmute User_, _Block / Unblock User_
+///    (1-1 only), _Leave Group_, _Delete Group / Conversation_.
 ///
 /// Tapping an action pops the route with the corresponding
 /// [ChannelDetailAction] subtype; the caller is responsible for performing
@@ -187,6 +201,16 @@ class ChannelDetailSheet extends StatelessWidget {
                     onTap: () => emit(isPinned ? const UnpinChannel() : const PinChannel()),
                   ),
                 ),
+                if (channel.state case final state? when channel.canUseReadReceipts)
+                  BetterStreamBuilder<bool>(
+                    stream: state.hasUnreadStream,
+                    initialData: state.hasUnread,
+                    builder: (context, hasUnread) => _ChannelDetailAction(
+                      icon: Icon(hasUnread ? icons.checkSquare : icons.notification),
+                      label: Text(hasUnread ? 'Mark as Read' : 'Mark as Unread'),
+                      onTap: () => emit(hasUnread ? const MarkChannelRead() : const MarkChannelUnread()),
+                    ),
+                  ),
                 if (otherUser != null) ...[
                   BetterStreamBuilder<bool>(
                     stream: client.userMutedStream(otherUser.id),

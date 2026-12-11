@@ -1,3 +1,9 @@
+## Upcoming
+
+✅ Added
+
+- A channel marked unread without picking a message is now kept in the local cache.
+
 ## 10.8.0
 
 ✅ Added

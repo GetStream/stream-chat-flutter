@@ -62,6 +62,8 @@ class StreamUnreadIndicator extends StatelessWidget {
   /// The cid of a channel whose unread messages are excluded from the total
   /// unread count.
   ///
+  /// If that channel is marked unread as a whole, one is taken off the total.
+  ///
   /// Only applies to the default (total) constructor; ignored by
   /// [StreamUnreadIndicator.channels] and [StreamUnreadIndicator.threads].
   final String? excludeCid;
@@ -159,7 +161,11 @@ Stream<int> _totalUnreadCountStream(
   final totalUnreadCount = client.state.totalUnreadCountStream;
   if (excludeCid == null) return totalUnreadCount;
 
-  final excludedUnreadCount = client.state.channels[excludeCid]?.state?.unreadCountStream ?? Stream.value(0);
+  final excludedState = client.state.channels[excludeCid]?.state;
+  final excludedUnreadCount = switch (excludedState) {
+    final state? => Rx.combineLatest2(state.unreadCountStream, state.softUnreadStream, _unreadWeight),
+    null => Stream.value(0),
+  };
 
   // The total and the excluded channel's unread count update through separate
   // streams. Both settle within the same event-loop turn, so debouncing on a
@@ -178,9 +184,20 @@ int _totalUnreadCount(StreamChatClient client, String? excludeCid) {
   final totalUnreadCount = client.state.totalUnreadCount;
   if (excludeCid == null) return totalUnreadCount;
 
-  final excludedUnreadCount = client.state.channels[excludeCid]?.state?.unreadCount ?? 0;
+  final excludedState = client.state.channels[excludeCid]?.state;
+  final excludedUnreadCount = switch (excludedState) {
+    final state? => _unreadWeight(state.unreadCount, state.softUnread),
+    null => 0,
+  };
 
   return _subtractExcluded(totalUnreadCount, excludedUnreadCount);
+}
+
+// Returns what a channel adds to the total unread count: its [unreadCount],
+// or one when it is only marked unread as a whole.
+int _unreadWeight(int unreadCount, bool softUnread) {
+  if (unreadCount > 0) return unreadCount;
+  return softUnread ? 1 : 0;
 }
 
 /// Subtracts [excluded] from [total], flooring the result at zero.

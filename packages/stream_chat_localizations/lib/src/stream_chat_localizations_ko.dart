@@ -1296,6 +1296,9 @@ class _AccessibilityTranslationsKo extends AccessibilityTranslations {
   String get channelPinnedLabel => '고정됨';
 
   @override
+  String get channelMarkedUnreadLabel => '읽지 않음으로 표시됨';
+
+  @override
   String get savePollTooltip => '투표 저장';
 
   @override

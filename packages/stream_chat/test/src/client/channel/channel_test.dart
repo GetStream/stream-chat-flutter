@@ -6788,6 +6788,48 @@ void main() {
     );
 
     test(
+      '.markUnread without a message id calls markChannelUnread without one',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        when(
+          () => client.markChannelUnread(channelId, channelType),
+        ).thenAnswer((_) async => EmptyResponse());
+
+        await expectLater(channel.markUnread(), completes);
+
+        verify(() => client.markChannelUnread(channelId, channelType)).called(1);
+      },
+    );
+
+    test(
+      '.markUnread without a message id throws when read events are disabled',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [], // no readEvents capability
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(
+          channel.markUnread(),
+          throwsA(isA<StreamChatError>()),
+        );
+      },
+    );
+
+    test(
       ".markUnreadByTimestamp should throw if we don't have the capability",
       () async {
         final channelState = _generateChannelState(

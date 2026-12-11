@@ -3,6 +3,7 @@
 ✅ Added
 
 - Added the voice message transcript strings for all supported locales, with names for the languages transcripts report.
+- Added the screen-reader label for a channel marked unread without picking a message, for all supported locales.
 
 🔄 Changed
 

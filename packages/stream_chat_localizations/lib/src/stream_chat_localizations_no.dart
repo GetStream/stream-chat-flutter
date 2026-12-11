@@ -1302,6 +1302,9 @@ class _AccessibilityTranslationsNo extends AccessibilityTranslations {
   String get channelPinnedLabel => 'festet';
 
   @override
+  String get channelMarkedUnreadLabel => 'merket som ulest';
+
+  @override
   String get savePollTooltip => 'Lagre avstemning';
 
   @override

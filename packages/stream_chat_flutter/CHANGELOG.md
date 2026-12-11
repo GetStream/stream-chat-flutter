@@ -5,10 +5,13 @@
 - Added voice message transcripts under the player, and a "Transcribe" link where the user can ask for one, shown with `StreamVoiceTranscript` and opened in full with `showStreamVoiceTranscriptSheet`.
 - Added `StreamChatConfigurationData.voiceTranscript` (`StreamVoiceTranscriptConfiguration`) for a transcript's character limit and whether it lists the detected languages.
 - Added `StreamVoiceRecordingAttachmentThemeData.transcriptStyle` (`StreamVoiceTranscriptStyle`) for styling voice message transcripts.
+- Added an unread dot to `StreamChannelListItem` for a channel marked unread as a whole, and `StreamChannelListTile.softUnread` to show it.
+- Added auto mark-read in `StreamMessageListView` for a channel marked unread as a whole.
 
 🔄 Changed
 
 - A class that implements or directly extends `Translations` or `StreamChatLocalizations` must add the voice message transcript strings; extending `DefaultTranslations` provides them.
+- `StreamUnreadIndicator` with `excludeCid` also leaves out a channel marked unread as a whole, which counts as one unread message in the total.
 
 🐞 Fixed
 

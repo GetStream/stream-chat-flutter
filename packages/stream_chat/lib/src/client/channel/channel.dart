@@ -1923,25 +1923,32 @@ class Channel {
     return _client.markChannelRead(id!, type, messageId: messageId);
   }
 
-  /// Marks the channel as unread by a given [messageId].
+  /// Marks the channel as unread, from [messageId] onwards or as a whole.
   ///
-  /// All messages from the provided message onwards will be marked as unread,
-  /// **including** the message itself. Contrast with
-  /// [markUnreadByTimestamp], which is exclusive: a message created at
-  /// exactly the given timestamp stays read.
+  /// With a [messageId], that message and every newer one become unread.
+  /// Contrast with [markUnreadByTimestamp], which leaves a message at exactly
+  /// the timestamp read.
   ///
-  /// If [usesLocalUnreadCount] is `true` for this channel, this updates the
-  /// unread count locally, on-device, without making a network request. The
-  /// message must be part of the locally-known messages ([Channel.messages])
-  /// for the count to be recomputed.
+  /// Without one, [ChannelClientState.softUnread] becomes `true` while
+  /// [ChannelClientState.unreadCount] stays `0`, unless the channel already has
+  /// unread messages. Reading, sending or reacting clears it; a new unread
+  /// message replaces it with a count.
+  ///
+  /// When [usesLocalUnreadCount] is `true`, a [messageId] missing from the
+  /// locally known [ChannelClientState.messages] throws a [StreamChatError].
   ///
   /// Otherwise, throws a [StreamChatError] if the channel doesn't support read
   /// events, and does nothing if the current user isn't a member of the
   /// channel or rejected an invite to it.
-  Future<EmptyResponse> markUnread(String messageId) async {
+  Future<EmptyResponse> markUnread([String? messageId]) async {
     _checkInitialized();
 
     if (usesLocalUnreadCount) {
+      if (messageId == null) {
+        state!.markSoftUnreadLocally();
+        return EmptyResponse();
+      }
+
       // [ChannelClientState.messages] is sorted ascending by `createdAt`, so
       // the entry before the anchor is the newest message that stays read.
       final messages = state!.messages;

@@ -21,6 +21,27 @@ void main() {
       expect(unreadCountsChannel.lastRead, lastRead);
     });
 
+    test('should default softUnread to false when soft_unread is missing', () {
+      final json = {
+        'channel_id': channelId,
+        'unread_count': 0,
+        'last_read': '2024-01-15T10:30:00.000Z',
+      };
+
+      expect(UnreadCountsChannel.fromJson(json).softUnread, isFalse);
+    });
+
+    test('should parse soft_unread', () {
+      final json = {
+        'channel_id': channelId,
+        'unread_count': 0,
+        'last_read': '2024-01-15T10:30:00.000Z',
+        'soft_unread': true,
+      };
+
+      expect(UnreadCountsChannel.fromJson(json).softUnread, isTrue);
+    });
+
     test('should serialize to json correctly', () {
       final unreadCountsChannel = UnreadCountsChannel(
         channelId: channelId,

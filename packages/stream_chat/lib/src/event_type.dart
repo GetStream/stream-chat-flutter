@@ -24,6 +24,12 @@ class EventType {
   /// Event sent when the unread count changes
   static const String notificationMarkUnread = 'notification.mark_unread';
 
+  /// Event sent when a channel's soft unread mark is cleared.
+  ///
+  /// The mark, set by marking a whole channel unread, is cleared by the current
+  /// user's own message or reaction in the channel, or by a truncate.
+  static const String notificationSoftUnreadCleared = 'notification.soft_unread_cleared';
+
   /// Event sent when deleting a new message
   static const String messageDeleted = 'message.deleted';
 

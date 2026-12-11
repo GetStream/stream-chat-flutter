@@ -405,6 +405,27 @@ class ChannelClientState {
   /// Unread count getter as a stream.
   Stream<int> get unreadCountStream => currentUserReadStream.map((read) => read?.unreadMessages ?? 0).distinct();
 
+  /// Whether the current user marked the whole channel as unread.
+  ///
+  /// When `true`, [unreadCount] is `0`. See [Channel.markUnread].
+  bool get softUnread => currentUserRead?.softUnread ?? false;
+
+  /// The [softUnread] value as a stream.
+  Stream<bool> get softUnreadStream => currentUserReadStream.map((read) => read?.softUnread ?? false).distinct();
+
+  /// Whether the current user has anything unread in this channel.
+  ///
+  /// True when [unreadCount] is above `0` or [softUnread] is set.
+  bool get hasUnread => _hasUnread(currentUserRead);
+
+  /// The [hasUnread] value as a stream.
+  Stream<bool> get hasUnreadStream => currentUserReadStream.map(_hasUnread).distinct();
+
+  static bool _hasUnread(Read? read) {
+    if (read == null) return false;
+    return read.unreadMessages > 0 || read.softUnread;
+  }
+
   /// Unread count getter.
   int get unreadCount => currentUserRead?.unreadMessages ?? 0;
 
@@ -422,17 +443,49 @@ class ChannelClientState {
       );
     }
 
-    return updateRead([existingUserRead.copyWith(unreadMessages: count)]);
+    // A channel either has a count or a soft unread mark, never both.
+    final softUnread = count > 0 ? false : null;
+    return updateRead([
+      existingUserRead.copyWith(unreadMessages: count, softUnread: softUnread),
+    ]);
   }
 
-  /// Whether the current user explicitly marked a message in this channel as
-  /// unread during this session, without having read past that boundary
-  /// since.
+  /// Marks the whole channel as unread on this device.
   ///
-  /// Set by [markUnreadLocally] and by a `notification.mark_unread` event for
-  /// the current user; cleared by [markReadLocally] and by a `message.read`
-  /// event for the current user. Intended for UI-layer gating that shouldn't
-  /// immediately undo a manual mark-unread.
+  /// Does nothing when the channel already has unread messages. Meant for
+  /// channels where [Channel.usesLocalUnreadCount] is `true`.
+  void markSoftUnreadLocally() {
+    final currentUser = _client.state.currentUser;
+    if (currentUser == null) return;
+    if (unreadCount > 0) return;
+
+    final existingUserRead = currentUserRead;
+    updateRead([
+      if (existingUserRead != null)
+        existingUserRead.copyWith(softUnread: true)
+      else
+        Read(
+          user: currentUser,
+          lastRead: _channelState.channel?.lastMessageAt ?? DateTime.now(),
+          softUnread: true,
+        ),
+    ]);
+  }
+
+  /// Clears the current user's [softUnread] mark, if any.
+  @internal
+  void clearSoftUnread() {
+    final existingUserRead = currentUserRead;
+    if (existingUserRead == null || !existingUserRead.softUnread) return;
+
+    updateRead([existingUserRead.copyWith(softUnread: false)]);
+  }
+
+  /// Whether the current user marked a message unread in this session.
+  ///
+  /// Set by [markUnreadLocally] and [EventType.notificationMarkUnread], and
+  /// cleared by [markReadLocally] and [EventType.messageRead]. A [softUnread]
+  /// mark doesn't set it.
   bool get isMarkedAsUnread => _isMarkedAsUnread;
 
   /// Records whether the current user has an outstanding manual mark-unread.

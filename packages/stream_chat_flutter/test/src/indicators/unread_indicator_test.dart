@@ -187,6 +187,53 @@ void main() {
   );
 
   testWidgets(
+    'it should exclude a channel marked unread as a whole as one unread',
+    (WidgetTester tester) async {
+      final client = MockClient();
+      final clientState = MockClientState();
+      final channel = MockChannel();
+      final channelState = MockChannelState();
+      final lastMessageAt = DateTime.parse('2020-06-22 12:00:00');
+
+      when(() => client.state).thenReturn(clientState);
+      when(() => clientState.currentUser).thenReturn(OwnUser(id: 'user-id'));
+      when(() => clientState.channels).thenReturn({
+        channel.cid!: channel,
+      });
+      when(() => channel.lastMessageAt).thenReturn(lastMessageAt);
+      when(() => channel.state).thenReturn(channelState);
+      when(() => channel.client).thenReturn(client);
+      when(() => channelState.unreadCount).thenReturn(0);
+      when(() => channelState.unreadCountStream).thenAnswer((i) => Stream.value(0));
+      when(() => channelState.softUnread).thenReturn(true);
+      when(() => channelState.softUnreadStream).thenAnswer((i) => Stream.value(true));
+
+      when(() => clientState.totalUnreadCount).thenReturn(4);
+      when(() => clientState.totalUnreadCountStream).thenAnswer((i) => Stream.value(4));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StreamChat(
+            client: client,
+            child: StreamChannel(
+              channel: channel,
+              child: Scaffold(
+                body: StreamUnreadIndicator(excludeCid: channel.cid),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // wait for the initial state to be rendered.
+      await tester.pumpAndSettle();
+
+      // 4 total - 1 for the excluded channel's unread dot = 3 unread elsewhere.
+      expect(find.text('3'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'it should clamp the excluded total unread count to zero',
     (WidgetTester tester) async {
       final client = MockClient();
