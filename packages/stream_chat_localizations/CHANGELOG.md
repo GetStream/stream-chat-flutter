@@ -11,8 +11,7 @@
 - A language extending `GlobalStreamChatLocalizations` can override only the strings it translates; the rest show in US English.
 - English now shows the full attachment limit message, such as "Attachment limit exceeded: it's not possible to add more than 10 attachments".
 - French counts of zero now read in the singular, such as "0 résultat".
-- Raised minimum Dart SDK to `^3.13.0`.
-- Raised minimum Flutter to `>=3.47.0`.
+- Raised minimum Flutter to `>=3.47.0` and Dart SDK to `^3.13.0`.
 
 🐞 Fixed
 

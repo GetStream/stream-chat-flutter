@@ -14,8 +14,7 @@
 
 🔄 Changed
 
-- Raised minimum Dart SDK to `^3.13.0`.
-- Raised minimum Flutter to `>=3.47.0`.
+- Raised minimum Flutter to `>=3.47.0` and Dart SDK to `^3.13.0`.
 
 🐞 Fixed
 
