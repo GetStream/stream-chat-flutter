@@ -95,7 +95,7 @@ jobs:
   complexity:
     needs: gate
     if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.gate.result != 'success' || (needs.gate.outputs.changed == 'true' && github.event.pull_request.draft != true)) }}
-    uses: GetStream/stream-core-flutter/.github/workflows/cognitive_complexity.yml@8c58fadbf100b86f3f5b80d7be2cb72b656bd49d # ci/reusable-cognitive-complexity
+    uses: GetStream/stream-core-flutter/.github/workflows/cognitive_complexity.yml@e9b460df41b7f479c21d66922cbc681f56c5fb78 # ci/reusable-cognitive-complexity
     permissions:
       contents: read
       pull-requests: write
