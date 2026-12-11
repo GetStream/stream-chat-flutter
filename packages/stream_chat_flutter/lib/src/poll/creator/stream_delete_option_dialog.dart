@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/chat.dart';
 
 import '../../utils/extensions.dart';
@@ -15,6 +15,7 @@ Future<bool?> showPollDeleteOptionDialog({
 }) {
   return showDialog<bool?>(
     context: context,
+    barrierColor: context.streamColorScheme.backgroundScrim,
     builder: (_) => const PollDeleteOptionDialog(),
   );
 }

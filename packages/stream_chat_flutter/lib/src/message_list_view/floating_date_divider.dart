@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../stream_chat_flutter.dart';

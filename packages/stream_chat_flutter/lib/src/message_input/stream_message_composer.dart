@@ -3,11 +3,11 @@ import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/material.dart';
 // Needed for RenderProxyBox; it also re-exports the semantics library that
 // Assertiveness comes from, which is why flutter/semantics.dart isn't imported.
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../stream_chat_flutter.dart';
 import '../misc/empty_widget.dart';
@@ -1785,6 +1785,7 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
     if (!mounted) return;
     showModalBottomSheet(
       backgroundColor: context.streamColorScheme.backgroundElevation1,
+      barrierColor: context.streamColorScheme.backgroundScrim,
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(

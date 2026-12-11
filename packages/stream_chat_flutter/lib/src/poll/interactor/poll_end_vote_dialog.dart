@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../stream_chat_flutter.dart';
 
 /// {@template showPollEndVoteDialog}
@@ -14,6 +14,7 @@ Future<bool?> showPollEndVoteDialog({
 }) {
   return showDialog<bool?>(
     context: context,
+    barrierColor: context.streamColorScheme.backgroundScrim,
     builder: (_) => const PollEndVoteDialog(),
   );
 }

@@ -65,6 +65,14 @@ document; the section link is provided.
 - Single quotes, relative imports within a package's own `lib/`, trailing commas preserved, `const`
   wherever possible, `final` for locals that aren't reassigned. These are enforced by
   the linter — do not disable them.
+- Material and Cupertino come from `package:material_ui/material_ui.dart` and
+  `package:cupertino_ui/cupertino_ui.dart`, never Flutter's own `material.dart` or
+  `cupertino.dart`; the two declare unrelated `ThemeData`, `ThemeExtension` and
+  `MaterialLocalizations` types. `migrate_design_widgets` enforces this. Use a
+  dependency's `material_ui` release where one exists. Until then, in the SDK
+  packages, give its widgets only the Flutter `Theme` they read, replace anything
+  that needs Flutter's own `MaterialLocalizations`, and add a `TODO(material-ui)`
+  linking the issue it waits for, as `stream_core_flutter`'s `LegacyMaterialTheme` does.
 - Prefer named parameters for booleans (`avoid_positional_boolean_parameters`). A
   positional `bool` at a call site tells the reader nothing.
 - File names are `snake_case.dart` (`file_names`). Imports follow the standard order:

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../stream_chat_flutter.dart';
 import '../utils/network_error_text.dart';

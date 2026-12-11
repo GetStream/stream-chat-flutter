@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide TextTheme;
+import 'package:material_ui/material_ui.dart' hide TextTheme;
 import 'package:theme_extensions_builder_annotation/theme_extensions_builder_annotation.dart';
 
 import '../../stream_chat_flutter.dart';

@@ -1,5 +1,5 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 import '../mock_server/data_types.dart';
@@ -82,7 +82,13 @@ final class _Composer {
 
 /// The attachment picker and the poll creator it leads to.
 abstract final class AttachmentPickerPage {
-  static Finder get pollTab => find.byTooltip('Create a new poll');
+  /// The attachment picker's poll tab, matched by its tooltip message.
+  ///
+  /// `find.byTooltip` misses it: the tooltip is excluded from semantics.
+  static Finder get pollTab => find.byWidgetPredicate(
+    (it) => it is Tooltip && it.message == 'Create a new poll',
+    description: 'poll tab tooltip',
+  );
 
   static Finder get pollCreatorTitle => find.text('Create Poll');
 

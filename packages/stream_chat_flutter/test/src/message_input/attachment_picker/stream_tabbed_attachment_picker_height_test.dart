@@ -1,8 +1,8 @@
 // How the tabbed attachment picker's tabs fit the shorter picker on a short
 // screen, such as a phone in landscape.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 void main() {

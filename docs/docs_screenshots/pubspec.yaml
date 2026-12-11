@@ -17,15 +17,21 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.0.0
   record: ">=6.2.0 <8.0.0"
   stream_chat_flutter: ^10.8.0
-  stream_core_flutter: ^0.5.5
+  stream_core_flutter:
+    # Pinned to GetStream/stream-core-flutter#293; see `melos.yaml`.
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      path: packages/stream_core_flutter
+      ref: 70c637ca2c893c2f580c108503d9ab294fa4da14
 
 dev_dependencies:
-  alchemist: ^0.14.0
+  alchemist: ^0.15.0
   device_preview: ^1.2.0
   emojis: ^0.9.9
-  flutter_slidable: ^4.0.0
+  flutter_slidable: ^4.0.3
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
@@ -43,4 +49,4 @@ dependency_overrides:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
       path: packages/stream_core
-      ref: 340e010f186c5fc221b31d8e9b4102ba1530a2ef
+      ref: 70c637ca2c893c2f580c108503d9ab294fa4da14

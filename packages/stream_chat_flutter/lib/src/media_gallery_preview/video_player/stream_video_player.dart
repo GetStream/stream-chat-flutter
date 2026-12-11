@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:chewie/chewie.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../stream_chat_flutter.dart';
@@ -213,7 +213,11 @@ class _StreamVideoPlayerDefaultState extends State<DefaultStreamVideoPlayer>
   Widget build(BuildContext context) {
     super.build(context);
     if (_error != null) return const Center(child: StreamImageErrorPlaceholder());
-    if (_player.controller case final controller?) return Chewie(controller: controller);
+    if (_player.controller case final controller?) {
+      // TODO(material-ui): drop the bridge once chewie ^1.18.0 is required.
+      // ignore: deprecated_member_use
+      return MaterialUiCompatibilityBridge(child: Chewie(controller: controller));
+    }
     return const Center(child: StreamScrollViewLoadingWidget());
   }
 }
@@ -274,6 +278,30 @@ class _ChewieVideoPlayer {
       videoPlayerController: video,
       autoInitialize: true,
       aspectRatio: video.value.aspectRatio,
+      routePageBuilder: _buildFullScreenPage,
+    );
+  }
+
+  // Chewie pushes its fullscreen page as a route of its own, outside the
+  // compatibility bridge around the inline player, so the page needs a bridge
+  // too. Otherwise the same as chewie's default fullscreen page.
+  //
+  // TODO(material-ui): drop once chewie ^1.18.0 is required.
+  static Widget _buildFullScreenPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    ChewieControllerProvider controllerProvider,
+  ) {
+    // ignore: deprecated_member_use
+    return MaterialUiCompatibilityBridge(
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: ColoredBox(
+          color: const Color(0xFF000000),
+          child: Center(child: controllerProvider),
+        ),
+      ),
     );
   }
 

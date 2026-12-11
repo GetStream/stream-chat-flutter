@@ -3,10 +3,10 @@
 import 'dart:async';
 
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart' hide Message;
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 import 'package:stream_chat_localizations/stream_chat_localizations.dart';
 import 'package:streaming_shared_preferences/streaming_shared_preferences.dart';
@@ -191,11 +191,7 @@ class _StreamChatSampleAppState extends State<StreamChatSampleApp>
                       themeMode: config.themeMode,
                       locale: config.locale,
                       supportedLocales: supportedLocales,
-                      localizationsDelegates: const [
-                        GlobalStreamChatLocalizations.delegate,
-                        GlobalMaterialLocalizations.delegate,
-                        GlobalWidgetsLocalizations.delegate,
-                      ],
+                      localizationsDelegates: GlobalStreamChatLocalizations.delegates,
                       builder: (context, child) => _ComponentSurfaceStyleOverrides(
                         config: config,
                         child: ListenableBuilder(

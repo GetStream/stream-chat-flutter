@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 void main() {
@@ -37,4 +38,38 @@ void main() {
   test('fileSize keeps the decimals of a size just over a whole megabyte', () {
     expect(fileSize(1024 * 1024 + 1024), '1.00 MB');
   });
+
+  for (final (name, show) in <(String, Future<bool?> Function(BuildContext))>[
+    ('showConfirmationBottomSheet', (context) => showConfirmationBottomSheet(context, title: 'Title', okText: 'OK')),
+    ('showInfoBottomSheet', (context) => showInfoBottomSheet(context, title: 'Title', okText: 'OK')),
+  ]) {
+    testWidgets('$name dims the screen behind it with backgroundScrim', (tester) async {
+      late Color scrim;
+
+      await tester.pumpWidget(
+        StreamChatTheme(
+          data: StreamChatThemeData(),
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => Center(
+                child: TextButton(
+                  onPressed: () {
+                    scrim = context.streamColorScheme.backgroundScrim;
+                    show(context);
+                  },
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final barrier = tester.widget<ModalBarrier>(find.byType(ModalBarrier).last);
+      expect(barrier.color, scrim);
+    });
+  }
 }

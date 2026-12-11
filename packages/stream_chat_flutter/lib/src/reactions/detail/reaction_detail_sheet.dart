@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 import 'package:stream_core_flutter/chat.dart';
 
@@ -55,6 +55,7 @@ class ReactionDetailSheet extends StatefulWidget {
 
     return showModalBottomSheet<MessageAction>(
       context: context,
+      barrierColor: colorScheme.backgroundScrim,
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,

@@ -54,7 +54,7 @@ flutter pub get
 ## Usage
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_localizations/stream_chat_localizations.dart';
 
 void main() {
