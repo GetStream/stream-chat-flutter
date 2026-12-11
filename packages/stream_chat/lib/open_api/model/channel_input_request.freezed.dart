@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'channel_input_request.dart';
@@ -9,60 +9,65 @@ part of 'channel_input_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelInputRequest {
-  bool? get autoTranslationEnabled;
-  String? get autoTranslationLanguage;
-  ConfigOverridesRequest? get configOverrides;
-  UserRequest? get createdBy;
-  Map<String, Object?>? get custom;
-  bool? get disabled;
-  bool? get frozen;
-  List<ChannelMemberRequest>? get invites;
-  List<ChannelMemberRequest>? get members;
-  String? get team;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as ChannelInputRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ChannelInputRequest &&
-            (identical(other.autoTranslationEnabled, autoTranslationEnabled) ||
-                other.autoTranslationEnabled == autoTranslationEnabled) &&
+            (identical(
+                  other.autoTranslationEnabled,
+                  _this.autoTranslationEnabled,
+                ) ||
+                other.autoTranslationEnabled == _this.autoTranslationEnabled) &&
             (identical(
                   other.autoTranslationLanguage,
-                  autoTranslationLanguage,
+                  _this.autoTranslationLanguage,
                 ) ||
-                other.autoTranslationLanguage == autoTranslationLanguage) &&
-            (identical(other.configOverrides, configOverrides) || other.configOverrides == configOverrides) &&
-            (identical(other.createdBy, createdBy) || other.createdBy == createdBy) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.disabled, disabled) || other.disabled == disabled) &&
-            (identical(other.frozen, frozen) || other.frozen == frozen) &&
-            const DeepCollectionEquality().equals(other.invites, invites) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.team, team) || other.team == team));
+                other.autoTranslationLanguage == _this.autoTranslationLanguage) &&
+            (identical(other.configOverrides, _this.configOverrides) ||
+                other.configOverrides == _this.configOverrides) &&
+            (identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.disabled, _this.disabled) || other.disabled == _this.disabled) &&
+            (identical(other.frozen, _this.frozen) || other.frozen == _this.frozen) &&
+            const DeepCollectionEquality().equals(
+              other.invites,
+              _this.invites,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.team, _this.team) || other.team == _this.team));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    autoTranslationEnabled,
-    autoTranslationLanguage,
-    configOverrides,
-    createdBy,
-    const DeepCollectionEquality().hash(custom),
-    disabled,
-    frozen,
-    const DeepCollectionEquality().hash(invites),
-    const DeepCollectionEquality().hash(members),
-    team,
-  );
+  int get hashCode {
+    final _this = this as ChannelInputRequest;
+    return Object.hash(
+      runtimeType,
+      _this.autoTranslationEnabled,
+      _this.autoTranslationLanguage,
+      _this.configOverrides,
+      _this.createdBy,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.disabled,
+      _this.frozen,
+      const DeepCollectionEquality().hash(_this.invites),
+      const DeepCollectionEquality().hash(_this.members),
+      _this.team,
+    );
+  }
 
   @override
   String toString() {
-    return 'ChannelInputRequest(autoTranslationEnabled: $autoTranslationEnabled, autoTranslationLanguage: $autoTranslationLanguage, configOverrides: $configOverrides, createdBy: $createdBy, custom: $custom, disabled: $disabled, frozen: $frozen, invites: $invites, members: $members, team: $team)';
+    final _this = this as ChannelInputRequest;
+    return 'ChannelInputRequest(autoTranslationEnabled: ${_this.autoTranslationEnabled}, autoTranslationLanguage: ${_this.autoTranslationLanguage}, configOverrides: ${_this.configOverrides}, createdBy: ${_this.createdBy}, custom: ${_this.custom}, disabled: ${_this.disabled}, frozen: ${_this.frozen}, invites: ${_this.invites}, members: ${_this.members}, team: ${_this.team})';
   }
 }

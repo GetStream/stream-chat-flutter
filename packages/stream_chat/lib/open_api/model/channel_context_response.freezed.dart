@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'channel_context_response.dart';
@@ -9,31 +9,38 @@ part of 'channel_context_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelContextResponse {
-  String get cid;
-  UserResponse? get createdBy;
-  String get id;
-  String get type;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as ChannelContextResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ChannelContextResponse &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.createdBy, createdBy) || other.createdBy == createdBy) &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.type, type) || other.type == type));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy) &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.type, _this.type) || other.type == _this.type));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, cid, createdBy, id, type);
+  int get hashCode {
+    final _this = this as ChannelContextResponse;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.createdBy,
+      _this.id,
+      _this.type,
+    );
+  }
 
   @override
   String toString() {
-    return 'ChannelContextResponse(cid: $cid, createdBy: $createdBy, id: $id, type: $type)';
+    final _this = this as ChannelContextResponse;
+    return 'ChannelContextResponse(cid: ${_this.cid}, createdBy: ${_this.createdBy}, id: ${_this.id}, type: ${_this.type})';
   }
 }

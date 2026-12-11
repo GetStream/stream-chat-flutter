@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'attachment_transcript.dart';
@@ -9,15 +9,11 @@ part of 'attachment_transcript.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AttachmentTranscript {
-  TranscriptStatus get status;
-  String? get text;
-  List<TranscriptLanguage> get languages;
-  TranscriptError? get error;
-
   /// Create a copy of AttachmentTranscript
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,27 +26,35 @@ mixin _$AttachmentTranscript {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as AttachmentTranscript;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is AttachmentTranscript &&
-            (identical(other.status, status) || other.status == status) &&
-            (identical(other.text, text) || other.text == text) &&
-            const DeepCollectionEquality().equals(other.languages, languages) &&
-            (identical(other.error, error) || other.error == error));
+            (identical(other.status, _this.status) || other.status == _this.status) &&
+            (identical(other.text, _this.text) || other.text == _this.text) &&
+            const DeepCollectionEquality().equals(
+              other.languages,
+              _this.languages,
+            ) &&
+            (identical(other.error, _this.error) || other.error == _this.error));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    status,
-    text,
-    const DeepCollectionEquality().hash(languages),
-    error,
-  );
+  int get hashCode {
+    final _this = this as AttachmentTranscript;
+    return Object.hash(
+      runtimeType,
+      _this.status,
+      _this.text,
+      const DeepCollectionEquality().hash(_this.languages),
+      _this.error,
+    );
+  }
 
   @override
   String toString() {
-    return 'AttachmentTranscript(status: $status, text: $text, languages: $languages, error: $error)';
+    final _this = this as AttachmentTranscript;
+    return 'AttachmentTranscript(status: ${_this.status}, text: ${_this.text}, languages: ${_this.languages}, error: ${_this.error})';
   }
 }
 
@@ -111,8 +115,6 @@ class _$AttachmentTranscriptCopyWithImpl<$Res> implements $AttachmentTranscriptC
 
 /// @nodoc
 mixin _$TranscriptLanguage {
-  String get code;
-
   /// Create a copy of TranscriptLanguage
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -124,18 +126,23 @@ mixin _$TranscriptLanguage {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as TranscriptLanguage;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is TranscriptLanguage &&
-            (identical(other.code, code) || other.code == code));
+            (identical(other.code, _this.code) || other.code == _this.code));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, code);
+  int get hashCode {
+    final _this = this as TranscriptLanguage;
+    return Object.hash(runtimeType, _this.code);
+  }
 
   @override
   String toString() {
-    return 'TranscriptLanguage(code: $code)';
+    final _this = this as TranscriptLanguage;
+    return 'TranscriptLanguage(code: ${_this.code})';
   }
 }
 

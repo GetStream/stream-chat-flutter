@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'submit_action_request.dart';
@@ -9,102 +9,84 @@ part of 'submit_action_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SubmitActionRequest {
-  SubmitActionRequestActionType get actionType;
-  AgentRecommendationPayload? get agentRecommendation;
-  String? get appealId;
-  BanActionRequestPayload? get ban;
-  BlockActionRequestPayload? get block;
-  BypassActionRequest? get bypass;
-  CustomActionRequestPayload? get custom;
-  DeleteActivityRequestPayload? get deleteActivity;
-  DeleteCommentRequestPayload? get deleteComment;
-  DeleteMessageRequestPayload? get deleteMessage;
-  DeletePollRequestPayload? get deletePoll;
-  DeletePollAnswerRequestPayload? get deletePollAnswer;
-  DeletePollOptionRequestPayload? get deletePollOption;
-  DeleteReactionRequestPayload? get deleteReaction;
-  DeleteUserRequestPayload? get deleteUser;
-  DeleteUserMessagesRequestPayload? get deleteUserMessages;
-  EscalatePayload? get escalate;
-  FlagRequest? get flag;
-  String? get itemId;
-  MarkReviewedRequestPayload? get markReviewed;
-  RejectAppealRequestPayload? get rejectAppeal;
-  RestoreActionRequestPayload? get restore;
-  ShadowBlockActionRequestPayload? get shadowBlock;
-  UnbanActionRequestPayload? get unban;
-  UnblockActionRequestPayload? get unblock;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as SubmitActionRequest;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SubmitActionRequest &&
-            (identical(other.actionType, actionType) || other.actionType == actionType) &&
-            (identical(other.agentRecommendation, agentRecommendation) ||
-                other.agentRecommendation == agentRecommendation) &&
-            (identical(other.appealId, appealId) || other.appealId == appealId) &&
-            (identical(other.ban, ban) || other.ban == ban) &&
-            (identical(other.block, block) || other.block == block) &&
-            (identical(other.bypass, bypass) || other.bypass == bypass) &&
-            (identical(other.custom, custom) || other.custom == custom) &&
-            (identical(other.deleteActivity, deleteActivity) || other.deleteActivity == deleteActivity) &&
-            (identical(other.deleteComment, deleteComment) || other.deleteComment == deleteComment) &&
-            (identical(other.deleteMessage, deleteMessage) || other.deleteMessage == deleteMessage) &&
-            (identical(other.deletePoll, deletePoll) || other.deletePoll == deletePoll) &&
-            (identical(other.deletePollAnswer, deletePollAnswer) || other.deletePollAnswer == deletePollAnswer) &&
-            (identical(other.deletePollOption, deletePollOption) || other.deletePollOption == deletePollOption) &&
-            (identical(other.deleteReaction, deleteReaction) || other.deleteReaction == deleteReaction) &&
-            (identical(other.deleteUser, deleteUser) || other.deleteUser == deleteUser) &&
-            (identical(other.deleteUserMessages, deleteUserMessages) ||
-                other.deleteUserMessages == deleteUserMessages) &&
-            (identical(other.escalate, escalate) || other.escalate == escalate) &&
-            (identical(other.flag, flag) || other.flag == flag) &&
-            (identical(other.itemId, itemId) || other.itemId == itemId) &&
-            (identical(other.markReviewed, markReviewed) || other.markReviewed == markReviewed) &&
-            (identical(other.rejectAppeal, rejectAppeal) || other.rejectAppeal == rejectAppeal) &&
-            (identical(other.restore, restore) || other.restore == restore) &&
-            (identical(other.shadowBlock, shadowBlock) || other.shadowBlock == shadowBlock) &&
-            (identical(other.unban, unban) || other.unban == unban) &&
-            (identical(other.unblock, unblock) || other.unblock == unblock));
+            (identical(other.actionType, _this.actionType) || other.actionType == _this.actionType) &&
+            (identical(other.agentRecommendation, _this.agentRecommendation) ||
+                other.agentRecommendation == _this.agentRecommendation) &&
+            (identical(other.appealId, _this.appealId) || other.appealId == _this.appealId) &&
+            (identical(other.ban, _this.ban) || other.ban == _this.ban) &&
+            (identical(other.block, _this.block) || other.block == _this.block) &&
+            (identical(other.bypass, _this.bypass) || other.bypass == _this.bypass) &&
+            (identical(other.custom, _this.custom) || other.custom == _this.custom) &&
+            (identical(other.deleteActivity, _this.deleteActivity) || other.deleteActivity == _this.deleteActivity) &&
+            (identical(other.deleteComment, _this.deleteComment) || other.deleteComment == _this.deleteComment) &&
+            (identical(other.deleteMessage, _this.deleteMessage) || other.deleteMessage == _this.deleteMessage) &&
+            (identical(other.deletePoll, _this.deletePoll) || other.deletePoll == _this.deletePoll) &&
+            (identical(other.deletePollAnswer, _this.deletePollAnswer) ||
+                other.deletePollAnswer == _this.deletePollAnswer) &&
+            (identical(other.deletePollOption, _this.deletePollOption) ||
+                other.deletePollOption == _this.deletePollOption) &&
+            (identical(other.deleteReaction, _this.deleteReaction) || other.deleteReaction == _this.deleteReaction) &&
+            (identical(other.deleteUser, _this.deleteUser) || other.deleteUser == _this.deleteUser) &&
+            (identical(other.deleteUserMessages, _this.deleteUserMessages) ||
+                other.deleteUserMessages == _this.deleteUserMessages) &&
+            (identical(other.escalate, _this.escalate) || other.escalate == _this.escalate) &&
+            (identical(other.flag, _this.flag) || other.flag == _this.flag) &&
+            (identical(other.itemId, _this.itemId) || other.itemId == _this.itemId) &&
+            (identical(other.markReviewed, _this.markReviewed) || other.markReviewed == _this.markReviewed) &&
+            (identical(other.rejectAppeal, _this.rejectAppeal) || other.rejectAppeal == _this.rejectAppeal) &&
+            (identical(other.restore, _this.restore) || other.restore == _this.restore) &&
+            (identical(other.shadowBlock, _this.shadowBlock) || other.shadowBlock == _this.shadowBlock) &&
+            (identical(other.unban, _this.unban) || other.unban == _this.unban) &&
+            (identical(other.unblock, _this.unblock) || other.unblock == _this.unblock));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    actionType,
-    agentRecommendation,
-    appealId,
-    ban,
-    block,
-    bypass,
-    custom,
-    deleteActivity,
-    deleteComment,
-    deleteMessage,
-    deletePoll,
-    deletePollAnswer,
-    deletePollOption,
-    deleteReaction,
-    deleteUser,
-    deleteUserMessages,
-    escalate,
-    flag,
-    itemId,
-    markReviewed,
-    rejectAppeal,
-    restore,
-    shadowBlock,
-    unban,
-    unblock,
-  ]);
+  int get hashCode {
+    final _this = this as SubmitActionRequest;
+    return Object.hashAll([
+      runtimeType,
+      _this.actionType,
+      _this.agentRecommendation,
+      _this.appealId,
+      _this.ban,
+      _this.block,
+      _this.bypass,
+      _this.custom,
+      _this.deleteActivity,
+      _this.deleteComment,
+      _this.deleteMessage,
+      _this.deletePoll,
+      _this.deletePollAnswer,
+      _this.deletePollOption,
+      _this.deleteReaction,
+      _this.deleteUser,
+      _this.deleteUserMessages,
+      _this.escalate,
+      _this.flag,
+      _this.itemId,
+      _this.markReviewed,
+      _this.rejectAppeal,
+      _this.restore,
+      _this.shadowBlock,
+      _this.unban,
+      _this.unblock,
+    ]);
+  }
 
   @override
   String toString() {
-    return 'SubmitActionRequest(actionType: $actionType, agentRecommendation: $agentRecommendation, appealId: $appealId, ban: $ban, block: $block, bypass: $bypass, custom: $custom, deleteActivity: $deleteActivity, deleteComment: $deleteComment, deleteMessage: $deleteMessage, deletePoll: $deletePoll, deletePollAnswer: $deletePollAnswer, deletePollOption: $deletePollOption, deleteReaction: $deleteReaction, deleteUser: $deleteUser, deleteUserMessages: $deleteUserMessages, escalate: $escalate, flag: $flag, itemId: $itemId, markReviewed: $markReviewed, rejectAppeal: $rejectAppeal, restore: $restore, shadowBlock: $shadowBlock, unban: $unban, unblock: $unblock)';
+    final _this = this as SubmitActionRequest;
+    return 'SubmitActionRequest(actionType: ${_this.actionType}, agentRecommendation: ${_this.agentRecommendation}, appealId: ${_this.appealId}, ban: ${_this.ban}, block: ${_this.block}, bypass: ${_this.bypass}, custom: ${_this.custom}, deleteActivity: ${_this.deleteActivity}, deleteComment: ${_this.deleteComment}, deleteMessage: ${_this.deleteMessage}, deletePoll: ${_this.deletePoll}, deletePollAnswer: ${_this.deletePollAnswer}, deletePollOption: ${_this.deletePollOption}, deleteReaction: ${_this.deleteReaction}, deleteUser: ${_this.deleteUser}, deleteUserMessages: ${_this.deleteUserMessages}, escalate: ${_this.escalate}, flag: ${_this.flag}, itemId: ${_this.itemId}, markReviewed: ${_this.markReviewed}, rejectAppeal: ${_this.rejectAppeal}, restore: ${_this.restore}, shadowBlock: ${_this.shadowBlock}, unban: ${_this.unban}, unblock: ${_this.unblock})';
   }
 }

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'review_queue_item_response.dart';
@@ -9,165 +9,142 @@ part of 'review_queue_item_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ReviewQueueItemResponse {
-  List<ActionLogResponse> get actions;
-  EnrichedActivity? get activity;
-  AgentReviewSummaryResponse? get agentReview;
-  String get aiTextSeverity;
-  AppealItemResponse? get appeal;
-  UserResponse? get assignedTo;
-  List<BanInfoResponse> get bans;
-  ModerationCallResponse? get call;
-  DateTime? get completedAt;
-  double? get confidenceScore;
-  String? get configKey;
-  String? get countryCode;
-  List<String>? get countryCodes;
-  DateTime get createdAt;
-  EntityCreatorResponse? get entityCreator;
-  String? get entityCreatorId;
-  String get entityId;
-  String get entityType;
-  bool get escalated;
-  DateTime? get escalatedAt;
-  String? get escalatedBy;
-  EscalationMetadata? get escalationMetadata;
-  List<String>? get falsePositiveFlags;
-  EnrichedActivity? get feedsV2Activity;
-  Reaction? get feedsV2Reaction;
-  FeedsV3ActivityResponse? get feedsV3Activity;
-  FeedsV3CommentResponse? get feedsV3Comment;
-  List<ModerationFlagResponse> get flags;
-  int get flagsCount;
-  String get id;
-  List<String> get languages;
-  String get latestModeratorAction;
-  MediaDisplayResponse get mediaDisplay;
-  ChatMessageResponse? get message;
-  ModerationPayloadResponse? get moderationPayload;
-  PollResponseData? get poll;
-  Reaction? get reaction;
-  String get recommendedAction;
-  DateTime? get reviewedAt;
-  String get reviewedBy;
-  int get severity;
-  String get status;
-  List<String>? get teams;
-  DateTime get updatedAt;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as ReviewQueueItemResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ReviewQueueItemResponse &&
-            const DeepCollectionEquality().equals(other.actions, actions) &&
-            (identical(other.activity, activity) || other.activity == activity) &&
-            (identical(other.agentReview, agentReview) || other.agentReview == agentReview) &&
-            (identical(other.aiTextSeverity, aiTextSeverity) || other.aiTextSeverity == aiTextSeverity) &&
-            (identical(other.appeal, appeal) || other.appeal == appeal) &&
-            (identical(other.assignedTo, assignedTo) || other.assignedTo == assignedTo) &&
-            const DeepCollectionEquality().equals(other.bans, bans) &&
-            (identical(other.call, call) || other.call == call) &&
-            (identical(other.completedAt, completedAt) || other.completedAt == completedAt) &&
-            (identical(other.confidenceScore, confidenceScore) || other.confidenceScore == confidenceScore) &&
-            (identical(other.configKey, configKey) || other.configKey == configKey) &&
-            (identical(other.countryCode, countryCode) || other.countryCode == countryCode) &&
+            const DeepCollectionEquality().equals(
+              other.actions,
+              _this.actions,
+            ) &&
+            (identical(other.activity, _this.activity) || other.activity == _this.activity) &&
+            (identical(other.agentReview, _this.agentReview) || other.agentReview == _this.agentReview) &&
+            (identical(other.aiTextSeverity, _this.aiTextSeverity) || other.aiTextSeverity == _this.aiTextSeverity) &&
+            (identical(other.appeal, _this.appeal) || other.appeal == _this.appeal) &&
+            (identical(other.assignedTo, _this.assignedTo) || other.assignedTo == _this.assignedTo) &&
+            const DeepCollectionEquality().equals(other.bans, _this.bans) &&
+            (identical(other.call, _this.call) || other.call == _this.call) &&
+            (identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt) &&
+            (identical(other.confidenceScore, _this.confidenceScore) ||
+                other.confidenceScore == _this.confidenceScore) &&
+            (identical(other.configKey, _this.configKey) || other.configKey == _this.configKey) &&
+            (identical(other.countryCode, _this.countryCode) || other.countryCode == _this.countryCode) &&
             const DeepCollectionEquality().equals(
               other.countryCodes,
-              countryCodes,
+              _this.countryCodes,
             ) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.entityCreator, entityCreator) || other.entityCreator == entityCreator) &&
-            (identical(other.entityCreatorId, entityCreatorId) || other.entityCreatorId == entityCreatorId) &&
-            (identical(other.entityId, entityId) || other.entityId == entityId) &&
-            (identical(other.entityType, entityType) || other.entityType == entityType) &&
-            (identical(other.escalated, escalated) || other.escalated == escalated) &&
-            (identical(other.escalatedAt, escalatedAt) || other.escalatedAt == escalatedAt) &&
-            (identical(other.escalatedBy, escalatedBy) || other.escalatedBy == escalatedBy) &&
-            (identical(other.escalationMetadata, escalationMetadata) ||
-                other.escalationMetadata == escalationMetadata) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.entityCreator, _this.entityCreator) || other.entityCreator == _this.entityCreator) &&
+            (identical(other.entityCreatorId, _this.entityCreatorId) ||
+                other.entityCreatorId == _this.entityCreatorId) &&
+            (identical(other.entityId, _this.entityId) || other.entityId == _this.entityId) &&
+            (identical(other.entityType, _this.entityType) || other.entityType == _this.entityType) &&
+            (identical(other.escalated, _this.escalated) || other.escalated == _this.escalated) &&
+            (identical(other.escalatedAt, _this.escalatedAt) || other.escalatedAt == _this.escalatedAt) &&
+            (identical(other.escalatedBy, _this.escalatedBy) || other.escalatedBy == _this.escalatedBy) &&
+            (identical(other.escalationMetadata, _this.escalationMetadata) ||
+                other.escalationMetadata == _this.escalationMetadata) &&
             const DeepCollectionEquality().equals(
               other.falsePositiveFlags,
-              falsePositiveFlags,
+              _this.falsePositiveFlags,
             ) &&
-            (identical(other.feedsV2Activity, feedsV2Activity) || other.feedsV2Activity == feedsV2Activity) &&
-            (identical(other.feedsV2Reaction, feedsV2Reaction) || other.feedsV2Reaction == feedsV2Reaction) &&
-            (identical(other.feedsV3Activity, feedsV3Activity) || other.feedsV3Activity == feedsV3Activity) &&
-            (identical(other.feedsV3Comment, feedsV3Comment) || other.feedsV3Comment == feedsV3Comment) &&
-            const DeepCollectionEquality().equals(other.flags, flags) &&
-            (identical(other.flagsCount, flagsCount) || other.flagsCount == flagsCount) &&
-            (identical(other.id, id) || other.id == id) &&
-            const DeepCollectionEquality().equals(other.languages, languages) &&
-            (identical(other.latestModeratorAction, latestModeratorAction) ||
-                other.latestModeratorAction == latestModeratorAction) &&
-            (identical(other.mediaDisplay, mediaDisplay) || other.mediaDisplay == mediaDisplay) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.moderationPayload, moderationPayload) || other.moderationPayload == moderationPayload) &&
-            (identical(other.poll, poll) || other.poll == poll) &&
-            (identical(other.reaction, reaction) || other.reaction == reaction) &&
-            (identical(other.recommendedAction, recommendedAction) || other.recommendedAction == recommendedAction) &&
-            (identical(other.reviewedAt, reviewedAt) || other.reviewedAt == reviewedAt) &&
-            (identical(other.reviewedBy, reviewedBy) || other.reviewedBy == reviewedBy) &&
-            (identical(other.severity, severity) || other.severity == severity) &&
-            (identical(other.status, status) || other.status == status) &&
-            const DeepCollectionEquality().equals(other.teams, teams) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+            (identical(other.feedsV2Activity, _this.feedsV2Activity) ||
+                other.feedsV2Activity == _this.feedsV2Activity) &&
+            (identical(other.feedsV2Reaction, _this.feedsV2Reaction) ||
+                other.feedsV2Reaction == _this.feedsV2Reaction) &&
+            (identical(other.feedsV3Activity, _this.feedsV3Activity) ||
+                other.feedsV3Activity == _this.feedsV3Activity) &&
+            (identical(other.feedsV3Comment, _this.feedsV3Comment) || other.feedsV3Comment == _this.feedsV3Comment) &&
+            const DeepCollectionEquality().equals(other.flags, _this.flags) &&
+            (identical(other.flagsCount, _this.flagsCount) || other.flagsCount == _this.flagsCount) &&
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            const DeepCollectionEquality().equals(
+              other.languages,
+              _this.languages,
+            ) &&
+            (identical(
+                  other.latestModeratorAction,
+                  _this.latestModeratorAction,
+                ) ||
+                other.latestModeratorAction == _this.latestModeratorAction) &&
+            (identical(other.mediaDisplay, _this.mediaDisplay) || other.mediaDisplay == _this.mediaDisplay) &&
+            (identical(other.message, _this.message) || other.message == _this.message) &&
+            (identical(other.moderationPayload, _this.moderationPayload) ||
+                other.moderationPayload == _this.moderationPayload) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll) &&
+            (identical(other.reaction, _this.reaction) || other.reaction == _this.reaction) &&
+            (identical(other.recommendedAction, _this.recommendedAction) ||
+                other.recommendedAction == _this.recommendedAction) &&
+            (identical(other.reviewedAt, _this.reviewedAt) || other.reviewedAt == _this.reviewedAt) &&
+            (identical(other.reviewedBy, _this.reviewedBy) || other.reviewedBy == _this.reviewedBy) &&
+            (identical(other.severity, _this.severity) || other.severity == _this.severity) &&
+            (identical(other.status, _this.status) || other.status == _this.status) &&
+            const DeepCollectionEquality().equals(other.teams, _this.teams) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    const DeepCollectionEquality().hash(actions),
-    activity,
-    agentReview,
-    aiTextSeverity,
-    appeal,
-    assignedTo,
-    const DeepCollectionEquality().hash(bans),
-    call,
-    completedAt,
-    confidenceScore,
-    configKey,
-    countryCode,
-    const DeepCollectionEquality().hash(countryCodes),
-    createdAt,
-    entityCreator,
-    entityCreatorId,
-    entityId,
-    entityType,
-    escalated,
-    escalatedAt,
-    escalatedBy,
-    escalationMetadata,
-    const DeepCollectionEquality().hash(falsePositiveFlags),
-    feedsV2Activity,
-    feedsV2Reaction,
-    feedsV3Activity,
-    feedsV3Comment,
-    const DeepCollectionEquality().hash(flags),
-    flagsCount,
-    id,
-    const DeepCollectionEquality().hash(languages),
-    latestModeratorAction,
-    mediaDisplay,
-    message,
-    moderationPayload,
-    poll,
-    reaction,
-    recommendedAction,
-    reviewedAt,
-    reviewedBy,
-    severity,
-    status,
-    const DeepCollectionEquality().hash(teams),
-    updatedAt,
-  ]);
+  int get hashCode {
+    final _this = this as ReviewQueueItemResponse;
+    return Object.hashAll([
+      runtimeType,
+      const DeepCollectionEquality().hash(_this.actions),
+      _this.activity,
+      _this.agentReview,
+      _this.aiTextSeverity,
+      _this.appeal,
+      _this.assignedTo,
+      const DeepCollectionEquality().hash(_this.bans),
+      _this.call,
+      _this.completedAt,
+      _this.confidenceScore,
+      _this.configKey,
+      _this.countryCode,
+      const DeepCollectionEquality().hash(_this.countryCodes),
+      _this.createdAt,
+      _this.entityCreator,
+      _this.entityCreatorId,
+      _this.entityId,
+      _this.entityType,
+      _this.escalated,
+      _this.escalatedAt,
+      _this.escalatedBy,
+      _this.escalationMetadata,
+      const DeepCollectionEquality().hash(_this.falsePositiveFlags),
+      _this.feedsV2Activity,
+      _this.feedsV2Reaction,
+      _this.feedsV3Activity,
+      _this.feedsV3Comment,
+      const DeepCollectionEquality().hash(_this.flags),
+      _this.flagsCount,
+      _this.id,
+      const DeepCollectionEquality().hash(_this.languages),
+      _this.latestModeratorAction,
+      _this.mediaDisplay,
+      _this.message,
+      _this.moderationPayload,
+      _this.poll,
+      _this.reaction,
+      _this.recommendedAction,
+      _this.reviewedAt,
+      _this.reviewedBy,
+      _this.severity,
+      _this.status,
+      const DeepCollectionEquality().hash(_this.teams),
+      _this.updatedAt,
+    ]);
+  }
 
   @override
   String toString() {
-    return 'ReviewQueueItemResponse(actions: $actions, activity: $activity, agentReview: $agentReview, aiTextSeverity: $aiTextSeverity, appeal: $appeal, assignedTo: $assignedTo, bans: $bans, call: $call, completedAt: $completedAt, confidenceScore: $confidenceScore, configKey: $configKey, countryCode: $countryCode, countryCodes: $countryCodes, createdAt: $createdAt, entityCreator: $entityCreator, entityCreatorId: $entityCreatorId, entityId: $entityId, entityType: $entityType, escalated: $escalated, escalatedAt: $escalatedAt, escalatedBy: $escalatedBy, escalationMetadata: $escalationMetadata, falsePositiveFlags: $falsePositiveFlags, feedsV2Activity: $feedsV2Activity, feedsV2Reaction: $feedsV2Reaction, feedsV3Activity: $feedsV3Activity, feedsV3Comment: $feedsV3Comment, flags: $flags, flagsCount: $flagsCount, id: $id, languages: $languages, latestModeratorAction: $latestModeratorAction, mediaDisplay: $mediaDisplay, message: $message, moderationPayload: $moderationPayload, poll: $poll, reaction: $reaction, recommendedAction: $recommendedAction, reviewedAt: $reviewedAt, reviewedBy: $reviewedBy, severity: $severity, status: $status, teams: $teams, updatedAt: $updatedAt)';
+    final _this = this as ReviewQueueItemResponse;
+    return 'ReviewQueueItemResponse(actions: ${_this.actions}, activity: ${_this.activity}, agentReview: ${_this.agentReview}, aiTextSeverity: ${_this.aiTextSeverity}, appeal: ${_this.appeal}, assignedTo: ${_this.assignedTo}, bans: ${_this.bans}, call: ${_this.call}, completedAt: ${_this.completedAt}, confidenceScore: ${_this.confidenceScore}, configKey: ${_this.configKey}, countryCode: ${_this.countryCode}, countryCodes: ${_this.countryCodes}, createdAt: ${_this.createdAt}, entityCreator: ${_this.entityCreator}, entityCreatorId: ${_this.entityCreatorId}, entityId: ${_this.entityId}, entityType: ${_this.entityType}, escalated: ${_this.escalated}, escalatedAt: ${_this.escalatedAt}, escalatedBy: ${_this.escalatedBy}, escalationMetadata: ${_this.escalationMetadata}, falsePositiveFlags: ${_this.falsePositiveFlags}, feedsV2Activity: ${_this.feedsV2Activity}, feedsV2Reaction: ${_this.feedsV2Reaction}, feedsV3Activity: ${_this.feedsV3Activity}, feedsV3Comment: ${_this.feedsV3Comment}, flags: ${_this.flags}, flagsCount: ${_this.flagsCount}, id: ${_this.id}, languages: ${_this.languages}, latestModeratorAction: ${_this.latestModeratorAction}, mediaDisplay: ${_this.mediaDisplay}, message: ${_this.message}, moderationPayload: ${_this.moderationPayload}, poll: ${_this.poll}, reaction: ${_this.reaction}, recommendedAction: ${_this.recommendedAction}, reviewedAt: ${_this.reviewedAt}, reviewedBy: ${_this.reviewedBy}, severity: ${_this.severity}, status: ${_this.status}, teams: ${_this.teams}, updatedAt: ${_this.updatedAt})';
   }
 }

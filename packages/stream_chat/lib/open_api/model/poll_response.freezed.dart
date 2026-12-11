@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'poll_response.dart';
@@ -9,27 +9,30 @@ part of 'poll_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PollResponse {
-  String get duration;
-  PollResponseData get poll;
-
   @override
   bool operator ==(Object other) {
+    final _this = this as PollResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollResponse &&
-            (identical(other.duration, duration) || other.duration == duration) &&
-            (identical(other.poll, poll) || other.poll == poll));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, duration, poll);
+  int get hashCode {
+    final _this = this as PollResponse;
+    return Object.hash(runtimeType, _this.duration, _this.poll);
+  }
 
   @override
   String toString() {
-    return 'PollResponse(duration: $duration, poll: $poll)';
+    final _this = this as PollResponse;
+    return 'PollResponse(duration: ${_this.duration}, poll: ${_this.poll})';
   }
 }
