@@ -1698,8 +1698,18 @@ MaterialApp(
 ```
 
 The code reads the same; only the imports change. If you use a package that is still built on Flutter's own
-Material library, wrap its widgets in `material_ui`'s `MaterialUiCompatibilityBridge` until it moves to
-`material_ui`, so they see your theme and localizations.
+Material library, wrap your app in `material_ui`'s `MaterialUiCompatibilityBridge` until that package moves to
+`material_ui`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
+  // ...
+);
+```
+
+Wrapping only that package's widgets doesn't cover the sheets and dialogs it opens, which then throw
+`No MaterialLocalizations found`.
 
 ---
 
