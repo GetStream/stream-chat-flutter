@@ -266,7 +266,7 @@ class _ContactDetailHeader extends StatelessWidget {
             spacing: spacing.xxs,
             children: [
               Text(
-                user.name,
+                user.nameOrId,
                 style: textTheme.headingSm.copyWith(color: colorScheme.textPrimary),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -342,7 +342,7 @@ class ChannelMemberTile extends StatelessWidget {
     final user = member.user;
     if (user == null) return const SizedBox.shrink();
 
-    final name = isCurrentUser ? 'You' : user.name;
+    final name = isCurrentUser ? 'You' : user.nameOrId;
     final isAdmin = const {'admin', 'channel_moderator', 'owner'}.contains(member.channelRole);
 
     return StreamListTile(
@@ -382,8 +382,8 @@ Future<void> _onContactDetailAction(
   ContactDetailAction action,
 ) async => switch (action) {
   SendDirectMessage(:final user) => _openDirectChannel(context, user),
-  MuteUser(:final user) => StreamChat.of(context).client.muteUser(user.id),
-  UnmuteUser(:final user) => StreamChat.of(context).client.unmuteUser(user.id),
+  MuteUser(:final user) => StreamChat.of(context).client.moderation.muteUser(user.id),
+  UnmuteUser(:final user) => StreamChat.of(context).client.moderation.unmuteUser(user.id),
   BlockUser(:final user) => StreamChat.of(context).client.blockUser(user.id),
 };
 
@@ -400,12 +400,10 @@ Future<void> _openDirectChannel(BuildContext context, User user) async {
   final existing = await chat.client.queryChannelsOnline(
     state: false,
     watch: false,
-    filter: Filter.raw(
-      value: {
-        'members': [currentUser.id, user.id],
-        'distinct': true,
-      },
-    ),
+    filter: .raw({
+      'members': [currentUser.id, user.id],
+      'distinct': true,
+    }),
     messageLimit: 0,
     paginationParams: const PaginationParams(limit: 1),
   );
@@ -417,7 +415,7 @@ Future<void> _openDirectChannel(BuildContext context, User user) async {
   } else {
     channel = chat.client.channel(
       'messaging',
-      extraData: {
+      custom: {
         'members': [currentUser.id, user.id],
       },
     );

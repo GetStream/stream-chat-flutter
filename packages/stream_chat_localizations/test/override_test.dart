@@ -37,20 +37,9 @@ class FooStreamChatLocalizationsDelegate extends LocalizationsDelegate<StreamCha
   bool shouldReload(FooStreamChatLocalizationsDelegate old) => false;
 }
 
-/// A subclass written before [StreamChatLocalizations.unreadMessagesSeparatorLabel]
-/// existed: it overrides only the deprecated count-less method.
-///
-/// Every other member is left to `noSuchMethod` forwarding, so the class stays
-/// focused on the one inherited behaviour under test.
-class LegacyStreamChatLocalizations extends GlobalStreamChatLocalizations {
-  const LegacyStreamChatLocalizations() : super(localeName: 'en');
-
-  @override
-  // ignore: deprecated_member_use
-  String unreadMessagesSeparatorText() => 'custom new messages';
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+/// A new language that translates none of the strings.
+class UntranslatedStreamChatLocalizations extends GlobalStreamChatLocalizations {
+  const UntranslatedStreamChatLocalizations() : super(localeName: 'nn');
 }
 
 Widget buildFrame({
@@ -291,21 +280,12 @@ void main() {
   );
 
   test(
-    'a subclass predating unreadMessagesSeparatorLabel keeps its custom text',
+    'a subclass that does not override unreadMessagesSeparatorLabel shows the counted English label',
     () {
-      const localizations = LegacyStreamChatLocalizations();
+      const localizations = UntranslatedStreamChatLocalizations();
 
-      // The inherited fallback forwards to the deprecated method, so a
-      // subclass that only overrides the old one keeps rendering its own
-      // copy instead of reverting to the built-in count-aware string.
-      expect(
-        localizations.unreadMessagesSeparatorLabel(count: 1),
-        'custom new messages',
-      );
-      expect(
-        localizations.unreadMessagesSeparatorLabel(count: 5),
-        'custom new messages',
-      );
+      expect(localizations.unreadMessagesSeparatorLabel(count: 1), '1 unread message');
+      expect(localizations.unreadMessagesSeparatorLabel(count: 5), '5 unread messages');
     },
   );
 }

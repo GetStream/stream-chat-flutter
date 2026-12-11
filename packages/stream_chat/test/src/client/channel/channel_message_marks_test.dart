@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 
 import '../../fakes.dart';
 import '../../mocks.dart';
+import '../../utils.dart';
 
 // Matches the default current user of [FakeClientState].
 const _currentUserId = 'test-user-id';
@@ -149,10 +150,10 @@ void main() {
     addTearDown(channel.dispose);
     when(
       () => client.sendMessageMark(any(), any()),
-    ).thenAnswer((_) async => throw StreamChatNetworkError(ChatErrorCode.internalSystemError));
+    ).thenAnswer((_) async => throw apiException(code: StreamErrorCode.internalError, statusCode: 500));
     final message = channel.state!.messages.single;
 
-    await expectLater(channel.markMessage(message, MessageMarkType.played), throwsA(isA<StreamChatNetworkError>()));
+    await expectLater(channel.markMessage(message, MessageMarkType.played), throwsA(isA<StreamApiException>()));
   });
 
   test('tries again after a failed mark', () async {
@@ -160,9 +161,9 @@ void main() {
     addTearDown(channel.dispose);
     when(
       () => client.sendMessageMark(any(), any()),
-    ).thenAnswer((_) async => throw StreamChatNetworkError(ChatErrorCode.internalSystemError));
+    ).thenAnswer((_) async => throw apiException(code: StreamErrorCode.internalError, statusCode: 500));
     final message = channel.state!.messages.single;
-    await expectLater(channel.markMessage(message, MessageMarkType.played), throwsA(isA<StreamChatNetworkError>()));
+    await expectLater(channel.markMessage(message, MessageMarkType.played), throwsA(isA<StreamApiException>()));
 
     when(() => client.sendMessageMark(any(), any())).thenAnswer((_) async => _markResponse());
 
@@ -224,15 +225,12 @@ void main() {
   List<Message>? pinnedMessages,
 }) {
   final client = MockStreamChatClient();
-  final logger = Logger.detached('test');
   final retryPolicy = RetryPolicy(
     shouldRetry: (_, __, ___) => false,
     delayFactor: Duration.zero,
   );
   final deliveryReporter = client.channelDeliveryReporter;
 
-  when(() => client.detachedLogger(any())).thenReturn(logger);
-  when(() => client.logger).thenReturn(logger);
   when(() => client.retryPolicy).thenReturn(retryPolicy);
   when(() => client.state).thenReturn(FakeClientState());
   when(

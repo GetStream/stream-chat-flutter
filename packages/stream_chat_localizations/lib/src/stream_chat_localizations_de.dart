@@ -36,9 +36,9 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
     if (users.isEmpty) return '';
     final first = users.first;
     if (users.length == 1) {
-      return '${first.name} tippt';
+      return '${first.nameOrId} tippt';
     }
-    return '${first.name} und ${users.length - 1} weitere tippen';
+    return '${first.nameOrId} und ${users.length - 1} weitere tippen';
   }
 
   @override
@@ -51,7 +51,14 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String get onlyVisibleToYouText => 'Nur für dich sichtbar';
 
   @override
-  String threadReplyCountText(int count) => '$count Thread-Antworten';
+  String threadReplyCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count Thread-Antwort',
+      other: '$count Thread-Antworten',
+      locale: localeName,
+    );
+  }
 
   @override
   String attachmentsUploadProgressText({
@@ -66,7 +73,7 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   }) {
     final pinnedByCurrentUser = currentUser.id == pinnedBy.id;
     if (pinnedByCurrentUser) return 'Angeheftet von Dir';
-    return 'Angeheftet von ${pinnedBy.name}';
+    return 'Angeheftet von ${pinnedBy.nameOrId}';
   }
 
   @override
@@ -79,7 +86,14 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String get loadingMessagesError => 'Fehler beim Laden der Nachrichten';
 
   @override
-  String resultCountText(int count) => '$count Ergebnisse';
+  String resultCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count Ergebnis',
+      other: '$count Ergebnisse',
+      locale: localeName,
+    );
+  }
 
   @override
   String get messageDeletedText => 'Diese Nachricht ist gelöscht.';
@@ -107,8 +121,12 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
 
   @override
   String threadSeparatorText(int replyCount) {
-    if (replyCount == 1) return '1 Antwort';
-    return '$replyCount Antworten';
+    return Intl.plural(
+      replyCount,
+      one: '$replyCount Antwort',
+      other: '$replyCount Antworten',
+      locale: localeName,
+    );
   }
 
   @override
@@ -345,8 +363,12 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
 
   @override
   String membersCountText(int count) {
-    if (count == 1) return '1 Mitglied';
-    return '$count Mitglieder';
+    return Intl.plural(
+      count,
+      one: '$count Mitglied',
+      other: '$count Mitglieder',
+      locale: localeName,
+    );
   }
 
   @override
@@ -422,7 +444,14 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String get replyToMessageLabel => 'Auf Nachricht antworten';
 
   @override
-  String attachmentLimitExceedError(int limit) => 'Dateigröße überschritten, Grenze: $limit';
+  String attachmentLimitExceedError(int limit) {
+    return Intl.plural(
+      limit,
+      one: 'Anhanglimit überschritten: Es ist nicht möglich, mehr als $limit Anhang hinzuzufügen',
+      other: 'Anhanglimit überschritten: Es ist nicht möglich, mehr als $limit Anhänge hinzuzufügen',
+      locale: localeName,
+    );
+  }
 
   @override
   String slowModeOnLabel(int cooldownTimeOut) => 'Langsamer Modus, warte ${cooldownTimeOut}s\u2026';
@@ -495,9 +524,6 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
 
   @override
   String get viewLibrary => 'Bibliothek öffnen';
-
-  @override
-  String unreadMessagesSeparatorText() => 'Neue Nachrichten';
 
   @override
   String unreadMessagesSeparatorLabel({required int count}) {
@@ -682,18 +708,26 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String get viewAllLabel => 'Alle anzeigen';
 
   @override
-  String voteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 Stimmen',
-    1 => '1 Stimme',
-    _ => '$count Stimmen',
-  };
+  String voteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes Stimme',
+      other: '$votes Stimmen',
+      locale: localeName,
+    );
+  }
 
   @override
-  String totalVoteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 Stimmen insgesamt',
-    1 => '1 Stimme insgesamt',
-    _ => '$count Stimmen insgesamt',
-  };
+  String totalVoteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes Stimme insgesamt',
+      other: '$votes Stimmen insgesamt',
+      locale: localeName,
+    );
+  }
 
   @override
   String get noPollVotesLabel => 'Derzeit keine Umfrage-Stimmen';
@@ -706,8 +740,12 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
 
   @override
   String newThreadsLabel({required int count}) {
-    if (count == 1) return '1 neuer Thread';
-    return '$count neue Threads';
+    return Intl.plural(
+      count,
+      one: '$count neuer Thread',
+      other: '$count neue Threads',
+      locale: localeName,
+    );
   }
 
   @override
@@ -754,13 +792,34 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String get linkAttachmentText => 'Link';
 
   @override
-  String filesAttachmentCountText(int count) => count == 1 ? 'Datei' : '$count Dateien';
+  String filesAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Datei',
+      other: '$count Dateien',
+      locale: localeName,
+    );
+  }
 
   @override
-  String photosAttachmentCountText(int count) => count == 1 ? 'Foto' : '$count Fotos';
+  String photosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Foto',
+      other: '$count Fotos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String videosAttachmentCountText(int count) => count == 1 ? 'Video' : '$count Videos';
+  String videosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Video',
+      other: '$count Videos',
+      locale: localeName,
+    );
+  }
 
   @override
   String get pollYouVotedText => 'Du hast abgestimmt';
@@ -885,7 +944,14 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String get tapToRemoveReactionLabel => 'Zum Entfernen tippen';
 
   @override
-  String reactionsCountText(int count) => '$count Reaktionen';
+  String reactionsCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count Reaktion',
+      other: '$count Reaktionen',
+      locale: localeName,
+    );
+  }
 
   @override
   String get justNowLabel => 'Gerade eben';
@@ -1057,8 +1123,14 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String scheduleLimitReachedLabel({required int limit}) => 'Limit erreicht (max. $limit)';
 
   @override
-  String scheduleUserLimitReachedError({required int limit}) =>
-      'Du hast dein Limit von $limit geplanten Nachrichten erreicht.';
+  String scheduleUserLimitReachedError({required int limit}) {
+    return Intl.plural(
+      limit,
+      one: 'Du hast dein Limit von $limit geplanten Nachricht erreicht.',
+      other: 'Du hast dein Limit von $limit geplanten Nachrichten erreicht.',
+      locale: localeName,
+    );
+  }
 
   @override
   String get scheduleMessageError => 'Nachricht konnte nicht geplant werden. Versuche es erneut';
@@ -1105,7 +1177,12 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
 
   @override
   String scheduledMessagesLimitText({required int count, required int limit}) {
-    return '$count von $limit geplanten Nachrichten';
+    return Intl.plural(
+      limit,
+      one: '$count von $limit geplanten Nachricht',
+      other: '$count von $limit geplanten Nachrichten',
+      locale: localeName,
+    );
   }
 }
 
@@ -1123,8 +1200,12 @@ class _AccessibilityTranslationsDe extends AccessibilityTranslations {
 
   @override
   String slowModeTooltip({required int seconds}) {
-    if (seconds == 1) return 'Langsamer Modus: 1 Sekunde';
-    return 'Langsamer Modus: $seconds Sekunden';
+    return Intl.plural(
+      seconds,
+      one: 'Langsamer Modus: $seconds Sekunde',
+      other: 'Langsamer Modus: $seconds Sekunden',
+      locale: localeName,
+    );
   }
 
   @override

@@ -36,9 +36,9 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
     if (users.isEmpty) return '';
     final first = users.first;
     if (users.length == 1) {
-      return "${first.name} est en train d'écrire";
+      return "${first.nameOrId} est en train d'écrire";
     }
-    return "${first.name} et ${users.length - 1} sont entrain d'écrire";
+    return "${first.nameOrId} et ${users.length - 1} sont entrain d'écrire";
   }
 
   @override
@@ -51,7 +51,14 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   String get onlyVisibleToYouText => 'Seulement visible par vous';
 
   @override
-  String threadReplyCountText(int count) => '$count Réponses au fil de discussion';
+  String threadReplyCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count Réponse au fil de discussion',
+      other: '$count Réponses au fil de discussion',
+      locale: localeName,
+    );
+  }
 
   @override
   String attachmentsUploadProgressText({
@@ -66,7 +73,7 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   }) {
     final pinnedByCurrentUser = currentUser.id == pinnedBy.id;
     if (pinnedByCurrentUser) return 'Épinglé par vous';
-    return 'Épinglé par ${pinnedBy.name}';
+    return 'Épinglé par ${pinnedBy.nameOrId}';
   }
 
   @override
@@ -82,7 +89,14 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   String get loadingMessagesError => 'Erreur de chargement des messages';
 
   @override
-  String resultCountText(int count) => '$count résultats';
+  String resultCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count résultat',
+      other: '$count résultats',
+      locale: localeName,
+    );
+  }
 
   @override
   String get messageDeletedText => 'Ce message a été supprimé.';
@@ -110,8 +124,12 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
 
   @override
   String threadSeparatorText(int replyCount) {
-    if (replyCount == 1) return '1 Réponse';
-    return '$replyCount Replies';
+    return Intl.plural(
+      replyCount,
+      one: '$replyCount Réponse',
+      other: '$replyCount Réponses',
+      locale: localeName,
+    );
   }
 
   @override
@@ -349,8 +367,12 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
 
   @override
   String membersCountText(int count) {
-    if (count == 1) return '1 Membre';
-    return '$count Membres';
+    return Intl.plural(
+      count,
+      one: '$count Membre',
+      other: '$count Membres',
+      locale: localeName,
+    );
   }
 
   @override
@@ -427,10 +449,14 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   String get replyToMessageLabel => 'Répondre au Message';
 
   @override
-  String attachmentLimitExceedError(int limit) =>
-      '''
-Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $limit pièces jointes
-  ''';
+  String attachmentLimitExceedError(int limit) {
+    return Intl.plural(
+      limit,
+      one: "Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $limit pièce jointe",
+      other: "Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $limit pièces jointes",
+      locale: localeName,
+    );
+  }
 
   @override
   String get viewLibrary => 'Voir la bibliothèque';
@@ -502,9 +528,6 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get linkDisabledError => 'Les liens sont désactivés';
 
   @override
-  String unreadMessagesSeparatorText() => 'Nouveaux messages';
-
-  @override
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(
       count,
@@ -556,12 +579,22 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
 
     // Check if the question is too short.
     if (min != null && length < min) {
-      return 'La question doit comporter au moins $min caractères';
+      return Intl.plural(
+        min,
+        one: 'La question doit comporter au moins $min caractère',
+        other: 'La question doit comporter au moins $min caractères',
+        locale: localeName,
+      );
     }
 
     // Check if the question is too long.
     if (max != null && length > max) {
-      return 'La question doit comporter au plus $max caractères';
+      return Intl.plural(
+        max,
+        one: 'La question doit comporter au plus $max caractère',
+        other: 'La question doit comporter au plus $max caractères',
+        locale: localeName,
+      );
     }
 
     return null;
@@ -687,18 +720,26 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get viewAllLabel => 'Voir tout';
 
   @override
-  String voteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 vote',
-    1 => '1 vote',
-    _ => '$count votes',
-  };
+  String voteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes vote',
+      other: '$votes votes',
+      locale: localeName,
+    );
+  }
 
   @override
-  String totalVoteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 vote au total',
-    1 => '1 vote au total',
-    _ => '$count votes au total',
-  };
+  String totalVoteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes vote au total',
+      other: '$votes votes au total',
+      locale: localeName,
+    );
+  }
 
   @override
   String get noPollVotesLabel => "Il n'y a pas de votes de sondage actuellement";
@@ -711,8 +752,12 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
 
   @override
   String newThreadsLabel({required int count}) {
-    if (count == 1) return '1 Nouveau fil';
-    return '$count Nouveaux fils';
+    return Intl.plural(
+      count,
+      one: '$count Nouveau fil',
+      other: '$count Nouveaux fils',
+      locale: localeName,
+    );
   }
 
   @override
@@ -759,13 +804,34 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get linkAttachmentText => 'Lien';
 
   @override
-  String filesAttachmentCountText(int count) => count == 1 ? 'Fichier' : '$count fichiers';
+  String filesAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Fichier',
+      other: '$count fichiers',
+      locale: localeName,
+    );
+  }
 
   @override
-  String photosAttachmentCountText(int count) => count == 1 ? 'Photo' : '$count photos';
+  String photosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Photo',
+      other: '$count photos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String videosAttachmentCountText(int count) => count == 1 ? 'Vidéo' : '$count vidéos';
+  String videosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Vidéo',
+      other: '$count vidéos',
+      locale: localeName,
+    );
+  }
 
   @override
   String get pollYouVotedText => 'Vous avez voté';
@@ -890,7 +956,14 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get tapToRemoveReactionLabel => 'Appuyer pour supprimer';
 
   @override
-  String reactionsCountText(int count) => '$count Réactions';
+  String reactionsCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count Réaction',
+      other: '$count Réactions',
+      locale: localeName,
+    );
+  }
 
   @override
   String get justNowLabel => "À l'instant";
@@ -1062,8 +1135,14 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String scheduleLimitReachedLabel({required int limit}) => 'Limite atteinte ($limit max.)';
 
   @override
-  String scheduleUserLimitReachedError({required int limit}) =>
-      'Vous avez atteint votre limite de $limit messages programmés.';
+  String scheduleUserLimitReachedError({required int limit}) {
+    return Intl.plural(
+      limit,
+      one: 'Vous avez atteint votre limite de $limit message programmé.',
+      other: 'Vous avez atteint votre limite de $limit messages programmés.',
+      locale: localeName,
+    );
+  }
 
   @override
   String get scheduleMessageError => 'Impossible de programmer le message. Réessayez';
@@ -1110,7 +1189,12 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
 
   @override
   String scheduledMessagesLimitText({required int count, required int limit}) {
-    return '$count sur $limit messages programmés';
+    return Intl.plural(
+      limit,
+      one: '$count sur $limit message programmé',
+      other: '$count sur $limit messages programmés',
+      locale: localeName,
+    );
   }
 }
 
@@ -1128,8 +1212,12 @@ class _AccessibilityTranslationsFr extends AccessibilityTranslations {
 
   @override
   String slowModeTooltip({required int seconds}) {
-    if (seconds == 1) return 'Mode lent : 1 seconde';
-    return 'Mode lent : $seconds secondes';
+    return Intl.plural(
+      seconds,
+      one: 'Mode lent : $seconds seconde',
+      other: 'Mode lent : $seconds secondes',
+      locale: localeName,
+    );
   }
 
   @override

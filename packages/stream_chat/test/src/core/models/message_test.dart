@@ -54,6 +54,11 @@ void main() {
       expect(message.i18n, null);
       expect(message.restrictedVisibility, isA<List<String>>());
       expect(message.channelRole, 'channel_member');
+      expect(message.cid, 'messaging:general');
+      expect(message.html, '<p>Hi</p>');
+      expect(message.mml, '<mml>Hi</mml>');
+      expect(message.deletedReplyCount, 2);
+      expect(message.custom, {'status': 'SENT'});
     });
 
     test('parses mentioned users given as IDs', () {
@@ -97,7 +102,7 @@ void main() {
         showInChannel: true,
         parentId: 'parentId',
         restrictedVisibility: const ['user-id-3'],
-        extraData: const {'hey': 'test'},
+        custom: const {'hey': 'test'},
       );
 
       expect(
@@ -351,131 +356,67 @@ void main() {
       });
     });
 
-    group('ComparableFieldProvider', () {
-      test('should return ComparableField for message.id', () {
-        final message = createTestMessage(
-          id: 'test-message-id',
-          text: 'Hello world',
+    group('MessageSearchSortField', () {
+      test('id orders alphabetically', () {
+        expectOrders(
+          MessageSearchSortField.id,
+          createTestMessage(id: 'a-message'),
+          createTestMessage(id: 'b-message'),
         );
-
-        final field = message.getComparableField(MessageSortKey.id);
-        expect(field, isNotNull);
-        expect(field!.value, equals('test-message-id'));
       });
 
-      test('should return ComparableField for message.createdAt', () {
-        final createdAt = DateTime(2023, 6, 15);
-        final message = createTestMessage(
-          id: 'test-message-id',
-          text: 'Hello world',
-          createdAt: createdAt,
+      test('createdAt orders older messages first', () {
+        expectOrders(
+          MessageSearchSortField.createdAt,
+          createTestMessage(id: 'older', createdAt: DateTime(2023, 6, 10)),
+          createTestMessage(id: 'newer', createdAt: DateTime(2023, 6, 15)),
         );
-
-        final field = message.getComparableField(MessageSortKey.createdAt);
-        expect(field, isNotNull);
-        expect(field!.value, equals(createdAt));
       });
 
-      test('should return ComparableField for message.updatedAt', () {
-        final updatedAt = DateTime(2023, 6, 20);
-        final message = createTestMessage(
-          id: 'test-message-id',
-          text: 'Hello world',
-          updatedAt: updatedAt,
+      test('updatedAt orders older messages first', () {
+        expectOrders(
+          MessageSearchSortField.updatedAt,
+          createTestMessage(id: 'older', updatedAt: DateTime(2023, 6, 10)),
+          createTestMessage(id: 'newer', updatedAt: DateTime(2023, 6, 15)),
         );
-
-        final field = message.getComparableField(MessageSortKey.updatedAt);
-        expect(field, isNotNull);
-        expect(field!.value, equals(updatedAt));
       });
 
-      test('should return ComparableField for message.extraData', () {
-        final message = createTestMessage(
-          id: 'test-message-id',
-          text: 'Hello world',
-          extraData: {'priority': 5},
+      test('text orders alphabetically', () {
+        expectOrders(
+          MessageSearchSortField.text,
+          createTestMessage(id: 'a', text: 'Aardvark'),
+          createTestMessage(id: 'b', text: 'Zebra'),
         );
-
-        final field = message.getComparableField('priority');
-        expect(field, isNotNull);
-        expect(field!.value, equals(5));
       });
 
-      test('should return null for non-existent extraData keys', () {
-        final message = createTestMessage(
-          id: 'test-message-id',
-          text: 'Hello world',
+      test('replyCount orders fewer replies first', () {
+        expectOrders(
+          MessageSearchSortField.replyCount,
+          createTestMessage(id: 'a', replyCount: 1),
+          createTestMessage(id: 'b', replyCount: 9),
         );
-
-        final field = message.getComparableField('non_existent_key');
-        expect(field, isNull);
       });
 
-      test('should compare two messages correctly using id', () {
-        final message1 = createTestMessage(
-          id: 'message-a',
-          text: 'Message A',
+      test('a custom field orders by the message custom data', () {
+        expectOrders(
+          MessageSearchSortField.custom('priority'),
+          createTestMessage(id: 'a', custom: const {'priority': 1}),
+          createTestMessage(id: 'b', custom: const {'priority': 10}),
         );
-
-        final message2 = createTestMessage(
-          id: 'message-b',
-          text: 'Message B',
-        );
-
-        final field1 = message1.getComparableField(MessageSortKey.id);
-        final field2 = message2.getComparableField(MessageSortKey.id);
-
-        // message-a < message-b
-        expect(field1!.compareTo(field2!), lessThan(0));
-        // message-b > message-a
-        expect(field2.compareTo(field1), greaterThan(0));
       });
 
-      test('should compare two messages correctly using createdAt', () {
-        final newerMessage = createTestMessage(
-          id: 'newer',
-          text: 'Newer Message',
-          createdAt: DateTime(2023, 6, 15),
+      test('a custom field the message does not carry orders nothing', () {
+        expectOrdersNothing(
+          MessageSearchSortField.custom('non_existent_key'),
+          createTestMessage(id: 'plain'),
         );
-
-        final olderMessage = createTestMessage(
-          id: 'older',
-          text: 'Older Message',
-          createdAt: DateTime(2023, 6, 10),
-        );
-
-        final field1 = newerMessage.getComparableField(
-          MessageSortKey.createdAt,
-        );
-
-        final field2 = olderMessage.getComparableField(
-          MessageSortKey.createdAt,
-        );
-
-        // More recent > Less recent
-        expect(field1!.compareTo(field2!), greaterThan(0));
-        // Less recent < More recent
-        expect(field2.compareTo(field1), lessThan(0));
       });
 
-      test('should compare two messages correctly using extraData', () {
-        final highPriorityMessage = createTestMessage(
-          id: 'high',
-          text: 'High Priority Message',
-          extraData: {'priority': 10},
+      test('relevance orders nothing locally', () {
+        expectOrdersNothing(
+          MessageSearchSortField.relevance,
+          createTestMessage(id: 'plain'),
         );
-
-        final lowPriorityMessage = createTestMessage(
-          id: 'low',
-          text: 'Low Priority Message',
-          extraData: {'priority': 1},
-        );
-
-        final field1 = highPriorityMessage.getComparableField('priority');
-        final field2 = lowPriorityMessage.getComparableField('priority');
-
-        expect(field1!.compareTo(field2!), greaterThan(0)); // 10 > 1
-        expect(field2.compareTo(field1), lessThan(0)); // 1 < 10
       });
     });
 
@@ -537,24 +478,140 @@ void main() {
       );
 
       test(
-        'synthesizes groups from legacy reaction_counts/reaction_scores '
-        'even when the score total is zero or negative',
+        'Message.fromJson synthesizes groups from legacy reaction_counts/reaction_scores '
+        'for the types with a positive count, whatever their score',
         () {
           final message = Message.fromJson(const {
-            'reaction_counts': {'like': 2, 'dislike': 3},
-            'reaction_scores': {'like': 0, 'dislike': -3},
+            'reaction_counts': {'like': 2, 'dislike': 3, 'wow': 0},
+            'reaction_scores': {'like': 0, 'dislike': -3, 'wow': 0},
           });
 
-          // Both groups must be retained because their count is positive, even
-          // though the summed scores are zero and negative respectively.
-          expect(message.reactionGroups, isNotNull);
+          // 'like' and 'dislike' are retained because their count is positive,
+          // even though the summed scores are zero and negative respectively;
+          // 'wow' has no reaction left.
+          expect(message.reactionGroups!.keys, unorderedEquals(['like', 'dislike']));
           expect(message.reactionGroups!['like']!.count, 2);
           expect(message.reactionGroups!['like']!.sumScores, 0);
           expect(message.reactionGroups!['dislike']!.count, 3);
           expect(message.reactionGroups!['dislike']!.sumScores, -3);
         },
       );
+
+      test('Message.fromJson prefers reaction_groups over legacy reaction_counts/reaction_scores', () {
+        final message = Message.fromJson(const {
+          'reaction_groups': {
+            'like': {
+              'count': 1,
+              'sum_scores': 2,
+              'first_reaction_at': '2026-01-05T00:00:00.000Z',
+              'last_reaction_at': '2026-01-06T00:00:00.000Z',
+            },
+          },
+          // The groups' dates tell them apart from groups built from these.
+          'reaction_counts': {'like': 1},
+          'reaction_scores': {'like': 2},
+        });
+
+        expect(message.reactionGroups, {
+          'like': ReactionGroup(
+            count: 1,
+            sumScores: 2,
+            firstReactionAt: DateTime.utc(2026, 1, 5),
+            lastReactionAt: DateTime.utc(2026, 1, 6),
+          ),
+        });
+      });
     });
+  });
+
+  test('Message.toJson leaves out custom data named like a field', () {
+    final message = Message(text: 'Hi', custom: const {'text': 'custom', 'priority': 'high'});
+
+    final json = message.toJson();
+
+    expect(json['text'], 'Hi');
+    expect(json['priority'], 'high');
+  });
+
+  test('Message.toJson leaves out the channel id, HTML and deleted reply count', () {
+    final message = Message(cid: 'messaging:general', html: '<p>Hi</p>', deletedReplyCount: 2);
+
+    expect(
+      message.toJson().keys,
+      isNot(anyOf(contains('cid'), contains('html'), contains('deleted_reply_count'))),
+    );
+  });
+
+  test('Message.toJson writes the markup', () {
+    final message = Message(mml: '<mml>Hi</mml>');
+
+    expect(message.toJson()['mml'], '<mml>Hi</mml>');
+  });
+
+  test('Message.copyWith keeps the channel id, HTML, markup and deleted reply count', () {
+    final message = Message(cid: 'messaging:general', html: '<p>Hi</p>', mml: '<mml>Hi</mml>', deletedReplyCount: 2);
+
+    expect(
+      message.copyWith(text: 'Hi'),
+      Message(
+        id: message.id,
+        text: 'Hi',
+        cid: 'messaging:general',
+        html: '<p>Hi</p>',
+        mml: '<mml>Hi</mml>',
+        deletedReplyCount: 2,
+      ),
+    );
+  });
+
+  test(
+    'Message.fromJson reads a message deleted only for the current user as deleted, even when it is soft-deleted',
+    () {
+      final message = Message.fromJson(const {
+        'id': 'message-id',
+        'type': 'regular',
+        'deleted_for_me': true,
+        'deleted_at': '2026-01-03T00:00:00.000Z',
+        'created_at': '2026-01-01T00:00:00.000Z',
+        'updated_at': '2026-01-02T00:00:00.000Z',
+      });
+
+      expect((message.type, message.state), (MessageType.deleted, MessageState.deletedForMe));
+    },
+  );
+
+  test('Message.fromJson reads a deleted message as soft-deleted', () {
+    final message = Message.fromJson(const {
+      'id': 'message-id',
+      'type': 'deleted',
+      'deleted_at': '2026-01-03T00:00:00.000Z',
+      'created_at': '2026-01-01T00:00:00.000Z',
+      'updated_at': '2026-01-02T00:00:00.000Z',
+    });
+
+    expect((message.type, message.state), (MessageType.deleted, MessageState.softDeleted));
+  });
+
+  test('Message.fromJson reads a message updated after it was created as updated', () {
+    final message = Message.fromJson(const {
+      'id': 'message-id',
+      'type': 'regular',
+      'created_at': '2026-01-01T00:00:00.000Z',
+      'updated_at': '2026-01-02T00:00:00.000Z',
+    });
+
+    expect((message.type, message.state), (MessageType.regular, MessageState.updated));
+  });
+
+  test('Message.fromJson reads a message never updated as sent', () {
+    final message = Message.fromJson(const {
+      'id': 'message-id',
+      'type': 'regular',
+      'created_at': '2026-01-01T00:00:00.000Z',
+      'updated_at': '2026-01-01T00:00:00.000Z',
+    });
+
+    expect((message.type, message.state), (MessageType.regular, MessageState.sent));
   });
 
   group('MessageVisibility Extension Tests', () {
@@ -1105,7 +1162,7 @@ Message createTestMessage({
   DateTime? createdAt,
   DateTime? updatedAt,
   User? user,
-  Map<String, Object?>? extraData,
+  Map<String, Object?>? custom,
   List<String>? restrictedVisibility,
   Poll? poll,
   String? pollId,
@@ -1123,7 +1180,7 @@ Message createTestMessage({
     localCreatedAt: createdAt,
     localUpdatedAt: updatedAt,
     user: user,
-    extraData: extraData ?? {},
+    custom: custom ?? {},
     restrictedVisibility: restrictedVisibility,
     poll: poll,
     pollId: pollId,

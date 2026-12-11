@@ -60,7 +60,7 @@ void main() {
   });
 
   testWidgets('does not offer to transcribe a message that is still sending', (tester) async {
-    final message = _voiceMessage().copyWith(state: .sending);
+    final message = _voiceMessage().copyWith(state: MessageState.sending());
     await tester.pumpWidget(_wrap(_channel(), _playlist(message)));
     await tester.pump();
 
@@ -71,7 +71,15 @@ void main() {
     final channel = _channel();
     when(
       () => channel.transcribeMessage(any()),
-    ).thenAnswer((_) async => throw StreamChatNetworkError(.internalSystemError));
+    ).thenAnswer(
+      (_) async => const Result.failure(
+        StreamApiException(
+          code: StreamErrorCode.internalError,
+          message: 'internal error',
+          statusCode: 500,
+        ),
+      ),
+    );
     await tester.pumpWidget(_wrap(channel, _playlist(_voiceMessage())));
     await tester.pump();
 
@@ -157,7 +165,7 @@ Message _voiceMessage({AttachmentTranscript? transcript}) {
         assetUrl: 'https://cdn.example.com/voice.m4a',
         uploadState: const .success(),
         voiceTranscript: transcript,
-        extraData: {
+        custom: {
           'duration': 4,
           'waveform_data': List.filled(50, 0.5),
         },
@@ -181,7 +189,14 @@ MockChannel _channel({
   when(() => channel.config).thenReturn(config);
   final channelState = MockChannelState();
   when(() => channel.state).thenReturn(channelState);
-  when(() => channel.transcribeMessage(any())).thenAnswer((_) async => TranscribeMessageResponse());
+  when(() => channel.transcribeMessage(any())).thenAnswer(
+    (invocation) async => Result.success(
+      TranscribeMessageResponse(
+        duration: '0.01ms',
+        message: invocation.positionalArguments.single as Message,
+      ),
+    ),
+  );
   return channel;
 }
 

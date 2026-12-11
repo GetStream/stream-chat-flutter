@@ -4,11 +4,12 @@ import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:uuid/uuid.dart';
 
-import '../api/responses.dart';
 import '../util/serializer.dart';
 import 'action.dart';
 import 'attachment_file.dart';
 import 'attachment_transcript.dart';
+import 'converters/v1_json_converters.dart';
+import 'response/og_attachment_response.dart';
 
 part 'attachment.g.dart';
 
@@ -39,9 +40,10 @@ class Attachment extends Equatable {
     this.originalWidth,
     this.originalHeight,
     this.voiceTranscript,
-    Map<String, Object?> extraData = const {},
+    Map<String, Object?> custom = const {},
     this.file,
     this.uploadState = const UploadState.preparing(),
+    this.giphy,
   }) : id = id ?? const Uuid().v4(),
        _type = switch (type) {
          String() => AttachmentType(type),
@@ -49,10 +51,9 @@ class Attachment extends Equatable {
        },
        title = title ?? file?.name,
        localUri = file?.path != null ? Uri.parse(file!.path!) : null,
-       // For backwards compatibility,
-       // set 'file_size', 'mime_type' in [extraData].
-       extraData = {
-         ...extraData,
+       // For backwards compatibility, set 'file_size', 'mime_type' in [custom].
+       custom = {
+         ...custom,
          if (file?.size != null) 'file_size': file?.size,
          if (file?.mediaType != null) 'mime_type': file?.mediaType?.mimeType,
        };
@@ -142,6 +143,7 @@ class Attachment extends Equatable {
   final String? assetUrl;
 
   /// Actions from a command
+  @ActionV1JsonConverter()
   final List<Action>? actions;
 
   /// The original width of the attached image.
@@ -154,6 +156,7 @@ class Attachment extends Equatable {
   ///
   /// Null until a transcript arrives. On a message loaded in a channel's
   /// state, `Channel.transcribeMessage` sets a pending one right away.
+  @AttachmentTranscriptV1JsonConverter()
   final AttachmentTranscript? voiceTranscript;
 
   final Uri? localUri;
@@ -165,8 +168,9 @@ class Attachment extends Equatable {
   @JsonKey(defaultValue: UploadState.success)
   final UploadState uploadState;
 
-  /// Map of custom channel extraData
-  final Map<String, Object?> extraData;
+  /// This attachment's custom data.
+  @JsonKey(name: 'extra_data')
+  final Map<String, Object?> custom;
 
   /// The attachment ID.
   ///
@@ -177,13 +181,19 @@ class Attachment extends Equatable {
   ///
   /// {@macro fileSize}
   @JsonKey(includeToJson: false, includeFromJson: false)
-  int? get fileSize => extraData['file_size'] as int?;
+  int? get fileSize => custom['file_size'] as int?;
 
   /// Shortcut for file mimeType.
   ///
   /// {@macro mimeType}
   @JsonKey(includeToJson: false, includeFromJson: false)
-  String? get mimeType => extraData['mime_type'] as String?;
+  String? get mimeType => custom['mime_type'] as String?;
+
+  /// The renditions of this Giphy attachment, keyed by name.
+  ///
+  /// Names include `original` and `fixed_height`. Each rendition holds its
+  /// `url`, `width`, `height`, `size` and `frames`, as strings.
+  final Map<String, Object?>? giphy;
 
   /// Known top level fields.
   /// Useful for [Serializer] methods.
@@ -209,6 +219,7 @@ class Attachment extends Equatable {
     'original_width',
     'original_height',
     'voice_transcript',
+    'giphy',
   ];
 
   /// Known db specific top level fields.
@@ -224,13 +235,21 @@ class Attachment extends Equatable {
     ...dbSpecificTopLevelFields,
   ];
 
-  /// Serialize to json
+  /// Serializes this attachment to JSON.
+  ///
+  /// Writes the entries of [custom] at the root, leaving out any named like one
+  /// of [topLevelFields].
   Map<String, dynamic> toJson() =>
-      Serializer.moveFromExtraDataToRoot(_$AttachmentToJson(this))
+      Serializer.moveFromExtraDataToRoot(_$AttachmentToJson(this), topLevelFields: topLevelFields)
         ..removeWhere((key, value) => dbSpecificTopLevelFields.contains(key));
 
+  // The fields toData leaves custom data out of. A custom `id`, the id the
+  // attachment was sent with, replaces the local one.
+  static const _storedFields = [...topLevelFields, 'file', 'upload_state'];
+
   /// Serialize to db data
-  Map<String, dynamic> toData() => Serializer.moveFromExtraDataToRoot(_$AttachmentToJson(this));
+  Map<String, dynamic> toData() =>
+      Serializer.moveFromExtraDataToRoot(_$AttachmentToJson(this), topLevelFields: _storedFields);
 
   Attachment copyWith({
     String? id,
@@ -257,7 +276,8 @@ class Attachment extends Equatable {
     AttachmentTranscript? voiceTranscript,
     AttachmentFile? file,
     UploadState? uploadState,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
+    Map<String, Object?>? giphy,
   }) => Attachment(
     id: id ?? this.id,
     type: type ?? rawType,
@@ -283,7 +303,8 @@ class Attachment extends Equatable {
     voiceTranscript: voiceTranscript ?? this.voiceTranscript,
     file: file ?? this.file,
     uploadState: uploadState ?? this.uploadState,
-    extraData: extraData ?? this.extraData,
+    custom: custom ?? this.custom,
+    giphy: giphy ?? this.giphy,
   );
 
   Attachment merge(Attachment? other) {
@@ -312,7 +333,8 @@ class Attachment extends Equatable {
       voiceTranscript: other.voiceTranscript,
       file: other.file,
       uploadState: other.uploadState,
-      extraData: other.extraData,
+      custom: other.custom,
+      giphy: other.giphy,
     );
   }
 
@@ -342,7 +364,8 @@ class Attachment extends Equatable {
     voiceTranscript,
     file,
     uploadState,
-    extraData,
+    custom,
+    giphy,
   ];
 }
 
@@ -350,11 +373,11 @@ class Attachment extends Equatable {
 /// A type of attachment that determines how the attachment is displayed and
 /// handled by the system.
 ///
-/// It can be one of the backend-specified types (image, file, giphy, video,
+/// It can be one of the built-in types (image, file, giphy, video,
 /// audio, voiceRecording) or application custom types like urlPreview.
 /// {@endtemplate}
-extension type const AttachmentType(String rawType) implements String {
-  /// Backend specified types.
+extension type const AttachmentType(String _) implements String {
+  /// Built-in types.
   static const image = AttachmentType('image');
   static const file = AttachmentType('file');
   static const giphy = AttachmentType('giphy');
@@ -366,9 +389,9 @@ extension type const AttachmentType(String rawType) implements String {
   static const urlPreview = AttachmentType('url_preview');
 
   /// Create a new instance from a json string.
-  static AttachmentType? fromJson(String? rawType) {
-    if (rawType == null) return null;
-    return AttachmentType(rawType);
+  static AttachmentType? fromJson(String? type) {
+    if (type == null) return null;
+    return AttachmentType(type);
   }
 
   /// Serialize to json string.

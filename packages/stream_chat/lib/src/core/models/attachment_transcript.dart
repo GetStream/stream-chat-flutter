@@ -1,10 +1,9 @@
 /// @docImport 'attachment.dart';
 library;
 
-import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'attachment_transcript.g.dart';
+part 'attachment_transcript.freezed.dart';
 
 /// The transcript of a voice recording.
 ///
@@ -17,8 +16,8 @@ part 'attachment_transcript.g.dart';
 ///  * [Attachment.voiceTranscript], which carries a recording's transcript.
 ///  * [TranscriptStatus], which lists the stages of a transcription.
 ///  * [TranscriptError], which lists why a transcription fails.
-@JsonSerializable(includeIfNull: false)
-class AttachmentTranscript extends Equatable {
+@freezed
+class AttachmentTranscript with _$AttachmentTranscript {
   /// Creates a new attachment transcript.
   const AttachmentTranscript({
     required this.status,
@@ -27,30 +26,25 @@ class AttachmentTranscript extends Equatable {
     this.error,
   });
 
-  /// Creates an [AttachmentTranscript] from [json].
-  factory AttachmentTranscript.fromJson(Map<String, dynamic> json) => _$AttachmentTranscriptFromJson(json);
-
-  static Object? _statusReadValue(Map<Object?, Object?> json, String key) {
-    if (json[key] case final Object status) return status;
-    return json['error'] == null ? TranscriptStatus.completed : TranscriptStatus.failed;
-  }
-
   /// The stage the transcription is at.
   ///
   /// A final transcript is [TranscriptStatus.failed] when it has an [error],
   /// and [TranscriptStatus.completed] otherwise.
-  @JsonKey(readValue: _statusReadValue)
+  @override
   final TranscriptStatus status;
 
   /// The words spoken in the recording.
   ///
   /// Null while pending, after a failure, or when nothing was said.
+  @override
   final String? text;
 
   /// The languages detected in the recording.
+  @override
   final List<TranscriptLanguage> languages;
 
   /// Why the recording could not be transcribed, or null when it was.
+  @override
   final TranscriptError? error;
 
   /// Whether the recording is still being transcribed.
@@ -64,31 +58,17 @@ class AttachmentTranscript extends Equatable {
 
   /// Whether the recording was transcribed without any speech in it.
   bool get hasNoSpeech => status == .completed && (text?.trim().isEmpty ?? true);
-
-  /// Serializes this transcript to JSON.
-  Map<String, dynamic> toJson() => _$AttachmentTranscriptToJson(this);
-
-  @override
-  List<Object?> get props => [status, text, languages, error];
 }
 
 /// A language detected in a transcribed recording.
-@JsonSerializable()
-class TranscriptLanguage extends Equatable {
+@freezed
+class TranscriptLanguage with _$TranscriptLanguage {
   /// Creates a new transcript language.
   const TranscriptLanguage({required this.code});
 
-  /// Creates a [TranscriptLanguage] from [json].
-  factory TranscriptLanguage.fromJson(Map<String, dynamic> json) => _$TranscriptLanguageFromJson(json);
-
   /// The language's code, such as `en`.
-  final String code;
-
-  /// Serializes this language to JSON.
-  Map<String, dynamic> toJson() => _$TranscriptLanguageToJson(this);
-
   @override
-  List<Object?> get props => [code];
+  final String code;
 }
 
 /// The stage a voice recording's transcription is at.

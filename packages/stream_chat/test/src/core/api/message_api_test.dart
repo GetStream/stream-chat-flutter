@@ -291,7 +291,7 @@ void main() {
       () => client.post(
         path,
         data: jsonEncode({
-          'reaction': reaction.toJson(),
+          'reaction': {'type': reactionType, 'score': 1},
           'skip_push': false,
           'enforce_unique': false,
         }),
@@ -301,7 +301,7 @@ void main() {
         path,
         data: {
           'message': message.toJson(),
-          'reaction': {...reaction.toJson(), 'message_id': messageId},
+          'reaction': {'type': reactionType, 'score': 1, 'message_id': messageId},
         },
       ),
     );
@@ -421,7 +421,7 @@ void main() {
       () => client.post(
         path,
         data: jsonEncode({
-          'reaction': reaction.toJson(),
+          'reaction': {'type': reactionType, 'score': 1},
           'skip_push': false,
           'enforce_unique': true,
         }),
@@ -431,7 +431,7 @@ void main() {
         path,
         data: {
           'message': message.toJson(),
-          'reaction': {...reaction.toJson(), 'message_id': messageId},
+          'reaction': {'type': reactionType, 'score': 1, 'message_id': messageId},
         },
       ),
     );
@@ -494,7 +494,7 @@ void main() {
         data: {
           'reactions': [
             ...reactions.map(
-              (it) => {...it.toJson(), 'message_id': messageId},
+              (it) => {'type': it.type, 'score': it.score, 'message_id': messageId},
             ),
           ],
         },
@@ -639,51 +639,6 @@ void main() {
     expect(res.draft.message.text, draftMessage.text);
 
     verify(() => client.post(path, data: any(named: 'data'))).called(1);
-    verifyNoMoreInteractions(client);
-  });
-
-  test('transcribeMessage asks for the message to be transcribed', () async {
-    const messageId = 'test-message-id';
-    const path = '/messages/$messageId/transcribe';
-
-    when(() => client.post(path)).thenAnswer(
-      (_) async => successResponse(path, data: <String, dynamic>{}),
-    );
-
-    final res = await messageApi.transcribeMessage(messageId);
-
-    expect(res.message, isNull);
-
-    verify(() => client.post(path)).called(1);
-    verifyNoMoreInteractions(client);
-  });
-
-  test('transcribeMessage returns the message the response carries', () async {
-    const messageId = 'test-message-id';
-    const path = '/messages/$messageId/transcribe';
-
-    when(() => client.post(path)).thenAnswer(
-      (_) async => successResponse(
-        path,
-        data: <String, dynamic>{
-          'message': {
-            'id': messageId,
-            'attachments': [
-              {
-                'type': 'voiceRecording',
-                'voice_transcript': {'status': 'completed', 'text': 'Hi'},
-              },
-            ],
-          },
-        },
-      ),
-    );
-
-    final res = await messageApi.transcribeMessage(messageId);
-
-    expect(res.message?.attachments.single.voiceTranscript?.text, 'Hi');
-
-    verify(() => client.post(path)).called(1);
     verifyNoMoreInteractions(client);
   });
 
@@ -845,7 +800,7 @@ void main() {
         data: {
           'reactions': [
             ...reactions.map(
-              (it) => {...it.toJson(), 'message_id': messageId},
+              (it) => {'type': it.type, 'score': it.score, 'message_id': messageId},
             ),
           ],
           'next': null,
@@ -885,7 +840,7 @@ void main() {
         data: {
           'reactions': [
             ...reactions.map(
-              (it) => {...it.toJson(), 'message_id': messageId},
+              (it) => {'type': it.type, 'score': it.score, 'message_id': messageId},
             ),
           ],
           'next': nextCursor,

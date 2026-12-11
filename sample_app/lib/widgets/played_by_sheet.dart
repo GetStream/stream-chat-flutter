@@ -131,7 +131,7 @@ class _PlayedByTile extends StatelessWidget {
       ),
       child: StreamListTile(
         leading: StreamUserAvatar(user: user, size: .md, showOnlineIndicator: false),
-        title: Text(user.name, maxLines: 1, overflow: .ellipsis),
+        title: Text(user.nameOrId, maxLines: 1, overflow: .ellipsis),
         trailing: Text(
           playedAt,
           style: textTheme.captionDefault.copyWith(color: colorScheme.textTertiary),

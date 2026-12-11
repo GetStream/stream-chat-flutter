@@ -3,18 +3,12 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:collection/collection.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'paged_value_notifier.dart';
 import 'stream_message_reminder_list_event_handler.dart';
 
 /// The default message reminder page limit to load.
 const defaultMessageReminderPagedLimit = 10;
-
-/// The default sort used for the message reminder list.
-const defaultMessageReminderListSort = [
-  SortOption<MessageReminder>.asc(MessageReminderSortKey.remindAt),
-];
 
 const _kDefaultBackendPaginationLimit = 30;
 
@@ -35,10 +29,10 @@ class StreamMessageReminderListController extends PagedValueNotifier<String, Mes
     required this.client,
     StreamMessageReminderListEventHandler? eventHandler,
     this.filter,
-    this.sort = defaultMessageReminderListSort,
+    List<MessageReminderSort>? sort,
     this.limit = defaultMessageReminderPagedLimit,
   }) : _activeFilter = filter,
-       _activeSort = sort,
+       sort = sort ?? MessageReminderSort.defaultSort,
        _eventHandler = eventHandler ?? StreamMessageReminderListEventHandler(),
        super(const PagedValue.loading());
 
@@ -48,10 +42,10 @@ class StreamMessageReminderListController extends PagedValueNotifier<String, Mes
     required this.client,
     StreamMessageReminderListEventHandler? eventHandler,
     this.filter,
-    this.sort = defaultMessageReminderListSort,
+    List<MessageReminderSort>? sort,
     this.limit = defaultMessageReminderPagedLimit,
   }) : _activeFilter = filter,
-       _activeSort = sort,
+       sort = sort ?? MessageReminderSort.defaultSort,
        _eventHandler = eventHandler ?? StreamMessageReminderListEventHandler();
 
   /// The Stream client used to perform the queries.
@@ -64,8 +58,8 @@ class StreamMessageReminderListController extends PagedValueNotifier<String, Mes
   ///
   /// You can query on any of the custom fields you've defined on the
   /// [MessageReminder].
-  final Filter? filter;
-  Filter? _activeFilter;
+  final MessageReminderFilter? filter;
+  MessageReminderFilter? _activeFilter;
 
   /// The sorting used for the message reminders matching the filters.
   ///
@@ -73,8 +67,11 @@ class StreamMessageReminderListController extends PagedValueNotifier<String, Mes
   /// can be provided.
   ///
   /// Direction can be ascending or descending.
-  final SortOrder<MessageReminder>? sort;
-  SortOrder<MessageReminder>? _activeSort;
+  ///
+  /// Defaults to [MessageReminderSort.defaultSort]; pass [MessageReminderSort.empty] to leave the ordering
+  /// to the API.
+  final List<MessageReminderSort> sort;
+  late List<MessageReminderSort> _activeSort = sort;
 
   /// The limit to apply to the message reminder list. The default is set to
   /// [defaultMessageReminderPagedLimit].
@@ -84,25 +81,22 @@ class StreamMessageReminderListController extends PagedValueNotifier<String, Mes
   ///
   /// Use this if you need to support runtime filter changes,
   /// through custom filters UI.
-  set filter(Filter? value) => _activeFilter = value;
+  set filter(MessageReminderFilter? value) => _activeFilter = value;
 
   /// Allows for the change of the query sort used for message reminder queries.
   ///
   /// Use this if you need to support runtime sort changes,
   /// through custom sort UI.
-  set sort(SortOrder<MessageReminder>? value) => _activeSort = value;
+  set sort(List<MessageReminderSort> value) => _activeSort = value;
 
   @override
   set value(PagedValue<String, MessageReminder> newValue) {
-    super.value = switch (_activeSort) {
-      null => newValue,
-      final reminderSort => newValue.maybeMap(
-        orElse: () => newValue,
-        (success) => success.copyWith(
-          items: success.items.sorted(reminderSort.compare),
-        ),
+    super.value = newValue.maybeMap(
+      orElse: () => newValue,
+      (success) => success.copyWith(
+        items: success.items.sortedWith(_activeSort.compare),
       ),
-    };
+    );
   }
 
   @override
@@ -111,57 +105,60 @@ class StreamMessageReminderListController extends PagedValueNotifier<String, Mes
       this.limit * defaultInitialPagedLimitMultiplier,
       _kDefaultBackendPaginationLimit,
     );
-    try {
-      final response = await client.queryReminders(
-        sort: _activeSort,
-        filter: _activeFilter,
-        pagination: PaginationParams(limit: limit),
-      );
+    final result = await client.queryReminders(
+      sort: _activeSort,
+      filter: _activeFilter,
+      limit: limit,
+    );
 
-      final results = response.reminders;
-      final nextKey = response.next;
-      value = PagedValue(
-        items: results,
-        nextPageKey: nextKey,
-      );
-      // Start listening to events
-      if (disposed) return;
-      _subscribeToReminderListEvents();
-    } on StreamChatError catch (error) {
-      value = PagedValue.error(error);
-    } catch (error) {
-      final chatError = StreamChatError(error.toString());
-      value = PagedValue.error(chatError);
-    }
+    result.fold(
+      onSuccess: (response) {
+        value = PagedValue(
+          items: response.reminders,
+          nextPageKey: response.next,
+        );
+
+        // Start listening to events
+        if (disposed) return;
+        _subscribeToReminderListEvents();
+      },
+      onFailure: (error, _) {
+        const message = 'Failed to load message reminders';
+        value = PagedValue.error(_chatException(error, message));
+      },
+    );
   }
 
   @override
   Future<void> loadMore(String nextPageKey) async {
     final previousValue = value.asSuccess;
 
-    try {
-      final response = await client.queryReminders(
-        sort: _activeSort,
-        filter: _activeFilter,
-        pagination: PaginationParams(limit: limit, next: nextPageKey),
-      );
+    final result = await client.queryReminders(
+      sort: _activeSort,
+      filter: _activeFilter,
+      limit: limit,
+      next: nextPageKey,
+    );
 
-      final results = response.reminders;
-      final previousItems = previousValue.items;
-      final newItems = previousItems + results;
-      final next = response.next;
-      final nextKey = next != null && next.isNotEmpty ? next : null;
-      value = PagedValue(
-        items: newItems,
-        nextPageKey: nextKey,
-      );
-    } on StreamChatError catch (error) {
-      value = previousValue.copyWith(error: error);
-    } catch (error) {
-      final chatError = StreamChatError(error.toString());
-      value = previousValue.copyWith(error: chatError);
-    }
+    result.fold(
+      onSuccess: (response) {
+        final next = response.next;
+        value = PagedValue(
+          items: previousValue.items + response.reminders,
+          nextPageKey: next != null && next.isNotEmpty ? next : null,
+        );
+      },
+      onFailure: (error, _) {
+        const message = 'Failed to load more message reminders';
+        value = previousValue.copyWith(error: _chatException(error, message));
+      },
+    );
   }
+
+  StreamChatException _chatException(Object error, String message) => switch (error) {
+    StreamChatException() => error,
+    _ => StreamClientException(message: message, cause: error),
+  };
 
   /// Event listener, which can be set in order to listen
   /// [client] web-socket events.
