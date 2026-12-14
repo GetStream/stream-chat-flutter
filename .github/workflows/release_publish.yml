@@ -69,8 +69,6 @@ jobs:
           echo "tag=$tag_name" >> "$GITHUB_OUTPUT"
           echo "prerelease=$is_prerelease" >> "$GITHUB_OUTPUT"
 
-      # Pilot (CHA-7859): a CycloneDX SBOM of each published package on the
-      # GitHub Release. It must not hold up a release yet.
       - name: 📋 List Published Packages
         id: published
         continue-on-error: true
