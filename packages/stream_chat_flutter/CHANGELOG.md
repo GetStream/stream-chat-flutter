@@ -21,7 +21,6 @@
 
 🐞 Fixed
 
-- Fixed a compile error against `material_ui` 1.14.0, which added its own `LoadingIndicator`.
 - Fixed default English strings such as "1 results" and "1 attachments" to use the singular for a count of one.
 
 ## Upcoming
