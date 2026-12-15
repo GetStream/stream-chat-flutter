@@ -346,6 +346,7 @@ void main() {
       when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
       when(() => mockRecorder.start(any(), path: any(named: 'path'))).thenAnswer((_) async {});
       when(() => mockRecorder.stop()).thenAnswer((_) async => testPath);
+      when(() => mockRecorder.cancel()).thenAnswer((_) async {});
     });
 
     test('stops a locked recording for review', () async {
@@ -353,7 +354,7 @@ void main() {
       controller.lockRecord();
 
       recorderStateController.add(RecordState.pause);
-      await _untilStopped(controller);
+      await _until<RecordStateStopped>(controller);
 
       expect(controller.value, isA<RecordStateStopped>());
       verify(() => mockRecorder.stop()).called(1);
@@ -363,7 +364,7 @@ void main() {
       await controller.startRecord();
 
       recorderStateController.add(RecordState.pause);
-      await _untilStopped(controller);
+      await _until<RecordStateStopped>(controller);
 
       expect(controller.value, isA<RecordStateStopped>());
     });
@@ -375,6 +376,56 @@ void main() {
       await pumpEventQueue();
 
       expect(recorderStateController.hasListener, isFalse);
+    });
+
+    test('gives a concurrent finish the recording without stopping twice', () async {
+      final stopping = Completer<String?>();
+      when(() => mockRecorder.stop()).thenAnswer((_) => stopping.future);
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+      final finished = controller.finishRecord();
+      stopping.complete(testPath);
+
+      expect(await finished, isNotNull);
+      verify(() => mockRecorder.stop()).called(1);
+    });
+
+    test('does not reopen a recording finished while it was stopping', () async {
+      final stopping = Completer<String?>();
+      when(() => mockRecorder.stop()).thenAnswer((_) => stopping.future);
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+      final finished = controller.finishRecord();
+      await controller.cancelRecord(discardTrack: false);
+      stopping.complete(testPath);
+      await finished;
+      await pumpEventQueue();
+
+      expect(controller.value, isA<RecordStateIdle>());
+    });
+
+    test('returns to idle when the recorder returns no recording', () async {
+      when(() => mockRecorder.stop()).thenAnswer((_) async => null);
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await _until<RecordStateIdle>(controller);
+
+      expect(controller.value, isA<RecordStateIdle>());
+    });
+
+    test('returns to idle when the recorder fails to stop', () async {
+      when(() => mockRecorder.stop()).thenAnswer((_) async => throw Exception('stop failed'));
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await _until<RecordStateIdle>(controller);
+
+      expect(controller.value, isA<RecordStateIdle>());
     });
 
     test('keeps recording when the platform resumes it', () async {
@@ -390,6 +441,36 @@ void main() {
 
       expect(controller.value, isA<RecordStateRecording>());
       verifyNever(() => mockRecorder.stop());
+    });
+
+    test('stops listening for amplitude while paused', () async {
+      final controller = StreamAudioRecorderController.raw(
+        recorder: mockRecorder,
+        config: const RecordConfig(audioInterruption: .pauseResume),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.startRecord();
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+
+      expect(amplitudeController.hasListener, isFalse);
+    });
+
+    test('listens for amplitude again when the platform resumes', () async {
+      final controller = StreamAudioRecorderController.raw(
+        recorder: mockRecorder,
+        config: const RecordConfig(audioInterruption: .pauseResume),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.startRecord();
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+      recorderStateController.add(RecordState.record);
+      await pumpEventQueue();
+
+      expect(amplitudeController.hasListener, isTrue);
     });
 
     test('leaves the paused time out of the duration', () {
@@ -441,16 +522,18 @@ void main() {
 
 // Stopping reads the recording from disk, which pumping the event queue does
 // not wait for.
-Future<void> _untilStopped(StreamAudioRecorderController controller) {
-  if (controller.value is RecordStateStopped) return Future.value();
+Future<void> _until<T extends AudioRecorderState>(
+  StreamAudioRecorderController controller,
+) {
+  if (controller.value is T) return Future.value();
 
-  final stopped = Completer<void>();
+  final reached = Completer<void>();
   void listener() {
-    if (controller.value is! RecordStateStopped) return;
+    if (controller.value is! T) return;
     controller.removeListener(listener);
-    stopped.complete();
+    reached.complete();
   }
 
   controller.addListener(listener);
-  return stopped.future;
+  return reached.future;
 }

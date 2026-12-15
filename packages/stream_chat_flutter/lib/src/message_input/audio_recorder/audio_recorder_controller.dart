@@ -94,8 +94,15 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     if (value is! RecordStateRecording) return;
 
     final attachment = await finishRecord(name: name);
+
+    // The recording may have been sent or canceled while it was stopping.
+    if (value is! RecordStateRecording) return;
     if (attachment != null) value = RecordStateStopped(audioRecording: attachment);
   }
+
+  // Shared by every caller that finishes while the recorder is stopping, as
+  // a second stop has no recording to return.
+  Future<Attachment>? _stopping;
 
   /// Similar to [stopRecord] but does not update any state. Returns the
   /// recorded audio track as an attachment.
@@ -111,15 +118,26 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
 
     // Finish the recorder if it is currently recording.
     if (value case final RecordStateRecording state) {
-      final path = await _recorder.stop();
-      _stopTracking();
-
-      if (path == null) throw Exception('Failed to stop the recorder');
-      final fileName = name ?? 'audio.${config.encoder.extension}';
-      return state.toAttachment(path: path, name: fileName);
+      final stopping = _stopping ??= _stopRecorder(state, name: name);
+      return stopping.whenComplete(() => _stopping = null);
     }
 
     return null;
+  }
+
+  Future<Attachment> _stopRecorder(
+    RecordStateRecording state, {
+    String? name,
+  }) async {
+    // Stop tracking first so the duration and waveform stop advancing while
+    // the recorder stops.
+    _stopTracking();
+
+    final path = await _recorder.stop();
+    if (path == null) throw Exception('Failed to stop the recorder');
+
+    final fileName = name ?? 'audio.${config.encoder.extension}';
+    return state.toAttachment(path: path, name: fileName);
   }
 
   /// Whether the most recent transition to [RecordStateIdle] was a user
@@ -247,7 +265,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   }
 
   // Only listened to while recording, to catch the recorder pausing on its
-  // own, such as on a phone call or when the input device goes away.
+  // own, such as for a phone call.
   StreamSubscription<RecordState>? _recorderStateSubscription;
   void _listenToRecorderState() {
     _recorderStateSubscription ??= _recorder.onStateChanged().listen(_onRecorderStateChanged);
@@ -266,13 +284,13 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     final resumes = config.audioInterruption == .pauseResume;
     if (state == RecordState.record) {
       _startDurationTimer();
+      _listenToAmplitude();
     } else if (state == RecordState.pause && resumes) {
       _stopDurationTimer();
+      _stopListeningToAmplitude();
     } else if (state == RecordState.pause) {
-      // Unsubscribe first: the state stays recording until the stop
-      // completes, so another pause would stop the recorder twice.
-      _stopListeningToRecorderState();
-      stopRecord();
+      // Without a recording to review, at least stop showing it as recording.
+      unawaited(stopRecord().catchError((_) => cancelRecord()));
     }
   }
 
