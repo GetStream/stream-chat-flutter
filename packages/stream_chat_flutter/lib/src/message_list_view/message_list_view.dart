@@ -12,7 +12,7 @@ import '../../stream_chat_flutter.dart';
 import '../misc/empty_widget.dart';
 import '../misc/memoized_builder.dart';
 import 'floating_date_divider.dart';
-import 'loading_indicator.dart';
+import 'message_list_loading_indicator.dart';
 import 'message_list_unread_controller.dart';
 import 'mlv_utils.dart';
 import 'stream_message_list_empty_state.dart';
