@@ -69,6 +69,27 @@ jobs:
           echo "tag=$tag_name" >> "$GITHUB_OUTPUT"
           echo "prerelease=$is_prerelease" >> "$GITHUB_OUTPUT"
 
+      - name: 📋 List Published Packages
+        id: published
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          {
+            echo 'dirs<<EOF'
+            melos list --no-private --parsable | grep '^/'
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 📋 Write SBOMs
+        id: sbom
+        if: steps.published.outcome == 'success'
+        continue-on-error: true
+        uses: GetStream/stream-core-flutter/.github/actions/sbom@add95581688e2935f11514305b094d9845db82de # main
+        with:
+          packages: ${{ steps.published.outputs.dirs }}
+
       - name: 🔑 Mint CI Bot Token
         id: ci-bot-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -83,4 +104,5 @@ jobs:
           generate_release_notes: true
           tag_name: ${{ steps.extract_version.outputs.tag }}
           prerelease: ${{ steps.extract_version.outputs.prerelease }}
+          files: ${{ steps.sbom.outputs.directory && format('{0}/*.cdx.json', steps.sbom.outputs.directory) || '' }}
           token: ${{ steps.ci-bot-token.outputs.token }}
