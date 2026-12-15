@@ -107,7 +107,9 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   /// Similar to [stopRecord] but does not update any state. Returns the
   /// recorded audio track as an attachment.
   ///
-  /// Optionally, you can provide a [name] for the attachment.
+  /// Optionally, you can provide a [name] for the attachment. If the
+  /// recording is already stopping, this returns the same attachment and
+  /// ignores [name].
   ///
   /// Note: [name] only works on web platform.
   Future<Attachment?> finishRecord({String? name}) async {
@@ -152,18 +154,21 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
 
   /// Cancels the current recording session and discards the recorded track.
   ///
-  /// Pass [discardTrack] as `false` to keep the recorded track, This is useful
-  /// when you want to cancel the recording session without losing the recorded
-  /// track.
+  /// Pass [discardTrack] as `false` to end the session but keep the recorded
+  /// track. If discarding the track fails, the session still ends and the
+  /// error is rethrown.
   Future<void> cancelRecord({bool discardTrack = true}) async {
     // Only cancel the recorder if it is currently recording or stopped.
     if (value case RecordStateRecording() || RecordStateStopped()) {
-      if (discardTrack) await _recorder.cancel();
-      _wasLastCancelled = discardTrack;
-      _stopTracking();
+      try {
+        if (discardTrack) await _recorder.cancel();
+      } finally {
+        _wasLastCancelled = discardTrack;
+        _stopTracking();
 
-      // Update the state to idle.
-      value = const RecordStateIdle();
+        // Update the state to idle.
+        value = const RecordStateIdle();
+      }
     }
   }
 
@@ -290,7 +295,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
       _stopListeningToAmplitude();
     } else if (state == RecordState.pause) {
       // Without a recording to review, at least stop showing it as recording.
-      unawaited(stopRecord().catchError((_) => cancelRecord()));
+      stopRecord().catchError((_) => cancelRecord()).ignore();
     }
   }
 

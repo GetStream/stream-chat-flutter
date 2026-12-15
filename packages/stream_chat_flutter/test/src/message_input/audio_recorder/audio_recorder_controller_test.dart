@@ -210,6 +210,14 @@ void main() {
       expect(amplitudeController.hasListener, isFalse);
     });
 
+    test('returns to idle and rethrows when discarding the track fails', () async {
+      when(() => mockRecorder.cancel()).thenAnswer((_) async => throw Exception('cancel failed'));
+      await controller.startRecord();
+
+      await expectLater(controller.cancelRecord, throwsA(isA<Exception>()));
+      expect(controller.value, isA<RecordStateIdle>());
+    });
+
     test("does not count the canceled recording's time toward the next one", () {
       fakeAsync((async) {
         controller.startRecord();
@@ -420,6 +428,17 @@ void main() {
 
     test('returns to idle when the recorder fails to stop', () async {
       when(() => mockRecorder.stop()).thenAnswer((_) async => throw Exception('stop failed'));
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await _until<RecordStateIdle>(controller);
+
+      expect(controller.value, isA<RecordStateIdle>());
+    });
+
+    test('returns to idle when the recorder also fails to cancel', () async {
+      when(() => mockRecorder.stop()).thenAnswer((_) async => throw Exception('stop failed'));
+      when(() => mockRecorder.cancel()).thenAnswer((_) async => throw Exception('cancel failed'));
       await controller.startRecord();
 
       recorderStateController.add(RecordState.pause);
