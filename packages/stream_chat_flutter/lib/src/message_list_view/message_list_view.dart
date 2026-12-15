@@ -1000,7 +1000,7 @@ class _StreamMessageListViewState extends State<StreamMessageListView> {
     required BuildContext context,
     required QueryDirection direction,
   }) {
-    return LoadingIndicator(
+    return MessageListLoadingIndicator(
       direction: direction,
       onRetryPressed: () => _paginateData(direction),
       indicatorBuilder: widget.builders.paginationLoadingIndicator,
