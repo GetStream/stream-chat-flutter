@@ -13,7 +13,7 @@ permissions:
 jobs:
   gate:
     name: Check Persistence Changes
-    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@6903ccfce9c9c13f5c19192157f548608cd7cbe5 # main
+    uses: GetStream/stream-actions-flutter/.github/workflows/detect_changes.yml@2b4719d98cd358edb8832df0c03420dc4a038a1e # main
     with:
       paths: |
         packages/stream_chat_persistence/**
