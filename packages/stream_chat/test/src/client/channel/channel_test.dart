@@ -6702,7 +6702,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(userId: 'test-user-id'),
         );
 
@@ -6757,7 +6757,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(userId: 'test-user-id'),
         );
 
@@ -6793,7 +6793,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(userId: 'test-user-id'),
         );
 
@@ -6856,7 +6856,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(userId: 'test-user-id'),
         );
 
@@ -6913,7 +6913,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(userId: 'test-user-id'),
         );
 
@@ -6968,7 +6968,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(userId: 'test-user-id'),
         );
 
@@ -7004,7 +7004,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -7024,7 +7024,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(
             userId: 'test-user-id',
             invited: true,
@@ -7047,7 +7047,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -7065,7 +7065,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -7083,7 +7083,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -7101,7 +7101,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -7119,7 +7119,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(
             userId: 'test-user-id',
             invited: true,
@@ -7142,7 +7142,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(
             userId: 'test-user-id',
             invited: true,
@@ -7165,7 +7165,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(
             userId: 'test-user-id',
             invited: true,
@@ -7188,12 +7188,109 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           membership: Member(
             userId: 'test-user-id',
             invited: true,
             inviteRejectedAt: DateTime(2023),
           ),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markThreadUnread('thread-id-123'), completes);
+
+        verifyNever(() => client.markThreadUnread(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markRead should only clear the unread count locally without the mark-read capability',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+        channel.state!.unreadCount = 3;
+
+        await expectLater(channel.markRead(), completes);
+
+        expect(channel.state!.unreadCount, 0);
+        verifyNever(() => client.markChannelRead(any(), any(), messageId: any(named: 'messageId')));
+      },
+    );
+
+    test(
+      '.markUnread should not call the API without the mark-read capability',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markUnread('message-id-123'), completes);
+
+        verifyNever(() => client.markChannelUnread(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markUnreadByTimestamp should not call the API without the mark-read capability',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markUnreadByTimestamp(DateTime(2023)), completes);
+
+        verifyNever(() => client.markChannelUnreadByTimestamp(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markThreadRead should not call the API without the mark-read capability',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markThreadRead('thread-id-123'), completes);
+
+        verifyNever(() => client.markThreadRead(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markThreadUnread should not call the API without the mark-read capability',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
         );
 
         final channel = Channel.fromState(client, channelState);

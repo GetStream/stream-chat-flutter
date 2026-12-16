@@ -629,10 +629,11 @@ class MessageListUnreadController {
   // inflating either counter.
   //
   // The channel-level half of that rule (`isMuted`, `canUseReadReceipts`,
-  // `usesLocalUnreadCount`) is deliberately left out. Those govern whether
-  // the server tracks an unread count for the channel at all, whereas these
-  // two counters are purely local "what arrived while you weren't looking"
-  // indicators that should keep working either way — and
+  // `canMarkRead`, membership, `usesLocalUnreadCount`) is deliberately left
+  // out. Those govern whether the server tracks an unread count for the
+  // channel at all, whereas these two counters are purely local "what
+  // arrived while you weren't looking" indicators that should keep working
+  // either way — and
   // `usesLocalUnreadCount` is an extension getter reading `Channel`'s
   // private client field, so it can't be resolved against a channel double
   // at all.

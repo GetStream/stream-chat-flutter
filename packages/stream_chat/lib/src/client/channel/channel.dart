@@ -1897,8 +1897,9 @@ class Channel {
   /// to zero. See [ChannelClientState.markReadLocally].
   ///
   /// Otherwise, throws a [StreamChatError] if the channel doesn't support read
-  /// events. If the current user isn't a member of the channel, or rejected an
-  /// invite to it, the count is updated locally in the same way instead.
+  /// events. If the current user isn't a member of the channel, rejected an
+  /// invite to it, or [canMarkRead] is `false`, the count is updated locally in
+  /// the same way instead.
   Future<EmptyResponse> markRead({String? messageId}) async {
     _checkInitialized();
 
@@ -1915,7 +1916,7 @@ class Channel {
     }
 
     final isActiveMember = membership?.isActive ?? false;
-    if (!isActiveMember) {
+    if (!canMarkRead || !isActiveMember) {
       state!.markReadLocally(messageId: messageId);
       return EmptyResponse();
     }
@@ -1939,7 +1940,7 @@ class Channel {
   ///
   /// Otherwise, throws a [StreamChatError] if the channel doesn't support read
   /// events, and does nothing if the current user isn't a member of the
-  /// channel or rejected an invite to it.
+  /// channel, rejected an invite to it, or [canMarkRead] is `false`.
   Future<EmptyResponse> markUnread([String? messageId]) async {
     _checkInitialized();
 
@@ -1981,8 +1982,8 @@ class Channel {
     }
 
     final isActiveMember = membership?.isActive ?? false;
-    if (!isActiveMember) {
-      _client.logger.info('Skipping markUnread: not a member of channel $cid');
+    if (!canMarkRead || !isActiveMember) {
+      _client.logger.info('Skipping markUnread: no read state in channel $cid');
       return EmptyResponse();
     }
 
@@ -2003,7 +2004,7 @@ class Channel {
   ///
   /// Otherwise, throws a [StreamChatError] if the channel doesn't support read
   /// events, and does nothing if the current user isn't a member of the
-  /// channel or rejected an invite to it.
+  /// channel, rejected an invite to it, or [canMarkRead] is `false`.
   Future<EmptyResponse> markUnreadByTimestamp(DateTime timestamp) async {
     _checkInitialized();
 
@@ -2029,8 +2030,8 @@ class Channel {
     }
 
     final isActiveMember = membership?.isActive ?? false;
-    if (!isActiveMember) {
-      _client.logger.info('Skipping markUnreadByTimestamp: not a member of channel $cid');
+    if (!canMarkRead || !isActiveMember) {
+      _client.logger.info('Skipping markUnreadByTimestamp: no read state in channel $cid');
       return EmptyResponse();
     }
 
@@ -2040,8 +2041,8 @@ class Channel {
   /// Marks the thread [threadId] as read.
   ///
   /// Throws a [StreamChatError] if the channel doesn't support read events.
-  /// Does nothing if the current user isn't a member of the channel, or
-  /// rejected an invite to it.
+  /// Does nothing if the current user isn't a member of the channel, rejected
+  /// an invite to it, or [canMarkRead] is `false`.
   Future<EmptyResponse> markThreadRead(String threadId) async {
     _checkInitialized();
 
@@ -2053,8 +2054,8 @@ class Channel {
     }
 
     final isActiveMember = membership?.isActive ?? false;
-    if (!isActiveMember) {
-      _client.logger.info('Skipping markThreadRead: not a member of channel $cid');
+    if (!canMarkRead || !isActiveMember) {
+      _client.logger.info('Skipping markThreadRead: no read state in channel $cid');
       return EmptyResponse();
     }
 
@@ -2064,8 +2065,8 @@ class Channel {
   /// Marks the thread [threadId] as unread.
   ///
   /// Throws a [StreamChatError] if the channel doesn't support read events.
-  /// Does nothing if the current user isn't a member of the channel, or
-  /// rejected an invite to it.
+  /// Does nothing if the current user isn't a member of the channel, rejected
+  /// an invite to it, or [canMarkRead] is `false`.
   Future<EmptyResponse> markThreadUnread(String threadId) async {
     _checkInitialized();
 
@@ -2077,8 +2078,8 @@ class Channel {
     }
 
     final isActiveMember = membership?.isActive ?? false;
-    if (!isActiveMember) {
-      _client.logger.info('Skipping markThreadUnread: not a member of channel $cid');
+    if (!canMarkRead || !isActiveMember) {
+      _client.logger.info('Skipping markThreadUnread: no read state in channel $cid');
       return EmptyResponse();
     }
 

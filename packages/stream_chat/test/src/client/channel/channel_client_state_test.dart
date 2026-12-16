@@ -129,7 +129,7 @@ void main() {
             channelId,
             channelType,
             mockChannelConfig: true,
-            ownCapabilities: const [ChannelCapability.readEvents],
+            ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
             lastMessageAt: initialLastMessageAt,
           );
 
@@ -699,7 +699,7 @@ void main() {
             channelId,
             channelType,
             mockChannelConfig: true,
-            ownCapabilities: const [ChannelCapability.readEvents],
+            ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
           );
 
           channel = Channel.fromState(client, channelState);
@@ -1053,7 +1053,7 @@ void main() {
             channelId,
             channelType,
             mockChannelConfig: true,
-            ownCapabilities: const [ChannelCapability.readEvents],
+            ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
           );
           channel = Channel.fromState(client, channelState);
         });
@@ -1695,7 +1695,7 @@ void main() {
             channelId,
             channelType,
             mockChannelConfig: true,
-            ownCapabilities: const [ChannelCapability.readEvents],
+            ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
           );
           channel = Channel.fromState(client, channelState);
         });
@@ -2244,7 +2244,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           isMember: false,
         );
         final channel = Channel.fromState(client, channelState);
@@ -2276,7 +2276,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           isMember: false,
         );
         final channel = Channel.fromState(client, channelState);
@@ -2314,7 +2314,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
         final channel = Channel.fromState(client, channelState);
         addTearDown(channel.dispose);
@@ -2374,7 +2374,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
         final channel = Channel.fromState(client, channelState);
         addTearDown(channel.dispose);
@@ -2600,7 +2600,7 @@ void main() {
           channelId,
           channelType,
           mockChannelConfig: true,
-          ownCapabilities: const [ChannelCapability.readEvents],
+          ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
         channel = Channel.fromState(client, channelState);
       });
@@ -3618,7 +3618,7 @@ void main() {
           channelId,
           channelType,
           mockChannelConfig: true,
-          ownCapabilities: const [ChannelCapability.readEvents],
+          ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
         channel = Channel.fromState(client, channelState);
       });

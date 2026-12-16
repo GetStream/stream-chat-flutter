@@ -5,12 +5,13 @@
 - Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`, also returned on `TranscribeMessageResponse.message`.
 - Added marking a whole channel unread: call `Channel.markUnread` without a message id, then read `ChannelClientState.softUnread`, `ChannelClientState.hasUnread` or `UnreadCountsChannel.softUnread`.
 - Added `Member.isActive`, which is `false` for a member who rejected an invite to the channel.
+- Added `ChannelCapability.markRead` and `Channel.canMarkRead`, which say whether the current user has their own read state in the channel.
 - Added `StreamChatClient.eventProtocol`. Set it to `EventProtocol.v3` to receive events of large channels without their member list.
 
 🔄 Changed
 
 - `Channel.markUnread`, `StreamChatClient.markChannelUnread` and `ChannelApi.markUnread` now take an optional `messageId`; a class overriding one must make it optional too.
-- `Channel` no longer sends read, unread or delivery requests for a user who isn't a member of the channel or rejected an invite to it.
+- `Channel` no longer sends read, unread or delivery requests for a user who isn't a member of the channel or rejected an invite to it, nor read or unread requests without `Channel.canMarkRead`.
 
 🐞 Fixed
 
