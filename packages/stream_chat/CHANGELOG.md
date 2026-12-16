@@ -11,7 +11,7 @@
 🔄 Changed
 
 - `Channel.markUnread`, `StreamChatClient.markChannelUnread` and `ChannelApi.markUnread` now take an optional `messageId`; a class overriding one must make it optional too.
-- `Channel` no longer sends read, unread or delivery requests for a user who isn't a member of the channel or rejected an invite to it, nor read or unread requests without `Channel.canMarkRead`.
+- `Channel` no longer sends read, unread or delivery requests for a user who isn't a member or rejected an invite, nor read or unread requests without `Channel.canMarkRead`.
 
 🐞 Fixed
 

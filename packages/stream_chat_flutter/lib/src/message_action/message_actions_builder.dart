@@ -186,7 +186,6 @@ class StreamMessageActionsBuilder {
       );
     }
 
-    // Only members can mark other users' messages unread.
     if (canMarkRead && isActiveMember && !isSentByCurrentUser) {
       StreamContextMenuAction<MessageAction> markUnreadAction() {
         return StreamContextMenuAction(
