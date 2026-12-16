@@ -52,7 +52,7 @@ jobs:
   commit:
     name: Commit Goldens
     needs: render
-    uses: GetStream/stream-core-flutter/.github/workflows/commit_artifact.yml@main
+    uses: GetStream/stream-actions-flutter/.github/workflows/commit_artifact.yml@2b4719d98cd358edb8832df0c03420dc4a038a1e # main
     with:
       artifact: goldens
       files: "**/test/**/goldens/**/*.png"
