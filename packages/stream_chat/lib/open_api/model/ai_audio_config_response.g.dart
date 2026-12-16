@@ -21,9 +21,9 @@ AIAudioConfigResponse _$AIAudioConfigResponseFromJson(
 Map<String, dynamic> _$AIAudioConfigResponseToJson(
   AIAudioConfigResponse instance,
 ) => <String, dynamic>{
-  'ai_text_config': instance.aiTextConfig?.toJson(),
+  'ai_text_config': ?instance.aiTextConfig?.toJson(),
   'enabled': instance.enabled,
-  'llm_config': instance.llmConfig?.toJson(),
+  'llm_config': ?instance.llmConfig?.toJson(),
   'profile': instance.profile,
   'rules': instance.rules.map((e) => e.toJson()).toList(),
 };

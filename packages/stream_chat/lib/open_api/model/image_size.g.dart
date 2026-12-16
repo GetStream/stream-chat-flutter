@@ -14,8 +14,8 @@ ImageSize _$ImageSizeFromJson(Map<String, dynamic> json) => ImageSize(
 );
 
 Map<String, dynamic> _$ImageSizeToJson(ImageSize instance) => <String, dynamic>{
-  'crop': instance.crop,
-  'height': instance.height,
-  'resize': instance.resize,
-  'width': instance.width,
+  'crop': ?instance.crop,
+  'height': ?instance.height,
+  'resize': ?instance.resize,
+  'width': ?instance.width,
 };

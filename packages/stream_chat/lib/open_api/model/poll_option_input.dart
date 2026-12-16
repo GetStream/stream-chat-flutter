@@ -22,10 +22,10 @@ class PollOptionInput with _$PollOptionInput {
     this.text,
   });
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'text')
+  @JsonKey(name: 'text', includeIfNull: false)
   final String? text;
 
   Map<String, dynamic> toJson() => _$PollOptionInputToJson(this);

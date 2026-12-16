@@ -22,10 +22,10 @@ ClosedCaptionRuleParameters _$ClosedCaptionRuleParametersFromJson(
 Map<String, dynamic> _$ClosedCaptionRuleParametersToJson(
   ClosedCaptionRuleParameters instance,
 ) => <String, dynamic>{
-  'harm_labels': instance.harmLabels,
-  'llm_harm_labels': instance.llmHarmLabels,
-  'severities': instance.severities,
-  'severity': instance.severity,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'harm_labels': ?instance.harmLabels,
+  'llm_harm_labels': ?instance.llmHarmLabels,
+  'severities': ?instance.severities,
+  'severity': ?instance.severity,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

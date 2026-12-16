@@ -19,11 +19,11 @@ LLMConfig _$LLMConfigFromJson(Map<String, dynamic> json) => LLMConfig(
 );
 
 Map<String, dynamic> _$LLMConfigToJson(LLMConfig instance) => <String, dynamic>{
-  'app_context': instance.appContext,
-  'async': instance.async,
-  'context_custom_keys': instance.contextCustomKeys,
-  'custom_keys_context_description': instance.customKeysContextDescription,
+  'app_context': ?instance.appContext,
+  'async': ?instance.async,
+  'context_custom_keys': ?instance.contextCustomKeys,
+  'custom_keys_context_description': ?instance.customKeysContextDescription,
   'enabled': instance.enabled,
   'rules': instance.rules.map((e) => e.toJson()).toList(),
-  'severity_descriptions': instance.severityDescriptions,
+  'severity_descriptions': ?instance.severityDescriptions,
 };

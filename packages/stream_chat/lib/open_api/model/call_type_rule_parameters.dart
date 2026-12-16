@@ -21,7 +21,7 @@ class CallTypeRuleParameters with _$CallTypeRuleParameters {
     this.callType,
   });
 
-  @JsonKey(name: 'call_type')
+  @JsonKey(name: 'call_type', includeIfNull: false)
   final String? callType;
 
   Map<String, dynamic> toJson() => _$CallTypeRuleParametersToJson(this);

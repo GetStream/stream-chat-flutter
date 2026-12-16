@@ -19,9 +19,9 @@ QueryReactionsRequest _$QueryReactionsRequestFromJson(
 Map<String, dynamic> _$QueryReactionsRequestToJson(
   QueryReactionsRequest instance,
 ) => <String, dynamic>{
-  'filter': instance.filter,
-  'limit': instance.limit,
-  'next': instance.next,
-  'prev': instance.prev,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'filter': ?instance.filter,
+  'limit': ?instance.limit,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
 };

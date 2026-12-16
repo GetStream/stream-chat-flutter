@@ -29,7 +29,7 @@ class SyncResponse with _$SyncResponse {
   @JsonKey(name: 'events')
   final List<WSEvent> events;
 
-  @JsonKey(name: 'inaccessible_cids')
+  @JsonKey(name: 'inaccessible_cids', includeIfNull: false)
   final List<String>? inaccessibleCids;
 
   Map<String, dynamic> toJson() => _$SyncResponseToJson(this);

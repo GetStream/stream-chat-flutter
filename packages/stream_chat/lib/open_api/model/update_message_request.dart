@@ -26,10 +26,10 @@ class UpdateMessageRequest with _$UpdateMessageRequest {
   @JsonKey(name: 'message')
   final MessageRequest message;
 
-  @JsonKey(name: 'skip_enrich_url')
+  @JsonKey(name: 'skip_enrich_url', includeIfNull: false)
   final bool? skipEnrichUrl;
 
-  @JsonKey(name: 'skip_push')
+  @JsonKey(name: 'skip_push', includeIfNull: false)
   final bool? skipPush;
 
   Map<String, dynamic> toJson() => _$UpdateMessageRequestToJson(this);

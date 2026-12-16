@@ -17,5 +17,5 @@ Map<String, dynamic> _$MessageActionResponseToJson(
   MessageActionResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'message': instance.message?.toJson(),
+  'message': ?instance.message?.toJson(),
 };

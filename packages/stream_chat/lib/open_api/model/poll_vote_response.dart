@@ -26,10 +26,10 @@ class PollVoteResponse with _$PollVoteResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'poll')
+  @JsonKey(name: 'poll', includeIfNull: false)
   final PollResponseData? poll;
 
-  @JsonKey(name: 'vote')
+  @JsonKey(name: 'vote', includeIfNull: false)
   final PollVoteResponseData? vote;
 
   Map<String, dynamic> toJson() => _$PollVoteResponseToJson(this);

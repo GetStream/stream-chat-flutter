@@ -27,25 +27,25 @@ class UserRequest with _$UserRequest {
     this.privacySettings,
   });
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'image')
+  @JsonKey(name: 'image', includeIfNull: false)
   final String? image;
 
-  @JsonKey(name: 'invisible')
+  @JsonKey(name: 'invisible', includeIfNull: false)
   final bool? invisible;
 
-  @JsonKey(name: 'language')
+  @JsonKey(name: 'language', includeIfNull: false)
   final String? language;
 
-  @JsonKey(name: 'name')
+  @JsonKey(name: 'name', includeIfNull: false)
   final String? name;
 
-  @JsonKey(name: 'privacy_settings')
+  @JsonKey(name: 'privacy_settings', includeIfNull: false)
   final PrivacySettingsResponse? privacySettings;
 
   Map<String, dynamic> toJson() => _$UserRequestToJson(this);

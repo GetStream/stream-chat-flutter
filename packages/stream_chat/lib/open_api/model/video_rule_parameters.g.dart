@@ -15,7 +15,7 @@ VideoRuleParameters _$VideoRuleParametersFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$VideoRuleParametersToJson(
   VideoRuleParameters instance,
 ) => <String, dynamic>{
-  'harm_labels': instance.harmLabels,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'harm_labels': ?instance.harmLabels,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

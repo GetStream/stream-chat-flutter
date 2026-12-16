@@ -24,16 +24,16 @@ class AIAudioConfigRequest with _$AIAudioConfigRequest {
     this.rules,
   });
 
-  @JsonKey(name: 'ai_text_config')
+  @JsonKey(name: 'ai_text_config', includeIfNull: false)
   final AITextConfig? aiTextConfig;
 
-  @JsonKey(name: 'llm_config')
+  @JsonKey(name: 'llm_config', includeIfNull: false)
   final LLMConfig? llmConfig;
 
-  @JsonKey(name: 'profile')
+  @JsonKey(name: 'profile', includeIfNull: false)
   final String? profile;
 
-  @JsonKey(name: 'rules')
+  @JsonKey(name: 'rules', includeIfNull: false)
   final List<BodyguardRule>? rules;
 
   Map<String, dynamic> toJson() => _$AIAudioConfigRequestToJson(this);

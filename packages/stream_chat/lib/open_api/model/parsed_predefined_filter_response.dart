@@ -29,7 +29,7 @@ class ParsedPredefinedFilterResponse with _$ParsedPredefinedFilterResponse {
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
   Map<String, dynamic> toJson() => _$ParsedPredefinedFilterResponseToJson(this);

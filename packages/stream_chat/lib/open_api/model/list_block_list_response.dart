@@ -29,7 +29,7 @@ class ListBlockListResponse with _$ListBlockListResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'next_cursor')
+  @JsonKey(name: 'next_cursor', includeIfNull: false)
   final String? nextCursor;
 
   Map<String, dynamic> toJson() => _$ListBlockListResponseToJson(this);

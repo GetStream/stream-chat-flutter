@@ -18,12 +18,12 @@ ChatPreferences _$ChatPreferencesFromJson(Map<String, dynamic> json) => ChatPref
 );
 
 Map<String, dynamic> _$ChatPreferencesToJson(ChatPreferences instance) => <String, dynamic>{
-  'channel_mentions': instance.channelMentions,
-  'default_preference': instance.defaultPreference,
-  'direct_mentions': instance.directMentions,
-  'distinct_channel_messages': instance.distinctChannelMessages,
-  'group_mentions': instance.groupMentions,
-  'here_mentions': instance.hereMentions,
-  'role_mentions': instance.roleMentions,
-  'thread_replies': instance.threadReplies,
+  'channel_mentions': ?instance.channelMentions,
+  'default_preference': ?instance.defaultPreference,
+  'direct_mentions': ?instance.directMentions,
+  'distinct_channel_messages': ?instance.distinctChannelMessages,
+  'group_mentions': ?instance.groupMentions,
+  'here_mentions': ?instance.hereMentions,
+  'role_mentions': ?instance.roleMentions,
+  'thread_replies': ?instance.threadReplies,
 };

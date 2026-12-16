@@ -13,7 +13,7 @@ EscalatePayload _$EscalatePayloadFromJson(Map<String, dynamic> json) => Escalate
 );
 
 Map<String, dynamic> _$EscalatePayloadToJson(EscalatePayload instance) => <String, dynamic>{
-  'notes': instance.notes,
-  'priority': instance.priority,
-  'reason': instance.reason,
+  'notes': ?instance.notes,
+  'priority': ?instance.priority,
+  'reason': ?instance.reason,
 };

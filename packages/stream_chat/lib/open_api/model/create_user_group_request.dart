@@ -25,19 +25,19 @@ class CreateUserGroupRequest with _$CreateUserGroupRequest {
     this.teamId,
   });
 
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', includeIfNull: false)
   final String? description;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
-  @JsonKey(name: 'member_ids')
+  @JsonKey(name: 'member_ids', includeIfNull: false)
   final List<String>? memberIds;
 
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'team_id')
+  @JsonKey(name: 'team_id', includeIfNull: false)
   final String? teamId;
 
   Map<String, dynamic> toJson() => _$CreateUserGroupRequestToJson(this);

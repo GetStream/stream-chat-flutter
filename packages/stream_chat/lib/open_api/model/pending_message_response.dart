@@ -23,13 +23,13 @@ class PendingMessageResponse with _$PendingMessageResponse {
     this.user,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   Map<String, dynamic> toJson() => _$PendingMessageResponseToJson(this);

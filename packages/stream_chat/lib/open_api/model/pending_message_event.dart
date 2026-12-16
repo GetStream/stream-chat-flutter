@@ -21,7 +21,7 @@ class PendingMessageEvent extends core.WsEvent with _$PendingMessageEvent implem
     this.user,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @StreamDateTimeConverter()
@@ -31,24 +31,24 @@ class PendingMessageEvent extends core.WsEvent with _$PendingMessageEvent implem
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
-  @JsonKey(name: 'metadata')
+  @JsonKey(name: 'metadata', includeIfNull: false)
   final Map<String, String>? metadata;
 
   @JsonKey(name: 'method')
   final String method;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   @override

@@ -13,7 +13,7 @@ EventRequest _$EventRequestFromJson(Map<String, dynamic> json) => EventRequest(
 );
 
 Map<String, dynamic> _$EventRequestToJson(EventRequest instance) => <String, dynamic>{
-  'custom': instance.custom,
-  'parent_id': instance.parentId,
+  'custom': ?instance.custom,
+  'parent_id': ?instance.parentId,
   'type': instance.type,
 };

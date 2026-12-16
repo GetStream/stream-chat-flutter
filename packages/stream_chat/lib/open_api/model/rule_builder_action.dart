@@ -46,22 +46,22 @@ class RuleBuilderAction with _$RuleBuilderAction {
     this.type,
   });
 
-  @JsonKey(name: 'ban_options')
+  @JsonKey(name: 'ban_options', includeIfNull: false)
   final BanOptions? banOptions;
 
-  @JsonKey(name: 'call_options')
+  @JsonKey(name: 'call_options', includeIfNull: false)
   final CallActionOptions? callOptions;
 
-  @JsonKey(name: 'flag_user_options')
+  @JsonKey(name: 'flag_user_options', includeIfNull: false)
   final FlagUserOptions? flagUserOptions;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
-  @JsonKey(name: 'skip_inbox')
+  @JsonKey(name: 'skip_inbox', includeIfNull: false)
   final bool? skipInbox;
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final RuleBuilderActionType? type;
 
   Map<String, dynamic> toJson() => _$RuleBuilderActionToJson(this);

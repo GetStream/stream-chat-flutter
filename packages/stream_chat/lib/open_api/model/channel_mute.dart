@@ -25,7 +25,7 @@ class ChannelMute with _$ChannelMute {
     this.user,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @StreamDateTimeConverter()
@@ -33,14 +33,14 @@ class ChannelMute with _$ChannelMute {
   final DateTime createdAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'expires')
+  @JsonKey(name: 'expires', includeIfNull: false)
   final DateTime? expires;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   Map<String, dynamic> toJson() => _$ChannelMuteToJson(this);

@@ -24,16 +24,16 @@ class SearchAllChannelsSection with _$SearchAllChannelsSection {
     this.warning,
   });
 
-  @JsonKey(name: 'channels')
+  @JsonKey(name: 'channels', includeIfNull: false)
   final List<ChannelStateResponseFields>? channels;
 
-  @JsonKey(name: 'error')
+  @JsonKey(name: 'error', includeIfNull: false)
   final SearchAllSectionError? error;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'warning')
+  @JsonKey(name: 'warning', includeIfNull: false)
   final SearchAllWarning? warning;
 
   Map<String, dynamic> toJson() => _$SearchAllChannelsSectionToJson(this);

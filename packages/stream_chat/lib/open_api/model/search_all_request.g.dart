@@ -18,10 +18,10 @@ SearchAllRequest _$SearchAllRequestFromJson(Map<String, dynamic> json) => Search
 );
 
 Map<String, dynamic> _$SearchAllRequestToJson(SearchAllRequest instance) => <String, dynamic>{
-  'channels_match_member_names': instance.channelsMatchMemberNames,
-  'entities': instance.entities,
-  'limit': instance.limit,
-  'messages_include_members': instance.messagesIncludeMembers,
-  'next': instance.next,
-  'query': instance.query,
+  'channels_match_member_names': ?instance.channelsMatchMemberNames,
+  'entities': ?instance.entities,
+  'limit': ?instance.limit,
+  'messages_include_members': ?instance.messagesIncludeMembers,
+  'next': ?instance.next,
+  'query': ?instance.query,
 };

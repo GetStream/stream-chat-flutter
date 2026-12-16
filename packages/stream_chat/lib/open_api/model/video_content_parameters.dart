@@ -22,10 +22,10 @@ class VideoContentParameters with _$VideoContentParameters {
     this.labelOperator,
   });
 
-  @JsonKey(name: 'harm_labels')
+  @JsonKey(name: 'harm_labels', includeIfNull: false)
   final List<String>? harmLabels;
 
-  @JsonKey(name: 'label_operator')
+  @JsonKey(name: 'label_operator', includeIfNull: false)
   final String? labelOperator;
 
   Map<String, dynamic> toJson() => _$VideoContentParametersToJson(this);

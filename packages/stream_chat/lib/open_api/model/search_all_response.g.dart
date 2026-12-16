@@ -26,8 +26,8 @@ SearchAllResponse _$SearchAllResponseFromJson(Map<String, dynamic> json) => Sear
 );
 
 Map<String, dynamic> _$SearchAllResponseToJson(SearchAllResponse instance) => <String, dynamic>{
-  'channels': instance.channels?.toJson(),
+  'channels': ?instance.channels?.toJson(),
   'duration': instance.duration,
-  'messages': instance.messages?.toJson(),
-  'users': instance.users?.toJson(),
+  'messages': ?instance.messages?.toJson(),
+  'users': ?instance.users?.toJson(),
 };

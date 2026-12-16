@@ -12,4 +12,4 @@ BlockActionRequestPayload _$BlockActionRequestPayloadFromJson(
 
 Map<String, dynamic> _$BlockActionRequestPayloadToJson(
   BlockActionRequestPayload instance,
-) => <String, dynamic>{'reason': instance.reason};
+) => <String, dynamic>{'reason': ?instance.reason};

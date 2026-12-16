@@ -14,8 +14,8 @@ SearchWarning _$SearchWarningFromJson(Map<String, dynamic> json) => SearchWarnin
 );
 
 Map<String, dynamic> _$SearchWarningToJson(SearchWarning instance) => <String, dynamic>{
-  'channel_search_cids': instance.channelSearchCids,
-  'channel_search_count': instance.channelSearchCount,
+  'channel_search_cids': ?instance.channelSearchCids,
+  'channel_search_count': ?instance.channelSearchCount,
   'warning_code': instance.warningCode,
   'warning_description': instance.warningDescription,
 };

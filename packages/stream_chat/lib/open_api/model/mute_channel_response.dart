@@ -24,16 +24,16 @@ class MuteChannelResponse with _$MuteChannelResponse {
     this.ownUser,
   });
 
-  @JsonKey(name: 'channel_mute')
+  @JsonKey(name: 'channel_mute', includeIfNull: false)
   final ChannelMute? channelMute;
 
-  @JsonKey(name: 'channel_mutes')
+  @JsonKey(name: 'channel_mutes', includeIfNull: false)
   final List<ChannelMute>? channelMutes;
 
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'own_user')
+  @JsonKey(name: 'own_user', includeIfNull: false)
   final OwnUserResponse? ownUser;
 
   Map<String, dynamic> toJson() => _$MuteChannelResponseToJson(this);

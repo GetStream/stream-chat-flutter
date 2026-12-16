@@ -23,17 +23,17 @@ BanInfoResponse _$BanInfoResponseFromJson(Map<String, dynamic> json) => BanInfoR
 );
 
 Map<String, dynamic> _$BanInfoResponseToJson(BanInfoResponse instance) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
-  'channel_cid': instance.channelCid,
+  'channel': ?instance.channel?.toJson(),
+  'channel_cid': ?instance.channelCid,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'created_by': instance.createdBy?.toJson(),
-  'expires': _$JsonConverterToJson<Object, DateTime>(
+  'created_by': ?instance.createdBy?.toJson(),
+  'expires': ?_$JsonConverterToJson<Object, DateTime>(
     instance.expires,
     const StreamDateTimeConverter().toJson,
   ),
-  'reason': instance.reason,
-  'shadow': instance.shadow,
-  'user': instance.user?.toJson(),
+  'reason': ?instance.reason,
+  'shadow': ?instance.shadow,
+  'user': ?instance.user?.toJson(),
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

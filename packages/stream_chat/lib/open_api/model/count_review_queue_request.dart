@@ -21,7 +21,7 @@ class CountReviewQueueRequest with _$CountReviewQueueRequest {
     this.filter,
   });
 
-  @JsonKey(name: 'filter')
+  @JsonKey(name: 'filter', includeIfNull: false)
   final Map<String, Object?>? filter;
 
   Map<String, dynamic> toJson() => _$CountReviewQueueRequestToJson(this);

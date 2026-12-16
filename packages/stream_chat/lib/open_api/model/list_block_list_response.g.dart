@@ -21,5 +21,5 @@ Map<String, dynamic> _$ListBlockListResponseToJson(
 ) => <String, dynamic>{
   'blocklists': instance.blocklists.map((e) => e.toJson()).toList(),
   'duration': instance.duration,
-  'next_cursor': instance.nextCursor,
+  'next_cursor': ?instance.nextCursor,
 };

@@ -17,9 +17,9 @@ AIImageConfig _$AIImageConfigFromJson(Map<String, dynamic> json) => AIImageConfi
 );
 
 Map<String, dynamic> _$AIImageConfigToJson(AIImageConfig instance) => <String, dynamic>{
-  'async': instance.async,
+  'async': ?instance.async,
   'enabled': instance.enabled,
   'ocr_rules': instance.ocrRules.map((e) => e.toJson()).toList(),
-  'ocr_severity_rules': instance.ocrSeverityRules?.map((e) => e.toJson()).toList(),
+  'ocr_severity_rules': ?instance.ocrSeverityRules?.map((e) => e.toJson()).toList(),
   'rules': instance.rules.map((e) => e.toJson()).toList(),
 };

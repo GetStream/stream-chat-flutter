@@ -17,9 +17,9 @@ CreateDeviceRequest _$CreateDeviceRequestFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$CreateDeviceRequestToJson(
   CreateDeviceRequest instance,
 ) => <String, dynamic>{
-  'hardware_id': instance.hardwareId,
+  'hardware_id': ?instance.hardwareId,
   'id': instance.id,
   'push_provider': instance.pushProvider,
-  'push_provider_name': instance.pushProviderName,
-  'voip_token': instance.voipToken,
+  'push_provider_name': ?instance.pushProviderName,
+  'voip_token': ?instance.voipToken,
 };

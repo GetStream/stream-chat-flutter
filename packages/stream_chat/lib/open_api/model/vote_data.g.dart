@@ -12,6 +12,6 @@ VoteData _$VoteDataFromJson(Map<String, dynamic> json) => VoteData(
 );
 
 Map<String, dynamic> _$VoteDataToJson(VoteData instance) => <String, dynamic>{
-  'answer_text': instance.answerText,
-  'option_id': instance.optionId,
+  'answer_text': ?instance.answerText,
+  'option_id': ?instance.optionId,
 };

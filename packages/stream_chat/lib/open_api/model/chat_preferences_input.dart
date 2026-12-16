@@ -62,25 +62,25 @@ class ChatPreferencesInput with _$ChatPreferencesInput {
     this.threadReplies,
   });
 
-  @JsonKey(name: 'channel_mentions')
+  @JsonKey(name: 'channel_mentions', includeIfNull: false)
   final ChatPreferencesInputChannelMentions? channelMentions;
 
-  @JsonKey(name: 'default_preference')
+  @JsonKey(name: 'default_preference', includeIfNull: false)
   final ChatPreferencesInputDefaultPreference? defaultPreference;
 
-  @JsonKey(name: 'direct_mentions')
+  @JsonKey(name: 'direct_mentions', includeIfNull: false)
   final ChatPreferencesInputDirectMentions? directMentions;
 
-  @JsonKey(name: 'group_mentions')
+  @JsonKey(name: 'group_mentions', includeIfNull: false)
   final ChatPreferencesInputGroupMentions? groupMentions;
 
-  @JsonKey(name: 'here_mentions')
+  @JsonKey(name: 'here_mentions', includeIfNull: false)
   final ChatPreferencesInputHereMentions? hereMentions;
 
-  @JsonKey(name: 'role_mentions')
+  @JsonKey(name: 'role_mentions', includeIfNull: false)
   final ChatPreferencesInputRoleMentions? roleMentions;
 
-  @JsonKey(name: 'thread_replies')
+  @JsonKey(name: 'thread_replies', includeIfNull: false)
   final ChatPreferencesInputThreadReplies? threadReplies;
 
   Map<String, dynamic> toJson() => _$ChatPreferencesInputToJson(this);

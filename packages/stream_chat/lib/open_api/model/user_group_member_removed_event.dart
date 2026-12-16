@@ -32,17 +32,17 @@ class UserGroupMemberRemovedEvent extends core.WsEvent
   final List<String> members;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponseCommonFields? user;
 
-  @JsonKey(name: 'user_group')
+  @JsonKey(name: 'user_group', includeIfNull: false)
   final UserGroup? userGroup;
 
   @override

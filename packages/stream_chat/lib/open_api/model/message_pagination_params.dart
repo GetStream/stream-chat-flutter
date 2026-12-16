@@ -32,41 +32,41 @@ class MessagePaginationParams with _$MessagePaginationParams {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_after')
+  @JsonKey(name: 'created_at_after', includeIfNull: false)
   final DateTime? createdAtAfter;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_after_or_equal')
+  @JsonKey(name: 'created_at_after_or_equal', includeIfNull: false)
   final DateTime? createdAtAfterOrEqual;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_around')
+  @JsonKey(name: 'created_at_around', includeIfNull: false)
   final DateTime? createdAtAround;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_before')
+  @JsonKey(name: 'created_at_before', includeIfNull: false)
   final DateTime? createdAtBefore;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_before_or_equal')
+  @JsonKey(name: 'created_at_before_or_equal', includeIfNull: false)
   final DateTime? createdAtBeforeOrEqual;
 
-  @JsonKey(name: 'id_around')
+  @JsonKey(name: 'id_around', includeIfNull: false)
   final String? idAround;
 
-  @JsonKey(name: 'id_gt')
+  @JsonKey(name: 'id_gt', includeIfNull: false)
   final String? idGt;
 
-  @JsonKey(name: 'id_gte')
+  @JsonKey(name: 'id_gte', includeIfNull: false)
   final String? idGte;
 
-  @JsonKey(name: 'id_lt')
+  @JsonKey(name: 'id_lt', includeIfNull: false)
   final String? idLt;
 
-  @JsonKey(name: 'id_lte')
+  @JsonKey(name: 'id_lte', includeIfNull: false)
   final String? idLte;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
   Map<String, dynamic> toJson() => _$MessagePaginationParamsToJson(this);

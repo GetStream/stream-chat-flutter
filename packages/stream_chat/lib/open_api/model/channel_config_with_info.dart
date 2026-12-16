@@ -67,10 +67,10 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
     required this.voiceTranscription,
   });
 
-  @JsonKey(name: 'allowed_flag_reasons')
+  @JsonKey(name: 'allowed_flag_reasons', includeIfNull: false)
   final List<String>? allowedFlagReasons;
 
-  @JsonKey(name: 'auto_translation')
+  @JsonKey(name: 'auto_translation', includeIfNull: false)
   final AutoTranslationConfig? autoTranslation;
 
   @JsonKey(name: 'automod')
@@ -79,19 +79,19 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
   @JsonKey(name: 'automod_behavior')
   final ChannelModerationBehavior automodBehavior;
 
-  @JsonKey(name: 'automod_thresholds')
+  @JsonKey(name: 'automod_thresholds', includeIfNull: false)
   final Thresholds? automodThresholds;
 
-  @JsonKey(name: 'blocklist')
+  @JsonKey(name: 'blocklist', includeIfNull: false)
   final String? blocklist;
 
-  @JsonKey(name: 'blocklist_behavior')
+  @JsonKey(name: 'blocklist_behavior', includeIfNull: false)
   final ChannelModerationBehavior? blocklistBehavior;
 
-  @JsonKey(name: 'blocklists')
+  @JsonKey(name: 'blocklists', includeIfNull: false)
   final List<BlockListOptions>? blocklists;
 
-  @JsonKey(name: 'chat_preferences')
+  @JsonKey(name: 'chat_preferences', includeIfNull: false)
   final ChatPreferences? chatPreferences;
 
   @JsonKey(name: 'commands')
@@ -113,13 +113,13 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
   @JsonKey(name: 'delivery_events')
   final bool deliveryEvents;
 
-  @JsonKey(name: 'grants')
+  @JsonKey(name: 'grants', includeIfNull: false)
   final Map<String, List<String>>? grants;
 
   @JsonKey(name: 'mark_messages_pending')
   final bool markMessagesPending;
 
-  @JsonKey(name: 'mark_types')
+  @JsonKey(name: 'mark_types', includeIfNull: false)
   final List<String>? markTypes;
 
   @JsonKey(name: 'max_message_length')
@@ -140,16 +140,16 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'partition_size')
+  @JsonKey(name: 'partition_size', includeIfNull: false)
   final int? partitionSize;
 
-  @JsonKey(name: 'partition_ttl')
+  @JsonKey(name: 'partition_ttl', includeIfNull: false)
   final String? partitionTtl;
 
   @JsonKey(name: 'polls')
   final bool polls;
 
-  @JsonKey(name: 'push_level')
+  @JsonKey(name: 'push_level', includeIfNull: false)
   final PushLevel? pushLevel;
 
   @JsonKey(name: 'push_notifications')
@@ -170,16 +170,16 @@ class ChannelConfigWithInfo with _$ChannelConfigWithInfo {
   @JsonKey(name: 'replies')
   final bool replies;
 
-  @JsonKey(name: 'scheduled_messages_max_lead_time_seconds')
+  @JsonKey(name: 'scheduled_messages_max_lead_time_seconds', includeIfNull: false)
   final int? scheduledMessagesMaxLeadTimeSeconds;
 
-  @JsonKey(name: 'scheduled_messages_max_per_channel')
+  @JsonKey(name: 'scheduled_messages_max_per_channel', includeIfNull: false)
   final int? scheduledMessagesMaxPerChannel;
 
-  @JsonKey(name: 'scheduled_messages_max_per_user')
+  @JsonKey(name: 'scheduled_messages_max_per_user', includeIfNull: false)
   final int? scheduledMessagesMaxPerUser;
 
-  @JsonKey(name: 'scheduled_messages_min_lead_time_seconds')
+  @JsonKey(name: 'scheduled_messages_min_lead_time_seconds', includeIfNull: false)
   final int? scheduledMessagesMinLeadTimeSeconds;
 
   @JsonKey(name: 'search')

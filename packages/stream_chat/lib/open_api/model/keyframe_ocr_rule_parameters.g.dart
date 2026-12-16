@@ -17,7 +17,7 @@ KeyframeOCRRuleParameters _$KeyframeOCRRuleParametersFromJson(
 Map<String, dynamic> _$KeyframeOCRRuleParametersToJson(
   KeyframeOCRRuleParameters instance,
 ) => <String, dynamic>{
-  'harm_labels': instance.harmLabels,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'harm_labels': ?instance.harmLabels,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

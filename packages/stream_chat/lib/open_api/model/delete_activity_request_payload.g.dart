@@ -18,8 +18,8 @@ DeleteActivityRequestPayload _$DeleteActivityRequestPayloadFromJson(
 Map<String, dynamic> _$DeleteActivityRequestPayloadToJson(
   DeleteActivityRequestPayload instance,
 ) => <String, dynamic>{
-  'entity_id': instance.entityId,
-  'entity_type': instance.entityType,
-  'hard_delete': instance.hardDelete,
-  'reason': instance.reason,
+  'entity_id': ?instance.entityId,
+  'entity_type': ?instance.entityType,
+  'hard_delete': ?instance.hardDelete,
+  'reason': ?instance.reason,
 };

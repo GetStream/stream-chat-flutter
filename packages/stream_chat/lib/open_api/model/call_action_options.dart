@@ -27,25 +27,25 @@ class CallActionOptions with _$CallActionOptions {
     this.warningText,
   });
 
-  @JsonKey(name: 'duration')
+  @JsonKey(name: 'duration', includeIfNull: false)
   final int? duration;
 
-  @JsonKey(name: 'flag_reason')
+  @JsonKey(name: 'flag_reason', includeIfNull: false)
   final String? flagReason;
 
-  @JsonKey(name: 'kick_reason')
+  @JsonKey(name: 'kick_reason', includeIfNull: false)
   final String? kickReason;
 
-  @JsonKey(name: 'mute_audio')
+  @JsonKey(name: 'mute_audio', includeIfNull: false)
   final bool? muteAudio;
 
-  @JsonKey(name: 'mute_video')
+  @JsonKey(name: 'mute_video', includeIfNull: false)
   final bool? muteVideo;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
-  @JsonKey(name: 'warning_text')
+  @JsonKey(name: 'warning_text', includeIfNull: false)
   final String? warningText;
 
   Map<String, dynamic> toJson() => _$CallActionOptionsToJson(this);

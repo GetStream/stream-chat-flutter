@@ -23,11 +23,11 @@ Map<String, dynamic> _$ChatModerationV2ResponseToJson(
   ChatModerationV2Response instance,
 ) => <String, dynamic>{
   'action': instance.action,
-  'blocklist_matched': instance.blocklistMatched,
-  'blocklists_matched': instance.blocklistsMatched,
-  'image_harms': instance.imageHarms,
+  'blocklist_matched': ?instance.blocklistMatched,
+  'blocklists_matched': ?instance.blocklistsMatched,
+  'image_harms': ?instance.imageHarms,
   'original_text': instance.originalText,
-  'platform_circumvented': instance.platformCircumvented,
-  'semantic_filter_matched': instance.semanticFilterMatched,
-  'text_harms': instance.textHarms,
+  'platform_circumvented': ?instance.platformCircumvented,
+  'semantic_filter_matched': ?instance.semanticFilterMatched,
+  'text_harms': ?instance.textHarms,
 };

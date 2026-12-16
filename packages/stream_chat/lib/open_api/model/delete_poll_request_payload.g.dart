@@ -12,4 +12,4 @@ DeletePollRequestPayload _$DeletePollRequestPayloadFromJson(
 
 Map<String, dynamic> _$DeletePollRequestPayloadToJson(
   DeletePollRequestPayload instance,
-) => <String, dynamic>{'reason': instance.reason};
+) => <String, dynamic>{'reason': ?instance.reason};

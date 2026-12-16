@@ -17,7 +17,7 @@ AITextConfig _$AITextConfigFromJson(Map<String, dynamic> json) => AITextConfig(
 );
 
 Map<String, dynamic> _$AITextConfigToJson(AITextConfig instance) => <String, dynamic>{
-  'async': instance.async,
+  'async': ?instance.async,
   'enabled': instance.enabled,
   'profile': instance.profile,
   'rules': instance.rules.map((e) => e.toJson()).toList(),

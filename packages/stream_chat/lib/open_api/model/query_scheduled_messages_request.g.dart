@@ -22,8 +22,8 @@ QueryScheduledMessagesRequest _$QueryScheduledMessagesRequestFromJson(
 Map<String, dynamic> _$QueryScheduledMessagesRequestToJson(
   QueryScheduledMessagesRequest instance,
 ) => <String, dynamic>{
-  'filter': instance.filter?.toJson(),
-  'limit': instance.limit,
-  'next': instance.next,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'filter': ?instance.filter?.toJson(),
+  'limit': ?instance.limit,
+  'next': ?instance.next,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
 };

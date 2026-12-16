@@ -45,16 +45,16 @@ class ModerationEngineConfigRequest with _$ModerationEngineConfigRequest {
     this.strictness,
   });
 
-  @JsonKey(name: 'model')
+  @JsonKey(name: 'model', includeIfNull: false)
   final ModerationEngineConfigRequestModel? model;
 
-  @JsonKey(name: 'provider')
+  @JsonKey(name: 'provider', includeIfNull: false)
   final ModerationEngineConfigRequestProvider? provider;
 
-  @JsonKey(name: 'reasoning_effort')
+  @JsonKey(name: 'reasoning_effort', includeIfNull: false)
   final String? reasoningEffort;
 
-  @JsonKey(name: 'strictness')
+  @JsonKey(name: 'strictness', includeIfNull: false)
   final ModerationEngineConfigRequestStrictness? strictness;
 
   Map<String, dynamic> toJson() => _$ModerationEngineConfigRequestToJson(this);

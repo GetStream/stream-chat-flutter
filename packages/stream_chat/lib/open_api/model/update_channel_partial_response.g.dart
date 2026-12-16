@@ -19,7 +19,7 @@ UpdateChannelPartialResponse _$UpdateChannelPartialResponseFromJson(
 Map<String, dynamic> _$UpdateChannelPartialResponseToJson(
   UpdateChannelPartialResponse instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'duration': instance.duration,
   'members': instance.members.map((e) => e.toJson()).toList(),
 };

@@ -49,11 +49,11 @@ class FullUserResponse with _$FullUserResponse {
     required this.updatedAt,
   });
 
-  @JsonKey(name: 'avg_response_time')
+  @JsonKey(name: 'avg_response_time', includeIfNull: false)
   final int? avgResponseTime;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'ban_expires')
+  @JsonKey(name: 'ban_expires', includeIfNull: false)
   final DateTime? banExpires;
 
   @JsonKey(name: 'banned')
@@ -73,11 +73,11 @@ class FullUserResponse with _$FullUserResponse {
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deactivated_at')
+  @JsonKey(name: 'deactivated_at', includeIfNull: false)
   final DateTime? deactivatedAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
   @JsonKey(name: 'devices')
@@ -86,7 +86,7 @@ class FullUserResponse with _$FullUserResponse {
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'image')
+  @JsonKey(name: 'image', includeIfNull: false)
   final String? image;
 
   @JsonKey(name: 'invisible')
@@ -96,22 +96,22 @@ class FullUserResponse with _$FullUserResponse {
   final String language;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'last_active')
+  @JsonKey(name: 'last_active', includeIfNull: false)
   final DateTime? lastActive;
 
-  @JsonKey(name: 'latest_hidden_channels')
+  @JsonKey(name: 'latest_hidden_channels', includeIfNull: false)
   final List<String>? latestHiddenChannels;
 
   @JsonKey(name: 'mutes')
   final List<UserMuteResponse> mutes;
 
-  @JsonKey(name: 'name')
+  @JsonKey(name: 'name', includeIfNull: false)
   final String? name;
 
   @JsonKey(name: 'online')
   final bool online;
 
-  @JsonKey(name: 'privacy_settings')
+  @JsonKey(name: 'privacy_settings', includeIfNull: false)
   final PrivacySettingsResponse? privacySettings;
 
   @JsonKey(name: 'role')
@@ -123,7 +123,7 @@ class FullUserResponse with _$FullUserResponse {
   @JsonKey(name: 'teams')
   final List<String> teams;
 
-  @JsonKey(name: 'teams_role')
+  @JsonKey(name: 'teams_role', includeIfNull: false)
   final Map<String, String>? teamsRole;
 
   @JsonKey(name: 'total_unread_count')

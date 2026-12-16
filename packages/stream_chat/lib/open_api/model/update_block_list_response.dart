@@ -22,7 +22,7 @@ class UpdateBlockListResponse with _$UpdateBlockListResponse {
     required this.duration,
   });
 
-  @JsonKey(name: 'blocklist')
+  @JsonKey(name: 'blocklist', includeIfNull: false)
   final BlockListResponse? blocklist;
 
   @JsonKey(name: 'duration')

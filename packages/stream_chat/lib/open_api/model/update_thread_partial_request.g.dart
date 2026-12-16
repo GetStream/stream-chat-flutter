@@ -15,4 +15,4 @@ UpdateThreadPartialRequest _$UpdateThreadPartialRequestFromJson(
 
 Map<String, dynamic> _$UpdateThreadPartialRequestToJson(
   UpdateThreadPartialRequest instance,
-) => <String, dynamic>{'set': instance.set, 'unset': instance.unset};
+) => <String, dynamic>{'set': ?instance.set, 'unset': ?instance.unset};

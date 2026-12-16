@@ -33,18 +33,18 @@ SharedLocationResponse _$SharedLocationResponseFromJson(
 Map<String, dynamic> _$SharedLocationResponseToJson(
   SharedLocationResponse instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'channel_cid': instance.channelCid,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'created_by_device_id': instance.createdByDeviceId,
   'duration': instance.duration,
-  'end_at': _$JsonConverterToJson<Object, DateTime>(
+  'end_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.endAt,
     const StreamDateTimeConverter().toJson,
   ),
   'latitude': instance.latitude,
   'longitude': instance.longitude,
-  'message': instance.message?.toJson(),
+  'message': ?instance.message?.toJson(),
   'message_id': instance.messageId,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
   'user_id': instance.userId,

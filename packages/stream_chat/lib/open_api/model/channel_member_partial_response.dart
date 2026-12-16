@@ -26,7 +26,7 @@ class ChannelMemberPartialResponse with _$ChannelMemberPartialResponse {
   @JsonKey(name: 'channel_role')
   final String channelRole;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'notifications_muted')

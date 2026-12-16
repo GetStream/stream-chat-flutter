@@ -36,13 +36,13 @@ class ChatDraftResponse with _$ChatDraftResponse {
   @JsonKey(name: 'message')
   final ChatDraftPayloadResponse message;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
-  @JsonKey(name: 'parent_message')
+  @JsonKey(name: 'parent_message', includeIfNull: false)
   final ChatMessageResponse? parentMessage;
 
-  @JsonKey(name: 'quoted_message')
+  @JsonKey(name: 'quoted_message', includeIfNull: false)
   final ChatMessageResponse? quotedMessage;
 
   Map<String, dynamic> toJson() => _$ChatDraftResponseToJson(this);

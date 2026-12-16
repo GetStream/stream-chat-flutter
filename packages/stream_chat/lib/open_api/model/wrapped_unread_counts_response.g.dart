@@ -34,6 +34,6 @@ Map<String, dynamic> _$WrappedUnreadCountsResponseToJson(
   'duration': instance.duration,
   'threads': instance.threads.map((e) => e.toJson()).toList(),
   'total_unread_count': instance.totalUnreadCount,
-  'total_unread_count_by_team': instance.totalUnreadCountByTeam,
+  'total_unread_count_by_team': ?instance.totalUnreadCountByTeam,
   'total_unread_threads_count': instance.totalUnreadThreadsCount,
 };

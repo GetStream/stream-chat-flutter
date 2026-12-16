@@ -18,8 +18,8 @@ OCRContentParameters _$OCRContentParametersFromJson(
 Map<String, dynamic> _$OCRContentParametersToJson(
   OCRContentParameters instance,
 ) => <String, dynamic>{
-  'harm_labels': instance.harmLabels,
-  'label_operator': instance.labelOperator,
-  'severities': instance.severities,
-  'severity': instance.severity,
+  'harm_labels': ?instance.harmLabels,
+  'label_operator': ?instance.labelOperator,
+  'severities': ?instance.severities,
+  'severity': ?instance.severity,
 };

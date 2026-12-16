@@ -23,11 +23,11 @@ class UpdateReminderRequest with _$UpdateReminderRequest {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'expires_at')
+  @JsonKey(name: 'expires_at', includeIfNull: false)
   final DateTime? expiresAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'remind_at')
+  @JsonKey(name: 'remind_at', includeIfNull: false)
   final DateTime? remindAt;
 
   Map<String, dynamic> toJson() => _$UpdateReminderRequestToJson(this);

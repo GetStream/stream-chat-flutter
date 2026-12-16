@@ -17,7 +17,7 @@ UserCustomPropertyParameters _$UserCustomPropertyParametersFromJson(
 Map<String, dynamic> _$UserCustomPropertyParametersToJson(
   UserCustomPropertyParameters instance,
 ) => <String, dynamic>{
-  'expected_value': instance.expectedValue,
-  'operator': instance.operator,
-  'property_key': instance.propertyKey,
+  'expected_value': ?instance.expectedValue,
+  'operator': ?instance.operator,
+  'property_key': ?instance.propertyKey,
 };

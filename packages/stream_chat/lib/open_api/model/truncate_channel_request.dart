@@ -25,20 +25,20 @@ class TruncateChannelRequest with _$TruncateChannelRequest {
     this.truncatedAt,
   });
 
-  @JsonKey(name: 'hard_delete')
+  @JsonKey(name: 'hard_delete', includeIfNull: false)
   final bool? hardDelete;
 
-  @JsonKey(name: 'member_ids')
+  @JsonKey(name: 'member_ids', includeIfNull: false)
   final List<String>? memberIds;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageRequest? message;
 
-  @JsonKey(name: 'skip_push')
+  @JsonKey(name: 'skip_push', includeIfNull: false)
   final bool? skipPush;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'truncated_at')
+  @JsonKey(name: 'truncated_at', includeIfNull: false)
   final DateTime? truncatedAt;
 
   Map<String, dynamic> toJson() => _$TruncateChannelRequestToJson(this);

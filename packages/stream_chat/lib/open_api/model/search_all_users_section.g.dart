@@ -18,8 +18,8 @@ SearchAllUsersSection _$SearchAllUsersSectionFromJson(
 Map<String, dynamic> _$SearchAllUsersSectionToJson(
   SearchAllUsersSection instance,
 ) => <String, dynamic>{
-  'error': instance.error?.toJson(),
-  'next': instance.next,
-  'users': instance.users?.map((e) => e.toJson()).toList(),
-  'warning': instance.warning?.toJson(),
+  'error': ?instance.error?.toJson(),
+  'next': ?instance.next,
+  'users': ?instance.users?.map((e) => e.toJson()).toList(),
+  'warning': ?instance.warning?.toJson(),
 };

@@ -29,7 +29,7 @@ class QueryFutureChannelBansResponse with _$QueryFutureChannelBansResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'total')
+  @JsonKey(name: 'total', includeIfNull: false)
   final int? total;
 
   Map<String, dynamic> toJson() => _$QueryFutureChannelBansResponseToJson(this);

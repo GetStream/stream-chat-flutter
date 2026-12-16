@@ -27,26 +27,26 @@ class SendMessageRequest with _$SendMessageRequest {
     this.skipPush,
   });
 
-  @JsonKey(name: 'include_channel_context')
+  @JsonKey(name: 'include_channel_context', includeIfNull: false)
   final bool? includeChannelContext;
 
-  @JsonKey(name: 'include_mentioned_members')
+  @JsonKey(name: 'include_mentioned_members', includeIfNull: false)
   final bool? includeMentionedMembers;
 
-  @JsonKey(name: 'keep_channel_hidden')
+  @JsonKey(name: 'keep_channel_hidden', includeIfNull: false)
   final bool? keepChannelHidden;
 
   @JsonKey(name: 'message')
   final MessageRequest message;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'scheduled_at')
+  @JsonKey(name: 'scheduled_at', includeIfNull: false)
   final DateTime? scheduledAt;
 
-  @JsonKey(name: 'skip_enrich_url')
+  @JsonKey(name: 'skip_enrich_url', includeIfNull: false)
   final bool? skipEnrichUrl;
 
-  @JsonKey(name: 'skip_push')
+  @JsonKey(name: 'skip_push', includeIfNull: false)
   final bool? skipPush;
 
   Map<String, dynamic> toJson() => _$SendMessageRequestToJson(this);

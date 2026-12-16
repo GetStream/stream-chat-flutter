@@ -44,24 +44,24 @@ Map<String, dynamic> _$FeedsFeedResponseToJson(FeedsFeedResponse instance) => <S
   'activity_count': instance.activityCount,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'created_by': instance.createdBy.toJson(),
-  'custom': instance.custom,
-  'deleted_at': _$JsonConverterToJson<Object, DateTime>(
+  'custom': ?instance.custom,
+  'deleted_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.deletedAt,
     const StreamDateTimeConverter().toJson,
   ),
   'description': instance.description,
   'feed': instance.feed,
-  'filter_tags': instance.filterTags,
+  'filter_tags': ?instance.filterTags,
   'follower_count': instance.followerCount,
   'following_count': instance.followingCount,
   'group_id': instance.groupId,
   'id': instance.id,
-  'location': instance.location?.toJson(),
+  'location': ?instance.location?.toJson(),
   'member_count': instance.memberCount,
   'name': instance.name,
   'pin_count': instance.pinCount,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'visibility': instance.visibility,
+  'visibility': ?instance.visibility,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

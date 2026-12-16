@@ -18,8 +18,8 @@ UpdateMessagePartialRequest _$UpdateMessagePartialRequestFromJson(
 Map<String, dynamic> _$UpdateMessagePartialRequestToJson(
   UpdateMessagePartialRequest instance,
 ) => <String, dynamic>{
-  'set': instance.set,
-  'skip_enrich_url': instance.skipEnrichUrl,
-  'skip_push': instance.skipPush,
-  'unset': instance.unset,
+  'set': ?instance.set,
+  'skip_enrich_url': ?instance.skipEnrichUrl,
+  'skip_push': ?instance.skipPush,
+  'unset': ?instance.unset,
 };

@@ -13,7 +13,7 @@ EscalationMetadata _$EscalationMetadataFromJson(Map<String, dynamic> json) => Es
 );
 
 Map<String, dynamic> _$EscalationMetadataToJson(EscalationMetadata instance) => <String, dynamic>{
-  'notes': instance.notes,
-  'priority': instance.priority,
-  'reason': instance.reason,
+  'notes': ?instance.notes,
+  'priority': ?instance.priority,
+  'reason': ?instance.reason,
 };

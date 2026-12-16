@@ -23,13 +23,13 @@ class ForkChannelTarget with _$ForkChannelTarget {
     this.members,
   });
 
-  @JsonKey(name: 'data')
+  @JsonKey(name: 'data', includeIfNull: false)
   final ChannelInput? data;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'members')
+  @JsonKey(name: 'members', includeIfNull: false)
   final List<ChannelMemberRequest>? members;
 
   Map<String, dynamic> toJson() => _$ForkChannelTargetToJson(this);

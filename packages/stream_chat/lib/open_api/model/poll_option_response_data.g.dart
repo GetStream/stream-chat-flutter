@@ -23,5 +23,5 @@ Map<String, dynamic> _$PollOptionResponseDataToJson(
   'custom': instance.custom,
   'id': instance.id,
   'text': instance.text,
-  'text_i18n': instance.textI18n,
+  'text_i18n': ?instance.textI18n,
 };

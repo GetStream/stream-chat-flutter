@@ -78,7 +78,7 @@ class VelocityFilterConfigRule with _$VelocityFilterConfigRule {
   @JsonKey(name: 'shadow_ban')
   final bool shadowBan;
 
-  @JsonKey(name: 'slow_spam_ban_duration')
+  @JsonKey(name: 'slow_spam_ban_duration', includeIfNull: false)
   final int? slowSpamBanDuration;
 
   @JsonKey(name: 'slow_spam_threshold')

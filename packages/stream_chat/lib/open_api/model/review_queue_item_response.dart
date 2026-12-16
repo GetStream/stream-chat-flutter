@@ -67,51 +67,51 @@ class ReviewQueueItemResponse with _$ReviewQueueItemResponse {
   @JsonKey(name: 'actions')
   final List<ActionLogResponse> actions;
 
-  @JsonKey(name: 'activity')
+  @JsonKey(name: 'activity', includeIfNull: false)
   final EnrichedActivity? activity;
 
-  @JsonKey(name: 'agent_review')
+  @JsonKey(name: 'agent_review', includeIfNull: false)
   final AgentReviewSummaryResponse? agentReview;
 
   @JsonKey(name: 'ai_text_severity')
   final String aiTextSeverity;
 
-  @JsonKey(name: 'appeal')
+  @JsonKey(name: 'appeal', includeIfNull: false)
   final AppealItemResponse? appeal;
 
-  @JsonKey(name: 'assigned_to')
+  @JsonKey(name: 'assigned_to', includeIfNull: false)
   final UserResponse? assignedTo;
 
   @JsonKey(name: 'bans')
   final List<BanInfoResponse> bans;
 
-  @JsonKey(name: 'call')
+  @JsonKey(name: 'call', includeIfNull: false)
   final ModerationCallResponse? call;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'completed_at')
+  @JsonKey(name: 'completed_at', includeIfNull: false)
   final DateTime? completedAt;
 
-  @JsonKey(name: 'confidence_score')
+  @JsonKey(name: 'confidence_score', includeIfNull: false)
   final double? confidenceScore;
 
-  @JsonKey(name: 'config_key')
+  @JsonKey(name: 'config_key', includeIfNull: false)
   final String? configKey;
 
-  @JsonKey(name: 'country_code')
+  @JsonKey(name: 'country_code', includeIfNull: false)
   final String? countryCode;
 
-  @JsonKey(name: 'country_codes')
+  @JsonKey(name: 'country_codes', includeIfNull: false)
   final List<String>? countryCodes;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'entity_creator')
+  @JsonKey(name: 'entity_creator', includeIfNull: false)
   final EntityCreatorResponse? entityCreator;
 
-  @JsonKey(name: 'entity_creator_id')
+  @JsonKey(name: 'entity_creator_id', includeIfNull: false)
   final String? entityCreatorId;
 
   @JsonKey(name: 'entity_id')
@@ -124,28 +124,28 @@ class ReviewQueueItemResponse with _$ReviewQueueItemResponse {
   final bool escalated;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'escalated_at')
+  @JsonKey(name: 'escalated_at', includeIfNull: false)
   final DateTime? escalatedAt;
 
-  @JsonKey(name: 'escalated_by')
+  @JsonKey(name: 'escalated_by', includeIfNull: false)
   final String? escalatedBy;
 
-  @JsonKey(name: 'escalation_metadata')
+  @JsonKey(name: 'escalation_metadata', includeIfNull: false)
   final EscalationMetadata? escalationMetadata;
 
-  @JsonKey(name: 'false_positive_flags')
+  @JsonKey(name: 'false_positive_flags', includeIfNull: false)
   final List<String>? falsePositiveFlags;
 
-  @JsonKey(name: 'feeds_v2_activity')
+  @JsonKey(name: 'feeds_v2_activity', includeIfNull: false)
   final EnrichedActivity? feedsV2Activity;
 
-  @JsonKey(name: 'feeds_v2_reaction')
+  @JsonKey(name: 'feeds_v2_reaction', includeIfNull: false)
   final Reaction? feedsV2Reaction;
 
-  @JsonKey(name: 'feeds_v3_activity')
+  @JsonKey(name: 'feeds_v3_activity', includeIfNull: false)
   final FeedsV3ActivityResponse? feedsV3Activity;
 
-  @JsonKey(name: 'feeds_v3_comment')
+  @JsonKey(name: 'feeds_v3_comment', includeIfNull: false)
   final FeedsV3CommentResponse? feedsV3Comment;
 
   @JsonKey(name: 'flags')
@@ -166,23 +166,23 @@ class ReviewQueueItemResponse with _$ReviewQueueItemResponse {
   @JsonKey(name: 'media_display')
   final MediaDisplayResponse mediaDisplay;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final ChatMessageResponse? message;
 
-  @JsonKey(name: 'moderation_payload')
+  @JsonKey(name: 'moderation_payload', includeIfNull: false)
   final ModerationPayloadResponse? moderationPayload;
 
-  @JsonKey(name: 'poll')
+  @JsonKey(name: 'poll', includeIfNull: false)
   final PollResponseData? poll;
 
-  @JsonKey(name: 'reaction')
+  @JsonKey(name: 'reaction', includeIfNull: false)
   final Reaction? reaction;
 
   @JsonKey(name: 'recommended_action')
   final String recommendedAction;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'reviewed_at')
+  @JsonKey(name: 'reviewed_at', includeIfNull: false)
   final DateTime? reviewedAt;
 
   @JsonKey(name: 'reviewed_by')
@@ -194,7 +194,7 @@ class ReviewQueueItemResponse with _$ReviewQueueItemResponse {
   @JsonKey(name: 'status')
   final String status;
 
-  @JsonKey(name: 'teams')
+  @JsonKey(name: 'teams', includeIfNull: false)
   final List<String>? teams;
 
   @StreamDateTimeConverter()

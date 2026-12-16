@@ -21,5 +21,5 @@ Map<String, dynamic> _$QueryFutureChannelBansResponseToJson(
 ) => <String, dynamic>{
   'bans': instance.bans.map((e) => e.toJson()).toList(),
   'duration': instance.duration,
-  'total': instance.total,
+  'total': ?instance.total,
 };

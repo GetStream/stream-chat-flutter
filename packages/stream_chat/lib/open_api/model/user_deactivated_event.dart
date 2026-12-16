@@ -22,14 +22,14 @@ class UserDeactivatedEvent extends core.WsEvent with _$UserDeactivatedEvent impl
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'created_by')
+  @JsonKey(name: 'created_by', includeIfNull: false)
   final UserResponseCommonFields? createdBy;
 
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

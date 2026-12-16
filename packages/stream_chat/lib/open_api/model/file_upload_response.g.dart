@@ -14,6 +14,6 @@ FileUploadResponse _$FileUploadResponseFromJson(Map<String, dynamic> json) => Fi
 
 Map<String, dynamic> _$FileUploadResponseToJson(FileUploadResponse instance) => <String, dynamic>{
   'duration': instance.duration,
-  'file': instance.file,
-  'thumb_url': instance.thumbUrl,
+  'file': ?instance.file,
+  'thumb_url': ?instance.thumbUrl,
 };

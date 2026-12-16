@@ -24,6 +24,6 @@ FeedsNotificationContext _$FeedsNotificationContextFromJson(
 Map<String, dynamic> _$FeedsNotificationContextToJson(
   FeedsNotificationContext instance,
 ) => <String, dynamic>{
-  'target': instance.target?.toJson(),
-  'trigger': instance.trigger?.toJson(),
+  'target': ?instance.target?.toJson(),
+  'trigger': ?instance.trigger?.toJson(),
 };

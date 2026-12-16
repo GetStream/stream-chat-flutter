@@ -19,9 +19,9 @@ IPFlagCountRuleParameters _$IPFlagCountRuleParametersFromJson(
 Map<String, dynamic> _$IPFlagCountRuleParametersToJson(
   IPFlagCountRuleParameters instance,
 ) => <String, dynamic>{
-  'harm_labels': instance.harmLabels,
-  'severities': instance.severities,
-  'severity': instance.severity,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'harm_labels': ?instance.harmLabels,
+  'severities': ?instance.severities,
+  'severity': ?instance.severity,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

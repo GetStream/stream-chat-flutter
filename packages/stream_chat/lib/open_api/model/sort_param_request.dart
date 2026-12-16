@@ -23,13 +23,13 @@ class SortParamRequest with _$SortParamRequest {
     this.type,
   });
 
-  @JsonKey(name: 'direction')
+  @JsonKey(name: 'direction', includeIfNull: false)
   final int? direction;
 
-  @JsonKey(name: 'field')
+  @JsonKey(name: 'field', includeIfNull: false)
   final String? field;
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final SortParamType? type;
 
   Map<String, dynamic> toJson() => _$SortParamRequestToJson(this);

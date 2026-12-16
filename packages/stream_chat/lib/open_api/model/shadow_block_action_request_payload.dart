@@ -21,7 +21,7 @@ class ShadowBlockActionRequestPayload with _$ShadowBlockActionRequestPayload {
     this.reason,
   });
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   Map<String, dynamic> toJson() => _$ShadowBlockActionRequestPayloadToJson(this);

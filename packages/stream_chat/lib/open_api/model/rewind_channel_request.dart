@@ -26,7 +26,7 @@ class RewindChannelRequest with _$RewindChannelRequest {
   @JsonKey(name: 'expected_last_message_id')
   final String expectedLastMessageId;
 
-  @JsonKey(name: 'inclusive')
+  @JsonKey(name: 'inclusive', includeIfNull: false)
   final bool? inclusive;
 
   @JsonKey(name: 'message_id')

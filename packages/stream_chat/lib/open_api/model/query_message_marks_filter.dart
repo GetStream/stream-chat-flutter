@@ -21,7 +21,7 @@ class QueryMessageMarksFilter with _$QueryMessageMarksFilter {
     this.type,
   });
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final String? type;
 
   Map<String, dynamic> toJson() => _$QueryMessageMarksFilterToJson(this);

@@ -21,11 +21,11 @@ UpdateBlockListRequest _$UpdateBlockListRequestFromJson(
 Map<String, dynamic> _$UpdateBlockListRequestToJson(
   UpdateBlockListRequest instance,
 ) => <String, dynamic>{
-  'is_confusable_folding_enabled': instance.isConfusableFoldingEnabled,
-  'is_leet_check_enabled': instance.isLeetCheckEnabled,
-  'is_plural_check_enabled': instance.isPluralCheckEnabled,
-  'is_substring_matching_enabled': instance.isSubstringMatchingEnabled,
-  'team': instance.team,
-  'validate': instance.validate,
-  'words': instance.words,
+  'is_confusable_folding_enabled': ?instance.isConfusableFoldingEnabled,
+  'is_leet_check_enabled': ?instance.isLeetCheckEnabled,
+  'is_plural_check_enabled': ?instance.isPluralCheckEnabled,
+  'is_substring_matching_enabled': ?instance.isSubstringMatchingEnabled,
+  'team': ?instance.team,
+  'validate': ?instance.validate,
+  'words': ?instance.words,
 };

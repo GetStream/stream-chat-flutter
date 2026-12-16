@@ -23,13 +23,13 @@ class LabelResponse with _$LabelResponse {
     this.phraseListIds,
   });
 
-  @JsonKey(name: 'harm_labels')
+  @JsonKey(name: 'harm_labels', includeIfNull: false)
   final List<String>? harmLabels;
 
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'phrase_list_ids')
+  @JsonKey(name: 'phrase_list_ids', includeIfNull: false)
   final List<int>? phraseListIds;
 
   Map<String, dynamic> toJson() => _$LabelResponseToJson(this);

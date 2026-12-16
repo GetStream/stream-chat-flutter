@@ -15,7 +15,7 @@ ForkChannelTarget _$ForkChannelTargetFromJson(Map<String, dynamic> json) => Fork
 );
 
 Map<String, dynamic> _$ForkChannelTargetToJson(ForkChannelTarget instance) => <String, dynamic>{
-  'data': instance.data?.toJson(),
+  'data': ?instance.data?.toJson(),
   'id': instance.id,
-  'members': instance.members?.map((e) => e.toJson()).toList(),
+  'members': ?instance.members?.map((e) => e.toJson()).toList(),
 };

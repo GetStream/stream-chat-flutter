@@ -32,16 +32,16 @@ class QueryChannelBansResponse with _$QueryChannelBansResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
-  @JsonKey(name: 'total')
+  @JsonKey(name: 'total', includeIfNull: false)
   final int? total;
 
-  @JsonKey(name: 'total_by_scope')
+  @JsonKey(name: 'total_by_scope', includeIfNull: false)
   final ChannelBansScopeTotals? totalByScope;
 
   Map<String, dynamic> toJson() => _$QueryChannelBansResponseToJson(this);

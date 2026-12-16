@@ -24,10 +24,10 @@ class FeedsNotificationTrigger with _$FeedsNotificationTrigger {
     required this.type,
   });
 
-  @JsonKey(name: 'comment')
+  @JsonKey(name: 'comment', includeIfNull: false)
   final FeedsNotificationComment? comment;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'text')

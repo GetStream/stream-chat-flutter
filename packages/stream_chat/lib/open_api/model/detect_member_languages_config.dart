@@ -22,10 +22,10 @@ class DetectMemberLanguagesConfig with _$DetectMemberLanguagesConfig {
     this.minMemberShare,
   });
 
-  @JsonKey(name: 'max_languages')
+  @JsonKey(name: 'max_languages', includeIfNull: false)
   final int? maxLanguages;
 
-  @JsonKey(name: 'min_member_share')
+  @JsonKey(name: 'min_member_share', includeIfNull: false)
   final int? minMemberShare;
 
   Map<String, dynamic> toJson() => _$DetectMemberLanguagesConfigToJson(this);

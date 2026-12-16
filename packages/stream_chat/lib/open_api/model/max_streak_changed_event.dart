@@ -24,7 +24,7 @@ class MaxStreakChangedEvent extends core.WsEvent with _$MaxStreakChangedEvent im
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

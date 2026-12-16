@@ -61,48 +61,48 @@ ChannelMemberResponse _$ChannelMemberResponseFromJson(
 Map<String, dynamic> _$ChannelMemberResponseToJson(
   ChannelMemberResponse instance,
 ) => <String, dynamic>{
-  'archived_at': _$JsonConverterToJson<Object, DateTime>(
+  'archived_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.archivedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'ban_expires': _$JsonConverterToJson<Object, DateTime>(
+  'ban_expires': ?_$JsonConverterToJson<Object, DateTime>(
     instance.banExpires,
     const StreamDateTimeConverter().toJson,
   ),
-  'ban_from_future_channels': instance.banFromFutureChannels,
+  'ban_from_future_channels': ?instance.banFromFutureChannels,
   'banned': instance.banned,
   'channel_role': instance.channelRole,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'custom': instance.custom,
-  'deleted_at': _$JsonConverterToJson<Object, DateTime>(
+  'deleted_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.deletedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'deleted_messages': instance.deletedMessages,
-  'future_channel_ban_expires': _$JsonConverterToJson<Object, DateTime>(
+  'deleted_messages': ?instance.deletedMessages,
+  'future_channel_ban_expires': ?_$JsonConverterToJson<Object, DateTime>(
     instance.futureChannelBanExpires,
     const StreamDateTimeConverter().toJson,
   ),
-  'invite_accepted_at': _$JsonConverterToJson<Object, DateTime>(
+  'invite_accepted_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.inviteAcceptedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'invite_rejected_at': _$JsonConverterToJson<Object, DateTime>(
+  'invite_rejected_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.inviteRejectedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'invited': instance.invited,
-  'is_moderator': instance.isModerator,
+  'invited': ?instance.invited,
+  'is_moderator': ?instance.isModerator,
   'notifications_muted': instance.notificationsMuted,
-  'pinned_at': _$JsonConverterToJson<Object, DateTime>(
+  'pinned_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.pinnedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'role': instance.role,
+  'role': ?instance.role,
   'shadow_banned': instance.shadowBanned,
-  'status': instance.status,
+  'status': ?instance.status,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
   'user_id': instance.userId,
 };
 

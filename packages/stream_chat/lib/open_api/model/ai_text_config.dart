@@ -25,7 +25,7 @@ class AITextConfig with _$AITextConfig {
     required this.severityRules,
   });
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
   @JsonKey(name: 'enabled')

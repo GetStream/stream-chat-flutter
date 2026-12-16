@@ -22,8 +22,8 @@ Map<String, dynamic> _$UploadChannelResponseToJson(
   UploadChannelResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'file': instance.file,
-  'moderation_action': instance.moderationAction,
-  'thumb_url': instance.thumbUrl,
-  'upload_sizes': instance.uploadSizes?.map((e) => e.toJson()).toList(),
+  'file': ?instance.file,
+  'moderation_action': ?instance.moderationAction,
+  'thumb_url': ?instance.thumbUrl,
+  'upload_sizes': ?instance.uploadSizes?.map((e) => e.toJson()).toList(),
 };

@@ -22,10 +22,10 @@ class UnmuteChannelRequest with _$UnmuteChannelRequest {
     this.expiration,
   });
 
-  @JsonKey(name: 'channel_cids')
+  @JsonKey(name: 'channel_cids', includeIfNull: false)
   final List<String>? channelCids;
 
-  @JsonKey(name: 'expiration')
+  @JsonKey(name: 'expiration', includeIfNull: false)
   final int? expiration;
 
   Map<String, dynamic> toJson() => _$UnmuteChannelRequestToJson(this);

@@ -20,10 +20,10 @@ QueryChannelBansRequest _$QueryChannelBansRequestFromJson(
 Map<String, dynamic> _$QueryChannelBansRequestToJson(
   QueryChannelBansRequest instance,
 ) => <String, dynamic>{
-  'exclude_expired_bans': instance.excludeExpiredBans,
-  'filter_conditions': instance.filterConditions,
-  'include_total': instance.includeTotal,
-  'limit': instance.limit,
-  'next': instance.next,
-  'prev': instance.prev,
+  'exclude_expired_bans': ?instance.excludeExpiredBans,
+  'filter_conditions': ?instance.filterConditions,
+  'include_total': ?instance.includeTotal,
+  'limit': ?instance.limit,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
 };

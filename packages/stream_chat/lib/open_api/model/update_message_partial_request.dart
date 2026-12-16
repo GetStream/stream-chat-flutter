@@ -24,16 +24,16 @@ class UpdateMessagePartialRequest with _$UpdateMessagePartialRequest {
     this.unset,
   });
 
-  @JsonKey(name: 'set')
+  @JsonKey(name: 'set', includeIfNull: false)
   final Map<String, Object?>? set;
 
-  @JsonKey(name: 'skip_enrich_url')
+  @JsonKey(name: 'skip_enrich_url', includeIfNull: false)
   final bool? skipEnrichUrl;
 
-  @JsonKey(name: 'skip_push')
+  @JsonKey(name: 'skip_push', includeIfNull: false)
   final bool? skipPush;
 
-  @JsonKey(name: 'unset')
+  @JsonKey(name: 'unset', includeIfNull: false)
   final List<String>? unset;
 
   Map<String, dynamic> toJson() => _$UpdateMessagePartialRequestToJson(this);

@@ -23,13 +23,13 @@ class TruncateChannelResponse with _$TruncateChannelResponse {
     this.message,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
   Map<String, dynamic> toJson() => _$TruncateChannelResponseToJson(this);

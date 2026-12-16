@@ -31,7 +31,7 @@ class SharedLocationResponseData with _$SharedLocationResponseData {
     required this.userId,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @JsonKey(name: 'channel_cid')
@@ -45,7 +45,7 @@ class SharedLocationResponseData with _$SharedLocationResponseData {
   final String createdByDeviceId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'end_at')
+  @JsonKey(name: 'end_at', includeIfNull: false)
   final DateTime? endAt;
 
   @JsonKey(name: 'latitude')
@@ -54,7 +54,7 @@ class SharedLocationResponseData with _$SharedLocationResponseData {
   @JsonKey(name: 'longitude')
   final double longitude;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
   @JsonKey(name: 'message_id')

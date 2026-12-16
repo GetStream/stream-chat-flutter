@@ -24,7 +24,7 @@ class UpdateChannelResponse with _$UpdateChannelResponse {
     this.message,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @JsonKey(name: 'duration')
@@ -33,7 +33,7 @@ class UpdateChannelResponse with _$UpdateChannelResponse {
   @JsonKey(name: 'members')
   final List<ChannelMemberResponse> members;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
   Map<String, dynamic> toJson() => _$UpdateChannelResponseToJson(this);

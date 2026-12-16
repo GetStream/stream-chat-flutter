@@ -23,22 +23,22 @@ class ChannelKickedEvent extends core.WsEvent with _$ChannelKickedEvent implemen
     required this.type,
   });
 
-  @JsonKey(name: 'channel_custom')
+  @JsonKey(name: 'channel_custom', includeIfNull: false)
   final Map<String, Object?>? channelCustom;
 
-  @JsonKey(name: 'channel_id')
+  @JsonKey(name: 'channel_id', includeIfNull: false)
   final String? channelId;
 
-  @JsonKey(name: 'channel_member_count')
+  @JsonKey(name: 'channel_member_count', includeIfNull: false)
   final int? channelMemberCount;
 
-  @JsonKey(name: 'channel_message_count')
+  @JsonKey(name: 'channel_message_count', includeIfNull: false)
   final int? channelMessageCount;
 
-  @JsonKey(name: 'channel_type')
+  @JsonKey(name: 'channel_type', includeIfNull: false)
   final String? channelType;
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -49,10 +49,10 @@ class ChannelKickedEvent extends core.WsEvent with _$ChannelKickedEvent implemen
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   @override

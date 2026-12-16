@@ -34,22 +34,22 @@ UpdateChannelRequest _$UpdateChannelRequestFromJson(
 Map<String, dynamic> _$UpdateChannelRequestToJson(
   UpdateChannelRequest instance,
 ) => <String, dynamic>{
-  'accept_invite': instance.acceptInvite,
-  'add_filter_tags': instance.addFilterTags,
-  'add_members': instance.addMembers?.map((e) => e.toJson()).toList(),
-  'cooldown': instance.cooldown,
-  'data': instance.data?.toJson(),
-  'hide_history': instance.hideHistory,
-  'hide_history_before': _$JsonConverterToJson<Object, DateTime>(
+  'accept_invite': ?instance.acceptInvite,
+  'add_filter_tags': ?instance.addFilterTags,
+  'add_members': ?instance.addMembers?.map((e) => e.toJson()).toList(),
+  'cooldown': ?instance.cooldown,
+  'data': ?instance.data?.toJson(),
+  'hide_history': ?instance.hideHistory,
+  'hide_history_before': ?_$JsonConverterToJson<Object, DateTime>(
     instance.hideHistoryBefore,
     const StreamDateTimeConverter().toJson,
   ),
-  'invites': instance.invites?.map((e) => e.toJson()).toList(),
-  'message': instance.message?.toJson(),
-  'reject_invite': instance.rejectInvite,
-  'remove_filter_tags': instance.removeFilterTags,
-  'remove_members': instance.removeMembers,
-  'skip_push': instance.skipPush,
+  'invites': ?instance.invites?.map((e) => e.toJson()).toList(),
+  'message': ?instance.message?.toJson(),
+  'reject_invite': ?instance.rejectInvite,
+  'remove_filter_tags': ?instance.removeFilterTags,
+  'remove_members': ?instance.removeMembers,
+  'skip_push': ?instance.skipPush,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

@@ -24,17 +24,17 @@ class PushPreferencesResponse with _$PushPreferencesResponse {
     this.schedule,
   });
 
-  @JsonKey(name: 'chat_level')
+  @JsonKey(name: 'chat_level', includeIfNull: false)
   final String? chatLevel;
 
-  @JsonKey(name: 'chat_preferences')
+  @JsonKey(name: 'chat_preferences', includeIfNull: false)
   final ChatPreferencesResponse? chatPreferences;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'disabled_until')
+  @JsonKey(name: 'disabled_until', includeIfNull: false)
   final DateTime? disabledUntil;
 
-  @JsonKey(name: 'schedule')
+  @JsonKey(name: 'schedule', includeIfNull: false)
   final PushScheduleResponse? schedule;
 
   Map<String, dynamic> toJson() => _$PushPreferencesResponseToJson(this);

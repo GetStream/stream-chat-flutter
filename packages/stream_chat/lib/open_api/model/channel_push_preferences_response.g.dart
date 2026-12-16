@@ -24,9 +24,9 @@ ChannelPushPreferencesResponse _$ChannelPushPreferencesResponseFromJson(
 Map<String, dynamic> _$ChannelPushPreferencesResponseToJson(
   ChannelPushPreferencesResponse instance,
 ) => <String, dynamic>{
-  'chat_level': instance.chatLevel,
-  'chat_preferences': instance.chatPreferences?.toJson(),
-  'disabled_until': _$JsonConverterToJson<Object, DateTime>(
+  'chat_level': ?instance.chatLevel,
+  'chat_preferences': ?instance.chatPreferences?.toJson(),
+  'disabled_until': ?_$JsonConverterToJson<Object, DateTime>(
     instance.disabledUntil,
     const StreamDateTimeConverter().toJson,
   ),

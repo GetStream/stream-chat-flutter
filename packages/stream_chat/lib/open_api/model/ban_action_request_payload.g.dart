@@ -23,13 +23,13 @@ BanActionRequestPayload _$BanActionRequestPayloadFromJson(
 Map<String, dynamic> _$BanActionRequestPayloadToJson(
   BanActionRequestPayload instance,
 ) => <String, dynamic>{
-  'ban_from_future_channels': instance.banFromFutureChannels,
-  'channel_ban_only': instance.channelBanOnly,
-  'channel_cid': instance.channelCid,
-  'delete_messages': instance.deleteMessages,
-  'ip_ban': instance.ipBan,
-  'reason': instance.reason,
-  'shadow': instance.shadow,
-  'target_user_id': instance.targetUserId,
-  'timeout': instance.timeout,
+  'ban_from_future_channels': ?instance.banFromFutureChannels,
+  'channel_ban_only': ?instance.channelBanOnly,
+  'channel_cid': ?instance.channelCid,
+  'delete_messages': ?instance.deleteMessages,
+  'ip_ban': ?instance.ipBan,
+  'reason': ?instance.reason,
+  'shadow': ?instance.shadow,
+  'target_user_id': ?instance.targetUserId,
+  'timeout': ?instance.timeout,
 };

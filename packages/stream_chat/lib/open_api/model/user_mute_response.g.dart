@@ -23,13 +23,13 @@ UserMuteResponse _$UserMuteResponseFromJson(Map<String, dynamic> json) => UserMu
 
 Map<String, dynamic> _$UserMuteResponseToJson(UserMuteResponse instance) => <String, dynamic>{
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'expires': _$JsonConverterToJson<Object, DateTime>(
+  'expires': ?_$JsonConverterToJson<Object, DateTime>(
     instance.expires,
     const StreamDateTimeConverter().toJson,
   ),
-  'target': instance.target?.toJson(),
+  'target': ?instance.target?.toJson(),
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

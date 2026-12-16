@@ -18,8 +18,8 @@ FlagMessageDetailsResponse _$FlagMessageDetailsResponseFromJson(
 Map<String, dynamic> _$FlagMessageDetailsResponseToJson(
   FlagMessageDetailsResponse instance,
 ) => <String, dynamic>{
-  'pin_changed': instance.pinChanged,
-  'should_enrich': instance.shouldEnrich,
-  'skip_push': instance.skipPush,
-  'updated_by_id': instance.updatedById,
+  'pin_changed': ?instance.pinChanged,
+  'should_enrich': ?instance.shouldEnrich,
+  'skip_push': ?instance.skipPush,
+  'updated_by_id': ?instance.updatedById,
 };

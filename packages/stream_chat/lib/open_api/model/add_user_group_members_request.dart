@@ -23,13 +23,13 @@ class AddUserGroupMembersRequest with _$AddUserGroupMembersRequest {
     this.teamId,
   });
 
-  @JsonKey(name: 'as_admin')
+  @JsonKey(name: 'as_admin', includeIfNull: false)
   final bool? asAdmin;
 
   @JsonKey(name: 'member_ids')
   final List<String> memberIds;
 
-  @JsonKey(name: 'team_id')
+  @JsonKey(name: 'team_id', includeIfNull: false)
   final String? teamId;
 
   Map<String, dynamic> toJson() => _$AddUserGroupMembersRequestToJson(this);

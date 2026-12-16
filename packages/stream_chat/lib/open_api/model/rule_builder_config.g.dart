@@ -12,6 +12,6 @@ RuleBuilderConfig _$RuleBuilderConfigFromJson(Map<String, dynamic> json) => Rule
 );
 
 Map<String, dynamic> _$RuleBuilderConfigToJson(RuleBuilderConfig instance) => <String, dynamic>{
-  'async': instance.async,
-  'rules': instance.rules?.map((e) => e.toJson()).toList(),
+  'async': ?instance.async,
+  'rules': ?instance.rules?.map((e) => e.toJson()).toList(),
 };

@@ -23,7 +23,7 @@ class UpdatePollOptionRequest with _$UpdatePollOptionRequest {
     required this.text,
   });
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'id')

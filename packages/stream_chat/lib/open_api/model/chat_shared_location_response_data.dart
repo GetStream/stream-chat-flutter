@@ -41,7 +41,7 @@ class ChatSharedLocationResponseData with _$ChatSharedLocationResponseData {
   final String createdByDeviceId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'end_at')
+  @JsonKey(name: 'end_at', includeIfNull: false)
   final DateTime? endAt;
 
   @JsonKey(name: 'latitude')
@@ -50,7 +50,7 @@ class ChatSharedLocationResponseData with _$ChatSharedLocationResponseData {
   @JsonKey(name: 'longitude')
   final double longitude;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final ChatMessageResponse? message;
 
   @JsonKey(name: 'message_id')

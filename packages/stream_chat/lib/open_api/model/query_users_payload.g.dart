@@ -21,13 +21,13 @@ QueryUsersPayload _$QueryUsersPayloadFromJson(Map<String, dynamic> json) => Quer
 
 Map<String, dynamic> _$QueryUsersPayloadToJson(QueryUsersPayload instance) => <String, dynamic>{
   'filter_conditions': instance.filterConditions,
-  'id_gt': instance.idGt,
-  'id_gte': instance.idGte,
-  'id_lt': instance.idLt,
-  'id_lte': instance.idLte,
-  'include_deactivated_users': instance.includeDeactivatedUsers,
-  'limit': instance.limit,
-  'offset': instance.offset,
-  'presence': instance.presence,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'id_gt': ?instance.idGt,
+  'id_gte': ?instance.idGte,
+  'id_lt': ?instance.idLt,
+  'id_lte': ?instance.idLte,
+  'include_deactivated_users': ?instance.includeDeactivatedUsers,
+  'limit': ?instance.limit,
+  'offset': ?instance.offset,
+  'presence': ?instance.presence,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
 };

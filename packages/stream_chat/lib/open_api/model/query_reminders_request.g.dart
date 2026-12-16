@@ -19,9 +19,9 @@ QueryRemindersRequest _$QueryRemindersRequestFromJson(
 Map<String, dynamic> _$QueryRemindersRequestToJson(
   QueryRemindersRequest instance,
 ) => <String, dynamic>{
-  'filter': instance.filter,
-  'limit': instance.limit,
-  'next': instance.next,
-  'prev': instance.prev,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'filter': ?instance.filter,
+  'limit': ?instance.limit,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
 };

@@ -25,16 +25,16 @@ class AppEventResponse with _$AppEventResponse {
     required this.name,
   });
 
-  @JsonKey(name: 'async_url_enrich_enabled')
+  @JsonKey(name: 'async_url_enrich_enabled', includeIfNull: false)
   final bool? asyncUrlEnrichEnabled;
 
   @JsonKey(name: 'auto_translation_enabled')
   final bool autoTranslationEnabled;
 
-  @JsonKey(name: 'file_upload_config')
+  @JsonKey(name: 'file_upload_config', includeIfNull: false)
   final FileUploadConfig? fileUploadConfig;
 
-  @JsonKey(name: 'image_upload_config')
+  @JsonKey(name: 'image_upload_config', includeIfNull: false)
   final FileUploadConfig? imageUploadConfig;
 
   @JsonKey(name: 'name')

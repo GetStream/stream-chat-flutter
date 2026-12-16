@@ -35,21 +35,21 @@ class ChatReminderResponseData with _$ChatReminderResponseData {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final ChatMessageResponse? message;
 
   @JsonKey(name: 'message_id')
   final String messageId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'remind_at')
+  @JsonKey(name: 'remind_at', includeIfNull: false)
   final DateTime? remindAt;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   @JsonKey(name: 'user_id')

@@ -37,7 +37,7 @@ class UserResponseCommonFields with _$UserResponseCommonFields {
     required this.updatedAt,
   });
 
-  @JsonKey(name: 'avg_response_time')
+  @JsonKey(name: 'avg_response_time', includeIfNull: false)
   final int? avgResponseTime;
 
   @JsonKey(name: 'banned')
@@ -54,27 +54,27 @@ class UserResponseCommonFields with _$UserResponseCommonFields {
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deactivated_at')
+  @JsonKey(name: 'deactivated_at', includeIfNull: false)
   final DateTime? deactivatedAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'image')
+  @JsonKey(name: 'image', includeIfNull: false)
   final String? image;
 
   @JsonKey(name: 'language')
   final String language;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'last_active')
+  @JsonKey(name: 'last_active', includeIfNull: false)
   final DateTime? lastActive;
 
-  @JsonKey(name: 'name')
+  @JsonKey(name: 'name', includeIfNull: false)
   final String? name;
 
   @JsonKey(name: 'online')
@@ -86,7 +86,7 @@ class UserResponseCommonFields with _$UserResponseCommonFields {
   @JsonKey(name: 'teams')
   final List<String> teams;
 
-  @JsonKey(name: 'teams_role')
+  @JsonKey(name: 'teams_role', includeIfNull: false)
   final Map<String, String>? teamsRole;
 
   @StreamDateTimeConverter()

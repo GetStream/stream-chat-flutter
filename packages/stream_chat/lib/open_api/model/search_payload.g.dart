@@ -25,13 +25,13 @@ SearchPayload _$SearchPayloadFromJson(Map<String, dynamic> json) => SearchPayloa
 
 Map<String, dynamic> _$SearchPayloadToJson(SearchPayload instance) => <String, dynamic>{
   'filter_conditions': instance.filterConditions,
-  'force_default_search': instance.forceDefaultSearch,
-  'force_sql_v2_backend': instance.forceSqlV2Backend,
-  'limit': instance.limit,
-  'message_filter_conditions': instance.messageFilterConditions,
-  'message_options': instance.messageOptions?.toJson(),
-  'next': instance.next,
-  'offset': instance.offset,
-  'query': instance.query,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'force_default_search': ?instance.forceDefaultSearch,
+  'force_sql_v2_backend': ?instance.forceSqlV2Backend,
+  'limit': ?instance.limit,
+  'message_filter_conditions': ?instance.messageFilterConditions,
+  'message_options': ?instance.messageOptions?.toJson(),
+  'next': ?instance.next,
+  'offset': ?instance.offset,
+  'query': ?instance.query,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
 };

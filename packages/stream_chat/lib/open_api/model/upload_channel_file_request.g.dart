@@ -15,4 +15,7 @@ UploadChannelFileRequest _$UploadChannelFileRequestFromJson(
 
 Map<String, dynamic> _$UploadChannelFileRequestToJson(
   UploadChannelFileRequest instance,
-) => <String, dynamic>{'file': instance.file, 'user': instance.user?.toJson()};
+) => <String, dynamic>{
+  'file': ?instance.file,
+  'user': ?instance.user?.toJson(),
+};

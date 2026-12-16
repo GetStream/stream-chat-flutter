@@ -45,28 +45,28 @@ Reaction _$ReactionFromJson(Map<String, dynamic> json) => Reaction(
 
 Map<String, dynamic> _$ReactionToJson(Reaction instance) => <String, dynamic>{
   'activity_id': instance.activityId,
-  'children_counts': instance.childrenCounts,
+  'children_counts': ?instance.childrenCounts,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'data': instance.data,
-  'deleted_at': _$JsonConverterToJson<Object, DateTime>(
+  'data': ?instance.data,
+  'deleted_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.deletedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'id': instance.id,
+  'id': ?instance.id,
   'kind': instance.kind,
-  'latest_children': instance.latestChildren?.map(
+  'latest_children': ?instance.latestChildren?.map(
     (k, e) => MapEntry(k, e.map((e) => e.toJson()).toList()),
   ),
-  'moderation': instance.moderation,
-  'own_children': instance.ownChildren?.map(
+  'moderation': ?instance.moderation,
+  'own_children': ?instance.ownChildren?.map(
     (k, e) => MapEntry(k, e.map((e) => e.toJson()).toList()),
   ),
-  'parent': instance.parent,
-  'score': instance.score,
-  'target_feeds': instance.targetFeeds,
-  'target_feeds_extra_data': instance.targetFeedsExtraData,
+  'parent': ?instance.parent,
+  'score': ?instance.score,
+  'target_feeds': ?instance.targetFeeds,
+  'target_feeds_extra_data': ?instance.targetFeedsExtraData,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
   'user_id': instance.userId,
 };
 

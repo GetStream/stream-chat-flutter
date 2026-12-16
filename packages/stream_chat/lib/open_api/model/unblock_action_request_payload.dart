@@ -21,7 +21,7 @@ class UnblockActionRequestPayload with _$UnblockActionRequestPayload {
     this.decisionReason,
   });
 
-  @JsonKey(name: 'decision_reason')
+  @JsonKey(name: 'decision_reason', includeIfNull: false)
   final String? decisionReason;
 
   Map<String, dynamic> toJson() => _$UnblockActionRequestPayloadToJson(this);

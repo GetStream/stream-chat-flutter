@@ -37,22 +37,22 @@ class NotificationThreadMessageNewEvent extends core.WsEvent
   @JsonKey(name: 'channel')
   final ChannelResponse channel;
 
-  @JsonKey(name: 'channel_custom')
+  @JsonKey(name: 'channel_custom', includeIfNull: false)
   final Map<String, Object?>? channelCustom;
 
-  @JsonKey(name: 'channel_id')
+  @JsonKey(name: 'channel_id', includeIfNull: false)
   final String? channelId;
 
-  @JsonKey(name: 'channel_member_count')
+  @JsonKey(name: 'channel_member_count', includeIfNull: false)
   final int? channelMemberCount;
 
-  @JsonKey(name: 'channel_message_count')
+  @JsonKey(name: 'channel_message_count', includeIfNull: false)
   final int? channelMessageCount;
 
-  @JsonKey(name: 'channel_type')
+  @JsonKey(name: 'channel_type', includeIfNull: false)
   final String? channelType;
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -68,30 +68,30 @@ class NotificationThreadMessageNewEvent extends core.WsEvent
   @JsonKey(name: 'message_id')
   final String messageId;
 
-  @JsonKey(name: 'parent_author')
+  @JsonKey(name: 'parent_author', includeIfNull: false)
   final String? parentAuthor;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   @JsonKey(name: 'thread_id')
   final String threadId;
 
-  @JsonKey(name: 'thread_participants')
+  @JsonKey(name: 'thread_participants', includeIfNull: false)
   final List<UserResponseCommonFields>? threadParticipants;
 
   @override
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'unread_thread_messages')
+  @JsonKey(name: 'unread_thread_messages', includeIfNull: false)
   final int? unreadThreadMessages;
 
-  @JsonKey(name: 'unread_threads')
+  @JsonKey(name: 'unread_threads', includeIfNull: false)
   final int? unreadThreads;
 
   @JsonKey(name: 'watcher_count')

@@ -24,12 +24,12 @@ FilterConfigResponse _$FilterConfigResponseFromJson(
 Map<String, dynamic> _$FilterConfigResponseToJson(
   FilterConfigResponse instance,
 ) => <String, dynamic>{
-  'ai_image_labels': instance.aiImageLabels,
-  'ai_image_ocr_labels': instance.aiImageOcrLabels,
-  'ai_image_taxonomy': instance.aiImageTaxonomy,
-  'ai_text_labels': instance.aiTextLabels,
-  'config_keys': instance.configKeys,
-  'filterable_custom_keys': instance.filterableCustomKeys,
+  'ai_image_labels': ?instance.aiImageLabels,
+  'ai_image_ocr_labels': ?instance.aiImageOcrLabels,
+  'ai_image_taxonomy': ?instance.aiImageTaxonomy,
+  'ai_text_labels': ?instance.aiTextLabels,
+  'config_keys': ?instance.configKeys,
+  'filterable_custom_keys': ?instance.filterableCustomKeys,
   'llm_labels': instance.llmLabels,
-  'rule_names': instance.ruleNames,
+  'rule_names': ?instance.ruleNames,
 };

@@ -12,6 +12,6 @@ MuteChannelRequest _$MuteChannelRequestFromJson(Map<String, dynamic> json) => Mu
 );
 
 Map<String, dynamic> _$MuteChannelRequestToJson(MuteChannelRequest instance) => <String, dynamic>{
-  'channel_cids': instance.channelCids,
-  'expiration': instance.expiration,
+  'channel_cids': ?instance.channelCids,
+  'expiration': ?instance.expiration,
 };

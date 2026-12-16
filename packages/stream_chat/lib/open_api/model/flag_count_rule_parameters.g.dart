@@ -12,4 +12,4 @@ FlagCountRuleParameters _$FlagCountRuleParametersFromJson(
 
 Map<String, dynamic> _$FlagCountRuleParametersToJson(
   FlagCountRuleParameters instance,
-) => <String, dynamic>{'threshold': instance.threshold};
+) => <String, dynamic>{'threshold': ?instance.threshold};

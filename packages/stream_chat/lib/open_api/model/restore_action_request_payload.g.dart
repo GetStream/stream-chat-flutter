@@ -16,6 +16,6 @@ RestoreActionRequestPayload _$RestoreActionRequestPayloadFromJson(
 Map<String, dynamic> _$RestoreActionRequestPayloadToJson(
   RestoreActionRequestPayload instance,
 ) => <String, dynamic>{
-  'decision_reason': instance.decisionReason,
-  'reason': instance.reason,
+  'decision_reason': ?instance.decisionReason,
+  'reason': ?instance.reason,
 };

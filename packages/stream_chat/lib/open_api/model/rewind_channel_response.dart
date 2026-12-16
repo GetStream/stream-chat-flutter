@@ -23,7 +23,7 @@ class RewindChannelResponse with _$RewindChannelResponse {
     required this.rewind,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @JsonKey(name: 'duration')

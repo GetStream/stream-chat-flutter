@@ -29,7 +29,7 @@ class QueryMessageMarksResponse with _$QueryMessageMarksResponse {
   @JsonKey(name: 'marks')
   final List<MessageMarkWithUserResponse> marks;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
   Map<String, dynamic> toJson() => _$QueryMessageMarksResponseToJson(this);

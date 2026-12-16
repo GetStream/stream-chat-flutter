@@ -15,7 +15,7 @@ QueryPollsResponse _$QueryPollsResponseFromJson(Map<String, dynamic> json) => Qu
 
 Map<String, dynamic> _$QueryPollsResponseToJson(QueryPollsResponse instance) => <String, dynamic>{
   'duration': instance.duration,
-  'next': instance.next,
+  'next': ?instance.next,
   'polls': instance.polls.map((e) => e.toJson()).toList(),
-  'prev': instance.prev,
+  'prev': ?instance.prev,
 };

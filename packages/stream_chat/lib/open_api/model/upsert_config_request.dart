@@ -41,70 +41,70 @@ class UpsertConfigRequest with _$UpsertConfigRequest {
     this.videoCallRuleConfig,
   });
 
-  @JsonKey(name: 'ai_audio_config')
+  @JsonKey(name: 'ai_audio_config', includeIfNull: false)
   final AIAudioConfigRequest? aiAudioConfig;
 
-  @JsonKey(name: 'ai_image_config')
+  @JsonKey(name: 'ai_image_config', includeIfNull: false)
   final AIImageConfig? aiImageConfig;
 
-  @JsonKey(name: 'ai_text_config')
+  @JsonKey(name: 'ai_text_config', includeIfNull: false)
   final AITextConfig? aiTextConfig;
 
-  @JsonKey(name: 'ai_video_config')
+  @JsonKey(name: 'ai_video_config', includeIfNull: false)
   final AIVideoConfigRequest? aiVideoConfig;
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
   @Deprecated('Ignored: the engine behind this config is removed. An invalid value is still rejected with 400.')
-  @JsonKey(name: 'automod_platform_circumvention_config')
+  @JsonKey(name: 'automod_platform_circumvention_config', includeIfNull: false)
   final AutomodPlatformCircumventionConfig? automodPlatformCircumventionConfig;
 
   @Deprecated('Ignored: the engine behind this config is removed. An invalid value is still rejected with 400.')
-  @JsonKey(name: 'automod_semantic_filters_config')
+  @JsonKey(name: 'automod_semantic_filters_config', includeIfNull: false)
   final AutomodSemanticFiltersConfig? automodSemanticFiltersConfig;
 
   @Deprecated('Ignored: the engine behind this config is removed. An invalid value is still rejected with 400.')
-  @JsonKey(name: 'automod_toxicity_config')
+  @JsonKey(name: 'automod_toxicity_config', includeIfNull: false)
   final AutomodToxicityConfig? automodToxicityConfig;
 
-  @JsonKey(name: 'aws_rekognition_config')
+  @JsonKey(name: 'aws_rekognition_config', includeIfNull: false)
   final AIImageConfig? awsRekognitionConfig;
 
-  @JsonKey(name: 'block_list_config')
+  @JsonKey(name: 'block_list_config', includeIfNull: false)
   final BlockListConfig? blockListConfig;
 
-  @JsonKey(name: 'bodyguard_config')
+  @JsonKey(name: 'bodyguard_config', includeIfNull: false)
   final AITextConfig? bodyguardConfig;
 
-  @JsonKey(name: 'engine')
+  @JsonKey(name: 'engine', includeIfNull: false)
   final ModerationEngineConfigRequest? engine;
 
-  @JsonKey(name: 'flood_config')
+  @JsonKey(name: 'flood_config', includeIfNull: false)
   final FloodConfig? floodConfig;
 
-  @JsonKey(name: 'google_vision_config')
+  @JsonKey(name: 'google_vision_config', includeIfNull: false)
   final GoogleVisionConfig? googleVisionConfig;
 
-  @JsonKey(name: 'intent_config')
+  @JsonKey(name: 'intent_config', includeIfNull: false)
   final IntentConfigRequest? intentConfig;
 
   @JsonKey(name: 'key')
   final String key;
 
-  @JsonKey(name: 'llm_config')
+  @JsonKey(name: 'llm_config', includeIfNull: false)
   final LLMConfig? llmConfig;
 
-  @JsonKey(name: 'rule_builder_config')
+  @JsonKey(name: 'rule_builder_config', includeIfNull: false)
   final RuleBuilderConfig? ruleBuilderConfig;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
-  @JsonKey(name: 'velocity_filter_config')
+  @JsonKey(name: 'velocity_filter_config', includeIfNull: false)
   final VelocityFilterConfig? velocityFilterConfig;
 
-  @JsonKey(name: 'video_call_rule_config')
+  @JsonKey(name: 'video_call_rule_config', includeIfNull: false)
   final VideoCallRuleConfig? videoCallRuleConfig;
 
   Map<String, dynamic> toJson() => _$UpsertConfigRequestToJson(this);

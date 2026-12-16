@@ -12,4 +12,4 @@ CastPollVoteRequest _$CastPollVoteRequestFromJson(Map<String, dynamic> json) => 
 
 Map<String, dynamic> _$CastPollVoteRequestToJson(
   CastPollVoteRequest instance,
-) => <String, dynamic>{'vote': instance.vote?.toJson()};
+) => <String, dynamic>{'vote': ?instance.vote?.toJson()};

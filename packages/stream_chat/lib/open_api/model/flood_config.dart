@@ -23,13 +23,13 @@ class FloodConfig with _$FloodConfig {
     this.similar,
   });
 
-  @JsonKey(name: 'allowlist')
+  @JsonKey(name: 'allowlist', includeIfNull: false)
   final List<String>? allowlist;
 
-  @JsonKey(name: 'identical')
+  @JsonKey(name: 'identical', includeIfNull: false)
   final FloodIdenticalConfig? identical_;
 
-  @JsonKey(name: 'similar')
+  @JsonKey(name: 'similar', includeIfNull: false)
   final FloodSimilarConfig? similar;
 
   Map<String, dynamic> toJson() => _$FloodConfigToJson(this);

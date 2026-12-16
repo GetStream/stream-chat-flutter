@@ -23,7 +23,7 @@ Map<String, dynamic> _$CountReviewQueueResponseToJson(
   CountReviewQueueResponse instance,
 ) => <String, dynamic>{
   'capped': instance.capped,
-  'computed_at': _$JsonConverterToJson<Object, DateTime>(
+  'computed_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.computedAt,
     const StreamDateTimeConverter().toJson,
   ),

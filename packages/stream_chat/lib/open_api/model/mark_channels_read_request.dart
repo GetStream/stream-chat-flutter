@@ -22,10 +22,10 @@ class MarkChannelsReadRequest with _$MarkChannelsReadRequest {
     this.readByChannel,
   });
 
-  @JsonKey(name: 'filter_conditions')
+  @JsonKey(name: 'filter_conditions', includeIfNull: false)
   final Map<String, Object?>? filterConditions;
 
-  @JsonKey(name: 'read_by_channel')
+  @JsonKey(name: 'read_by_channel', includeIfNull: false)
   final Map<String, String>? readByChannel;
 
   Map<String, dynamic> toJson() => _$MarkChannelsReadRequestToJson(this);

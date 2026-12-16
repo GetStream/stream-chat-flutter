@@ -50,94 +50,94 @@ class ChannelResponse with _$ChannelResponse {
     required this.updatedAt,
   });
 
-  @JsonKey(name: 'active_member_count')
+  @JsonKey(name: 'active_member_count', includeIfNull: false)
   final int? activeMemberCount;
 
-  @JsonKey(name: 'auto_translation_enabled')
+  @JsonKey(name: 'auto_translation_enabled', includeIfNull: false)
   final bool? autoTranslationEnabled;
 
-  @JsonKey(name: 'auto_translation_language')
+  @JsonKey(name: 'auto_translation_language', includeIfNull: false)
   final String? autoTranslationLanguage;
 
-  @JsonKey(name: 'blocked')
+  @JsonKey(name: 'blocked', includeIfNull: false)
   final bool? blocked;
 
   @JsonKey(name: 'cid')
   final String cid;
 
-  @JsonKey(name: 'config')
+  @JsonKey(name: 'config', includeIfNull: false)
   final ChannelConfigWithInfo? config;
 
-  @JsonKey(name: 'cooldown')
+  @JsonKey(name: 'cooldown', includeIfNull: false)
   final int? cooldown;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'created_by')
+  @JsonKey(name: 'created_by', includeIfNull: false)
   final UserResponse? createdBy;
 
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
   @JsonKey(name: 'disabled')
   final bool disabled;
 
-  @JsonKey(name: 'filter_tags')
+  @JsonKey(name: 'filter_tags', includeIfNull: false)
   final List<String>? filterTags;
 
-  @JsonKey(name: 'fork')
+  @JsonKey(name: 'fork', includeIfNull: false)
   final ChannelForkSummary? fork;
 
   @JsonKey(name: 'frozen')
   final bool frozen;
 
-  @JsonKey(name: 'hidden')
+  @JsonKey(name: 'hidden', includeIfNull: false)
   final bool? hidden;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'hide_messages_before')
+  @JsonKey(name: 'hide_messages_before', includeIfNull: false)
   final DateTime? hideMessagesBefore;
 
   @JsonKey(name: 'id')
   final String id;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'last_message_at')
+  @JsonKey(name: 'last_message_at', includeIfNull: false)
   final DateTime? lastMessageAt;
 
-  @JsonKey(name: 'member_count')
+  @JsonKey(name: 'member_count', includeIfNull: false)
   final int? memberCount;
 
-  @JsonKey(name: 'members')
+  @JsonKey(name: 'members', includeIfNull: false)
   final List<ChannelMemberResponse>? members;
 
-  @JsonKey(name: 'message_count')
+  @JsonKey(name: 'message_count', includeIfNull: false)
   final int? messageCount;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'mute_expires_at')
+  @JsonKey(name: 'mute_expires_at', includeIfNull: false)
   final DateTime? muteExpiresAt;
 
-  @JsonKey(name: 'muted')
+  @JsonKey(name: 'muted', includeIfNull: false)
   final bool? muted;
 
-  @JsonKey(name: 'own_capabilities')
+  @JsonKey(name: 'own_capabilities', includeIfNull: false)
   final List<ChannelOwnCapability>? ownCapabilities;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'truncated_at')
+  @JsonKey(name: 'truncated_at', includeIfNull: false)
   final DateTime? truncatedAt;
 
-  @JsonKey(name: 'truncated_by')
+  @JsonKey(name: 'truncated_by', includeIfNull: false)
   final UserResponse? truncatedBy;
 
   @JsonKey(name: 'type')

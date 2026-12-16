@@ -36,22 +36,22 @@ class UserGroup with _$UserGroup {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'created_by')
+  @JsonKey(name: 'created_by', includeIfNull: false)
   final String? createdBy;
 
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', includeIfNull: false)
   final String? description;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'members')
+  @JsonKey(name: 'members', includeIfNull: false)
   final List<UserGroupMember>? members;
 
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'team_id')
+  @JsonKey(name: 'team_id', includeIfNull: false)
   final String? teamId;
 
   @StreamDateTimeConverter()

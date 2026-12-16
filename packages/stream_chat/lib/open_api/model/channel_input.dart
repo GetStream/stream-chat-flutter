@@ -33,43 +33,43 @@ class ChannelInput with _$ChannelInput {
     this.truncatedById,
   });
 
-  @JsonKey(name: 'auto_translation_enabled')
+  @JsonKey(name: 'auto_translation_enabled', includeIfNull: false)
   final bool? autoTranslationEnabled;
 
-  @JsonKey(name: 'auto_translation_language')
+  @JsonKey(name: 'auto_translation_language', includeIfNull: false)
   final String? autoTranslationLanguage;
 
-  @JsonKey(name: 'config_overrides')
+  @JsonKey(name: 'config_overrides', includeIfNull: false)
   final ChannelConfigOverrides? configOverrides;
 
-  @JsonKey(name: 'created_by')
+  @JsonKey(name: 'created_by', includeIfNull: false)
   final UserRequest? createdBy;
 
-  @JsonKey(name: 'created_by_id')
+  @JsonKey(name: 'created_by_id', includeIfNull: false)
   final String? createdById;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'disabled')
+  @JsonKey(name: 'disabled', includeIfNull: false)
   final bool? disabled;
 
-  @JsonKey(name: 'filter_tags')
+  @JsonKey(name: 'filter_tags', includeIfNull: false)
   final List<String>? filterTags;
 
-  @JsonKey(name: 'frozen')
+  @JsonKey(name: 'frozen', includeIfNull: false)
   final bool? frozen;
 
-  @JsonKey(name: 'invites')
+  @JsonKey(name: 'invites', includeIfNull: false)
   final List<ChannelMemberRequest>? invites;
 
-  @JsonKey(name: 'members')
+  @JsonKey(name: 'members', includeIfNull: false)
   final List<ChannelMemberRequest>? members;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
-  @JsonKey(name: 'truncated_by_id')
+  @JsonKey(name: 'truncated_by_id', includeIfNull: false)
   final String? truncatedById;
 
   Map<String, dynamic> toJson() => _$ChannelInputToJson(this);

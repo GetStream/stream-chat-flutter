@@ -18,10 +18,10 @@ QueryAppealsRequest _$QueryAppealsRequestFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$QueryAppealsRequestToJson(
   QueryAppealsRequest instance,
 ) => <String, dynamic>{
-  'filter': instance.filter,
-  'include_count': instance.includeCount,
-  'limit': instance.limit,
-  'next': instance.next,
-  'prev': instance.prev,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'filter': ?instance.filter,
+  'include_count': ?instance.includeCount,
+  'limit': ?instance.limit,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
 };

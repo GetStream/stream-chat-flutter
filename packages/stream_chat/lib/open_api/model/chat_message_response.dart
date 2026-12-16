@@ -78,7 +78,7 @@ class ChatMessageResponse with _$ChatMessageResponse {
   @JsonKey(name: 'cid')
   final String cid;
 
-  @JsonKey(name: 'command')
+  @JsonKey(name: 'command', includeIfNull: false)
   final String? command;
 
   @StreamDateTimeConverter()
@@ -89,115 +89,115 @@ class ChatMessageResponse with _$ChatMessageResponse {
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
-  @JsonKey(name: 'deleted_by')
+  @JsonKey(name: 'deleted_by', includeIfNull: false)
   final UserResponse? deletedBy;
 
-  @JsonKey(name: 'deleted_for_me')
+  @JsonKey(name: 'deleted_for_me', includeIfNull: false)
   final bool? deletedForMe;
 
   @JsonKey(name: 'deleted_reply_count')
   final int deletedReplyCount;
 
-  @JsonKey(name: 'draft')
+  @JsonKey(name: 'draft', includeIfNull: false)
   final ChatDraftResponse? draft;
 
   @JsonKey(name: 'html')
   final String html;
 
-  @JsonKey(name: 'i18n')
+  @JsonKey(name: 'i18n', includeIfNull: false)
   final Map<String, String>? i18n;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'image_labels')
+  @JsonKey(name: 'image_labels', includeIfNull: false)
   final Map<String, List<String>>? imageLabels;
 
   @JsonKey(name: 'latest_reactions')
   final List<ChatReactionResponse> latestReactions;
 
-  @JsonKey(name: 'mark_groups')
+  @JsonKey(name: 'mark_groups', includeIfNull: false)
   final Map<String, ChatMarkGroupResponse>? markGroups;
 
-  @JsonKey(name: 'member')
+  @JsonKey(name: 'member', includeIfNull: false)
   final ChannelMemberPartialResponse? member;
 
   @JsonKey(name: 'mentioned_channel')
   final bool mentionedChannel;
 
-  @JsonKey(name: 'mentioned_group_ids')
+  @JsonKey(name: 'mentioned_group_ids', includeIfNull: false)
   final List<String>? mentionedGroupIds;
 
-  @JsonKey(name: 'mentioned_groups')
+  @JsonKey(name: 'mentioned_groups', includeIfNull: false)
   final List<UserGroupResponse>? mentionedGroups;
 
   @JsonKey(name: 'mentioned_here')
   final bool mentionedHere;
 
-  @JsonKey(name: 'mentioned_roles')
+  @JsonKey(name: 'mentioned_roles', includeIfNull: false)
   final List<String>? mentionedRoles;
 
   @JsonKey(name: 'mentioned_users')
   final List<UserResponse> mentionedUsers;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'message_text_updated_at')
+  @JsonKey(name: 'message_text_updated_at', includeIfNull: false)
   final DateTime? messageTextUpdatedAt;
 
-  @JsonKey(name: 'mml')
+  @JsonKey(name: 'mml', includeIfNull: false)
   final String? mml;
 
-  @JsonKey(name: 'moderation')
+  @JsonKey(name: 'moderation', includeIfNull: false)
   final ChatModerationV2Response? moderation;
 
-  @JsonKey(name: 'own_marks')
+  @JsonKey(name: 'own_marks', includeIfNull: false)
   final List<ChatOwnMarkResponse>? ownMarks;
 
   @JsonKey(name: 'own_reactions')
   final List<ChatReactionResponse> ownReactions;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'pin_expires')
+  @JsonKey(name: 'pin_expires', includeIfNull: false)
   final DateTime? pinExpires;
 
   @JsonKey(name: 'pinned')
   final bool pinned;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'pinned_at')
+  @JsonKey(name: 'pinned_at', includeIfNull: false)
   final DateTime? pinnedAt;
 
-  @JsonKey(name: 'pinned_by')
+  @JsonKey(name: 'pinned_by', includeIfNull: false)
   final UserResponse? pinnedBy;
 
-  @JsonKey(name: 'poll')
+  @JsonKey(name: 'poll', includeIfNull: false)
   final PollResponseData? poll;
 
-  @JsonKey(name: 'poll_id')
+  @JsonKey(name: 'poll_id', includeIfNull: false)
   final String? pollId;
 
-  @JsonKey(name: 'quoted_message')
+  @JsonKey(name: 'quoted_message', includeIfNull: false)
   final ChatMessageResponse? quotedMessage;
 
-  @JsonKey(name: 'quoted_message_id')
+  @JsonKey(name: 'quoted_message_id', includeIfNull: false)
   final String? quotedMessageId;
 
   @JsonKey(name: 'reaction_counts')
   final Map<String, int> reactionCounts;
 
-  @JsonKey(name: 'reaction_groups')
+  @JsonKey(name: 'reaction_groups', includeIfNull: false)
   final Map<String, ChatReactionGroupResponse>? reactionGroups;
 
   @JsonKey(name: 'reaction_scores')
   final Map<String, int> reactionScores;
 
-  @JsonKey(name: 'reminder')
+  @JsonKey(name: 'reminder', includeIfNull: false)
   final ChatReminderResponseData? reminder;
 
   @JsonKey(name: 'reply_count')
@@ -209,10 +209,10 @@ class ChatMessageResponse with _$ChatMessageResponse {
   @JsonKey(name: 'shadowed')
   final bool shadowed;
 
-  @JsonKey(name: 'shared_location')
+  @JsonKey(name: 'shared_location', includeIfNull: false)
   final ChatSharedLocationResponseData? sharedLocation;
 
-  @JsonKey(name: 'show_in_channel')
+  @JsonKey(name: 'show_in_channel', includeIfNull: false)
   final bool? showInChannel;
 
   @JsonKey(name: 'silent')
@@ -221,7 +221,7 @@ class ChatMessageResponse with _$ChatMessageResponse {
   @JsonKey(name: 'text')
   final String text;
 
-  @JsonKey(name: 'thread_participants')
+  @JsonKey(name: 'thread_participants', includeIfNull: false)
   final List<UserResponse>? threadParticipants;
 
   @JsonKey(name: 'type')

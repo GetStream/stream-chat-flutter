@@ -19,7 +19,7 @@ Map<String, dynamic> _$AgentReviewSummaryResponseToJson(
   AgentReviewSummaryResponse instance,
 ) => <String, dynamic>{
   'confidence': instance.confidence,
-  'flag_assessment': instance.flagAssessment,
-  'recommended_action': instance.recommendedAction,
+  'flag_assessment': ?instance.flagAssessment,
+  'recommended_action': ?instance.recommendedAction,
   'status': instance.status,
 };

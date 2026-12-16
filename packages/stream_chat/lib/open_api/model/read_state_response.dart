@@ -28,20 +28,20 @@ class ReadStateResponse with _$ReadStateResponse {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'last_delivered_at')
+  @JsonKey(name: 'last_delivered_at', includeIfNull: false)
   final DateTime? lastDeliveredAt;
 
-  @JsonKey(name: 'last_delivered_message_id')
+  @JsonKey(name: 'last_delivered_message_id', includeIfNull: false)
   final String? lastDeliveredMessageId;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'last_read')
   final DateTime lastRead;
 
-  @JsonKey(name: 'last_read_message_id')
+  @JsonKey(name: 'last_read_message_id', includeIfNull: false)
   final String? lastReadMessageId;
 
-  @JsonKey(name: 'soft_unread')
+  @JsonKey(name: 'soft_unread', includeIfNull: false)
   final bool? softUnread;
 
   @JsonKey(name: 'unread_messages')

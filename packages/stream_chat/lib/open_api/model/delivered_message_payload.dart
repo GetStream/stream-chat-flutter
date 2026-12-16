@@ -22,10 +22,10 @@ class DeliveredMessagePayload with _$DeliveredMessagePayload {
     this.id,
   });
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
   Map<String, dynamic> toJson() => _$DeliveredMessagePayloadToJson(this);

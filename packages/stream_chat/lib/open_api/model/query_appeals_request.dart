@@ -26,22 +26,22 @@ class QueryAppealsRequest with _$QueryAppealsRequest {
     this.sort,
   });
 
-  @JsonKey(name: 'filter')
+  @JsonKey(name: 'filter', includeIfNull: false)
   final Map<String, Object?>? filter;
 
-  @JsonKey(name: 'include_count')
+  @JsonKey(name: 'include_count', includeIfNull: false)
   final bool? includeCount;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
   Map<String, dynamic> toJson() => _$QueryAppealsRequestToJson(this);

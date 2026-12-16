@@ -21,13 +21,13 @@ QueryThreadsRequest _$QueryThreadsRequestFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$QueryThreadsRequestToJson(
   QueryThreadsRequest instance,
 ) => <String, dynamic>{
-  'filter': instance.filter,
-  'limit': instance.limit,
-  'member_limit': instance.memberLimit,
-  'next': instance.next,
-  'participant_limit': instance.participantLimit,
-  'prev': instance.prev,
-  'reply_limit': instance.replyLimit,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
-  'watch': instance.watch,
+  'filter': ?instance.filter,
+  'limit': ?instance.limit,
+  'member_limit': ?instance.memberLimit,
+  'next': ?instance.next,
+  'participant_limit': ?instance.participantLimit,
+  'prev': ?instance.prev,
+  'reply_limit': ?instance.replyLimit,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
+  'watch': ?instance.watch,
 };

@@ -29,31 +29,31 @@ class BanActionRequestPayload with _$BanActionRequestPayload {
     this.timeout,
   });
 
-  @JsonKey(name: 'ban_from_future_channels')
+  @JsonKey(name: 'ban_from_future_channels', includeIfNull: false)
   final bool? banFromFutureChannels;
 
-  @JsonKey(name: 'channel_ban_only')
+  @JsonKey(name: 'channel_ban_only', includeIfNull: false)
   final bool? channelBanOnly;
 
-  @JsonKey(name: 'channel_cid')
+  @JsonKey(name: 'channel_cid', includeIfNull: false)
   final String? channelCid;
 
-  @JsonKey(name: 'delete_messages')
+  @JsonKey(name: 'delete_messages', includeIfNull: false)
   final DeleteMessages? deleteMessages;
 
-  @JsonKey(name: 'ip_ban')
+  @JsonKey(name: 'ip_ban', includeIfNull: false)
   final bool? ipBan;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
-  @JsonKey(name: 'shadow')
+  @JsonKey(name: 'shadow', includeIfNull: false)
   final bool? shadow;
 
-  @JsonKey(name: 'target_user_id')
+  @JsonKey(name: 'target_user_id', includeIfNull: false)
   final String? targetUserId;
 
-  @JsonKey(name: 'timeout')
+  @JsonKey(name: 'timeout', includeIfNull: false)
   final int? timeout;
 
   Map<String, dynamic> toJson() => _$BanActionRequestPayloadToJson(this);

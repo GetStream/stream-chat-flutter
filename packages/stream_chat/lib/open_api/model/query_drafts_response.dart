@@ -30,10 +30,10 @@ class QueryDraftsResponse with _$QueryDraftsResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
   Map<String, dynamic> toJson() => _$QueryDraftsResponseToJson(this);

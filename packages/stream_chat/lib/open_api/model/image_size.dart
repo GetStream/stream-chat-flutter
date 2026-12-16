@@ -24,16 +24,16 @@ class ImageSize with _$ImageSize {
     this.width,
   });
 
-  @JsonKey(name: 'crop')
+  @JsonKey(name: 'crop', includeIfNull: false)
   final String? crop;
 
-  @JsonKey(name: 'height')
+  @JsonKey(name: 'height', includeIfNull: false)
   final int? height;
 
-  @JsonKey(name: 'resize')
+  @JsonKey(name: 'resize', includeIfNull: false)
   final String? resize;
 
-  @JsonKey(name: 'width')
+  @JsonKey(name: 'width', includeIfNull: false)
   final int? width;
 
   Map<String, dynamic> toJson() => _$ImageSizeToJson(this);

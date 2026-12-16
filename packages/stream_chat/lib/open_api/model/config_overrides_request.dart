@@ -38,58 +38,58 @@ class ConfigOverridesRequest with _$ConfigOverridesRequest {
     this.voiceTranscription,
   });
 
-  @JsonKey(name: 'auto_translation')
+  @JsonKey(name: 'auto_translation', includeIfNull: false)
   final AutoTranslationConfig? autoTranslation;
 
-  @JsonKey(name: 'blocklist')
+  @JsonKey(name: 'blocklist', includeIfNull: false)
   final String? blocklist;
 
-  @JsonKey(name: 'blocklist_behavior')
+  @JsonKey(name: 'blocklist_behavior', includeIfNull: false)
   final BlocklistBehavior? blocklistBehavior;
 
-  @JsonKey(name: 'chat_preferences')
+  @JsonKey(name: 'chat_preferences', includeIfNull: false)
   final ChatPreferences? chatPreferences;
 
-  @JsonKey(name: 'commands')
+  @JsonKey(name: 'commands', includeIfNull: false)
   final List<String>? commands;
 
-  @JsonKey(name: 'count_messages')
+  @JsonKey(name: 'count_messages', includeIfNull: false)
   final bool? countMessages;
 
-  @JsonKey(name: 'grants')
+  @JsonKey(name: 'grants', includeIfNull: false)
   final Map<String, List<String>>? grants;
 
-  @JsonKey(name: 'max_message_length')
+  @JsonKey(name: 'max_message_length', includeIfNull: false)
   final int? maxMessageLength;
 
-  @JsonKey(name: 'push_level')
+  @JsonKey(name: 'push_level', includeIfNull: false)
   final PushLevel? pushLevel;
 
-  @JsonKey(name: 'quotes')
+  @JsonKey(name: 'quotes', includeIfNull: false)
   final bool? quotes;
 
-  @JsonKey(name: 'reactions')
+  @JsonKey(name: 'reactions', includeIfNull: false)
   final bool? reactions;
 
-  @JsonKey(name: 'replies')
+  @JsonKey(name: 'replies', includeIfNull: false)
   final bool? replies;
 
-  @JsonKey(name: 'shared_locations')
+  @JsonKey(name: 'shared_locations', includeIfNull: false)
   final bool? sharedLocations;
 
-  @JsonKey(name: 'typing_events')
+  @JsonKey(name: 'typing_events', includeIfNull: false)
   final bool? typingEvents;
 
-  @JsonKey(name: 'uploads')
+  @JsonKey(name: 'uploads', includeIfNull: false)
   final bool? uploads;
 
-  @JsonKey(name: 'url_enrichment')
+  @JsonKey(name: 'url_enrichment', includeIfNull: false)
   final bool? urlEnrichment;
 
-  @JsonKey(name: 'user_message_reminders')
+  @JsonKey(name: 'user_message_reminders', includeIfNull: false)
   final bool? userMessageReminders;
 
-  @JsonKey(name: 'voice_transcription')
+  @JsonKey(name: 'voice_transcription', includeIfNull: false)
   final bool? voiceTranscription;
 
   Map<String, dynamic> toJson() => _$ConfigOverridesRequestToJson(this);

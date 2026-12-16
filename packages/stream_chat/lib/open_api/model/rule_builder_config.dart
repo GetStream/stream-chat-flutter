@@ -22,10 +22,10 @@ class RuleBuilderConfig with _$RuleBuilderConfig {
     this.rules,
   });
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
-  @JsonKey(name: 'rules')
+  @JsonKey(name: 'rules', includeIfNull: false)
   final List<RuleBuilderRule>? rules;
 
   Map<String, dynamic> toJson() => _$RuleBuilderConfigToJson(this);

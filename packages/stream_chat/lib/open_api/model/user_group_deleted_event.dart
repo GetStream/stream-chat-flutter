@@ -26,17 +26,17 @@ class UserGroupDeletedEvent extends core.WsEvent with _$UserGroupDeletedEvent im
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponseCommonFields? user;
 
-  @JsonKey(name: 'user_group')
+  @JsonKey(name: 'user_group', includeIfNull: false)
   final UserGroup? userGroup;
 
   @override

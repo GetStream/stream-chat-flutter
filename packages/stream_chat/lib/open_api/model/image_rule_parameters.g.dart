@@ -16,8 +16,8 @@ ImageRuleParameters _$ImageRuleParametersFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$ImageRuleParametersToJson(
   ImageRuleParameters instance,
 ) => <String, dynamic>{
-  'harm_labels': instance.harmLabels,
-  'min_confidence': instance.minConfidence,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'harm_labels': ?instance.harmLabels,
+  'min_confidence': ?instance.minConfidence,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

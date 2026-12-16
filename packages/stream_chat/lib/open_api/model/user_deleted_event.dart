@@ -49,7 +49,7 @@ class UserDeletedEvent extends core.WsEvent with _$UserDeletedEvent implements W
   final bool markMessagesDeleted;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

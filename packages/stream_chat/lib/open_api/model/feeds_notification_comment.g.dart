@@ -21,9 +21,9 @@ FeedsNotificationComment _$FeedsNotificationCommentFromJson(
 Map<String, dynamic> _$FeedsNotificationCommentToJson(
   FeedsNotificationComment instance,
 ) => <String, dynamic>{
-  'attachments': instance.attachments?.map((e) => e.toJson()).toList(),
+  'attachments': ?instance.attachments?.map((e) => e.toJson()).toList(),
   'comment': instance.comment,
   'id': instance.id,
-  'parent_id': instance.parentId,
+  'parent_id': ?instance.parentId,
   'user_id': instance.userId,
 };

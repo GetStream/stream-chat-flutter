@@ -26,7 +26,7 @@ class ForkChannelRequest with _$ForkChannelRequest {
   @JsonKey(name: 'channel')
   final ForkChannelTarget channel;
 
-  @JsonKey(name: 'exclude_attachments')
+  @JsonKey(name: 'exclude_attachments', includeIfNull: false)
   final bool? excludeAttachments;
 
   @JsonKey(name: 'message_id')

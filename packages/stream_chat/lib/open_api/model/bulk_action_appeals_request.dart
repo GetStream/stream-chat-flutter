@@ -41,20 +41,20 @@ class BulkActionAppealsRequest with _$BulkActionAppealsRequest {
   @JsonKey(name: 'appeal_ids')
   final List<String> appealIds;
 
-  @JsonKey(name: 'mark_reviewed')
+  @JsonKey(name: 'mark_reviewed', includeIfNull: false)
   final MarkReviewedRequestPayload? markReviewed;
 
-  @JsonKey(name: 'reject_appeal')
+  @JsonKey(name: 'reject_appeal', includeIfNull: false)
   final RejectAppealRequestPayload? rejectAppeal;
 
-  @JsonKey(name: 'restore')
+  @JsonKey(name: 'restore', includeIfNull: false)
   final RestoreActionRequestPayload? restore;
 
-  @JsonKey(name: 'unban')
+  @JsonKey(name: 'unban', includeIfNull: false)
   final UnbanActionRequestPayload? unban;
 
   @Deprecated('Use restore instead, which now also reverses a block or shadow block.')
-  @JsonKey(name: 'unblock')
+  @JsonKey(name: 'unblock', includeIfNull: false)
   final UnblockActionRequestPayload? unblock;
 
   Map<String, dynamic> toJson() => _$BulkActionAppealsRequestToJson(this);

@@ -23,10 +23,10 @@ class FlagDetailsResponse with _$FlagDetailsResponse {
     required this.originalText,
   });
 
-  @JsonKey(name: 'automod')
+  @JsonKey(name: 'automod', includeIfNull: false)
   final AutomodDetailsResponse? automod;
 
-  @JsonKey(name: 'extra')
+  @JsonKey(name: 'extra', includeIfNull: false)
   final Map<String, Object?>? extra;
 
   @JsonKey(name: 'original_text')

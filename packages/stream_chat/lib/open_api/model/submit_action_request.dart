@@ -77,77 +77,77 @@ class SubmitActionRequest with _$SubmitActionRequest {
   @JsonKey(name: 'action_type')
   final SubmitActionRequestActionType actionType;
 
-  @JsonKey(name: 'agent_recommendation')
+  @JsonKey(name: 'agent_recommendation', includeIfNull: false)
   final AgentRecommendationPayload? agentRecommendation;
 
-  @JsonKey(name: 'appeal_id')
+  @JsonKey(name: 'appeal_id', includeIfNull: false)
   final String? appealId;
 
-  @JsonKey(name: 'ban')
+  @JsonKey(name: 'ban', includeIfNull: false)
   final BanActionRequestPayload? ban;
 
-  @JsonKey(name: 'block')
+  @JsonKey(name: 'block', includeIfNull: false)
   final BlockActionRequestPayload? block;
 
-  @JsonKey(name: 'bypass')
+  @JsonKey(name: 'bypass', includeIfNull: false)
   final BypassActionRequest? bypass;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final CustomActionRequestPayload? custom;
 
-  @JsonKey(name: 'delete_activity')
+  @JsonKey(name: 'delete_activity', includeIfNull: false)
   final DeleteActivityRequestPayload? deleteActivity;
 
-  @JsonKey(name: 'delete_comment')
+  @JsonKey(name: 'delete_comment', includeIfNull: false)
   final DeleteCommentRequestPayload? deleteComment;
 
-  @JsonKey(name: 'delete_message')
+  @JsonKey(name: 'delete_message', includeIfNull: false)
   final DeleteMessageRequestPayload? deleteMessage;
 
-  @JsonKey(name: 'delete_poll')
+  @JsonKey(name: 'delete_poll', includeIfNull: false)
   final DeletePollRequestPayload? deletePoll;
 
-  @JsonKey(name: 'delete_poll_answer')
+  @JsonKey(name: 'delete_poll_answer', includeIfNull: false)
   final DeletePollAnswerRequestPayload? deletePollAnswer;
 
-  @JsonKey(name: 'delete_poll_option')
+  @JsonKey(name: 'delete_poll_option', includeIfNull: false)
   final DeletePollOptionRequestPayload? deletePollOption;
 
-  @JsonKey(name: 'delete_reaction')
+  @JsonKey(name: 'delete_reaction', includeIfNull: false)
   final DeleteReactionRequestPayload? deleteReaction;
 
-  @JsonKey(name: 'delete_user')
+  @JsonKey(name: 'delete_user', includeIfNull: false)
   final DeleteUserRequestPayload? deleteUser;
 
-  @JsonKey(name: 'delete_user_messages')
+  @JsonKey(name: 'delete_user_messages', includeIfNull: false)
   final DeleteUserMessagesRequestPayload? deleteUserMessages;
 
-  @JsonKey(name: 'escalate')
+  @JsonKey(name: 'escalate', includeIfNull: false)
   final EscalatePayload? escalate;
 
-  @JsonKey(name: 'flag')
+  @JsonKey(name: 'flag', includeIfNull: false)
   final FlagRequest? flag;
 
-  @JsonKey(name: 'item_id')
+  @JsonKey(name: 'item_id', includeIfNull: false)
   final String? itemId;
 
-  @JsonKey(name: 'mark_reviewed')
+  @JsonKey(name: 'mark_reviewed', includeIfNull: false)
   final MarkReviewedRequestPayload? markReviewed;
 
-  @JsonKey(name: 'reject_appeal')
+  @JsonKey(name: 'reject_appeal', includeIfNull: false)
   final RejectAppealRequestPayload? rejectAppeal;
 
-  @JsonKey(name: 'restore')
+  @JsonKey(name: 'restore', includeIfNull: false)
   final RestoreActionRequestPayload? restore;
 
-  @JsonKey(name: 'shadow_block')
+  @JsonKey(name: 'shadow_block', includeIfNull: false)
   final ShadowBlockActionRequestPayload? shadowBlock;
 
-  @JsonKey(name: 'unban')
+  @JsonKey(name: 'unban', includeIfNull: false)
   final UnbanActionRequestPayload? unban;
 
   @Deprecated('Use restore instead, which now also reverses a block or shadow block.')
-  @JsonKey(name: 'unblock')
+  @JsonKey(name: 'unblock', includeIfNull: false)
   final UnblockActionRequestPayload? unblock;
 
   Map<String, dynamic> toJson() => _$SubmitActionRequestToJson(this);

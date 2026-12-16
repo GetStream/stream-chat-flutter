@@ -25,7 +25,7 @@ class MarkReadResponse with _$MarkReadResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'event')
+  @JsonKey(name: 'event', includeIfNull: false)
   final MarkReadResponseEvent? event;
 
   Map<String, dynamic> toJson() => _$MarkReadResponseToJson(this);

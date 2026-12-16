@@ -30,20 +30,20 @@ MarkReadResponseEvent _$MarkReadResponseEventFromJson(
 Map<String, dynamic> _$MarkReadResponseEventToJson(
   MarkReadResponseEvent instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'channel_id': instance.channelId,
-  'channel_last_message_at': _$JsonConverterToJson<Object, DateTime>(
+  'channel_last_message_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.channelLastMessageAt,
     const StreamDateTimeConverter().toJson,
   ),
   'channel_type': instance.channelType,
   'cid': instance.cid,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'last_read_message_id': instance.lastReadMessageId,
-  'team': instance.team,
-  'thread': instance.thread?.toJson(),
+  'last_read_message_id': ?instance.lastReadMessageId,
+  'team': ?instance.team,
+  'thread': ?instance.thread?.toJson(),
   'type': instance.type,
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

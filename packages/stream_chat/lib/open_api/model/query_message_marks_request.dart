@@ -23,13 +23,13 @@ class QueryMessageMarksRequest with _$QueryMessageMarksRequest {
     this.next,
   });
 
-  @JsonKey(name: 'filter')
+  @JsonKey(name: 'filter', includeIfNull: false)
   final QueryMessageMarksFilter? filter;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
   Map<String, dynamic> toJson() => _$QueryMessageMarksRequestToJson(this);

@@ -23,13 +23,13 @@ class PollOptionRequest with _$PollOptionRequest {
     this.text,
   });
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'text')
+  @JsonKey(name: 'text', includeIfNull: false)
   final String? text;
 
   Map<String, dynamic> toJson() => _$PollOptionRequestToJson(this);

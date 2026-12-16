@@ -22,10 +22,10 @@ class RestoreActionRequestPayload with _$RestoreActionRequestPayload {
     this.reason,
   });
 
-  @JsonKey(name: 'decision_reason')
+  @JsonKey(name: 'decision_reason', includeIfNull: false)
   final String? decisionReason;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   Map<String, dynamic> toJson() => _$RestoreActionRequestPayloadToJson(this);

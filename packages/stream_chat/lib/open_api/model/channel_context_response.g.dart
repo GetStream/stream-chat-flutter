@@ -19,7 +19,7 @@ Map<String, dynamic> _$ChannelContextResponseToJson(
   ChannelContextResponse instance,
 ) => <String, dynamic>{
   'cid': instance.cid,
-  'created_by': instance.createdBy?.toJson(),
+  'created_by': ?instance.createdBy?.toJson(),
   'id': instance.id,
   'type': instance.type,
 };

@@ -15,4 +15,4 @@ UpdateMemberPartialRequest _$UpdateMemberPartialRequestFromJson(
 
 Map<String, dynamic> _$UpdateMemberPartialRequestToJson(
   UpdateMemberPartialRequest instance,
-) => <String, dynamic>{'set': instance.set, 'unset': instance.unset};
+) => <String, dynamic>{'set': ?instance.set, 'unset': ?instance.unset};

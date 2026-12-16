@@ -12,6 +12,6 @@ GetConfigResponse _$GetConfigResponseFromJson(Map<String, dynamic> json) => GetC
 );
 
 Map<String, dynamic> _$GetConfigResponseToJson(GetConfigResponse instance) => <String, dynamic>{
-  'config': instance.config?.toJson(),
+  'config': ?instance.config?.toJson(),
   'duration': instance.duration,
 };

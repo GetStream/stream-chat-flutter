@@ -20,6 +20,6 @@ Map<String, dynamic> _$SaveConfigVersionResponseToJson(
   SaveConfigVersionResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'published_version': instance.publishedVersion,
+  'published_version': ?instance.publishedVersion,
   'version': instance.version.toJson(),
 };

@@ -31,7 +31,7 @@ class ModerationActionConfigResponse with _$ModerationActionConfigResponse {
   @JsonKey(name: 'action')
   final String action;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'description')
@@ -43,13 +43,13 @@ class ModerationActionConfigResponse with _$ModerationActionConfigResponse {
   @JsonKey(name: 'icon')
   final String icon;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
   @JsonKey(name: 'order')
   final int order;
 
-  @JsonKey(name: 'queue_type')
+  @JsonKey(name: 'queue_type', includeIfNull: false)
   final String? queueType;
 
   Map<String, dynamic> toJson() => _$ModerationActionConfigResponseToJson(this);

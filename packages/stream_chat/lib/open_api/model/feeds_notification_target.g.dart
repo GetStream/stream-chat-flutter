@@ -33,13 +33,13 @@ FeedsNotificationTarget _$FeedsNotificationTargetFromJson(
 Map<String, dynamic> _$FeedsNotificationTargetToJson(
   FeedsNotificationTarget instance,
 ) => <String, dynamic>{
-  'attachments': instance.attachments?.map((e) => e.toJson()).toList(),
-  'comment': instance.comment?.toJson(),
-  'custom': instance.custom,
+  'attachments': ?instance.attachments?.map((e) => e.toJson()).toList(),
+  'comment': ?instance.comment?.toJson(),
+  'custom': ?instance.custom,
   'id': instance.id,
-  'name': instance.name,
-  'parent_activity': instance.parentActivity?.toJson(),
-  'text': instance.text,
-  'type': instance.type,
-  'user_id': instance.userId,
+  'name': ?instance.name,
+  'parent_activity': ?instance.parentActivity?.toJson(),
+  'text': ?instance.text,
+  'type': ?instance.type,
+  'user_id': ?instance.userId,
 };

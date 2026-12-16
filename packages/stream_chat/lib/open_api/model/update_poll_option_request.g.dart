@@ -17,7 +17,7 @@ UpdatePollOptionRequest _$UpdatePollOptionRequestFromJson(
 Map<String, dynamic> _$UpdatePollOptionRequestToJson(
   UpdatePollOptionRequest instance,
 ) => <String, dynamic>{
-  'custom': instance.custom,
+  'custom': ?instance.custom,
   'id': instance.id,
   'text': instance.text,
 };

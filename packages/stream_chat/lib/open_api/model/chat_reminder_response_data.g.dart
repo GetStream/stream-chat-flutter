@@ -31,14 +31,14 @@ Map<String, dynamic> _$ChatReminderResponseDataToJson(
 ) => <String, dynamic>{
   'channel_cid': instance.channelCid,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'message': instance.message?.toJson(),
+  'message': ?instance.message?.toJson(),
   'message_id': instance.messageId,
-  'remind_at': _$JsonConverterToJson<Object, DateTime>(
+  'remind_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.remindAt,
     const StreamDateTimeConverter().toJson,
   ),
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
   'user_id': instance.userId,
 };
 

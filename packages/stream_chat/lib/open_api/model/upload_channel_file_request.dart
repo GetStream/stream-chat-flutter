@@ -22,10 +22,10 @@ class UploadChannelFileRequest with _$UploadChannelFileRequest {
     this.user,
   });
 
-  @JsonKey(name: 'file')
+  @JsonKey(name: 'file', includeIfNull: false)
   final String? file;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final OnlyUserID? user;
 
   Map<String, dynamic> toJson() => _$UploadChannelFileRequestToJson(this);

@@ -22,16 +22,16 @@ BanResponse _$BanResponseFromJson(Map<String, dynamic> json) => BanResponse(
 );
 
 Map<String, dynamic> _$BanResponseToJson(BanResponse instance) => <String, dynamic>{
-  'banned_by': instance.bannedBy?.toJson(),
-  'channel': instance.channel?.toJson(),
+  'banned_by': ?instance.bannedBy?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'expires': _$JsonConverterToJson<Object, DateTime>(
+  'expires': ?_$JsonConverterToJson<Object, DateTime>(
     instance.expires,
     const StreamDateTimeConverter().toJson,
   ),
-  'reason': instance.reason,
-  'shadow': instance.shadow,
-  'user': instance.user?.toJson(),
+  'reason': ?instance.reason,
+  'shadow': ?instance.shadow,
+  'user': ?instance.user?.toJson(),
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

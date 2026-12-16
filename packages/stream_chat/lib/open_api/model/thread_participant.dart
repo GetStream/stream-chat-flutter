@@ -44,20 +44,20 @@ class ThreadParticipant with _$ThreadParticipant {
   final DateTime lastReadAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'last_thread_message_at')
+  @JsonKey(name: 'last_thread_message_at', includeIfNull: false)
   final DateTime? lastThreadMessageAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'left_thread_at')
+  @JsonKey(name: 'left_thread_at', includeIfNull: false)
   final DateTime? leftThreadAt;
 
-  @JsonKey(name: 'thread_id')
+  @JsonKey(name: 'thread_id', includeIfNull: false)
   final String? threadId;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
-  @JsonKey(name: 'user_id')
+  @JsonKey(name: 'user_id', includeIfNull: false)
   final String? userId;
 
   Map<String, dynamic> toJson() => _$ThreadParticipantToJson(this);

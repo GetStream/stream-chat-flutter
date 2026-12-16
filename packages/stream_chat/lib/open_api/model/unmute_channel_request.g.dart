@@ -16,6 +16,6 @@ UnmuteChannelRequest _$UnmuteChannelRequestFromJson(
 Map<String, dynamic> _$UnmuteChannelRequestToJson(
   UnmuteChannelRequest instance,
 ) => <String, dynamic>{
-  'channel_cids': instance.channelCids,
-  'expiration': instance.expiration,
+  'channel_cids': ?instance.channelCids,
+  'expiration': ?instance.expiration,
 };

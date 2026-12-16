@@ -12,4 +12,4 @@ ShadowBlockActionRequestPayload _$ShadowBlockActionRequestPayloadFromJson(
 
 Map<String, dynamic> _$ShadowBlockActionRequestPayloadToJson(
   ShadowBlockActionRequestPayload instance,
-) => <String, dynamic>{'reason': instance.reason};
+) => <String, dynamic>{'reason': ?instance.reason};

@@ -18,8 +18,8 @@ ChannelMemberRequest _$ChannelMemberRequestFromJson(
 Map<String, dynamic> _$ChannelMemberRequestToJson(
   ChannelMemberRequest instance,
 ) => <String, dynamic>{
-  'channel_role': instance.channelRole,
-  'custom': instance.custom,
-  'user': instance.user?.toJson(),
-  'user_id': instance.userId,
+  'channel_role': ?instance.channelRole,
+  'custom': ?instance.custom,
+  'user': ?instance.user?.toJson(),
+  'user_id': ?instance.userId,
 };

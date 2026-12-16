@@ -25,7 +25,7 @@ class CreateDeviceRequest with _$CreateDeviceRequest {
     this.voipToken,
   });
 
-  @JsonKey(name: 'hardware_id')
+  @JsonKey(name: 'hardware_id', includeIfNull: false)
   final String? hardwareId;
 
   @JsonKey(name: 'id')
@@ -34,10 +34,10 @@ class CreateDeviceRequest with _$CreateDeviceRequest {
   @JsonKey(name: 'push_provider')
   final PushProviderName pushProvider;
 
-  @JsonKey(name: 'push_provider_name')
+  @JsonKey(name: 'push_provider_name', includeIfNull: false)
   final String? pushProviderName;
 
-  @JsonKey(name: 'voip_token')
+  @JsonKey(name: 'voip_token', includeIfNull: false)
   final bool? voipToken;
 
   Map<String, dynamic> toJson() => _$CreateDeviceRequestToJson(this);

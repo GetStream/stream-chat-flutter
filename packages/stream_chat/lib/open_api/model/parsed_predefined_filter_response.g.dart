@@ -19,5 +19,5 @@ Map<String, dynamic> _$ParsedPredefinedFilterResponseToJson(
 ) => <String, dynamic>{
   'filter': instance.filter,
   'name': instance.name,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
 };

@@ -22,8 +22,8 @@ AttachmentTranscriptResponse _$AttachmentTranscriptResponseFromJson(
 Map<String, dynamic> _$AttachmentTranscriptResponseToJson(
   AttachmentTranscriptResponse instance,
 ) => <String, dynamic>{
-  'error': instance.error,
-  'languages': instance.languages?.map((e) => e.toJson()).toList(),
-  'status': instance.status,
-  'text': instance.text,
+  'error': ?instance.error,
+  'languages': ?instance.languages?.map((e) => e.toJson()).toList(),
+  'status': ?instance.status,
+  'text': ?instance.text,
 };

@@ -17,7 +17,7 @@ CallCustomPropertyParameters _$CallCustomPropertyParametersFromJson(
 Map<String, dynamic> _$CallCustomPropertyParametersToJson(
   CallCustomPropertyParameters instance,
 ) => <String, dynamic>{
-  'expected_value': instance.expectedValue,
-  'operator': instance.operator,
-  'property_key': instance.propertyKey,
+  'expected_value': ?instance.expectedValue,
+  'operator': ?instance.operator,
+  'property_key': ?instance.propertyKey,
 };

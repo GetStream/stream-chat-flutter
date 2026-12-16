@@ -39,25 +39,25 @@ class NotificationMarkUnreadEvent extends core.WsEvent
     this.user,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
-  @JsonKey(name: 'channel_custom')
+  @JsonKey(name: 'channel_custom', includeIfNull: false)
   final Map<String, Object?>? channelCustom;
 
-  @JsonKey(name: 'channel_id')
+  @JsonKey(name: 'channel_id', includeIfNull: false)
   final String? channelId;
 
-  @JsonKey(name: 'channel_member_count')
+  @JsonKey(name: 'channel_member_count', includeIfNull: false)
   final int? channelMemberCount;
 
-  @JsonKey(name: 'channel_message_count')
+  @JsonKey(name: 'channel_message_count', includeIfNull: false)
   final int? channelMessageCount;
 
-  @JsonKey(name: 'channel_type')
+  @JsonKey(name: 'channel_type', includeIfNull: false)
   final String? channelType;
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -67,55 +67,55 @@ class NotificationMarkUnreadEvent extends core.WsEvent
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
-  @JsonKey(name: 'first_unread_message_id')
+  @JsonKey(name: 'first_unread_message_id', includeIfNull: false)
   final String? firstUnreadMessageId;
 
-  @JsonKey(name: 'grouped_unread_channels')
+  @JsonKey(name: 'grouped_unread_channels', includeIfNull: false)
   final Map<String, int>? groupedUnreadChannels;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'last_read_at')
+  @JsonKey(name: 'last_read_at', includeIfNull: false)
   final DateTime? lastReadAt;
 
-  @JsonKey(name: 'last_read_message_id')
+  @JsonKey(name: 'last_read_message_id', includeIfNull: false)
   final String? lastReadMessageId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
-  @JsonKey(name: 'soft_unread')
+  @JsonKey(name: 'soft_unread', includeIfNull: false)
   final bool? softUnread;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
-  @JsonKey(name: 'thread_id')
+  @JsonKey(name: 'thread_id', includeIfNull: false)
   final String? threadId;
 
-  @JsonKey(name: 'total_unread_count')
+  @JsonKey(name: 'total_unread_count', includeIfNull: false)
   final int? totalUnreadCount;
 
   @override
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'unread_channels')
+  @JsonKey(name: 'unread_channels', includeIfNull: false)
   final int? unreadChannels;
 
-  @JsonKey(name: 'unread_count')
+  @JsonKey(name: 'unread_count', includeIfNull: false)
   final int? unreadCount;
 
-  @JsonKey(name: 'unread_messages')
+  @JsonKey(name: 'unread_messages', includeIfNull: false)
   final int? unreadMessages;
 
-  @JsonKey(name: 'unread_thread_messages')
+  @JsonKey(name: 'unread_thread_messages', includeIfNull: false)
   final int? unreadThreadMessages;
 
-  @JsonKey(name: 'unread_threads')
+  @JsonKey(name: 'unread_threads', includeIfNull: false)
   final int? unreadThreads;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponseCommonFields? user;
 
   @override

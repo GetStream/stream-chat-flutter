@@ -30,14 +30,14 @@ class FeedsReactionResponse with _$FeedsReactionResponse {
   @JsonKey(name: 'activity_id')
   final String activityId;
 
-  @JsonKey(name: 'comment_id')
+  @JsonKey(name: 'comment_id', includeIfNull: false)
   final String? commentId;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'type')

@@ -37,56 +37,56 @@ class ChannelStateResponseFields with _$ChannelStateResponseFields {
     this.watchers,
   });
 
-  @JsonKey(name: 'active_live_locations')
+  @JsonKey(name: 'active_live_locations', includeIfNull: false)
   final List<SharedLocationResponseData>? activeLiveLocations;
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
-  @JsonKey(name: 'cooldown_remaining_ms')
+  @JsonKey(name: 'cooldown_remaining_ms', includeIfNull: false)
   final int? cooldownRemainingMs;
 
-  @JsonKey(name: 'draft')
+  @JsonKey(name: 'draft', includeIfNull: false)
   final DraftResponse? draft;
 
-  @JsonKey(name: 'hidden')
+  @JsonKey(name: 'hidden', includeIfNull: false)
   final bool? hidden;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'hide_messages_before')
+  @JsonKey(name: 'hide_messages_before', includeIfNull: false)
   final DateTime? hideMessagesBefore;
 
   @JsonKey(name: 'members')
   final List<ChannelMemberResponse> members;
 
-  @JsonKey(name: 'membership')
+  @JsonKey(name: 'membership', includeIfNull: false)
   final ChannelMemberResponse? membership;
 
   @JsonKey(name: 'messages')
   final List<MessageResponse> messages;
 
-  @JsonKey(name: 'pending_messages')
+  @JsonKey(name: 'pending_messages', includeIfNull: false)
   final List<PendingMessageResponse>? pendingMessages;
 
   @JsonKey(name: 'pinned_messages')
   final List<MessageResponse> pinnedMessages;
 
-  @JsonKey(name: 'push_preferences')
+  @JsonKey(name: 'push_preferences', includeIfNull: false)
   final ChannelPushPreferencesResponse? pushPreferences;
 
-  @JsonKey(name: 'read')
+  @JsonKey(name: 'read', includeIfNull: false)
   final List<ReadStateResponse>? read;
 
-  @JsonKey(name: 'scheduled_messages')
+  @JsonKey(name: 'scheduled_messages', includeIfNull: false)
   final List<ScheduledMessageResponse>? scheduledMessages;
 
   @JsonKey(name: 'threads')
   final List<ThreadStateResponse> threads;
 
-  @JsonKey(name: 'watcher_count')
+  @JsonKey(name: 'watcher_count', includeIfNull: false)
   final int? watcherCount;
 
-  @JsonKey(name: 'watchers')
+  @JsonKey(name: 'watchers', includeIfNull: false)
   final List<UserResponse>? watchers;
 
   Map<String, dynamic> toJson() => _$ChannelStateResponseFieldsToJson(this);

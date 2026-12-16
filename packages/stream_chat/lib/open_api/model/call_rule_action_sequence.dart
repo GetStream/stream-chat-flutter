@@ -23,13 +23,13 @@ class CallRuleActionSequence with _$CallRuleActionSequence {
     this.violationNumber,
   });
 
-  @JsonKey(name: 'actions')
+  @JsonKey(name: 'actions', includeIfNull: false)
   final List<String>? actions;
 
-  @JsonKey(name: 'call_options')
+  @JsonKey(name: 'call_options', includeIfNull: false)
   final CallActionOptions? callOptions;
 
-  @JsonKey(name: 'violation_number')
+  @JsonKey(name: 'violation_number', includeIfNull: false)
   final int? violationNumber;
 
   Map<String, dynamic> toJson() => _$CallRuleActionSequenceToJson(this);

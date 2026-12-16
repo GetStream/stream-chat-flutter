@@ -19,8 +19,8 @@ UpdateScheduledMessageRequest _$UpdateScheduledMessageRequestFromJson(
 Map<String, dynamic> _$UpdateScheduledMessageRequestToJson(
   UpdateScheduledMessageRequest instance,
 ) => <String, dynamic>{
-  'message': instance.message?.toJson(),
-  'scheduled_at': _$JsonConverterToJson<Object, DateTime>(
+  'message': ?instance.message?.toJson(),
+  'scheduled_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.scheduledAt,
     const StreamDateTimeConverter().toJson,
   ),
