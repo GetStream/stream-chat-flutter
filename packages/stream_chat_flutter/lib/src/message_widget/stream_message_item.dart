@@ -1062,7 +1062,8 @@ class DefaultStreamMessageItem extends StatelessWidget {
   ) {
     if (channel.isMessageEditWindowExpired(message)) {
       final text = context.translations.editMessageWindowExpiredText;
-      return _showWindowExpired(context, text);
+      _showSnackbar(context, text);
+      return;
     }
 
     props.onEditMessageTap?.call(message);
@@ -1077,7 +1078,7 @@ class DefaultStreamMessageItem extends StatelessWidget {
   ) async {
     if (channel.isMessageDeleteWindowExpired(message)) {
       final text = context.translations.deleteMessageWindowExpiredText;
-      _showWindowExpired(context, text);
+      _showSnackbar(context, text);
       return null;
     }
 
@@ -1097,10 +1098,14 @@ class DefaultStreamMessageItem extends StatelessWidget {
     return channel.deleteMessage(message);
   }
 
-  // Tells the user why an edit or delete they picked didn't start.
-  void _showWindowExpired(BuildContext context, String text) {
+  // Shows text as a snackbar, replacing the one on screen.
+  void _showSnackbar(
+    BuildContext context,
+    String text, {
+    StreamSnackbarVariant variant = .neutral,
+  }) {
     final messenger = StreamSnackbarMessenger.maybeOf(context);
-    messenger?.show(StreamSnackbar(message: Text(text)));
+    messenger?.show(StreamSnackbar(message: Text(text), variant: variant));
   }
 
   // Shows a confirmation dialog before flagging the message.

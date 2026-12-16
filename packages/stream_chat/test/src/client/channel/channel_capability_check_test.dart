@@ -478,17 +478,24 @@ void main() {
         expect(deleteExpired(channel, message), isFalse);
       });
 
-      test('do not limit a user who can change any message', () {
+      test('do not limit editing for a user who can update any message', () {
         final channel = channelWith(
-          ownCapabilities: [
-            ChannelCapability.updateAnyMessage,
-            ChannelCapability.deleteAnyMessage,
-          ],
+          ownCapabilities: [ChannelCapability.updateAnyMessage],
         );
         final message = ownMessage(age: const Duration(days: 1));
 
         expect(editExpired(channel, message), isFalse);
+        expect(deleteExpired(channel, message), isTrue);
+      });
+
+      test('do not limit deleting for a user who can delete any message', () {
+        final channel = channelWith(
+          ownCapabilities: [ChannelCapability.deleteAnyMessage],
+        );
+        final message = ownMessage(age: const Duration(days: 1));
+
         expect(deleteExpired(channel, message), isFalse);
+        expect(editExpired(channel, message), isTrue);
       });
 
       test("do not apply to another user's message", () {
@@ -501,7 +508,7 @@ void main() {
         expect(deleteExpired(channel, message), isFalse);
       });
 
-      test('do not apply to a message that never reached the server', () {
+      test('do not apply to a message that was never sent', () {
         final channel = channelWith();
         final message = Message(
           id: 'message-id',

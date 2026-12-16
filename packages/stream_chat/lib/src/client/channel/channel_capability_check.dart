@@ -97,8 +97,8 @@ extension ChannelCapabilityCheck on Channel {
   /// Whether the edit window of [message] has passed for the current user.
   ///
   /// The window is [ChannelConfig.messageEditWindow], counted from when
-  /// [message] was sent. It limits only its author, and never a user who can
-  /// update any message.
+  /// [message] was sent. Only the author of [message] is limited, unless they
+  /// can update any message. A message that was never sent has no window.
   bool isMessageEditWindowExpired(Message message) {
     final window = config?.messageEditWindow ?? Duration.zero;
     return _isOwnMessageWindowExpired(
@@ -111,8 +111,8 @@ extension ChannelCapabilityCheck on Channel {
   /// Whether the delete window of [message] has passed for the current user.
   ///
   /// The window is [ChannelConfig.messageDeleteWindow], counted from when
-  /// [message] was sent. It limits only its author, and never a user who can
-  /// delete any message.
+  /// [message] was sent. Only the author of [message] is limited, unless they
+  /// can delete any message. A message that was never sent has no window.
   bool isMessageDeleteWindowExpired(Message message) {
     final window = config?.messageDeleteWindow ?? Duration.zero;
     return _isOwnMessageWindowExpired(
@@ -132,7 +132,7 @@ extension ChannelCapabilityCheck on Channel {
     final currentUserId = client.state.currentUser?.id;
     if (currentUserId == null || message.user?.id != currentUserId) return false;
 
-    // A failed send or a bounced message isn't stored on the server.
+    // Failed and bounced messages were never sent, so they have no window.
     final sentAt = message.remoteCreatedAt;
     if (sentAt == null || message.isBouncedWithError) return false;
 
