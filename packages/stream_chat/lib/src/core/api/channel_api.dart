@@ -359,17 +359,18 @@ class ChannelApi {
     return EmptyResponse.fromJson(response.data);
   }
 
-  /// Marks the channel as unread by a given [messageId].
+  /// Marks the channel as unread, from [messageId] onwards or as a whole.
   ///
-  /// All messages from the provided message onwards will be marked as unread.
+  /// With a [messageId], that message and every newer one become unread.
+  /// Without one, the whole channel is marked as unread with no unread count.
   Future<EmptyResponse> markUnread(
     String channelId,
-    String channelType,
-    String messageId,
-  ) async {
+    String channelType, [
+    String? messageId,
+  ]) async {
     final response = await _client.post(
       '${_getChannelUrl(channelId, channelType)}/unread',
-      data: {'message_id': messageId},
+      data: {'message_id': ?messageId},
     );
     return EmptyResponse.fromJson(response.data);
   }

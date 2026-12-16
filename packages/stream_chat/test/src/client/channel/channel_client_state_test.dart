@@ -2211,6 +2211,200 @@ void main() {
         expect(channel.state!.channelState.members?.map((m) => m.userId), ['new-member']);
       });
 
+      test('${EventType.memberAdded} for the current user sets the membership', () async {
+        final channelState = _generateChannelState(channelId, channelType, isMember: false);
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        final member = Member(userId: client.state.currentUser!.id);
+        client.addEvent(
+          Event(cid: channel.cid, type: EventType.memberAdded, member: member),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.membership, member);
+      });
+
+      test('${EventType.memberAdded} for another user keeps the membership', () async {
+        final membership = channel.membership;
+
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.memberAdded,
+            member: Member(userId: 'new-member'),
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.membership, membership);
+      });
+
+      test('a message after the current user joins counts as unread', () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          isMember: false,
+        );
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.memberAdded,
+            member: Member(userId: client.state.currentUser!.id),
+          ),
+        );
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.messageNew,
+            message: Message(
+              id: 'message-id',
+              user: User(id: 'other-user'),
+            ),
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.state!.unreadCount, 1);
+      });
+
+      test('a message in a channel the current user is not a member of does not count as unread', () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          isMember: false,
+        );
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.messageNew,
+            message: Message(
+              id: 'message-id',
+              user: User(id: 'other-user'),
+            ),
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.state!.unreadCount, 0);
+      });
+
+      test('${EventType.memberRemoved} for the current user clears the membership', () async {
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.memberRemoved,
+            user: client.state.currentUser,
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.membership, isNull);
+      });
+
+      test('a message after the current user is removed does not count as unread', () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+        );
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.memberRemoved,
+            user: client.state.currentUser,
+          ),
+        );
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.messageNew,
+            message: Message(
+              id: 'message-id',
+              user: User(id: 'other-user'),
+            ),
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.state!.unreadCount, 0);
+      });
+
+      test('${EventType.memberRemoved} for another user keeps the membership', () async {
+        final membership = channel.membership;
+
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.memberRemoved,
+            user: User(id: 'other-user'),
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.membership, membership);
+      });
+
+      test('${EventType.memberUpdated} for the current user sets the membership', () async {
+        final channelState = _generateChannelState(channelId, channelType, isMember: false);
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        final member = Member(userId: client.state.currentUser!.id);
+        client.addEvent(
+          Event(cid: channel.cid, type: EventType.memberUpdated, member: member),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.membership, member);
+      });
+
+      test('a message after the current user rejects an invite does not count as unread', () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+        );
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.memberUpdated,
+            member: Member(
+              userId: client.state.currentUser!.id,
+              invited: true,
+              inviteRejectedAt: DateTime(2023),
+            ),
+          ),
+        );
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.messageNew,
+            message: Message(
+              id: 'message-id',
+              user: User(id: 'other-user'),
+            ),
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.state!.unreadCount, 0);
+      });
+
       test('${EventType.memberRemoved} removes the member and its read state', () async {
         channel.state!.updateChannelState(
           channel.state!.channelState.copyWith(
@@ -3411,6 +3605,329 @@ void main() {
           ).called(1);
         },
       );
+    });
+
+    group('Soft unread', () {
+      const channelId = 'test-channel-id';
+      const channelType = 'test-channel-type';
+      final lastRead = DateTime(2024);
+      late Channel channel;
+
+      setUp(() {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          mockChannelConfig: true,
+          ownCapabilities: const [ChannelCapability.readEvents],
+        );
+        channel = Channel.fromState(client, channelState);
+      });
+
+      tearDown(() {
+        channel.dispose();
+      });
+
+      User currentUser() => client.state.currentUser!;
+
+      void seedSoftUnread() {
+        channel.state!.updateRead([
+          Read(user: currentUser(), lastRead: lastRead, softUnread: true),
+        ]);
+      }
+
+      Future<void> dispatch(Event event) async {
+        client.addEvent(event.copyWith(cid: channel.cid));
+        await Future.delayed(Duration.zero);
+      }
+
+      test('${EventType.notificationMarkUnread} with softUnread sets softUnread', () async {
+        channel.state!.updateRead([Read(user: currentUser(), lastRead: lastRead)]);
+
+        await dispatch(
+          Event(
+            type: EventType.notificationMarkUnread,
+            user: currentUser(),
+            unreadMessages: 0,
+            softUnread: true,
+          ),
+        );
+
+        expect(channel.state!.softUnread, isTrue);
+      });
+
+      test('${EventType.notificationMarkUnread} with softUnread and no lastReadAt keeps lastRead', () async {
+        channel.state!.updateRead([Read(user: currentUser(), lastRead: lastRead)]);
+
+        await dispatch(
+          Event(
+            type: EventType.notificationMarkUnread,
+            user: currentUser(),
+            unreadMessages: 0,
+            softUnread: true,
+          ),
+        );
+
+        expect(channel.state!.currentUserRead?.lastRead, lastRead);
+      });
+
+      test(
+        '${EventType.notificationMarkUnread} with softUnread and no lastReadMessageId keeps the current one',
+        () async {
+          channel.state!.updateRead([
+            Read(user: currentUser(), lastRead: lastRead, lastReadMessageId: 'm-42'),
+          ]);
+
+          await dispatch(
+            Event(
+              type: EventType.notificationMarkUnread,
+              user: currentUser(),
+              unreadMessages: 0,
+              softUnread: true,
+            ),
+          );
+
+          expect(channel.state!.currentUserRead?.lastReadMessageId, 'm-42');
+        },
+      );
+
+      test('${EventType.notificationMarkUnread} with softUnread does not set isMarkedAsUnread', () async {
+        channel.state!.updateRead([Read(user: currentUser(), lastRead: lastRead)]);
+
+        await dispatch(
+          Event(
+            type: EventType.notificationMarkUnread,
+            user: currentUser(),
+            unreadMessages: 0,
+            softUnread: true,
+          ),
+        );
+
+        expect(channel.state!.isMarkedAsUnread, isFalse);
+      });
+
+      test('${EventType.notificationMarkUnread} for a message clears softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.notificationMarkUnread,
+            user: currentUser(),
+            lastReadAt: lastRead,
+            unreadMessages: 3,
+          ),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+        expect(channel.state!.unreadCount, 3);
+      });
+
+      test('${EventType.notificationSoftUnreadCleared} for the current user clears softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(type: EventType.notificationSoftUnreadCleared, user: currentUser()),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+      });
+
+      test('${EventType.notificationSoftUnreadCleared} for another user keeps softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.notificationSoftUnreadCleared,
+            user: User(id: 'other-user'),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isTrue);
+      });
+
+      test('${EventType.messageRead} from the current user clears softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(type: EventType.messageRead, user: currentUser(), createdAt: DateTime(2025)),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+        expect(channel.state!.hasUnread, isFalse);
+      });
+
+      test('${EventType.messageNew} from another user turns softUnread into a count', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.messageNew,
+            message: Message(
+              id: 'msg-1',
+              user: User(id: 'other-user'),
+              createdAt: DateTime(2025),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+        expect(channel.state!.unreadCount, 1);
+      });
+
+      test('${EventType.messageNew} with a thread-only reply from another user keeps softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.messageNew,
+            message: Message(
+              id: 'reply-1',
+              parentId: 'parent-1',
+              user: User(id: 'other-user'),
+              createdAt: DateTime(2025),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isTrue);
+        expect(channel.state!.unreadCount, 0);
+      });
+
+      test('${EventType.messageNew} with a silent message from another user keeps softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.messageNew,
+            message: Message(
+              id: 'silent-1',
+              silent: true,
+              user: User(id: 'other-user'),
+              createdAt: DateTime(2025),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isTrue);
+        expect(channel.state!.unreadCount, 0);
+      });
+
+      test('${EventType.messageNew} with a thread reply from the current user clears softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.messageNew,
+            message: Message(
+              id: 'reply-1',
+              parentId: 'parent-1',
+              user: currentUser(),
+              createdAt: DateTime(2025),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+      });
+
+      test('${EventType.messageNew} from the current user clears softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.messageNew,
+            message: Message(id: 'msg-1', user: currentUser(), createdAt: DateTime(2025)),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+        expect(channel.state!.unreadCount, 0);
+      });
+
+      test('${EventType.reactionNew} from the current user clears softUnread', () async {
+        seedSoftUnread();
+
+        final reaction = Reaction(type: 'like', messageId: 'msg-1', user: currentUser());
+        await dispatch(
+          Event(
+            type: EventType.reactionNew,
+            reaction: reaction,
+            message: Message(
+              id: 'msg-1',
+              user: User(id: 'other-user'),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+      });
+
+      test('${EventType.reactionUpdated} from the current user clears softUnread', () async {
+        seedSoftUnread();
+
+        final reaction = Reaction(type: 'like', messageId: 'msg-1', user: currentUser());
+        await dispatch(
+          Event(
+            type: EventType.reactionUpdated,
+            reaction: reaction,
+            message: Message(
+              id: 'msg-1',
+              user: User(id: 'other-user'),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+      });
+
+      test('${EventType.reactionNew} from another user keeps softUnread', () async {
+        seedSoftUnread();
+
+        final reaction = Reaction(
+          type: 'like',
+          messageId: 'msg-1',
+          user: User(id: 'other-user'),
+        );
+        await dispatch(
+          Event(
+            type: EventType.reactionNew,
+            reaction: reaction,
+            message: Message(
+              id: 'msg-1',
+              user: User(id: 'other-user'),
+            ),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isTrue);
+      });
+
+      test('${EventType.channelTruncated} clears softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.channelTruncated,
+            channel: ChannelModel(id: channelId, type: channelType),
+          ),
+        );
+
+        expect(channel.state!.softUnread, isFalse);
+      });
+
+      test('${EventType.messageDelivered} keeps softUnread', () async {
+        seedSoftUnread();
+
+        await dispatch(
+          Event(
+            type: EventType.messageDelivered,
+            user: currentUser(),
+            lastDeliveredAt: DateTime(2025),
+            lastDeliveredMessageId: 'msg-1',
+          ),
+        );
+
+        expect(channel.state!.softUnread, isTrue);
+      });
     });
 
     group('Draft events', () {
@@ -5614,6 +6131,36 @@ void main() {
       },
     );
 
+    test('markUnread without a message id sets softUnread locally', () async {
+      final channel = _createLivestreamChannel();
+
+      await channel.markUnread();
+
+      expect(channel.state?.softUnread, isTrue);
+      expect(channel.state?.unreadCount, 0);
+      verifyNever(() => client.markChannelUnread(any(), any(), any()));
+    });
+
+    test('markUnread without a message id keeps an existing unread count', () async {
+      final channel = _createLivestreamChannel(
+        reads: [Read(user: currentUser, lastRead: DateTime(2024), unreadMessages: 2)],
+      );
+
+      await channel.markUnread();
+
+      expect(channel.state?.softUnread, isFalse);
+      expect(channel.state?.unreadCount, 2);
+    });
+
+    test('markRead clears a local softUnread', () async {
+      final channel = _createLivestreamChannel();
+      await channel.markUnread();
+
+      await channel.markRead();
+
+      expect(channel.state?.softUnread, isFalse);
+    });
+
     group('local read boundary anchors', () {
       final start = DateTime(2024, 1, 1);
       final messages = [
@@ -6463,6 +7010,7 @@ ChannelState _generateChannelState(
   DateTime? lastMessageAt,
   List<ChannelCapability>? ownCapabilities,
   bool mockChannelConfig = false,
+  bool isMember = true,
 }) {
   ChannelConfig? config;
   if (mockChannelConfig) {
@@ -6477,7 +7025,10 @@ ChannelState _generateChannelState(
     ownCapabilities: ownCapabilities,
     lastMessageAt: lastMessageAt,
   );
-  return ChannelState(channel: channel);
+  return ChannelState(
+    channel: channel,
+    membership: isMember ? Member(userId: 'test-user-id') : null,
+  );
 }
 
 Logger _createLogger(String name) {

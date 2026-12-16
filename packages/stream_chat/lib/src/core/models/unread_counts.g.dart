@@ -10,6 +10,7 @@ UnreadCountsChannel _$UnreadCountsChannelFromJson(Map<String, dynamic> json) => 
   channelId: json['channel_id'] as String,
   unreadCount: (json['unread_count'] as num).toInt(),
   lastRead: DateTime.parse(json['last_read'] as String),
+  softUnread: json['soft_unread'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$UnreadCountsChannelToJson(
@@ -18,6 +19,7 @@ Map<String, dynamic> _$UnreadCountsChannelToJson(
   'channel_id': instance.channelId,
   'unread_count': instance.unreadCount,
   'last_read': instance.lastRead.toIso8601String(),
+  'soft_unread': instance.softUnread,
 };
 
 UnreadCountsThread _$UnreadCountsThreadFromJson(Map<String, dynamic> json) => UnreadCountsThread(

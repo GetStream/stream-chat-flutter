@@ -1,5 +1,8 @@
 // ignore_for_file: cascade_invocations
 
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -21,9 +24,11 @@ void main() {
   const config = RecordConfig(numChannels: 1);
   late StreamAudioRecorderController controller;
   late PublishSubject<Amplitude> amplitudeController;
+  late PublishSubject<RecordState> recorderStateController;
 
   setUpAll(() {
     registerFallbackValue(Duration.zero);
+    registerFallbackValue(const RecordConfig());
   });
 
   setUp(() {
@@ -35,6 +40,9 @@ void main() {
     amplitudeController = PublishSubject<Amplitude>();
     when(() => mockRecorder.onAmplitudeChanged(any())).thenAnswer((_) => amplitudeController.stream);
 
+    recorderStateController = PublishSubject<RecordState>();
+    when(() => mockRecorder.onStateChanged()).thenAnswer((_) => recorderStateController.stream);
+
     controller = StreamAudioRecorderController.raw(
       config: config,
       recorder: mockRecorder,
@@ -43,6 +51,7 @@ void main() {
 
   tearDown(() {
     amplitudeController.close();
+    recorderStateController.close();
     controller.dispose();
   });
 
@@ -137,6 +146,13 @@ void main() {
       expect(amplitudeController.hasListener, isFalse);
     });
 
+    test('stops listening for recorder state changes', () async {
+      await controller.startRecord();
+      await controller.stopRecord();
+
+      expect(recorderStateController.hasListener, isFalse);
+    });
+
     test('updates the waveform on the next recording', () async {
       when(() => mockRecorder.cancel()).thenAnswer((_) async {});
       final amplitude = MockAmplitude();
@@ -192,6 +208,31 @@ void main() {
       await controller.cancelRecord();
 
       expect(amplitudeController.hasListener, isFalse);
+    });
+
+    test('returns to idle and rethrows when discarding the track fails', () async {
+      when(() => mockRecorder.cancel()).thenAnswer((_) async => throw Exception('cancel failed'));
+      await controller.startRecord();
+
+      await expectLater(controller.cancelRecord, throwsA(isA<Exception>()));
+      expect(controller.value, isA<RecordStateIdle>());
+    });
+
+    test("does not count the canceled recording's time toward the next one", () {
+      fakeAsync((async) {
+        controller.startRecord();
+        async.flushMicrotasks();
+        async.elapse(const Duration(milliseconds: 500));
+
+        controller.cancelRecord();
+        async.flushMicrotasks();
+        controller.startRecord();
+        async.flushMicrotasks();
+        async.elapse(const Duration(milliseconds: 600));
+
+        final state = controller.value as RecordStateRecording;
+        expect(state.duration, Duration.zero);
+      });
     });
   });
 
@@ -306,6 +347,176 @@ void main() {
     });
   });
 
+  group('when the platform pauses the recorder', () {
+    const testPath = './test/src/message_input/audio_recorder/assets/audio.m4a';
+
+    setUp(() {
+      when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
+      when(() => mockRecorder.start(any(), path: any(named: 'path'))).thenAnswer((_) async {});
+      when(() => mockRecorder.stop()).thenAnswer((_) async => testPath);
+      when(() => mockRecorder.cancel()).thenAnswer((_) async {});
+    });
+
+    test('stops a locked recording for review', () async {
+      await controller.startRecord();
+      controller.lockRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await _until<RecordStateStopped>(controller);
+
+      expect(controller.value, isA<RecordStateStopped>());
+      verify(() => mockRecorder.stop()).called(1);
+    });
+
+    test('stops a held recording for review', () async {
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await _until<RecordStateStopped>(controller);
+
+      expect(controller.value, isA<RecordStateStopped>());
+    });
+
+    test('stops listening for recorder state changes', () async {
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+
+      expect(recorderStateController.hasListener, isFalse);
+    });
+
+    test('gives a concurrent finish the recording without stopping twice', () async {
+      final stopping = Completer<String?>();
+      when(() => mockRecorder.stop()).thenAnswer((_) => stopping.future);
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+      final finished = controller.finishRecord();
+      stopping.complete(testPath);
+
+      expect(await finished, isNotNull);
+      verify(() => mockRecorder.stop()).called(1);
+    });
+
+    test('does not reopen a recording finished while it was stopping', () async {
+      final stopping = Completer<String?>();
+      when(() => mockRecorder.stop()).thenAnswer((_) => stopping.future);
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+      final finished = controller.finishRecord();
+      await controller.cancelRecord(discardTrack: false);
+      stopping.complete(testPath);
+      await finished;
+      await pumpEventQueue();
+
+      expect(controller.value, isA<RecordStateIdle>());
+    });
+
+    test('returns to idle when the recorder returns no recording', () async {
+      when(() => mockRecorder.stop()).thenAnswer((_) async => null);
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await _until<RecordStateIdle>(controller);
+
+      expect(controller.value, isA<RecordStateIdle>());
+    });
+
+    test('returns to idle when the recorder fails to stop', () async {
+      when(() => mockRecorder.stop()).thenAnswer((_) async => throw Exception('stop failed'));
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await _until<RecordStateIdle>(controller);
+
+      expect(controller.value, isA<RecordStateIdle>());
+    });
+
+    test('returns to idle when the recorder also fails to cancel', () async {
+      when(() => mockRecorder.stop()).thenAnswer((_) async => throw Exception('stop failed'));
+      when(() => mockRecorder.cancel()).thenAnswer((_) async => throw Exception('cancel failed'));
+      await controller.startRecord();
+
+      recorderStateController.add(RecordState.pause);
+      await _until<RecordStateIdle>(controller);
+
+      expect(controller.value, isA<RecordStateIdle>());
+    });
+
+    test('keeps recording when the platform resumes it', () async {
+      final controller = StreamAudioRecorderController.raw(
+        recorder: mockRecorder,
+        config: const RecordConfig(audioInterruption: .pauseResume),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.startRecord();
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+
+      expect(controller.value, isA<RecordStateRecording>());
+      verifyNever(() => mockRecorder.stop());
+    });
+
+    test('stops listening for amplitude while paused', () async {
+      final controller = StreamAudioRecorderController.raw(
+        recorder: mockRecorder,
+        config: const RecordConfig(audioInterruption: .pauseResume),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.startRecord();
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+
+      expect(amplitudeController.hasListener, isFalse);
+    });
+
+    test('listens for amplitude again when the platform resumes', () async {
+      final controller = StreamAudioRecorderController.raw(
+        recorder: mockRecorder,
+        config: const RecordConfig(audioInterruption: .pauseResume),
+      );
+      addTearDown(controller.dispose);
+
+      await controller.startRecord();
+      recorderStateController.add(RecordState.pause);
+      await pumpEventQueue();
+      recorderStateController.add(RecordState.record);
+      await pumpEventQueue();
+
+      expect(amplitudeController.hasListener, isTrue);
+    });
+
+    test('leaves the paused time out of the duration', () {
+      fakeAsync((async) {
+        final controller = StreamAudioRecorderController.raw(
+          recorder: mockRecorder,
+          config: const RecordConfig(audioInterruption: .pauseResume),
+        );
+        addTearDown(controller.dispose);
+
+        controller.startRecord();
+        async.flushMicrotasks();
+
+        async.elapse(const Duration(seconds: 2));
+        recorderStateController.add(RecordState.pause);
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 5));
+        recorderStateController.add(RecordState.record);
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 1));
+
+        final state = controller.value as RecordStateRecording;
+        expect(state.duration, const Duration(seconds: 3));
+      });
+    });
+  });
+
   group('amplitude changes', () {
     setUp(() {
       when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
@@ -326,4 +537,22 @@ void main() {
       expect(recordingState.waveform, isNotEmpty);
     });
   });
+}
+
+// Stopping reads the recording from disk, which pumping the event queue does
+// not wait for.
+Future<void> _until<T extends AudioRecorderState>(
+  StreamAudioRecorderController controller,
+) {
+  if (controller.value is T) return Future.value();
+
+  final reached = Completer<void>();
+  void listener() {
+    if (controller.value is! T) return;
+    controller.removeListener(listener);
+    reached.complete();
+  }
+
+  controller.addListener(listener);
+  return reached.future;
 }

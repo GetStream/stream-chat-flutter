@@ -11,6 +11,7 @@ extension ReadEntityX on ReadEntity {
     lastReadMessageId: lastReadMessageId,
     lastDeliveredAt: lastDeliveredAt,
     lastDeliveredMessageId: lastDeliveredMessageId,
+    softUnread: softUnread,
   );
 }
 
@@ -25,5 +26,6 @@ extension ReadX on Read {
     lastReadMessageId: lastReadMessageId,
     lastDeliveredAt: lastDeliveredAt,
     lastDeliveredMessageId: lastDeliveredMessageId,
+    softUnread: softUnread,
   );
 }

@@ -1293,6 +1293,9 @@ class _AccessibilityTranslationsJa extends AccessibilityTranslations {
   String get channelPinnedLabel => '固定済み';
 
   @override
+  String get channelMarkedUnreadLabel => '未読にマーク済み';
+
+  @override
   String get savePollTooltip => '投票を保存';
 
   @override

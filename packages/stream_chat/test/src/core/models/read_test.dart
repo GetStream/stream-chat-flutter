@@ -39,7 +39,21 @@ void main() {
         'last_read_message_id': '8cc1301d-2d47-4305-945a-cd8e19b736d6',
         'last_delivered_at': '2020-01-28T22:17:30.966485Z',
         'last_delivered_message_id': '8cc1301d-2d47-4305-945a-cd8e19b736d6',
+        'soft_unread': false,
       });
+    });
+
+    test('defaults softUnread to false when the field is missing', () {
+      final read = Read.fromJson(jsonFixture('read.json'));
+      expect(read.softUnread, isFalse);
+    });
+
+    test('parses soft_unread', () {
+      final read = Read.fromJson({
+        ...jsonFixture('read.json'),
+        'soft_unread': true,
+      });
+      expect(read.softUnread, isTrue);
     });
 
     test('copyWith', () {
@@ -60,8 +74,10 @@ void main() {
         lastReadMessageId: 'last_test',
         lastDeliveredAt: DateTime.parse('2021-01-28T22:17:30.966485504Z'),
         lastDeliveredMessageId: 'last_delivered_test',
+        softUnread: true,
       );
 
+      expect(newRead.softUnread, isTrue);
       expect(
         newRead.lastRead,
         DateTime.parse('2021-01-28T22:17:30.966485504Z'),

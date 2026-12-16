@@ -179,6 +179,36 @@ void main() {
         expect(field2.compareTo(field1), lessThan(0)); // 50 < 100
       });
     });
+
+    group('isActive', () {
+      test('is true for a member who was not invited', () {
+        expect(Member(userId: 'user-id').isActive, isTrue);
+      });
+
+      test('is true for a pending invite', () {
+        expect(Member(userId: 'user-id', invited: true).isActive, isTrue);
+      });
+
+      test('is true for an accepted invite', () {
+        final member = Member(
+          userId: 'user-id',
+          invited: true,
+          inviteAcceptedAt: DateTime(2023),
+        );
+
+        expect(member.isActive, isTrue);
+      });
+
+      test('is false for a rejected invite', () {
+        final member = Member(
+          userId: 'user-id',
+          invited: true,
+          inviteRejectedAt: DateTime(2023),
+        );
+
+        expect(member.isActive, isFalse);
+      });
+    });
   });
 }
 
