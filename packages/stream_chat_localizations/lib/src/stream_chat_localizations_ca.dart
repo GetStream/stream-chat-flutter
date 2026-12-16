@@ -248,6 +248,12 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get deleteMessageQuestion => 'Estàs segur que vols esborrar aquest missatge de forma permanent?';
 
   @override
+  String get editMessageWindowExpiredText => 'Ja no pots editar aquest missatge';
+
+  @override
+  String get deleteMessageWindowExpiredText => 'Ja no pots esborrar aquest missatge';
+
+  @override
   String get operationCouldNotBeCompletedText => "L'operació no s'ha pogut completar";
 
   @override

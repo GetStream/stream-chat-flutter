@@ -246,6 +246,12 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get deleteMessageQuestion => 'क्या आप वाकई इस संदेश को स्थायी रूप से हटाना चाहते हैं?';
 
   @override
+  String get editMessageWindowExpiredText => 'अब आप इस संदेश को एडिट नहीं कर सकते';
+
+  @override
+  String get deleteMessageWindowExpiredText => 'अब आप इस संदेश को हटा नहीं सकते';
+
+  @override
   String get operationCouldNotBeCompletedText => 'कार्रवाई पूरी नहीं की जा सकी.';
 
   @override

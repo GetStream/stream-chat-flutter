@@ -46,4 +46,31 @@ void main() {
 
     expect(config.voiceTranscription, isFalse);
   });
+
+  test('reads the message edit and delete windows', () {
+    final config = ChannelConfig.fromJson({
+      'message_edit_window': 900,
+      'message_delete_window': const Duration(days: 2).inSeconds,
+    });
+
+    expect(config.messageEditWindow, const Duration(minutes: 15));
+    expect(config.messageDeleteWindow, const Duration(days: 2));
+  });
+
+  test('has no message edit or delete window when none are given', () {
+    final config = ChannelConfig.fromJson({});
+
+    expect(config.messageEditWindow, Duration.zero);
+    expect(config.messageDeleteWindow, Duration.zero);
+  });
+
+  test('writes the message edit and delete windows as seconds', () {
+    final json = ChannelConfig(
+      messageEditWindow: const Duration(minutes: 15),
+      messageDeleteWindow: const Duration(days: 2),
+    ).toJson();
+
+    expect(json['message_edit_window'], 900);
+    expect(json['message_delete_window'], const Duration(days: 2).inSeconds);
+  });
 }

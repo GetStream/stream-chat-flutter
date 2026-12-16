@@ -6,6 +6,7 @@
 - Added marking a whole channel unread: call `Channel.markUnread` without a message id, then read `ChannelClientState.softUnread`, `ChannelClientState.hasUnread` or `UnreadCountsChannel.softUnread`.
 - Added `Member.isActive`, which is `false` for a member who rejected an invite to the channel.
 - Added `StreamChatClient.eventProtocol`. Set it to `EventProtocol.v3` to receive events of large channels without their member list.
+- Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
 
 🔄 Changed
 

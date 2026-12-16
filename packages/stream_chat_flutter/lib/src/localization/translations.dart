@@ -295,6 +295,12 @@ abstract class Translations {
   /// The question asked while showing delete message dialog
   String get deleteMessageQuestion;
 
+  /// The text shown when editing a message after its edit window has passed.
+  String get editMessageWindowExpiredText;
+
+  /// The text shown when deleting a message after its delete window has passed.
+  String get deleteMessageWindowExpiredText;
+
   /// The label for "Delete"
   String get deleteLabel;
 
@@ -1310,6 +1316,12 @@ class DefaultTranslations implements Translations {
 
   @override
   String get deleteMessageQuestion => 'Are you sure you want to permanently delete this message?';
+
+  @override
+  String get editMessageWindowExpiredText => 'You can no longer edit this message';
+
+  @override
+  String get deleteMessageWindowExpiredText => 'You can no longer delete this message';
 
   @override
   String get operationCouldNotBeCompletedText => "The operation couldn't be completed.";

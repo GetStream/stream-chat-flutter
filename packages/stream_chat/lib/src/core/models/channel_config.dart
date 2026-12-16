@@ -45,6 +45,8 @@ class ChannelConfig {
     this.scheduledMessagesMaxPerUser,
     this.scheduledMessagesMinLeadTime,
     this.scheduledMessagesMaxLeadTime,
+    this.messageEditWindow = Duration.zero,
+    this.messageDeleteWindow = Duration.zero,
   }) : createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
@@ -177,6 +179,22 @@ class ChannelConfig {
   @JsonKey(name: 'scheduled_messages_max_lead_time_seconds')
   @DurationInSecondsConverter()
   final Duration? scheduledMessagesMaxLeadTime;
+
+  /// How long after sending a message its author can edit it.
+  ///
+  /// Users who can edit any message are not limited.
+  ///
+  /// [Duration.zero] when there is no limit.
+  @DurationInSecondsConverter()
+  final Duration messageEditWindow;
+
+  /// How long after sending a message its author can delete it.
+  ///
+  /// Users who can delete any message are not limited.
+  ///
+  /// [Duration.zero] when there is no limit.
+  @DurationInSecondsConverter()
+  final Duration messageDeleteWindow;
 
   /// Serialize to json
   Map<String, dynamic> toJson() => _$ChannelConfigToJson(this);

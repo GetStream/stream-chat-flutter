@@ -244,6 +244,12 @@ class StreamChatLocalizationsPt extends GlobalStreamChatLocalizations {
   String get deleteMessageQuestion => 'Você tem certeza que deseja apagar essa mensagem permanentemente?';
 
   @override
+  String get editMessageWindowExpiredText => 'Você não pode mais editar esta mensagem';
+
+  @override
+  String get deleteMessageWindowExpiredText => 'Você não pode mais apagar esta mensagem';
+
+  @override
   String get operationCouldNotBeCompletedText => 'A operação não pode ser completada.';
 
   @override

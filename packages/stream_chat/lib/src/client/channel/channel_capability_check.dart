@@ -1,3 +1,5 @@
+import 'package:clock/clock.dart';
+
 import '../../../stream_chat.dart';
 
 /// Extension methods for checking channel capabilities on a Channel instance.
@@ -90,6 +92,51 @@ extension ChannelCapabilityCheck on Channel {
   /// True, if the current user can update own messages in the channel.
   bool get canUpdateOwnMessage {
     return ownCapabilities.contains(ChannelCapability.updateOwnMessage);
+  }
+
+  /// Whether the edit window of [message] has passed for the current user.
+  ///
+  /// The window is [ChannelConfig.messageEditWindow], counted from when
+  /// [message] was sent. It limits only its author, and never a user who can
+  /// update any message.
+  bool isMessageEditWindowExpired(Message message) {
+    final window = config?.messageEditWindow ?? Duration.zero;
+    return _isOwnMessageWindowExpired(
+      message,
+      window,
+      canChangeAnyMessage: canUpdateAnyMessage,
+    );
+  }
+
+  /// Whether the delete window of [message] has passed for the current user.
+  ///
+  /// The window is [ChannelConfig.messageDeleteWindow], counted from when
+  /// [message] was sent. It limits only its author, and never a user who can
+  /// delete any message.
+  bool isMessageDeleteWindowExpired(Message message) {
+    final window = config?.messageDeleteWindow ?? Duration.zero;
+    return _isOwnMessageWindowExpired(
+      message,
+      window,
+      canChangeAnyMessage: canDeleteAnyMessage,
+    );
+  }
+
+  bool _isOwnMessageWindowExpired(
+    Message message,
+    Duration window, {
+    required bool canChangeAnyMessage,
+  }) {
+    if (window <= Duration.zero || canChangeAnyMessage) return false;
+
+    final currentUserId = client.state.currentUser?.id;
+    if (currentUserId == null || message.user?.id != currentUserId) return false;
+
+    // A failed send or a bounced message isn't stored on the server.
+    final sentAt = message.remoteCreatedAt;
+    if (sentAt == null || message.isBouncedWithError) return false;
+
+    return clock.now().difference(sentAt) > window;
   }
 
   /// True, if the current user can use message search.

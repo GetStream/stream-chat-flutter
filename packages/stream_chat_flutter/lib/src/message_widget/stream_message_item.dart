@@ -1027,7 +1027,7 @@ class DefaultStreamMessageItem extends StatelessWidget {
     CopyMessage() => _copyMessage(action.message, channel),
     DeleteMessage() => _maybeDeleteMessage(context, action.message, channel),
     HardDeleteMessage() => channel.deleteMessage(action.message, hard: true),
-    EditMessage() => props.onEditMessageTap?.call(action.message),
+    EditMessage() => _maybeEditMessage(context, action.message, channel),
     FlagMessage() => _maybeFlagMessage(context, action.message, channel),
     MarkUnread() => channel.markUnread(action.message.id),
     MuteUser() => channel.client.muteUser(action.user.id),
@@ -1054,12 +1054,33 @@ class DefaultStreamMessageItem extends StatelessWidget {
     return Clipboard.setData(ClipboardData(text: messageText));
   }
 
-  // Shows a confirmation dialog before deleting the message.
+  // Starts editing the message, unless its edit window has passed.
+  void _maybeEditMessage(
+    BuildContext context,
+    Message message,
+    Channel channel,
+  ) {
+    if (channel.isMessageEditWindowExpired(message)) {
+      final text = context.translations.editMessageWindowExpiredText;
+      return _showWindowExpired(context, text);
+    }
+
+    props.onEditMessageTap?.call(message);
+  }
+
+  // Shows a confirmation dialog before deleting the message, unless its delete
+  // window has passed.
   Future<EmptyResponse?> _maybeDeleteMessage(
     BuildContext context,
     Message message,
     Channel channel,
   ) async {
+    if (channel.isMessageDeleteWindowExpired(message)) {
+      final text = context.translations.deleteMessageWindowExpiredText;
+      _showWindowExpired(context, text);
+      return null;
+    }
+
     final confirmDelete = await showStreamDialog<bool>(
       context: context,
       builder: (context) => StreamMessageActionConfirmationModal(
@@ -1074,6 +1095,12 @@ class DefaultStreamMessageItem extends StatelessWidget {
     if (confirmDelete != true) return null;
 
     return channel.deleteMessage(message);
+  }
+
+  // Tells the user why an edit or delete they picked didn't start.
+  void _showWindowExpired(BuildContext context, String text) {
+    final messenger = StreamSnackbarMessenger.maybeOf(context);
+    messenger?.show(StreamSnackbar(message: Text(text)));
   }
 
   // Shows a confirmation dialog before flagging the message.

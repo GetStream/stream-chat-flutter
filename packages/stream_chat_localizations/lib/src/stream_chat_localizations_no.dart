@@ -243,6 +243,12 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String get deleteMessageQuestion => 'Er du sikker på at du ønsker å slette denne meldingen permanent?';
 
   @override
+  String get editMessageWindowExpiredText => 'Du kan ikke lenger redigere denne meldingen';
+
+  @override
+  String get deleteMessageWindowExpiredText => 'Du kan ikke lenger slette denne meldingen';
+
+  @override
   String get operationCouldNotBeCompletedText => 'Denne handlingen kunne ikke bli gjennomført.';
 
   @override
