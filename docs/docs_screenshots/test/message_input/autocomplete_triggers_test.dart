@@ -112,7 +112,8 @@ void main() {
 
       when(() => channelState.watchers).thenReturn([]);
 
-      final messageComposerController = StreamMessageComposerController()..message = Message(text: 'Hello @');
+      final messageComposerController = StreamMessageComposerController(channel: channel)..text = 'Hello @';
+      addTearDown(messageComposerController.dispose);
 
       return StreamChat(
         client: client,
@@ -124,11 +125,13 @@ void main() {
             body: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                StreamMentionAutocompleteOptions(
-                  query: '',
-                  channel: channel,
+                _Autocomplete(
+                  trigger: const StreamMentionTrigger(),
+                  builder: _defaultView,
+                  query: const StreamAutocompleteQuery(text: '', range: TextRange(start: 7, end: 7)),
+                  controller: messageComposerController,
                 ),
-                StreamMessageComposer(messageComposerController: messageComposerController),
+                StreamMessageComposer(controller: messageComposerController),
               ],
             ),
           ),
@@ -186,7 +189,8 @@ void main() {
         ),
       );
 
-      final messageComposerController = StreamMessageComposerController()..message = Message(text: 'Hello @c');
+      final messageComposerController = StreamMessageComposerController(channel: channel)..text = 'Hello @c';
+      addTearDown(messageComposerController.dispose);
 
       return StreamChat(
         client: client,
@@ -198,11 +202,13 @@ void main() {
             body: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                StreamMentionAutocompleteOptions(
-                  query: 'c',
-                  channel: channel,
+                _Autocomplete(
+                  trigger: const StreamMentionTrigger(),
+                  builder: _defaultView,
+                  query: const StreamAutocompleteQuery(text: 'c', range: TextRange(start: 7, end: 8)),
+                  controller: messageComposerController,
                 ),
-                StreamMessageComposer(messageComposerController: messageComposerController),
+                StreamMessageComposer(controller: messageComposerController),
               ],
             ),
           ),
@@ -255,7 +261,8 @@ void main() {
         ),
       );
 
-      final messageComposerController = StreamMessageComposerController()..message = Message(text: '/');
+      final messageComposerController = StreamMessageComposerController(channel: channel)..text = '/';
+      addTearDown(messageComposerController.dispose);
 
       return StreamChat(
         client: client,
@@ -267,11 +274,13 @@ void main() {
             body: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                StreamCommandAutocompleteOptions(
-                  query: '',
-                  channel: channel,
+                _Autocomplete(
+                  trigger: const StreamCommandTrigger(),
+                  builder: _defaultView,
+                  query: const StreamAutocompleteQuery(text: '', range: TextRange(start: 1, end: 1)),
+                  controller: messageComposerController,
                 ),
-                StreamMessageComposer(messageComposerController: messageComposerController),
+                StreamMessageComposer(controller: messageComposerController),
               ],
             ),
           ),
@@ -297,7 +306,13 @@ void main() {
         channelState: channelState,
       );
 
-      final messageComposerController = StreamMessageComposerController()..message = Message(text: 'Hello :smile');
+      final messageComposerController = StreamMessageComposerController(
+        channel: channel,
+        config: const StreamMessageComposerConfig(
+          autocompleteTriggers: [...StreamMessageComposerConfig.defaultAutocompleteTriggers, EmojiTrigger()],
+        ),
+      )..text = 'Hello :smile';
+      addTearDown(messageComposerController.dispose);
 
       return StreamChat(
         client: client,
@@ -309,29 +324,15 @@ void main() {
             body: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                StreamEmojiAutocompleteOptions(
-                  query: 'smile',
-                  onEmojiSelected: (_) {},
+                _Autocomplete(
+                  trigger: const EmojiTrigger(),
+                  builder: emojiAutocompleteView,
+                  query: const StreamAutocompleteQuery(text: 'smile', range: TextRange(start: 7, end: 12)),
+                  controller: messageComposerController,
                 ),
                 StreamMessageComposer(
-                  messageComposerController: messageComposerController,
-                  customAutocompleteTriggers: [
-                    StreamAutocompleteTrigger(
-                      trigger: ':',
-                      minimumRequiredCharacters: 2,
-                      optionsViewBuilder: (context, autocompleteQuery, _) {
-                        return StreamEmojiAutocompleteOptions(
-                          query: autocompleteQuery.query,
-                          onEmojiSelected: (emoji) {
-                            StreamAutocomplete.of(context).acceptAutocompleteOption(
-                              emoji.char,
-                              keepTrigger: false,
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ],
+                  controller: messageComposerController,
+                  autocompleteBuilder: emojiAutocompleteView,
                 ),
               ],
             ),
@@ -340,4 +341,89 @@ void main() {
       );
     },
   );
+}
+
+// The suggestions [builder] draws for what [trigger] finds for [query].
+class _Autocomplete<T extends Object> extends StatefulWidget {
+  const _Autocomplete({
+    required this.trigger,
+    required this.builder,
+    required this.query,
+    required this.controller,
+  });
+
+  final StreamAutocompleteTrigger<T> trigger;
+  final StreamComponentBuilder<StreamAutocompleteViewProps> builder;
+  final StreamAutocompleteQuery query;
+  final StreamMessageComposerController controller;
+
+  @override
+  State<_Autocomplete<T>> createState() => _AutocompleteState<T>();
+}
+
+class _AutocompleteState<T extends Object> extends State<_Autocomplete<T>> {
+  // Searched once, so a rebuild doesn't search again.
+  late final _options = widget.trigger.search(widget.query, widget.controller);
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (_options) {
+      final List<T> options => _build(context, options),
+      final Future<List<T>> options => FutureBuilder(
+        future: options,
+        builder: (context, snapshot) => _build(context, snapshot.data ?? const []),
+      ),
+    };
+  }
+
+  Widget _build(BuildContext context, List<T> options) {
+    if (options.isEmpty) return const SizedBox.shrink();
+    final props = StreamAutocompleteViewProps(
+      suggestions: StreamAutocompleteValue<T>(trigger: widget.trigger, query: widget.query, options: options),
+      onSelect: widget.controller.selectSuggestion,
+    );
+    return widget.builder(context, props);
+  }
+}
+
+Widget _defaultView(BuildContext context, StreamAutocompleteViewProps props) {
+  return DefaultStreamAutocompleteView(props: props);
+}
+
+/// Suggests the emoji whose short name holds what is typed after `:`.
+///
+/// Picking one replaces the `:` and the name, so `:smi` becomes `😄 `.
+///
+/// This is a verbatim copy of the sample in the docs to ensure it compiles.
+final class EmojiTrigger extends StreamAutocompleteTrigger<Emoji> {
+  /// Creates the emoji trigger.
+  const EmojiTrigger() : super(character: ':', onlyAfterSpace: true, minQueryLength: 2);
+
+  @override
+  List<Emoji> search(StreamAutocompleteQuery query, StreamMessageComposerController controller) {
+    final normalizedQuery = query.text.toUpperCase();
+    return [
+      for (final emoji in Emoji.all())
+        if (emoji.shortName.toUpperCase().contains(normalizedQuery)) emoji,
+    ];
+  }
+
+  @override
+  void select(Emoji option, StreamMessageComposerController controller) {
+    controller.acceptSuggestion(option.char, keepTrigger: false);
+  }
+}
+
+/// Draws the emoji suggestions with [StreamEmojiAutocompleteOptions], and
+/// the rest as usual.
+///
+/// This is a verbatim copy of the sample in the docs to ensure it compiles.
+Widget emojiAutocompleteView(BuildContext context, StreamAutocompleteViewProps props) {
+  return switch (props.suggestions) {
+    final StreamAutocompleteValue<Emoji> value when value.hasOptions => StreamEmojiAutocompleteOptions(
+      query: value.query.text,
+      onEmojiSelected: props.onSelect,
+    ),
+    _ => DefaultStreamAutocompleteView(props: props),
+  };
 }

@@ -35,17 +35,20 @@ void main() {
   });
 
   testWidgets('StreamMessageComposer runs custom trigger suggestions under the side insets', (tester) async {
-    const suggestionsKey = Key('custom-suggestions');
-    final trigger = StreamAutocompleteTrigger(
-      trigger: '#',
-      optionsViewBuilder: (_, _, _) => const SizedBox(key: suggestionsKey, width: double.infinity, height: 48),
+    await _pumpComposer(
+      tester,
+      channel: MockChannel(),
+      configData: StreamChatConfigurationData(
+        messageComposer: const StreamMessageComposerConfig(
+          autocompleteTriggers: [...StreamMessageComposerConfig.defaultAutocompleteTriggers, _TagTrigger()],
+        ),
+      ),
+      autocompleteBuilder: _drawTags,
     );
-
-    await _pumpComposer(tester, channel: MockChannel(), customAutocompleteTriggers: [trigger]);
     await tester.enterText(find.byType(EditableText), '#');
     await tester.pumpAndSettle();
 
-    final suggestions = tester.getRect(find.byKey(suggestionsKey));
+    final suggestions = tester.getRect(find.byKey(_suggestionsKey));
     expect(suggestions.left, 0);
     expect(suggestions.right, moreOrLessEquals(_screenWidth(tester)));
   });
@@ -80,7 +83,8 @@ double _screenWidth(WidgetTester tester) => tester.view.physicalSize.width / tes
 Future<void> _pumpComposer(
   WidgetTester tester, {
   required MockChannel channel,
-  List<StreamAutocompleteTrigger> customAutocompleteTriggers = const [],
+  StreamChatConfigurationData? configData,
+  StreamComponentBuilder<StreamAutocompleteViewProps>? autocompleteBuilder,
 }) async {
   final originalRecordPlatform = RecordPlatform.instance;
   RecordPlatform.instance = FakeRecordPlatform();
@@ -95,7 +99,6 @@ Future<void> _pumpComposer(
   when(() => clientState.currentUserStream).thenAnswer((_) => Stream.value(OwnUser(id: 'user-id')));
   when(() => channel.state).thenReturn(channelState);
   when(() => channel.client).thenReturn(client);
-  when(channel.getRemainingCooldown).thenReturn(0);
   when(() => channel.lastMessageAt).thenReturn(null);
   when(() => channel.custom).thenReturn({'name': 'test'});
   when(() => channel.customStream).thenAnswer((_) => Stream.value({'name': 'test'}));
@@ -112,12 +115,13 @@ Future<void> _pumpComposer(
           data: MediaQuery.of(context).copyWith(padding: _padding),
           child: StreamChat(
             client: client,
+            configData: configData,
             child: StreamChannel(
               channel: channel,
               child: Scaffold(
                 body: Align(
                   alignment: Alignment.bottomCenter,
-                  child: StreamMessageComposer(customAutocompleteTriggers: customAutocompleteTriggers),
+                  child: StreamMessageComposer(autocompleteBuilder: autocompleteBuilder),
                 ),
               ),
             ),
@@ -128,4 +132,29 @@ Future<void> _pumpComposer(
   );
 
   await tester.pumpAndSettle();
+}
+
+// Suggests a single tag after `#`.
+final class _TagTrigger extends StreamAutocompleteTrigger<String> {
+  const _TagTrigger() : super(character: '#');
+
+  @override
+  List<String> search(StreamAutocompleteQuery query, StreamMessageComposerController controller) => const ['tag'];
+
+  @override
+  void select(String option, StreamMessageComposerController controller) {}
+}
+
+const _suggestionsKey = Key('custom-suggestions');
+
+// Draws the tag suggestions as a full-width box.
+Widget _drawTags(BuildContext context, StreamAutocompleteViewProps props) {
+  return switch (props.suggestions) {
+    StreamAutocompleteValue<String>(hasOptions: true) => const SizedBox(
+      key: _suggestionsKey,
+      width: double.infinity,
+      height: 48,
+    ),
+    _ => DefaultStreamAutocompleteView(props: props),
+  };
 }

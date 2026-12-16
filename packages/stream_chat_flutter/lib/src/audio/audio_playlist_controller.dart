@@ -22,8 +22,7 @@ const _signingParameters = {
 /// {@template streamAudioPlaylistController}
 /// A controller for managing an audio playlist.
 /// {@endtemplate}
-class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
-    with DisposeAwareValueNotifier<AudioPlaylistState> {
+class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState> with DisposeAwareValueNotifier {
   /// {@macro streamAudioPlaylistController}
   factory StreamAudioPlaylistController(List<PlaylistTrack> tracks) {
     return StreamAudioPlaylistController.raw(

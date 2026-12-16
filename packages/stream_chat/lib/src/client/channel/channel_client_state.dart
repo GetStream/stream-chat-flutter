@@ -235,18 +235,20 @@ class ChannelClientState {
     );
   }
 
-  /// Deletes the [draft] from the state if it exists.
-  void deleteDraft(Draft draft) async {
-    // Delete the draft from the persistence client.
-    await _client.chatPersistenceClient?.deleteDraftMessageByCid(
-      draft.channelCid,
-      parentId: draft.parentId,
-    );
+  /// Deletes [draft] from the state and then from the persistence client.
+  ///
+  /// The state changes at once; deleting from persistence is not waited for.
+  void deleteDraft(Draft draft) {
+    _removeDraft(draft);
+    _client.chatPersistenceClient?.deleteDraftMessageByCid(draft.channelCid, parentId: draft.parentId).ignore();
+  }
 
+  void _removeDraft(Draft draft) {
     if (draft.parentId case final parentId?) {
       final parent = messages.firstWhereOrNull((it) => it.id == parentId);
       if (parent == null) return;
-      return updateMessage(parent.copyWith(draft: null));
+      // Replaced rather than merged, as a merge keeps the draft.
+      return replaceMessage(parent.copyWith(draft: null));
     }
 
     updateChannelState(

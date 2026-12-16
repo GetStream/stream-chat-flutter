@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../stream_chat_flutter.dart';
-import '../message_input/command_button.dart';
 
 /// {@template inProgressBuilder}
 /// A widget builder for representing in-progress attachment uploads.
@@ -54,12 +53,6 @@ typedef OnUserAvatarPress = void Function(User);
 /// {@endtemplate}
 typedef PlaceholderUserImage = Widget Function(BuildContext, User);
 
-/// {@template editMessageInputBuilder}
-/// A widget builder for building a pre-populated [MessageInput] for use in
-/// editing messages.
-/// {@endtemplate}
-typedef EditMessageInputBuilder = Widget Function(BuildContext, Message);
-
 /// {@template channelListHeaderTitleBuilder}
 /// A widget builder for custom [ChannelListHeader] title widgets.
 /// {@endtemplate}
@@ -103,44 +96,6 @@ typedef ErrorListener = void Function(
 typedef AttachmentThumbnailBuilder = Widget Function(
   BuildContext,
   Attachment,
-);
-
-/// {@template mentionTileBuilder}
-/// A widget builder for representing a custom mention tile.
-/// {@endtemplate}
-typedef MentionTileBuilder = Widget Function(
-  BuildContext context,
-  Member member,
-);
-
-/// {@template mentionTileOverlayBuilder}
-/// A widget builder for representing a custom mention tile within a
-/// [UserMentionsOverlay].
-/// {@endtemplate}
-typedef MentionTileOverlayBuilder = Widget Function(
-  BuildContext context,
-  User user,
-);
-
-/// {@template userMentionTileBuilder}
-/// A builder function for representing a custom user mention tile.
-///
-/// Use [UserMentionTile] for the default implementation.
-/// {@endtemplate}
-typedef UserMentionTileBuilder = Widget Function(
-  BuildContext context,
-  User user,
-);
-
-/// {@template actionButtonBuilder}
-/// A widget builder for building a custom command button.
-///
-/// [commandButton] is the default [CommandButton] configuration,
-/// use [commandButton.copyWith] to easily customize it.
-/// {@endtemplate}
-typedef CommandButtonBuilder = Widget Function(
-  BuildContext context,
-  CommandButton commandButton,
 );
 
 /// {@template quotedMessageAttachmentThumbnailBuilder}

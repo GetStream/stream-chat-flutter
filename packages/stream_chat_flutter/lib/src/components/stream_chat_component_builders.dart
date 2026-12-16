@@ -10,7 +10,7 @@ Iterable<StreamComponentBuilderExtension<Object>> streamChatComponentBuilders({
   StreamComponentBuilder<StreamScheduledMessageListItemProps>? scheduledMessageListItem,
 
   // ── Message composer ─────────────────────────────────────────────────────
-  StreamComponentBuilder<MessageComposerProps>? messageComposer,
+  StreamComponentBuilder<StreamMessageComposerProps>? messageComposer,
   StreamComponentBuilder<MessageComposerLeadingProps>? messageComposerLeading,
   StreamComponentBuilder<MessageComposerTrailingProps>? messageComposerTrailing,
   StreamComponentBuilder<MessageComposerInputProps>? messageComposerInput,
@@ -25,6 +25,8 @@ Iterable<StreamComponentBuilderExtension<Object>> streamChatComponentBuilders({
   StreamComponentBuilder<StreamMessageComposerAttachmentListProps>? messageComposerAttachmentList,
   StreamComponentBuilder<StreamMessageComposerAttachmentProps>? messageComposerAttachment,
   StreamComponentBuilder<StreamMentionItemProps>? mentionItem,
+  StreamComponentBuilder<StreamCommandItemProps>? commandItem,
+  StreamComponentBuilder<StreamAutocompleteViewProps>? autocompleteView,
   StreamComponentBuilder<StreamScheduledMessagesBannerProps>? scheduledMessagesBanner,
 
   // ── Attachments ──────────────────────────────────────────────────────────
@@ -61,6 +63,8 @@ Iterable<StreamComponentBuilderExtension<Object>> streamChatComponentBuilders({
     if (messageComposerAttachmentList != null) StreamComponentBuilderExtension(builder: messageComposerAttachmentList),
     if (messageComposerAttachment != null) StreamComponentBuilderExtension(builder: messageComposerAttachment),
     if (mentionItem != null) StreamComponentBuilderExtension(builder: mentionItem),
+    if (commandItem != null) StreamComponentBuilderExtension(builder: commandItem),
+    if (autocompleteView != null) StreamComponentBuilderExtension(builder: autocompleteView),
     if (scheduledMessagesBanner != null) StreamComponentBuilderExtension(builder: scheduledMessagesBanner),
     if (imageAttachment != null) StreamComponentBuilderExtension(builder: imageAttachment),
     if (videoAttachment != null) StreamComponentBuilderExtension(builder: videoAttachment),

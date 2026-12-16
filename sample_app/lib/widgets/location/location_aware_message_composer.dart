@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 import '../../config/sample_app_config.dart';
-import 'location_picker_dialog.dart';
 import 'location_picker_option.dart';
 
 /// Builds the composer, adding the location picker when location sharing is
@@ -14,7 +11,7 @@ import 'location_picker_option.dart';
 /// composer directly, because [StreamChannelPage] and [StreamThreadPage] own
 /// their composers and expose no parameters for them. Going through the
 /// component factory reaches them anyway.
-Widget locationAwareMessageComposer(BuildContext context, MessageComposerProps props) {
+Widget locationAwareMessageComposer(BuildContext context, StreamMessageComposerProps props) {
   // Null when a composer is built outside a channel; the factory is global, so
   // this builder must tolerate that rather than assume a channel ancestor.
   final channel = StreamChannel.maybeOf(context)?.channel;
@@ -37,12 +34,6 @@ Widget locationAwareMessageComposer(BuildContext context, MessageComposerProps p
         ...props.allowedAttachmentPickerTypes.where((it) => it != const LocationPickerType()),
         const LocationPickerType(),
       ],
-      // Location results are handled here; anything else falls through to the
-      // caller's handler so wrapping the composer doesn't swallow their results.
-      onAttachmentPickerResult: (result) {
-        if (_onCustomAttachmentPickerResult(channel, result)) return true;
-        return props.onAttachmentPickerResult?.call(result) ?? false;
-      },
       attachmentPickerOptionsBuilder: (context, defaultOptions) => [
         // The caller's builder runs first so its options survive too.
         ...(props.attachmentPickerOptionsBuilder?.call(context, defaultOptions) ?? defaultOptions),
@@ -51,47 +42,17 @@ Widget locationAwareMessageComposer(BuildContext context, MessageComposerProps p
           title: 'Location',
           icon: context.streamIcons.location,
           supportedTypes: [const LocationPickerType()],
-          isEnabled: (value) {
-            if (value.isEmpty) return true;
-            return value.extraData['location'] != null;
-          },
           optionViewBuilder: (context, controller) => LocationPicker(
             onLocationPicked: (locationResult) {
               if (locationResult == null) return;
 
-              controller.notifyCustomResult(
-                LocationPicked(location: locationResult),
-              );
+              // Closes the picker; the composer keeps the page.
+              Navigator.maybePop(context);
+              controller.shareLocation(locationResult.coordinates, until: locationResult.endSharingAt);
             },
           ),
         ),
       ],
     ),
   );
-}
-
-bool _onCustomAttachmentPickerResult(
-  Channel channel,
-  StreamAttachmentPickerResult result,
-) {
-  if (result is LocationPicked) {
-    _onShareLocationPicked(channel, result.location).ignore();
-    return true; // Notify that the result was handled.
-  }
-
-  return false; // Notify that the result was not handled.
-}
-
-Future<SendMessageResponse> _onShareLocationPicked(
-  Channel channel,
-  LocationPickerResult result,
-) async {
-  if (result.endSharingAt case final endSharingAt?) {
-    return channel.startLiveLocationSharing(
-      endSharingAt: endSharingAt,
-      location: result.coordinates,
-    );
-  }
-
-  return channel.sendStaticLocation(location: result.coordinates);
 }

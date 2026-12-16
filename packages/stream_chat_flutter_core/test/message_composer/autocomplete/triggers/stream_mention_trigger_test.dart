@@ -1,0 +1,179 @@
+// ignore_for_file: cascade_invocations
+
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
+
+import '../../fake_chat.dart';
+import '../autocomplete_helpers.dart';
+
+void main() {
+  final sam = User(id: 'sam', name: 'Sam');
+  final sara = User(id: 'sara', name: 'Sara');
+  final saul = User(id: 'saul', name: 'Saul');
+
+  test('search finds the roles, then the people, matching the query', () async {
+    final channel = FakeChannel(
+      client: FakeClient(roles: [_role('sales')]),
+      members: [
+        Member(user: sam),
+        Member(user: sara),
+      ],
+    );
+
+    final mentions = await _search(const StreamMentionTrigger(), channel, 'sa');
+
+    expect(mentions, [
+      const StreamRoleMention(role: 'sales'),
+      StreamUserMention(user: sam),
+      StreamUserMention(user: sara),
+    ]);
+  });
+
+  test('search finds at most limit people', () async {
+    final channel = FakeChannel(
+      members: [
+        Member(user: sam),
+        Member(user: sara),
+        Member(user: saul),
+      ],
+    );
+
+    final mentions = await _search(const StreamMentionTrigger(limit: 2), channel, 'sa');
+
+    expect(mentions.whereType<StreamUserMention>(), hasLength(2));
+  });
+
+  for (final allUsers in [false, true]) {
+    test("search fails with the client's error when people cannot be looked up (all users: $allUsers)", () {
+      final error = StateError('offline');
+      final channel = FakeChannel(
+        client: FakeClient(users: [sam])..userQueryError = error,
+        members: [Member(user: sam)],
+        memberCount: 500,
+      )..memberQueryError = error;
+
+      final mentions = _search(StreamMentionTrigger(includeAllAppUsers: allUsers), channel, 'sa');
+
+      expect(mentions, throwsA(same(error)));
+    });
+  }
+
+  test('select writes the name after the @', () {
+    fakeAsync((async) {
+      final composer = _composer(FakeChannel(members: [Member(user: sam)]));
+      _type(composer, 'hi @sa');
+      async.flushMicrotasks();
+
+      composer.selectSuggestion(StreamUserMention(user: sam));
+
+      expect(composer.text, 'hi @Sam ');
+    });
+  });
+
+  group('match, by default', () {
+    const mention = StreamMentionTrigger();
+
+    test('opens at the start of the text', () {
+      expect(mention.match(_atEnd('@jo'))?.text, 'jo');
+    });
+
+    test('opens after a space', () {
+      expect(mention.match(_atEnd('hi @jo'))?.text, 'jo');
+    });
+
+    test('opens at the start of a new line', () {
+      expect(mention.match(_atEnd('hi\n@jo'))?.text, 'jo');
+    });
+
+    test("doesn't open mid-word", () {
+      expect(mention.match(_atEnd('hi@jo')), isNull);
+    });
+
+    test("doesn't open inside an email address", () {
+      expect(mention.match(_atEnd('jane@example.com')), isNull);
+    });
+
+    test("doesn't open inside a link", () {
+      expect(mention.match(_atEnd('https://x.com/@stream')), isNull);
+    });
+
+    test("doesn't open after punctuation", () {
+      expect(mention.match(_atEnd('(@john')), isNull);
+    });
+
+    test('closes once a space is typed after the query', () {
+      expect(mention.match(_atEnd('@john doe')), isNull);
+    });
+  });
+
+  group('match, without onlyAfterSpace', () {
+    const mention = StreamMentionTrigger(onlyAfterSpace: false);
+
+    test('opens mid-word', () {
+      expect(mention.match(_atEnd('hi@jo'))?.text, 'jo');
+    });
+
+    test('opens inside an email address', () {
+      expect(mention.match(_atEnd('jane@example.com'))?.text, 'example.com');
+    });
+  });
+
+  test('select records the mention', () {
+    fakeAsync((async) {
+      final composer = _composer(FakeChannel(members: [Member(user: sam)]));
+      _type(composer, 'hi @sa');
+      async.flushMicrotasks();
+
+      composer.selectSuggestion(StreamUserMention(user: sam));
+
+      expect(composer.value.mentions, [StreamUserMention(user: sam)]);
+    });
+  });
+
+  test('select closes the suggestions', () {
+    fakeAsync((async) {
+      final composer = _composer(FakeChannel(members: [Member(user: sam)]));
+      _type(composer, 'hi @sa');
+      async.flushMicrotasks();
+
+      composer.selectSuggestion(StreamUserMention(user: sam));
+
+      expect(composer.suggestions.value, isNull);
+    });
+  });
+}
+
+Role _role(String name) {
+  return Role(name: name, custom: false, scopes: const [], createdAt: DateTime(2026), updatedAt: DateTime(2026));
+}
+
+// What [trigger] finds for [text] typed after `@` in a composer on [channel].
+Future<List<StreamMention>> _search(StreamMentionTrigger trigger, FakeChannel channel, String text) {
+  return searchAfter(composerWith(channel, text: '@$text'), trigger);
+}
+
+StreamMessageComposerController _composer(FakeChannel channel) {
+  final composer = StreamMessageComposerController(
+    channel: channel,
+    config: const StreamMessageComposerConfig(draftsEnabled: false),
+  );
+  addTearDown(composer.dispose);
+  return composer;
+}
+
+void _type(StreamMessageComposerController composer, String text) {
+  composer.textEditingValue = TextEditingValue(
+    text: text,
+    selection: TextSelection.collapsed(offset: text.length),
+  );
+}
+
+// [text] with the cursor at its end.
+TextEditingValue _atEnd(String text) {
+  return TextEditingValue(
+    text: text,
+    selection: TextSelection.collapsed(offset: text.length),
+  );
+}

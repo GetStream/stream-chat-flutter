@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:synchronized/synchronized.dart';
@@ -358,7 +359,7 @@ class Channel {
 
     if (canSkipSlowMode) return 0;
 
-    final currentTime = DateTime.timestamp();
+    final currentTime = clock.now();
     final elapsedTime = currentTime.difference(userLastMessageAt).inSeconds;
 
     return math.max(0, cooldownDuration - elapsedTime);
@@ -711,6 +712,9 @@ class Channel {
   /// If [skipPush] is true the message will not send a push notification.
   ///
   /// Waits for the message's attachments to upload before sending it.
+  ///
+  /// A location the message shares is filled in with its message, channel
+  /// and user.
   Future<SendMessageResponse> sendMessage(
     Message message, {
     bool skipPush = false,
@@ -734,6 +738,7 @@ class Channel {
       localCreatedAt: DateTime.now(),
       user: _client.state.currentUser,
       quotedMessage: quotedMessage,
+      sharedLocation: _locationOf(message),
       state: .sending(skipPush: skipPush, skipEnrichUrl: skipEnrichUrl),
       attachments: message.attachments.map(
         (it) {
@@ -850,6 +855,9 @@ class Channel {
   /// upload is stopped, such as by [StreamChatClient.deleteScheduledMessage].
   ///
   /// Throws a [StateError] if no user is connected.
+  ///
+  /// A location the message shares is filled in with its message, channel
+  /// and user.
   Future<ScheduleMessageResponse> scheduleMessage(
     Message message, {
     required DateTime scheduledAt,
@@ -858,6 +866,11 @@ class Channel {
   }) {
     _checkInitialized();
     _keyStrokeHandler.cancel();
+
+    // ignore: parameter_assignments
+    message = message.copyWith(
+      sharedLocation: _locationOf(message),
+    );
 
     return _client.scheduleMessage(
       message,
@@ -889,6 +902,9 @@ class Channel {
   /// Also stops the current user's typing.
   ///
   /// Waits for the message's attachments to upload before updating it.
+  ///
+  /// A location the message shares is filled in with its message, channel
+  /// and user.
   Future<UpdateMessageResponse> updateMessage(
     Message message, {
     bool skipPush = false,
@@ -905,6 +921,7 @@ class Channel {
     message = message.copyWith(
       state: .updating(skipPush: skipPush, skipEnrichUrl: skipEnrichUrl),
       localUpdatedAt: DateTime.now(),
+      sharedLocation: _locationOf(message),
       attachments: message.attachments.map(
         (it) {
           if (it.uploadState.isSuccess) return it;
@@ -1338,6 +1355,17 @@ class Channel {
     return _client.deleteDraft(id!, type, parentId: parentId);
   }
 
+  Location? _locationOf(Message message) {
+    final location = message.sharedLocation;
+    if (location == null) return null;
+
+    return location.copyWith(
+      messageId: message.id,
+      channelCid: cid,
+      userId: _client.state.currentUser?.id,
+    );
+  }
+
   /// Sends a static location to this channel.
   ///
   /// A [messageText] and [custom] data, when given, are sent in the message
@@ -1355,12 +1383,8 @@ class Channel {
       custom: custom,
     );
 
-    final currentUserId = _client.state.currentUser?.id;
     final locationMessage = message.copyWith(
       sharedLocation: Location(
-        channelCid: cid,
-        userId: currentUserId,
-        messageId: message.id,
         latitude: location.latitude,
         longitude: location.longitude,
         createdByDeviceId: createdByDeviceId,
@@ -1388,12 +1412,8 @@ class Channel {
       custom: custom,
     );
 
-    final currentUserId = _client.state.currentUser?.id;
     final locationMessage = message.copyWith(
       sharedLocation: Location(
-        channelCid: cid,
-        userId: currentUserId,
-        messageId: message.id,
         endAt: endSharingAt,
         latitude: location.latitude,
         longitude: location.longitude,

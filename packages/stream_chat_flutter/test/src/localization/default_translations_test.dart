@@ -72,8 +72,6 @@ void main() {
     expect(translations.uploadAPhotoLabel, isNotNull);
     expect(translations.uploadAVideoLabel, isNotNull);
     expect(translations.videoFromCameraLabel, isNotNull);
-    expect(translations.okLabel, isNotNull);
-    expect(translations.somethingWentWrongError, isNotNull);
     expect(translations.addMoreFilesLabel, isNotNull);
     expect(translations.enablePhotoAndVideoAccessMessage, isNotNull);
     expect(translations.allowGalleryAccessMessage, isNotNull);

@@ -39,7 +39,17 @@ class MockChannel extends Mock implements Channel {
       ChannelCapability.sendMessage,
       ChannelCapability.uploadFile,
     ],
-  });
+  }) {
+    registerFallbackValue(DraftMessage());
+    when(() => createDraft(any())).thenAnswer((_) async => CreateDraftResponse());
+    when(deleteDraft).thenAnswer((_) async => EmptyResponse());
+    when(() => deleteDraft(parentId: any(named: 'parentId'))).thenAnswer((_) async => EmptyResponse());
+    when(() => currentUserLastMessageAtStream).thenAnswer((_) => Stream.value(null));
+    // What a composer controller reads for its status and slow mode.
+    when(() => frozen).thenReturn(false);
+    when(() => cooldown).thenReturn(0);
+    when(getRemainingCooldown).thenReturn(0);
+  }
 
   @override
   final String type;
