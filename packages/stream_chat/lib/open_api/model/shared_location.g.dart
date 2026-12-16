@@ -17,8 +17,8 @@ SharedLocation _$SharedLocationFromJson(Map<String, dynamic> json) => SharedLoca
 );
 
 Map<String, dynamic> _$SharedLocationToJson(SharedLocation instance) => <String, dynamic>{
-  'created_by_device_id': instance.createdByDeviceId,
-  'end_at': _$JsonConverterToJson<Object, DateTime>(
+  'created_by_device_id': ?instance.createdByDeviceId,
+  'end_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.endAt,
     const StreamDateTimeConverter().toJson,
   ),

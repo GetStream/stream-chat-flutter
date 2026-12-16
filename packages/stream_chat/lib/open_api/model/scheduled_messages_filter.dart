@@ -22,10 +22,10 @@ class ScheduledMessagesFilter with _$ScheduledMessagesFilter {
     this.status,
   });
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
-  @JsonKey(name: 'status')
+  @JsonKey(name: 'status', includeIfNull: false)
   final List<ScheduledMessageQueryStatus>? status;
 
   Map<String, dynamic> toJson() => _$ScheduledMessagesFilterToJson(this);

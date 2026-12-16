@@ -38,7 +38,7 @@ Map<String, dynamic> _$VelocityFilterConfigRuleToJson(
   'ip_ban': instance.ipBan,
   'probation_period': instance.probationPeriod,
   'shadow_ban': instance.shadowBan,
-  'slow_spam_ban_duration': instance.slowSpamBanDuration,
+  'slow_spam_ban_duration': ?instance.slowSpamBanDuration,
   'slow_spam_threshold': instance.slowSpamThreshold,
   'slow_spam_ttl': instance.slowSpamTtl,
   'url_only': instance.urlOnly,

@@ -17,5 +17,5 @@ BulkAppealResult _$BulkAppealResultFromJson(Map<String, dynamic> json) => BulkAp
 
 Map<String, dynamic> _$BulkAppealResultToJson(BulkAppealResult instance) => <String, dynamic>{
   'appeal_id': instance.appealId,
-  'appeal_item': instance.appealItem?.toJson(),
+  'appeal_item': ?instance.appealItem?.toJson(),
 };

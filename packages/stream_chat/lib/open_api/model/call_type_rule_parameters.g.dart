@@ -12,4 +12,4 @@ CallTypeRuleParameters _$CallTypeRuleParametersFromJson(
 
 Map<String, dynamic> _$CallTypeRuleParametersToJson(
   CallTypeRuleParameters instance,
-) => <String, dynamic>{'call_type': instance.callType};
+) => <String, dynamic>{'call_type': ?instance.callType};

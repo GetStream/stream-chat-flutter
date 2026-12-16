@@ -10,5 +10,5 @@ HideChannelRequest _$HideChannelRequestFromJson(Map<String, dynamic> json) =>
     HideChannelRequest(clearHistory: json['clear_history'] as bool?);
 
 Map<String, dynamic> _$HideChannelRequestToJson(HideChannelRequest instance) => <String, dynamic>{
-  'clear_history': instance.clearHistory,
+  'clear_history': ?instance.clearHistory,
 };

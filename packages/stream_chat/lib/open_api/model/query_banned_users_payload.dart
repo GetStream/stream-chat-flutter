@@ -30,34 +30,34 @@ class QueryBannedUsersPayload with _$QueryBannedUsersPayload {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_after')
+  @JsonKey(name: 'created_at_after', includeIfNull: false)
   final DateTime? createdAtAfter;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_after_or_equal')
+  @JsonKey(name: 'created_at_after_or_equal', includeIfNull: false)
   final DateTime? createdAtAfterOrEqual;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_before')
+  @JsonKey(name: 'created_at_before', includeIfNull: false)
   final DateTime? createdAtBefore;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_before_or_equal')
+  @JsonKey(name: 'created_at_before_or_equal', includeIfNull: false)
   final DateTime? createdAtBeforeOrEqual;
 
-  @JsonKey(name: 'exclude_expired_bans')
+  @JsonKey(name: 'exclude_expired_bans', includeIfNull: false)
   final bool? excludeExpiredBans;
 
   @JsonKey(name: 'filter_conditions')
   final Map<String, Object?> filterConditions;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'offset')
+  @JsonKey(name: 'offset', includeIfNull: false)
   final int? offset;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
   Map<String, dynamic> toJson() => _$QueryBannedUsersPayloadToJson(this);

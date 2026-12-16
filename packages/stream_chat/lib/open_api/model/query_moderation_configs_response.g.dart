@@ -20,6 +20,6 @@ Map<String, dynamic> _$QueryModerationConfigsResponseToJson(
 ) => <String, dynamic>{
   'configs': instance.configs.map((e) => e.toJson()).toList(),
   'duration': instance.duration,
-  'next': instance.next,
-  'prev': instance.prev,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
 };

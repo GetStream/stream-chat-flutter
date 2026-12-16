@@ -33,31 +33,31 @@ class SearchPayload with _$SearchPayload {
   @JsonKey(name: 'filter_conditions')
   final Map<String, Object?> filterConditions;
 
-  @JsonKey(name: 'force_default_search')
+  @JsonKey(name: 'force_default_search', includeIfNull: false)
   final bool? forceDefaultSearch;
 
-  @JsonKey(name: 'force_sql_v2_backend')
+  @JsonKey(name: 'force_sql_v2_backend', includeIfNull: false)
   final bool? forceSqlV2Backend;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'message_filter_conditions')
+  @JsonKey(name: 'message_filter_conditions', includeIfNull: false)
   final Map<String, Object?>? messageFilterConditions;
 
-  @JsonKey(name: 'message_options')
+  @JsonKey(name: 'message_options', includeIfNull: false)
   final MessageOptions? messageOptions;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'offset')
+  @JsonKey(name: 'offset', includeIfNull: false)
   final int? offset;
 
-  @JsonKey(name: 'query')
+  @JsonKey(name: 'query', includeIfNull: false)
   final String? query;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
   Map<String, dynamic> toJson() => _$SearchPayloadToJson(this);

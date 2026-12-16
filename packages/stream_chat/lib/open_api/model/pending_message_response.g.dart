@@ -17,7 +17,7 @@ PendingMessageResponse _$PendingMessageResponseFromJson(
 Map<String, dynamic> _$PendingMessageResponseToJson(
   PendingMessageResponse instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
-  'message': instance.message?.toJson(),
-  'user': instance.user?.toJson(),
+  'channel': ?instance.channel?.toJson(),
+  'message': ?instance.message?.toJson(),
+  'user': ?instance.user?.toJson(),
 };

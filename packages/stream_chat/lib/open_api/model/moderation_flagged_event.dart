@@ -32,7 +32,7 @@ class ModerationFlaggedEvent extends core.WsEvent with _$ModerationFlaggedEvent 
   final String objectId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

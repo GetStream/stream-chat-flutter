@@ -26,22 +26,22 @@ class SearchAllRequest with _$SearchAllRequest {
     this.query,
   });
 
-  @JsonKey(name: 'channels_match_member_names')
+  @JsonKey(name: 'channels_match_member_names', includeIfNull: false)
   final bool? channelsMatchMemberNames;
 
-  @JsonKey(name: 'entities')
+  @JsonKey(name: 'entities', includeIfNull: false)
   final List<String>? entities;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'messages_include_members')
+  @JsonKey(name: 'messages_include_members', includeIfNull: false)
   final bool? messagesIncludeMembers;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final Map<String, String>? next;
 
-  @JsonKey(name: 'query')
+  @JsonKey(name: 'query', includeIfNull: false)
   final String? query;
 
   Map<String, dynamic> toJson() => _$SearchAllRequestToJson(this);

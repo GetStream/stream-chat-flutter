@@ -15,7 +15,7 @@ ImageUploadRequest _$ImageUploadRequestFromJson(Map<String, dynamic> json) => Im
 );
 
 Map<String, dynamic> _$ImageUploadRequestToJson(ImageUploadRequest instance) => <String, dynamic>{
-  'file': instance.file,
-  'upload_sizes': instance.uploadSizes?.map((e) => e.toJson()).toList(),
-  'user': instance.user?.toJson(),
+  'file': ?instance.file,
+  'upload_sizes': ?instance.uploadSizes?.map((e) => e.toJson()).toList(),
+  'user': ?instance.user?.toJson(),
 };

@@ -25,19 +25,19 @@ class BanOptions with _$BanOptions {
     this.shadowBan,
   });
 
-  @JsonKey(name: 'delete_messages')
+  @JsonKey(name: 'delete_messages', includeIfNull: false)
   final DeleteMessages? deleteMessages;
 
-  @JsonKey(name: 'duration')
+  @JsonKey(name: 'duration', includeIfNull: false)
   final int? duration;
 
-  @JsonKey(name: 'ip_ban')
+  @JsonKey(name: 'ip_ban', includeIfNull: false)
   final bool? ipBan;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
-  @JsonKey(name: 'shadow_ban')
+  @JsonKey(name: 'shadow_ban', includeIfNull: false)
   final bool? shadowBan;
 
   Map<String, dynamic> toJson() => _$BanOptionsToJson(this);

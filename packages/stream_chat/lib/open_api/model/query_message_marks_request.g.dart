@@ -21,7 +21,7 @@ QueryMessageMarksRequest _$QueryMessageMarksRequestFromJson(
 Map<String, dynamic> _$QueryMessageMarksRequestToJson(
   QueryMessageMarksRequest instance,
 ) => <String, dynamic>{
-  'filter': instance.filter?.toJson(),
-  'limit': instance.limit,
-  'next': instance.next,
+  'filter': ?instance.filter?.toJson(),
+  'limit': ?instance.limit,
+  'next': ?instance.next,
 };

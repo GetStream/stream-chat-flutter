@@ -15,9 +15,9 @@ BanOptions _$BanOptionsFromJson(Map<String, dynamic> json) => BanOptions(
 );
 
 Map<String, dynamic> _$BanOptionsToJson(BanOptions instance) => <String, dynamic>{
-  'delete_messages': instance.deleteMessages,
-  'duration': instance.duration,
-  'ip_ban': instance.ipBan,
-  'reason': instance.reason,
-  'shadow_ban': instance.shadowBan,
+  'delete_messages': ?instance.deleteMessages,
+  'duration': ?instance.duration,
+  'ip_ban': ?instance.ipBan,
+  'reason': ?instance.reason,
+  'shadow_ban': ?instance.shadowBan,
 };

@@ -21,7 +21,7 @@ Map<String, dynamic> _$QueryRemindersResponseToJson(
   QueryRemindersResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'next': instance.next,
-  'prev': instance.prev,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
   'reminders': instance.reminders.map((e) => e.toJson()).toList(),
 };

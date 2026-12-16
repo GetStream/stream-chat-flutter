@@ -33,7 +33,7 @@ class ScheduledMessageChannelResponse with _$ScheduledMessageChannelResponse {
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'image')
+  @JsonKey(name: 'image', includeIfNull: false)
   final String? image;
 
   @JsonKey(name: 'member_count')
@@ -42,7 +42,7 @@ class ScheduledMessageChannelResponse with _$ScheduledMessageChannelResponse {
   @JsonKey(name: 'members')
   final List<ChannelMemberResponse> members;
 
-  @JsonKey(name: 'name')
+  @JsonKey(name: 'name', includeIfNull: false)
   final String? name;
 
   @JsonKey(name: 'type')

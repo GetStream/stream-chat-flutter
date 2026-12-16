@@ -27,10 +27,10 @@ class QueryRemindersResponse with _$QueryRemindersResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
   @JsonKey(name: 'reminders')

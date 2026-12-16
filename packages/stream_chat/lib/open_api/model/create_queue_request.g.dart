@@ -15,9 +15,9 @@ CreateQueueRequest _$CreateQueueRequestFromJson(Map<String, dynamic> json) => Cr
 );
 
 Map<String, dynamic> _$CreateQueueRequestToJson(CreateQueueRequest instance) => <String, dynamic>{
-  'description': instance.description,
-  'filters': instance.filters,
+  'description': ?instance.description,
+  'filters': ?instance.filters,
   'name': instance.name,
-  'sort': instance.sort,
+  'sort': ?instance.sort,
   'type': instance.type,
 };

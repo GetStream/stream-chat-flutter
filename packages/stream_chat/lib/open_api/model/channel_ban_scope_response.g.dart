@@ -24,13 +24,13 @@ ChannelBanScopeResponse _$ChannelBanScopeResponseFromJson(
 Map<String, dynamic> _$ChannelBanScopeResponseToJson(
   ChannelBanScopeResponse instance,
 ) => <String, dynamic>{
-  'banned_by': instance.bannedBy?.toJson(),
+  'banned_by': ?instance.bannedBy?.toJson(),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'expires': _$JsonConverterToJson<Object, DateTime>(
+  'expires': ?_$JsonConverterToJson<Object, DateTime>(
     instance.expires,
     const StreamDateTimeConverter().toJson,
   ),
-  'reason': instance.reason,
+  'reason': ?instance.reason,
   'shadow': instance.shadow,
 };
 

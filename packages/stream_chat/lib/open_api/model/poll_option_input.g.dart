@@ -12,6 +12,6 @@ PollOptionInput _$PollOptionInputFromJson(Map<String, dynamic> json) => PollOpti
 );
 
 Map<String, dynamic> _$PollOptionInputToJson(PollOptionInput instance) => <String, dynamic>{
-  'custom': instance.custom,
-  'text': instance.text,
+  'custom': ?instance.custom,
+  'text': ?instance.text,
 };

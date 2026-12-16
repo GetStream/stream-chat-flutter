@@ -22,7 +22,7 @@ class IntentTopicRequest with _$IntentTopicRequest {
     required this.label,
   });
 
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', includeIfNull: false)
   final String? description;
 
   @JsonKey(name: 'label')

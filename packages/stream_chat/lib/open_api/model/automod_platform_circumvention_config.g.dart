@@ -17,7 +17,7 @@ AutomodPlatformCircumventionConfig _$AutomodPlatformCircumventionConfigFromJson(
 Map<String, dynamic> _$AutomodPlatformCircumventionConfigToJson(
   AutomodPlatformCircumventionConfig instance,
 ) => <String, dynamic>{
-  'async': instance.async,
+  'async': ?instance.async,
   'enabled': instance.enabled,
   'rules': instance.rules.map((e) => e.toJson()).toList(),
 };

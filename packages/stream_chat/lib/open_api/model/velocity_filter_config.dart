@@ -30,7 +30,7 @@ class VelocityFilterConfig with _$VelocityFilterConfig {
   @JsonKey(name: 'advanced_filters')
   final bool advancedFilters;
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
   @JsonKey(name: 'cascading_actions')

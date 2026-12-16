@@ -24,16 +24,16 @@ class QueryScheduledMessagesRequest with _$QueryScheduledMessagesRequest {
     this.sort,
   });
 
-  @JsonKey(name: 'filter')
+  @JsonKey(name: 'filter', includeIfNull: false)
   final ScheduledMessagesFilter? filter;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
   Map<String, dynamic> toJson() => _$QueryScheduledMessagesRequestToJson(this);

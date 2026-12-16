@@ -22,7 +22,7 @@ class DeleteChannelResponse with _$DeleteChannelResponse {
     required this.duration,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @JsonKey(name: 'duration')

@@ -31,22 +31,22 @@ class QueryReviewQueueResponse with _$QueryReviewQueueResponse {
   @JsonKey(name: 'action_config')
   final Map<String, List<ModerationActionConfigResponse>> actionConfig;
 
-  @JsonKey(name: 'default_action_config')
+  @JsonKey(name: 'default_action_config', includeIfNull: false)
   final Map<String, List<ModerationActionConfigResponse>>? defaultActionConfig;
 
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'filter_config')
+  @JsonKey(name: 'filter_config', includeIfNull: false)
   final FilterConfigResponse? filterConfig;
 
   @JsonKey(name: 'items')
   final List<ReviewQueueItemResponse> items;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
   @JsonKey(name: 'stats')

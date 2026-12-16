@@ -20,6 +20,6 @@ Map<String, dynamic> _$QueryScheduledMessagesResponseToJson(
   QueryScheduledMessagesResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'next': instance.next,
+  'next': ?instance.next,
   'scheduled_messages': instance.scheduledMessages.map((e) => e.toJson()).toList(),
 };

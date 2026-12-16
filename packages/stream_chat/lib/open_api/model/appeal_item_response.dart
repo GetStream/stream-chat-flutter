@@ -45,35 +45,35 @@ class AppealItemResponse with _$AppealItemResponse {
     this.user,
   });
 
-  @JsonKey(name: 'actions')
+  @JsonKey(name: 'actions', includeIfNull: false)
   final List<ActionLogResponse>? actions;
 
-  @JsonKey(name: 'ai_text_severity')
+  @JsonKey(name: 'ai_text_severity', includeIfNull: false)
   final String? aiTextSeverity;
 
   @JsonKey(name: 'appeal_reason')
   final String appealReason;
 
-  @JsonKey(name: 'appeal_reason_language')
+  @JsonKey(name: 'appeal_reason_language', includeIfNull: false)
   final String? appealReasonLanguage;
 
-  @JsonKey(name: 'attachments')
+  @JsonKey(name: 'attachments', includeIfNull: false)
   final List<String>? attachments;
 
-  @JsonKey(name: 'channel_cid')
+  @JsonKey(name: 'channel_cid', includeIfNull: false)
   final String? channelCid;
 
-  @JsonKey(name: 'config_key')
+  @JsonKey(name: 'config_key', includeIfNull: false)
   final String? configKey;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'decision_reason')
+  @JsonKey(name: 'decision_reason', includeIfNull: false)
   final String? decisionReason;
 
-  @JsonKey(name: 'entity_content')
+  @JsonKey(name: 'entity_content', includeIfNull: false)
   final ModerationPayload? entityContent;
 
   @JsonKey(name: 'entity_id')
@@ -82,34 +82,34 @@ class AppealItemResponse with _$AppealItemResponse {
   @JsonKey(name: 'entity_type')
   final String entityType;
 
-  @JsonKey(name: 'flag_labels')
+  @JsonKey(name: 'flag_labels', includeIfNull: false)
   final List<String>? flagLabels;
 
-  @JsonKey(name: 'flag_types')
+  @JsonKey(name: 'flag_types', includeIfNull: false)
   final List<String>? flagTypes;
 
-  @JsonKey(name: 'flags')
+  @JsonKey(name: 'flags', includeIfNull: false)
   final List<ModerationFlagResponse>? flags;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'languages')
+  @JsonKey(name: 'languages', includeIfNull: false)
   final List<String>? languages;
 
-  @JsonKey(name: 'moderation_action')
+  @JsonKey(name: 'moderation_action', includeIfNull: false)
   final ActionLogResponse? moderationAction;
 
-  @JsonKey(name: 'original_moderation_action')
+  @JsonKey(name: 'original_moderation_action', includeIfNull: false)
   final ActionLogResponse? originalModerationAction;
 
-  @JsonKey(name: 'recommended_action')
+  @JsonKey(name: 'recommended_action', includeIfNull: false)
   final String? recommendedAction;
 
-  @JsonKey(name: 'review_queue_item_id')
+  @JsonKey(name: 'review_queue_item_id', includeIfNull: false)
   final String? reviewQueueItemId;
 
-  @JsonKey(name: 'severity')
+  @JsonKey(name: 'severity', includeIfNull: false)
   final int? severity;
 
   @JsonKey(name: 'status')
@@ -119,7 +119,7 @@ class AppealItemResponse with _$AppealItemResponse {
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   Map<String, dynamic> toJson() => _$AppealItemResponseToJson(this);

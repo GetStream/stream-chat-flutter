@@ -14,4 +14,4 @@ UnblockActionRequestPayload _$UnblockActionRequestPayloadFromJson(
 
 Map<String, dynamic> _$UnblockActionRequestPayloadToJson(
   UnblockActionRequestPayload instance,
-) => <String, dynamic>{'decision_reason': instance.decisionReason};
+) => <String, dynamic>{'decision_reason': ?instance.decisionReason};

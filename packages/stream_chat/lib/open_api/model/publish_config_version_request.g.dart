@@ -12,4 +12,4 @@ PublishConfigVersionRequest _$PublishConfigVersionRequestFromJson(
 
 Map<String, dynamic> _$PublishConfigVersionRequestToJson(
   PublishConfigVersionRequest instance,
-) => <String, dynamic>{'team': instance.team};
+) => <String, dynamic>{'team': ?instance.team};

@@ -28,7 +28,7 @@ class Action with _$Action {
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'style')
+  @JsonKey(name: 'style', includeIfNull: false)
   final String? style;
 
   @JsonKey(name: 'text')
@@ -37,7 +37,7 @@ class Action with _$Action {
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'value')
+  @JsonKey(name: 'value', includeIfNull: false)
   final String? value;
 
   Map<String, dynamic> toJson() => _$ActionToJson(this);

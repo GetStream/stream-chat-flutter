@@ -17,7 +17,7 @@ AutomodToxicityConfig _$AutomodToxicityConfigFromJson(
 Map<String, dynamic> _$AutomodToxicityConfigToJson(
   AutomodToxicityConfig instance,
 ) => <String, dynamic>{
-  'async': instance.async,
+  'async': ?instance.async,
   'enabled': instance.enabled,
   'rules': instance.rules.map((e) => e.toJson()).toList(),
 };

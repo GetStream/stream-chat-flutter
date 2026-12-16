@@ -23,5 +23,5 @@ Map<String, dynamic> _$QueryMessageMarksResponseToJson(
 ) => <String, dynamic>{
   'duration': instance.duration,
   'marks': instance.marks.map((e) => e.toJson()).toList(),
-  'next': instance.next,
+  'next': ?instance.next,
 };

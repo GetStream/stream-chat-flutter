@@ -31,17 +31,17 @@ PushPreferenceInput _$PushPreferenceInputFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$PushPreferenceInputToJson(
   PushPreferenceInput instance,
 ) => <String, dynamic>{
-  'channel_cid': instance.channelCid,
-  'chat_level': instance.chatLevel,
-  'chat_preferences': instance.chatPreferences?.toJson(),
-  'disabled_until': _$JsonConverterToJson<Object, DateTime>(
+  'channel_cid': ?instance.channelCid,
+  'chat_level': ?instance.chatLevel,
+  'chat_preferences': ?instance.chatPreferences?.toJson(),
+  'disabled_until': ?_$JsonConverterToJson<Object, DateTime>(
     instance.disabledUntil,
     const StreamDateTimeConverter().toJson,
   ),
-  'remove_disable': instance.removeDisable,
-  'remove_schedule': instance.removeSchedule,
-  'schedule': instance.schedule?.toJson(),
-  'user_id': instance.userId,
+  'remove_disable': ?instance.removeDisable,
+  'remove_schedule': ?instance.removeSchedule,
+  'schedule': ?instance.schedule?.toJson(),
+  'user_id': ?instance.userId,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

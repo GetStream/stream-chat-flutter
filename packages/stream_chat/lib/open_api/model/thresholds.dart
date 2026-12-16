@@ -23,13 +23,13 @@ class Thresholds with _$Thresholds {
     this.toxic,
   });
 
-  @JsonKey(name: 'explicit')
+  @JsonKey(name: 'explicit', includeIfNull: false)
   final LabelThresholds? explicit;
 
-  @JsonKey(name: 'spam')
+  @JsonKey(name: 'spam', includeIfNull: false)
   final LabelThresholds? spam;
 
-  @JsonKey(name: 'toxic')
+  @JsonKey(name: 'toxic', includeIfNull: false)
   final LabelThresholds? toxic;
 
   Map<String, dynamic> toJson() => _$ThresholdsToJson(this);

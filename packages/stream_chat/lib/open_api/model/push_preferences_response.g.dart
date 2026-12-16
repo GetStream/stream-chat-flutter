@@ -25,13 +25,13 @@ PushPreferencesResponse _$PushPreferencesResponseFromJson(
 Map<String, dynamic> _$PushPreferencesResponseToJson(
   PushPreferencesResponse instance,
 ) => <String, dynamic>{
-  'chat_level': instance.chatLevel,
-  'chat_preferences': instance.chatPreferences?.toJson(),
-  'disabled_until': _$JsonConverterToJson<Object, DateTime>(
+  'chat_level': ?instance.chatLevel,
+  'chat_preferences': ?instance.chatPreferences?.toJson(),
+  'disabled_until': ?_$JsonConverterToJson<Object, DateTime>(
     instance.disabledUntil,
     const StreamDateTimeConverter().toJson,
   ),
-  'schedule': instance.schedule?.toJson(),
+  'schedule': ?instance.schedule?.toJson(),
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

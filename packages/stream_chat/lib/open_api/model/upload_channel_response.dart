@@ -28,16 +28,16 @@ class UploadChannelResponse with _$UploadChannelResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'file')
+  @JsonKey(name: 'file', includeIfNull: false)
   final String? file;
 
-  @JsonKey(name: 'moderation_action')
+  @JsonKey(name: 'moderation_action', includeIfNull: false)
   final String? moderationAction;
 
-  @JsonKey(name: 'thumb_url')
+  @JsonKey(name: 'thumb_url', includeIfNull: false)
   final String? thumbUrl;
 
-  @JsonKey(name: 'upload_sizes')
+  @JsonKey(name: 'upload_sizes', includeIfNull: false)
   final List<ImageSize>? uploadSizes;
 
   Map<String, dynamic> toJson() => _$UploadChannelResponseToJson(this);

@@ -19,7 +19,7 @@ FlagDetailsResponse _$FlagDetailsResponseFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$FlagDetailsResponseToJson(
   FlagDetailsResponse instance,
 ) => <String, dynamic>{
-  'automod': instance.automod?.toJson(),
-  'extra': instance.extra,
+  'automod': ?instance.automod?.toJson(),
+  'extra': ?instance.extra,
   'original_text': instance.originalText,
 };

@@ -25,7 +25,7 @@ class AIImageConfig with _$AIImageConfig {
     required this.rules,
   });
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
   @JsonKey(name: 'enabled')
@@ -34,7 +34,7 @@ class AIImageConfig with _$AIImageConfig {
   @JsonKey(name: 'ocr_rules')
   final List<OCRRule> ocrRules;
 
-  @JsonKey(name: 'ocr_severity_rules')
+  @JsonKey(name: 'ocr_severity_rules', includeIfNull: false)
   final List<BodyguardRule>? ocrSeverityRules;
 
   @JsonKey(name: 'rules')

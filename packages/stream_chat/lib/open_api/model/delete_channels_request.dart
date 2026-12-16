@@ -25,7 +25,7 @@ class DeleteChannelsRequest with _$DeleteChannelsRequest {
   @JsonKey(name: 'cids')
   final List<String> cids;
 
-  @JsonKey(name: 'hard_delete')
+  @JsonKey(name: 'hard_delete', includeIfNull: false)
   final bool? hardDelete;
 
   Map<String, dynamic> toJson() => _$DeleteChannelsRequestToJson(this);

@@ -20,6 +20,6 @@ Map<String, dynamic> _$ChatReactionGroupUserResponseToJson(
   ChatReactionGroupUserResponse instance,
 ) => <String, dynamic>{
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
   'user_id': instance.userId,
 };

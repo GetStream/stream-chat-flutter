@@ -12,4 +12,4 @@ UserCreatedWithinParameters _$UserCreatedWithinParametersFromJson(
 
 Map<String, dynamic> _$UserCreatedWithinParametersToJson(
   UserCreatedWithinParameters instance,
-) => <String, dynamic>{'max_age': instance.maxAge};
+) => <String, dynamic>{'max_age': ?instance.maxAge};

@@ -23,13 +23,13 @@ class UpdateUserGroupRequest with _$UpdateUserGroupRequest {
     this.teamId,
   });
 
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', includeIfNull: false)
   final String? description;
 
-  @JsonKey(name: 'name')
+  @JsonKey(name: 'name', includeIfNull: false)
   final String? name;
 
-  @JsonKey(name: 'team_id')
+  @JsonKey(name: 'team_id', includeIfNull: false)
   final String? teamId;
 
   Map<String, dynamic> toJson() => _$UpdateUserGroupRequestToJson(this);

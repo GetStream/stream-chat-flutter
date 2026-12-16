@@ -17,5 +17,5 @@ Map<String, dynamic> _$RemoveUserGroupMembersResponseToJson(
   RemoveUserGroupMembersResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'user_group': instance.userGroup?.toJson(),
+  'user_group': ?instance.userGroup?.toJson(),
 };

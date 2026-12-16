@@ -24,10 +24,10 @@ class SearchWarning with _$SearchWarning {
     required this.warningDescription,
   });
 
-  @JsonKey(name: 'channel_search_cids')
+  @JsonKey(name: 'channel_search_cids', includeIfNull: false)
   final List<String>? channelSearchCids;
 
-  @JsonKey(name: 'channel_search_count')
+  @JsonKey(name: 'channel_search_count', includeIfNull: false)
   final int? channelSearchCount;
 
   @JsonKey(name: 'warning_code')

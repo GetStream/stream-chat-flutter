@@ -17,7 +17,7 @@ TruncateChannelResponse _$TruncateChannelResponseFromJson(
 Map<String, dynamic> _$TruncateChannelResponseToJson(
   TruncateChannelResponse instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'duration': instance.duration,
-  'message': instance.message?.toJson(),
+  'message': ?instance.message?.toJson(),
 };

@@ -21,9 +21,9 @@ FeedsNotificationParentActivity _$FeedsNotificationParentActivityFromJson(
 Map<String, dynamic> _$FeedsNotificationParentActivityToJson(
   FeedsNotificationParentActivity instance,
 ) => <String, dynamic>{
-  'attachments': instance.attachments?.map((e) => e.toJson()).toList(),
+  'attachments': ?instance.attachments?.map((e) => e.toJson()).toList(),
   'id': instance.id,
-  'text': instance.text,
-  'type': instance.type,
-  'user_id': instance.userId,
+  'text': ?instance.text,
+  'type': ?instance.type,
+  'user_id': ?instance.userId,
 };

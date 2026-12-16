@@ -26,7 +26,7 @@ class ListConfigVersionsResponse with _$ListConfigVersionsResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'published_version')
+  @JsonKey(name: 'published_version', includeIfNull: false)
   final int? publishedVersion;
 
   @JsonKey(name: 'versions')

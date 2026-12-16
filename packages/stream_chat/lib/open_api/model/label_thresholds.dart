@@ -22,10 +22,10 @@ class LabelThresholds with _$LabelThresholds {
     this.flag,
   });
 
-  @JsonKey(name: 'block')
+  @JsonKey(name: 'block', includeIfNull: false)
   final double? block;
 
-  @JsonKey(name: 'flag')
+  @JsonKey(name: 'flag', includeIfNull: false)
   final double? flag;
 
   Map<String, dynamic> toJson() => _$LabelThresholdsToJson(this);

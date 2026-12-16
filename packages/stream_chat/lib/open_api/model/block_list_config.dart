@@ -25,16 +25,16 @@ class BlockListConfig with _$BlockListConfig {
     required this.rules,
   });
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
   @JsonKey(name: 'enabled')
   final bool enabled;
 
-  @JsonKey(name: 'explicit_urls_only')
+  @JsonKey(name: 'explicit_urls_only', includeIfNull: false)
   final bool? explicitUrlsOnly;
 
-  @JsonKey(name: 'match_substring')
+  @JsonKey(name: 'match_substring', includeIfNull: false)
   final bool? matchSubstring;
 
   @JsonKey(name: 'rules')

@@ -21,7 +21,7 @@ class BypassActionRequest with _$BypassActionRequest {
     this.enabled,
   });
 
-  @JsonKey(name: 'enabled')
+  @JsonKey(name: 'enabled', includeIfNull: false)
   final bool? enabled;
 
   Map<String, dynamic> toJson() => _$BypassActionRequestToJson(this);

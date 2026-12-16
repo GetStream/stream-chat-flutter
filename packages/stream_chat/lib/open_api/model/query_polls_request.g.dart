@@ -15,9 +15,9 @@ QueryPollsRequest _$QueryPollsRequestFromJson(Map<String, dynamic> json) => Quer
 );
 
 Map<String, dynamic> _$QueryPollsRequestToJson(QueryPollsRequest instance) => <String, dynamic>{
-  'filter': instance.filter,
-  'limit': instance.limit,
-  'next': instance.next,
-  'prev': instance.prev,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'filter': ?instance.filter,
+  'limit': ?instance.limit,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
 };

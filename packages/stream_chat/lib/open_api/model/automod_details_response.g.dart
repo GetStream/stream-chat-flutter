@@ -27,9 +27,9 @@ AutomodDetailsResponse _$AutomodDetailsResponseFromJson(
 Map<String, dynamic> _$AutomodDetailsResponseToJson(
   AutomodDetailsResponse instance,
 ) => <String, dynamic>{
-  'action': instance.action,
-  'image_labels': instance.imageLabels,
-  'message_details': instance.messageDetails?.toJson(),
-  'original_message_type': instance.originalMessageType,
-  'result': instance.result?.toJson(),
+  'action': ?instance.action,
+  'image_labels': ?instance.imageLabels,
+  'message_details': ?instance.messageDetails?.toJson(),
+  'original_message_type': ?instance.originalMessageType,
+  'result': ?instance.result?.toJson(),
 };

@@ -16,6 +16,6 @@ CallViolationCountParameters _$CallViolationCountParametersFromJson(
 Map<String, dynamic> _$CallViolationCountParametersToJson(
   CallViolationCountParameters instance,
 ) => <String, dynamic>{
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

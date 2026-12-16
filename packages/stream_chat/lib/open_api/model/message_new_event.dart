@@ -34,25 +34,25 @@ class MessageNewEvent extends core.WsEvent with _$MessageNewEvent implements WSC
     required this.watcherCount,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
-  @JsonKey(name: 'channel_custom')
+  @JsonKey(name: 'channel_custom', includeIfNull: false)
   final Map<String, Object?>? channelCustom;
 
-  @JsonKey(name: 'channel_id')
+  @JsonKey(name: 'channel_id', includeIfNull: false)
   final String? channelId;
 
-  @JsonKey(name: 'channel_member_count')
+  @JsonKey(name: 'channel_member_count', includeIfNull: false)
   final int? channelMemberCount;
 
-  @JsonKey(name: 'channel_message_count')
+  @JsonKey(name: 'channel_message_count', includeIfNull: false)
   final int? channelMessageCount;
 
-  @JsonKey(name: 'channel_type')
+  @JsonKey(name: 'channel_type', includeIfNull: false)
   final String? channelType;
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -62,7 +62,7 @@ class MessageNewEvent extends core.WsEvent with _$MessageNewEvent implements WSC
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
-  @JsonKey(name: 'grouped_unread_channels')
+  @JsonKey(name: 'grouped_unread_channels', includeIfNull: false)
   final Map<String, int>? groupedUnreadChannels;
 
   @JsonKey(name: 'message')
@@ -71,33 +71,33 @@ class MessageNewEvent extends core.WsEvent with _$MessageNewEvent implements WSC
   @JsonKey(name: 'message_id')
   final String messageId;
 
-  @JsonKey(name: 'parent_author')
+  @JsonKey(name: 'parent_author', includeIfNull: false)
   final String? parentAuthor;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
-  @JsonKey(name: 'thread_participants')
+  @JsonKey(name: 'thread_participants', includeIfNull: false)
   final List<UserResponseCommonFields>? threadParticipants;
 
-  @JsonKey(name: 'total_unread_count')
+  @JsonKey(name: 'total_unread_count', includeIfNull: false)
   final int? totalUnreadCount;
 
   @override
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'unread_channels')
+  @JsonKey(name: 'unread_channels', includeIfNull: false)
   final int? unreadChannels;
 
-  @JsonKey(name: 'unread_count')
+  @JsonKey(name: 'unread_count', includeIfNull: false)
   final int? unreadCount;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponseCommonFields? user;
 
   @JsonKey(name: 'watcher_count')

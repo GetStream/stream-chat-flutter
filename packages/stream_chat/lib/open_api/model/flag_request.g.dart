@@ -20,10 +20,10 @@ FlagRequest _$FlagRequestFromJson(Map<String, dynamic> json) => FlagRequest(
 );
 
 Map<String, dynamic> _$FlagRequestToJson(FlagRequest instance) => <String, dynamic>{
-  'custom': instance.custom,
-  'entity_creator_id': instance.entityCreatorId,
+  'custom': ?instance.custom,
+  'entity_creator_id': ?instance.entityCreatorId,
   'entity_id': instance.entityId,
   'entity_type': instance.entityType,
-  'moderation_payload': instance.moderationPayload?.toJson(),
-  'reason': instance.reason,
+  'moderation_payload': ?instance.moderationPayload?.toJson(),
+  'reason': ?instance.reason,
 };

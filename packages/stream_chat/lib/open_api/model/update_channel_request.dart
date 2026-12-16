@@ -33,44 +33,44 @@ class UpdateChannelRequest with _$UpdateChannelRequest {
     this.skipPush,
   });
 
-  @JsonKey(name: 'accept_invite')
+  @JsonKey(name: 'accept_invite', includeIfNull: false)
   final bool? acceptInvite;
 
-  @JsonKey(name: 'add_filter_tags')
+  @JsonKey(name: 'add_filter_tags', includeIfNull: false)
   final List<String>? addFilterTags;
 
-  @JsonKey(name: 'add_members')
+  @JsonKey(name: 'add_members', includeIfNull: false)
   final List<ChannelMemberRequest>? addMembers;
 
-  @JsonKey(name: 'cooldown')
+  @JsonKey(name: 'cooldown', includeIfNull: false)
   final int? cooldown;
 
-  @JsonKey(name: 'data')
+  @JsonKey(name: 'data', includeIfNull: false)
   final ChannelInputRequest? data;
 
-  @JsonKey(name: 'hide_history')
+  @JsonKey(name: 'hide_history', includeIfNull: false)
   final bool? hideHistory;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'hide_history_before')
+  @JsonKey(name: 'hide_history_before', includeIfNull: false)
   final DateTime? hideHistoryBefore;
 
-  @JsonKey(name: 'invites')
+  @JsonKey(name: 'invites', includeIfNull: false)
   final List<ChannelMemberRequest>? invites;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageRequest? message;
 
-  @JsonKey(name: 'reject_invite')
+  @JsonKey(name: 'reject_invite', includeIfNull: false)
   final bool? rejectInvite;
 
-  @JsonKey(name: 'remove_filter_tags')
+  @JsonKey(name: 'remove_filter_tags', includeIfNull: false)
   final List<String>? removeFilterTags;
 
-  @JsonKey(name: 'remove_members')
+  @JsonKey(name: 'remove_members', includeIfNull: false)
   final List<String>? removeMembers;
 
-  @JsonKey(name: 'skip_push')
+  @JsonKey(name: 'skip_push', includeIfNull: false)
   final bool? skipPush;
 
   Map<String, dynamic> toJson() => _$UpdateChannelRequestToJson(this);

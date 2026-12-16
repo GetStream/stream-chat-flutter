@@ -22,10 +22,10 @@ class MessageUpdate with _$MessageUpdate {
     this.oldText,
   });
 
-  @JsonKey(name: 'change_set')
+  @JsonKey(name: 'change_set', includeIfNull: false)
   final MessageChangeSet? changeSet;
 
-  @JsonKey(name: 'old_text')
+  @JsonKey(name: 'old_text', includeIfNull: false)
   final String? oldText;
 
   Map<String, dynamic> toJson() => _$MessageUpdateToJson(this);

@@ -22,8 +22,8 @@ SearchAllChannelsSection _$SearchAllChannelsSectionFromJson(
 Map<String, dynamic> _$SearchAllChannelsSectionToJson(
   SearchAllChannelsSection instance,
 ) => <String, dynamic>{
-  'channels': instance.channels?.map((e) => e.toJson()).toList(),
-  'error': instance.error?.toJson(),
-  'next': instance.next,
-  'warning': instance.warning?.toJson(),
+  'channels': ?instance.channels?.map((e) => e.toJson()).toList(),
+  'error': ?instance.error?.toJson(),
+  'next': ?instance.next,
+  'warning': ?instance.warning?.toJson(),
 };

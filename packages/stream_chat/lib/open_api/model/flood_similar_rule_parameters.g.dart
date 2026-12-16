@@ -19,9 +19,9 @@ FloodSimilarRuleParameters _$FloodSimilarRuleParametersFromJson(
 Map<String, dynamic> _$FloodSimilarRuleParametersToJson(
   FloodSimilarRuleParameters instance,
 ) => <String, dynamic>{
-  'allowlist': instance.allowlist,
-  'min_text_length': instance.minTextLength,
-  'similarity_distance': instance.similarityDistance,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'allowlist': ?instance.allowlist,
+  'min_text_length': ?instance.minTextLength,
+  'similarity_distance': ?instance.similarityDistance,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

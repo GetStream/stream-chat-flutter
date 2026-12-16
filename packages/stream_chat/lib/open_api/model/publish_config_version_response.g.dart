@@ -16,6 +16,6 @@ PublishConfigVersionResponse _$PublishConfigVersionResponseFromJson(
 Map<String, dynamic> _$PublishConfigVersionResponseToJson(
   PublishConfigVersionResponse instance,
 ) => <String, dynamic>{
-  'config': instance.config?.toJson(),
+  'config': ?instance.config?.toJson(),
   'duration': instance.duration,
 };

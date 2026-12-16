@@ -66,40 +66,40 @@ OwnUserResponse _$OwnUserResponseFromJson(Map<String, dynamic> json) => OwnUserR
 );
 
 Map<String, dynamic> _$OwnUserResponseToJson(OwnUserResponse instance) => <String, dynamic>{
-  'avg_response_time': instance.avgResponseTime,
+  'avg_response_time': ?instance.avgResponseTime,
   'banned': instance.banned,
   'blocked_user_ids': instance.blockedUserIds,
   'channel_mutes': instance.channelMutes.map((e) => e.toJson()).toList(),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'custom': instance.custom,
-  'deactivated_at': _$JsonConverterToJson<Object, DateTime>(
+  'deactivated_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.deactivatedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'deleted_at': _$JsonConverterToJson<Object, DateTime>(
+  'deleted_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.deletedAt,
     const StreamDateTimeConverter().toJson,
   ),
   'devices': instance.devices.map((e) => e.toJson()).toList(),
   'id': instance.id,
-  'image': instance.image,
+  'image': ?instance.image,
   'invisible': instance.invisible,
   'language': instance.language,
-  'last_active': _$JsonConverterToJson<Object, DateTime>(
+  'last_active': ?_$JsonConverterToJson<Object, DateTime>(
     instance.lastActive,
     const StreamDateTimeConverter().toJson,
   ),
-  'latest_hidden_channels': instance.latestHiddenChannels,
+  'latest_hidden_channels': ?instance.latestHiddenChannels,
   'mutes': instance.mutes.map((e) => e.toJson()).toList(),
-  'name': instance.name,
+  'name': ?instance.name,
   'online': instance.online,
-  'privacy_settings': instance.privacySettings?.toJson(),
-  'push_preferences': instance.pushPreferences?.toJson(),
+  'privacy_settings': ?instance.privacySettings?.toJson(),
+  'push_preferences': ?instance.pushPreferences?.toJson(),
   'role': instance.role,
   'teams': instance.teams,
-  'teams_role': instance.teamsRole,
+  'teams_role': ?instance.teamsRole,
   'total_unread_count': instance.totalUnreadCount,
-  'total_unread_count_by_team': instance.totalUnreadCountByTeam,
+  'total_unread_count_by_team': ?instance.totalUnreadCountByTeam,
   'unread_channels': instance.unreadChannels,
   'unread_count': instance.unreadCount,
   'unread_threads': instance.unreadThreads,

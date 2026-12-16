@@ -22,10 +22,10 @@ class PushScheduleInput with _$PushScheduleInput {
     this.timezone,
   });
 
-  @JsonKey(name: 'quiet_hours')
+  @JsonKey(name: 'quiet_hours', includeIfNull: false)
   final List<QuietHoursRuleInput>? quietHours;
 
-  @JsonKey(name: 'timezone')
+  @JsonKey(name: 'timezone', includeIfNull: false)
   final String? timezone;
 
   Map<String, dynamic> toJson() => _$PushScheduleInputToJson(this);

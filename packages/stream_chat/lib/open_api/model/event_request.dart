@@ -23,10 +23,10 @@ class EventRequest with _$EventRequest {
     required this.type,
   });
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
   @JsonKey(name: 'type')

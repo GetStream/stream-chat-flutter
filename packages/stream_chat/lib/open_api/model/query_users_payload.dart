@@ -33,31 +33,31 @@ class QueryUsersPayload with _$QueryUsersPayload {
   @JsonKey(name: 'filter_conditions')
   final Map<String, Object?> filterConditions;
 
-  @JsonKey(name: 'id_gt')
+  @JsonKey(name: 'id_gt', includeIfNull: false)
   final String? idGt;
 
-  @JsonKey(name: 'id_gte')
+  @JsonKey(name: 'id_gte', includeIfNull: false)
   final String? idGte;
 
-  @JsonKey(name: 'id_lt')
+  @JsonKey(name: 'id_lt', includeIfNull: false)
   final String? idLt;
 
-  @JsonKey(name: 'id_lte')
+  @JsonKey(name: 'id_lte', includeIfNull: false)
   final String? idLte;
 
-  @JsonKey(name: 'include_deactivated_users')
+  @JsonKey(name: 'include_deactivated_users', includeIfNull: false)
   final bool? includeDeactivatedUsers;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'offset')
+  @JsonKey(name: 'offset', includeIfNull: false)
   final int? offset;
 
-  @JsonKey(name: 'presence')
+  @JsonKey(name: 'presence', includeIfNull: false)
   final bool? presence;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
   Map<String, dynamic> toJson() => _$QueryUsersPayloadToJson(this);

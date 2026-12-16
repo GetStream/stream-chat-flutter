@@ -30,34 +30,34 @@ class TextRuleParameters with _$TextRuleParameters {
     this.timeWindow,
   });
 
-  @JsonKey(name: 'blocklist_match')
+  @JsonKey(name: 'blocklist_match', includeIfNull: false)
   final List<String>? blocklistMatch;
 
-  @JsonKey(name: 'contains_url')
+  @JsonKey(name: 'contains_url', includeIfNull: false)
   final bool? containsUrl;
 
-  @JsonKey(name: 'harm_labels')
+  @JsonKey(name: 'harm_labels', includeIfNull: false)
   final List<String>? harmLabels;
 
-  @JsonKey(name: 'llm_harm_labels')
+  @JsonKey(name: 'llm_harm_labels', includeIfNull: false)
   final Map<String, String>? llmHarmLabels;
 
-  @JsonKey(name: 'semantic_filter_min_threshold')
+  @JsonKey(name: 'semantic_filter_min_threshold', includeIfNull: false)
   final double? semanticFilterMinThreshold;
 
-  @JsonKey(name: 'semantic_filter_names')
+  @JsonKey(name: 'semantic_filter_names', includeIfNull: false)
   final List<String>? semanticFilterNames;
 
-  @JsonKey(name: 'severities')
+  @JsonKey(name: 'severities', includeIfNull: false)
   final List<String>? severities;
 
-  @JsonKey(name: 'severity')
+  @JsonKey(name: 'severity', includeIfNull: false)
   final String? severity;
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
-  @JsonKey(name: 'time_window')
+  @JsonKey(name: 'time_window', includeIfNull: false)
   final String? timeWindow;
 
   Map<String, dynamic> toJson() => _$TextRuleParametersToJson(this);

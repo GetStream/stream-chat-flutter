@@ -14,8 +14,8 @@ WSAuthMessage _$WSAuthMessageFromJson(Map<String, dynamic> json) => WSAuthMessag
 );
 
 Map<String, dynamic> _$WSAuthMessageToJson(WSAuthMessage instance) => <String, dynamic>{
-  'event_protocol': instance.eventProtocol,
-  'member_custom_include': instance.memberCustomInclude,
-  'products': instance.products,
+  'event_protocol': ?instance.eventProtocol,
+  'member_custom_include': ?instance.memberCustomInclude,
+  'products': ?instance.products,
   'token': instance.token,
 };

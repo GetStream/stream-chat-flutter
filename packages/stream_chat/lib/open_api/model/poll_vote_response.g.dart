@@ -14,6 +14,6 @@ PollVoteResponse _$PollVoteResponseFromJson(Map<String, dynamic> json) => PollVo
 
 Map<String, dynamic> _$PollVoteResponseToJson(PollVoteResponse instance) => <String, dynamic>{
   'duration': instance.duration,
-  'poll': instance.poll?.toJson(),
-  'vote': instance.vote?.toJson(),
+  'poll': ?instance.poll?.toJson(),
+  'vote': ?instance.vote?.toJson(),
 };

@@ -27,7 +27,7 @@ class DraftResponse with _$DraftResponse {
     this.quotedMessage,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @JsonKey(name: 'channel_cid')
@@ -40,13 +40,13 @@ class DraftResponse with _$DraftResponse {
   @JsonKey(name: 'message')
   final DraftPayloadResponse message;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
-  @JsonKey(name: 'parent_message')
+  @JsonKey(name: 'parent_message', includeIfNull: false)
   final MessageResponse? parentMessage;
 
-  @JsonKey(name: 'quoted_message')
+  @JsonKey(name: 'quoted_message', includeIfNull: false)
   final MessageResponse? quotedMessage;
 
   Map<String, dynamic> toJson() => _$DraftResponseToJson(this);

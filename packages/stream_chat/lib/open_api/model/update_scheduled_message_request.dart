@@ -22,11 +22,11 @@ class UpdateScheduledMessageRequest with _$UpdateScheduledMessageRequest {
     this.scheduledAt,
   });
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageRequest? message;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'scheduled_at')
+  @JsonKey(name: 'scheduled_at', includeIfNull: false)
   final DateTime? scheduledAt;
 
   Map<String, dynamic> toJson() => _$UpdateScheduledMessageRequestToJson(this);

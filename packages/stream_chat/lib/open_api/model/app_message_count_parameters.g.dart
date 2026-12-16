@@ -16,6 +16,6 @@ AppMessageCountParameters _$AppMessageCountParametersFromJson(
 Map<String, dynamic> _$AppMessageCountParametersToJson(
   AppMessageCountParameters instance,
 ) => <String, dynamic>{
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

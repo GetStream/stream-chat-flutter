@@ -16,6 +16,6 @@ DetectMemberLanguagesConfig _$DetectMemberLanguagesConfigFromJson(
 Map<String, dynamic> _$DetectMemberLanguagesConfigToJson(
   DetectMemberLanguagesConfig instance,
 ) => <String, dynamic>{
-  'max_languages': instance.maxLanguages,
-  'min_member_share': instance.minMemberShare,
+  'max_languages': ?instance.maxLanguages,
+  'min_member_share': ?instance.minMemberShare,
 };

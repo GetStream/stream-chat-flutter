@@ -56,7 +56,7 @@ class PollResponseData with _$PollResponseData {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'created_by')
+  @JsonKey(name: 'created_by', includeIfNull: false)
   final UserResponse? createdBy;
 
   @JsonKey(name: 'created_by_id')
@@ -68,7 +68,7 @@ class PollResponseData with _$PollResponseData {
   @JsonKey(name: 'description')
   final String description;
 
-  @JsonKey(name: 'description_i18n')
+  @JsonKey(name: 'description_i18n', includeIfNull: false)
   final Map<String, String>? descriptionI18n;
 
   @JsonKey(name: 'enforce_unique_vote')
@@ -77,7 +77,7 @@ class PollResponseData with _$PollResponseData {
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'is_closed')
+  @JsonKey(name: 'is_closed', includeIfNull: false)
   final bool? isClosed;
 
   @JsonKey(name: 'latest_answers')
@@ -86,13 +86,13 @@ class PollResponseData with _$PollResponseData {
   @JsonKey(name: 'latest_votes_by_option')
   final Map<String, List<PollVoteResponseData>> latestVotesByOption;
 
-  @JsonKey(name: 'max_votes_allowed')
+  @JsonKey(name: 'max_votes_allowed', includeIfNull: false)
   final int? maxVotesAllowed;
 
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'name_i18n')
+  @JsonKey(name: 'name_i18n', includeIfNull: false)
   final Map<String, String>? nameI18n;
 
   @JsonKey(name: 'options')

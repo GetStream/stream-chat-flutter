@@ -15,5 +15,5 @@ SyncResponse _$SyncResponseFromJson(Map<String, dynamic> json) => SyncResponse(
 Map<String, dynamic> _$SyncResponseToJson(SyncResponse instance) => <String, dynamic>{
   'duration': instance.duration,
   'events': instance.events.map((e) => e.toJson()).toList(),
-  'inaccessible_cids': instance.inaccessibleCids,
+  'inaccessible_cids': ?instance.inaccessibleCids,
 };

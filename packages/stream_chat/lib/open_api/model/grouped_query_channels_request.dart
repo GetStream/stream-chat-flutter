@@ -25,19 +25,19 @@ class GroupedQueryChannelsRequest with _$GroupedQueryChannelsRequest {
     this.watch,
   });
 
-  @JsonKey(name: 'groups')
+  @JsonKey(name: 'groups', includeIfNull: false)
   final Map<String, GroupedChannelsGroupRequest>? groups;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'presence')
+  @JsonKey(name: 'presence', includeIfNull: false)
   final bool? presence;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
-  @JsonKey(name: 'watch')
+  @JsonKey(name: 'watch', includeIfNull: false)
   final bool? watch;
 
   Map<String, dynamic> toJson() => _$GroupedQueryChannelsRequestToJson(this);

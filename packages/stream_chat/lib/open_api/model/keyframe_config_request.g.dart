@@ -17,7 +17,7 @@ KeyframeConfigRequest _$KeyframeConfigRequestFromJson(
 Map<String, dynamic> _$KeyframeConfigRequestToJson(
   KeyframeConfigRequest instance,
 ) => <String, dynamic>{
-  'early_stop': instance.earlyStop,
-  'frames_per_second': instance.framesPerSecond,
-  'strategy': instance.strategy,
+  'early_stop': ?instance.earlyStop,
+  'frames_per_second': ?instance.framesPerSecond,
+  'strategy': ?instance.strategy,
 };

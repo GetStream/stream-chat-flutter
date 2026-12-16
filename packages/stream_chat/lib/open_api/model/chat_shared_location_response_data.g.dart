@@ -34,13 +34,13 @@ Map<String, dynamic> _$ChatSharedLocationResponseDataToJson(
   'channel_cid': instance.channelCid,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'created_by_device_id': instance.createdByDeviceId,
-  'end_at': _$JsonConverterToJson<Object, DateTime>(
+  'end_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.endAt,
     const StreamDateTimeConverter().toJson,
   ),
   'latitude': instance.latitude,
   'longitude': instance.longitude,
-  'message': instance.message?.toJson(),
+  'message': ?instance.message?.toJson(),
   'message_id': instance.messageId,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
   'user_id': instance.userId,

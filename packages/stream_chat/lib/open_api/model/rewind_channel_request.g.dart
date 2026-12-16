@@ -18,6 +18,6 @@ Map<String, dynamic> _$RewindChannelRequestToJson(
   RewindChannelRequest instance,
 ) => <String, dynamic>{
   'expected_last_message_id': instance.expectedLastMessageId,
-  'inclusive': instance.inclusive,
+  'inclusive': ?instance.inclusive,
   'message_id': instance.messageId,
 };

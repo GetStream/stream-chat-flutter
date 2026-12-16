@@ -17,7 +17,7 @@ QuietHoursRuleResponse _$QuietHoursRuleResponseFromJson(
 Map<String, dynamic> _$QuietHoursRuleResponseToJson(
   QuietHoursRuleResponse instance,
 ) => <String, dynamic>{
-  'days': instance.days,
+  'days': ?instance.days,
   'end': instance.end,
   'start': instance.start,
 };

@@ -27,14 +27,14 @@ class FeedsBookmarkResponse with _$FeedsBookmarkResponse {
     required this.user,
   });
 
-  @JsonKey(name: 'activity_id')
+  @JsonKey(name: 'activity_id', includeIfNull: false)
   final String? activityId;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'object_id')

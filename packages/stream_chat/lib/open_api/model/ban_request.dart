@@ -31,37 +31,37 @@ class BanRequest with _$BanRequest {
     this.timeout,
   });
 
-  @JsonKey(name: 'ban_from_future_channels')
+  @JsonKey(name: 'ban_from_future_channels', includeIfNull: false)
   final bool? banFromFutureChannels;
 
-  @JsonKey(name: 'channel_cid')
+  @JsonKey(name: 'channel_cid', includeIfNull: false)
   final String? channelCid;
 
-  @JsonKey(name: 'channel_type')
+  @JsonKey(name: 'channel_type', includeIfNull: false)
   final String? channelType;
 
-  @JsonKey(name: 'delete_messages')
+  @JsonKey(name: 'delete_messages', includeIfNull: false)
   final DeleteMessages? deleteMessages;
 
-  @JsonKey(name: 'delete_reactions')
+  @JsonKey(name: 'delete_reactions', includeIfNull: false)
   final bool? deleteReactions;
 
-  @JsonKey(name: 'feed_fid')
+  @JsonKey(name: 'feed_fid', includeIfNull: false)
   final String? feedFid;
 
-  @JsonKey(name: 'ip_ban')
+  @JsonKey(name: 'ip_ban', includeIfNull: false)
   final bool? ipBan;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
-  @JsonKey(name: 'shadow')
+  @JsonKey(name: 'shadow', includeIfNull: false)
   final bool? shadow;
 
   @JsonKey(name: 'target_user_id')
   final String targetUserId;
 
-  @JsonKey(name: 'timeout')
+  @JsonKey(name: 'timeout', includeIfNull: false)
   final int? timeout;
 
   Map<String, dynamic> toJson() => _$BanRequestToJson(this);

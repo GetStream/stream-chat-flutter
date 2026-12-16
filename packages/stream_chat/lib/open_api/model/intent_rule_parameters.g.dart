@@ -16,6 +16,6 @@ IntentRuleParameters _$IntentRuleParametersFromJson(
 Map<String, dynamic> _$IntentRuleParametersToJson(
   IntentRuleParameters instance,
 ) => <String, dynamic>{
-  'threshold': instance.threshold,
+  'threshold': ?instance.threshold,
   'topic': instance.topic,
 };

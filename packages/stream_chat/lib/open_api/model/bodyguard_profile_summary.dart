@@ -23,13 +23,13 @@ class BodyguardProfileSummary with _$BodyguardProfileSummary {
     this.textType,
   });
 
-  @JsonKey(name: 'display_name')
+  @JsonKey(name: 'display_name', includeIfNull: false)
   final String? displayName;
 
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'text_type')
+  @JsonKey(name: 'text_type', includeIfNull: false)
   final String? textType;
 
   Map<String, dynamic> toJson() => _$BodyguardProfileSummaryToJson(this);

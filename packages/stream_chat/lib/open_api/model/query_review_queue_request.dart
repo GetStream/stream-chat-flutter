@@ -30,34 +30,34 @@ class QueryReviewQueueRequest with _$QueryReviewQueueRequest {
     this.statsOnly,
   });
 
-  @JsonKey(name: 'exclude_default_action_config')
+  @JsonKey(name: 'exclude_default_action_config', includeIfNull: false)
   final bool? excludeDefaultActionConfig;
 
-  @JsonKey(name: 'filter')
+  @JsonKey(name: 'filter', includeIfNull: false)
   final Map<String, Object?>? filter;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'lock_count')
+  @JsonKey(name: 'lock_count', includeIfNull: false)
   final int? lockCount;
 
-  @JsonKey(name: 'lock_duration')
+  @JsonKey(name: 'lock_duration', includeIfNull: false)
   final int? lockDuration;
 
-  @JsonKey(name: 'lock_items')
+  @JsonKey(name: 'lock_items', includeIfNull: false)
   final bool? lockItems;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
-  @JsonKey(name: 'stats_only')
+  @JsonKey(name: 'stats_only', includeIfNull: false)
   final bool? statsOnly;
 
   Map<String, dynamic> toJson() => _$QueryReviewQueueRequestToJson(this);

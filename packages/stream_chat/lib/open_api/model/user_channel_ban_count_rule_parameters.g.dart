@@ -17,7 +17,7 @@ UserChannelBanCountRuleParameters _$UserChannelBanCountRuleParametersFromJson(
 Map<String, dynamic> _$UserChannelBanCountRuleParametersToJson(
   UserChannelBanCountRuleParameters instance,
 ) => <String, dynamic>{
-  'banned_by': instance.bannedBy,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'banned_by': ?instance.bannedBy,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

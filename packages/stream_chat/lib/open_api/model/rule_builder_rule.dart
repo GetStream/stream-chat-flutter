@@ -28,25 +28,25 @@ class RuleBuilderRule with _$RuleBuilderRule {
     required this.ruleType,
   });
 
-  @JsonKey(name: 'action')
+  @JsonKey(name: 'action', includeIfNull: false)
   final RuleBuilderAction? action;
 
-  @JsonKey(name: 'action_sequences')
+  @JsonKey(name: 'action_sequences', includeIfNull: false)
   final List<CallRuleActionSequence>? actionSequences;
 
-  @JsonKey(name: 'conditions')
+  @JsonKey(name: 'conditions', includeIfNull: false)
   final List<RuleBuilderCondition>? conditions;
 
-  @JsonKey(name: 'cooldown_period')
+  @JsonKey(name: 'cooldown_period', includeIfNull: false)
   final String? cooldownPeriod;
 
-  @JsonKey(name: 'groups')
+  @JsonKey(name: 'groups', includeIfNull: false)
   final List<RuleBuilderConditionGroup>? groups;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
-  @JsonKey(name: 'logic')
+  @JsonKey(name: 'logic', includeIfNull: false)
   final String? logic;
 
   @JsonKey(name: 'rule_type')

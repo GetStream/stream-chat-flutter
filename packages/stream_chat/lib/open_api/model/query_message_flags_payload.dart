@@ -25,19 +25,19 @@ class QueryMessageFlagsPayload with _$QueryMessageFlagsPayload {
     this.sort,
   });
 
-  @JsonKey(name: 'filter_conditions')
+  @JsonKey(name: 'filter_conditions', includeIfNull: false)
   final Map<String, Object?>? filterConditions;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'offset')
+  @JsonKey(name: 'offset', includeIfNull: false)
   final int? offset;
 
-  @JsonKey(name: 'show_deleted_messages')
+  @JsonKey(name: 'show_deleted_messages', includeIfNull: false)
   final bool? showDeletedMessages;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
   Map<String, dynamic> toJson() => _$QueryMessageFlagsPayloadToJson(this);

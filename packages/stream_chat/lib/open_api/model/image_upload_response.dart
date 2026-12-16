@@ -27,13 +27,13 @@ class ImageUploadResponse with _$ImageUploadResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'file')
+  @JsonKey(name: 'file', includeIfNull: false)
   final String? file;
 
-  @JsonKey(name: 'thumb_url')
+  @JsonKey(name: 'thumb_url', includeIfNull: false)
   final String? thumbUrl;
 
-  @JsonKey(name: 'upload_sizes')
+  @JsonKey(name: 'upload_sizes', includeIfNull: false)
   final List<ImageSize>? uploadSizes;
 
   Map<String, dynamic> toJson() => _$ImageUploadResponseToJson(this);

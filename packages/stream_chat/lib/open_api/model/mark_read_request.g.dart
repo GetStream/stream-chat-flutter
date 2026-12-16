@@ -12,6 +12,6 @@ MarkReadRequest _$MarkReadRequestFromJson(Map<String, dynamic> json) => MarkRead
 );
 
 Map<String, dynamic> _$MarkReadRequestToJson(MarkReadRequest instance) => <String, dynamic>{
-  'message_id': instance.messageId,
-  'thread_id': instance.threadId,
+  'message_id': ?instance.messageId,
+  'thread_id': ?instance.threadId,
 };

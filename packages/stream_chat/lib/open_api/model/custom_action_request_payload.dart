@@ -22,10 +22,10 @@ class CustomActionRequestPayload with _$CustomActionRequestPayload {
     this.options,
   });
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
-  @JsonKey(name: 'options')
+  @JsonKey(name: 'options', includeIfNull: false)
   final Map<String, Object?>? options;
 
   Map<String, dynamic> toJson() => _$CustomActionRequestPayloadToJson(this);

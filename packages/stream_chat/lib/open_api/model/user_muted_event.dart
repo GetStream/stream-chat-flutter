@@ -27,13 +27,13 @@ class UserMutedEvent extends core.WsEvent with _$UserMutedEvent implements WSCli
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
-  @JsonKey(name: 'target_user')
+  @JsonKey(name: 'target_user', includeIfNull: false)
   final UserResponseCommonFields? targetUser;
 
-  @JsonKey(name: 'target_users')
+  @JsonKey(name: 'target_users', includeIfNull: false)
   final List<UserResponseCommonFields>? targetUsers;
 
   @override

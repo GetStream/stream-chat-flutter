@@ -34,11 +34,11 @@ class ReminderUpdatedEvent extends core.WsEvent with _$ReminderUpdatedEvent impl
   @JsonKey(name: 'message_id')
   final String messageId;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @JsonKey(name: 'reminder')

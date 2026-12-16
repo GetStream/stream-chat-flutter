@@ -20,6 +20,6 @@ UpdateMemberPartialResponse _$UpdateMemberPartialResponseFromJson(
 Map<String, dynamic> _$UpdateMemberPartialResponseToJson(
   UpdateMemberPartialResponse instance,
 ) => <String, dynamic>{
-  'channel_member': instance.channelMember?.toJson(),
+  'channel_member': ?instance.channelMember?.toJson(),
   'duration': instance.duration,
 };

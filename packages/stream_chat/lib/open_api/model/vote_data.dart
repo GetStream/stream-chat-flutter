@@ -22,10 +22,10 @@ class VoteData with _$VoteData {
     this.optionId,
   });
 
-  @JsonKey(name: 'answer_text')
+  @JsonKey(name: 'answer_text', includeIfNull: false)
   final String? answerText;
 
-  @JsonKey(name: 'option_id')
+  @JsonKey(name: 'option_id', includeIfNull: false)
   final String? optionId;
 
   Map<String, dynamic> toJson() => _$VoteDataToJson(this);

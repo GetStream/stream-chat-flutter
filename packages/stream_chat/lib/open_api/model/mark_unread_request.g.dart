@@ -16,12 +16,12 @@ MarkUnreadRequest _$MarkUnreadRequestFromJson(Map<String, dynamic> json) => Mark
 );
 
 Map<String, dynamic> _$MarkUnreadRequestToJson(MarkUnreadRequest instance) => <String, dynamic>{
-  'message_id': instance.messageId,
-  'message_timestamp': _$JsonConverterToJson<Object, DateTime>(
+  'message_id': ?instance.messageId,
+  'message_timestamp': ?_$JsonConverterToJson<Object, DateTime>(
     instance.messageTimestamp,
     const StreamDateTimeConverter().toJson,
   ),
-  'thread_id': instance.threadId,
+  'thread_id': ?instance.threadId,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

@@ -26,22 +26,22 @@ class ClosedCaptionRuleParameters with _$ClosedCaptionRuleParameters {
     this.timeWindow,
   });
 
-  @JsonKey(name: 'harm_labels')
+  @JsonKey(name: 'harm_labels', includeIfNull: false)
   final List<String>? harmLabels;
 
-  @JsonKey(name: 'llm_harm_labels')
+  @JsonKey(name: 'llm_harm_labels', includeIfNull: false)
   final Map<String, String>? llmHarmLabels;
 
-  @JsonKey(name: 'severities')
+  @JsonKey(name: 'severities', includeIfNull: false)
   final List<String>? severities;
 
-  @JsonKey(name: 'severity')
+  @JsonKey(name: 'severity', includeIfNull: false)
   final String? severity;
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
-  @JsonKey(name: 'time_window')
+  @JsonKey(name: 'time_window', includeIfNull: false)
   final String? timeWindow;
 
   Map<String, dynamic> toJson() => _$ClosedCaptionRuleParametersToJson(this);

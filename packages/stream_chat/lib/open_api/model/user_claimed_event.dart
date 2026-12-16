@@ -29,7 +29,7 @@ class UserClaimedEvent extends core.WsEvent with _$UserClaimedEvent implements W
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

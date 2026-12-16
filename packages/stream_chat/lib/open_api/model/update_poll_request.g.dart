@@ -23,15 +23,15 @@ UpdatePollRequest _$UpdatePollRequestFromJson(Map<String, dynamic> json) => Upda
 );
 
 Map<String, dynamic> _$UpdatePollRequestToJson(UpdatePollRequest instance) => <String, dynamic>{
-  'allow_answers': instance.allowAnswers,
-  'allow_user_suggested_options': instance.allowUserSuggestedOptions,
-  'custom': instance.custom,
-  'description': instance.description,
-  'enforce_unique_vote': instance.enforceUniqueVote,
+  'allow_answers': ?instance.allowAnswers,
+  'allow_user_suggested_options': ?instance.allowUserSuggestedOptions,
+  'custom': ?instance.custom,
+  'description': ?instance.description,
+  'enforce_unique_vote': ?instance.enforceUniqueVote,
   'id': instance.id,
-  'is_closed': instance.isClosed,
-  'max_votes_allowed': instance.maxVotesAllowed,
+  'is_closed': ?instance.isClosed,
+  'max_votes_allowed': ?instance.maxVotesAllowed,
   'name': instance.name,
-  'options': instance.options?.map((e) => e.toJson()).toList(),
-  'voting_visibility': instance.votingVisibility,
+  'options': ?instance.options?.map((e) => e.toJson()).toList(),
+  'voting_visibility': ?instance.votingVisibility,
 };

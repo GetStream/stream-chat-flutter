@@ -25,7 +25,7 @@ class RemoveUserGroupMembersRequest with _$RemoveUserGroupMembersRequest {
   @JsonKey(name: 'member_ids')
   final List<String> memberIds;
 
-  @JsonKey(name: 'team_id')
+  @JsonKey(name: 'team_id', includeIfNull: false)
   final String? teamId;
 
   Map<String, dynamic> toJson() => _$RemoveUserGroupMembersRequestToJson(this);

@@ -21,7 +21,7 @@ class PublishConfigVersionRequest with _$PublishConfigVersionRequest {
     this.team,
   });
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   Map<String, dynamic> toJson() => _$PublishConfigVersionRequestToJson(this);

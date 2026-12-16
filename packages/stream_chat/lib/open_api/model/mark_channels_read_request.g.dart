@@ -18,6 +18,6 @@ MarkChannelsReadRequest _$MarkChannelsReadRequestFromJson(
 Map<String, dynamic> _$MarkChannelsReadRequestToJson(
   MarkChannelsReadRequest instance,
 ) => <String, dynamic>{
-  'filter_conditions': instance.filterConditions,
-  'read_by_channel': instance.readByChannel,
+  'filter_conditions': ?instance.filterConditions,
+  'read_by_channel': ?instance.readByChannel,
 };

@@ -27,15 +27,13 @@ RuleBuilderRule _$RuleBuilderRuleFromJson(Map<String, dynamic> json) => RuleBuil
   ruleType: json['rule_type'] as String,
 );
 
-Map<String, dynamic> _$RuleBuilderRuleToJson(
-  RuleBuilderRule instance,
-) => <String, dynamic>{
-  'action': instance.action?.toJson(),
-  'action_sequences': instance.actionSequences?.map((e) => e.toJson()).toList(),
-  'conditions': instance.conditions?.map((e) => e.toJson()).toList(),
-  'cooldown_period': instance.cooldownPeriod,
-  'groups': instance.groups?.map((e) => e.toJson()).toList(),
-  'id': instance.id,
-  'logic': instance.logic,
+Map<String, dynamic> _$RuleBuilderRuleToJson(RuleBuilderRule instance) => <String, dynamic>{
+  'action': ?instance.action?.toJson(),
+  'action_sequences': ?instance.actionSequences?.map((e) => e.toJson()).toList(),
+  'conditions': ?instance.conditions?.map((e) => e.toJson()).toList(),
+  'cooldown_period': ?instance.cooldownPeriod,
+  'groups': ?instance.groups?.map((e) => e.toJson()).toList(),
+  'id': ?instance.id,
+  'logic': ?instance.logic,
   'rule_type': instance.ruleType,
 };

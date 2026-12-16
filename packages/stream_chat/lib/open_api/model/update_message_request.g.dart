@@ -18,6 +18,6 @@ Map<String, dynamic> _$UpdateMessageRequestToJson(
   UpdateMessageRequest instance,
 ) => <String, dynamic>{
   'message': instance.message.toJson(),
-  'skip_enrich_url': instance.skipEnrichUrl,
-  'skip_push': instance.skipPush,
+  'skip_enrich_url': ?instance.skipEnrichUrl,
+  'skip_push': ?instance.skipPush,
 };

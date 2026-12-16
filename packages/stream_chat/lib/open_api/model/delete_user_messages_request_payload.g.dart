@@ -20,10 +20,10 @@ DeleteUserMessagesRequestPayload _$DeleteUserMessagesRequestPayloadFromJson(
 Map<String, dynamic> _$DeleteUserMessagesRequestPayloadToJson(
   DeleteUserMessagesRequestPayload instance,
 ) => <String, dynamic>{
-  'channel_cid': instance.channelCid,
+  'channel_cid': ?instance.channelCid,
   'delete_messages': instance.deleteMessages,
-  'delete_reactions': instance.deleteReactions,
-  'entity_id': instance.entityId,
-  'entity_type': instance.entityType,
-  'reason': instance.reason,
+  'delete_reactions': ?instance.deleteReactions,
+  'entity_id': ?instance.entityId,
+  'entity_type': ?instance.entityType,
+  'reason': ?instance.reason,
 };

@@ -24,16 +24,16 @@ class UserIdenticalImageCountParameters with _$UserIdenticalImageCountParameters
     this.timeWindow,
   });
 
-  @JsonKey(name: 'match')
+  @JsonKey(name: 'match', includeIfNull: false)
   final String? match;
 
-  @JsonKey(name: 'similarity_distance')
+  @JsonKey(name: 'similarity_distance', includeIfNull: false)
   final int? similarityDistance;
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
-  @JsonKey(name: 'time_window')
+  @JsonKey(name: 'time_window', includeIfNull: false)
   final String? timeWindow;
 
   Map<String, dynamic> toJson() => _$UserIdenticalImageCountParametersToJson(this);

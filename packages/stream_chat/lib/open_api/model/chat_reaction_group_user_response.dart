@@ -27,7 +27,7 @@ class ChatReactionGroupUserResponse with _$ChatReactionGroupUserResponse {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   @JsonKey(name: 'user_id')

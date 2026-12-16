@@ -16,8 +16,8 @@ Action _$ActionFromJson(Map<String, dynamic> json) => Action(
 
 Map<String, dynamic> _$ActionToJson(Action instance) => <String, dynamic>{
   'name': instance.name,
-  'style': instance.style,
+  'style': ?instance.style,
   'text': instance.text,
   'type': instance.type,
-  'value': instance.value,
+  'value': ?instance.value,
 };

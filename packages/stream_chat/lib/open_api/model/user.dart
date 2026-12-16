@@ -22,7 +22,7 @@ class User with _$User {
     required this.id,
   });
 
-  @JsonKey(name: 'data')
+  @JsonKey(name: 'data', includeIfNull: false)
   final Map<String, Object?>? data;
 
   @JsonKey(name: 'id')

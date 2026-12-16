@@ -31,37 +31,37 @@ class ChannelGetOrCreateRequest with _$ChannelGetOrCreateRequest {
     this.watchers,
   });
 
-  @JsonKey(name: 'data')
+  @JsonKey(name: 'data', includeIfNull: false)
   final ChannelInput? data;
 
-  @JsonKey(name: 'hide_for_creator')
+  @JsonKey(name: 'hide_for_creator', includeIfNull: false)
   final bool? hideForCreator;
 
-  @JsonKey(name: 'include_scheduled_messages')
+  @JsonKey(name: 'include_scheduled_messages', includeIfNull: false)
   final bool? includeScheduledMessages;
 
-  @JsonKey(name: 'member_custom_include')
+  @JsonKey(name: 'member_custom_include', includeIfNull: false)
   final List<String>? memberCustomInclude;
 
-  @JsonKey(name: 'members')
+  @JsonKey(name: 'members', includeIfNull: false)
   final PaginationParams? members;
 
-  @JsonKey(name: 'messages')
+  @JsonKey(name: 'messages', includeIfNull: false)
   final MessagePaginationParams? messages;
 
-  @JsonKey(name: 'presence')
+  @JsonKey(name: 'presence', includeIfNull: false)
   final bool? presence;
 
-  @JsonKey(name: 'state')
+  @JsonKey(name: 'state', includeIfNull: false)
   final bool? state;
 
-  @JsonKey(name: 'thread_unread_counts')
+  @JsonKey(name: 'thread_unread_counts', includeIfNull: false)
   final bool? threadUnreadCounts;
 
-  @JsonKey(name: 'watch')
+  @JsonKey(name: 'watch', includeIfNull: false)
   final bool? watch;
 
-  @JsonKey(name: 'watchers')
+  @JsonKey(name: 'watchers', includeIfNull: false)
   final PaginationParams? watchers;
 
   Map<String, dynamic> toJson() => _$ChannelGetOrCreateRequestToJson(this);

@@ -36,10 +36,10 @@ ScheduledMessageResponse _$ScheduledMessageResponseFromJson(
 Map<String, dynamic> _$ScheduledMessageResponseToJson(
   ScheduledMessageResponse instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'cid': instance.cid,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'failure_reason': instance.failureReason,
+  'failure_reason': ?instance.failureReason,
   'id': instance.id,
   'message': instance.message.toJson(),
   'scheduled_at': const StreamDateTimeConverter().toJson(instance.scheduledAt),

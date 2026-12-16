@@ -24,16 +24,16 @@ class GroupedChannelsGroupRequest with _$GroupedChannelsGroupRequest {
     this.prev,
   });
 
-  @JsonKey(name: 'filter_conditions')
+  @JsonKey(name: 'filter_conditions', includeIfNull: false)
   final Map<String, Object?>? filterConditions;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
   Map<String, dynamic> toJson() => _$GroupedChannelsGroupRequestToJson(this);

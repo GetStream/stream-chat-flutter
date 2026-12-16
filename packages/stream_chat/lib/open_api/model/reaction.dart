@@ -40,52 +40,52 @@ class Reaction with _$Reaction {
   @JsonKey(name: 'activity_id')
   final String activityId;
 
-  @JsonKey(name: 'children_counts')
+  @JsonKey(name: 'children_counts', includeIfNull: false)
   final Map<String, Object?>? childrenCounts;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'data')
+  @JsonKey(name: 'data', includeIfNull: false)
   final Map<String, Object?>? data;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
   @JsonKey(name: 'kind')
   final String kind;
 
-  @JsonKey(name: 'latest_children')
+  @JsonKey(name: 'latest_children', includeIfNull: false)
   final Map<String, List<Reaction>>? latestChildren;
 
-  @JsonKey(name: 'moderation')
+  @JsonKey(name: 'moderation', includeIfNull: false)
   final Map<String, Object?>? moderation;
 
-  @JsonKey(name: 'own_children')
+  @JsonKey(name: 'own_children', includeIfNull: false)
   final Map<String, List<Reaction>>? ownChildren;
 
-  @JsonKey(name: 'parent')
+  @JsonKey(name: 'parent', includeIfNull: false)
   final String? parent;
 
-  @JsonKey(name: 'score')
+  @JsonKey(name: 'score', includeIfNull: false)
   final double? score;
 
-  @JsonKey(name: 'target_feeds')
+  @JsonKey(name: 'target_feeds', includeIfNull: false)
   final List<String>? targetFeeds;
 
-  @JsonKey(name: 'target_feeds_extra_data')
+  @JsonKey(name: 'target_feeds_extra_data', includeIfNull: false)
   final Map<String, Object?>? targetFeedsExtraData;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final User? user;
 
   @JsonKey(name: 'user_id')

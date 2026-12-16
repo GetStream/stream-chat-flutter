@@ -38,29 +38,29 @@ class PushPreferenceInput with _$PushPreferenceInput {
     this.userId,
   });
 
-  @JsonKey(name: 'channel_cid')
+  @JsonKey(name: 'channel_cid', includeIfNull: false)
   final String? channelCid;
 
-  @JsonKey(name: 'chat_level')
+  @JsonKey(name: 'chat_level', includeIfNull: false)
   final PushPreferenceInputChatLevel? chatLevel;
 
-  @JsonKey(name: 'chat_preferences')
+  @JsonKey(name: 'chat_preferences', includeIfNull: false)
   final ChatPreferencesInput? chatPreferences;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'disabled_until')
+  @JsonKey(name: 'disabled_until', includeIfNull: false)
   final DateTime? disabledUntil;
 
-  @JsonKey(name: 'remove_disable')
+  @JsonKey(name: 'remove_disable', includeIfNull: false)
   final bool? removeDisable;
 
-  @JsonKey(name: 'remove_schedule')
+  @JsonKey(name: 'remove_schedule', includeIfNull: false)
   final bool? removeSchedule;
 
-  @JsonKey(name: 'schedule')
+  @JsonKey(name: 'schedule', includeIfNull: false)
   final PushScheduleInput? schedule;
 
-  @JsonKey(name: 'user_id')
+  @JsonKey(name: 'user_id', includeIfNull: false)
   final String? userId;
 
   Map<String, dynamic> toJson() => _$PushPreferenceInputToJson(this);

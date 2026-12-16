@@ -40,32 +40,32 @@ MessagePaginationParams _$MessagePaginationParamsFromJson(
 Map<String, dynamic> _$MessagePaginationParamsToJson(
   MessagePaginationParams instance,
 ) => <String, dynamic>{
-  'created_at_after': _$JsonConverterToJson<Object, DateTime>(
+  'created_at_after': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAtAfter,
     const StreamDateTimeConverter().toJson,
   ),
-  'created_at_after_or_equal': _$JsonConverterToJson<Object, DateTime>(
+  'created_at_after_or_equal': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAtAfterOrEqual,
     const StreamDateTimeConverter().toJson,
   ),
-  'created_at_around': _$JsonConverterToJson<Object, DateTime>(
+  'created_at_around': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAtAround,
     const StreamDateTimeConverter().toJson,
   ),
-  'created_at_before': _$JsonConverterToJson<Object, DateTime>(
+  'created_at_before': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAtBefore,
     const StreamDateTimeConverter().toJson,
   ),
-  'created_at_before_or_equal': _$JsonConverterToJson<Object, DateTime>(
+  'created_at_before_or_equal': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAtBeforeOrEqual,
     const StreamDateTimeConverter().toJson,
   ),
-  'id_around': instance.idAround,
-  'id_gt': instance.idGt,
-  'id_gte': instance.idGte,
-  'id_lt': instance.idLt,
-  'id_lte': instance.idLte,
-  'limit': instance.limit,
+  'id_around': ?instance.idAround,
+  'id_gt': ?instance.idGt,
+  'id_gte': ?instance.idGte,
+  'id_lt': ?instance.idLt,
+  'id_lte': ?instance.idLte,
+  'limit': ?instance.limit,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

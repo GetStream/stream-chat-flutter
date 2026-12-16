@@ -24,16 +24,16 @@ class OCRContentParameters with _$OCRContentParameters {
     this.severity,
   });
 
-  @JsonKey(name: 'harm_labels')
+  @JsonKey(name: 'harm_labels', includeIfNull: false)
   final List<String>? harmLabels;
 
-  @JsonKey(name: 'label_operator')
+  @JsonKey(name: 'label_operator', includeIfNull: false)
   final String? labelOperator;
 
-  @JsonKey(name: 'severities')
+  @JsonKey(name: 'severities', includeIfNull: false)
   final List<String>? severities;
 
-  @JsonKey(name: 'severity')
+  @JsonKey(name: 'severity', includeIfNull: false)
   final String? severity;
 
   Map<String, dynamic> toJson() => _$OCRContentParametersToJson(this);

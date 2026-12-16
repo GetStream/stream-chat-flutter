@@ -23,11 +23,11 @@ Map<String, dynamic> _$ModerationActionConfigResponseToJson(
   ModerationActionConfigResponse instance,
 ) => <String, dynamic>{
   'action': instance.action,
-  'custom': instance.custom,
+  'custom': ?instance.custom,
   'description': instance.description,
   'entity_type': instance.entityType,
   'icon': instance.icon,
-  'id': instance.id,
+  'id': ?instance.id,
   'order': instance.order,
-  'queue_type': instance.queueType,
+  'queue_type': ?instance.queueType,
 };

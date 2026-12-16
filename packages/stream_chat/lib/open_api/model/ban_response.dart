@@ -27,10 +27,10 @@ class BanResponse with _$BanResponse {
     this.user,
   });
 
-  @JsonKey(name: 'banned_by')
+  @JsonKey(name: 'banned_by', includeIfNull: false)
   final UserResponse? bannedBy;
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @StreamDateTimeConverter()
@@ -38,16 +38,16 @@ class BanResponse with _$BanResponse {
   final DateTime createdAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'expires')
+  @JsonKey(name: 'expires', includeIfNull: false)
   final DateTime? expires;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
-  @JsonKey(name: 'shadow')
+  @JsonKey(name: 'shadow', includeIfNull: false)
   final bool? shadow;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   Map<String, dynamic> toJson() => _$BanResponseToJson(this);

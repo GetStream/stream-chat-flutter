@@ -30,10 +30,10 @@ class PollVoteResponseData with _$PollVoteResponseData {
     this.userId,
   });
 
-  @JsonKey(name: 'answer_text')
+  @JsonKey(name: 'answer_text', includeIfNull: false)
   final String? answerText;
 
-  @JsonKey(name: 'answer_text_i18n')
+  @JsonKey(name: 'answer_text_i18n', includeIfNull: false)
   final Map<String, String>? answerTextI18n;
 
   @StreamDateTimeConverter()
@@ -43,7 +43,7 @@ class PollVoteResponseData with _$PollVoteResponseData {
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'is_answer')
+  @JsonKey(name: 'is_answer', includeIfNull: false)
   final bool? isAnswer;
 
   @JsonKey(name: 'option_id')
@@ -56,10 +56,10 @@ class PollVoteResponseData with _$PollVoteResponseData {
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
-  @JsonKey(name: 'user_id')
+  @JsonKey(name: 'user_id', includeIfNull: false)
   final String? userId;
 
   Map<String, dynamic> toJson() => _$PollVoteResponseDataToJson(this);

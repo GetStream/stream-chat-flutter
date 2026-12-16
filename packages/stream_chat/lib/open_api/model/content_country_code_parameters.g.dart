@@ -16,6 +16,6 @@ ContentCountryCodeParameters _$ContentCountryCodeParametersFromJson(
 Map<String, dynamic> _$ContentCountryCodeParametersToJson(
   ContentCountryCodeParameters instance,
 ) => <String, dynamic>{
-  'country_codes': instance.countryCodes,
-  'operator': instance.operator,
+  'country_codes': ?instance.countryCodes,
+  'operator': ?instance.operator,
 };

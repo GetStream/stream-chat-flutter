@@ -23,13 +23,13 @@ class ImageContentParameters with _$ImageContentParameters {
     this.minConfidence,
   });
 
-  @JsonKey(name: 'harm_labels')
+  @JsonKey(name: 'harm_labels', includeIfNull: false)
   final List<String>? harmLabels;
 
-  @JsonKey(name: 'label_operator')
+  @JsonKey(name: 'label_operator', includeIfNull: false)
   final String? labelOperator;
 
-  @JsonKey(name: 'min_confidence')
+  @JsonKey(name: 'min_confidence', includeIfNull: false)
   final double? minConfidence;
 
   Map<String, dynamic> toJson() => _$ImageContentParametersToJson(this);

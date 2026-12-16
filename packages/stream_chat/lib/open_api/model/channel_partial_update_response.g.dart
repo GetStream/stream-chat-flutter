@@ -37,11 +37,11 @@ Map<String, dynamic> _$ChannelPartialUpdateResponseToJson(
   'disabled': instance.disabled,
   'frozen': instance.frozen,
   'id': instance.id,
-  'last_message_at': _$JsonConverterToJson<Object, DateTime>(
+  'last_message_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.lastMessageAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'team': instance.team,
+  'team': ?instance.team,
   'type': instance.type,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
 };

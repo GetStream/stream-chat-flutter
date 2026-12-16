@@ -13,7 +13,7 @@ SortParamRequest _$SortParamRequestFromJson(Map<String, dynamic> json) => SortPa
 );
 
 Map<String, dynamic> _$SortParamRequestToJson(SortParamRequest instance) => <String, dynamic>{
-  'direction': instance.direction,
-  'field': instance.field,
-  'type': instance.type,
+  'direction': ?instance.direction,
+  'field': ?instance.field,
+  'type': ?instance.type,
 };

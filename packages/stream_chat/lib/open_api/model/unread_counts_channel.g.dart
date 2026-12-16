@@ -22,6 +22,6 @@ Map<String, dynamic> _$UnreadCountsChannelToJson(
   'channel_id': instance.channelId,
   'has_unread': instance.hasUnread,
   'last_read': const StreamDateTimeConverter().toJson(instance.lastRead),
-  'soft_unread': instance.softUnread,
+  'soft_unread': ?instance.softUnread,
   'unread_count': instance.unreadCount,
 };

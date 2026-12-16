@@ -30,7 +30,7 @@ class ScheduledMessageResponse with _$ScheduledMessageResponse {
     required this.user,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ScheduledMessageChannelResponse? channel;
 
   @JsonKey(name: 'cid')
@@ -40,7 +40,7 @@ class ScheduledMessageResponse with _$ScheduledMessageResponse {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'failure_reason')
+  @JsonKey(name: 'failure_reason', includeIfNull: false)
   final ScheduledMessageFailureReason? failureReason;
 
   @JsonKey(name: 'id')

@@ -22,10 +22,10 @@ class MarkReadRequest with _$MarkReadRequest {
     this.threadId,
   });
 
-  @JsonKey(name: 'message_id')
+  @JsonKey(name: 'message_id', includeIfNull: false)
   final String? messageId;
 
-  @JsonKey(name: 'thread_id')
+  @JsonKey(name: 'thread_id', includeIfNull: false)
   final String? threadId;
 
   Map<String, dynamic> toJson() => _$MarkReadRequestToJson(this);

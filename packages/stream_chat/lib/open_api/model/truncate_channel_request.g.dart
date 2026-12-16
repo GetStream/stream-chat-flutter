@@ -22,11 +22,11 @@ TruncateChannelRequest _$TruncateChannelRequestFromJson(
 Map<String, dynamic> _$TruncateChannelRequestToJson(
   TruncateChannelRequest instance,
 ) => <String, dynamic>{
-  'hard_delete': instance.hardDelete,
-  'member_ids': instance.memberIds,
-  'message': instance.message?.toJson(),
-  'skip_push': instance.skipPush,
-  'truncated_at': _$JsonConverterToJson<Object, DateTime>(
+  'hard_delete': ?instance.hardDelete,
+  'member_ids': ?instance.memberIds,
+  'message': ?instance.message?.toJson(),
+  'skip_push': ?instance.skipPush,
+  'truncated_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.truncatedAt,
     const StreamDateTimeConverter().toJson,
   ),

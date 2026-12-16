@@ -26,10 +26,10 @@ class FileUploadResponse with _$FileUploadResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'file')
+  @JsonKey(name: 'file', includeIfNull: false)
   final String? file;
 
-  @JsonKey(name: 'thumb_url')
+  @JsonKey(name: 'thumb_url', includeIfNull: false)
   final String? thumbUrl;
 
   Map<String, dynamic> toJson() => _$FileUploadResponseToJson(this);

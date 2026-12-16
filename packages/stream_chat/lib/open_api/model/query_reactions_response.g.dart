@@ -21,7 +21,7 @@ Map<String, dynamic> _$QueryReactionsResponseToJson(
   QueryReactionsResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'next': instance.next,
-  'prev': instance.prev,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
   'reactions': instance.reactions.map((e) => e.toJson()).toList(),
 };

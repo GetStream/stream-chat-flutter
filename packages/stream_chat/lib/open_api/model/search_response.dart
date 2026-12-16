@@ -28,16 +28,16 @@ class SearchResponse with _$SearchResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'previous')
+  @JsonKey(name: 'previous', includeIfNull: false)
   final String? previous;
 
   @JsonKey(name: 'results')
   final List<SearchResult> results;
 
-  @JsonKey(name: 'results_warning')
+  @JsonKey(name: 'results_warning', includeIfNull: false)
   final SearchWarning? resultsWarning;
 
   Map<String, dynamic> toJson() => _$SearchResponseToJson(this);

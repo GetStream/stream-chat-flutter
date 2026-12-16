@@ -23,7 +23,7 @@ class GetConfigVersionResponse with _$GetConfigVersionResponse {
     required this.version,
   });
 
-  @JsonKey(name: 'config')
+  @JsonKey(name: 'config', includeIfNull: false)
   final ConfigResponse? config;
 
   @JsonKey(name: 'duration')

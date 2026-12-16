@@ -14,6 +14,6 @@ PushScheduleInput _$PushScheduleInputFromJson(Map<String, dynamic> json) => Push
 );
 
 Map<String, dynamic> _$PushScheduleInputToJson(PushScheduleInput instance) => <String, dynamic>{
-  'quiet_hours': instance.quietHours?.map((e) => e.toJson()).toList(),
-  'timezone': instance.timezone,
+  'quiet_hours': ?instance.quietHours?.map((e) => e.toJson()).toList(),
+  'timezone': ?instance.timezone,
 };

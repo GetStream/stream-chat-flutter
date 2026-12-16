@@ -18,8 +18,8 @@ UserIdenticalImageCountParameters _$UserIdenticalImageCountParametersFromJson(
 Map<String, dynamic> _$UserIdenticalImageCountParametersToJson(
   UserIdenticalImageCountParameters instance,
 ) => <String, dynamic>{
-  'match': instance.match,
-  'similarity_distance': instance.similarityDistance,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'match': ?instance.match,
+  'similarity_distance': ?instance.similarityDistance,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

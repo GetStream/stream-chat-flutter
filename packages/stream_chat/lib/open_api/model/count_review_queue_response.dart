@@ -29,7 +29,7 @@ class CountReviewQueueResponse with _$CountReviewQueueResponse {
   final bool capped;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'computed_at')
+  @JsonKey(name: 'computed_at', includeIfNull: false)
   final DateTime? computedAt;
 
   @JsonKey(name: 'duration')

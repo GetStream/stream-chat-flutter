@@ -21,10 +21,10 @@ class PollVoteRemovedEvent extends core.WsEvent with _$PollVoteRemovedEvent impl
     required this.type,
   });
 
-  @JsonKey(name: 'activity_id')
+  @JsonKey(name: 'activity_id', includeIfNull: false)
   final String? activityId;
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -34,7 +34,7 @@ class PollVoteRemovedEvent extends core.WsEvent with _$PollVoteRemovedEvent impl
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
-  @JsonKey(name: 'message_id')
+  @JsonKey(name: 'message_id', includeIfNull: false)
   final String? messageId;
 
   @JsonKey(name: 'poll')
@@ -44,7 +44,7 @@ class PollVoteRemovedEvent extends core.WsEvent with _$PollVoteRemovedEvent impl
   final PollVoteResponseData pollVote;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

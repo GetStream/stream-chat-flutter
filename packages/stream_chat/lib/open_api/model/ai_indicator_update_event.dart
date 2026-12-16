@@ -23,19 +23,19 @@ class AIIndicatorUpdateEvent extends core.WsEvent with _$AIIndicatorUpdateEvent 
     this.user,
   });
 
-  @JsonKey(name: 'ai_message')
+  @JsonKey(name: 'ai_message', includeIfNull: false)
   final String? aiMessage;
 
   @JsonKey(name: 'ai_state')
   final String aiState;
 
-  @JsonKey(name: 'channel_id')
+  @JsonKey(name: 'channel_id', includeIfNull: false)
   final String? channelId;
 
-  @JsonKey(name: 'channel_type')
+  @JsonKey(name: 'channel_type', includeIfNull: false)
   final String? channelType;
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -49,14 +49,14 @@ class AIIndicatorUpdateEvent extends core.WsEvent with _$AIIndicatorUpdateEvent 
   final String messageId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponseCommonFields? user;
 
   @override

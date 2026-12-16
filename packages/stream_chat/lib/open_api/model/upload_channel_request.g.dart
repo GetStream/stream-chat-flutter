@@ -19,7 +19,7 @@ UploadChannelRequest _$UploadChannelRequestFromJson(
 Map<String, dynamic> _$UploadChannelRequestToJson(
   UploadChannelRequest instance,
 ) => <String, dynamic>{
-  'file': instance.file,
-  'upload_sizes': instance.uploadSizes?.map((e) => e.toJson()).toList(),
-  'user': instance.user?.toJson(),
+  'file': ?instance.file,
+  'upload_sizes': ?instance.uploadSizes?.map((e) => e.toJson()).toList(),
+  'user': ?instance.user?.toJson(),
 };

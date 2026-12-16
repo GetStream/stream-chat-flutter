@@ -39,19 +39,19 @@ class ChannelMetadata with _$ChannelMetadata {
   final String id;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'last_message_at')
+  @JsonKey(name: 'last_message_at', includeIfNull: false)
   final DateTime? lastMessageAt;
 
-  @JsonKey(name: 'member_count')
+  @JsonKey(name: 'member_count', includeIfNull: false)
   final int? memberCount;
 
-  @JsonKey(name: 'message_count')
+  @JsonKey(name: 'message_count', includeIfNull: false)
   final int? messageCount;
 
-  @JsonKey(name: 'push_level')
+  @JsonKey(name: 'push_level', includeIfNull: false)
   final PushLevel? pushLevel;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   @JsonKey(name: 'type')

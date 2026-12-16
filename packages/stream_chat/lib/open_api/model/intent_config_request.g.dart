@@ -15,5 +15,5 @@ IntentConfigRequest _$IntentConfigRequestFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$IntentConfigRequestToJson(
   IntentConfigRequest instance,
 ) => <String, dynamic>{
-  'topics': instance.topics?.map((e) => e.toJson()).toList(),
+  'topics': ?instance.topics?.map((e) => e.toJson()).toList(),
 };

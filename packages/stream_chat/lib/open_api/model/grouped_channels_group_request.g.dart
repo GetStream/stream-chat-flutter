@@ -18,8 +18,8 @@ GroupedChannelsGroupRequest _$GroupedChannelsGroupRequestFromJson(
 Map<String, dynamic> _$GroupedChannelsGroupRequestToJson(
   GroupedChannelsGroupRequest instance,
 ) => <String, dynamic>{
-  'filter_conditions': instance.filterConditions,
-  'limit': instance.limit,
-  'next': instance.next,
-  'prev': instance.prev,
+  'filter_conditions': ?instance.filterConditions,
+  'limit': ?instance.limit,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
 };

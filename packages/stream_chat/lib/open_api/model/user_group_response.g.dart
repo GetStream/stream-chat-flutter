@@ -25,11 +25,11 @@ UserGroupResponse _$UserGroupResponseFromJson(Map<String, dynamic> json) => User
 
 Map<String, dynamic> _$UserGroupResponseToJson(UserGroupResponse instance) => <String, dynamic>{
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'created_by': instance.createdBy,
-  'description': instance.description,
+  'created_by': ?instance.createdBy,
+  'description': ?instance.description,
   'id': instance.id,
-  'members': instance.members?.map((e) => e.toJson()).toList(),
+  'members': ?instance.members?.map((e) => e.toJson()).toList(),
   'name': instance.name,
-  'team_id': instance.teamId,
+  'team_id': ?instance.teamId,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
 };

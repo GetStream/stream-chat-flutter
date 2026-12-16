@@ -18,8 +18,8 @@ MarkReviewedRequestPayload _$MarkReviewedRequestPayloadFromJson(
 Map<String, dynamic> _$MarkReviewedRequestPayloadToJson(
   MarkReviewedRequestPayload instance,
 ) => <String, dynamic>{
-  'content_to_mark_as_reviewed_limit': instance.contentToMarkAsReviewedLimit,
-  'decision_reason': instance.decisionReason,
-  'disable_marking_content_as_reviewed': instance.disableMarkingContentAsReviewed,
-  'reason': instance.reason,
+  'content_to_mark_as_reviewed_limit': ?instance.contentToMarkAsReviewedLimit,
+  'decision_reason': ?instance.decisionReason,
+  'disable_marking_content_as_reviewed': ?instance.disableMarkingContentAsReviewed,
+  'reason': ?instance.reason,
 };

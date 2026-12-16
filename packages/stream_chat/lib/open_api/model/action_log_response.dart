@@ -33,7 +33,7 @@ class ActionLogResponse with _$ActionLogResponse {
     required this.userId,
   });
 
-  @JsonKey(name: 'agent_recommendation')
+  @JsonKey(name: 'agent_recommendation', includeIfNull: false)
   final AgentRecommendationResponse? agentRecommendation;
 
   @JsonKey(name: 'ai_providers')
@@ -55,10 +55,10 @@ class ActionLogResponse with _$ActionLogResponse {
   @JsonKey(name: 'reporter_type')
   final String reporterType;
 
-  @JsonKey(name: 'review_queue_item')
+  @JsonKey(name: 'review_queue_item', includeIfNull: false)
   final ReviewQueueItemResponse? reviewQueueItem;
 
-  @JsonKey(name: 'target_user')
+  @JsonKey(name: 'target_user', includeIfNull: false)
   final UserResponse? targetUser;
 
   @JsonKey(name: 'target_user_id')
@@ -67,7 +67,7 @@ class ActionLogResponse with _$ActionLogResponse {
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   @JsonKey(name: 'user_id')

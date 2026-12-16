@@ -22,7 +22,7 @@ class CreatePollOptionRequest with _$CreatePollOptionRequest {
     required this.text,
   });
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'text')

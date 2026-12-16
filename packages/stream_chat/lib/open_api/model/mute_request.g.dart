@@ -13,5 +13,5 @@ MuteRequest _$MuteRequestFromJson(Map<String, dynamic> json) => MuteRequest(
 
 Map<String, dynamic> _$MuteRequestToJson(MuteRequest instance) => <String, dynamic>{
   'target_ids': instance.targetIds,
-  'timeout': instance.timeout,
+  'timeout': ?instance.timeout,
 };

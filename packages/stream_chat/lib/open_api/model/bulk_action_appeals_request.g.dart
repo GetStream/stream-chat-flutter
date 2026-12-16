@@ -43,9 +43,9 @@ Map<String, dynamic> _$BulkActionAppealsRequestToJson(
 ) => <String, dynamic>{
   'action_type': instance.actionType,
   'appeal_ids': instance.appealIds,
-  'mark_reviewed': instance.markReviewed?.toJson(),
-  'reject_appeal': instance.rejectAppeal?.toJson(),
-  'restore': instance.restore?.toJson(),
-  'unban': instance.unban?.toJson(),
-  'unblock': instance.unblock?.toJson(),
+  'mark_reviewed': ?instance.markReviewed?.toJson(),
+  'reject_appeal': ?instance.rejectAppeal?.toJson(),
+  'restore': ?instance.restore?.toJson(),
+  'unban': ?instance.unban?.toJson(),
+  'unblock': ?instance.unblock?.toJson(),
 };

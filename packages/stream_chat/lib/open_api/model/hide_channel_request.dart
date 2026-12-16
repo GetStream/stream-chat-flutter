@@ -21,7 +21,7 @@ class HideChannelRequest with _$HideChannelRequest {
     this.clearHistory,
   });
 
-  @JsonKey(name: 'clear_history')
+  @JsonKey(name: 'clear_history', includeIfNull: false)
   final bool? clearHistory;
 
   Map<String, dynamic> toJson() => _$HideChannelRequestToJson(this);

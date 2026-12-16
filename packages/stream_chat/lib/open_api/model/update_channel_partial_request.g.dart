@@ -15,4 +15,4 @@ UpdateChannelPartialRequest _$UpdateChannelPartialRequestFromJson(
 
 Map<String, dynamic> _$UpdateChannelPartialRequestToJson(
   UpdateChannelPartialRequest instance,
-) => <String, dynamic>{'set': instance.set, 'unset': instance.unset};
+) => <String, dynamic>{'set': ?instance.set, 'unset': ?instance.unset};

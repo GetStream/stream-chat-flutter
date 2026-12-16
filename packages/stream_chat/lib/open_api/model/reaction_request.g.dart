@@ -21,14 +21,14 @@ ReactionRequest _$ReactionRequestFromJson(Map<String, dynamic> json) => Reaction
 );
 
 Map<String, dynamic> _$ReactionRequestToJson(ReactionRequest instance) => <String, dynamic>{
-  'created_at': _$JsonConverterToJson<Object, DateTime>(
+  'created_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'custom': instance.custom,
-  'score': instance.score,
+  'custom': ?instance.custom,
+  'score': ?instance.score,
   'type': instance.type,
-  'updated_at': _$JsonConverterToJson<Object, DateTime>(
+  'updated_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.updatedAt,
     const StreamDateTimeConverter().toJson,
   ),

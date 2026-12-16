@@ -16,6 +16,6 @@ IPContentCountRuleParameters _$IPContentCountRuleParametersFromJson(
 Map<String, dynamic> _$IPContentCountRuleParametersToJson(
   IPContentCountRuleParameters instance,
 ) => <String, dynamic>{
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

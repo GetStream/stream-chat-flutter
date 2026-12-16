@@ -11,4 +11,4 @@ BypassActionRequest _$BypassActionRequestFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$BypassActionRequestToJson(
   BypassActionRequest instance,
-) => <String, dynamic>{'enabled': instance.enabled};
+) => <String, dynamic>{'enabled': ?instance.enabled};

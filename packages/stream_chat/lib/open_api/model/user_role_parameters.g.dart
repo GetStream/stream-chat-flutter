@@ -12,6 +12,6 @@ UserRoleParameters _$UserRoleParametersFromJson(Map<String, dynamic> json) => Us
 );
 
 Map<String, dynamic> _$UserRoleParametersToJson(UserRoleParameters instance) => <String, dynamic>{
-  'operator': instance.operator,
-  'role': instance.role,
+  'operator': ?instance.operator,
+  'role': ?instance.role,
 };

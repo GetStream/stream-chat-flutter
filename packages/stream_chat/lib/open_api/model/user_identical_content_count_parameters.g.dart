@@ -15,6 +15,6 @@ UserIdenticalContentCountParameters _$UserIdenticalContentCountParametersFromJso
 Map<String, dynamic> _$UserIdenticalContentCountParametersToJson(
   UserIdenticalContentCountParameters instance,
 ) => <String, dynamic>{
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

@@ -22,10 +22,10 @@ class MessageOptions with _$MessageOptions {
     this.memberCustomInclude,
   });
 
-  @JsonKey(name: 'include_thread_participants')
+  @JsonKey(name: 'include_thread_participants', includeIfNull: false)
   final bool? includeThreadParticipants;
 
-  @JsonKey(name: 'member_custom_include')
+  @JsonKey(name: 'member_custom_include', includeIfNull: false)
   final List<String>? memberCustomInclude;
 
   Map<String, dynamic> toJson() => _$MessageOptionsToJson(this);

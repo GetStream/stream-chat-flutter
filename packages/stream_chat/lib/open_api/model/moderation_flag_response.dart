@@ -38,17 +38,17 @@ class ModerationFlagResponse with _$ModerationFlagResponse {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'content_published_at')
+  @JsonKey(name: 'content_published_at', includeIfNull: false)
   final DateTime? contentPublishedAt;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'entity_creator_id')
+  @JsonKey(name: 'entity_creator_id', includeIfNull: false)
   final String? entityCreatorId;
 
   @JsonKey(name: 'entity_id')
@@ -57,25 +57,25 @@ class ModerationFlagResponse with _$ModerationFlagResponse {
   @JsonKey(name: 'entity_type')
   final String entityType;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
-  @JsonKey(name: 'labels')
+  @JsonKey(name: 'labels', includeIfNull: false)
   final List<String>? labels;
 
-  @JsonKey(name: 'moderation_payload')
+  @JsonKey(name: 'moderation_payload', includeIfNull: false)
   final ModerationPayloadResponse? moderationPayload;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   @JsonKey(name: 'result')
   final List<Map<String, Object?>> result;
 
-  @JsonKey(name: 'review_queue_item')
+  @JsonKey(name: 'review_queue_item', includeIfNull: false)
   final ReviewQueueItemResponse? reviewQueueItem;
 
-  @JsonKey(name: 'review_queue_item_id')
+  @JsonKey(name: 'review_queue_item_id', includeIfNull: false)
   final String? reviewQueueItemId;
 
   @JsonKey(name: 'type')
@@ -85,7 +85,7 @@ class ModerationFlagResponse with _$ModerationFlagResponse {
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   @JsonKey(name: 'user_id')

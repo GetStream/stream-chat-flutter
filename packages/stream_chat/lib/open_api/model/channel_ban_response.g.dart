@@ -25,9 +25,9 @@ ChannelBanResponse _$ChannelBanResponseFromJson(Map<String, dynamic> json) => Ch
 );
 
 Map<String, dynamic> _$ChannelBanResponseToJson(ChannelBanResponse instance) => <String, dynamic>{
-  'channel_ban': instance.channelBan?.toJson(),
+  'channel_ban': ?instance.channelBan?.toJson(),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'future_channel_ban': instance.futureChannelBan?.toJson(),
+  'future_channel_ban': ?instance.futureChannelBan?.toJson(),
   'scopes': instance.scopes,
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
 };

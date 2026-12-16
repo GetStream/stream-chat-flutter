@@ -15,4 +15,4 @@ ScheduledMessagesFilter _$ScheduledMessagesFilterFromJson(
 
 Map<String, dynamic> _$ScheduledMessagesFilterToJson(
   ScheduledMessagesFilter instance,
-) => <String, dynamic>{'cid': instance.cid, 'status': instance.status};
+) => <String, dynamic>{'cid': ?instance.cid, 'status': ?instance.status};

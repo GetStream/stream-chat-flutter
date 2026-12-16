@@ -16,6 +16,6 @@ VideoContentParameters _$VideoContentParametersFromJson(
 Map<String, dynamic> _$VideoContentParametersToJson(
   VideoContentParameters instance,
 ) => <String, dynamic>{
-  'harm_labels': instance.harmLabels,
-  'label_operator': instance.labelOperator,
+  'harm_labels': ?instance.harmLabels,
+  'label_operator': ?instance.labelOperator,
 };

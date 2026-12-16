@@ -15,4 +15,4 @@ DeleteChannelsResultResponse _$DeleteChannelsResultResponseFromJson(
 
 Map<String, dynamic> _$DeleteChannelsResultResponseToJson(
   DeleteChannelsResultResponse instance,
-) => <String, dynamic>{'error': instance.error, 'status': instance.status};
+) => <String, dynamic>{'error': ?instance.error, 'status': instance.status};

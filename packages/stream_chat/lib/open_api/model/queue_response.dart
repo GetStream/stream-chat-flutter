@@ -25,7 +25,7 @@ class QueueResponse with _$QueueResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'queue')
+  @JsonKey(name: 'queue', includeIfNull: false)
   final ModerationQueueResponse? queue;
 
   Map<String, dynamic> toJson() => _$QueueResponseToJson(this);

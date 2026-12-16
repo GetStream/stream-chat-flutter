@@ -27,25 +27,25 @@ class DeleteUserRequestPayload with _$DeleteUserRequestPayload {
     this.reason,
   });
 
-  @JsonKey(name: 'delete_conversation_channels')
+  @JsonKey(name: 'delete_conversation_channels', includeIfNull: false)
   final bool? deleteConversationChannels;
 
-  @JsonKey(name: 'delete_feeds_content')
+  @JsonKey(name: 'delete_feeds_content', includeIfNull: false)
   final bool? deleteFeedsContent;
 
-  @JsonKey(name: 'entity_id')
+  @JsonKey(name: 'entity_id', includeIfNull: false)
   final String? entityId;
 
-  @JsonKey(name: 'entity_type')
+  @JsonKey(name: 'entity_type', includeIfNull: false)
   final String? entityType;
 
-  @JsonKey(name: 'hard_delete')
+  @JsonKey(name: 'hard_delete', includeIfNull: false)
   final bool? hardDelete;
 
-  @JsonKey(name: 'mark_messages_deleted')
+  @JsonKey(name: 'mark_messages_deleted', includeIfNull: false)
   final bool? markMessagesDeleted;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   Map<String, dynamic> toJson() => _$DeleteUserRequestPayloadToJson(this);

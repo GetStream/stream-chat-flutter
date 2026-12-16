@@ -17,7 +17,7 @@ UpdateUserGroupRequest _$UpdateUserGroupRequestFromJson(
 Map<String, dynamic> _$UpdateUserGroupRequestToJson(
   UpdateUserGroupRequest instance,
 ) => <String, dynamic>{
-  'description': instance.description,
-  'name': instance.name,
-  'team_id': instance.teamId,
+  'description': ?instance.description,
+  'name': ?instance.name,
+  'team_id': ?instance.teamId,
 };

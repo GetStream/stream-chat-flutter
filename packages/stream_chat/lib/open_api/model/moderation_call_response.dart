@@ -49,7 +49,7 @@ class ModerationCallResponse with _$ModerationCallResponse {
   @JsonKey(name: 'captioning')
   final bool captioning;
 
-  @JsonKey(name: 'channel_cid')
+  @JsonKey(name: 'channel_cid', includeIfNull: false)
   final String? channelCid;
 
   @JsonKey(name: 'cid')
@@ -59,7 +59,7 @@ class ModerationCallResponse with _$ModerationCallResponse {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'created_by')
+  @JsonKey(name: 'created_by', includeIfNull: false)
   final UserResponse? createdBy;
 
   @JsonKey(name: 'current_session_id')
@@ -69,26 +69,26 @@ class ModerationCallResponse with _$ModerationCallResponse {
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'ended_at')
+  @JsonKey(name: 'ended_at', includeIfNull: false)
   final DateTime? endedAt;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'join_ahead_time_seconds')
+  @JsonKey(name: 'join_ahead_time_seconds', includeIfNull: false)
   final int? joinAheadTimeSeconds;
 
   @JsonKey(name: 'recording')
   final bool recording;
 
-  @JsonKey(name: 'routing_number')
+  @JsonKey(name: 'routing_number', includeIfNull: false)
   final String? routingNumber;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'starts_at')
+  @JsonKey(name: 'starts_at', includeIfNull: false)
   final DateTime? startsAt;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   @JsonKey(name: 'transcribing')

@@ -25,19 +25,19 @@ class SearchAllMessagesSection with _$SearchAllMessagesSection {
     this.warning,
   });
 
-  @JsonKey(name: 'error')
+  @JsonKey(name: 'error', includeIfNull: false)
   final SearchAllSectionError? error;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'results')
+  @JsonKey(name: 'results', includeIfNull: false)
   final List<SearchResult>? results;
 
-  @JsonKey(name: 'results_warning')
+  @JsonKey(name: 'results_warning', includeIfNull: false)
   final SearchWarning? resultsWarning;
 
-  @JsonKey(name: 'warning')
+  @JsonKey(name: 'warning', includeIfNull: false)
   final SearchAllWarning? warning;
 
   Map<String, dynamic> toJson() => _$SearchAllMessagesSectionToJson(this);

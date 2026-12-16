@@ -16,6 +16,6 @@ UpdateBlockListResponse _$UpdateBlockListResponseFromJson(
 Map<String, dynamic> _$UpdateBlockListResponseToJson(
   UpdateBlockListResponse instance,
 ) => <String, dynamic>{
-  'blocklist': instance.blocklist?.toJson(),
+  'blocklist': ?instance.blocklist?.toJson(),
   'duration': instance.duration,
 };

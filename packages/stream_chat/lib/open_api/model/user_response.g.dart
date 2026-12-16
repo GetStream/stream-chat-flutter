@@ -42,31 +42,31 @@ UserResponse _$UserResponseFromJson(Map<String, dynamic> json) => UserResponse(
 );
 
 Map<String, dynamic> _$UserResponseToJson(UserResponse instance) => <String, dynamic>{
-  'avg_response_time': instance.avgResponseTime,
+  'avg_response_time': ?instance.avgResponseTime,
   'banned': instance.banned,
   'blocked_user_ids': instance.blockedUserIds,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'custom': instance.custom,
-  'deactivated_at': _$JsonConverterToJson<Object, DateTime>(
+  'deactivated_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.deactivatedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'deleted_at': _$JsonConverterToJson<Object, DateTime>(
+  'deleted_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.deletedAt,
     const StreamDateTimeConverter().toJson,
   ),
   'id': instance.id,
-  'image': instance.image,
+  'image': ?instance.image,
   'language': instance.language,
-  'last_active': _$JsonConverterToJson<Object, DateTime>(
+  'last_active': ?_$JsonConverterToJson<Object, DateTime>(
     instance.lastActive,
     const StreamDateTimeConverter().toJson,
   ),
-  'name': instance.name,
+  'name': ?instance.name,
   'online': instance.online,
   'role': instance.role,
   'teams': instance.teams,
-  'teams_role': instance.teamsRole,
+  'teams_role': ?instance.teamsRole,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
 };
 

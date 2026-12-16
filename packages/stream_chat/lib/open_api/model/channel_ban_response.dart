@@ -25,20 +25,20 @@ class ChannelBanResponse with _$ChannelBanResponse {
     this.user,
   });
 
-  @JsonKey(name: 'channel_ban')
+  @JsonKey(name: 'channel_ban', includeIfNull: false)
   final ChannelBanScopeResponse? channelBan;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'future_channel_ban')
+  @JsonKey(name: 'future_channel_ban', includeIfNull: false)
   final ChannelBanScopeResponse? futureChannelBan;
 
   @JsonKey(name: 'scopes')
   final List<String> scopes;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   Map<String, dynamic> toJson() => _$ChannelBanResponseToJson(this);

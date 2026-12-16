@@ -24,16 +24,16 @@ class SearchAllUsersSection with _$SearchAllUsersSection {
     this.warning,
   });
 
-  @JsonKey(name: 'error')
+  @JsonKey(name: 'error', includeIfNull: false)
   final SearchAllSectionError? error;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'users')
+  @JsonKey(name: 'users', includeIfNull: false)
   final List<FullUserResponse>? users;
 
-  @JsonKey(name: 'warning')
+  @JsonKey(name: 'warning', includeIfNull: false)
   final SearchAllWarning? warning;
 
   Map<String, dynamic> toJson() => _$SearchAllUsersSectionToJson(this);

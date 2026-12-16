@@ -24,9 +24,9 @@ GroupedQueryChannelsRequest _$GroupedQueryChannelsRequestFromJson(
 Map<String, dynamic> _$GroupedQueryChannelsRequestToJson(
   GroupedQueryChannelsRequest instance,
 ) => <String, dynamic>{
-  'groups': instance.groups?.map((k, e) => MapEntry(k, e.toJson())),
-  'limit': instance.limit,
-  'presence': instance.presence,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
-  'watch': instance.watch,
+  'groups': ?instance.groups?.map((k, e) => MapEntry(k, e.toJson())),
+  'limit': ?instance.limit,
+  'presence': ?instance.presence,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
+  'watch': ?instance.watch,
 };

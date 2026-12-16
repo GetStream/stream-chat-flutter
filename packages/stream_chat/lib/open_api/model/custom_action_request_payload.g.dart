@@ -15,4 +15,4 @@ CustomActionRequestPayload _$CustomActionRequestPayloadFromJson(
 
 Map<String, dynamic> _$CustomActionRequestPayloadToJson(
   CustomActionRequestPayload instance,
-) => <String, dynamic>{'id': instance.id, 'options': instance.options};
+) => <String, dynamic>{'id': ?instance.id, 'options': ?instance.options};

@@ -28,16 +28,16 @@ ModerationPayload _$ModerationPayloadFromJson(
 );
 
 Map<String, dynamic> _$ModerationPayloadToJson(ModerationPayload instance) => <String, dynamic>{
-  'audios': instance.audios,
-  'country_code': instance.countryCode,
-  'country_codes': instance.countryCodes,
-  'custom': instance.custom,
-  'image_ids': instance.imageIds,
-  'image_ordered_keys': instance.imageOrderedKeys,
-  'images': instance.images,
-  'other_media': instance.otherMedia,
-  'text_ids': instance.textIds,
-  'text_ordered_keys': instance.textOrderedKeys,
-  'texts': instance.texts,
-  'videos': instance.videos,
+  'audios': ?instance.audios,
+  'country_code': ?instance.countryCode,
+  'country_codes': ?instance.countryCodes,
+  'custom': ?instance.custom,
+  'image_ids': ?instance.imageIds,
+  'image_ordered_keys': ?instance.imageOrderedKeys,
+  'images': ?instance.images,
+  'other_media': ?instance.otherMedia,
+  'text_ids': ?instance.textIds,
+  'text_ordered_keys': ?instance.textOrderedKeys,
+  'texts': ?instance.texts,
+  'videos': ?instance.videos,
 };

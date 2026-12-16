@@ -33,7 +33,7 @@ class PollOptionResponseData with _$PollOptionResponseData {
   @JsonKey(name: 'text')
   final String text;
 
-  @JsonKey(name: 'text_i18n')
+  @JsonKey(name: 'text_i18n', includeIfNull: false)
   final Map<String, String>? textI18n;
 
   Map<String, dynamic> toJson() => _$PollOptionResponseDataToJson(this);

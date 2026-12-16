@@ -27,7 +27,7 @@ class ChannelContextResponse with _$ChannelContextResponse {
   @JsonKey(name: 'cid')
   final String cid;
 
-  @JsonKey(name: 'created_by')
+  @JsonKey(name: 'created_by', includeIfNull: false)
   final UserResponse? createdBy;
 
   @JsonKey(name: 'id')

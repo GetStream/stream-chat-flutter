@@ -33,7 +33,7 @@ class QuietHoursRuleInput with _$QuietHoursRuleInput {
     required this.start,
   });
 
-  @JsonKey(name: 'days')
+  @JsonKey(name: 'days', includeIfNull: false)
   final List<QuietHoursRuleInputDays>? days;
 
   @JsonKey(name: 'end')

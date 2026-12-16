@@ -21,12 +21,12 @@ UpdateLiveLocationRequest _$UpdateLiveLocationRequestFromJson(
 Map<String, dynamic> _$UpdateLiveLocationRequestToJson(
   UpdateLiveLocationRequest instance,
 ) => <String, dynamic>{
-  'end_at': _$JsonConverterToJson<Object, DateTime>(
+  'end_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.endAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'latitude': instance.latitude,
-  'longitude': instance.longitude,
+  'latitude': ?instance.latitude,
+  'longitude': ?instance.longitude,
   'message_id': instance.messageId,
 };
 

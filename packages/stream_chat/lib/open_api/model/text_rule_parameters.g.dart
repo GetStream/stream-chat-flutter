@@ -22,14 +22,14 @@ TextRuleParameters _$TextRuleParametersFromJson(Map<String, dynamic> json) => Te
 );
 
 Map<String, dynamic> _$TextRuleParametersToJson(TextRuleParameters instance) => <String, dynamic>{
-  'blocklist_match': instance.blocklistMatch,
-  'contains_url': instance.containsUrl,
-  'harm_labels': instance.harmLabels,
-  'llm_harm_labels': instance.llmHarmLabels,
-  'semantic_filter_min_threshold': instance.semanticFilterMinThreshold,
-  'semantic_filter_names': instance.semanticFilterNames,
-  'severities': instance.severities,
-  'severity': instance.severity,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'blocklist_match': ?instance.blocklistMatch,
+  'contains_url': ?instance.containsUrl,
+  'harm_labels': ?instance.harmLabels,
+  'llm_harm_labels': ?instance.llmHarmLabels,
+  'semantic_filter_min_threshold': ?instance.semanticFilterMinThreshold,
+  'semantic_filter_names': ?instance.semanticFilterNames,
+  'severities': ?instance.severities,
+  'severity': ?instance.severity,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

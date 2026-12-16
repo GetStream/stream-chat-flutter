@@ -25,19 +25,19 @@ class ContentCustomPropertyCountParameters with _$ContentCustomPropertyCountPara
     this.timeWindow,
   });
 
-  @JsonKey(name: 'expected_value')
+  @JsonKey(name: 'expected_value', includeIfNull: false)
   final Object? expectedValue;
 
-  @JsonKey(name: 'operator')
+  @JsonKey(name: 'operator', includeIfNull: false)
   final String? operator;
 
-  @JsonKey(name: 'property_key')
+  @JsonKey(name: 'property_key', includeIfNull: false)
   final String? propertyKey;
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
-  @JsonKey(name: 'time_window')
+  @JsonKey(name: 'time_window', includeIfNull: false)
   final String? timeWindow;
 
   Map<String, dynamic> toJson() => _$ContentCustomPropertyCountParametersToJson(this);

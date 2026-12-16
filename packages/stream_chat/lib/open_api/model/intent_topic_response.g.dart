@@ -14,6 +14,6 @@ IntentTopicResponse _$IntentTopicResponseFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$IntentTopicResponseToJson(
   IntentTopicResponse instance,
 ) => <String, dynamic>{
-  'description': instance.description,
+  'description': ?instance.description,
   'label': instance.label,
 };

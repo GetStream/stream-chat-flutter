@@ -12,4 +12,4 @@ CountReviewQueueRequest _$CountReviewQueueRequestFromJson(
 
 Map<String, dynamic> _$CountReviewQueueRequestToJson(
   CountReviewQueueRequest instance,
-) => <String, dynamic>{'filter': instance.filter};
+) => <String, dynamic>{'filter': ?instance.filter};

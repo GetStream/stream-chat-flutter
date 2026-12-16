@@ -22,7 +22,7 @@ class DeleteChannelsResultResponse with _$DeleteChannelsResultResponse {
     required this.status,
   });
 
-  @JsonKey(name: 'error')
+  @JsonKey(name: 'error', includeIfNull: false)
   final String? error;
 
   @JsonKey(name: 'status')

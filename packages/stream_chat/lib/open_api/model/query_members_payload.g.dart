@@ -41,33 +41,33 @@ QueryMembersPayload _$QueryMembersPayloadFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$QueryMembersPayloadToJson(
   QueryMembersPayload instance,
 ) => <String, dynamic>{
-  'created_at_after': _$JsonConverterToJson<Object, DateTime>(
+  'created_at_after': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAtAfter,
     const StreamDateTimeConverter().toJson,
   ),
-  'created_at_after_or_equal': _$JsonConverterToJson<Object, DateTime>(
+  'created_at_after_or_equal': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAtAfterOrEqual,
     const StreamDateTimeConverter().toJson,
   ),
-  'created_at_before': _$JsonConverterToJson<Object, DateTime>(
+  'created_at_before': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAtBefore,
     const StreamDateTimeConverter().toJson,
   ),
-  'created_at_before_or_equal': _$JsonConverterToJson<Object, DateTime>(
+  'created_at_before_or_equal': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAtBeforeOrEqual,
     const StreamDateTimeConverter().toJson,
   ),
-  'filter_conditions': instance.filterConditions,
-  'id': instance.id,
-  'limit': instance.limit,
-  'members': instance.members?.map((e) => e.toJson()).toList(),
-  'offset': instance.offset,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'filter_conditions': ?instance.filterConditions,
+  'id': ?instance.id,
+  'limit': ?instance.limit,
+  'members': ?instance.members?.map((e) => e.toJson()).toList(),
+  'offset': ?instance.offset,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
   'type': instance.type,
-  'user_id_gt': instance.userIdGt,
-  'user_id_gte': instance.userIdGte,
-  'user_id_lt': instance.userIdLt,
-  'user_id_lte': instance.userIdLte,
+  'user_id_gt': ?instance.userIdGt,
+  'user_id_gte': ?instance.userIdGte,
+  'user_id_lt': ?instance.userIdLt,
+  'user_id_lte': ?instance.userIdLte,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

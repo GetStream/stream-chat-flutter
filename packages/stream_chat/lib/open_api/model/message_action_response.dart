@@ -25,7 +25,7 @@ class MessageActionResponse with _$MessageActionResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
   Map<String, dynamic> toJson() => _$MessageActionResponseToJson(this);

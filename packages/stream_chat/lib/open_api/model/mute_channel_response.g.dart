@@ -18,8 +18,8 @@ MuteChannelResponse _$MuteChannelResponseFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$MuteChannelResponseToJson(
   MuteChannelResponse instance,
 ) => <String, dynamic>{
-  'channel_mute': instance.channelMute?.toJson(),
-  'channel_mutes': instance.channelMutes?.map((e) => e.toJson()).toList(),
+  'channel_mute': ?instance.channelMute?.toJson(),
+  'channel_mutes': ?instance.channelMutes?.map((e) => e.toJson()).toList(),
   'duration': instance.duration,
-  'own_user': instance.ownUser?.toJson(),
+  'own_user': ?instance.ownUser?.toJson(),
 };

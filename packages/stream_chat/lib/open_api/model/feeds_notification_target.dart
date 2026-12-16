@@ -29,31 +29,31 @@ class FeedsNotificationTarget with _$FeedsNotificationTarget {
     this.userId,
   });
 
-  @JsonKey(name: 'attachments')
+  @JsonKey(name: 'attachments', includeIfNull: false)
   final List<Attachment>? attachments;
 
-  @JsonKey(name: 'comment')
+  @JsonKey(name: 'comment', includeIfNull: false)
   final FeedsNotificationComment? comment;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'name')
+  @JsonKey(name: 'name', includeIfNull: false)
   final String? name;
 
-  @JsonKey(name: 'parent_activity')
+  @JsonKey(name: 'parent_activity', includeIfNull: false)
   final FeedsNotificationParentActivity? parentActivity;
 
-  @JsonKey(name: 'text')
+  @JsonKey(name: 'text', includeIfNull: false)
   final String? text;
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final String? type;
 
-  @JsonKey(name: 'user_id')
+  @JsonKey(name: 'user_id', includeIfNull: false)
   final String? userId;
 
   Map<String, dynamic> toJson() => _$FeedsNotificationTargetToJson(this);

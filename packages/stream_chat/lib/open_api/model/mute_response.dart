@@ -27,13 +27,13 @@ class MuteResponse with _$MuteResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'mutes')
+  @JsonKey(name: 'mutes', includeIfNull: false)
   final List<UserMuteResponse>? mutes;
 
-  @JsonKey(name: 'non_existing_users')
+  @JsonKey(name: 'non_existing_users', includeIfNull: false)
   final List<String>? nonExistingUsers;
 
-  @JsonKey(name: 'own_user')
+  @JsonKey(name: 'own_user', includeIfNull: false)
   final OwnUserResponse? ownUser;
 
   Map<String, dynamic> toJson() => _$MuteResponseToJson(this);

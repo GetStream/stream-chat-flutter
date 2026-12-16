@@ -42,7 +42,7 @@ class ThreadStateResponse with _$ThreadStateResponse {
   @JsonKey(name: 'active_participant_count')
   final int activeParticipantCount;
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @JsonKey(name: 'channel_cid')
@@ -52,7 +52,7 @@ class ThreadStateResponse with _$ThreadStateResponse {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'created_by')
+  @JsonKey(name: 'created_by', includeIfNull: false)
   final UserResponse? createdBy;
 
   @JsonKey(name: 'created_by_user_id')
@@ -62,20 +62,20 @@ class ThreadStateResponse with _$ThreadStateResponse {
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
-  @JsonKey(name: 'draft')
+  @JsonKey(name: 'draft', includeIfNull: false)
   final DraftResponse? draft;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'last_message_at')
+  @JsonKey(name: 'last_message_at', includeIfNull: false)
   final DateTime? lastMessageAt;
 
   @JsonKey(name: 'latest_replies')
   final List<MessageResponse> latestReplies;
 
-  @JsonKey(name: 'parent_message')
+  @JsonKey(name: 'parent_message', includeIfNull: false)
   final MessageResponse? parentMessage;
 
   @JsonKey(name: 'parent_message_id')
@@ -84,13 +84,13 @@ class ThreadStateResponse with _$ThreadStateResponse {
   @JsonKey(name: 'participant_count')
   final int participantCount;
 
-  @JsonKey(name: 'read')
+  @JsonKey(name: 'read', includeIfNull: false)
   final List<ReadStateResponse>? read;
 
   @JsonKey(name: 'reply_count')
   final int replyCount;
 
-  @JsonKey(name: 'thread_participants')
+  @JsonKey(name: 'thread_participants', includeIfNull: false)
   final List<ThreadParticipant>? threadParticipants;
 
   @JsonKey(name: 'title')

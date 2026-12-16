@@ -19,7 +19,7 @@ class DraftDeletedEvent extends core.WsEvent with _$DraftDeletedEvent implements
     required this.type,
   });
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -29,14 +29,14 @@ class DraftDeletedEvent extends core.WsEvent with _$DraftDeletedEvent implements
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
-  @JsonKey(name: 'draft')
+  @JsonKey(name: 'draft', includeIfNull: false)
   final DraftResponse? draft;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

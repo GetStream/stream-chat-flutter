@@ -26,22 +26,22 @@ class DeleteUserMessagesRequestPayload with _$DeleteUserMessagesRequestPayload {
     this.reason,
   });
 
-  @JsonKey(name: 'channel_cid')
+  @JsonKey(name: 'channel_cid', includeIfNull: false)
   final String? channelCid;
 
   @JsonKey(name: 'delete_messages')
   final DeleteMessages deleteMessages;
 
-  @JsonKey(name: 'delete_reactions')
+  @JsonKey(name: 'delete_reactions', includeIfNull: false)
   final bool? deleteReactions;
 
-  @JsonKey(name: 'entity_id')
+  @JsonKey(name: 'entity_id', includeIfNull: false)
   final String? entityId;
 
-  @JsonKey(name: 'entity_type')
+  @JsonKey(name: 'entity_type', includeIfNull: false)
   final String? entityType;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   Map<String, dynamic> toJson() => _$DeleteUserMessagesRequestPayloadToJson(this);

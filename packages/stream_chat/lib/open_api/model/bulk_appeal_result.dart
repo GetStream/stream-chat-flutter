@@ -25,7 +25,7 @@ class BulkAppealResult with _$BulkAppealResult {
   @JsonKey(name: 'appeal_id')
   final String appealId;
 
-  @JsonKey(name: 'appeal_item')
+  @JsonKey(name: 'appeal_item', includeIfNull: false)
   final AppealItemResponse? appealItem;
 
   Map<String, dynamic> toJson() => _$BulkAppealResultToJson(this);

@@ -25,7 +25,7 @@ class UpdateMessagePartialResponse with _$UpdateMessagePartialResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
   Map<String, dynamic> toJson() => _$UpdateMessagePartialResponseToJson(this);

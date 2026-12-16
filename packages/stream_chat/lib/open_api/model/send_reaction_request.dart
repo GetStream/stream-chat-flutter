@@ -23,13 +23,13 @@ class SendReactionRequest with _$SendReactionRequest {
     this.skipPush,
   });
 
-  @JsonKey(name: 'enforce_unique')
+  @JsonKey(name: 'enforce_unique', includeIfNull: false)
   final bool? enforceUnique;
 
   @JsonKey(name: 'reaction')
   final ReactionRequest reaction;
 
-  @JsonKey(name: 'skip_push')
+  @JsonKey(name: 'skip_push', includeIfNull: false)
   final bool? skipPush;
 
   Map<String, dynamic> toJson() => _$SendReactionRequestToJson(this);

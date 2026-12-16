@@ -19,9 +19,9 @@ CreateUserGroupRequest _$CreateUserGroupRequestFromJson(
 Map<String, dynamic> _$CreateUserGroupRequestToJson(
   CreateUserGroupRequest instance,
 ) => <String, dynamic>{
-  'description': instance.description,
-  'id': instance.id,
-  'member_ids': instance.memberIds,
+  'description': ?instance.description,
+  'id': ?instance.id,
+  'member_ids': ?instance.memberIds,
   'name': instance.name,
-  'team_id': instance.teamId,
+  'team_id': ?instance.teamId,
 };

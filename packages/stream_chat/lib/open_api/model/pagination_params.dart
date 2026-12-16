@@ -26,22 +26,22 @@ class PaginationParams with _$PaginationParams {
     this.offset,
   });
 
-  @JsonKey(name: 'id_gt')
+  @JsonKey(name: 'id_gt', includeIfNull: false)
   final int? idGt;
 
-  @JsonKey(name: 'id_gte')
+  @JsonKey(name: 'id_gte', includeIfNull: false)
   final int? idGte;
 
-  @JsonKey(name: 'id_lt')
+  @JsonKey(name: 'id_lt', includeIfNull: false)
   final int? idLt;
 
-  @JsonKey(name: 'id_lte')
+  @JsonKey(name: 'id_lte', includeIfNull: false)
   final int? idLte;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'offset')
+  @JsonKey(name: 'offset', includeIfNull: false)
   final int? offset;
 
   Map<String, dynamic> toJson() => _$PaginationParamsToJson(this);

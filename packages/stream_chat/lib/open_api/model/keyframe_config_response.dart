@@ -28,13 +28,13 @@ class KeyframeConfigResponse with _$KeyframeConfigResponse {
     this.strategy,
   });
 
-  @JsonKey(name: 'early_stop')
+  @JsonKey(name: 'early_stop', includeIfNull: false)
   final bool? earlyStop;
 
-  @JsonKey(name: 'frames_per_second')
+  @JsonKey(name: 'frames_per_second', includeIfNull: false)
   final double? framesPerSecond;
 
-  @JsonKey(name: 'strategy')
+  @JsonKey(name: 'strategy', includeIfNull: false)
   final KeyframeConfigResponseStrategy? strategy;
 
   Map<String, dynamic> toJson() => _$KeyframeConfigResponseToJson(this);

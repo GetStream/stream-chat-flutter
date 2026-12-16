@@ -12,6 +12,6 @@ IntentTopicRequest _$IntentTopicRequestFromJson(Map<String, dynamic> json) => In
 );
 
 Map<String, dynamic> _$IntentTopicRequestToJson(IntentTopicRequest instance) => <String, dynamic>{
-  'description': instance.description,
+  'description': ?instance.description,
   'label': instance.label,
 };

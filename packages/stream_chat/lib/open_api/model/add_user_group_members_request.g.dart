@@ -17,7 +17,7 @@ AddUserGroupMembersRequest _$AddUserGroupMembersRequestFromJson(
 Map<String, dynamic> _$AddUserGroupMembersRequestToJson(
   AddUserGroupMembersRequest instance,
 ) => <String, dynamic>{
-  'as_admin': instance.asAdmin,
+  'as_admin': ?instance.asAdmin,
   'member_ids': instance.memberIds,
-  'team_id': instance.teamId,
+  'team_id': ?instance.teamId,
 };
