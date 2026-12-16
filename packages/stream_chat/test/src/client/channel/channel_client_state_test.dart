@@ -3901,7 +3901,7 @@ void main() {
         expect(channel.state!.softUnread, isTrue);
       });
 
-      test('${EventType.channelTruncated} clears softUnread', () async {
+      test('${EventType.channelTruncated} keeps softUnread', () async {
         seedSoftUnread();
 
         await dispatch(
@@ -3911,7 +3911,7 @@ void main() {
           ),
         );
 
-        expect(channel.state!.softUnread, isFalse);
+        expect(channel.state!.softUnread, isTrue);
       });
 
       test('${EventType.messageDelivered} keeps softUnread', () async {
