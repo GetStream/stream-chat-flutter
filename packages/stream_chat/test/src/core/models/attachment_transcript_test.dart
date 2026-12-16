@@ -38,6 +38,12 @@ void main() {
     expect(transcript.isFailure, isTrue);
   });
 
+  test('a transcript in an unknown stage with an error is a failure', () {
+    const transcript = AttachmentTranscript(status: TranscriptStatus('queued'), error: .unavailable);
+
+    expect(transcript.isFailure, isTrue);
+  });
+
   test('a completed transcript without text has no speech', () {
     const transcript = AttachmentTranscript(status: .completed);
 

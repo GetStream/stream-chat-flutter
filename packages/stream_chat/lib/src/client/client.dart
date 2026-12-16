@@ -60,6 +60,7 @@ import '../db/chat_persistence_client.dart';
 import '../event_type.dart';
 import '../system_environment.dart';
 import '../ws/connection_status.dart';
+import '../ws/event_protocol.dart';
 import '../ws/websocket.dart';
 import 'channel/channel.dart';
 import 'channel_delivery_reporter.dart';
@@ -115,6 +116,7 @@ class StreamChatClient {
     HttpClientAdapter? httpClientAdapter,
     this.recoverStateOnReconnect = true,
     this.isLocalUnreadCountEnabled = false,
+    this.eventProtocol = EventProtocol.legacy,
   }) {
     logger.info('Initiating new StreamChatClient');
 
@@ -147,6 +149,7 @@ class StreamChatClient {
           systemEnvironmentManager: _systemEnvironmentManager,
           handler: handleEvent,
           logger: detachedLogger('🔌'),
+          eventProtocol: eventProtocol,
         );
 
     _retryPolicy =
@@ -249,6 +252,12 @@ class StreamChatClient {
   /// Channels with read events enabled are unaffected and keep relying on
   /// server-driven unread counts.
   final bool isLocalUnreadCountEnabled;
+
+  /// The event protocol this client's connections ask for.
+  ///
+  /// Defaults to [EventProtocol.legacy]. Consider [EventProtocol.v3] in apps
+  /// with large channels, to receive their events without the member list.
+  final EventProtocol eventProtocol;
 
   /// Returns `True` if the [chatPersistenceClient] is available and connected.
   /// Otherwise, returns `False`.
@@ -1614,15 +1623,15 @@ class StreamChatClient {
     messageId: messageId,
   );
 
-  /// Marks the [channelId] of type [channelType] as unread
-  /// by a given [messageId].
+  /// Marks [channelId] of type [channelType] as unread.
   ///
-  /// All messages from the provided message onwards will be marked as unread.
+  /// With a [messageId], that message and every newer one become unread.
+  /// Without one, the whole channel is marked as unread with no unread count.
   Future<EmptyResponse> markChannelUnread(
     String channelId,
-    String channelType,
-    String messageId,
-  ) => _chatApi.channel.markUnread(
+    String channelType, [
+    String? messageId,
+  ]) => _chatApi.channel.markUnread(
     channelId,
     channelType,
     messageId,
@@ -2162,7 +2171,9 @@ class StreamChatClient {
   /// Transcribes the voice recordings in the message with [messageId].
   ///
   /// {@macro transcribeMessage}
-  Future<EmptyResponse> transcribeMessage(String messageId) => _chatApi.message.transcribeMessage(messageId);
+  Future<TranscribeMessageResponse> transcribeMessage(
+    String messageId,
+  ) => _chatApi.message.transcribeMessage(messageId);
 
   /// Creates a draft for the given [channelId] of type [channelType].
   Future<CreateDraftResponse> createDraft(
@@ -2851,9 +2862,10 @@ class ClientState {
         // If a cid is provided, it means it's for a specific channel.
         if (event.cid != null) return;
 
-        // Update all channels' unread count to 0.
+        // Clear every channel's unread count and soft unread mark.
         for (final channel in channels.values) {
           channel.state?.unreadCount = 0;
+          channel.state?.clearSoftUnread();
         }
       }),
     );

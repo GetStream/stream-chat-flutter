@@ -71,6 +71,12 @@ class Member extends Equatable implements ComparableFieldProvider {
   /// True if the user has been invited to the channel
   final bool invited;
 
+  /// Whether the member still belongs to the channel.
+  ///
+  /// A member who rejected an invite is inactive. A pending invite or a ban
+  /// still counts as active.
+  bool get isActive => !invited || inviteRejectedAt == null;
+
   /// The role of this member in the channel
   final String? channelRole;
 

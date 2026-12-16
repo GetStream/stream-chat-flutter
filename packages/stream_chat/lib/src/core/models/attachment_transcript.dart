@@ -57,7 +57,10 @@ class AttachmentTranscript extends Equatable {
   bool get isPending => status == .pending;
 
   /// Whether the recording could not be transcribed.
-  bool get isFailure => status == .failed;
+  ///
+  /// True for a [TranscriptStatus.failed] transcript, and for any transcript
+  /// that carries an [error].
+  bool get isFailure => status == .failed || error != null;
 
   /// Whether the recording was transcribed without any speech in it.
   bool get hasNoSpeech => status == .completed && (text?.trim().isEmpty ?? true);

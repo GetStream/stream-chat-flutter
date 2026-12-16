@@ -23,6 +23,7 @@ const _kEnableDeleteForMe = 'config.enableDeleteForMe';
 const _kEnableMessageInfo = 'config.enableMessageInfo';
 const _kEnableMessageTranslation = 'config.enableMessageTranslation';
 const _kEnableLocationSharing = 'config.enableLocationSharing';
+const _kShowTranscriptLanguages = 'config.showTranscriptLanguages';
 const _kDraftMessagesEnabled = 'config.draftMessagesEnabled';
 const _kEnforceUniqueReactions = 'config.enforceUniqueReactions';
 const _kReactionType = 'config.reactionType';
@@ -63,6 +64,7 @@ class SampleAppConfigData {
     bool enableMessageInfo = false,
     bool enableMessageTranslation = false,
     bool enableLocationSharing = false,
+    bool showTranscriptLanguages = false,
     bool draftMessagesEnabled = true,
     bool enforceUniqueReactions = false,
     StreamReactionsType? reactionType,
@@ -86,6 +88,7 @@ class SampleAppConfigData {
       enableMessageInfo: enableMessageInfo,
       enableMessageTranslation: enableMessageTranslation,
       enableLocationSharing: enableLocationSharing,
+      showTranscriptLanguages: showTranscriptLanguages,
       draftMessagesEnabled: draftMessagesEnabled,
       enforceUniqueReactions: enforceUniqueReactions,
       reactionType: reactionType,
@@ -112,6 +115,7 @@ class SampleAppConfigData {
     required this.enableMessageInfo,
     required this.enableMessageTranslation,
     required this.enableLocationSharing,
+    required this.showTranscriptLanguages,
     required this.draftMessagesEnabled,
     required this.enforceUniqueReactions,
     required this.reactionType,
@@ -148,6 +152,7 @@ class SampleAppConfigData {
       enableMessageInfo: prefs.getBool(_kEnableMessageInfo, defaultValue: false).getValue(),
       enableMessageTranslation: prefs.getBool(_kEnableMessageTranslation, defaultValue: false).getValue(),
       enableLocationSharing: prefs.getBool(_kEnableLocationSharing, defaultValue: false).getValue(),
+      showTranscriptLanguages: prefs.getBool(_kShowTranscriptLanguages, defaultValue: false).getValue(),
       draftMessagesEnabled: prefs.getBool(_kDraftMessagesEnabled, defaultValue: false).getValue(),
       enforceUniqueReactions: prefs.getBool(_kEnforceUniqueReactions, defaultValue: false).getValue(),
       reactionType: _intToReactionType(prefs.getInt(_kReactionType, defaultValue: -1).getValue()),
@@ -233,6 +238,9 @@ class SampleAppConfigData {
   /// Whether location sharing (attachment builder + picker) is enabled.
   final bool enableLocationSharing;
 
+  /// Whether voice message transcripts list the languages detected in them.
+  final bool showTranscriptLanguages;
+
   // -- Chat config flags ----------------------------------------------------
 
   /// Whether draft messages are enabled.
@@ -271,6 +279,7 @@ class SampleAppConfigData {
     bool? enableMessageInfo,
     bool? enableMessageTranslation,
     bool? enableLocationSharing,
+    bool? showTranscriptLanguages,
     bool? draftMessagesEnabled,
     bool? enforceUniqueReactions,
     Object? reactionType = _sentinel,
@@ -306,6 +315,7 @@ class SampleAppConfigData {
       enableMessageInfo: enableMessageInfo ?? this.enableMessageInfo,
       enableMessageTranslation: enableMessageTranslation ?? this.enableMessageTranslation,
       enableLocationSharing: enableLocationSharing ?? this.enableLocationSharing,
+      showTranscriptLanguages: showTranscriptLanguages ?? this.showTranscriptLanguages,
       draftMessagesEnabled: draftMessagesEnabled ?? this.draftMessagesEnabled,
       enforceUniqueReactions: enforceUniqueReactions ?? this.enforceUniqueReactions,
       reactionType: reactionType == _sentinel ? this.reactionType : reactionType as StreamReactionsType?,
@@ -336,6 +346,7 @@ class SampleAppConfigData {
     prefs.setBool(_kEnableMessageInfo, enableMessageInfo);
     prefs.setBool(_kEnableMessageTranslation, enableMessageTranslation);
     prefs.setBool(_kEnableLocationSharing, enableLocationSharing);
+    prefs.setBool(_kShowTranscriptLanguages, showTranscriptLanguages);
     prefs.setBool(_kDraftMessagesEnabled, draftMessagesEnabled);
     prefs.setBool(_kEnforceUniqueReactions, enforceUniqueReactions);
     prefs.setInt(_kReactionType, _reactionTypeToInt(reactionType));

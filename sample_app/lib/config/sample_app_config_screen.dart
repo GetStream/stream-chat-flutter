@@ -129,6 +129,13 @@ class SampleAppConfigScreen extends StatelessWidget {
                       value: config.enableLocationSharing,
                       onChanged: (v) => SampleAppConfig.update(context, config.copyWith(enableLocationSharing: v)),
                     ),
+                    SettingsSwitchRow(
+                      icon: icons.sparkle,
+                      title: 'Transcript Languages',
+                      subtitle: 'List the languages detected in voice message transcripts',
+                      value: config.showTranscriptLanguages,
+                      onChanged: (v) => SampleAppConfig.update(context, config.copyWith(showTranscriptLanguages: v)),
+                    ),
                   ],
                 ),
 

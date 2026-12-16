@@ -5,6 +5,16 @@ import '../../utils.dart';
 
 void main() {
   group('src/models/event', () {
+    test('should parse soft_unread', () {
+      final event = Event.fromJson({
+        ...jsonFixture('event.json'),
+        'soft_unread': true,
+      });
+
+      expect(event.softUnread, isTrue);
+      expect(event.extraData, isNot(contains('soft_unread')));
+    });
+
     test('should parse json correctly', () {
       final event = Event.fromJson(jsonFixture('event.json'));
       expect(event.type, 'type');
@@ -22,6 +32,7 @@ void main() {
       expect(event.lastReadAt, null);
       expect(event.unreadMessages, null);
       expect(event.lastReadMessageId, null);
+      expect(event.softUnread, null);
       expect(event.draft, null);
 
       // Test parsing with draft

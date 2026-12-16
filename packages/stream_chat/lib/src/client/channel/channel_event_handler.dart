@@ -106,6 +106,8 @@ class ChannelEventHandler {
         _onMessageRead(event);
       case EventType.notificationMarkUnread:
         _onNotificationMarkUnread(event);
+      case EventType.notificationSoftUnreadCleared:
+        _onSoftUnreadCleared(event);
       case EventType.messageDelivered:
         _onMessageDelivered(event);
       // channel events
@@ -343,12 +345,17 @@ class ChannelEventHandler {
     final user = event.user;
     if (user == null) return;
 
+    final isSoftUnread = event.softUnread ?? false;
     _mutations.onNotificationMarkUnread(
       user,
-      lastRead: event.lastReadAt!,
+      lastRead: event.lastReadAt,
       unreadMessages: event.unreadMessages,
       lastReadMessageId: event.lastReadMessageId,
+      softUnread: isSoftUnread,
     );
+
+    // Only a mark from a message sets isMarkedAsUnread.
+    if (isSoftUnread) return;
 
     // Only a mark-unread for the current user's own read state should gate
     // this device's auto mark-read.
@@ -356,6 +363,13 @@ class ChannelEventHandler {
     if (event.isFromUser(userId: currentUser?.id)) {
       _channel.state?.isMarkedAsUnread = true;
     }
+  }
+
+  void _onSoftUnreadCleared(Event event) {
+    final currentUser = _client.state.currentUser;
+    if (!event.isFromUser(userId: currentUser?.id)) return;
+
+    _mutations.onSoftUnreadCleared();
   }
 
   void _onMessageDelivered(Event event) {
@@ -499,6 +513,9 @@ class ChannelEventHandler {
   }
 
   void _onLocationUpdated(Event event) {
+    // A local event carries only the location, not the whole message.
+    if (!event.isLocal) return _onMessageUpdated(event);
+
     final location = event.message?.sharedLocation;
     if (location == null) return;
 
@@ -506,6 +523,9 @@ class ChannelEventHandler {
   }
 
   void _onLocationExpired(Event event) {
+    // A local event carries only the location, not the whole message.
+    if (!event.isLocal) return _onMessageUpdated(event);
+
     final location = event.message?.sharedLocation;
     if (location == null) return;
 

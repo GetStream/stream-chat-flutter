@@ -266,14 +266,14 @@ jobs:
   ios:
     name: E2E iOS (${{ matrix.ios }}, ${{ matrix.device }})
     if: ${{ (inputs.mock_server_branch || 'main') == 'main' }}
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
         include:
-          - ios: "26.2"
-            device: "iPhone 17 Pro"
+          - ios: "27.2"
+            device: "iPhone 18 Pro"
             setup_runtime: false
           - ios: "17.5"
             device: "iPhone 15 Pro"
@@ -290,7 +290,7 @@ jobs:
         uses: ./.github/actions/setup-xcode
         with:
           # Pinned to match the simulator runtimes this job selects.
-          xcode-version: '26.2'
+          xcode-version: '27.2'
 
       - name: 💎 Setup Ruby
         uses: ./.github/actions/setup-ruby

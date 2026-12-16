@@ -94,6 +94,9 @@ class MockChannelState extends Mock implements ChannelClientState {
     when(() => typingEvents).thenReturn({});
     when(() => typingEventsStream).thenAnswer((_) => Stream.value({}));
     when(() => unreadCount).thenReturn(0);
+    when(() => softUnread).thenReturn(false);
+    when(() => softUnreadStream).thenAnswer((_) => Stream.value(false));
+    when(() => hasUnread).thenAnswer((_) => unreadCount > 0 || softUnread);
     when(() => isUpToDate).thenReturn(true);
     when(() => isMarkedAsUnread).thenReturn(false);
     when(() => read).thenReturn([]);

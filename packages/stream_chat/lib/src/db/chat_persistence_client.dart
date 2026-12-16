@@ -437,7 +437,14 @@ abstract class ChatPersistenceClient {
 
       final cid = channel.cid;
       final reads = state.read;
-      final members = state.members;
+      // Stores the membership with the members even when the current user
+      // isn't in the members page, so [getChannelStateByCid] can restore it.
+      final membership = state.membership;
+      final isMembershipListed = state.members?.any((it) => it.userId == membership?.userId) ?? false;
+      final members = switch (membership) {
+        final membership? when !isMembershipListed => [...?state.members, membership],
+        _ => state.members,
+      };
       final messages = switch (CurrentPlatform.isWeb) {
         true => state.messages?.where(
           (it) => !it.attachments.any(

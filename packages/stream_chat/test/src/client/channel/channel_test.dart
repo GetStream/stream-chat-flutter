@@ -17,6 +17,7 @@ void main() {
     DateTime? lastMessageAt,
     List<ChannelCapability>? ownCapabilities,
     bool mockChannelConfig = false,
+    Member? membership,
   }) {
     ChannelConfig? config;
     if (mockChannelConfig) {
@@ -31,7 +32,7 @@ void main() {
       ownCapabilities: ownCapabilities,
       lastMessageAt: lastMessageAt,
     );
-    final state = ChannelState(channel: channel);
+    final state = ChannelState(channel: channel, membership: membership);
     return state;
   }
 
@@ -154,7 +155,7 @@ void main() {
 
     test('requests a transcript before the channel is initialized', () async {
       final message = Message(id: 'voice-note');
-      when(() => client.transcribeMessage(message.id)).thenAnswer((_) async => EmptyResponse());
+      when(() => client.transcribeMessage(message.id)).thenAnswer((_) async => TranscribeMessageResponse());
 
       await channel.transcribeMessage(message);
 
@@ -4451,7 +4452,7 @@ void main() {
 
       test('marks the recordings without a transcript as pending', () async {
         channel.state!.updateMessage(message);
-        final request = Completer<EmptyResponse>();
+        final request = Completer<TranscribeMessageResponse>();
         when(() => client.transcribeMessage(message.id)).thenAnswer(
           (_) => request.future,
         );
@@ -4460,7 +4461,7 @@ void main() {
 
         expect(transcriptsInState(message.id), [pending, transcribed, null]);
 
-        request.complete(EmptyResponse());
+        request.complete(TranscribeMessageResponse());
         await response;
 
         verify(() => client.transcribeMessage(message.id)).called(1);
@@ -4483,7 +4484,7 @@ void main() {
       test('marks the recordings of a loaded thread reply as pending', () async {
         final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
         channel.state!.updateMessage(reply);
-        final request = Completer<EmptyResponse>();
+        final request = Completer<TranscribeMessageResponse>();
         when(() => client.transcribeMessage(reply.id)).thenAnswer(
           (_) => request.future,
         );
@@ -4492,7 +4493,7 @@ void main() {
 
         expect(transcriptsInState(reply.id), [pending, transcribed, null]);
 
-        request.complete(EmptyResponse());
+        request.complete(TranscribeMessageResponse());
         await response;
       });
 
@@ -4513,7 +4514,7 @@ void main() {
 
       test('does not add a message that is not loaded', () async {
         when(() => client.transcribeMessage(message.id)).thenAnswer(
-          (_) async => EmptyResponse(),
+          (_) async => TranscribeMessageResponse(),
         );
 
         await channel.transcribeMessage(message);
@@ -4539,13 +4540,48 @@ void main() {
         final done = message.copyWith(attachments: [message.attachments[1]]);
         channel.state!.updateMessage(done);
         when(() => client.transcribeMessage(done.id)).thenAnswer(
-          (_) async => EmptyResponse(),
+          (_) async => TranscribeMessageResponse(),
         );
 
         await channel.transcribeMessage(done);
 
         expect(transcriptsInState(done.id), [transcribed]);
         verify(() => client.transcribeMessage(done.id)).called(1);
+      });
+
+      test('applies a transcript the request returns that this device missed', () async {
+        final missed = message.copyWith(attachments: [message.attachments.first]);
+        channel.state!.updateMessage(missed);
+        final returned = missed.copyWith(
+          attachments: [missed.attachments.first.copyWith(voiceTranscript: transcribed)],
+        );
+        when(() => client.transcribeMessage(missed.id)).thenAnswer(
+          (_) async => TranscribeMessageResponse()..message = returned,
+        );
+
+        await channel.transcribeMessage(missed);
+
+        expect(transcriptsInState(missed.id), [transcribed]);
+      });
+
+      test('keeps a transcript that arrived before the request returned it pending', () async {
+        final queued = message.copyWith(attachments: [message.attachments.first]);
+        channel.state!.updateMessage(queued);
+        final finished = queued.copyWith(
+          attachments: [queued.attachments.first.copyWith(voiceTranscript: transcribed)],
+        );
+        final returned = queued.copyWith(
+          attachments: [queued.attachments.first.copyWith(voiceTranscript: pending)],
+        );
+        when(() => client.transcribeMessage(queued.id)).thenAnswer((_) async {
+          // The transcript arrives with message.updated before the response.
+          channel.state!.updateMessage(finished);
+          return TranscribeMessageResponse()..message = returned;
+        });
+
+        await channel.transcribeMessage(queued);
+
+        expect(transcriptsInState(queued.id), [transcribed]);
       });
     });
 
@@ -6637,6 +6673,8 @@ void main() {
 
       // client logger
       when(() => client.logger).thenReturn(_createLogger('mock-client-logger'));
+
+      when(() => client.channelDeliveryReporter.reconcileDelivery(any())).thenAnswer((_) async {});
     });
 
     test(
@@ -6665,6 +6703,7 @@ void main() {
           channelId,
           channelType,
           ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -6719,6 +6758,7 @@ void main() {
           channelId,
           channelType,
           ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -6744,6 +6784,48 @@ void main() {
             'message-id-123',
           ),
         ).called(1);
+      },
+    );
+
+    test(
+      '.markUnread without a message id calls markChannelUnread without one',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        when(
+          () => client.markChannelUnread(channelId, channelType),
+        ).thenAnswer((_) async => EmptyResponse());
+
+        await expectLater(channel.markUnread(), completes);
+
+        verify(() => client.markChannelUnread(channelId, channelType)).called(1);
+      },
+    );
+
+    test(
+      '.markUnread without a message id throws when read events are disabled',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [], // no readEvents capability
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(
+          channel.markUnread(),
+          throwsA(isA<StreamChatError>()),
+        );
       },
     );
 
@@ -6775,6 +6857,7 @@ void main() {
           channelId,
           channelType,
           ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -6831,6 +6914,7 @@ void main() {
           channelId,
           channelType,
           ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -6885,6 +6969,7 @@ void main() {
           channelId,
           channelType,
           ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(userId: 'test-user-id'),
         );
 
         final channel = Channel.fromState(client, channelState);
@@ -6910,6 +6995,213 @@ void main() {
             'thread-id-123',
           ),
         ).called(1);
+      },
+    );
+
+    test(
+      '.markRead should only clear the unread count locally for a non-member',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+        channel.state!.unreadCount = 3;
+
+        await expectLater(channel.markRead(), completes);
+
+        expect(channel.state!.unreadCount, 0);
+        verifyNever(() => client.markChannelRead(any(), any(), messageId: any(named: 'messageId')));
+      },
+    );
+
+    test(
+      '.markRead should not call the API for a member who rejected an invite',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(
+            userId: 'test-user-id',
+            invited: true,
+            inviteRejectedAt: DateTime(2023),
+          ),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markRead(), completes);
+
+        verifyNever(() => client.markChannelRead(any(), any(), messageId: any(named: 'messageId')));
+      },
+    );
+
+    test(
+      '.markUnread should not call the API for a non-member',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markUnread('message-id-123'), completes);
+
+        verifyNever(() => client.markChannelUnread(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markUnreadByTimestamp should not call the API for a non-member',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markUnreadByTimestamp(DateTime(2023)), completes);
+
+        verifyNever(() => client.markChannelUnreadByTimestamp(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markThreadRead should not call the API for a non-member',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markThreadRead('thread-id-123'), completes);
+
+        verifyNever(() => client.markThreadRead(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markThreadUnread should not call the API for a non-member',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markThreadUnread('thread-id-123'), completes);
+
+        verifyNever(() => client.markThreadUnread(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markUnread should not call the API for a member who rejected an invite',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(
+            userId: 'test-user-id',
+            invited: true,
+            inviteRejectedAt: DateTime(2023),
+          ),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markUnread('message-id-123'), completes);
+
+        verifyNever(() => client.markChannelUnread(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markUnreadByTimestamp should not call the API for a member who rejected an invite',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(
+            userId: 'test-user-id',
+            invited: true,
+            inviteRejectedAt: DateTime(2023),
+          ),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markUnreadByTimestamp(DateTime(2023)), completes);
+
+        verifyNever(() => client.markChannelUnreadByTimestamp(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markThreadRead should not call the API for a member who rejected an invite',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(
+            userId: 'test-user-id',
+            invited: true,
+            inviteRejectedAt: DateTime(2023),
+          ),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markThreadRead('thread-id-123'), completes);
+
+        verifyNever(() => client.markThreadRead(any(), any(), any()));
+      },
+    );
+
+    test(
+      '.markThreadUnread should not call the API for a member who rejected an invite',
+      () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
+          membership: Member(
+            userId: 'test-user-id',
+            invited: true,
+            inviteRejectedAt: DateTime(2023),
+          ),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        await expectLater(channel.markThreadUnread('thread-id-123'), completes);
+
+        verifyNever(() => client.markThreadUnread(any(), any(), any()));
       },
     );
   });

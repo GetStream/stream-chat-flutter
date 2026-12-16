@@ -148,8 +148,12 @@ class TestPersistenceClient extends ChatPersistenceClient {
   @override
   Future<void> updateUsers(List<User> users) => Future.value();
 
+  Map<String, List<Member>?>? updatedMembers;
+
   @override
-  Future<void> bulkUpdateMembers(Map<String, List<Member>?> members) => Future.value();
+  Future<void> bulkUpdateMembers(Map<String, List<Member>?> members) async {
+    updatedMembers = members;
+  }
 
   @override
   Future<void> bulkUpdateMessages(Map<String, List<Message>?> messages) => Future.value();
@@ -291,6 +295,35 @@ void main() {
         members: [Member(user: user)],
       );
       persistenceClient.updateChannelStates([channelState]);
+    });
+
+    test('updateChannelStates stores a membership missing from the members', () async {
+      const cid = 'test:cid';
+      final otherMember = Member(userId: 'other-user-id');
+      final membership = Member(userId: 'test-user-id');
+      final channelState = ChannelState(
+        channel: ChannelModel(cid: cid),
+        members: [otherMember],
+        membership: membership,
+      );
+
+      await persistenceClient.updateChannelStates([channelState]);
+
+      expect(persistenceClient.updatedMembers?[cid], [otherMember, membership]);
+    });
+
+    test('updateChannelStates does not duplicate a membership already in the members', () async {
+      const cid = 'test:cid';
+      final membership = Member(userId: 'test-user-id');
+      final channelState = ChannelState(
+        channel: ChannelModel(cid: cid),
+        members: [membership],
+        membership: membership,
+      );
+
+      await persistenceClient.updateChannelStates([channelState]);
+
+      expect(persistenceClient.updatedMembers?[cid], [membership]);
     });
   });
 }
