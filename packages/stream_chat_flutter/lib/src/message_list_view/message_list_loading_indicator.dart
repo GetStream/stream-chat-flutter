@@ -13,9 +13,9 @@ import '../misc/empty_widget.dart';
 ///
 /// Not intended for use outside of [StreamMessageListView].
 /// {@endtemplate}
-class LoadingIndicator extends StatefulWidget {
+class MessageListLoadingIndicator extends StatefulWidget {
   /// {@macro loadingIndicatorMLV}
-  const LoadingIndicator({
+  const MessageListLoadingIndicator({
     super.key,
     required this.direction,
     required this.onRetryPressed,
@@ -32,10 +32,10 @@ class LoadingIndicator extends StatefulWidget {
   final WidgetBuilder? indicatorBuilder;
 
   @override
-  State<LoadingIndicator> createState() => _LoadingIndicatorState();
+  State<MessageListLoadingIndicator> createState() => _MessageListLoadingIndicatorState();
 }
 
-class _LoadingIndicatorState extends State<LoadingIndicator> {
+class _MessageListLoadingIndicatorState extends State<MessageListLoadingIndicator> {
   // Cached to avoid resubscribing on every parent rebuild.
   Stream<bool>? _stream;
 
@@ -46,7 +46,7 @@ class _LoadingIndicatorState extends State<LoadingIndicator> {
   }
 
   @override
-  void didUpdateWidget(covariant LoadingIndicator oldWidget) {
+  void didUpdateWidget(covariant MessageListLoadingIndicator oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.direction != oldWidget.direction) _resolveStream(context);
   }
