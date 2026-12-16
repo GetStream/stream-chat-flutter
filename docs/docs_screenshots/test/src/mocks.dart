@@ -195,6 +195,7 @@ MockChannel fakeChannel({
   String name = 'General',
   List<Message> messages = const [],
   int unreadCount = 0,
+  bool softUnread = false,
 }) {
   final channel = MockChannel(type: 'messaging', id: id);
   final channelState = MockChannelState();
@@ -211,6 +212,8 @@ MockChannel fakeChannel({
 
   when(() => channelState.unreadCount).thenReturn(unreadCount);
   when(() => channelState.unreadCountStream).thenAnswer((_) => Stream.value(unreadCount));
+  when(() => channelState.softUnread).thenReturn(softUnread);
+  when(() => channelState.softUnreadStream).thenAnswer((_) => Stream.value(softUnread));
 
   return channel;
 }
