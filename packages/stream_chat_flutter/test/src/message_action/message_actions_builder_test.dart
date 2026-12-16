@@ -506,50 +506,46 @@ void main() {
       },
     );
 
-    testWidgets('handles mark unread action correctly', (tester) async {
+    testWidgets('includes mark unread with the mark-read capability', (tester) async {
       final context = await _getContext(tester);
 
-      // With mark read capability
-      final parentMessage = createTestMessage(
-        id: 'parent-message',
-        text: 'Parent message',
-        replyCount: 5,
-      );
-
-      final channelWithMarkRead = _getChannelWithCapabilities([
+      final channel = _getChannelWithCapabilities([
         ChannelCapability.sendMessage,
         ChannelCapability.sendReply,
         ChannelCapability.readEvents,
         ChannelCapability.markRead,
       ]);
 
-      final actionsWithMarkRead = StreamMessageActionsBuilder.buildActions(
+      final actions = StreamMessageActionsBuilder.buildActions(
         context: context,
-        message: parentMessage,
-        channel: channelWithMarkRead,
+        message: message,
+        channel: channel,
         currentUser: currentUser,
       );
 
-      actionsWithMarkRead.expects<MarkUnread>(
-        reason: 'Mark unread available with mark read capability',
+      actions.expects<MarkUnread>(
+        reason: 'Mark unread available with the mark-read capability',
       );
+    });
 
-      // Without mark read capability
-      final channelWithoutMarkRead = _getChannelWithCapabilities([
+    testWidgets('excludes mark unread without the mark-read capability', (tester) async {
+      final context = await _getContext(tester);
+
+      final channel = _getChannelWithCapabilities([
         ChannelCapability.sendMessage,
         ChannelCapability.sendReply,
         ChannelCapability.readEvents,
       ]);
 
-      final actionsWithoutMarkRead = StreamMessageActionsBuilder.buildActions(
+      final actions = StreamMessageActionsBuilder.buildActions(
         context: context,
         message: message,
-        channel: channelWithoutMarkRead,
+        channel: channel,
         currentUser: currentUser,
       );
 
-      actionsWithoutMarkRead.notExpects<MarkUnread>(
-        reason: 'Mark unread unavailable without mark read capability',
+      actions.notExpects<MarkUnread>(
+        reason: 'Mark unread unavailable without the mark-read capability',
       );
     });
 

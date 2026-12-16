@@ -163,7 +163,7 @@ extension ChannelCapabilityCheck on Channel {
     return ownCapabilities.contains(ChannelCapability.readEvents);
   }
 
-  /// Whether the current user has their own read state in this channel.
+  /// Whether the current user can mark this channel read or unread.
   ///
   /// When `false`, marking the channel read or unread isn't saved for the
   /// current user's other devices, and messages count as unread only if
