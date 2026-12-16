@@ -2,7 +2,7 @@ name: pr_labels
 
 # Labels every pull request with the major version it targets and keeps its
 # review-state labels (ready, pending, approved) in sync, through the shared
-# workflows in stream-core-flutter.
+# workflows in stream-actions-flutter.
 
 on:
   pull_request:
