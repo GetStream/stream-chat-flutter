@@ -253,11 +253,10 @@ class StreamChatClient {
   /// server-driven unread counts.
   final bool isLocalUnreadCountEnabled;
 
-  /// The version of the events this client's connections ask for.
+  /// The event protocol this client's connections ask for.
   ///
   /// Defaults to [EventProtocol.legacy]. Consider [EventProtocol.v3] in apps
-  /// with large channels, where it leaves the members out of the channel some
-  /// events carry.
+  /// with large channels, to receive their events without the member list.
   final EventProtocol eventProtocol;
 
   /// Returns `True` if the [chatPersistenceClient] is available and connected.

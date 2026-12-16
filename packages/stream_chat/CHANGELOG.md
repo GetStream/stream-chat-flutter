@@ -3,7 +3,7 @@
 ✅ Added
 
 - Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`, also returned on `TranscribeMessageResponse.message`.
-- Added `StreamChatClient.eventProtocol` to opt in to WebSocket event protocol v3.
+- Added `StreamChatClient.eventProtocol`. Set it to `EventProtocol.v3` to receive events of large channels without their member list.
 
 🐞 Fixed
 

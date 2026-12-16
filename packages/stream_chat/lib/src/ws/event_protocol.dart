@@ -9,20 +9,16 @@ extension type const EventProtocol._(int _) implements int {
   /// Events carry the channel's loaded members.
   static const legacy = EventProtocol._(0);
 
-  /// Leaves the members out of the channel some events carry, for channels
-  /// with more than 100 members.
+  /// Leaves the members out of large channels' events.
   ///
-  /// The events are [EventType.channelUpdated], [EventType.memberAdded],
+  /// For a large channel, [ChannelModel.members] is `null` on
+  /// [EventType.channelUpdated], [EventType.memberAdded],
   /// [EventType.memberUpdated], [EventType.memberRemoved],
   /// [EventType.notificationMessageNew] and
-  /// [EventType.notificationAddedToChannel]. For a channel with more than 100
-  /// members their channel's [ChannelModel.members] is `null`, which keeps
-  /// them small. Channels with 100 members or fewer receive the same events as
-  /// with [legacy].
+  /// [EventType.notificationAddedToChannel].
   ///
-  /// The members already loaded for a channel are kept, and
-  /// [ChannelModel.memberCount] still updates. Code that reads the members of
-  /// these events itself, rather than the channel's state, gets none for a
-  /// large channel.
+  /// The channel state keeps the members it already has, and
+  /// [ChannelModel.memberCount] still updates. Code that reads the members
+  /// from these events directly gets none for a large channel.
   static const v3 = EventProtocol._(3);
 }

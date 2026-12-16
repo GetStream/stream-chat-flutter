@@ -58,7 +58,7 @@ class WebSocket with TimerHelper {
   /// Additional query parameters to be added to the websocket url
   final Map<String, Object?> queryParameters;
 
-  /// The version of the events this connection receives.
+  /// The event protocol this connection asks for.
   ///
   /// Defaults to [EventProtocol.legacy].
   final EventProtocol eventProtocol;

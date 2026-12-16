@@ -212,27 +212,6 @@ void main() {
     expect(request, isNot(contains('event_protocol')));
   });
 
-  test('`connect` leaves the event protocol out for the legacy protocol', () async {
-    late Uri connectUri;
-    final legacySocket = WebSocket(
-      apiKey: 'api-key',
-      baseUrl: 'ws://example.com:8800',
-      tokenManager: tokenManager,
-      eventProtocol: EventProtocol.legacy,
-      webSocketChannelProvider: (uri, {protocols}) {
-        connectUri = uri;
-        return webSocketChannel;
-      },
-    );
-    addTearDown(legacySocket.disconnect);
-
-    legacySocket.connect(OwnUser(id: 'test-user')).ignore();
-    await pumpEventQueue();
-
-    final request = json.decode(connectUri.queryParameters['json']!) as Map<String, Object?>;
-    expect(request, isNot(contains('event_protocol')));
-  });
-
   test('logs a failed open with the message `connect` fails with', () async {
     final logger = Logger.detached('ws')..level = Level.ALL;
     final records = <LogRecord>[];
