@@ -8,8 +8,8 @@ import 'channel_state_mutations.dart';
 /// payload; see [handleEvent] for how such a failure is contained.
 ///
 /// Also performs the side effects an event triggers outside the channel
-/// state: member refresh, persisted-message cleanup, and delivery
-/// reconciliation.
+/// state: member refresh, persisted-message cleanup, delivery
+/// reconciliation, and reporting a cleared device-only soft unread mark.
 class ChannelEventHandler {
   /// Creates a handler routing events of the given [_channel] to the given
   /// [_mutations].
@@ -395,6 +395,24 @@ class ChannelEventHandler {
     await _client.chatPersistenceClient?.deleteMessageByCid(channel.cid);
 
     _mutations.onChannelTruncated(message: event.message);
+    _reportLocalSoftUnreadCleared();
+  }
+
+  // Clears a device-only soft unread mark by reporting the same event that
+  // clears a server-tracked one.
+  void _reportLocalSoftUnreadCleared() {
+    if (!_channel.usesLocalUnreadCount) return;
+    if (_channel.state?.softUnread != true) return;
+
+    _client.handleEvent(
+      Event(
+        type: EventType.notificationSoftUnreadCleared,
+        cid: _channel.cid,
+        channelId: _channel.id,
+        channelType: _channel.type,
+        user: _client.state.currentUser,
+      ),
+    );
   }
 
   void _onChannelUpdated(Event event) {
