@@ -54,6 +54,7 @@ const allChannelCapabilities = [
   ChannelCapability.sendReply,
   ChannelCapability.pinMessage,
   ChannelCapability.readEvents,
+  ChannelCapability.markRead,
   ChannelCapability.deleteOwnMessage,
   ChannelCapability.deleteAnyMessage,
   ChannelCapability.updateOwnMessage,
@@ -505,55 +506,53 @@ void main() {
       },
     );
 
-    testWidgets('handles mark unread action correctly', (tester) async {
+    testWidgets('includes mark unread with the mark-read capability', (tester) async {
       final context = await _getContext(tester);
 
-      // With read events capability
-      final parentMessage = createTestMessage(
-        id: 'parent-message',
-        text: 'Parent message',
-        replyCount: 5,
+      final channel = _getChannelWithCapabilities([
+        ChannelCapability.sendMessage,
+        ChannelCapability.sendReply,
+        ChannelCapability.readEvents,
+        ChannelCapability.markRead,
+      ]);
+
+      final actions = StreamMessageActionsBuilder.buildActions(
+        context: context,
+        message: message,
+        channel: channel,
+        currentUser: currentUser,
       );
 
-      final channelWithReadEvents = _getChannelWithCapabilities([
+      actions.expects<MarkUnread>(
+        reason: 'Mark unread available with the mark-read capability',
+      );
+    });
+
+    testWidgets('excludes mark unread without the mark-read capability', (tester) async {
+      final context = await _getContext(tester);
+
+      final channel = _getChannelWithCapabilities([
         ChannelCapability.sendMessage,
         ChannelCapability.sendReply,
         ChannelCapability.readEvents,
       ]);
 
-      final actionsWithReadEvents = StreamMessageActionsBuilder.buildActions(
-        context: context,
-        message: parentMessage,
-        channel: channelWithReadEvents,
-        currentUser: currentUser,
-      );
-
-      actionsWithReadEvents.expects<MarkUnread>(
-        reason: 'Mark unread available with read events capability',
-      );
-
-      // Without read events capability
-      final channelWithoutReadEvents = _getChannelWithCapabilities([
-        ChannelCapability.sendMessage,
-        ChannelCapability.sendReply,
-      ]);
-
-      final actionsWithoutReadEvents = StreamMessageActionsBuilder.buildActions(
+      final actions = StreamMessageActionsBuilder.buildActions(
         context: context,
         message: message,
-        channel: channelWithoutReadEvents,
+        channel: channel,
         currentUser: currentUser,
       );
 
-      actionsWithoutReadEvents.notExpects<MarkUnread>(
-        reason: 'Mark unread unavailable without read events capability',
+      actions.notExpects<MarkUnread>(
+        reason: 'Mark unread unavailable without the mark-read capability',
       );
     });
 
     testWidgets('excludes mark unread for a user who is not a member', (tester) async {
       final context = await _getContext(tester);
 
-      final channel = _getChannelWithCapabilities([ChannelCapability.readEvents]);
+      final channel = _getChannelWithCapabilities([ChannelCapability.readEvents, ChannelCapability.markRead]);
       when(() => channel.membership).thenReturn(null);
 
       final actions = StreamMessageActionsBuilder.buildActions(
@@ -572,7 +571,7 @@ void main() {
       final context = await _getContext(tester);
 
       final channel = _getChannelWithCapabilities(
-        [ChannelCapability.readEvents],
+        [ChannelCapability.readEvents, ChannelCapability.markRead],
         membership: Member(
           userId: currentUser.id,
           invited: true,
@@ -601,6 +600,7 @@ void main() {
           ChannelCapability.sendMessage,
           ChannelCapability.sendReply,
           ChannelCapability.readEvents,
+          ChannelCapability.markRead,
         ]);
 
         final ownParentMessage = createTestMessage(
@@ -632,6 +632,7 @@ void main() {
           ChannelCapability.sendMessage,
           ChannelCapability.sendReply,
           ChannelCapability.readEvents,
+          ChannelCapability.markRead,
         ]);
 
         final threadOnlyReply = createTestMessage(parentId: 'parent-message');
@@ -658,6 +659,7 @@ void main() {
           ChannelCapability.sendMessage,
           ChannelCapability.sendReply,
           ChannelCapability.readEvents,
+          ChannelCapability.markRead,
         ]);
 
         final alsoInChannelReply = createTestMessage(

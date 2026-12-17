@@ -271,6 +271,13 @@ void main() {
         },
       );
 
+      test('should return false without the mark-read capability', () {
+        final message = _createMessage();
+        final channel = _createChannel(client, hasReadEvents: true, hasMarkRead: false);
+
+        expect(MessageRules.canCountAsUnread(message, channel), isFalse);
+      });
+
       test('should return false when the current user is not a member', () {
         final message = _createMessage();
         final channel = _createChannel(client, hasReadEvents: true, isMember: false);
@@ -901,6 +908,7 @@ Channel _createChannel(
   String cid = 'test:channel-1',
   Message? lastMessage,
   bool hasReadEvents = false,
+  bool? hasMarkRead,
   bool hasDeliveryEvents = false,
   bool skipLastMsgUpdateForSystemMsgs = false,
   List<ChannelCapability>? capabilities,
@@ -922,6 +930,7 @@ Channel _createChannel(
       ownCapabilities: [
         ...?capabilities,
         if (hasReadEvents) ChannelCapability.readEvents,
+        if (hasMarkRead ?? hasReadEvents) ChannelCapability.markRead,
         if (hasDeliveryEvents) ChannelCapability.deliveryEvents,
       ],
     ),
