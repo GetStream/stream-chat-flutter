@@ -5859,6 +5859,11 @@ void main() {
       when(
         () => client.channelDeliveryReporter.reconcileDelivery(any()),
       ).thenAnswer((_) async {});
+      // Events the SDK emits itself reach the channel, as on a real client.
+      registerFallbackValue(FakeEvent());
+      when(() => client.handleEvent(any())).thenAnswer(
+        (invocation) => client.addEvent(invocation.positionalArguments.first as Event),
+      );
       client.isLocalUnreadCountEnabled = true;
     });
 
@@ -6161,9 +6166,10 @@ void main() {
       expect(channel.state?.softUnread, isFalse);
     });
 
-    test('${EventType.channelTruncated} clears a local softUnread', () async {
+    test('${EventType.channelTruncated} clears a local softUnread with an event', () async {
       final channel = _createLivestreamChannel();
       await channel.markUnread();
+      final cleared = channel.on(EventType.notificationSoftUnreadCleared).first;
 
       client.addEvent(
         Event(
@@ -6172,9 +6178,26 @@ void main() {
           channel: ChannelModel(id: channelId, type: channelType),
         ),
       );
-      await Future.delayed(Duration.zero);
 
+      final event = await cleared;
+      expect(event.user?.id, currentUser.id);
       expect(channel.state?.softUnread, isFalse);
+    });
+
+    test('${EventType.channelTruncated} reports nothing for an unmarked channel', () async {
+      final channel = _createLivestreamChannel();
+      clearInteractions(client);
+
+      client.addEvent(
+        Event(
+          cid: channel.cid,
+          type: EventType.channelTruncated,
+          channel: ChannelModel(id: channelId, type: channelType),
+        ),
+      );
+      await pumpEventQueue();
+
+      verifyNever(() => client.handleEvent(any()));
     });
 
     group('local read boundary anchors', () {

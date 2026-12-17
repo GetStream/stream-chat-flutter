@@ -395,6 +395,20 @@ class ChannelEventHandler {
     await _client.chatPersistenceClient?.deleteMessageByCid(channel.cid);
 
     _mutations.onChannelTruncated(message: event.message);
+
+    // A mark made only on this device has no server event to clear it.
+    if (!_channel.usesLocalUnreadCount) return;
+    if (_channel.state?.softUnread != true) return;
+
+    _client.handleEvent(
+      Event(
+        type: EventType.notificationSoftUnreadCleared,
+        cid: _channel.cid,
+        channelId: _channel.id,
+        channelType: _channel.type,
+        user: _client.state.currentUser,
+      ),
+    );
   }
 
   void _onChannelUpdated(Event event) {

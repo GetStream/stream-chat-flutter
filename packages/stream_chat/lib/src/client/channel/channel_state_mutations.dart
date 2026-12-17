@@ -468,12 +468,10 @@ class ChannelStateMutations {
 
   /// Clears the channel messages and applies the system [message], if any.
   ///
-  /// Also clears the current user's soft unread mark when
-  /// [Channel.usesLocalUnreadCount] is `true`. Otherwise it keeps the mark,
-  /// which [onSoftUnreadCleared] clears.
+  /// Keeps the current user's soft unread mark, which
+  /// [EventType.notificationSoftUnreadCleared] clears.
   void onChannelTruncated({Message? message}) {
     _state.truncate();
-    if (_channel.usesLocalUnreadCount) _state.clearSoftUnread();
     if (message != null) {
       _state.updateMessage(message);
     }
