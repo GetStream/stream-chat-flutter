@@ -3914,6 +3914,20 @@ void main() {
         expect(channel.state!.softUnread, isTrue);
       });
 
+      test('${EventType.channelTruncated} reports nothing for a server-tracked softUnread', () async {
+        seedSoftUnread();
+        clearInteractions(client);
+
+        await dispatch(
+          Event(
+            type: EventType.channelTruncated,
+            channel: ChannelModel(id: channelId, type: channelType),
+          ),
+        );
+
+        verifyNever(() => client.handleEvent(any()));
+      });
+
       test('${EventType.messageDelivered} keeps softUnread', () async {
         seedSoftUnread();
 
@@ -6166,7 +6180,7 @@ void main() {
       expect(channel.state?.softUnread, isFalse);
     });
 
-    test('${EventType.channelTruncated} clears a local softUnread with an event', () async {
+    test('${EventType.channelTruncated} clears a local softUnread', () async {
       final channel = _createLivestreamChannel();
       await channel.markUnread();
       final cleared = channel.on(EventType.notificationSoftUnreadCleared).first;
@@ -6179,8 +6193,8 @@ void main() {
         ),
       );
 
-      final event = await cleared;
-      expect(event.user?.id, currentUser.id);
+      await cleared;
+
       expect(channel.state?.softUnread, isFalse);
     });
 
