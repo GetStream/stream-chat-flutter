@@ -535,7 +535,8 @@ lane :run_e2e_test do |options|
       find_timeout = -> { `command -v timeout 2>/dev/null || command -v gtimeout 2>/dev/null`.strip }
       timeout_bin = find_timeout.call
       if timeout_bin.empty? && is_ci && ios
-        sh('brew install coreutils')
+        # A broken Homebrew on the runner must not fail the run: the tests can go on without a timeout.
+        sh('brew install coreutils', error_callback: ->(_) { UI.important('Could not install coreutils') })
         timeout_bin = find_timeout.call
       end
       UI.important('No `timeout` binary: a hung `flutter test` will not be killed') if timeout_bin.empty?
