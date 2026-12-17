@@ -99,6 +99,10 @@ class MockChannelState extends Mock implements ChannelClientState {
     when(() => isUpToDate).thenReturn(true);
     when(() => isUpToDateStream).thenAnswer((_) => Stream.value(true));
     when(() => isMarkedAsUnread).thenReturn(false);
+    when(() => softUnread).thenReturn(false);
+    when(() => softUnreadStream).thenAnswer((_) => Stream.value(false));
+    when(() => hasUnread).thenReturn(false);
+    when(() => hasUnreadStream).thenAnswer((_) => Stream.value(false));
     when(() => read).thenReturn([]);
     when(() => readStream).thenAnswer((_) => Stream.value([]));
     when(() => currentUserReadStream).thenAnswer((_) => Stream.value(null));
@@ -191,6 +195,7 @@ MockChannel fakeChannel({
   String name = 'General',
   List<Message> messages = const [],
   int unreadCount = 0,
+  bool softUnread = false,
 }) {
   final channel = MockChannel(type: 'messaging', id: id);
   final channelState = MockChannelState();
@@ -207,6 +212,8 @@ MockChannel fakeChannel({
 
   when(() => channelState.unreadCount).thenReturn(unreadCount);
   when(() => channelState.unreadCountStream).thenAnswer((_) => Stream.value(unreadCount));
+  when(() => channelState.softUnread).thenReturn(softUnread);
+  when(() => channelState.softUnreadStream).thenAnswer((_) => Stream.value(softUnread));
 
   return channel;
 }
