@@ -3,7 +3,7 @@
 ✅ Added
 
 - Added voice message transcription: request it with `transcribeMessage` on `Channel` or `StreamChatClient` when `Channel.canTranscribeVoiceMessage`, and read the result from `Attachment.voiceTranscript`, also returned on `TranscribeMessageResponse.message`.
-- Added marking a whole channel unread: call `Channel.markUnread` without a message id, then read `ChannelClientState.softUnread`, `ChannelClientState.hasUnread` or `UnreadCountsChannel.softUnread`.
+- Added marking a whole channel unread: call `Channel.markUnread` without a message id, then read `ChannelClientState.softUnread`, `ChannelClientState.hasUnread` or `UnreadCountsChannel.softUnread`. `EventType.notificationSoftUnreadCleared` reports a mark that a new message, reaction or truncation cleared.
 - Added `Member.isActive`, which is `false` for a member who rejected an invite to the channel.
 - Added `StreamChatClient.eventProtocol`. Set it to `EventProtocol.v3` to receive events of large channels without their member list.
 
