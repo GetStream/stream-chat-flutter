@@ -86,6 +86,56 @@ void main() {
   );
 
   docsGoldenTest(
+    'channel preview tiles with unread messages and marked unread',
+    fileName: 'channel_marked_unread',
+    constraints: const BoxConstraints.tightFor(width: 375, height: 160),
+    builder: () {
+      final client = MockClient();
+      final unread = fakeChannel(
+        client: client,
+        id: 'design',
+        name: 'Design',
+        unreadCount: 2,
+        messages: [
+          Message(
+            id: 'msg-1',
+            text: 'New mockups are up for review',
+            user: miaThompson,
+            createdAt: DateTime(2024, 6, 1, 10, 30),
+          ),
+        ],
+      );
+      final markedUnread = fakeChannel(
+        client: client,
+        id: 'general',
+        name: 'General',
+        softUnread: true,
+        messages: [
+          Message(
+            id: 'msg-2',
+            text: 'See you all at the offsite!',
+            user: noahSmith,
+            createdAt: DateTime(2024, 6, 1, 10, 15),
+          ),
+        ],
+      );
+
+      return StreamChat(
+        client: client,
+        connectivityStream: Stream.value([ConnectivityResult.mobile]),
+        child: Scaffold(
+          body: Column(
+            children: [
+              StreamChannelListItem(channel: unread),
+              StreamChannelListItem(channel: markedUnread),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  docsGoldenTest(
     'channel list view',
     fileName: 'channel_list_view',
     constraints: const BoxConstraints.tightFor(width: 430, height: 932),
