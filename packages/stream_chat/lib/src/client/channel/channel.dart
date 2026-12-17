@@ -937,10 +937,6 @@ class Channel {
       // state.
       if (e == _messageCancelled || e == _messageDeleted) rethrow;
 
-      if (e is StreamChatNetworkError && e.isMessageWindowExpired) {
-        if (await _restoreStoredMessage(message)) rethrow;
-      }
-
       final failedMessage = message.copyWith(
         // Update the message state to failed.
         state: MessageState.updatingFailed(
@@ -1006,10 +1002,6 @@ class Channel {
 
       return response;
     } catch (e) {
-      if (e is StreamChatNetworkError && e.isMessageWindowExpired) {
-        if (await _restoreStoredMessage(message)) rethrow;
-      }
-
       final failedMessage = message.copyWith(
         // Update the message state to failed.
         state: MessageState.partialUpdatingFailed(
@@ -1026,21 +1018,6 @@ class Channel {
       }
 
       rethrow;
-    }
-  }
-
-  // Replaces [message] in the state with the copy the server stores.
-  //
-  // Returns whether it did; false when that copy could not be loaded.
-  Future<bool> _restoreStoredMessage(Message message) async {
-    try {
-      final response = await _client.getMessage(message.id);
-      final stored = message.updateWith(response.message).copyWith(state: MessageState.sent);
-
-      state?.updateMessage(stored);
-      return true;
-    } catch (_) {
-      return false;
     }
   }
 
@@ -1093,8 +1070,6 @@ class Channel {
       return EmptyResponse();
     }
 
-    final original = message;
-
     // ignore: parameter_assignments
     message = message.copyWith(
       type: MessageType.deleted,
@@ -1126,16 +1101,6 @@ class Channel {
 
       return response;
     } catch (e) {
-      if (e is StreamChatNetworkError && e.isMessageWindowExpired) {
-        if (scope.hard) {
-          state?.updateMessage(original);
-        } else {
-          state?.replaceMessage(original);
-        }
-
-        rethrow;
-      }
-
       final failedMessage = message.copyWith(
         // Update the message state to failed.
         state: MessageState.deletingFailed(scope: scope),

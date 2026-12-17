@@ -1245,6 +1245,9 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
 
   StreamSnackbarController? _commandUnavailableSnackbarController;
   void _showCommandUnavailableSnackbar(CommandUnavailableReason reason) {
+    final messenger = StreamSnackbarMessenger.maybeOf(context);
+    if (messenger == null) return;
+
     final translations = context.translations;
     final message = switch (reason) {
       .editing => translations.commandUnavailableWhileEditingError,
@@ -1252,16 +1255,9 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
       .other => translations.commandUnavailableError,
     };
 
-    _commandUnavailableSnackbarController = _showSnackbar(message, variant: .error);
-  }
-
-  // Shows text as a snackbar, replacing the one on screen.
-  StreamSnackbarController? _showSnackbar(
-    String text, {
-    StreamSnackbarVariant variant = .neutral,
-  }) {
-    final messenger = StreamSnackbarMessenger.maybeOf(context);
-    return messenger?.show(StreamSnackbar(message: Text(text), variant: variant));
+    _commandUnavailableSnackbarController = messenger.show(
+      StreamSnackbar(message: Text(message), variant: .error),
+    );
   }
 
   // Dismiss the "command unavailable" snackbar if it's currently shown.
@@ -1752,11 +1748,6 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
       widget.props.onMessageSent?.call(resp.message);
     } catch (error, stackTrace) {
       _reportSendError(error, stackTrace);
-
-      if (!mounted) return;
-      if (error is StreamChatNetworkError && error.isMessageWindowExpired) {
-        _showSnackbar(context.translations.editMessageWindowExpiredText);
-      }
     }
   }
 

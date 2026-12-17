@@ -75,37 +75,6 @@ void main() {
     verifyNever(() => channel.deleteMessage(any()));
   });
 
-  testWidgets('shows a snackbar when the server refuses a confirmed delete', (tester) async {
-    final client = MockClient();
-    final channel = _mockChannel(client, window: window);
-    when(() => channel.deleteMessage(any())).thenThrow(
-      StreamChatNetworkError.raw(
-        code: 142,
-        message: 'This message can no longer be deleted',
-        statusCode: 403,
-        data: ErrorResponse()
-          ..code = 142
-          ..message = 'This message can no longer be deleted'
-          ..statusCode = 403,
-      ),
-    );
-
-    await tester.pumpWidget(
-      _app(
-        client: client,
-        channel: channel,
-        age: freshAge,
-      ),
-    );
-    await _openActions(tester);
-    await tester.tap(find.text('Delete Message'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
-    await tester.pump();
-
-    expect(find.text('You can no longer delete this message'), findsOneWidget);
-  });
-
   testWidgets('deletes a message inside its delete window after confirming', (tester) async {
     final client = MockClient();
     final channel = _mockChannel(client, window: window);
