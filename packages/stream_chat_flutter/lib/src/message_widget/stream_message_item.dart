@@ -1110,13 +1110,9 @@ class DefaultStreamMessageItem extends StatelessWidget {
   }
 
   // Shows text as a snackbar, replacing the one on screen.
-  void _showSnackbar(
-    BuildContext context,
-    String text, {
-    StreamSnackbarVariant variant = .neutral,
-  }) {
+  void _showSnackbar(BuildContext context, String text) {
     final messenger = StreamSnackbarMessenger.maybeOf(context);
-    messenger?.show(StreamSnackbar(message: Text(text), variant: variant));
+    messenger?.show(StreamSnackbar(message: Text(text)));
   }
 
   // Shows a confirmation dialog before flagging the message.

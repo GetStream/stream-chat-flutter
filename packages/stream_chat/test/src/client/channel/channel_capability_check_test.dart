@@ -440,6 +440,19 @@ void main() {
         });
       }
 
+      test('never expire under the default channel config', () {
+        final channelState = ChannelState(
+          channel: ChannelModel(id: channelId, type: channelType),
+        );
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        final message = ownMessage(age: const Duration(days: 1));
+
+        expect(editExpired(channel, message), isFalse);
+        expect(deleteExpired(channel, message), isFalse);
+      });
+
       test('expire once an own message is older than the window', () {
         final channel = channelWith();
         final message = ownMessage(age: window + const Duration(seconds: 1));

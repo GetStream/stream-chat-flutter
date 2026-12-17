@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -71,6 +72,7 @@ void main() {
 
     expect(find.text('You can no longer delete this message'), findsOneWidget);
     expect(find.text('Are you sure you want to permanently delete this message?'), findsNothing);
+    verifyNever(() => channel.deleteMessage(any()));
   });
 
   testWidgets('shows a snackbar when the server refuses a confirmed delete', (tester) async {
@@ -104,9 +106,10 @@ void main() {
     expect(find.text('You can no longer delete this message'), findsOneWidget);
   });
 
-  testWidgets('asks to delete a message inside its delete window', (tester) async {
+  testWidgets('deletes a message inside its delete window after confirming', (tester) async {
     final client = MockClient();
     final channel = _mockChannel(client, window: window);
+    when(() => channel.deleteMessage(any())).thenAnswer((_) async => EmptyResponse());
 
     await tester.pumpWidget(
       _app(
@@ -121,6 +124,11 @@ void main() {
 
     expect(find.text('You can no longer delete this message'), findsNothing);
     expect(find.text('Are you sure you want to permanently delete this message?'), findsOneWidget);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    verify(() => channel.deleteMessage(any())).called(1);
   });
 }
 
@@ -160,7 +168,7 @@ Widget _app({
   final message = Message(
     id: 'test-message',
     text: 'Long press me',
-    createdAt: DateTime.now().subtract(age),
+    createdAt: clock.now().subtract(age),
     user: _currentUser,
     state: MessageState.sent,
   );
