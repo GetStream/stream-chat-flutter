@@ -33,7 +33,8 @@ jobs:
   flavor:
     name: Pick Flavor
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 5
     outputs:
       flavor: ${{ steps.flavor.outputs.flavor }}

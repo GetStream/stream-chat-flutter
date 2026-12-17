@@ -24,7 +24,8 @@ permissions:
 jobs:
   conventional_pr_title:
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 5
     steps:
       - name: 🏷️ Check PR Title
@@ -47,7 +48,8 @@ jobs:
   semantic_changelog_update:
     needs: conventional_pr_title # Trigger after the [conventional_pr_title] completes
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 5
     steps:
       - name: 📝 Check Changelog Update
@@ -70,7 +72,8 @@ jobs:
   changelog_placement:
     name: Check Changelog Placement
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 5
     steps:
       - name: 📝 Check Changelog Placement
