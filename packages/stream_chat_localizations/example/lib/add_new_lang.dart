@@ -245,6 +245,12 @@ class NnStreamChatLocalizations extends GlobalStreamChatLocalizations {
   String get deleteMessageQuestion => 'Are you sure you want to permanently delete this\nmessage?';
 
   @override
+  String get editMessageWindowExpiredText => 'You can no longer edit this message';
+
+  @override
+  String get deleteMessageWindowExpiredText => 'You can no longer delete this message';
+
+  @override
   String get operationCouldNotBeCompletedText => "The operation couldn't be completed.";
 
   @override
