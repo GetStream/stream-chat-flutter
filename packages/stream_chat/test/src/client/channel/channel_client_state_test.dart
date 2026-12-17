@@ -6161,6 +6161,22 @@ void main() {
       expect(channel.state?.softUnread, isFalse);
     });
 
+    test('${EventType.channelTruncated} clears a local softUnread', () async {
+      final channel = _createLivestreamChannel();
+      await channel.markUnread();
+
+      client.addEvent(
+        Event(
+          cid: channel.cid,
+          type: EventType.channelTruncated,
+          channel: ChannelModel(id: channelId, type: channelType),
+        ),
+      );
+      await Future.delayed(Duration.zero);
+
+      expect(channel.state?.softUnread, isFalse);
+    });
+
     group('local read boundary anchors', () {
       final start = DateTime(2024, 1, 1);
       final messages = [
