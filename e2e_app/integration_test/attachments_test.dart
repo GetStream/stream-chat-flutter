@@ -24,7 +24,7 @@ void main() {
       await env.userRobot.tapOnSendButton();
 
       step('THEN the user can see the uploaded image');
-      await env.userRobot.assertImage(isDisplayed: true);
+      await env.userRobot.assertImage(isDisplayed: true).assertMessageDeliveryStatus(MessageDeliveryStatus.sent);
     },
   );
 
@@ -45,7 +45,9 @@ void main() {
       await env.userRobot.tapOnSendButton();
 
       step('THEN the user can see the uploaded images');
-      await env.userRobot.assertImage(isDisplayed: true, count: 2);
+      await env.userRobot
+          .assertImage(isDisplayed: true, count: 2)
+          .assertMessageDeliveryStatus(MessageDeliveryStatus.sent);
     },
   );
 
@@ -57,7 +59,11 @@ void main() {
       await env.userRobot.login().openChannel();
 
       step('WHEN the user sends an image');
-      await env.userRobot.attachFile(AttachmentType.image).tapOnSendButton().assertImage(isDisplayed: true);
+      await env.userRobot
+          .attachFile(AttachmentType.image)
+          .tapOnSendButton()
+          .assertImage(isDisplayed: true)
+          .assertMessageDeliveryStatus(MessageDeliveryStatus.sent);
 
       step('AND the user deletes the image');
       await env.userRobot.deleteMessage();
@@ -84,7 +90,7 @@ void main() {
       await env.userRobot.tapOnSendButton();
 
       step('THEN the user can see the uploaded file');
-      await env.userRobot.assertFile(isDisplayed: true);
+      await env.userRobot.assertFile(isDisplayed: true).assertMessageDeliveryStatus(MessageDeliveryStatus.sent);
     },
   );
 
@@ -105,7 +111,9 @@ void main() {
       await env.userRobot.tapOnSendButton();
 
       step('THEN the user can see the uploaded files');
-      await env.userRobot.assertFile(isDisplayed: true, count: 2);
+      await env.userRobot
+          .assertFile(isDisplayed: true, count: 2)
+          .assertMessageDeliveryStatus(MessageDeliveryStatus.sent);
     },
   );
 
@@ -117,7 +125,11 @@ void main() {
       await env.userRobot.login().openChannel();
 
       step('WHEN the user sends a file');
-      await env.userRobot.attachFile(AttachmentType.file).tapOnSendButton().assertFile(isDisplayed: true);
+      await env.userRobot
+          .attachFile(AttachmentType.file)
+          .tapOnSendButton()
+          .assertFile(isDisplayed: true)
+          .assertMessageDeliveryStatus(MessageDeliveryStatus.sent);
 
       step('AND the user deletes the file');
       await env.userRobot.deleteMessage();
@@ -138,7 +150,7 @@ void main() {
       await env.userRobot.attachFile(AttachmentType.video).tapOnSendButton();
 
       step('THEN the user can see the uploaded video');
-      await env.userRobot.assertVideo(isDisplayed: true);
+      await env.userRobot.assertVideo(isDisplayed: true).assertMessageDeliveryStatus(MessageDeliveryStatus.sent);
     },
   );
 
