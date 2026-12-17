@@ -1983,7 +1983,10 @@ class Channel {
 
     final isActiveMember = membership?.isActive ?? false;
     if (!canMarkRead || !isActiveMember) {
-      _client.logger.info('Skipping markUnread: no read state in channel $cid');
+      _client.logger.info(
+        'Skipping markUnread in channel $cid: the current user is not an active '
+        'member or lacks the mark-read capability',
+      );
       return EmptyResponse();
     }
 
@@ -2031,7 +2034,10 @@ class Channel {
 
     final isActiveMember = membership?.isActive ?? false;
     if (!canMarkRead || !isActiveMember) {
-      _client.logger.info('Skipping markUnreadByTimestamp: no read state in channel $cid');
+      _client.logger.info(
+        'Skipping markUnreadByTimestamp in channel $cid: the current user is not '
+        'an active member or lacks the mark-read capability',
+      );
       return EmptyResponse();
     }
 
@@ -2055,7 +2061,10 @@ class Channel {
 
     final isActiveMember = membership?.isActive ?? false;
     if (!canMarkRead || !isActiveMember) {
-      _client.logger.info('Skipping markThreadRead: no read state in channel $cid');
+      _client.logger.info(
+        'Skipping markThreadRead in channel $cid: the current user is not an '
+        'active member or lacks the mark-read capability',
+      );
       return EmptyResponse();
     }
 
@@ -2079,7 +2088,10 @@ class Channel {
 
     final isActiveMember = membership?.isActive ?? false;
     if (!canMarkRead || !isActiveMember) {
-      _client.logger.info('Skipping markThreadUnread: no read state in channel $cid');
+      _client.logger.info(
+        'Skipping markThreadUnread in channel $cid: the current user is not an '
+        'active member or lacks the mark-read capability',
+      );
       return EmptyResponse();
     }
 

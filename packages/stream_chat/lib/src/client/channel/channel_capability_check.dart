@@ -163,11 +163,13 @@ extension ChannelCapabilityCheck on Channel {
     return ownCapabilities.contains(ChannelCapability.readEvents);
   }
 
-  /// Whether the current user can mark this channel read or unread.
+  /// Whether the current user has the mark-read capability in this channel.
   ///
-  /// When `false`, marking the channel read or unread isn't saved for the
-  /// current user's other devices, and messages count as unread only if
-  /// [usesLocalUnreadCount] is `true`.
+  /// Marking also needs the user to be an active member of the channel. When
+  /// `false` and [canUseReadReceipts] is `true`, new messages don't add to the
+  /// unread count, [markRead] only clears the count on this device, and
+  /// [markUnread], [markUnreadByTimestamp], [markThreadRead] and
+  /// [markThreadUnread] do nothing.
   bool get canMarkRead {
     return ownCapabilities.contains(ChannelCapability.markRead);
   }

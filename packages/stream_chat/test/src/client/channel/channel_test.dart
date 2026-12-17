@@ -7227,7 +7227,7 @@ void main() {
     );
 
     test(
-      '.markUnread should not call the API without the mark-read capability',
+      '.markUnread should leave the read state unchanged without the mark-read capability',
       () async {
         final channelState = _generateChannelState(
           channelId,
@@ -7241,12 +7241,14 @@ void main() {
 
         await expectLater(channel.markUnread('message-id-123'), completes);
 
+        expect(channel.state!.unreadCount, 0);
+        expect(channel.state!.isMarkedAsUnread, isFalse);
         verifyNever(() => client.markChannelUnread(any(), any(), any()));
       },
     );
 
     test(
-      '.markUnreadByTimestamp should not call the API without the mark-read capability',
+      '.markUnreadByTimestamp should leave the read state unchanged without the mark-read capability',
       () async {
         final channelState = _generateChannelState(
           channelId,
@@ -7260,6 +7262,8 @@ void main() {
 
         await expectLater(channel.markUnreadByTimestamp(DateTime(2023)), completes);
 
+        expect(channel.state!.unreadCount, 0);
+        expect(channel.state!.isMarkedAsUnread, isFalse);
         verifyNever(() => client.markChannelUnreadByTimestamp(any(), any(), any()));
       },
     );

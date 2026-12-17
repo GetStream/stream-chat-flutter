@@ -397,9 +397,7 @@ extension type const ChannelCapability(String capability) implements String {
   /// Ability to receive read events.
   static const readEvents = ChannelCapability('read-events');
 
-  /// Ability to mark the channel read or unread.
-  ///
-  /// Without it, the user has no read state in the channel.
+  /// Ability to mark the channel, and its threads, read or unread.
   static const markRead = ChannelCapability('mark-read');
 
   /// Ability to receive delivery events.
