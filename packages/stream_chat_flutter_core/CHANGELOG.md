@@ -1,3 +1,7 @@
+## 10.9.0
+
+- Updated `stream_chat` dependency to [`10.9.0`](https://pub.dev/packages/stream_chat/changelog).
+
 ## 10.8.0
 
 ✅ Added
