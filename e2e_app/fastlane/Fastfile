@@ -152,9 +152,24 @@ def android_avd_name(device)
   name.empty? || name == 'OK' ? nil : name
 end
 
+# Sets the clock of the Android [device] to this machine's time, and returns whether
+# they now differ by at most [max_skew] seconds. An emulator booted from a snapshot
+# keeps the time the snapshot was saved at, so a message the app creates without the
+# server sorts hours away from the ones the server stored.
+def sync_android_clock(device, max_skew: 5)
+  set = adb_output(device, 'shell', 'cmd', 'alarm', 'set-time', (Time.now.to_f * 1000).round.to_s)
+  UI.important("Could not set the clock of #{device || 'the device'}") unless set
+  device_time = adb_output(device, 'shell', 'date', '+%s').to_i
+  host_time = Time.now.to_i
+  return true if (device_time - host_time).abs <= max_skew
+
+  UI.error("The clock of #{device || 'the device'} is #{Time.at(device_time).utc}, but it is #{Time.at(host_time).utc}")
+  false
+end
+
 # Kills a dead emulator and cold-boots the same AVD on the same port, so a long run
 # can carry on after the emulator hung (it does on CI, after an hour or more of tests).
-# Returns whether the device is back.
+# Returns whether the device is back with the right time.
 def restart_android_emulator(device:, avd:)
   UI.important("Restarting emulator #{device} (#{avd})…")
   # Killed outright: `adb emu kill` hangs on a frozen emulator. The bracket keeps the
@@ -187,7 +202,7 @@ def restart_android_emulator(device:, avd:)
   end
   sh("adb -s #{device} shell input keyevent 82", error_callback: ->(_) {})
   sh("adb -s #{device} logcat -c", error_callback: ->(_) {})
-  true
+  sync_android_clock(device)
 end
 
 # Prints the free memory and its biggest users every [interval] seconds. A runner that runs out
@@ -473,6 +488,7 @@ lane :run_e2e_test do |options|
     sh("adb #{serial}logcat -c")
     # Read while the emulator answers, so a dead one can be restarted with the same AVD.
     avd = android_avd_name(device)
+    UI.user_error!('The device clock is wrong; see the error above') unless sync_android_clock(device)
     emulator = { count: 0, suspect: false }
     memory_log = start_memory_log if is_ci
   end
