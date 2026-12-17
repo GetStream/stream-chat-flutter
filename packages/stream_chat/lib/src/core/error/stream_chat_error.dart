@@ -178,6 +178,12 @@ class StreamChatNetworkError extends StreamChatError {
     };
   }
 
+  /// Whether an edit or delete was refused because its window had passed.
+  ///
+  /// See [ChannelConfig.messageEditWindow] and
+  /// [ChannelConfig.messageDeleteWindow].
+  bool get isMessageWindowExpired => code == 142;
+
   /// Whether the server rejected a send because it already stored a message
   /// with the same id.
   @internal

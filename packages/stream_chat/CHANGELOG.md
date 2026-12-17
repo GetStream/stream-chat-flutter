@@ -7,6 +7,7 @@
 - Added `Member.isActive`, which is `false` for a member who rejected an invite to the channel.
 - Added `StreamChatClient.eventProtocol`. Set it to `EventProtocol.v3` to receive events of large channels without their member list.
 - Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
+- Added `StreamChatNetworkError.isMessageWindowExpired`.
 
 🔄 Changed
 
@@ -15,6 +16,7 @@
 
 🐞 Fixed
 
+- Fixed a message being shown as failed after an edit or delete refused because its edit or delete window had passed.
 - Fixed `ChannelClientState.replaceMessage` adding a message the state didn't have, which a failed reaction could do.
 - Fixed connecting with a `Token.development` token, or any token with padded segments, failing with `jose` 0.3.7 and later.
 - Fixed `StreamChatClient.setPushPreferences` and `StreamChatClient.updateLiveLocation` failing for a `disabledUntil` or `endAt` given in local time.

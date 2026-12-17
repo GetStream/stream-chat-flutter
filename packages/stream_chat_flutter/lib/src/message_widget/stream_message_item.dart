@@ -1095,7 +1095,18 @@ class DefaultStreamMessageItem extends StatelessWidget {
 
     if (confirmDelete != true) return null;
 
-    return channel.deleteMessage(message);
+    try {
+      return await channel.deleteMessage(message);
+    } on StreamChatNetworkError catch (error) {
+      if (!error.isMessageWindowExpired) rethrow;
+
+      if (context.mounted) {
+        final text = context.translations.deleteMessageWindowExpiredText;
+        _showSnackbar(context, text);
+      }
+
+      return null;
+    }
   }
 
   // Shows text as a snackbar, replacing the one on screen.

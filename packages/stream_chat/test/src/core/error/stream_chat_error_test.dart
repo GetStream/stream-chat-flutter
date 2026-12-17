@@ -259,6 +259,36 @@ void main() {
       }
     });
 
+    test('`.isMessageWindowExpired` should return true for an edit or delete past its window', () {
+      const message = 'UpdateMessage failed with error: "This message can no longer be edited"';
+      final error = StreamChatNetworkError.raw(
+        code: 142,
+        statusCode: 403,
+        message: message,
+        data: ErrorResponse()
+          ..code = 142
+          ..message = message
+          ..statusCode = 403,
+      );
+
+      expect(error.isMessageWindowExpired, isTrue);
+    });
+
+    test('`.isMessageWindowExpired` should return false for another forbidden request', () {
+      const message = 'UpdateMessage failed with error: "User is not allowed to update this message"';
+      final error = StreamChatNetworkError.raw(
+        code: ChatErrorCode.notAllowed.code,
+        statusCode: 403,
+        message: message,
+        data: ErrorResponse()
+          ..code = ChatErrorCode.notAllowed.code
+          ..message = message
+          ..statusCode = 403,
+      );
+
+      expect(error.isMessageWindowExpired, isFalse);
+    });
+
     test('`.isMessageAlreadyExistsError` should return true for a duplicate message id rejection', () {
       const message = 'SendMessage failed with error: "a message with ID abc already exists"';
       final error = StreamChatNetworkError.raw(

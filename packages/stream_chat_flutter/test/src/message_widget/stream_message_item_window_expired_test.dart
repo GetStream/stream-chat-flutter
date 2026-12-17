@@ -6,6 +6,8 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 import '../mocks.dart';
 
 void main() {
+  setUpAll(() => registerFallbackValue(Message()));
+
   const window = Duration(minutes: 15);
   final expiredAge = window + const Duration(minutes: 5);
   const freshAge = Duration(minutes: 1);
@@ -69,6 +71,37 @@ void main() {
 
     expect(find.text('You can no longer delete this message'), findsOneWidget);
     expect(find.text('Are you sure you want to permanently delete this message?'), findsNothing);
+  });
+
+  testWidgets('shows a snackbar when the server refuses a confirmed delete', (tester) async {
+    final client = MockClient();
+    final channel = _mockChannel(client, window: window);
+    when(() => channel.deleteMessage(any())).thenThrow(
+      StreamChatNetworkError.raw(
+        code: 142,
+        message: 'This message can no longer be deleted',
+        statusCode: 403,
+        data: ErrorResponse()
+          ..code = 142
+          ..message = 'This message can no longer be deleted'
+          ..statusCode = 403,
+      ),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        client: client,
+        channel: channel,
+        age: freshAge,
+      ),
+    );
+    await _openActions(tester);
+    await tester.tap(find.text('Delete Message'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+
+    expect(find.text('You can no longer delete this message'), findsOneWidget);
   });
 
   testWidgets('asks to delete a message inside its delete window', (tester) async {
