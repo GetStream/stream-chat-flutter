@@ -80,7 +80,8 @@ jobs:
       group: pr-web-comment-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 5
     permissions:
       pull-requests: write
@@ -128,7 +129,8 @@ jobs:
       group: pr-web-comment-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 5
     permissions:
       pull-requests: write

@@ -130,7 +130,8 @@ jobs:
       && !contains(github.head_ref, 'release/')
     timeout-minutes: 15
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-2core
     permissions:
       contents: read
       pull-requests: write
@@ -167,7 +168,8 @@ jobs:
           && contains(github.head_ref, 'release/')))
     timeout-minutes: 15
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-2core
     permissions:
       contents: read
       pull-requests: write

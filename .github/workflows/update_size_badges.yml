@@ -20,7 +20,8 @@ jobs:
   update_size_badges:
     name: Update Size Badges
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-2core
     timeout-minutes: 15
     steps:
       # Reads stream-internal-metrics, and pushes the badge commit, which
