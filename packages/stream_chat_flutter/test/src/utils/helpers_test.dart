@@ -41,7 +41,6 @@ void main() {
 
   for (final (name, show) in <(String, Future<bool?> Function(BuildContext))>[
     ('showConfirmationBottomSheet', (context) => showConfirmationBottomSheet(context, title: 'Title', okText: 'OK')),
-    ('showInfoBottomSheet', (context) => showInfoBottomSheet(context, title: 'Title', okText: 'OK')),
   ]) {
     testWidgets('$name dims the screen behind it with backgroundScrim', (tester) async {
       late Color scrim;

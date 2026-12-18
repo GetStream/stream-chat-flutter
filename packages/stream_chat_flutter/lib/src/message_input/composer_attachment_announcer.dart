@@ -4,21 +4,16 @@ import 'package:meta/meta.dart';
 
 import '../../stream_chat_flutter.dart';
 
-/// Returns the screen-reader announcement string for an attachment
-/// transition.
-///
-/// Resolves a diff between two attachment lists into a short message
-/// describing the change ("Photo added", "2 attachments removed", …), or
-/// `null` when nothing meaningful changed.
-///
-/// Comparison is by attachment id so re-orderings and metadata-only updates
-/// don't fire an announcement.
-///
-/// See also:
-///
-///  * [ComposerAttachmentAnnouncer], which dispatches the resolved message.
-@visibleForTesting
-String? composerAttachmentAnnouncement(
+// Returns the screen-reader announcement string for an attachment
+// transition.
+//
+// Resolves a diff between two attachment lists into a short message
+// describing the change ("Photo added", "2 attachments removed", …), or
+// `null` when nothing meaningful changed.
+//
+// Comparison is by attachment id so re-orderings and metadata-only updates
+// don't fire an announcement.
+String? _composerAttachmentAnnouncement(
   BuildContext context, {
   required List<Attachment> previous,
   required List<Attachment> current,
@@ -78,10 +73,7 @@ String? composerAttachmentAnnouncement(
 ///
 /// See also:
 ///
-///  * [composerAttachmentAnnouncement], the pure function that resolves
-///    transition messages and is exposed for unit testing.
-///  * [StreamSemanticsTransitionAnnouncer], the generic observer this
-///    widget specialises.
+///  * [StreamSemanticsTransitionAnnouncer], which this widget specializes.
 @internal
 class ComposerAttachmentAnnouncer extends StatelessWidget {
   /// Creates an announcer that wraps [child].
@@ -110,7 +102,7 @@ class ComposerAttachmentAnnouncer extends StatelessWidget {
       List<Attachment> previous,
       List<Attachment> current,
     ) {
-      return composerAttachmentAnnouncement(
+      return _composerAttachmentAnnouncement(
         context,
         previous: previous,
         current: current,
@@ -118,8 +110,8 @@ class ComposerAttachmentAnnouncer extends StatelessWidget {
     }
 
     return StreamSemanticsTransitionAnnouncer(
-      listenable: controller,
-      snapshot: () => controller.attachments,
+      listenable: controller.content,
+      snapshot: () => controller.value.attachments,
       resolveMessage: resolveMessage,
       assertiveness: assertiveness,
       child: child,

@@ -30,10 +30,10 @@ final class _Composer {
   Key get sendButton => const ValueKey('send_key');
 
   /// Mention suggestions overlay shown while typing `@`.
-  Finder get mentionsOverlay => find.byType(StreamMentionAutocompleteOptions);
+  Finder get mentionsOverlay => find.byWidgetPredicate((it) => it is StreamAutocompleteOptions<StreamMention>);
 
   /// Command suggestions overlay shown while typing `/`.
-  Finder get commandsOverlay => find.byType(StreamCommandAutocompleteOptions);
+  Finder get commandsOverlay => find.byWidgetPredicate((it) => it is StreamAutocompleteOptions<StreamCommandOption>);
 
   /// The suggestion for the command [name] (e.g. `giphy`) in [commandsOverlay].
   /// The overlay titles each command by its sentence-cased name.

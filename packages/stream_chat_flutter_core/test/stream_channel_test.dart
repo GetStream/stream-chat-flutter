@@ -92,6 +92,42 @@ void main() {
     );
   });
 
+  group('StreamChannel.of', () {
+    testWidgets('with listen, rebuilds its caller when given a different channel', (tester) async {
+      final channel = ValueNotifier<Channel>(MockChannel());
+      addTearDown(channel.dispose);
+      final builds = await _pumpCountingBuilds(tester, channel, listen: true);
+
+      channel.value = MockChannel();
+      await tester.pumpAndSettle();
+
+      expect(builds.value, 2);
+    });
+
+    testWidgets("with listen, doesn't rebuild its caller when given the same channel", (tester) async {
+      final channel = ValueNotifier<Channel>(MockChannel());
+      addTearDown(channel.dispose);
+      final builds = await _pumpCountingBuilds(tester, channel, listen: true);
+
+      // A new StreamChannel widget, with the same channel.
+      channel.notifyListeners();
+      await tester.pumpAndSettle();
+
+      expect(builds.value, 1);
+    });
+
+    testWidgets('without listen, never rebuilds its caller', (tester) async {
+      final channel = ValueNotifier<Channel>(MockChannel());
+      addTearDown(channel.dispose);
+      final builds = await _pumpCountingBuilds(tester, channel, listen: false);
+
+      channel.value = MockChannel();
+      await tester.pumpAndSettle();
+
+      expect(builds.value, 1);
+    });
+  });
+
   group('StreamChannel.maybeOf()', () {
     testWidgets(
       'should return StreamChannelState when StreamChannel is found in widget tree',
@@ -1821,4 +1857,33 @@ void main() {
       },
     );
   });
+}
+
+// Pumps a StreamChannel of [channel] above a widget that looks it up with
+// [listen], and returns how many times that widget built.
+Future<ValueNotifier<int>> _pumpCountingBuilds(
+  WidgetTester tester,
+  ValueNotifier<Channel> channel, {
+  required bool listen,
+}) async {
+  final builds = ValueNotifier(0);
+  addTearDown(builds.dispose);
+  // Built once, so only the lookup rebuilds it.
+  final child = Builder(
+    builder: (context) {
+      StreamChannel.of(context, listen: listen);
+      builds.value += 1;
+      return const SizedBox.shrink();
+    },
+  );
+  await tester.pumpWidget(
+    MaterialApp(
+      home: ValueListenableBuilder(
+        valueListenable: channel,
+        builder: (context, channel, _) => StreamChannel(channel: channel, child: child),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return builds;
 }

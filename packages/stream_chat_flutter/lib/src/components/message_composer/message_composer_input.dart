@@ -47,7 +47,7 @@ class DefaultStreamMessageComposerInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFloating = props.isFloating;
-    final borderColor = props.isSlowModeActive
+    final borderColor = props.controller.isHeldBySlowMode
         ? context.streamColorScheme.borderDisabled
         : context.streamColorScheme.borderDefault;
 

@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
-import '../message_input/schedule_message/schedule_message_harness.dart' show bannerPill;
 import '../mocks.dart';
 import 'channel_page_harness.dart';
 
@@ -44,9 +43,10 @@ void main() {
     await _scheduleWithPreset(tester);
 
     expect(composerController(tester).text, isEmpty);
+    expect(find.text(DefaultTranslations.instance.scheduleMessageError), findsOneWidget);
   });
 
-  testWidgets('says so when an attachment fails to upload', (tester) async {
+  testWidgets("says the message wasn't scheduled when an attachment fails to upload", (tester) async {
     final channel = await pumpChannelPage(tester);
     final clientState = channel.client.state;
     when(() => channel.scheduleMessage(any(), scheduledAt: any(named: 'scheduledAt'))).thenAnswer((invocation) async {
@@ -71,11 +71,10 @@ void main() {
 
     await _scheduleWithPreset(tester);
 
-    final text = DefaultTranslations.instance.scheduledMessageAttachmentUploadFailedText;
-    expect(_snackbarText(text), findsOneWidget);
+    expect(find.text(DefaultTranslations.instance.scheduleMessageError), findsOneWidget);
   });
 
-  testWidgets('says nothing when the message is deleted while its attachments upload', (tester) async {
+  testWidgets("says the message wasn't scheduled when the attachment uploads are canceled", (tester) async {
     final channel = await pumpChannelPage(tester);
     stubSchedule(
       channel,
@@ -86,7 +85,7 @@ void main() {
 
     await _scheduleWithPreset(tester);
 
-    expect(find.byType(StreamSnackbar), findsNothing);
+    expect(find.text(DefaultTranslations.instance.scheduleMessageError), findsOneWidget);
   });
 
   testWidgets('schedules a message whose attachment is not uploaded yet', (tester) async {
@@ -98,7 +97,8 @@ void main() {
       type: AttachmentType.image,
       file: AttachmentFile(size: 1, path: 'image.png'),
     );
-    composerController(tester).addAttachment(attachment);
+    final controller = composerController(tester);
+    controller.value = controller.value.copyWith(attachments: [attachment]);
     await tester.pumpAndSettle();
 
     await _scheduleWithPreset(tester);
@@ -111,21 +111,6 @@ void main() {
     expect(scheduled.attachments.single.id, 'image');
   });
 
-  testWidgets('keeps the text and the mentions in the composer when scheduling is refused', (tester) async {
-    final channel = await pumpChannelPage(tester);
-    stubSchedule(channel, () async => throw const ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused'));
-    final maya = User(id: 'maya', name: 'Maya');
-    await _type(tester, 'Hi @Maya');
-    final controller = composerController(tester)..addMentionedUser(maya);
-    await tester.pumpAndSettle();
-
-    await _scheduleWithPreset(tester);
-
-    expect(controller.text, 'Hi @Maya');
-    expect(controller.mentionedUsers, [maya]);
-    expect(_snackbarText(DefaultTranslations.instance.scheduleCommandRefusedError), findsOneWidget);
-  });
-
   testWidgets('says the quoted message was deleted when scheduling is refused for it', (tester) async {
     final channel = await pumpChannelPage(tester);
     stubSchedule(
@@ -136,37 +121,21 @@ void main() {
 
     await _scheduleWithPreset(tester);
 
-    expect(_snackbarText(DefaultTranslations.instance.scheduleQuotedMessageDeletedError), findsOneWidget);
+    expect(find.text(DefaultTranslations.instance.scheduleQuotedMessageDeletedError), findsOneWidget);
   });
 
   testWidgets("says the message can't be scheduled when trying again won't help", (tester) async {
     final channel = await pumpChannelPage(tester);
-    stubSchedule(
-      channel,
-      () async => throw const ScheduledMessageRefusedError(.scheduledMessageNotEditable, 'Refused'),
-    );
+    const notEditable = StreamApiException(message: 'Not editable', statusCode: 400, code: StreamErrorCode(120));
+    stubSchedule(channel, () async => throw notEditable);
     await _type(tester, 'Hello');
 
     await _scheduleWithPreset(tester);
 
-    expect(_snackbarText(DefaultTranslations.instance.scheduleMessageRefusedError), findsOneWidget);
+    expect(find.text(DefaultTranslations.instance.scheduleMessageRefusedError), findsOneWidget);
   });
 
-  testWidgets('shows why scheduling failed above the scheduled messages banner', (tester) async {
-    final channel = await pumpChannelPage(tester, scheduledMessages: [scheduledMessage()]);
-    stubSchedule(
-      channel,
-      () async => throw const ScheduledMessageRefusedError(.scheduledMessageNotEditable, 'Refused'),
-    );
-    await _type(tester, 'Hello');
-
-    await _scheduleWithPreset(tester);
-
-    final text = tester.getRect(_snackbarText(DefaultTranslations.instance.scheduleMessageRefusedError));
-    expect(text.bottom, lessThan(bannerPill(tester).top));
-  });
-
-  testWidgets("says the message can't be scheduled when the server refuses it without a reason", (tester) async {
+  testWidgets("says the message wasn't scheduled when the server refuses it without a reason", (tester) async {
     final channel = await pumpChannelPage(tester);
     const refused = StreamApiException(message: 'Refused', statusCode: 400, code: StreamErrorCode.inputError);
     stubSchedule(channel, () async => throw refused);
@@ -174,7 +143,7 @@ void main() {
 
     await _scheduleWithPreset(tester);
 
-    expect(_snackbarText(DefaultTranslations.instance.scheduleMessageRefusedError), findsOneWidget);
+    expect(find.text(DefaultTranslations.instance.scheduleMessageError), findsOneWidget);
   });
 
   testWidgets('says why the server refused to schedule the message', (tester) async {
@@ -190,8 +159,18 @@ void main() {
 
     await _scheduleWithPreset(tester);
 
-    expect(_snackbarText(DefaultTranslations.instance.scheduleUserLimitReachedError(limit: 100)), findsOneWidget);
-    expect(composerController(tester).text, 'Hello');
+    expect(find.text(DefaultTranslations.instance.scheduleUserLimitReachedError(limit: 100)), findsOneWidget);
+  });
+
+  testWidgets('says the time is too far ahead when the server refuses it for that', (tester) async {
+    final channel = await pumpChannelPage(tester);
+    const tooFar = StreamApiException(message: 'Too far', statusCode: 400, code: StreamErrorCode(116));
+    stubSchedule(channel, () async => throw tooFar);
+    await _type(tester, 'Hello');
+
+    await _scheduleWithPreset(tester);
+
+    expect(find.text(DefaultTranslations.instance.scheduleTooFarError), findsOneWidget);
   });
 
   testWidgets('keeps text typed while the message is scheduled, as a new message', (tester) async {
@@ -255,28 +234,14 @@ void main() {
     expect(composerController(tester).text, isEmpty);
   });
 
-  testWidgets('puts a refused message back in the composer', (tester) async {
+  testWidgets('leaves the composer cleared when scheduling is refused', (tester) async {
     final channel = await pumpChannelPage(tester);
     stubSchedule(channel, () async => throw const ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused'));
     await _type(tester, 'Hello');
 
     await _scheduleWithPreset(tester);
 
-    expect(composerController(tester).text, 'Hello');
-  });
-
-  testWidgets("doesn't put a refused message back over text typed meanwhile", (tester) async {
-    final channel = await pumpChannelPage(tester);
-    final answer = Completer<ScheduleMessageResponse>();
-    stubSchedule(channel, () => answer.future);
-    await _type(tester, 'Hello');
-
-    await _scheduleWithPreset(tester);
-    await _type(tester, 'Something else');
-    answer.completeError(const ScheduledMessageRefusedError(.scheduledMessageIsCommand, 'Refused'));
-    await tester.pumpAndSettle();
-
-    expect(composerController(tester).text, 'Something else');
+    expect(composerController(tester).text, isEmpty);
   });
 
   for (final (name, error) in [
@@ -286,7 +251,7 @@ void main() {
       const StreamApiException(message: 'Already sent', statusCode: 400, code: StreamErrorCode(123)),
     ),
   ]) {
-    testWidgets('keeps the composer cleared when $name', (tester) async {
+    testWidgets('keeps the composer cleared and shows an error when $name', (tester) async {
       final channel = await pumpChannelPage(tester);
       stubSchedule(channel, () async => throw error);
       await _type(tester, 'Hello');
@@ -294,7 +259,7 @@ void main() {
       await _scheduleWithPreset(tester);
 
       expect(composerController(tester).text, isEmpty);
-      expect(find.byType(StreamSnackbar), findsNothing);
+      expect(find.byType(StreamSnackbar), findsOneWidget);
     });
   }
 
@@ -302,17 +267,20 @@ void main() {
     final channel = await pumpChannelPage(tester);
     stubSchedule(channel, () async => ScheduleMessageResponse()..message = Message());
     await _type(tester, 'Hello');
-    final controller = composerController(tester)
-      ..attachments = [
-        Attachment(type: AttachmentType.image, imageUrl: 'https://example.com/a.png', uploadState: const .success()),
-      ]
-      ..quotedMessage = Message(id: 'quoted-id', text: 'Earlier');
+    final controller = composerController(tester);
+    controller
+      ..value = controller.value.copyWith(
+        attachments: [
+          Attachment(type: AttachmentType.image, imageUrl: 'https://example.com/a.png', uploadState: const .success()),
+        ],
+      )
+      ..quote(Message(id: 'quoted-id', text: 'Earlier'));
     await tester.pumpAndSettle();
 
     await _scheduleWithPreset(tester);
 
-    expect(controller.attachments, isEmpty);
-    expect(controller.message.quotedMessage, isNull);
+    expect(controller.value.attachments, isEmpty);
+    expect(controller.value.quotedMessage, isNull);
   });
 
   testWidgets('offers the long press once the user can schedule', (tester) async {
@@ -346,9 +314,4 @@ Future<void> _scheduleWithPreset(WidgetTester tester) async {
 
   await tester.tap(find.textContaining('Tomorrow').first);
   await tester.pumpAndSettle();
-}
-
-// The text of the snackbar the page shows.
-Finder _snackbarText(String text) {
-  return find.descendant(of: find.byType(StreamScaffold), matching: find.text(text));
 }

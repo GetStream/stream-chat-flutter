@@ -58,13 +58,13 @@ void main() {
 
       // Seed the controller with text so the trailing slot shows the send
       // button instead of the voice-record mic (the default when empty).
-      final controller = StreamMessageComposerController()..text = 'Hello!';
+      final controller = StreamMessageComposerController(channel: channel)..text = 'Hello!';
       addTearDown(controller.dispose);
 
       return _buildMessageInputScaffold(
         client: client,
         channel: channel,
-        messageInput: StreamMessageComposer(messageComposerController: controller),
+        messageInput: StreamMessageComposer(controller: controller),
       );
     },
   );
@@ -88,13 +88,13 @@ void main() {
 
       // Seed the controller with text so the trailing slot shows the send
       // button instead of the voice-record mic (the default when empty).
-      final controller = StreamMessageComposerController()..text = 'Hello!';
+      final controller = StreamMessageComposerController(channel: channel)..text = 'Hello!';
       addTearDown(controller.dispose);
 
       return _buildMessageInputScaffold(
         client: client,
         channel: channel,
-        messageInput: StreamMessageComposer(messageComposerController: controller),
+        messageInput: StreamMessageComposer(controller: controller),
       );
     },
   );
@@ -116,7 +116,7 @@ void main() {
         channelState: channelState,
       );
 
-      final controller = StreamMessageComposerController();
+      final controller = StreamMessageComposerController(channel: channel);
       addTearDown(controller.dispose);
 
       return StreamChat(
@@ -145,7 +145,7 @@ void main() {
             body: Column(
               children: [
                 const Expanded(child: SizedBox()),
-                StreamMessageComposer(messageComposerController: controller),
+                StreamMessageComposer(controller: controller),
               ],
             ),
           ),
@@ -173,7 +173,7 @@ void main() {
 
       // Seed the controller with text so the trailing slot shows the send
       // button (with the custom icon) instead of the default voice-record mic.
-      final controller = StreamMessageComposerController()..text = 'Hello!';
+      final controller = StreamMessageComposerController(channel: channel)..text = 'Hello!';
       addTearDown(controller.dispose);
 
       return Builder(
@@ -199,7 +199,7 @@ void main() {
                   body: Column(
                     children: [
                       Expanded(child: Container()),
-                      StreamMessageComposer(messageComposerController: controller),
+                      StreamMessageComposer(controller: controller),
                     ],
                   ),
                 ),
@@ -252,18 +252,20 @@ void main() {
         channelState: channelState,
       );
 
-      final controller = StreamMessageComposerController()
-        ..quotedMessage = Message(
-          id: 'quoted-msg',
-          text: 'This is the original message',
-          user: ameliaMoore,
+      final controller = StreamMessageComposerController(channel: channel)
+        ..quote(
+          Message(
+            id: 'quoted-msg',
+            text: 'This is the original message',
+            user: ameliaMoore,
+          ),
         );
       addTearDown(controller.dispose);
 
       return _buildMessageInputScaffold(
         client: client,
         channel: channel,
-        messageInput: StreamMessageComposer(messageComposerController: controller),
+        messageInput: StreamMessageComposer(controller: controller),
       );
     },
   );
@@ -285,7 +287,7 @@ void main() {
         channelState: channelState,
       );
 
-      final controller = StreamMessageComposerController();
+      final controller = StreamMessageComposerController(channel: channel);
       addTearDown(controller.dispose);
 
       return StreamChat(
@@ -320,7 +322,7 @@ void main() {
             body: Column(
               children: [
                 const Expanded(child: SizedBox()),
-                StreamMessageComposer(messageComposerController: controller),
+                StreamMessageComposer(controller: controller),
               ],
             ),
           ),
@@ -346,7 +348,7 @@ void main() {
         channelState: channelState,
       );
 
-      final controller = StreamMessageComposerController();
+      final controller = StreamMessageComposerController(channel: channel);
       addTearDown(controller.dispose);
 
       return StreamChat(
@@ -373,7 +375,7 @@ void main() {
               children: [
                 const Expanded(child: SizedBox()),
                 StreamMessageComposer(
-                  messageComposerController: controller,
+                  controller: controller,
                   placeholderBuilder: (context, placeholder) => 'Message',
                 ),
               ],

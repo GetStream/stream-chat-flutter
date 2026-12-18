@@ -28,7 +28,7 @@ StreamMessageListView messageListView(WidgetTester tester) {
 
 /// The controller the page created and handed to its composer.
 StreamMessageComposerController composerController(WidgetTester tester) {
-  return tester.widget<StreamChatMessageInput>(find.byType(StreamChatMessageInput)).controller!;
+  return tester.widget<StreamChatMessageInput>(find.byType(StreamChatMessageInput)).controller;
 }
 
 /// The focus node the page created and handed to its composer.
@@ -71,7 +71,12 @@ MockChannel stubPageChannel(
   when(() => channelState.messages).thenReturn([]);
   when(() => channelState.messagesStream).thenAnswer((_) => Stream.value([]));
   when(() => channelState.threadsStream).thenAnswer((_) => const Stream.empty());
+  when(() => channelState.threads).thenReturn(const {});
   when(() => channelState.draft).thenReturn(null);
+  // As the client does, a change of capabilities is a change of the state.
+  when(() => channelState.channelStateStream).thenAnswer(
+    (_) => channel.capabilitiesUpdates?.map((_) => const ChannelState()) ?? const Stream.empty(),
+  );
   when(() => channelState.isUpToDateStream).thenAnswer((_) => Stream.value(true));
   when(() => channelState.unreadCount).thenReturn(0);
   when(() => channelState.unreadCountStream).thenAnswer((_) => Stream.value(0));
@@ -79,6 +84,18 @@ MockChannel stubPageChannel(
   when(() => channelState.currentUserRead).thenReturn(null);
   when(() => channelState.currentUserReadStream).thenAnswer((_) => const Stream.empty());
   return channel;
+}
+
+/// Gives [channel] a saved draft of [text].
+void stubDraft(MockChannel channel, String text) {
+  final channelState = channel.state! as MockChannelState;
+  final draft = Draft(
+    channelCid: channel.cid!,
+    createdAt: DateTime(2026, 12),
+    message: DraftMessage(text: text),
+  );
+  when(() => channelState.draft).thenReturn(draft);
+  when(() => channelState.draftStream).thenAnswer((_) => Stream.value(draft));
 }
 
 /// Pumps a [StreamChannelPage] for a channel holding [scheduledMessages], and

@@ -91,7 +91,8 @@ Widget _buildThemingShowcase({required String id, required String inputText}) {
 
   stubMockClientCurrentUser(client, ownUser);
 
-  final controller = StreamMessageComposerController()..text = inputText;
+  final controller = StreamMessageComposerController(channel: channel)..text = inputText;
+  addTearDown(controller.dispose);
 
   return StreamChat(
     client: client,
@@ -104,7 +105,7 @@ Widget _buildThemingShowcase({required String id, required String inputText}) {
         body: Column(
           children: [
             const Expanded(child: StreamMessageListView()),
-            StreamMessageComposer(messageComposerController: controller),
+            StreamMessageComposer(controller: controller),
           ],
         ),
       ),

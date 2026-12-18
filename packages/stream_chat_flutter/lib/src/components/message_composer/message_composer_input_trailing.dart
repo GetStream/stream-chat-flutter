@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../stream_chat_flutter.dart';
+import '../../misc/empty_widget.dart';
 
 /// A widget that shows the input trailing of the message composer.
 /// Uses the factory to show custom components or the default implementation.
@@ -38,23 +40,27 @@ class DefaultStreamMessageComposerInputTrailing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: _controller,
-      builder: (context, value, child) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        _controller,
+        _controller.capabilities,
+        _controller.cooldown,
+      ]),
+      builder: (context, child) {
+        final value = _controller.value;
         if (props.isAudioRecordingFlowLocked || props.isAudioRecordingFlowStopped) {
-          return const SizedBox.shrink();
+          return const Empty();
         }
 
-        if (props.isSlowModeActive) {
+        if (_controller.isHeldBySlowMode) {
           return _SlowModeCountdownButton(
             key: _slowModeKey,
-            cooldownTimeOut: props.cooldownTimeOut!,
+            cooldown: _controller.cooldown,
           );
         }
 
-        final canSend = _controller.canSend;
-        final isEditing = _controller.isEditing;
-        final hasCommand = _controller.message.command != null;
+        final isEditing = value.mode is! ComposingMode;
+        final hasCommand = value.command != null;
         var buttonState = _ButtonState.microphone;
         if (props.isAudioRecordingFlowActive) {
           buttonState = _ButtonState.voiceRecordingActive;
@@ -64,14 +70,18 @@ class DefaultStreamMessageComposerInputTrailing extends StatelessWidget {
           buttonState = _ButtonState.edit;
         } else if (hasCommand) {
           buttonState = _ButtonState.command;
-        } else if (canSend) {
+        } else if (value.hasContent) {
+          // Shown whenever there is something to send; tapping it explains
+          // why a blocked message isn't sent.
           buttonState = _ButtonState.send;
         }
 
         final voiceRecordingCallback = props.voiceRecordingCallback;
-        if (buttonState == .send || buttonState == .edit || buttonState == .command || voiceRecordingCallback == null) {
+        final isEnabled = buttonState == .send || buttonState == .edit || buttonState == .command;
+        if (isEnabled || voiceRecordingCallback == null) {
           final a11y = context.translations.accessibility;
-          final onSendLongPress = canSend && buttonState == .send ? props.onSendLongPress : null;
+          final canSchedule = _controller.canSend && buttonState == .send;
+          final onSendLongPress = canSchedule ? props.onSendLongPress : null;
 
           final button = StreamButton.icon(
             key: _sendKey,
@@ -85,7 +95,7 @@ class DefaultStreamMessageComposerInputTrailing extends StatelessWidget {
               .command => a11y.sendCommandTooltip,
               _ => a11y.sendMessageTooltip,
             },
-            onPressed: canSend ? props.onSendPressed : null,
+            onPressed: isEnabled ? props.onSendPressed : null,
             onLongPress: onSendLongPress,
           );
 
@@ -114,19 +124,29 @@ enum _ButtonState {
   voiceRecordingActive,
 }
 
+// The seconds left in the slow mode wait, counting down by itself.
 class _SlowModeCountdownButton extends StatelessWidget {
-  const _SlowModeCountdownButton({super.key, required this.cooldownTimeOut});
+  const _SlowModeCountdownButton({
+    super.key,
+    required this.cooldown,
+  });
 
-  final int cooldownTimeOut;
+  final ValueListenable<Duration> cooldown;
 
   @override
   Widget build(BuildContext context) {
     final a11y = context.translations.accessibility;
-    return StreamButton.icon(
-      icon: Text('$cooldownTimeOut'),
-      tooltip: a11y.slowModeTooltip(seconds: cooldownTimeOut),
-      style: StreamButtonStyle.secondary,
-      size: StreamButtonSize.small,
+    return ValueListenableBuilder(
+      valueListenable: cooldown,
+      builder: (context, remaining, _) {
+        final seconds = remaining.inSeconds;
+        return StreamButton.icon(
+          icon: Text('$seconds'),
+          tooltip: a11y.slowModeTooltip(seconds: seconds),
+          style: StreamButtonStyle.secondary,
+          size: StreamButtonSize.small,
+        );
+      },
     );
   }
 }

@@ -1,39 +1,45 @@
 import 'dart:async';
-import 'dart:math' as math;
 
-import 'package:collection/collection.dart';
+import 'package:clock/clock.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-// Needed for RenderProxyBox; it also re-exports the semantics library that
-// Assertiveness comes from, which is why flutter/semantics.dart isn't imported.
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stream_core/stream_core.dart' show runSafely;
 
 import '../../stream_chat_flutter.dart';
 import '../misc/empty_widget.dart';
 import 'audio_recorder/audio_recorder_announcer.dart';
 import 'composer_attachment_announcer.dart';
-import 'error_alert_sheet.dart';
+import 'floating_composer_backdrop.dart';
 import 'stream_chat_message_input.dart';
 
-const _kCommandTrigger = '/';
-const _kMentionTrigger = '@';
-
-/// Signature for the function that determines if a [matchedUri] should be
-/// previewed as an OG Attachment.
-typedef OgPreviewFilter = bool Function(Uri matchedUri, String messageText);
-
-/// Signature for the composer's send callbacks.
+/// A widget for writing and sending messages in a channel.
 ///
-/// Used by [MessageComposerProps.onSendMessage] and
-/// [MessageComposerProps.onSendLongPress]. The [BuildContext] is the
-/// composer's, and [controller] holds the message to send, or the edit to
-/// save.
-typedef StreamMessageComposerCallback = FutureOr<void> Function(
-  BuildContext context,
-  StreamMessageComposerController controller,
-);
-
+/// It usually sits below a [StreamMessageListView] on the same page:
+///
+/// ```dart
+/// class ChannelPage extends StatelessWidget {
+///   const ChannelPage({super.key});
+///
+///   @override
+///   Widget build(BuildContext context) {
+///     return Scaffold(
+///       appBar: const StreamChannelHeader(),
+///       body: Column(
+///         children: [
+///           Expanded(
+///             child: StreamMessageListView(
+///               threadBuilder: (_, parent) => ThreadPage(parent: parent),
+///             ),
+///           ),
+///           StreamMessageComposer(),
+///         ],
+///       ),
+///     );
+///   }
+/// }
+/// ```
+///
 /// Inactive state:
 ///
 /// ![screenshot](https://raw.githubusercontent.com/GetStream/stream-chat-flutter/master/packages/stream_chat_flutter/screenshots/message_input.png)
@@ -44,134 +50,87 @@ typedef StreamMessageComposerCallback = FutureOr<void> Function(
 /// ![screenshot](https://raw.githubusercontent.com/GetStream/stream-chat-flutter/master/packages/stream_chat_flutter/screenshots/message_input2.png)
 /// ![screenshot](https://raw.githubusercontent.com/GetStream/stream-chat-flutter/master/packages/stream_chat_flutter/screenshots/message_input2_paint.png)
 ///
-/// Widget used to enter a message and add attachments:
+/// See also:
 ///
-/// ```dart
-/// class ChannelPage extends StatelessWidget {
-///   const ChannelPage({
-///     Key? key,
-///   }) : super(key: key);
-///
-///   @override
-///   Widget build(BuildContext context) => Scaffold(
-///         appBar: const StreamChannelHeader(),
-///         body: Column(
-///           children: <Widget>[
-///             Expanded(
-///               child: StreamMessageListView(
-///                 threadBuilder: (_, parentMessage) => ThreadPage(
-///                   parent: parentMessage,
-///                 ),
-///               ),
-///             ),
-///             const StreamMessageComposer(),
-///           ],
-///         ),
-///       );
-/// }
-/// ```
-///
-/// You usually put this widget in the same page of a [StreamMessageListView]
-/// as the bottom widget.
-///
-/// The widget renders the ui based on the first ancestor of
-/// type [StreamChatTheme]. Modify it to change the widget appearance.
+///  * [DefaultStreamMessageComposer], which it shows unless a component
+///    builder for [StreamMessageComposerProps] is registered.
+///  * [StreamMessageComposerController], which holds the message being
+///    written.
 class StreamMessageComposer extends StatelessWidget {
-  /// Instantiate a new StreamMessageComposer
+  /// Creates a message composer.
   StreamMessageComposer({
     super.key,
-    void Function(Message)? onMessageSent,
-    FutureOr<Message> Function(Message)? preMessageSending,
-    StreamMessageComposerCallback? onSendMessage,
-    StreamMessageComposerCallback? onSendLongPress,
-    StreamMessageComposerController? messageComposerController,
+    StreamMessageComposerController? controller,
+    String? parentId,
+    StreamMessageComposerConfig? config,
     FocusNode? focusNode,
-    bool disableAttachments = false,
-    bool canAlsoSendToChannelFromThread = true,
+    StreamSurfaceStyle? surfaceStyle,
+    MessageInputPlaceholderBuilder placeholderBuilder = StreamMessageComposerProps.defaultPlaceholderBuilder,
+    bool? enableSafeArea,
+    TextInputType? keyboardType,
+    TextInputAction? textInputAction,
+    TextCapitalization textCapitalization = TextCapitalization.sentences,
+    bool autofocus = false,
+    bool autocorrect = true,
+    FocusAfterSend focusAfterSend = FocusAfterSend.keepUnlessCommand,
+    KeyEventPredicate sendMessageKeyPredicate = StreamMessageComposerProps.defaultSendMessageKeyPredicate,
+    KeyEventPredicate clearQuotedMessageKeyPredicate = StreamMessageComposerProps.defaultClearQuotedMessageKeyPredicate,
+    bool enableAttachments = true,
+    List<AttachmentPickerType> allowedAttachmentPickerTypes = AttachmentPickerType.values,
+    bool useSystemAttachmentPicker = false,
+    AttachmentPickerOptionsBuilder? attachmentPickerOptionsBuilder,
     bool enableVoiceRecording = true,
     bool sendVoiceRecordingAutomatically = false,
     AudioRecorderFeedback voiceRecordingFeedback = const AudioRecorderFeedback(),
-    @Deprecated('Use mentionItemBuilder instead') UserMentionTileBuilder? userMentionsTileBuilder,
-    StreamMentionItemBuilder? mentionItemBuilder,
+    bool enableAlsoSendToChannel = true,
+    bool? enableScheduling,
+    StreamComponentBuilder<StreamAutocompleteViewProps>? autocompleteBuilder,
+    VoidCallback? onSendPressed,
+    VoidCallback? onSendLongPress,
+    MessageSentCallback? onMessageSent,
     ErrorListener? onError,
-    int attachmentLimit = StreamAttachmentValidator.defaultMaxAttachmentCount,
-    List<AttachmentPickerType> allowedAttachmentPickerTypes = AttachmentPickerType.values,
-    Iterable<StreamAutocompleteTrigger> customAutocompleteTriggers = const [],
-    bool mentionAllAppUsers = false,
-    bool? shouldKeepFocusAfterMessage,
-    @Deprecated('Use StreamMessageComposerController.validator instead.')
-    MessageValidator validator = StreamMessageComposerController.defaultValidator,
-    String? restorationId,
-    bool? enableSafeArea,
-    bool enableMentionsOverlay = true,
-    VoidCallback? onQuotedMessageCleared,
-    OgPreviewFilter ogPreviewFilter = MessageComposerProps._defaultOgPreviewFilter,
-    MessageInputPlaceholderBuilder placeholderBuilder = MessageComposerProps._defaultPlaceholderBuilder,
-    bool useSystemAttachmentPicker = false,
-    PollConfig? pollConfig,
-    AttachmentPickerOptionsBuilder? attachmentPickerOptionsBuilder,
-    OnAttachmentPickerResult? onAttachmentPickerResult,
-    KeyEventPredicate sendMessageKeyPredicate = MessageComposerProps._defaultSendMessageKeyPredicate,
-    KeyEventPredicate clearQuotedMessageKeyPredicate = MessageComposerProps._defaultClearQuotedMessageKeyPredicate,
-    TextInputAction? textInputAction,
-    TextInputType? keyboardType,
-    TextCapitalization textCapitalization = TextCapitalization.sentences,
-    bool autofocus = false,
-    bool autoCorrect = true,
-    StreamSurfaceStyle? surfaceStyle,
   }) : props = .new(
-         onMessageSent: onMessageSent,
-         preMessageSending: preMessageSending,
-         onSendMessage: onSendMessage,
-         onSendLongPress: onSendLongPress,
-         messageComposerController: messageComposerController,
+         controller: controller,
+         parentId: parentId,
+         config: config,
          focusNode: focusNode,
-         disableAttachments: disableAttachments,
-         canAlsoSendToChannelFromThread: canAlsoSendToChannelFromThread,
+         surfaceStyle: surfaceStyle,
+         placeholderBuilder: placeholderBuilder,
+         enableSafeArea: enableSafeArea,
+         keyboardType: keyboardType,
+         textInputAction: textInputAction,
+         textCapitalization: textCapitalization,
+         autofocus: autofocus,
+         autocorrect: autocorrect,
+         focusAfterSend: focusAfterSend,
+         sendMessageKeyPredicate: sendMessageKeyPredicate,
+         clearQuotedMessageKeyPredicate: clearQuotedMessageKeyPredicate,
+         enableAttachments: enableAttachments,
+         allowedAttachmentPickerTypes: allowedAttachmentPickerTypes,
+         useSystemAttachmentPicker: useSystemAttachmentPicker,
+         attachmentPickerOptionsBuilder: attachmentPickerOptionsBuilder,
          enableVoiceRecording: enableVoiceRecording,
          sendVoiceRecordingAutomatically: sendVoiceRecordingAutomatically,
          voiceRecordingFeedback: voiceRecordingFeedback,
-         // ignore: deprecated_member_use_from_same_package
-         userMentionsTileBuilder: userMentionsTileBuilder,
-         mentionItemBuilder: mentionItemBuilder,
+         enableAlsoSendToChannel: enableAlsoSendToChannel,
+         enableScheduling: enableScheduling,
+         autocompleteBuilder: autocompleteBuilder,
+         onSendPressed: onSendPressed,
+         onSendLongPress: onSendLongPress,
+         onMessageSent: onMessageSent,
          onError: onError,
-         attachmentLimit: attachmentLimit,
-         allowedAttachmentPickerTypes: allowedAttachmentPickerTypes,
-         customAutocompleteTriggers: customAutocompleteTriggers,
-         mentionAllAppUsers: mentionAllAppUsers,
-         shouldKeepFocusAfterMessage: shouldKeepFocusAfterMessage,
-         validator: validator,
-         restorationId: restorationId,
-         enableSafeArea: enableSafeArea,
-         enableMentionsOverlay: enableMentionsOverlay,
-         onQuotedMessageCleared: onQuotedMessageCleared,
-         ogPreviewFilter: ogPreviewFilter,
-         placeholderBuilder: placeholderBuilder,
-         useSystemAttachmentPicker: useSystemAttachmentPicker,
-         pollConfig: pollConfig,
-         attachmentPickerOptionsBuilder: attachmentPickerOptionsBuilder,
-         onAttachmentPickerResult: onAttachmentPickerResult,
-         sendMessageKeyPredicate: sendMessageKeyPredicate,
-         clearQuotedMessageKeyPredicate: clearQuotedMessageKeyPredicate,
-         textInputAction: textInputAction,
-         keyboardType: keyboardType,
-         textCapitalization: textCapitalization,
-         autofocus: autofocus,
-         autoCorrect: autoCorrect,
-         surfaceStyle: surfaceStyle,
        );
 
-  /// Creates a [StreamMessageComposer] from a pre-built [MessageComposerProps].
+  /// Creates a [StreamMessageComposer] from [props].
   ///
-  /// Use this constructor when you have already assembled a [MessageComposerProps]
-  /// instance and want to avoid re-specifying every field individually.
+  /// Useful when the props are already assembled, so no field is repeated.
   const StreamMessageComposer.fromProps({
     super.key,
     required this.props,
   });
 
   /// The properties for the message composer.
-  final MessageComposerProps props;
+  final StreamMessageComposerProps props;
 
   /// The surface style this composer renders with in [context].
   ///
@@ -181,740 +140,584 @@ class StreamMessageComposer extends StatelessWidget {
     BuildContext context, {
     StreamSurfaceStyle? surfaceStyle,
   }) {
-    final themeStyle = StreamMessageComposerTheme.of(context);
-    final effective = surfaceStyle ?? themeStyle.surfaceStyle;
+    final theme = StreamMessageComposerTheme.of(context);
+    final effective = surfaceStyle ?? theme.surfaceStyle;
     return effective ?? context.streamSurfaceStyle;
   }
 
   @override
   Widget build(BuildContext context) {
-    final builder = context.chatComponentBuilder<MessageComposerProps>();
-    final composer = builder?.call(context, props) ?? DefaultStreamMessageComposer(props: props);
-    return StreamSnackbarPopup(child: composer);
-  }
-}
-
-/// Properties for [StreamMessageComposer] and [DefaultStreamMessageComposer].
-class MessageComposerProps {
-  /// Creates a new instance of [MessageComposerProps].
-  const MessageComposerProps({
-    this.onMessageSent,
-    this.preMessageSending,
-    this.onSendMessage,
-    this.onSendLongPress,
-    this.messageComposerController,
-    this.focusNode,
-    this.disableAttachments = false,
-    this.canAlsoSendToChannelFromThread = true,
-    this.enableVoiceRecording = false,
-    this.sendVoiceRecordingAutomatically = false,
-    this.voiceRecordingFeedback = const AudioRecorderFeedback(),
-    @Deprecated('Use mentionItemBuilder instead') this.userMentionsTileBuilder,
-    this.mentionItemBuilder,
-    this.onError,
-    this.attachmentLimit = StreamAttachmentValidator.defaultMaxAttachmentCount,
-    this.allowedAttachmentPickerTypes = AttachmentPickerType.values,
-    this.customAutocompleteTriggers = const [],
-    this.mentionAllAppUsers = false,
-    this.shouldKeepFocusAfterMessage,
-    @Deprecated('Use StreamMessageComposerController.validator instead.')
-    this.validator = StreamMessageComposerController.defaultValidator,
-    this.restorationId,
-    this.enableSafeArea,
-    this.enableMentionsOverlay = true,
-    this.onQuotedMessageCleared,
-    this.ogPreviewFilter = _defaultOgPreviewFilter,
-    this.placeholderBuilder = _defaultPlaceholderBuilder,
-    this.useSystemAttachmentPicker = false,
-    this.pollConfig,
-    this.attachmentPickerOptionsBuilder,
-    this.onAttachmentPickerResult,
-    this.sendMessageKeyPredicate = _defaultSendMessageKeyPredicate,
-    this.clearQuotedMessageKeyPredicate = _defaultClearQuotedMessageKeyPredicate,
-    this.textInputAction,
-    this.keyboardType,
-    this.textCapitalization = TextCapitalization.sentences,
-    this.autofocus = false,
-    this.autoCorrect = true,
-    this.surfaceStyle,
-  }) : assert(
-         messageComposerController == null || validator == StreamMessageComposerController.defaultValidator,
-         'validator has no effect with a messageComposerController; set it on that controller.',
-       );
-
-  /// Function called after sending the message.
-  final void Function(Message)? onMessageSent;
-
-  /// Function called right before sending the message.
-  ///
-  /// Use this to transform the message.
-  final FutureOr<Message> Function(Message)? preMessageSending;
-
-  /// Called in place of sending a new message or saving an edit.
-  ///
-  /// When set, the composer neither sends nor clears anything, so the callback
-  /// is responsible for the message and for resetting the controller.
-  /// [preMessageSending], [onMessageSent] and [onQuotedMessageCleared] aren't
-  /// called, and the draft isn't deleted. An error it throws goes to
-  /// [onError]. The send button is still enabled only while the message can
-  /// be sent.
-  final StreamMessageComposerCallback? onSendMessage;
-
-  /// Called when the send button is long-pressed for a new message.
-  ///
-  /// The composer is left as it is, so the callback decides what to do with
-  /// the message, such as scheduling it through
-  /// [showStreamScheduleMessageSheet] and then resetting the controller. An
-  /// error it throws goes to [onError]. When null, the send button has no
-  /// long press.
-  final StreamMessageComposerCallback? onSendLongPress;
-
-  /// The controller for the message composer.
-  final StreamMessageComposerController? messageComposerController;
-
-  /// The focus node associated to the TextField.
-  final FocusNode? focusNode;
-
-  /// Whether the user is prevented from adding attachments.
-  ///
-  /// When true, the attachment button is hidden, and dropped files and
-  /// keyboard images are refused.
-  ///
-  /// Defaults to false.
-  final bool disableAttachments;
-
-  /// Show the checkbox to send the message as a direct message to the channel.
-  ///
-  /// Defaults to true.
-  final bool canAlsoSendToChannelFromThread;
-
-  /// Whether the voice recording button is shown.
-  ///
-  /// The button is only shown when the channel allows uploads.
-  ///
-  /// Defaults to false.
-  final bool enableVoiceRecording;
-
-  /// If True, the voice recording will be sent automatically after the user
-  /// releases the microphone button.
-  ///
-  /// Defaults to false.
-  final bool sendVoiceRecordingAutomatically;
-
-  /// The feedback handler for voice recording interactions.
-  ///
-  /// Defaults to [AudioRecorderFeedback] with feedback enabled.
-  ///
-  /// To disable feedback:
-  /// ```dart
-  /// StreamMessageComposer(
-  ///   voiceRecordingFeedback: const AudioRecorderFeedback.disabled(),
-  /// )
-  /// ```
-  ///
-  /// To customize feedback, extend [AudioRecorderFeedback] and override
-  /// the desired methods:
-  /// ```dart
-  /// class CustomFeedback extends AudioRecorderFeedback {
-  ///   @override
-  ///   Future<void> onRecordStart(BuildContext context) async {
-  ///     // Haptic feedback
-  ///     await HapticFeedback.heavyImpact();
-  ///     // Or system sound
-  ///     // await SystemSound.play(SystemSoundType.click);
-  ///   }
-  /// }
-  ///
-  /// StreamMessageComposer(
-  ///   voiceRecordingFeedback: CustomFeedback(),
-  /// )
-  /// ```
-  final AudioRecorderFeedback voiceRecordingFeedback;
-
-  /// Customize the tile for user mentions in the mention autocomplete
-  /// overlay.
-  ///
-  /// Honoured only for user mentions, for backwards compatibility. Prefer
-  /// [mentionItemBuilder] (or a globally-registered factory builder), which
-  /// covers every mention kind.
-  @Deprecated('Use mentionItemBuilder instead')
-  final UserMentionTileBuilder? userMentionsTileBuilder;
-
-  /// Per-instance builder for the suggestion item rendered for each mention
-  /// in the `@` autocomplete overlay.
-  ///
-  /// Takes precedence over any builder registered globally for
-  /// [StreamMentionItemProps] through [streamChatComponentBuilders]. When
-  /// null, the global builder is consulted next, then [DefaultStreamMentionItem]
-  /// is used as a fallback.
-  final StreamMentionItemBuilder? mentionItemBuilder;
-
-  /// A callback for error reporting
-  ///
-  /// When null, errors are forwarded to [FlutterError.reportError] so they stay
-  /// visible to the console and to any handler the host app registered.
-  final ErrorListener? onError;
-
-  /// The maximum number of attachments that can be sent with a single message.
-  ///
-  /// Defaults to [StreamAttachmentValidator.defaultMaxAttachmentCount].
-  final int attachmentLimit;
-
-  /// The attachment types the user can add.
-  ///
-  /// Applies to the attachment picker, dropped files and images inserted from
-  /// the keyboard. A type is only accepted when the channel allows it.
-  ///
-  /// Defaults to [AttachmentPickerType.values].
-  final List<AttachmentPickerType> allowedAttachmentPickerTypes;
-
-  /// List of triggers for showing autocomplete.
-  final Iterable<StreamAutocompleteTrigger> customAutocompleteTriggers;
-
-  /// When enabled mentions search users across the entire app.
-  ///
-  /// Defaults to false.
-  final bool mentionAllAppUsers;
-
-  /// Defines if the [StreamMessageComposer] loses focuses after a message is sent.
-  /// The default behaviour keeps focus until a command is enabled.
-  final bool? shouldKeepFocusAfterMessage;
-
-  /// The function that decides whether the message being composed can be
-  /// sent.
-  ///
-  /// It also decides whether drafts are saved. It has no effect when
-  /// [messageComposerController] is given; set [StreamMessageComposerController.validator] on
-  /// that controller instead.
-  ///
-  /// Defaults to [StreamMessageComposerController.defaultValidator].
-  @Deprecated('Use StreamMessageComposerController.validator instead.')
-  final MessageValidator validator;
-
-  /// Restoration ID to save and restore the state of the MessageInput.
-  final String? restorationId;
-
-  /// Wrap [StreamMessageComposer] with a [SafeArea widget]
-  final bool? enableSafeArea;
-
-  /// Disable the mentions overlay by passing false
-  /// Enabled by default
-  final bool enableMentionsOverlay;
-
-  /// Callback for when the quoted message is cleared
-  final VoidCallback? onQuotedMessageCleared;
-
-  /// The filter used to determine if a link should be shown as an OpenGraph
-  /// preview.
-  final OgPreviewFilter ogPreviewFilter;
-
-  /// Resolves the placeholder text shown inside the input field.
-  ///
-  /// Receives the current [MessageInputPlaceholder] state (resolved from the
-  /// active [StreamMessageComposerController]) and returns the string to display.
-  /// Override this callback to provide custom placeholders for
-  /// backend-defined commands or any other input state — pattern-match
-  /// exhaustively over the sealed [MessageInputPlaceholder] cases:
-  ///
-  /// ```dart
-  /// placeholderBuilder: (context, placeholder) {
-  ///   final translations = context.translations;
-  ///   return switch (placeholder) {
-  ///     SlowModePlaceholder(:final cooldownTimeOut) => translations.slowModeOnLabel(cooldownTimeOut),
-  ///     CommandPlaceholder(command: 'weather') => 'Type a city name',
-  ///     CommandPlaceholder() => translations.writeAMessageLabel,
-  ///     AttachmentsPlaceholder() => translations.addACommentOrSendLabel,
-  ///     WriteMessagePlaceholder() => translations.writeAMessageLabel,
-  ///   };
-  /// }
-  /// ```
-  final MessageInputPlaceholderBuilder placeholderBuilder;
-
-  /// If True, allows you to use the system's default media picker instead of
-  /// the custom media picker provided by the library. This can be beneficial
-  /// for several reasons:
-  ///
-  /// 1. Consistency: Provides a consistent user experience by using the
-  /// familiar system media picker.
-  /// 2. Permissions: Reduces the need for additional permissions, as the system
-  /// media picker handles permissions internally.
-  /// 3. Simplicity: Simplifies the implementation by leveraging the built-in
-  /// functionality of the system media picker.
-  final bool useSystemAttachmentPicker;
-
-  /// The configuration to use while creating a poll.
-  ///
-  /// If not provided, the default configuration is used.
-  final PollConfig? pollConfig;
-
-  /// Builder for customizing the attachment picker options.
-  ///
-  /// The builder receives the [BuildContext] and a list of default options
-  /// that can be modified or extended.
-  ///
-  /// If not provided, the default options are presented.
-  final AttachmentPickerOptionsBuilder? attachmentPickerOptionsBuilder;
-
-  /// Callback that is called when the attachment picker result is received.
-  ///
-  /// Return `true` if the result is handled. Otherwise, return `false` to
-  /// allow the result to be handled internally.
-  final OnAttachmentPickerResult? onAttachmentPickerResult;
-
-  /// Predicate to determine if the current key event should trigger sending
-  /// the message. Defaults to Enter on non-mobile platforms (without Shift).
-  final KeyEventPredicate sendMessageKeyPredicate;
-
-  /// Predicate to determine if the current key event should clear the quoted
-  /// message. Defaults to Escape on non-mobile platforms.
-  final KeyEventPredicate clearQuotedMessageKeyPredicate;
-
-  /// The type of action button to use for the keyboard.
-  final TextInputAction? textInputAction;
-
-  /// The keyboard type assigned to the TextField.
-  final TextInputType? keyboardType;
-
-  /// {@macro flutter.widgets.editableText.textCapitalization}
-  final TextCapitalization textCapitalization;
-
-  /// Autofocus property passed to the TextField.
-  final bool autofocus;
-
-  /// Whether to enable autocorrect.
-  ///
-  /// Defaults to true.
-  final bool autoCorrect;
-
-  /// The surface style of the message composer.
-  ///
-  /// When null, falls back to [StreamMessageComposerThemeData.surfaceStyle],
-  /// then the ambient [StreamSurfaceStyle].
-  final StreamSurfaceStyle? surfaceStyle;
-
-  /// Returns a copy of this [MessageComposerProps] with the given fields
-  /// replaced with new values.
-  MessageComposerProps copyWith({
-    void Function(Message)? onMessageSent,
-    FutureOr<Message> Function(Message)? preMessageSending,
-    StreamMessageComposerCallback? onSendMessage,
-    StreamMessageComposerCallback? onSendLongPress,
-    StreamMessageComposerController? messageComposerController,
-    FocusNode? focusNode,
-    bool? disableAttachments,
-    bool? canAlsoSendToChannelFromThread,
-    bool? enableVoiceRecording,
-    bool? sendVoiceRecordingAutomatically,
-    AudioRecorderFeedback? voiceRecordingFeedback,
-    UserMentionTileBuilder? userMentionsTileBuilder,
-    StreamMentionItemBuilder? mentionItemBuilder,
-    ErrorListener? onError,
-    int? attachmentLimit,
-    List<AttachmentPickerType>? allowedAttachmentPickerTypes,
-    Iterable<StreamAutocompleteTrigger>? customAutocompleteTriggers,
-    bool? mentionAllAppUsers,
-    bool? shouldKeepFocusAfterMessage,
-    @Deprecated('Use StreamMessageComposerController.validator instead.') MessageValidator? validator,
-    String? restorationId,
-    bool? enableSafeArea,
-    bool? enableMentionsOverlay,
-    VoidCallback? onQuotedMessageCleared,
-    OgPreviewFilter? ogPreviewFilter,
-    MessageInputPlaceholderBuilder? placeholderBuilder,
-    bool? useSystemAttachmentPicker,
-    PollConfig? pollConfig,
-    AttachmentPickerOptionsBuilder? attachmentPickerOptionsBuilder,
-    OnAttachmentPickerResult? onAttachmentPickerResult,
-    KeyEventPredicate? sendMessageKeyPredicate,
-    KeyEventPredicate? clearQuotedMessageKeyPredicate,
-    TextInputAction? textInputAction,
-    TextInputType? keyboardType,
-    TextCapitalization? textCapitalization,
-    bool? autofocus,
-    bool? autoCorrect,
-    StreamSurfaceStyle? surfaceStyle,
-  }) {
-    return MessageComposerProps(
-      onMessageSent: onMessageSent ?? this.onMessageSent,
-      preMessageSending: preMessageSending ?? this.preMessageSending,
-      onSendMessage: onSendMessage ?? this.onSendMessage,
-      onSendLongPress: onSendLongPress ?? this.onSendLongPress,
-      messageComposerController: messageComposerController ?? this.messageComposerController,
-      focusNode: focusNode ?? this.focusNode,
-      disableAttachments: disableAttachments ?? this.disableAttachments,
-      canAlsoSendToChannelFromThread: canAlsoSendToChannelFromThread ?? this.canAlsoSendToChannelFromThread,
-      enableVoiceRecording: enableVoiceRecording ?? this.enableVoiceRecording,
-      sendVoiceRecordingAutomatically: sendVoiceRecordingAutomatically ?? this.sendVoiceRecordingAutomatically,
-      voiceRecordingFeedback: voiceRecordingFeedback ?? this.voiceRecordingFeedback,
-      userMentionsTileBuilder: userMentionsTileBuilder ?? this.userMentionsTileBuilder,
-      mentionItemBuilder: mentionItemBuilder ?? this.mentionItemBuilder,
-      onError: onError ?? this.onError,
-      attachmentLimit: attachmentLimit ?? this.attachmentLimit,
-      allowedAttachmentPickerTypes: allowedAttachmentPickerTypes ?? this.allowedAttachmentPickerTypes,
-      customAutocompleteTriggers: customAutocompleteTriggers ?? this.customAutocompleteTriggers,
-      mentionAllAppUsers: mentionAllAppUsers ?? this.mentionAllAppUsers,
-      shouldKeepFocusAfterMessage: shouldKeepFocusAfterMessage ?? this.shouldKeepFocusAfterMessage,
-      validator: validator ?? this.validator,
-      restorationId: restorationId ?? this.restorationId,
-      enableSafeArea: enableSafeArea ?? this.enableSafeArea,
-      enableMentionsOverlay: enableMentionsOverlay ?? this.enableMentionsOverlay,
-      onQuotedMessageCleared: onQuotedMessageCleared ?? this.onQuotedMessageCleared,
-      ogPreviewFilter: ogPreviewFilter ?? this.ogPreviewFilter,
-      placeholderBuilder: placeholderBuilder ?? this.placeholderBuilder,
-      useSystemAttachmentPicker: useSystemAttachmentPicker ?? this.useSystemAttachmentPicker,
-      pollConfig: pollConfig ?? this.pollConfig,
-      attachmentPickerOptionsBuilder: attachmentPickerOptionsBuilder ?? this.attachmentPickerOptionsBuilder,
-      onAttachmentPickerResult: onAttachmentPickerResult ?? this.onAttachmentPickerResult,
-      sendMessageKeyPredicate: sendMessageKeyPredicate ?? this.sendMessageKeyPredicate,
-      clearQuotedMessageKeyPredicate: clearQuotedMessageKeyPredicate ?? this.clearQuotedMessageKeyPredicate,
-      textInputAction: textInputAction ?? this.textInputAction,
-      keyboardType: keyboardType ?? this.keyboardType,
-      textCapitalization: textCapitalization ?? this.textCapitalization,
-      autofocus: autofocus ?? this.autofocus,
-      autoCorrect: autoCorrect ?? this.autoCorrect,
-      surfaceStyle: surfaceStyle ?? this.surfaceStyle,
-    );
-  }
-
-  static bool _defaultSendMessageKeyPredicate(FocusNode node, KeyEvent event) {
-    // Do not handle the event if the user is using a mobile device.
-    if (CurrentPlatform.isAndroid || CurrentPlatform.isIos) return false;
-
-    // Do not send the message if the shift key is pressed. Generally, this
-    // means the user is trying to add a new line.
-    if (HardwareKeyboard.instance.isShiftPressed) return false;
-
-    // Otherwise, send the message when the user presses the enter key.
-    return event.logicalKey == .enter && event is KeyDownEvent;
-  }
-
-  static bool _defaultClearQuotedMessageKeyPredicate(FocusNode node, KeyEvent event) {
-    // Do not handle the event if the user is using a mobile device.
-    if (CurrentPlatform.isAndroid || CurrentPlatform.isIos) return false;
-
-    // Otherwise, Clear the quoted message when the user presses the escape key.
-    return event.logicalKey == .escape && event is KeyDownEvent;
-  }
-
-  static bool _defaultOgPreviewFilter(
-    Uri matchedUri,
-    String messageText,
-  ) {
-    // Show the preview for all links
-    return true;
-  }
-
-  static String? _defaultPlaceholderBuilder(
-    BuildContext context,
-    MessageInputPlaceholder placeholder,
-  ) {
-    final translations = context.translations;
-    return switch (placeholder) {
-      SlowModePlaceholder(:final cooldownTimeOut) => translations.slowModeOnLabel(cooldownTimeOut),
-      CommandPlaceholder(command: 'giphy') => translations.searchGifLabel,
-      CommandPlaceholder(command: 'mute' || 'unmute' || 'ban' || 'unban') => translations.commandUsernameLabel,
-      CommandPlaceholder() || AttachmentsPlaceholder() || WriteMessagePlaceholder() => translations.writeAMessageLabel,
-    };
+    final builder = context.chatComponentBuilder<StreamMessageComposerProps>();
+    if (builder != null) return StreamSnackbarPopup(child: builder(context, props));
+    return StreamSnackbarPopup(child: DefaultStreamMessageComposer(props: props));
   }
 }
 
 /// Default implementation of [StreamMessageComposer].
 ///
-/// Contains the full stateful implementation. To provide a custom composer,
-/// register a [StreamComponentBuilder] for [MessageComposerProps] via
-/// [StreamComponentFactory] instead of subclassing this widget.
+/// To replace it, consider registering a [StreamComponentBuilder] for
+/// [StreamMessageComposerProps].
 class DefaultStreamMessageComposer extends StatefulWidget {
-  /// Creates a new instance of [DefaultStreamMessageComposer].
+  /// Creates the default composer from [props].
   const DefaultStreamMessageComposer({super.key, required this.props});
 
   /// The properties for the message composer.
-  final MessageComposerProps props;
+  final StreamMessageComposerProps props;
 
   @override
-  DefaultStreamMessageComposerState createState() => DefaultStreamMessageComposerState();
+  State<DefaultStreamMessageComposer> createState() => _DefaultStreamMessageComposerState();
 }
 
-/// State of [DefaultStreamMessageComposer].
-class DefaultStreamMessageComposerState extends State<DefaultStreamMessageComposer>
-    with RestorationMixin<DefaultStreamMessageComposer>, SingleTickerProviderStateMixin {
-  bool get _commandEnabled => _effectiveController.message.command != null;
+class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageComposer>
+    with SingleTickerProviderStateMixin {
+  static const _pickerAnimationDuration = Duration(milliseconds: 200);
+  static final _easeInOutTween = CurveTween(curve: Curves.easeInOut);
 
-  bool get _isPickerVisible => _pickerController != null;
-  StreamAttachmentPickerController? _pickerController;
-  StreamSubscription<CustomAttachmentPickerResult>? _customResultSubscription;
-  bool _isSyncingControllers = false;
+  late final _pickerAnimationController = AnimationController(duration: _pickerAnimationDuration, vsync: this);
+  late final _pickerAnimation = _pickerAnimationController.drive(_easeInOutTween);
 
-  late final AnimationController _pickerAnimationController;
-  late final CurvedAnimation _pickerAnimation;
+  StreamMessageComposerProps get props => widget.props;
 
-  bool get _isEditing => _effectiveController.isEditing;
+  StreamMessageComposerController get _effectiveController => props.controller ?? _localController!;
+  StreamMessageComposerController? _localController;
+
+  FocusNode get _effectiveFocusNode => props.focusNode ?? _localFocusNode!;
+  FocusNode? _localFocusNode;
 
   late final _audioRecorderController = StreamAudioRecorderController();
 
-  FocusNode get _effectiveFocusNode => widget.props.focusNode ?? (_focusNode ??= FocusNode());
-  FocusNode? _focusNode;
+  // Read by the backdrop at paint time, so its fade never lags the composer.
+  final _composerHeight = ValueNotifier<double>(0);
 
-  StreamMessageComposerController get _effectiveController =>
-      widget.props.messageComposerController ?? _controller!.value;
-  StreamRestorableMessageComposerController? _controller;
-
-  void _createLocalController([Message? message]) {
-    assert(_controller == null, '');
-    _controller = StreamRestorableMessageComposerController(
-      message: message,
-      // A validator changed on rebuild takes effect.
-      validator: (message) => widget.props.validator(message),
-    );
-  }
-
-  void _registerController() {
-    assert(_controller != null, '');
-
-    registerForRestoration(_controller!, 'messageComposerController');
-    _initialiseEffectiveController();
-  }
-
-  void _initialiseEffectiveController() {
-    _effectiveController
-      ..removeListener(_onChangedThrottled)
-      ..removeListener(_onChangedDebounced)
-      ..addListener(_onChangedThrottled)
-      ..addListener(_onChangedDebounced);
-  }
-
-  StreamSubscription<DateTime?>? _lastSentAtSubscription;
-  StreamSubscription<Draft?>? _draftStreamSubscription;
-  StreamSubscription<Event>? _messageUpdatedSubscription;
-  StreamSubscription<Event>? _messageDeletedSubscription;
-
-  // Height of the floating pill, reported from layout and read back at paint
-  // time by _FloatingComposerBackdropPainter. Layout always runs before paint,
-  // so the backdrop's fade is never a frame behind the pill.
-  final _pillHeight = ValueNotifier<double>(0);
+  // Open or opening.
+  bool get _isAttachmentPickerOpen => _pickerAnimationController.isForwardOrCompleted;
+  // Shown while open or animating closed.
+  bool get _isAttachmentPickerShown => !_pickerAnimationController.isDismissed;
 
   @override
   void initState() {
     super.initState();
-    _pickerAnimationController = AnimationController(
-      duration: const Duration(milliseconds: 200),
-      vsync: this,
-    );
-    _pickerAnimation = CurvedAnimation(
-      parent: _pickerAnimationController,
-      curve: Curves.easeInOut,
-    );
-    if (widget.props.messageComposerController == null) {
-      _createLocalController();
-    } else {
-      _initialiseEffectiveController();
-    }
-    _effectiveFocusNode.addListener(_focusNodeListener);
-    _audioRecorderController.addListener(() {
-      if (_audioRecorderController.value is RecordStateRecordingLocked) {
-        _hidePicker();
+    _audioRecorderController.addListener(_handleRecordStateChanged);
+    _pickerAnimationController.addStatusListener(_handlePickerAnimationStatusChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (props.controller == null) {
+      final channel = StreamChannel.of(context, listen: true).channel;
+      if (_localController?.channel != channel) {
+        unawaited(_localController?.updateDraft());
+        _localController?.dispose();
+        _localController = _createLocalController();
       }
-    });
-
-    WidgetsBinding.instance.endOfFrame.then((_) {
-      if (mounted) return _initializeState();
-    });
-  }
-
-  void _initializeState() {
-    // Call the listener once to make sure the initial state is reflected
-    // correctly in the UI.
-    _onChangedDebounced.call();
-
-    final channel = StreamChannel.of(context).channel;
-    final config = StreamChatConfiguration.of(context);
-
-    // Keeps the composer cooldown in sync with channel sends.
-    if (!_isEditing && channel.state != null) {
-      _lastSentAtSubscription = channel.currentUserLastMessageAtStream.listen(
-        (lastMessageAt) {
-          final remainingCooldown = channel.getRemainingCooldown(lastMessageAt: lastMessageAt);
-          return _effectiveController.startCooldown(remainingCooldown);
-        },
-      );
     }
 
-    // Starts listening to the draft stream for the current channel/thread.
-    if (!_isEditing && config.draftMessagesEnabled) {
-      final draftStream = switch (_effectiveController.message.parentId) {
-        final parentId? => channel.state?.threadDraftStream(parentId),
-        _ => channel.state?.draftStream,
-      };
-
-      _draftStreamSubscription = draftStream?.listen(_onDraftUpdate);
-    }
-
-    // Keeps the composer in sync with remote message changes.
-    _messageUpdatedSubscription = channel.on(EventType.messageUpdated).listen(_onMessageUpdated);
-    _messageDeletedSubscription = channel.on(EventType.messageDeleted).listen(_onMessageDeleted);
-  }
-
-  void _onMessageUpdated(Event event) {
-    final updatedMessage = event.message;
-    if (updatedMessage == null) return;
-
-    if (_effectiveController.message.quotedMessageId == updatedMessage.id) {
-      _effectiveController.quotedMessage = updatedMessage;
-    }
-
-    if (_isEditing && _effectiveController.message.id == updatedMessage.id) {
-      _effectiveController.editMessage(updatedMessage);
-    }
-  }
-
-  void _onMessageDeleted(Event event) {
-    final deletedMessageId = event.message?.id;
-    if (deletedMessageId == null) return;
-
-    if (_effectiveController.message.quotedMessageId == deletedMessageId) {
-      widget.props.onQuotedMessageCleared?.call();
-    }
-
-    if (_isEditing && _effectiveController.message.id == deletedMessageId) {
-      _effectiveController.cancelEditMessage();
-    }
-  }
-
-  // The last draft seen on the stream. Tells the "no draft yet" initial state
-  // apart from a removal, and a newly appearing draft from an update.
-  Draft? _lastDraft;
-
-  void _onDraftUpdate(Draft? draft) {
-    // Don't let draft changes clobber an in-progress edit.
-    if (_isEditing) return;
-
-    final previousDraft = _lastDraft;
-    _lastDraft = draft;
-
-    // Initial subscription with no draft on server — leave the controller
-    // alone so any pre-populated composer state (quoted message, attachments,
-    // drafted text) is preserved.
-    if (draft == null && previousDraft == null) return;
-
-    // Draft transitioned from non-null to null — removed locally or on
-    // another device; reset the composer to match.
-    if (draft == null) return _effectiveController.reset();
-
-    // Only a newly appearing draft fills the composer; later updates would
-    // overwrite what the user typed or deleted since.
-    if (previousDraft != null) return;
-
-    // Otherwise, update the controller with the draft message.
-    if (draft.message case final draftMessage) {
-      _effectiveController.message = draftMessage
-          .copyWith(
-            quotedMessage: draftMessage.quotedMessage ?? draft.quotedMessage,
-            parentId: draftMessage.parentId ?? draft.parentId,
-          )
-          .toMessage();
-    }
+    if (props.focusNode == null) _localFocusNode ??= FocusNode();
+    _effectiveFocusNode.removeListener(_handleFocusChanged);
+    _effectiveFocusNode.addListener(_handleFocusChanged);
   }
 
   @override
   void didUpdateWidget(covariant DefaultStreamMessageComposer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.props.messageComposerController == null && oldWidget.props.messageComposerController != null) {
-      _createLocalController(oldWidget.props.messageComposerController!.message);
-    } else if (widget.props.messageComposerController != null && oldWidget.props.messageComposerController == null) {
-      unregisterFromRestoration(_controller!);
-      _controller!.dispose();
-      _controller = null;
-      _initialiseEffectiveController();
-    } else if (widget.props.messageComposerController != null &&
-        oldWidget.props.messageComposerController != null &&
-        widget.props.messageComposerController != oldWidget.props.messageComposerController) {
-      // External controller instance was swapped — detach all listeners from
-      // the old instance and rebind them to the new one.
-      oldWidget.props.messageComposerController!
-        ..removeListener(_onChangedThrottled)
-        ..removeListener(_onChangedDebounced)
-        ..removeListener(_syncMessageToPicker);
-      _initialiseEffectiveController();
-    }
-
-    // Update _focusNode
-    if (widget.props.focusNode != oldWidget.props.focusNode) {
-      (oldWidget.props.focusNode ?? _focusNode)?.removeListener(_focusNodeListener);
-      (widget.props.focusNode ?? _focusNode)?.addListener(_focusNodeListener);
-    }
+    _updateController(oldWidget.props.controller, props.controller);
+    _updateFocusNode(oldWidget.props.focusNode, props.focusNode);
   }
 
   @override
-  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
-    if (_controller != null) {
-      _registerController();
+  void deactivate() {
+    unawaited(_effectiveController.updateDraft());
+    super.deactivate();
+  }
+
+  // Listens to the channel, so a change of channel replaces the controller.
+  StreamMessageComposerController _createLocalController() {
+    return StreamMessageComposerController(
+      parentId: props.parentId,
+      channel: StreamChannel.of(context, listen: true).channel,
+      config: props.config ?? StreamChatConfiguration.of(context).messageComposer,
+    );
+  }
+
+  // Disposes of the local controller when the app passes its own, and creates
+  // one when the app stops passing it.
+  void _updateController(
+    StreamMessageComposerController? old,
+    StreamMessageComposerController? current,
+  ) {
+    if ((old == null && current == null) || old == current) return;
+    if (old == null) {
+      unawaited(_localController?.updateDraft());
+      _localController?.dispose();
+      _localController = null;
+    } else if (current == null) {
+      _localController = _createLocalController();
     }
   }
 
-  @override
-  String? get restorationId => widget.props.restorationId;
+  // Disposes of the local focus node when the app passes its own, and creates
+  // one when the app stops passing it, keeping the listener on the one in use.
+  void _updateFocusNode(
+    FocusNode? old,
+    FocusNode? current,
+  ) {
+    if ((old == null && current == null) || old == current) return;
+    if (old == null) {
+      _localFocusNode?.removeListener(_handleFocusChanged);
+      _localFocusNode?.dispose();
+      _localFocusNode = null;
+    } else if (current == null) {
+      old.removeListener(_handleFocusChanged);
+      _localFocusNode = FocusNode();
+    } else {
+      old.removeListener(_handleFocusChanged);
+    }
+    _effectiveFocusNode.addListener(_handleFocusChanged);
+  }
 
-  void _focusNodeListener() {
-    if (_effectiveFocusNode.hasFocus && _isPickerVisible) {
-      _hidePicker();
+  void _handleFocusChanged() {
+    if (_effectiveFocusNode.hasFocus && _isAttachmentPickerShown) {
+      return _closeAttachmentPicker();
     }
   }
 
-  KeyEventResult _handleKeyPressed(FocusNode node, KeyEvent event) {
-    if (widget.props.sendMessageKeyPredicate(node, event)) {
-      sendMessage();
+  void _handleRecordStateChanged() {
+    if (_audioRecorderController.value is RecordStateRecordingLocked) {
+      return _closeAttachmentPicker();
+    }
+  }
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (props.sendMessageKeyPredicate(node, event)) {
+      (props.onSendPressed ?? _handleSendPressed)();
       return KeyEventResult.handled;
     }
-    if (widget.props.clearQuotedMessageKeyPredicate(node, event)) {
-      final hasQuote = _effectiveController.message.quotedMessage != null;
-      if (hasQuote && _effectiveController.text.isEmpty) {
-        _effectiveController.clearQuotedMessage();
-        widget.props.onQuotedMessageCleared?.call();
-        return KeyEventResult.handled;
-      }
-      return KeyEventResult.ignored;
-    }
-    return KeyEventResult.ignored;
+
+    if (!props.clearQuotedMessageKeyPredicate(node, event)) return KeyEventResult.ignored;
+
+    final controller = _effectiveController;
+    final value = controller.value;
+    if (value.quotedMessage == null || value.text.isNotEmpty) return KeyEventResult.ignored;
+
+    controller.clearQuote();
+    return KeyEventResult.handled;
   }
+
+  Future<void> _handleSendPressed() async {
+    final controller = _effectiveController;
+    // A blocked message says why, and the picker stays open.
+    final reason = controller.sendBlockedReason;
+    if (reason != null) return _showSendResult(SendBlocked(reason));
+
+    _closeAttachmentPicker();
+
+    if (controller.isEditingScheduled) return _saveScheduledEdit(controller);
+
+    // A channel that fails to reload keeps the message, to send again later.
+    try {
+      await _reloadChannelIfBehind();
+    } catch (error, stackTrace) {
+      return _reportError(error, stackTrace);
+    }
+
+    // Read before sending, since sending starts a new message.
+    final ranCommand = controller.value.command != null;
+    final sent = switch (controller.value.mode) {
+      EditingMode() => controller.updateMessage(),
+      _ => controller.sendMessage(),
+    };
+    _showSendResult(await sent);
+
+    if (!mounted) return;
+    _updateFocusAfterSend(ranCommand: ranCommand);
+  }
+
+  void _showSendResult(MessageComposerSendResult result) {
+    // The send goes ahead regardless; a composer that was removed shows
+    // nothing.
+    if (!mounted) return;
+    if (result case final SendSucceeded sent) {
+      return props.onMessageSent?.call(context, MessageSentDetails(result: sent));
+    }
+    if (result case SendFailed(:final error, :final stackTrace)) {
+      return _reportError(error, stackTrace);
+    }
+    // An empty message has nothing to explain.
+    if (result case SendBlocked(:final reason) when reason != .empty) {
+      return _reportError(SendBlockedError(reason));
+    }
+  }
+
+  // A channel that isn't up to date is reloaded first, so the sent message
+  // shows at the end of the list.
+  Future<void> _reloadChannelIfBehind() async {
+    final streamChannel = StreamChannel.maybeOf(context);
+    final state = streamChannel?.channel.state;
+    if (streamChannel == null || state == null || state.isUpToDate) return;
+
+    await streamChannel.reloadChannel();
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
+  void _updateFocusAfterSend({required bool ranCommand}) {
+    final keepFocus = switch (props.focusAfterSend) {
+      FocusAfterSend.keep => true,
+      FocusAfterSend.release => false,
+      _ => !ranCommand,
+    };
+
+    final focusScope = FocusScope.of(context);
+    if (keepFocus) return focusScope.requestFocus(_effectiveFocusNode);
+    focusScope.unfocus();
+  }
+
+  bool get _canSchedule {
+    final config = StreamChatConfiguration.maybeOf(context);
+    final enableScheduling = props.enableScheduling ?? config?.scheduledMessagesEnabled ?? true;
+    if (!enableScheduling) return false;
+
+    final controller = _effectiveController;
+    // Before the channel exists, the right to schedule is unknown.
+    if (controller.channel.state == null) return false;
+    return controller.capabilities.value.canScheduleMessage;
+  }
+
+  // Schedules the message for a time picked from the schedule sheet.
+  Future<void> _handleSendLongPress() async {
+    final controller = _effectiveController;
+    // A message that can't be scheduled says why before a time is picked.
+    final reason = controller.scheduleBlockedReason();
+    if (reason != null) return _reportScheduleError(SendBlockedError(reason));
+
+    final channel = controller.channel;
+    final message = controller.value.toMessage(parentId: controller.parentId);
+    final scheduledAt = await showStreamScheduleMessageSheet(
+      context: context,
+      channel: channel,
+      message: message,
+    );
+
+    if (!mounted || scheduledAt == null) return;
+
+    _closeAttachmentPicker();
+    final result = await controller.scheduleMessage(scheduledAt: scheduledAt);
+    _showScheduleResult(result);
+  }
+
+  // Saves the edit of a scheduled message, which keeps its time.
+  Future<void> _saveScheduledEdit(StreamMessageComposerController controller) async {
+    final result = await controller.updateScheduledMessage();
+    _showScheduleResult(result);
+  }
+
+  // Reports a message sent right away, as its time had passed, to
+  // onMessageSent, and one that wasn't scheduled as an error.
+  void _showScheduleResult(MessageComposerSendResult result) {
+    if (result case SendSucceeded()) {
+      if (!mounted) return;
+      return props.onMessageSent?.call(context, MessageSentDetails(result: result));
+    }
+    if (result case SendFailed()) {
+      return _reportScheduleError(result.error, result.stackTrace);
+    }
+    if (result case SendBlocked()) _reportScheduleError(SendBlockedError(result.reason));
+  }
+
+  void _toggleAttachmentPicker() {
+    if (_isAttachmentPickerOpen) return _closeAttachmentPicker();
+    _openAttachmentPicker();
+  }
+
+  void _openAttachmentPicker() {
+    if (_isAttachmentPickerOpen) return;
+    _effectiveController.dismissSuggestions();
+    _effectiveFocusNode.unfocus();
+    setState(() {
+      _pickerAnimationController.forward();
+    });
+  }
+
+  void _closeAttachmentPicker() {
+    if (!_isAttachmentPickerOpen) return;
+    setState(() {
+      _pickerAnimationController.reverse();
+    });
+  }
+
+  void _handlePickerAnimationStatusChanged(
+    AnimationStatus status,
+  ) => switch (status) {
+    .completed || .reverse => null,
+    .forward => _announceAttachmentPickerChange(isOpen: true),
+    .dismissed => () {
+      setState(() {}); // Rebuild without the picker.
+      _announceAttachmentPickerChange(isOpen: false);
+    }(),
+  };
+
+  void _announceAttachmentPickerChange({required bool isOpen}) {
+    final a11y = context.translations.accessibility;
+    StreamSemanticsAnnouncer.announce(
+      context,
+      assertiveness: .assertive,
+      switch (isOpen) {
+        true => a11y.attachmentPickerOpenedAnnouncement,
+        false => a11y.attachmentPickerClosedAnnouncement,
+      },
+    );
+  }
+
+  // With a command set, the input takes focus to type its arguments.
+  void _handleAttachmentPickerPop(bool didPop, Object? result) {
+    if (didPop) return;
+    _closeAttachmentPicker();
+    if (_effectiveController.value.command == null) return;
+    _dismissSnackbar();
+    _effectiveFocusNode.requestFocus();
+  }
+
+  List<AttachmentPickerType> _availableAttachmentPickerTypes() {
+    if (!props.enableAttachments) return const [];
+
+    final controller = _effectiveController;
+    final channel = controller.channel;
+    final channelConfig = channel.state != null ? channel.config : null;
+    final capabilities = controller.capabilities.value;
+    final canUploadFile = capabilities.canUploadFile;
+    final inThreadOrEdit = controller.parentId != null || controller.isEditing;
+    final canSendPoll = capabilities.canSendPoll && !inThreadOrEdit;
+
+    final pickerTypes = props.allowedAttachmentPickerTypes;
+    final allowedTypes = pickerTypes.where(
+      (type) => switch (type) {
+        ImagesPickerType() || VideosPickerType() || AudiosPickerType() || FilesPickerType() => canUploadFile,
+        PollPickerType() => canSendPoll,
+        CommandPickerType() => channelConfig?.commands.isNotEmpty ?? false,
+        CustomAttachmentPickerType() => true,
+      },
+    );
+
+    return allowedTypes.toList(growable: false);
+  }
+
+  Future<bool> _addAttachments(List<Attachment> attachments) async {
+    final result = await runSafely(
+      () => _effectiveController.addAttachments(attachments),
+    );
+
+    return result.fold(
+      onSuccess: (added) {
+        final rejected = added.rejected.firstOrNull;
+        if (rejected == null) return true;
+
+        _reportError(rejected.reason);
+        return false;
+      },
+      onFailure: (error, stackTrace) {
+        _reportError(error, stackTrace);
+        return false;
+      },
+    );
+  }
+
+  Future<void> _handleDragDone(DropDoneDetails details) async {
+    final attachments = <Attachment>[];
+    for (final file in details.files) {
+      attachments.add(await file.toAttachment(type: AttachmentType.file));
+    }
+
+    if (attachments.isEmpty) return;
+    await _addAttachments(attachments);
+  }
+
+  void _handleContentInserted(
+    KeyboardInsertedContent content,
+    List<AttachmentPickerType> allowedTypes,
+  ) {
+    // Commands carry no attachments.
+    if (_effectiveController.value.command != null) return;
+    if (!allowedTypes.contains(AttachmentPickerType.images)) return;
+
+    // A failed read arrives as no data or empty data.
+    final bytes = content.data;
+    if (bytes == null || bytes.isEmpty) return;
+
+    final file = AttachmentFile(
+      size: bytes.length,
+      bytes: bytes,
+      name: _insertedContentFileName(content),
+    );
+
+    final image = Attachment(type: AttachmentType.image, file: file);
+    unawaited(_addAttachments([image]));
+  }
+
+  String _insertedContentFileName(KeyboardInsertedContent content) {
+    final extension = content.mimeType.split('/').last;
+    // Resolved from a name rather than compared to content.mimeType directly,
+    // so a non-standard type such as image/jpg still matches a .jpg name.
+    final expected = 'file.$extension'.mediaType?.mimeType;
+
+    final lastSegment = Uri.tryParse(content.uri)?.pathSegments.lastOrNull;
+    if (lastSegment != null && lastSegment.mediaType?.mimeType == expected) return lastSegment;
+
+    return 'keyboard_${clock.now().millisecondsSinceEpoch}.$extension';
+  }
+
+  void _handleSuggestionSelected(Object option) {
+    if (option case StreamCommandOption(:final command)) {
+      // Closed first, because the suggestions are drawn above the snackbar.
+      _effectiveController.dismissSuggestions();
+      return _handleCommandSelected(command);
+    }
+
+    _dismissSnackbar();
+    _effectiveController.selectSuggestion(option);
+  }
+
+  void _handleCommandSelected(Command command) {
+    final reason = _effectiveController.setCommand(command);
+    if (reason != null) return _reportError(CommandBlockedError(reason));
+
+    _dismissSnackbar();
+    _closeAttachmentPicker();
+    _effectiveFocusNode.requestFocus();
+  }
+
+  Future<void> _handlePollCreated(Poll poll) async {
+    _closeAttachmentPicker();
+
+    final result = await _effectiveController.sendPoll(poll);
+
+    if (result case SendBlocked()) _reportError(SendBlockedError(result.reason));
+    if (result case SendFailed()) return _reportError(result.error, result.stackTrace);
+  }
+
+  // Reports an error from a send or from one of the composer's own actions.
+  void _reportError(Object error, [StackTrace? stackTrace]) {
+    if (props.onError case final onError?) {
+      return onError(error, stackTrace ?? StackTrace.current);
+    }
+
+    // A composer that was removed has nowhere to show the error.
+    if (!mounted) return;
+
+    final translations = context.translations;
+    final controller = _effectiveController;
+
+    final errorMessage = switch (error) {
+      CommandBlockedError(reason: .editing) => translations.commandUnavailableWhileEditingError,
+      CommandBlockedError(reason: .quoting) => translations.commandUnavailableWhileQuotingError,
+      CommandBlockedError() => translations.commandUnavailableError,
+      SendBlockedError(reason: .linksNotAllowed) => translations.linkDisabledDetails,
+      SendBlockedError(reason: .commandNotAllowed) => translations.commandUnavailableWhileQuotingError,
+      SendBlockedError(reason: .commandNotSchedulable) => translations.scheduleCommandRefusedError,
+      SendBlockedError(reason: .filesNotAllowed) => translations.attachmentUploadNotAllowedError,
+      SendBlockedError(reason: .banned || .noPermission) => translations.sendMessagePermissionError,
+      SendBlockedError(reason: .quotedMessageDeleted) => translations.scheduleQuotedMessageDeletedError,
+      SendBlockedError(reason: .slowModeActive) => translations.slowModeOnLabel(controller.cooldown.value.inSeconds),
+      AttachmentBlockedError(:final fileExtension) => translations.fileTypeNotSupportedError(fileExtension),
+      AttachmentTooLargeError(:final maxSize) => translations.fileTooLargeError(maxSize / (1024 * 1024)),
+      AttachmentLimitExceededError(:final maxCount) => translations.attachmentLimitExceedError(maxCount),
+      AttachmentUploadNotAllowedError() => translations.attachmentUploadNotAllowedError,
+      AttachmentNotAllowedWithCommandError() => translations.attachmentNotAllowedWithCommandError,
+      StreamAttachmentValidationError(:final message) => message,
+      _ => translations.genericErrorText,
+    };
+
+    return _showSnackbar(errorMessage, variant: .error);
+  }
+
+  // Reports why a message wasn't scheduled, or its scheduled edit wasn't saved.
+  void _reportScheduleError(Object error, [StackTrace? stackTrace]) {
+    if (props.onError case final onError?) {
+      return onError(error, stackTrace ?? StackTrace.current);
+    }
+
+    // A schedule blocked before sending says the same as a blocked send.
+    if (error is SendBlockedError) return _reportError(error, stackTrace);
+
+    // A composer that was removed has nowhere to show the error.
+    if (!mounted) return;
+
+    final translations = context.translations;
+    final config = _effectiveController.channel.config;
+    final maxPerChannel = config?.scheduledMessagesMaxPerChannel;
+    final maxPerUser = config?.scheduledMessagesMaxPerUser;
+
+    final errorMessage = switch (error) {
+      ScheduledMessageRefusedError(reason: .scheduledMessageIsCommand) => translations.scheduleCommandRefusedError,
+      ScheduledMessageRefusedError(reason: .scheduledMessageQuoteDeleted) =>
+        translations.scheduleQuotedMessageDeletedError,
+      ScheduledMessageRefusedError(reason: .scheduledAtTooFar) => translations.scheduleTooFarError,
+      ScheduledMessageRefusedError(reason: .scheduledLimitChannel) when maxPerChannel != null =>
+        translations.scheduleLimitReachedLabel(limit: maxPerChannel),
+      ScheduledMessageRefusedError(reason: .scheduledLimitUser) when maxPerUser != null =>
+        translations.scheduleUserLimitReachedError(limit: maxPerUser),
+      ScheduledMessageRefusedError() => translations.scheduleMessageRefusedError,
+      _ => translations.scheduleMessageError,
+    };
+
+    return _showSnackbar(errorMessage, variant: .error);
+  }
+
+  void _showSnackbar(String text, {required StreamSnackbarVariant variant}) {
+    final messenger = StreamSnackbarMessenger.maybeOf(context);
+    messenger?.show(StreamSnackbar(message: Text(text), variant: variant));
+  }
+
+  void _dismissSnackbar() => StreamSnackbarMessenger.maybeOf(context)?.hideCurrent();
 
   @override
   Widget build(BuildContext context) {
-    bool canSendOrUpdateMessage(List<ChannelCapability> capabilities) {
-      var result = capabilities.contains(ChannelCapability.sendMessage);
+    final controller = _effectiveController;
+    final effectiveSurfaceStyle = StreamMessageComposer.resolveSurfaceStyle(
+      context,
+      surfaceStyle: props.surfaceStyle,
+    );
 
-      final insideThread = _effectiveController.message.parentId != null;
-      if (insideThread) {
-        result |= capabilities.contains(ChannelCapability.sendReply);
-      }
+    // Typing doesn't rebuild this; the text field tracks the text itself.
+    final input = ListenableBuilder(
+      listenable: .merge([controller.content, controller.capabilities, controller.cooldown]),
+      builder: (context, _) {
+        final capabilities = controller.capabilities.value;
+        final allowedTypes = _availableAttachmentPickerTypes();
+        // Nothing is left to offer, for example after uploads are revoked while
+        // the picker is open.
+        if (_isAttachmentPickerOpen && allowedTypes.isEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _closeAttachmentPicker();
+          });
+        }
+        final canDropFiles = allowedTypes.contains(AttachmentPickerType.files) && controller.value.command == null;
+        return _buildMessageInput(
+          context,
+          isFloating: effectiveSurfaceStyle.isFloating,
+          allowedTypes: allowedTypes,
+          placeholder: props.placeholderBuilder(context, MessageInputPlaceholder.resolve(controller)),
+          canRecordVoice: props.enableVoiceRecording && capabilities.canUploadFile,
+          canDropFiles: canDropFiles,
+        );
+      },
+    );
 
-      if (_isEditing) {
-        result |= capabilities.contains(ChannelCapability.updateOwnMessage);
-        result |= capabilities.contains(ChannelCapability.updateAnyMessage);
-      }
+    // Inset inside, so the suggestions span the full width.
+    final messageInput = _buildAutocomplete(context, _insetContent(context, input));
 
-      return result;
-    }
-
-    final channel = StreamChannel.of(context).channel;
-    final messageInput = switch (_buildAutocompleteMessageInput(context)) {
-      final messageInput when channel.state != null => BetterStreamBuilder(
-        stream: channel.ownCapabilitiesStream.map(canSendOrUpdateMessage),
-        initialData: canSendOrUpdateMessage(channel.ownCapabilities),
-        builder: (context, enabled) {
-          // Allow the user to send messages if the user has the permission to
-          // send messages or if the user is editing a message.
-          if (enabled) return messageInput;
-
-          // Otherwise, show the no permission message.
-          return _insetContent(context, _buildNoPermissionMessage(context));
-        },
-      ),
-      final messageInput => messageInput,
-    };
-
-    final content = Material(type: .transparency, child: messageInput);
+    final gate = ListenableBuilder(
+      listenable: .merge([controller.capabilities, controller.content]),
+      child: messageInput,
+      builder: (context, messageInput) {
+        // An edit keeps the input, so it can still be canceled.
+        final capabilities = controller.capabilities.value;
+        if (capabilities.canSendMessage || controller.isEditing) return messageInput!;
+        return _insetContent(context, _buildNoPermissionMessage(context));
+      },
+    );
 
     final colorScheme = context.streamColorScheme;
-    final effectiveSurfaceStyle = _resolveSurfaceStyle(context);
+    final content = Material(type: .transparency, child: gate);
 
     final composer = switch (effectiveSurfaceStyle) {
       .regular => DecoratedBox(
@@ -925,18 +728,18 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
         child: content,
       ),
       .floating => CustomPaint(
-        painter: _FloatingComposerBackdropPainter(
+        painter: FloatingComposerBackdropPainter(
           animation: _pickerAnimation,
           restColor: colorScheme.backgroundElevation0,
           raisedColor: colorScheme.backgroundElevation1,
-          fadeExtent: _pillHeight,
+          fadeExtent: _composerHeight,
         ),
         child: content,
       ),
     };
 
     return ComposerAttachmentAnnouncer(
-      controller: _effectiveController,
+      controller: controller,
       child: AudioRecorderAnnouncer(
         controller: _audioRecorderController,
         assertiveness: Assertiveness.assertive,
@@ -951,14 +754,13 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
     final padding = MediaQuery.paddingOf(context);
     final hasBottomInset = padding.bottom > 0;
 
-    // Apple platforms rest on the bottom inset; elsewhere a margin clears it,
-    // and stands in when there is none.
+    // Apple platforms rest on the bottom inset; elsewhere a margin clears it.
     final bottomSafeAreaMargin = switch (platform) {
       .iOS || .macOS when hasBottomInset => spacing.none,
       _ => spacing.md,
     };
 
-    return switch (widget.props.enableSafeArea) {
+    return switch (props.enableSafeArea) {
       false => Center(heightFactor: 1, child: child),
       _ => StreamSafeArea.driven(
         top: false,
@@ -971,313 +773,10 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
     };
   }
 
-  Widget _buildAutocompleteMessageInput(BuildContext context) {
-    return StreamAutocomplete(
-      focusNode: _effectiveFocusNode,
-      messageComposerController: _effectiveController,
-      // Inset inside the autocomplete so its suggestions span the full width.
-      fieldViewBuilder: (context, controller, focusNode) {
-        final messageInput = _buildMessageInput(context, controller, focusNode);
-        return _insetContent(context, messageInput);
-      },
-      autocompleteTriggers: [
-        ...widget.props.customAutocompleteTriggers,
-        StreamAutocompleteTrigger(
-          trigger: _kCommandTrigger,
-          triggerOnlyAtStart: true,
-          optionsViewBuilder: (context, autocompleteQuery, messageComposerController) {
-            final query = autocompleteQuery.query;
-            return ListenableBuilder(
-              listenable: messageComposerController,
-              builder: (context, _) => StreamCommandAutocompleteOptions(
-                query: query,
-                channel: StreamChannel.of(context).channel,
-                commandValidator: _effectiveController.validateCommand,
-                onCommandSelected: (command) {
-                  StreamAutocomplete.of(context).closeSuggestions();
-                  return _onCommandSelected(command);
-                },
-              ),
-            );
-          },
-        ),
-        if (widget.props.enableMentionsOverlay)
-          StreamAutocompleteTrigger(
-            trigger: _kMentionTrigger,
-            optionsViewBuilder: (context, autocompleteQuery, messageComposerController) {
-              final query = autocompleteQuery.query;
-              return StreamMentionAutocompleteOptions(
-                query: query,
-                channel: StreamChannel.of(context).channel,
-                mentionAllAppUsers: widget.props.mentionAllAppUsers,
-                mentionItemBuilder: widget.props.mentionItemBuilder,
-                mentionsTileBuilder: widget.props.userMentionsTileBuilder,
-                onMentionChannelTap: () {
-                  // setting the mentionedChannel flag to true in the controller.
-                  _effectiveController.mentionedChannel = true;
-
-                  // accepting the autocomplete option.
-                  StreamAutocomplete.of(context).acceptAutocompleteOption(StreamMentionType.channel);
-                },
-                onMentionHereTap: () {
-                  // setting the mentionedHere flag to true in the controller.
-                  _effectiveController.mentionedHere = true;
-
-                  // accepting the autocomplete option.
-                  StreamAutocomplete.of(context).acceptAutocompleteOption(StreamMentionType.here);
-                },
-                onMentionRoleTap: (role) {
-                  // adding the mentioned role to the controller.
-                  _effectiveController.addMentionedRole(role);
-
-                  // accepting the autocomplete option.
-                  StreamAutocomplete.of(context).acceptAutocompleteOption(role.name);
-                },
-                onMentionUserGroupTap: (group) {
-                  // adding the mentioned user group to the controller.
-                  _effectiveController.addMentionedUserGroup(group);
-
-                  // accepting the autocomplete option.
-                  StreamAutocomplete.of(context).acceptAutocompleteOption(group.name);
-                },
-                onMentionUserTap: (user) {
-                  // adding the mentioned user to the controller.
-                  _effectiveController.addMentionedUser(user);
-
-                  // accepting the autocomplete option.
-                  StreamAutocomplete.of(context).acceptAutocompleteOption(user.nameOrId);
-                },
-              );
-            },
-          ),
-      ],
-    );
-  }
-
-  StreamSurfaceStyle _resolveSurfaceStyle(BuildContext context) {
-    return StreamMessageComposer.resolveSurfaceStyle(
-      context,
-      surfaceStyle: widget.props.surfaceStyle,
-    );
-  }
-
-  // Without the upload-file capability the composer offers no way to add an
-  // upload. A channel that isn't created yet allows uploads.
-  Widget _buildMessageInput(
-    BuildContext context,
-    StreamMessageComposerController controller,
-    FocusNode focusNode,
-  ) {
-    final channel = StreamChannel.of(context).channel;
-    if (channel.state == null) {
-      const capabilities = [ChannelCapability.uploadFile];
-      return _buildMessageInputContent(context, controller, focusNode, capabilities);
-    }
-
-    return BetterStreamBuilder<List<ChannelCapability>>(
-      initialData: channel.ownCapabilities,
-      stream: channel.ownCapabilitiesStream,
-      comparator: const ListEquality<ChannelCapability>().equals,
-      builder: (context, capabilities) {
-        return _buildMessageInputContent(context, controller, focusNode, capabilities);
-      },
-    );
-  }
-
-  Widget _buildMessageInputContent(
-    BuildContext context,
-    StreamMessageComposerController controller,
-    FocusNode focusNode,
-    List<ChannelCapability> capabilities,
-  ) {
-    final currentUserId = StreamChat.of(context).currentUser?.id;
-    final isFloating = _resolveSurfaceStyle(context).isFloating;
-
-    return StreamMessageValueListenableBuilder(
-      valueListenable: controller,
-      builder: (context, value, _) {
-        final canUploadFile = capabilities.contains(ChannelCapability.uploadFile);
-        final canRecordVoice = widget.props.enableVoiceRecording && canUploadFile;
-        final allowedTypes = _getAllowedAttachmentPickerTypes(capabilities);
-        final canOpenPicker = allowedTypes.isNotEmpty;
-        final canDropFiles = allowedTypes.contains(AttachmentPickerType.files);
-
-        // Extracted so the floating gradient can wrap just the pill, keeping
-        // gradient height stable when the picker (a sibling) opens.
-        final pill = DropTarget(
-          enable: canDropFiles,
-          onDragDone: (details) async {
-            final attachments = <Attachment>[];
-            for (final file in details.files) {
-              attachments.add(await file.toAttachment(type: AttachmentType.file));
-            }
-            if (attachments.isNotEmpty) _addAttachments(attachments);
-          },
-          onDragEntered: (_) {},
-          onDragExited: (_) {},
-          child: Focus(
-            skipTraversal: true,
-            onKeyEvent: _handleKeyPressed,
-            child: StreamChatMessageInput(
-              controller: controller,
-              currentUserId: currentUserId,
-              onAttachmentButtonPressed: canOpenPicker ? _onAttachmentButtonPressed : null,
-              isPickerOpen: _isPickerVisible,
-              placeholder: _buildPlaceholder(context),
-              focusNode: focusNode,
-              onSendPressed: sendMessage,
-              onSendLongPress: switch (widget.props.onSendLongPress) {
-                final onSendLongPress? => () => _sendLongPress(onSendLongPress),
-                null => null,
-              },
-              canAlsoSendToChannel: _shouldShowSendToChannelCheckbox(),
-              audioRecorderController: canRecordVoice ? _audioRecorderController : null,
-              sendVoiceRecordingAutomatically: widget.props.sendVoiceRecordingAutomatically,
-              feedback: widget.props.voiceRecordingFeedback,
-              onQuotedMessageCleared: () {
-                _effectiveController.clearQuotedMessage();
-                widget.props.onQuotedMessageCleared?.call();
-              },
-              textInputAction: widget.props.textInputAction,
-              keyboardType: widget.props.keyboardType,
-              textCapitalization: widget.props.textCapitalization,
-              autofocus: widget.props.autofocus,
-              autocorrect: widget.props.autoCorrect,
-              isFloating: isFloating,
-              contentInsertionConfiguration: ContentInsertionConfiguration(
-                onContentInserted: (content) => _onContentInserted(content, allowedTypes),
-              ),
-            ),
-          ),
-        );
-
-        return PopScope(
-          canPop: !_isPickerVisible,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _hidePicker();
-          },
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Both the pill and the picker sit on one backdrop painted behind
-              // the whole composer. Reporting the pill's height keeps that
-              // backdrop's fade confined to the pill, so the fade grows with the
-              // pill but never stretches when the picker opens or closes.
-              if (isFloating)
-                _ReportHeight(
-                  onHeightChanged: (height) => _pillHeight.value = height,
-                  child: pill,
-                )
-              else
-                pill,
-              SizeTransition(
-                sizeFactor: _pickerAnimation,
-                // ignore: deprecated_member_use, alternative is only available since Flutter 3.44
-                axisAlignment: -1,
-                child: _buildInlineAttachmentPicker(context, allowedTypes),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildInlineAttachmentPicker(
-    BuildContext context,
-    List<AttachmentPickerType> allowedTypes,
-  ) {
-    if (!_isPickerVisible) return const Empty();
-
-    // Nothing is left to offer, for example after uploads are revoked while
-    // the picker is open.
-    if (allowedTypes.isEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _hidePicker();
-      });
-      return const Empty();
-    }
-
-    final useSystemPicker = switch (CurrentPlatform.type) {
-      _ when widget.props.useSystemAttachmentPicker => true,
-      PlatformType.android || PlatformType.ios => false,
-      _ => true,
-    };
-
-    if (useSystemPicker) {
-      return systemAttachmentPickerBuilder(
-        context: context,
-        controller: _pickerController!,
-        allowedTypes: allowedTypes,
-        pollConfig: widget.props.pollConfig,
-        optionsBuilder: widget.props.attachmentPickerOptionsBuilder,
-        onError: _onPickerError,
-        onPollCreated: _onPollCreated,
-      );
-    }
-
-    return tabbedAttachmentPickerBuilder(
-      context: context,
-      controller: _pickerController!,
-      allowedTypes: allowedTypes,
-      pollConfig: widget.props.pollConfig,
-      optionsBuilder: widget.props.attachmentPickerOptionsBuilder,
-      onError: _onPickerError,
-      onPollCreated: _onPollCreated,
-      onCommandSelected: _onCommandSelected,
-      commandValidator: _effectiveController.validateCommand,
-    );
-  }
-
-  // Validates [command]: on disabled, surfaces the "unavailable" snackbar and
-  // bails. On valid, activates the command and closes the picker.
-  void _onCommandSelected(Command command) {
-    final reason = _effectiveController.validateCommand(command);
-    if (reason != null) return _showCommandUnavailableSnackbar(reason);
-
-    _dismissCommandUnavailableSnackbar();
-    _effectiveController.setCommand(command);
-
-    _hidePicker(); // Close the picker
-    _effectiveFocusNode.requestFocus();
-  }
-
-  StreamSnackbarController? _commandUnavailableSnackbarController;
-  void _showCommandUnavailableSnackbar(CommandUnavailableReason reason) {
-    final messenger = StreamSnackbarMessenger.maybeOf(context);
-    if (messenger == null) return;
-
-    final translations = context.translations;
-    final message = switch (reason) {
-      .editing => translations.commandUnavailableWhileEditingError,
-      .quotedMessage => translations.commandUnavailableWhileQuotingError,
-      .other => translations.commandUnavailableError,
-    };
-
-    _commandUnavailableSnackbarController = messenger.show(
-      StreamSnackbar(message: Text(message), variant: .error),
-    );
-  }
-
-  // Dismiss the "command unavailable" snackbar if it's currently shown.
-  //
-  // This is typically useful to prevent stale error messages from lingering after the user has
-  // taken an action that resolves the issue (e.g. selecting a different command, removing the quoted message, etc.).
-  void _dismissCommandUnavailableSnackbar() {
-    _commandUnavailableSnackbarController?.close();
-    _commandUnavailableSnackbarController = null;
-  }
-
-  bool _shouldShowSendToChannelCheckbox() {
-    if (!widget.props.canAlsoSendToChannelFromThread) return false;
-
-    final insideThread = _effectiveController.message.parentId != null;
-    return insideThread;
-  }
-
   Widget _buildNoPermissionMessage(BuildContext context) {
+    const padding = EdgeInsets.symmetric(horizontal: 24, vertical: 15);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+      padding: padding,
       child: Text(
         context.translations.sendMessagePermissionError,
         style: context.streamTextInputTheme.style?.textStyle,
@@ -1285,696 +784,129 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
     );
   }
 
-  Future<void> _onPollCreated(Poll poll) async {
-    _hidePicker();
+  Widget _buildMessageInput(
+    BuildContext context, {
+    required bool isFloating,
+    required List<AttachmentPickerType> allowedTypes,
+    required String? placeholder,
+    required bool canRecordVoice,
+    required bool canDropFiles,
+  }) {
+    final controller = _effectiveController;
+    final canAlsoSendToChannel = props.enableAlsoSendToChannel && controller.parentId != null;
 
-    final channel = StreamChannel.maybeOf(context)?.channel;
-    if (channel == null) return;
-
-    return channel.sendPoll(poll).ignore();
-  }
-
-  // Returns the list of allowed attachment picker types based on the user's
-  // capabilities, the current channel configuration and context.
-  List<AttachmentPickerType> _getAllowedAttachmentPickerTypes(
-    List<ChannelCapability> capabilities,
-  ) {
-    if (widget.props.disableAttachments) return const [];
-
-    final channel = StreamChannel.of(context).channel;
-    final channelConfig = channel.state != null ? channel.config : null;
-    final canUploadFile = capabilities.contains(ChannelCapability.uploadFile);
-
-    final pickerTypes = widget.props.allowedAttachmentPickerTypes;
-    final allowedTypes = pickerTypes.where(
-      (type) => switch (type) {
-        ImagesPickerType() || VideosPickerType() || AudiosPickerType() || FilesPickerType() => canUploadFile,
-        PollPickerType() => _canCreatePoll(capabilities, channelConfig),
-        CommandPickerType() => channelConfig?.commands.isNotEmpty ?? false,
-        CustomAttachmentPickerType() => true,
-      },
-    );
-
-    return allowedTypes.toList(growable: false);
-  }
-
-  bool _canCreatePoll(
-    List<ChannelCapability> capabilities,
-    ChannelConfig? channelConfig,
-  ) {
-    // We don't allow editing polls.
-    if (_isEditing) return false;
-    // We don't allow creating polls in threads.
-    if (_effectiveController.message.parentId != null) return false;
-
-    // Otherwise, check if the user has the permission to send polls.
-    return channelConfig?.polls == true && capabilities.contains(ChannelCapability.sendPoll);
-  }
-
-  /// Toggles the inline attachment picker visibility.
-  void _onAttachmentButtonPressed() => _isPickerVisible ? _hidePicker() : _showPicker();
-
-  void _showPicker() {
-    if (_isPickerVisible) {
-      _pickerAnimationController.forward();
-      return;
-    }
-
-    setState(() {
-      _pickerController = StreamAttachmentPickerController(
-        initialAttachments: _effectiveController.attachments,
-        initialPoll: _effectiveController.poll,
-        validator: _buildAttachmentValidator(),
-      );
-
-      _startPickerSync();
-
-      if (_effectiveFocusNode.hasFocus) {
-        _effectiveFocusNode.unfocus();
-      }
-    });
-
-    _pickerAnimationController.forward();
-    _announcePickerStateChange(isOpen: true);
-  }
-
-  void _hidePicker() {
-    if (!_isPickerVisible) return;
-
-    _stopPickerSync();
-    _pickerAnimationController.reverse().then((_) {
-      if (!mounted) return;
-      setState(_disposePickerController);
-      _announcePickerStateChange(isOpen: false);
-    });
-  }
-
-  void _announcePickerStateChange({required bool isOpen}) {
-    final a11y = context.translations.accessibility;
-
-    return StreamSemanticsAnnouncer.announce(
-      context,
-      assertiveness: .assertive,
-      switch (isOpen) {
-        true => a11y.attachmentPickerOpenedAnnouncement,
-        false => a11y.attachmentPickerClosedAnnouncement,
-      },
-    );
-  }
-
-  void _startPickerSync() {
-    _pickerController?.addListener(_syncPickerToMessage);
-    _effectiveController.addListener(_syncMessageToPicker);
-    _customResultSubscription = _pickerController?.customResults.listen(_onCustomResult);
-  }
-
-  void _stopPickerSync() {
-    _customResultSubscription?.cancel();
-    _customResultSubscription = null;
-    _pickerController?.removeListener(_syncPickerToMessage);
-    _effectiveController.removeListener(_syncMessageToPicker);
-  }
-
-  void _disposePickerController() {
-    _pickerController?.dispose();
-    _pickerController = null;
-  }
-
-  Future<void> _onCustomResult(CustomAttachmentPickerResult result) async {
-    final handled = await widget.props.onAttachmentPickerResult?.call(result) ?? false;
-    if (handled && mounted) _hidePicker();
-  }
-
-  /// Copies picker attachments into the message controller when the user
-  /// selects or removes items in the picker.
-  void _syncPickerToMessage() {
-    if (_isSyncingControllers) return;
-    _isSyncingControllers = true;
-
-    try {
-      _effectiveController.attachments = _pickerController?.value.attachments ?? [];
-    } finally {
-      _isSyncingControllers = false;
-    }
-  }
-
-  /// Removes picker selections that the user deleted from the composer preview.
-  void _syncMessageToPicker() {
-    if (_isSyncingControllers) return;
-
-    final pickerController = _pickerController;
-    if (pickerController == null) return;
-
-    final messageIds = _effectiveController.attachments.map((a) => a.id).toSet();
-    final pickerIds = pickerController.value.attachments.map((a) => a.id).toSet();
-
-    final removedIds = pickerIds.difference(messageIds);
-    final addedIds = messageIds.difference(pickerIds);
-
-    if (removedIds.isEmpty && addedIds.isEmpty) return;
-
-    final addedAttachments = addedIds
-        .map((id) => _effectiveController.value.attachments.firstWhere((a) => a.id == id))
-        .toList();
-
-    _isSyncingControllers = true;
-    try {
-      for (final id in removedIds) {
-        pickerController.removeAttachmentById(id);
-      }
-      for (final attachment in addedAttachments) {
-        pickerController.addAttachment(attachment);
-      }
-    } finally {
-      _isSyncingControllers = false;
-    }
-  }
-
-  void _onPickerError(AttachmentPickerError error) {
-    return _handleAttachmentError(error.error, error.stackTrace);
-  }
-
-  late final _onChangedThrottled = throttle(
-    () {
-      if (!mounted) return;
-
-      final channel = StreamChannel.maybeOf(context)?.channel;
-      if (channel == null) return;
-
-      final value = _effectiveController.text.trim();
-      if (value.isNotEmpty && channel.canUseTypingEvents) {
-        channel.keyStroke(_effectiveController.message.parentId).onError(
-          (error, stackTrace) {
-            widget.props.onError?.call(error!, stackTrace);
-          },
-        );
-      }
-    },
-    const Duration(milliseconds: 350),
-  );
-
-  late final _onChangedDebounced = debounce(
-    () {
-      if (!mounted) return;
-
-      final channel = StreamChannel.maybeOf(context)?.channel;
-      if (channel == null) return;
-
-      final value = _effectiveController.text.trim();
-      _checkContainsUrl(value, channel);
-    },
-    const Duration(milliseconds: 350),
-    leading: true,
-  );
-
-  String? _buildPlaceholder(BuildContext context) {
-    final state = MessageInputPlaceholder.resolve(_effectiveController);
-    return widget.props.placeholderBuilder.call(context, state);
-  }
-
-  String? _lastSearchedContainsUrlText;
-  CancelableOperation? _enrichUrlOperation;
-  final _urlRegex = RegExp(
-    r'https?://(www\.)?[-a-zA-Z0-9@:%._+~#=]{2,256}\.[a-z]{2,}\b([-a-zA-Z0-9@:%_+.~#?&//=]*)',
-    caseSensitive: false,
-  );
-
-  void _checkContainsUrl(String value, Channel channel) async {
-    // Cancel the previous operation if it's still running
-    _enrichUrlOperation?.cancel();
-
-    // If the text is same as the last time, don't do anything
-    if (_lastSearchedContainsUrlText == value) return;
-    _lastSearchedContainsUrlText = value;
-
-    // Find the first url to preview, normalizing the scheme so links like
-    // `HTTPS://` enrich the same as `https://`.
-    String? firstMatchedUrl;
-    for (final match in _urlRegex.allMatches(value)) {
-      final url = Uri.tryParse(match.group(0) ?? '')?.withScheme;
-      if (url == null) continue;
-      if (!widget.props.ogPreviewFilter.call(url, value)) continue;
-
-      firstMatchedUrl = url.toString();
-      break;
-    }
-
-    // Reset the og attachment if the text doesn't contain any url
-    if (firstMatchedUrl == null || !channel.canSendLinks) {
-      return _effectiveController.clearOGAttachment();
-    }
-
-    // If the parsed url matches the ogAttachment url, don't do anything
-    if (_effectiveController.ogAttachment?.ogScrapeUrl == firstMatchedUrl) {
-      return;
-    }
-
-    final client = StreamChat.maybeOf(context)?.client;
-    if (client == null) return;
-
-    _enrichUrlOperation =
-        CancelableOperation.fromFuture(
-          _enrichUrl(firstMatchedUrl, client),
-        ).then(
-          (result) => result.fold(
-            onSuccess: (ogAttachment) {
-              final attachment = Attachment.fromOGAttachment(ogAttachment);
-              _effectiveController.setOGAttachment(attachment);
-            },
-            onFailure: _handleEnrichUrlError,
+    final surface = DropTarget(
+      enable: canDropFiles,
+      onDragDone: _handleDragDone,
+      child: Focus(
+        skipTraversal: true,
+        onKeyEvent: _handleKeyEvent,
+        child: StreamChatMessageInput(
+          controller: controller,
+          onAttachmentButtonPressed: allowedTypes.isNotEmpty ? _toggleAttachmentPicker : null,
+          isPickerOpen: _isAttachmentPickerOpen,
+          placeholder: placeholder,
+          focusNode: _effectiveFocusNode,
+          onSendPressed: props.onSendPressed ?? _handleSendPressed,
+          onAddAttachments: _addAttachments,
+          onSendLongPress: props.onSendLongPress ?? (_canSchedule ? _handleSendLongPress : null),
+          canAlsoSendToChannel: canAlsoSendToChannel,
+          audioRecorderController: canRecordVoice ? _audioRecorderController : null,
+          sendVoiceRecordingAutomatically: props.sendVoiceRecordingAutomatically,
+          feedback: props.voiceRecordingFeedback,
+          textInputAction: props.textInputAction,
+          keyboardType: props.keyboardType,
+          textCapitalization: props.textCapitalization,
+          autofocus: props.autofocus,
+          autocorrect: props.autocorrect,
+          isFloating: isFloating,
+          contentInsertionConfiguration: ContentInsertionConfiguration(
+            onContentInserted: (content) => _handleContentInserted(content, allowedTypes),
           ),
-        );
+        ),
+      ),
+    );
+
+    return PopScope(
+      canPop: !_isAttachmentPickerShown,
+      onPopInvokedWithResult: _handleAttachmentPickerPop,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // The fade follows the composer, not the picker below it.
+          HeightReporter(
+            onHeightChanged: (height) => _composerHeight.value = height,
+            child: surface,
+          ),
+          SizeTransition(
+            sizeFactor: _pickerAnimation,
+            alignment: Alignment.topLeft,
+            child: _buildInlineAttachmentPicker(context, allowedTypes),
+          ),
+        ],
+      ),
+    );
   }
 
-  void _handleEnrichUrlError(Object error, StackTrace? stackTrace) {
-    // Reset the ogAttachment if there was an error
-    _effectiveController.clearOGAttachment();
-    widget.props.onError?.call(error, stackTrace);
-  }
-
-  final _ogAttachmentCache = <String, OGAttachmentResponse>{};
-
-  Future<Result<OGAttachmentResponse>> _enrichUrl(
-    String url,
-    StreamChatClient client,
-  ) async {
-    if (_ogAttachmentCache[url] case final cached?) return Result.success(cached);
-
-    final result = await client.enrichUrl(url);
-    return result.onSuccess((response) => _ogAttachmentCache[url] = response);
-  }
-
-  // Validates [attachments] and adds the passing ones to the message
-  // controller. When the picker is open, _syncMessageToPicker propagates
-  // the additions (with caching) to the picker controller.
-  //
-  // On batch validation failures, only the first error is surfaced — the
-  // remaining failures are dropped silently to avoid stacking error alerts.
-  // Valid attachments are still added (partial success).
-  void _addAttachments(List<Attachment> attachments) {
-    if (attachments.isEmpty) return;
-
-    final validator = _buildAttachmentValidator();
-
-    // Pre-flight count check — reject the whole batch if it would exceed
-    // the limit. Atomic semantics: either all fit or none are added.
-    final newTotal = _effectiveController.attachments.length + attachments.length;
-    if (validator.validateCount(newTotal) case final error?) {
-      return _handleAttachmentError(error);
-    }
-
-    final validationErrors = <AttachmentValidationError>[];
-    for (final attachment in attachments) {
-      if (validator.validate(attachment) case final error?) {
-        validationErrors.add(error);
-        continue;
-      }
-
-      _effectiveController.addAttachment(attachment);
-    }
-
-    if (validationErrors.firstOrNull case final error?) _handleAttachmentError(error);
-  }
-
-  // Adds an image or GIF inserted from a keyboard such as Gboard. Accepted only
-  // where the picker would accept an image, and validated the same way.
-  void _onContentInserted(
-    KeyboardInsertedContent content,
+  Widget _buildInlineAttachmentPicker(
+    BuildContext context,
     List<AttachmentPickerType> allowedTypes,
   ) {
-    // Commands carry no attachments.
-    if (_commandEnabled) return;
-    if (!allowedTypes.contains(AttachmentPickerType.images)) return;
+    if (!_isAttachmentPickerShown || allowedTypes.isEmpty) return const Empty();
 
-    // A failed read arrives as no data or empty data.
-    final bytes = content.data;
-    if (bytes == null || bytes.isEmpty) return;
-
-    final file = AttachmentFile(
-      size: bytes.length,
-      bytes: bytes,
-      name: _insertedContentFileName(content),
-    );
-
-    _addAttachments([Attachment(type: AttachmentType.image, file: file)]);
-  }
-
-  // The name must carry an extension matching the keyboard's MIME type: the
-  // attachment's MIME type, and so its upload validation, is derived from it.
-  String _insertedContentFileName(KeyboardInsertedContent content) {
-    final extension = content.mimeType.split('/').last;
-    // Resolved from a name rather than compared to content.mimeType directly,
-    // so a non-standard type such as image/jpg still matches a .jpg name.
-    final expected = 'file.$extension'.mediaType?.mimeType;
-
-    final lastSegment = Uri.tryParse(content.uri)?.pathSegments.lastOrNull;
-    if (lastSegment != null && lastSegment.mediaType?.mimeType == expected) return lastSegment;
-
-    return 'keyboard_${DateTime.now().millisecondsSinceEpoch}.$extension';
-  }
-
-  StreamAttachmentValidator _buildAttachmentValidator() {
-    final appSettings = StreamChat.of(context).client.appSettings;
-
-    return StreamAttachmentValidator(
-      fileUploadConfig: appSettings.fileUploadConfig,
-      imageUploadConfig: appSettings.imageUploadConfig,
-      maxAttachmentCount: widget.props.attachmentLimit,
-    );
-  }
-
-  void _handleAttachmentError(Object error, [StackTrace? stackTrace]) {
-    if (widget.props.onError case final onError?) {
-      return onError(error, stackTrace ?? StackTrace.current);
-    }
-
-    final translations = context.translations;
-    final message = switch (error) {
-      AttachmentBlockedError(:final fileExtension) => translations.fileTypeNotSupportedError(fileExtension),
-      AttachmentTooLargeError(:final maxSize) => translations.fileTooLargeError(maxSize / (1024 * 1024)),
-      AttachmentLimitReachedError(:final maxCount) => translations.attachmentLimitExceedError(maxCount),
-      _ => error.toString(),
+    final useSystemPicker = switch (CurrentPlatform.type) {
+      _ when props.useSystemAttachmentPicker => true,
+      PlatformType.android || PlatformType.ios => false,
+      _ => true,
     };
 
-    return _showErrorAlert(message);
-  }
-
-  /// Sends the current message
-  Future<void> sendMessage() async {
-    if (_effectiveController.isSlowModeActive) return;
-    if (!_effectiveController.canSend) return;
-
-    _hidePicker();
-
-    if (widget.props.onSendMessage case final onSendMessage?) {
-      try {
-        await onSendMessage(context, _effectiveController);
-      } catch (error, stackTrace) {
-        _reportSendError(error, stackTrace);
-      }
-      return;
-    }
-
-    final streamChannel = StreamChannel.maybeOf(context);
-    if (streamChannel == null) return;
-
-    final channel = streamChannel.channel;
-    var message = _effectiveController.value;
-
-    if (!channel.canSendLinks && _urlRegex.hasMatch(message.text ?? '')) {
-      showInfoBottomSheet(
-        context,
-        icon: Icon(
-          context.streamIcons.exclamationCircleFill,
-          color: context.streamColorScheme.accentError,
-          size: 24,
-        ),
-        title: context.translations.linkDisabledError,
-        details: context.translations.linkDisabledDetails,
-        okText: context.translations.okLabel,
+    if (useSystemPicker) {
+      return systemAttachmentPickerBuilder(
+        context: context,
+        controller: _effectiveController,
+        allowedTypes: allowedTypes,
+        optionsBuilder: props.attachmentPickerOptionsBuilder,
+        onAddAttachments: _addAttachments,
+        onPollCreated: _handlePollCreated,
+        onError: _reportError,
       );
-      return;
     }
 
-    _maybeDeleteDraftMessage(message, channel);
-    widget.props.onQuotedMessageCleared?.call();
-    final skipEnrichUrl = _effectiveController.skipEnrichUrl;
-    _effectiveController.reset();
-
-    if (widget.props.preMessageSending case final onPreMessageSending?) {
-      message = await onPreMessageSending.call(message);
-    }
-
-    // If the channel is not up to date, we should reload it before sending
-    // the message.
-    if (!channel.state!.isUpToDate) {
-      await streamChannel.reloadChannel();
-
-      // We need to wait for the frame to be rendered with the updated channel
-      // state before sending the message.
-      await WidgetsBinding.instance.endOfFrame;
-    }
-
-    await _sendOrUpdateMessage(message: message, channel: channel, skipEnrichUrl: skipEnrichUrl);
-
-    if (mounted) {
-      if (widget.props.shouldKeepFocusAfterMessage ?? !_commandEnabled) {
-        FocusScope.of(context).requestFocus(_effectiveFocusNode);
-      } else {
-        FocusScope.of(context).unfocus();
-      }
-    }
-  }
-
-  Future<void> _sendOrUpdateMessage({
-    required Message message,
-    required Channel channel,
-    required bool skipEnrichUrl,
-  }) async {
-    try {
-      // A message is considered fresh if it doesn't have a remoteCreatedAt.
-      final isFreshMessage = message.remoteCreatedAt == null;
-
-      // Note: edited messages which are bounced back with an error needs to be
-      // sent as new messages as the backend doesn't store them.
-      final resp = await switch (!isFreshMessage && !message.isBouncedWithError) {
-        true => channel.updateMessage(message, skipEnrichUrl: skipEnrichUrl),
-        false => channel.sendMessage(message, skipEnrichUrl: skipEnrichUrl),
-      };
-
-      widget.props.onMessageSent?.call(resp.message);
-    } catch (error, stackTrace) {
-      _reportSendError(error, stackTrace);
-    }
-  }
-
-  // Runs [onSendLongPress], reporting an error it throws as a send error.
-  Future<void> _sendLongPress(StreamMessageComposerCallback onSendLongPress) async {
-    try {
-      await onSendLongPress(context, _effectiveController);
-    } catch (error, stackTrace) {
-      _reportSendError(error, stackTrace);
-    }
-  }
-
-  void _reportSendError(Object error, StackTrace stackTrace) {
-    if (widget.props.onError case final onError?) {
-      return onError(error, stackTrace);
-    }
-
-    // The send button drops the send's future, so rethrowing would escape as
-    // an unhandled async error. Forward it through Flutter's error plumbing
-    // instead, so host apps (Crashlytics / Sentry / console) still see it.
-    // A refusal from the server or a failed connection is marked silent: the
-    // message is left in a failed state and retried on reconnect, so both are
-    // expected in release. A `StreamClientException` is not — that one means
-    // the SDK itself failed, and it has to stay loud.
-    FlutterError.reportError(
-      FlutterErrorDetails(
-        exception: error,
-        stack: stackTrace,
-        library: 'stream_chat_flutter',
-        context: ErrorDescription('while sending a message'),
-        silent: error is StreamApiException || error is StreamNetworkException,
-      ),
-    );
-  }
-
-  void _showErrorAlert(String description) {
-    if (!mounted) return;
-    showModalBottomSheet(
-      backgroundColor: context.streamColorScheme.backgroundElevation1,
-      barrierColor: context.streamColorScheme.backgroundScrim,
+    return tabbedAttachmentPickerBuilder(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-        ),
-      ),
-      builder: (context) => ErrorAlertSheet(
-        errorDescription: context.translations.somethingWentWrongError,
-      ),
+      controller: _effectiveController,
+      allowedTypes: allowedTypes,
+      optionsBuilder: props.attachmentPickerOptionsBuilder,
+      onAddAttachments: _addAttachments,
+      onPollCreated: _handlePollCreated,
+      onCommandSelected: _handleCommandSelected,
+      onError: _reportError,
     );
   }
 
-  void _maybeUpdateOrDeleteDraftMessage() {
-    final channel = StreamChannel.maybeOf(context)?.channel;
-    if (channel == null) return;
+  Widget _buildAutocomplete(BuildContext context, Widget child) {
+    final controller = _effectiveController;
 
-    // A channel that isn't initialized yet or was disposed can't hold a draft.
-    if (channel.state == null) return;
-
-    final message = _effectiveController.message;
-    final isMessageValid = _effectiveController.validator.call(message);
-
-    // If the message is valid, we need to create or update it as a draft
-    // message for the channel or thread.
-    if (isMessageValid) return _maybeUpdateDraftMessage(message, channel);
-
-    // Otherwise, we need to delete the draft message.
-    return _maybeDeleteDraftMessage(message, channel);
-  }
-
-  void _maybeUpdateDraftMessage(Message message, Channel channel) {
-    final draft = switch (message.parentId) {
-      final parentId? => channel.state?.threadDraft(parentId),
-      null => channel.state?.draft,
-    };
-
-    final draftMessage = message.toDraftMessage();
-
-    // If the draft message is not valid, we don't need to update it.
-    final isDraftValid = _effectiveController.validator.call(draftMessage.toMessage());
-    if (!isDraftValid) return;
-
-    // If the draft message didn't change, we don't need to update it.
-    if (draft?.message == draftMessage) return;
-
-    return channel.createDraft(draftMessage).ignore();
-  }
-
-  void _maybeDeleteDraftMessage(Message message, Channel channel) {
-    final draft = switch (message.parentId) {
-      final parentId? => channel.state?.threadDraft(parentId),
-      null => channel.state?.draft,
-    };
-
-    // If there is no draft message, we don't need to delete it.
-    if (draft == null) return;
-
-    return channel.deleteDraft(parentId: message.parentId).ignore();
-  }
-
-  @override
-  void deactivate() {
-    final config = StreamChatConfiguration.of(context);
-    if (!_isEditing && config.draftMessagesEnabled) {
-      _maybeUpdateOrDeleteDraftMessage();
-    }
-
-    super.deactivate();
+    return StreamAutocomplete(
+      focusNode: _effectiveFocusNode,
+      suggestions: controller.suggestions,
+      onSelect: _handleSuggestionSelected,
+      onTapOutside: (_) => controller.dismissSuggestions(),
+      autocompleteBuilder: props.autocompleteBuilder,
+      child: child,
+    );
   }
 
   @override
   void dispose() {
-    _pickerAnimation.dispose();
+    _audioRecorderController.removeListener(_handleRecordStateChanged);
+    _pickerAnimationController.removeStatusListener(_handlePickerAnimationStatusChanged);
     _pickerAnimationController.dispose();
-    _stopPickerSync();
-    _disposePickerController();
-    _effectiveController
-      ..removeListener(_onChangedThrottled)
-      ..removeListener(_onChangedDebounced);
     _audioRecorderController.dispose();
-    _controller?.dispose();
-    _effectiveFocusNode.removeListener(_focusNodeListener);
-    _focusNode?.dispose();
-    _onChangedDebounced.cancel();
-    _onChangedThrottled.cancel();
-    _lastSentAtSubscription?.cancel();
-    _draftStreamSubscription?.cancel();
-    _messageUpdatedSubscription?.cancel();
-    _messageDeletedSubscription?.cancel();
-    _pillHeight.dispose();
+    _effectiveFocusNode.removeListener(_handleFocusChanged);
+    _localController?.dispose();
+    _localFocusNode?.dispose();
+    _composerHeight.dispose();
     super.dispose();
-  }
-}
-
-// Paints the floating composer's whole background in a single pass: a fade from
-// transparent to the solid backdrop color across the top fadeExtent logical
-// pixels (the height of the pill), then the solid color for the remaining height
-// (the attachment picker and the safe-area zone).
-//
-// One paint rather than several abutting ones is what makes this seamless.
-// Separate fills would each be antialiased where they meet, and because they
-// composite in sequence their coverages don't sum to 1 — leaving a hairline of
-// the message list visible between them.
-//
-// fadeExtent is read at paint time rather than baked in at build time, so the
-// fade tracks the pill as it grows (attachments, a quoted message, wrapped
-// text) while staying independent of the total height. That is what keeps the
-// fade from stretching when the picker opens or closes.
-class _FloatingComposerBackdropPainter extends CustomPainter {
-  _FloatingComposerBackdropPainter({
-    required this.animation,
-    required this.restColor,
-    required this.raisedColor,
-    required this.fadeExtent,
-  }) : super(repaint: Listenable.merge([animation, fadeExtent]));
-
-  // Animation that drives the backdrop color from restColor to raisedColor as
-  // the attachment picker opens.
-  final Animation<double> animation;
-
-  // The backdrop color at rest, with the picker closed.
-  final Color restColor;
-
-  // The backdrop color with the picker fully open.
-  final Color raisedColor;
-
-  final ValueNotifier<double> fadeExtent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-
-    final color = Color.lerp(restColor, raisedColor, animation.value)!;
-
-    // The gradient runs bottom-to-top, so the solid run is measured from the
-    // bottom and the fade occupies the top `extent` pixels.
-    final extent = math.min(fadeExtent.value, size.height);
-    final solidFraction = (1 - extent / size.height).clamp(0.0, 1.0);
-
-    final rect = Offset.zero & size;
-    final gradient = streamFloatingFadeLinearGradient(
-      color: color,
-      solidFraction: solidFraction,
-      begin: Alignment.bottomCenter,
-      end: Alignment.topCenter,
-    );
-
-    canvas.drawRect(rect, Paint()..shader = gradient.createShader(rect));
-  }
-
-  @override
-  bool shouldRepaint(_FloatingComposerBackdropPainter oldDelegate) {
-    return oldDelegate.restColor != restColor ||
-        oldDelegate.raisedColor != raisedColor ||
-        oldDelegate.animation != animation ||
-        oldDelegate.fadeExtent != fadeExtent;
-  }
-}
-
-// Reports [child]'s laid-out height via [onHeightChanged] during layout.
-//
-// Used to feed the pill's height to [_FloatingComposerBackdropPainter]. The
-// callback fires inside `performLayout`, which is safe for the listener to turn
-// into a repaint: the framework flushes all layout before any painting, so the
-// backdrop sees the current height in the same frame.
-class _ReportHeight extends SingleChildRenderObjectWidget {
-  const _ReportHeight({required this.onHeightChanged, required super.child});
-
-  final ValueChanged<double> onHeightChanged;
-
-  @override
-  _RenderReportHeight createRenderObject(BuildContext context) {
-    return _RenderReportHeight(onHeightChanged: onHeightChanged);
-  }
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderReportHeight renderObject) {
-    renderObject.onHeightChanged = onHeightChanged;
-  }
-}
-
-class _RenderReportHeight extends RenderProxyBox {
-  _RenderReportHeight({required this.onHeightChanged});
-
-  ValueChanged<double> onHeightChanged;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    onHeightChanged(size.height);
   }
 }

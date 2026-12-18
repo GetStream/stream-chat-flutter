@@ -1,5 +1,8 @@
 // ignore_for_file: cascade_invocations
 
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -7,6 +10,7 @@ import 'package:record/record.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:stream_chat_flutter/src/message_input/audio_recorder/audio_recorder_controller.dart';
 import 'package:stream_chat_flutter/src/message_input/audio_recorder/audio_recorder_state.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart' show AttachmentType;
 
 import '../../fakes.dart';
 
@@ -193,6 +197,110 @@ void main() {
 
       expect(amplitudeController.hasListener, isFalse);
     });
+
+    test('stops counting the duration', () {
+      fakeAsync((async) {
+        controller.startRecord();
+        async.flushMicrotasks();
+        controller.cancelRecord();
+        async.flushMicrotasks();
+
+        expect(async.periodicTimerCount, 0);
+      });
+    });
+
+    test('reports the session as canceled', () async {
+      await controller.startRecord();
+      await controller.cancelRecord();
+
+      expect(controller.wasLastCancelled, isTrue);
+    });
+  });
+
+  group('finishRecord', () {
+    setUp(() {
+      when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
+      when(() => mockRecorder.start(config, path: any(named: 'path'))).thenAnswer((_) async {});
+      when(
+        () => mockRecorder.stop(),
+      ).thenAnswer((_) async => './test/src/message_input/audio_recorder/assets/audio.m4a');
+    });
+
+    test('returns the recording and goes back to idle', () async {
+      await controller.startRecord();
+
+      final recording = await controller.finishRecord();
+
+      expect(recording?.type, AttachmentType.voiceRecording);
+      expect(controller.value, isA<RecordStateIdle>());
+      expect(controller.wasLastCancelled, isFalse);
+    });
+
+    test('returns the stopped recording without stopping the recorder again', () async {
+      await controller.startRecord();
+      await controller.stopRecord();
+      final stopped = (controller.value as RecordStateStopped).audioRecording;
+
+      final recording = await controller.finishRecord();
+
+      expect(recording, same(stopped));
+      verify(() => mockRecorder.stop()).called(1);
+    });
+
+    test('returns null when nothing was recorded', () async {
+      expect(await controller.finishRecord(), isNull);
+    });
+
+    test('throws a StateError when the recorder returns no file', () async {
+      when(() => mockRecorder.stop()).thenAnswer((_) async => null);
+      await controller.startRecord();
+
+      await expectLater(controller.finishRecord(), throwsStateError);
+    });
+  });
+
+  test('starting twice before the first start completes starts the recorder once', () async {
+    when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
+    when(() => mockRecorder.start(config, path: any(named: 'path'))).thenAnswer((_) async {});
+
+    await Future.wait([controller.startRecord(), controller.startRecord()]);
+
+    verify(() => mockRecorder.start(config, path: any(named: 'path'))).called(1);
+  });
+
+  test('finishRecord right after startRecord waits for the start', () async {
+    when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
+    when(() => mockRecorder.start(config, path: any(named: 'path'))).thenAnswer((_) async {});
+    when(() => mockRecorder.stop()).thenAnswer((_) async => './test/src/message_input/audio_recorder/assets/audio.m4a');
+
+    unawaited(controller.startRecord());
+    final recording = await controller.finishRecord();
+
+    expect(recording, isNotNull);
+  });
+
+  test('disposing while starting cancels the recorder instead of recording', () async {
+    final started = Completer<void>();
+    when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
+    when(() => mockRecorder.start(config, path: any(named: 'path'))).thenAnswer((_) => started.future);
+    when(() => mockRecorder.cancel()).thenAnswer((_) async {});
+    final controller = StreamAudioRecorderController.raw(config: config, recorder: mockRecorder);
+
+    final starting = controller.startRecord();
+    await pumpEventQueue();
+    controller.dispose();
+    started.complete();
+    await starting;
+
+    verify(() => mockRecorder.cancel()).called(1);
+    expect(amplitudeController.hasListener, isFalse);
+  });
+
+  test('hold states with equal waveforms are equal', () {
+    final waveform = [0.1, 0.2];
+    final sameWaveform = [0.1, 0.2];
+
+    expect(RecordStateRecordingHold(waveform: waveform), RecordStateRecordingHold(waveform: sameWaveform));
   });
 
   test('finishRecord stops listening for amplitude', () async {
