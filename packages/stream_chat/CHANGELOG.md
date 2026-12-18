@@ -5,10 +5,6 @@
 - Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
 - Added `ChannelCapability.markDelivered` and `Channel.canMarkDelivered`, which say whether the current user has the capability to mark messages in the channel delivered.
 
-🔄 Changed
-
-- `Channel` no longer sends delivery requests without `Channel.canMarkDelivered`.
-
 🐞 Fixed
 
 - Fixed a deleted message reappearing in the quote of a reply sent just before the delete.
