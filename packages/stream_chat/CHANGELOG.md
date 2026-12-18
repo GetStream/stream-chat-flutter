@@ -3,6 +3,7 @@
 ✅ Added
 
 - Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
+- Added `ChannelCapability.markDelivered` and `Channel.canMarkDelivered`, which say whether the current user has the capability to mark messages in the channel delivered.
 
 🐞 Fixed
 
