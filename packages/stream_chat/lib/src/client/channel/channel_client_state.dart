@@ -265,6 +265,15 @@ class ChannelClientState {
     return _updateMessages([message], update: MessageMerging.replaceUpdate, upsert: false);
   }
 
+  /// Rolls the [message] back to [snapshot], taken before a failed request.
+  ///
+  /// Like [replaceMessage], except that a quote of the same message keeps its
+  /// current copy, which may have changed during the request.
+  @internal
+  void rollbackMessage(Message snapshot) {
+    return _updateMessages([snapshot], update: MessageMerging.rollbackUpdate, upsert: false);
+  }
+
   /// Cleans up all the stale error messages which requires no action.
   void cleanUpStaleErrorMessages() {
     final errorMessages = messages.where((message) {
@@ -976,6 +985,42 @@ class ChannelClientState {
     _updateChannelMessages(messages, update: update, upsert: upsert);
     _updatePinnedMessages(messages, update: update);
     _updateActiveLiveLocations(messages);
+    _refreshQuotesOfDeleted(messages);
+  }
+
+  // Shows each deleted message as deleted in the threads and the channel, since
+  // a reply can quote a message from another thread or from the channel.
+  void _refreshQuotesOfDeleted(Iterable<Message> messages) {
+    final deletedById = {
+      for (final it in messages)
+        if (it.isDeleted) it.id: it,
+    };
+    if (deletedById.isEmpty) return;
+
+    bool quotesDeleted(Message it) {
+      if (!deletedById.containsKey(it.quotedMessageId)) return false;
+      return it.quotedMessage?.isDeleted != true;
+    }
+
+    Message refresh(Message it) {
+      final quotedMessage = deletedById[it.quotedMessageId];
+      return it.copyWith(quotedMessage: quotedMessage);
+    }
+
+    final currentThreads = _threadsController.value;
+    Map<String, List<Message>>? updatedThreads;
+    for (final MapEntry(:key, :value) in currentThreads.entries) {
+      final updated = value.updateIf(quotesDeleted, refresh);
+      if (identical(updated, value)) continue;
+      (updatedThreads ??= {...currentThreads})[key] = updated;
+    }
+    if (updatedThreads != null) _threads = updatedThreads;
+
+    final currentMessages = this.messages;
+    final updatedMessages = currentMessages.updateIf(quotesDeleted, refresh);
+    if (identical(updatedMessages, currentMessages)) return;
+
+    _channelState = _channelState.copyWith(messages: updatedMessages);
   }
 
   void _updateThreadMessages(
