@@ -58,6 +58,64 @@ void main() {
     verifyNoMoreInteractions(client);
   });
 
+  test('searchAll sends only the query when no options are given', () async {
+    const path = '/search/all';
+
+    when(
+      () => client.post(
+        path,
+        data: {'query': 'mateo'},
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer((_) async => successResponse(path, data: <String, Object?>{}));
+
+    await generalApi.searchAll(const SearchAllQuery(text: 'mateo'));
+
+    verify(
+      () => client.post(
+        path,
+        data: {'query': 'mateo'},
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).called(1);
+    verifyNoMoreInteractions(client);
+  });
+
+  test('searchAll sends every option it is given', () async {
+    const path = '/search/all';
+    final cancelToken = CancelToken();
+
+    final data = {
+      'query': 'mateo',
+      'entities': ['users'],
+      'limit': 30,
+      'next': {'users': 'page-2'},
+      'channels_match_member_names': true,
+      'messages_include_members': true,
+    };
+
+    when(
+      () => client.post(path, data: data, cancelToken: cancelToken),
+    ).thenAnswer((_) async => successResponse(path, data: <String, Object?>{}));
+
+    await generalApi.searchAll(
+      const SearchAllQuery(
+        text: 'mateo',
+        entities: {SearchAllEntity.users},
+        limit: 30,
+        next: {SearchAllEntity.users: 'page-2'},
+        channelsMatchMemberNames: true,
+        messagesIncludeMembers: true,
+      ),
+      cancelToken: cancelToken,
+    );
+
+    verify(
+      () => client.post(path, data: data, cancelToken: cancelToken),
+    ).called(1);
+    verifyNoMoreInteractions(client);
+  });
+
   group('searchMessages', () {
     test(
       'should throw if `query` and `messageFilters` is not provided',

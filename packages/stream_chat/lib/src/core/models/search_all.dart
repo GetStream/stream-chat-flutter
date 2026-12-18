@@ -1,0 +1,125 @@
+/// @docImport '../../client/client.dart';
+/// @docImport '../api/responses.dart';
+/// @docImport 'search_all_query.dart';
+library;
+
+import 'package:equatable/equatable.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'search_all.g.dart';
+
+/// A kind of result that [StreamChatClient.searchAll] can search for.
+///
+/// See also:
+///
+///  * [SearchAllResponse], which holds one [SearchAllSection] per kind.
+extension type const SearchAllEntity(String _) implements String {
+  /// Messages whose text contains the search's words.
+  static const messages = SearchAllEntity('messages');
+
+  /// Users whose name starts with the search text.
+  static const users = SearchAllEntity('users');
+
+  /// Joined channels whose name starts with the search text.
+  static const channels = SearchAllEntity('channels');
+}
+
+/// The results of one [SearchAllEntity] in a [SearchAllResponse].
+///
+/// A section either holds [items] or, when that part of the search failed,
+/// an [error]. The other sections of the same response are unaffected.
+///
+/// See also:
+///
+///  * [StreamChatClient.searchAll], which returns a section per entity.
+///  * [SearchAllSectionError], which says why a section failed.
+final class SearchAllSection<T> extends Equatable {
+  /// Creates a new search section.
+  const SearchAllSection({
+    this.items = const [],
+    this.next,
+    this.error,
+    this.isCursorRejected = false,
+  });
+
+  /// The results, in the order the search ranked them.
+  ///
+  /// Empty when nothing matched or when [error] is set.
+  final List<T> items;
+
+  /// The cursor for the next page, or null when there are no more results.
+  ///
+  /// The next page comes from passing it in [SearchAllQuery.next] under this
+  /// section's [SearchAllEntity], with the rest of the query unchanged.
+  final String? next;
+
+  /// Why this part of the search failed, or null when it succeeded.
+  final SearchAllSectionError? error;
+
+  /// Whether the cursor passed for this section was rejected.
+  ///
+  /// When true, [items] start again from the first page.
+  final bool isCursorRejected;
+
+  @override
+  List<Object?> get props => [items, next, error, isCursorRejected];
+}
+
+/// The failure of one section in a [SearchAllResponse].
+@JsonSerializable(createToJson: false)
+final class SearchAllSectionError extends Equatable {
+  /// Creates a new search section error.
+  const SearchAllSectionError({
+    this.code = SearchAllErrorCode.internalError,
+    this.message = '',
+  });
+
+  /// Creates a new instance from [json].
+  factory SearchAllSectionError.fromJson(Map<String, dynamic> json) => _$SearchAllSectionErrorFromJson(json);
+
+  /// What went wrong, or [SearchAllErrorCode.internalError] when unknown.
+  final SearchAllErrorCode code;
+
+  /// A description of the failure, meant for logs rather than for users.
+  @JsonKey(defaultValue: '')
+  final String message;
+
+  /// Whether running the same search again can succeed.
+  ///
+  /// True for [SearchAllErrorCode.backendTimeout] and
+  /// [SearchAllErrorCode.backendUnavailable].
+  bool get isRetryable => switch (code) {
+    SearchAllErrorCode.backendTimeout || SearchAllErrorCode.backendUnavailable => true,
+    _ => false,
+  };
+
+  @override
+  List<Object?> get props => [code, message];
+}
+
+/// The reason one section of a [SearchAllResponse] failed.
+///
+/// See also:
+///
+///  * [SearchAllSectionError.code], which holds the reason.
+extension type const SearchAllErrorCode(String _) implements String {
+  /// The search took too long.
+  ///
+  /// Retrying can succeed.
+  static const backendTimeout = SearchAllErrorCode('backend_timeout');
+
+  /// The search was turned away because of load.
+  ///
+  /// Retrying can succeed.
+  static const backendUnavailable = SearchAllErrorCode('backend_unavailable');
+
+  /// This kind of result can't be searched in this app.
+  ///
+  /// For example, message search is turned off. Retrying won't help.
+  static const unsupported = SearchAllErrorCode('unsupported');
+
+  /// The search failed for any other reason.
+  ///
+  /// Retrying won't help.
+  static const internalError = SearchAllErrorCode('internal_error');
+}

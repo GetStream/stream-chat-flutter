@@ -3,6 +3,7 @@
 ✅ Added
 
 - Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
+- Added `StreamChatClient.searchAll`, which takes a `SearchAllQuery` and searches messages, users and channels together, with per-section paging and errors.
 
 ## 10.9.0
 
