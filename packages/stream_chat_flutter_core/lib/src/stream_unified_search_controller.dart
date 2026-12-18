@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:stream_chat/stream_chat.dart';
 
+import 'paged_value_notifier.dart';
 import 'search_debouncer.dart';
 
 /// Settings of a unified search, fixed for the life of its controller.
@@ -70,11 +70,11 @@ final class StreamUnifiedSearchOptions extends Equatable {
 ///
 /// See also:
 ///
-///  * [StreamUnifiedSearchController.results], which holds the current value.
+///  * [StreamUnifiedSearchController], whose value this is.
 ///  * [StreamUnifiedSearchSection], which holds the results of one kind.
 @immutable
 final class StreamUnifiedSearchValue extends Equatable {
-  /// Creates the results of a unified search.
+  /// Creates the state of a unified search.
   const StreamUnifiedSearchValue({
     this.text = '',
     this.isLoading = false,
@@ -98,13 +98,13 @@ final class StreamUnifiedSearchValue extends Equatable {
   /// A failure of one section is held by that section instead.
   final StreamChatError? error;
 
-  /// The messages that matched, each with the channel it was sent in.
+  /// The first messages that matched, each with the channel it was sent in.
   final StreamUnifiedSearchSection<GetMessageResponse>? messages;
 
-  /// The users that matched.
+  /// The first users that matched.
   final StreamUnifiedSearchSection<User>? users;
 
-  /// The channels that matched.
+  /// The first channels that matched.
   final StreamUnifiedSearchSection<ChannelState>? channels;
 
   /// The section holding the results of [entity], or null if there is none.
@@ -146,23 +146,25 @@ final class StreamUnifiedSearchValue extends Equatable {
   List<Object?> get props => [text, isLoading, error, messages, users, channels];
 }
 
-/// One kind of result in a [StreamUnifiedSearchValue], with its paging state.
+/// The first results of one [SearchAllEntity] in a [StreamUnifiedSearchValue].
+///
+/// See also:
+///
+///  * [StreamUnifiedSearchSectionController], which loads the rest.
 @immutable
 final class StreamUnifiedSearchSection<T> extends Equatable {
-  /// Creates a section of unified search results.
+  /// Creates the first results of one kind.
   const StreamUnifiedSearchSection({
     this.items = const [],
     this.next,
     this.error,
     this.isReloading = false,
-    this.isLoadingMore = false,
-    this.isLoadMoreFailed = false,
   });
 
-  /// The results loaded so far, in the order the search ranked them.
+  /// The results, in the order the search ranked them.
   final List<T> items;
 
-  /// The cursor of the next page, or null when every result is loaded.
+  /// The cursor of the next page, or null when every result is here.
   final String? next;
 
   /// Why this section failed, or null when it did not.
@@ -171,15 +173,7 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
   /// Whether this section alone is being searched again.
   final bool isReloading;
 
-  /// Whether the next page of this section is loading.
-  final bool isLoadingMore;
-
-  /// Whether the last attempt to load the next page failed.
-  ///
-  /// The results loaded before it are kept.
-  final bool isLoadMoreFailed;
-
-  /// Whether more results can be loaded.
+  /// Whether there are more results than [items].
   bool get hasMore => next != null;
 
   /// Whether this section has results or an error worth showing.
@@ -192,33 +186,16 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
     return error != null && error.code != SearchAllErrorCode.unsupported;
   }
 
-  StreamUnifiedSearchSection<T> _copyWith({
-    List<T>? items,
-    String? Function()? next,
-    SearchAllSectionError? Function()? error,
-    bool? isReloading,
-    bool? isLoadingMore,
-    bool? isLoadMoreFailed,
-  }) {
-    return StreamUnifiedSearchSection(
-      items: items ?? this.items,
-      next: next != null ? next() : this.next,
-      error: error != null ? error() : this.error,
-      isReloading: isReloading ?? this.isReloading,
-      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      isLoadMoreFailed: isLoadMoreFailed ?? this.isLoadMoreFailed,
-    );
-  }
-
   @override
-  List<Object?> get props => [items, next, error, isReloading, isLoadingMore, isLoadMoreFailed];
+  List<Object?> get props => [items, next, error, isReloading];
 }
 
 /// A controller for a unified search over messages, users and channels.
 ///
-/// The controller is the search text: changing [text] searches for it after a
-/// short pause, so a text field driven by this controller searches as the user
-/// types. The results are in [results].
+/// The search follows the text of [textFieldController], which is meant for
+/// the search field: each time the text changes, the search runs after a
+/// short pause. The first results of each section are in [value], and the
+/// rest of a section loads through a [StreamUnifiedSearchSectionController].
 ///
 /// Only the latest search counts. Changing the text abandons the search still
 /// running, and its results never replace newer ones.
@@ -226,37 +203,40 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
 /// ```dart
 /// final controller = StreamUnifiedSearchController(client: client);
 ///
-/// TextField(controller: controller);
+/// TextField(controller: controller.textFieldController);
 ///
 /// ValueListenableBuilder(
-///   valueListenable: controller.results,
-///   builder: (context, results, _) => …,
+///   valueListenable: controller,
+///   builder: (context, search, _) => …,
 /// );
 /// ```
 ///
 /// The controller belongs to whoever creates it, who is responsible for
 /// calling [dispose]. Disposing it abandons any running search and disposes
-/// [results].
+/// [textFieldController].
 ///
 /// See also:
 ///
 ///  * [StreamUnifiedSearchOptions], which shapes every search it runs.
 ///  * [StreamUnifiedSearchValue], which holds the results.
-class StreamUnifiedSearchController extends TextEditingController {
+class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchValue>
+    with DisposeAwareValueNotifier<StreamUnifiedSearchValue> {
   /// Creates a controller that searches with [client].
   ///
   /// A non-empty initial [text] is searched for as if it had just been typed.
   StreamUnifiedSearchController({
     required this.client,
     this.options = const StreamUnifiedSearchOptions(),
-    super.text,
+    String? text,
   }) : assert(options.sections.isNotEmpty, 'StreamUnifiedSearchOptions.sections must not be empty.'),
        assert(
          options.pageSize >= 1 && options.pageSize <= 30,
          'StreamUnifiedSearchOptions.pageSize must be between 1 and 30, got ${options.pageSize}.',
-       ) {
+       ),
+       _textFieldController = TextEditingController(text: text),
+       super(const StreamUnifiedSearchValue()) {
     _debouncer = SearchDebouncer(_search);
-    addListener(_onTextChanged);
+    _textFieldController.addListener(_onTextChanged);
     _onTextChanged();
   }
 
@@ -271,12 +251,23 @@ class StreamUnifiedSearchController extends TextEditingController {
   /// The settings every search of this controller runs with.
   final StreamUnifiedSearchOptions options;
 
-  /// The results of the search for the current [text].
+  /// The controller of the text that is searched for.
   ///
-  /// Marked as loading as soon as the text changes, and updated again when
-  /// the search returns or fails.
-  ValueListenable<StreamUnifiedSearchValue> get results => _results;
-  final _results = ValueNotifier(const StreamUnifiedSearchValue());
+  /// Meant for the text field the user types the search into.
+  TextEditingController get textFieldController => _textFieldController;
+  final TextEditingController _textFieldController;
+
+  /// The text that is searched for.
+  ///
+  /// Setting it replaces the text of [textFieldController] and puts the caret
+  /// after it.
+  String get text => _textFieldController.text;
+  set text(String value) {
+    _textFieldController.value = TextEditingValue(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+    );
+  }
 
   late final SearchDebouncer _debouncer;
 
@@ -307,20 +298,19 @@ class StreamUnifiedSearchController extends TextEditingController {
   /// are. Does nothing while the section is already reloading, and leaves it
   /// unchanged if the retry fails as a whole.
   Future<void> retrySection(SearchAllEntity section) async {
-    final current = _results.value.section(section);
+    final current = value.section(section);
     if (current == null || current.isReloading) return;
 
     final generation = _generation;
-    _setSectionState(section, isReloading: true);
+    _setReloading(section, isReloading: true);
 
     final response = await _runQuery(_queryFor({section}));
     if (generation != _generation) return;
 
-    if (response == null) return _setSectionState(section, isReloading: false);
-    if (response.section(section) == null) return _setSectionState(section, isReloading: false);
+    if (response == null) return _setReloading(section, isReloading: false);
+    if (response.section(section) == null) return _setReloading(section, isReloading: false);
 
-    final value = _results.value;
-    _results.value = switch (section) {
+    value = switch (section) {
       SearchAllEntity.messages => value._copyWith(messages: response.messages?.toSearchSection()),
       SearchAllEntity.users => value._copyWith(users: response.users?.toSearchSection()),
       SearchAllEntity.channels => value._copyWith(channels: response.channels?.toSearchSection()),
@@ -328,41 +318,55 @@ class StreamUnifiedSearchController extends TextEditingController {
     };
   }
 
-  /// Loads the next page of [section] and adds it after the loaded results.
+  /// Creates a controller that pages through every matching message.
   ///
-  /// Does nothing when the section has no more results or is already loading
-  /// or reloading. If the page fails, the loaded results are kept and
-  /// [StreamUnifiedSearchSection.isLoadMoreFailed] is set.
-  Future<void> loadMore(SearchAllEntity section) async {
-    final current = _results.value.section(section);
-    if (current == null || current.isLoadingMore || current.isReloading) return;
+  /// It pages through the results for the text searched when it is created,
+  /// starting from the messages already in [value], or loading them first
+  /// when the search has not returned yet. The new controller belongs to the
+  /// caller, who is responsible for disposing it.
+  StreamUnifiedSearchSectionController<GetMessageResponse> createMessagesController() {
+    return StreamUnifiedSearchSectionController._(
+      client: client,
+      section: SearchAllEntity.messages,
+      query: _queryFor({SearchAllEntity.messages}, limit: options.pageSize),
+      initial: value.messages,
+      sectionOf: (response) => response.messages,
+      keyOf: (it) => it.message.id,
+    );
+  }
 
-    final next = current.next;
-    if (next == null) return;
+  /// Creates a controller that pages through every matching user.
+  ///
+  /// It pages through the results for the text searched when it is created,
+  /// starting from the users already in [value], or loading them first
+  /// when the search has not returned yet. The new controller belongs to the
+  /// caller, who is responsible for disposing it.
+  StreamUnifiedSearchSectionController<User> createUsersController() {
+    return StreamUnifiedSearchSectionController._(
+      client: client,
+      section: SearchAllEntity.users,
+      query: _queryFor({SearchAllEntity.users}, limit: options.pageSize),
+      initial: value.users,
+      sectionOf: (response) => response.users,
+      keyOf: (it) => it.id,
+    );
+  }
 
-    final generation = _generation;
-    _setSectionState(section, isLoadingMore: true, isLoadMoreFailed: false);
-
-    final query = _queryFor({section}, limit: options.pageSize, next: {section: next});
-    final response = await _runQuery(query);
-    if (generation != _generation) return;
-
-    final failed = response == null || response.sectionError(section) != null;
-    if (failed) return _setSectionState(section, isLoadingMore: false, isLoadMoreFailed: true);
-
-    final value = _results.value;
-    _results.value = switch (section) {
-      SearchAllEntity.messages => value._copyWith(
-        messages: value.messages?.withPage(response.messages, keyOf: (it) => it.message.id),
-      ),
-      SearchAllEntity.users => value._copyWith(
-        users: value.users?.withPage(response.users, keyOf: (it) => it.id),
-      ),
-      SearchAllEntity.channels => value._copyWith(
-        channels: value.channels?.withPage(response.channels, keyOf: (it) => it.channel?.cid),
-      ),
-      _ => value,
-    };
+  /// Creates a controller that pages through every matching channel.
+  ///
+  /// It pages through the results for the text searched when it is created,
+  /// starting from the channels already in [value], or loading them first
+  /// when the search has not returned yet. The new controller belongs to the
+  /// caller, who is responsible for disposing it.
+  StreamUnifiedSearchSectionController<ChannelState> createChannelsController() {
+    return StreamUnifiedSearchSectionController._(
+      client: client,
+      section: SearchAllEntity.channels,
+      query: _queryFor({SearchAllEntity.channels}, limit: options.pageSize),
+      initial: value.channels,
+      sectionOf: (response) => response.channels,
+      keyOf: (it) => it.channel?.cid,
+    );
   }
 
   /// Finds the current user's existing direct conversation with [user].
@@ -399,11 +403,11 @@ class StreamUnifiedSearchController extends TextEditingController {
 
     if (searchedText.isEmpty) {
       _debouncer.cancel();
-      _results.value = const StreamUnifiedSearchValue();
+      value = const StreamUnifiedSearchValue();
       return;
     }
 
-    _results.value = StreamUnifiedSearchValue(text: searchedText, isLoading: true);
+    value = StreamUnifiedSearchValue(text: searchedText, isLoading: true);
     _debouncer(searchedText.length);
   }
 
@@ -419,18 +423,17 @@ class StreamUnifiedSearchController extends TextEditingController {
   Future<void> _search() async {
     final generation = _generation;
     final searchedText = _searchedText;
-    _results.value = StreamUnifiedSearchValue(text: searchedText, isLoading: true);
-
-    final query = _queryFor(options.sections.toSet());
+    value = StreamUnifiedSearchValue(text: searchedText, isLoading: true);
 
     final cancelToken = CancelToken();
     _cancelTokens.add(cancelToken);
 
     try {
+      final query = _queryFor(options.sections.toSet());
       final response = await client.searchAll(query, cancelToken: cancelToken);
       if (generation != _generation) return;
 
-      _results.value = StreamUnifiedSearchValue(
+      value = StreamUnifiedSearchValue(
         text: searchedText,
         messages: response.messages?.toSearchSection(),
         users: response.users?.toSearchSection(),
@@ -438,22 +441,17 @@ class StreamUnifiedSearchController extends TextEditingController {
       );
     } on StreamChatError catch (error) {
       if (generation != _generation) return;
-      _results.value = StreamUnifiedSearchValue(text: searchedText, error: error);
+      value = StreamUnifiedSearchValue(text: searchedText, error: error);
     } finally {
       _cancelTokens.remove(cancelToken);
     }
   }
 
-  SearchAllQuery _queryFor(
-    Set<SearchAllEntity> entities, {
-    int? limit,
-    Map<SearchAllEntity, String>? next,
-  }) {
+  SearchAllQuery _queryFor(Set<SearchAllEntity> entities, {int? limit}) {
     return SearchAllQuery(
       text: _searchedText,
       entities: entities,
       limit: limit,
-      next: next,
       channelsMatchMemberNames: options.channelsMatchMemberNames,
       messagesIncludeMembers: options.messagesIncludeMembers,
     );
@@ -473,22 +471,18 @@ class StreamUnifiedSearchController extends TextEditingController {
     }
   }
 
-  void _setSectionState(
-    SearchAllEntity section, {
-    bool? isReloading,
-    bool? isLoadingMore,
-    bool? isLoadMoreFailed,
-  }) {
+  void _setReloading(SearchAllEntity section, {required bool isReloading}) {
     StreamUnifiedSearchSection<T>? update<T>(StreamUnifiedSearchSection<T>? it) {
-      return it?._copyWith(
+      if (it == null) return null;
+      return StreamUnifiedSearchSection(
+        items: it.items,
+        next: it.next,
+        error: it.error,
         isReloading: isReloading,
-        isLoadingMore: isLoadingMore,
-        isLoadMoreFailed: isLoadMoreFailed,
       );
     }
 
-    final value = _results.value;
-    _results.value = switch (section) {
+    value = switch (section) {
       SearchAllEntity.messages => value._copyWith(messages: update(value.messages)),
       SearchAllEntity.users => value._copyWith(users: update(value.users)),
       SearchAllEntity.channels => value._copyWith(channels: update(value.channels)),
@@ -498,10 +492,150 @@ class StreamUnifiedSearchController extends TextEditingController {
 
   @override
   void dispose() {
-    removeListener(_onTextChanged);
+    _textFieldController.removeListener(_onTextChanged);
     _debouncer.cancel();
     _restart();
-    _results.dispose();
+    _textFieldController.dispose();
+    super.dispose();
+  }
+}
+
+/// A controller that pages through one kind of unified search result.
+///
+/// It starts from the first page the [StreamUnifiedSearchController] already
+/// has, so its first load fetches nothing, and loads the next page with
+/// [loadMore]. A page that fails keeps the loaded results and sets the
+/// value's error, and [retry] loads that page again.
+///
+/// The controller belongs to the caller that created it, who is responsible
+/// for calling [dispose].
+///
+/// See also:
+///
+///  * [StreamUnifiedSearchController.createMessagesController], which creates
+///    one for messages, and its siblings for users and channels.
+class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String, T> {
+  StreamUnifiedSearchSectionController._({
+    required this.client,
+    required this._section,
+    required this._query,
+    required StreamUnifiedSearchSection<T>? initial,
+    required this._sectionOf,
+    required this._keyOf,
+  }) : assert(_query.text.isNotEmpty, 'Cannot page through the results of an empty search.'),
+       _hasFirstPage = initial != null && initial.error == null,
+       super(
+         initial == null || initial.error != null
+             ? const PagedValue.loading()
+             : PagedValue(items: initial.items, nextPageKey: initial.next),
+       );
+
+  /// The client the search runs with.
+  final StreamChatClient client;
+
+  final SearchAllEntity _section;
+  final SearchAllQuery _query;
+  final SearchAllSection<T>? Function(SearchAllResponse response) _sectionOf;
+  final Object? Function(T item) _keyOf;
+
+  final _cancelTokens = <CancelToken>{};
+
+  // Whether the first page came from the search, so the first load has
+  // nothing to fetch.
+  bool _hasFirstPage;
+
+  // Bumped on refresh, so a page requested before it is dropped.
+  int _generation = 0;
+
+  /// The text whose results this controller pages through.
+  String get text => _query.text;
+
+  @override
+  Future<void> refresh({bool resetValue = true}) {
+    _hasFirstPage = false;
+    _generation += 1;
+    return super.refresh(resetValue: resetValue);
+  }
+
+  @override
+  Future<void> doInitialLoad() async {
+    if (_hasFirstPage) {
+      _hasFirstPage = false;
+      return;
+    }
+
+    final generation = _generation;
+    final cancelToken = CancelToken();
+    _cancelTokens.add(cancelToken);
+
+    try {
+      final response = await client.searchAll(_query, cancelToken: cancelToken);
+      if (generation != _generation) return;
+
+      final page = _sectionOf(response);
+      if (page == null) {
+        value = const PagedValue(items: []);
+        return;
+      }
+
+      if (page.error case final error?) {
+        value = PagedValue.error(StreamChatError(error.message));
+        return;
+      }
+
+      value = PagedValue(items: page.items, nextPageKey: page.next);
+    } on StreamChatError catch (error) {
+      if (generation != _generation) return;
+      value = PagedValue.error(error);
+    } finally {
+      _cancelTokens.remove(cancelToken);
+    }
+  }
+
+  @override
+  Future<void> loadMore(String nextPageKey) async {
+    if (value.isNotSuccess) return;
+    final previous = value.asSuccess;
+    final generation = _generation;
+
+    final cancelToken = CancelToken();
+    _cancelTokens.add(cancelToken);
+
+    try {
+      final query = _query.copyWith(next: {_section: nextPageKey});
+      final response = await client.searchAll(query, cancelToken: cancelToken);
+      if (generation != _generation) return;
+
+      final page = _sectionOf(response);
+      if (page == null) return;
+
+      if (page.error case final error?) {
+        value = previous.copyWith(error: StreamChatError(error.message));
+        return;
+      }
+
+      if (page.isCursorRejected) {
+        value = PagedValue(items: page.items, nextPageKey: page.next);
+        return;
+      }
+
+      final seen = {...previous.items.map(_keyOf)};
+      final newItems = page.items.where((it) => seen.add(_keyOf(it)));
+      value = PagedValue(items: [...previous.items, ...newItems], nextPageKey: page.next);
+    } on StreamChatError catch (error) {
+      if (generation != _generation) return;
+      value = previous.copyWith(error: error);
+    } finally {
+      _cancelTokens.remove(cancelToken);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final token in _cancelTokens) {
+      token.cancel();
+    }
+    _cancelTokens.clear();
     super.dispose();
   }
 }
@@ -523,36 +657,11 @@ extension on SearchAllResponse {
       _ => null,
     };
   }
-
-  /// Why the section holding the results of [entity] failed, or null.
-  SearchAllSectionError? sectionError(SearchAllEntity entity) => section(entity)?.error;
 }
 
 extension<T> on SearchAllSection<T> {
-  /// This section as the controller holds it, before anything is loaded on.
+  /// This section as the first results of a unified search.
   StreamUnifiedSearchSection<T> toSearchSection() {
     return StreamUnifiedSearchSection(items: items, next: next, error: error);
-  }
-}
-
-extension<T> on StreamUnifiedSearchSection<T> {
-  /// Adds the next [page] after the loaded results.
-  ///
-  /// Drops any result that is already loaded. A page whose cursor was rejected
-  /// starts the section over instead.
-  StreamUnifiedSearchSection<T> withPage(
-    SearchAllSection<T>? page, {
-    required Object? Function(T item) keyOf,
-  }) {
-    if (page == null) return _copyWith(isLoadingMore: false);
-    if (page.isCursorRejected) return page.toSearchSection();
-
-    final seen = {...items.map(keyOf)};
-    return _copyWith(
-      items: [...items, ...page.items.where((it) => seen.add(keyOf(it)))],
-      next: () => page.next,
-      isLoadingMore: false,
-      isLoadMoreFailed: false,
-    );
   }
 }

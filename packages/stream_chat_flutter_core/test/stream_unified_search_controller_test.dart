@@ -69,6 +69,19 @@ void main() {
     });
   });
 
+  test('searches for what is typed into the text field controller', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final queries = stubSearch(client, (_, _) async => response());
+      final controller = buildController(client);
+
+      controller.textFieldController.text = 'mateo';
+      async.elapse(const Duration(milliseconds: 300));
+
+      expect(queries.single.text, 'mateo');
+    });
+  });
+
   test('waits 500 ms before searching for a text of two characters', () {
     fakeAsync((async) {
       final client = MockClient();
@@ -119,7 +132,7 @@ void main() {
 
       controller.text = 'mateo';
 
-      expect(controller.results.value, const StreamUnifiedSearchValue(text: 'mateo', isLoading: true));
+      expect(controller.value, const StreamUnifiedSearchValue(text: 'mateo', isLoading: true));
     });
   });
 
@@ -137,7 +150,7 @@ void main() {
       async.elapse(const Duration(milliseconds: 300));
 
       expect(
-        controller.results.value.users,
+        controller.value.users,
         StreamUnifiedSearchSection(
           items: [User(id: 'mateo')],
           next: 'page-2',
@@ -196,7 +209,7 @@ void main() {
       controller.text = 'mateo';
       controller.text = '';
 
-      expect(controller.results.value, const StreamUnifiedSearchValue());
+      expect(controller.value, const StreamUnifiedSearchValue());
     });
   });
 
@@ -257,7 +270,7 @@ void main() {
       );
       async.flushMicrotasks();
 
-      expect(controller.results.value.users?.items.single.id, 'matthew');
+      expect(controller.value.users?.items.single.id, 'matthew');
     });
   });
 
@@ -271,7 +284,7 @@ void main() {
       controller.text = 'mateo';
       async.elapse(const Duration(milliseconds: 300));
 
-      expect(controller.results.value, StreamUnifiedSearchValue(text: 'mateo', error: error));
+      expect(controller.value, StreamUnifiedSearchValue(text: 'mateo', error: error));
     });
   });
 
@@ -334,7 +347,7 @@ void main() {
       unawaited(controller.retrySection(SearchAllEntity.users));
       async.flushMicrotasks();
 
-      expect(controller.results.value.users?.items.single.id, 'mateo');
+      expect(controller.value.users?.items.single.id, 'mateo');
     });
   });
 
@@ -363,209 +376,7 @@ void main() {
       unawaited(controller.retrySection(SearchAllEntity.users));
       async.flushMicrotasks();
 
-      expect(controller.results.value.channels?.items, hasLength(1));
-    });
-  });
-
-  test('loadMore asks for the next page of that section alone', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      final queries = stubSearch(client, (_, _) async {
-        return response(
-          users: SearchAllSection(
-            items: [User(id: 'mateo')],
-            next: 'page-2',
-          ),
-        );
-      });
-      final controller = buildController(
-        client,
-        options: const StreamUnifiedSearchOptions(
-          sections: [SearchAllEntity.users],
-          pageSize: 20,
-        ),
-      );
-
-      controller.text = 'mateo';
-      async.elapse(const Duration(milliseconds: 300));
-      unawaited(controller.loadMore(SearchAllEntity.users));
-      async.flushMicrotasks();
-
-      expect(queries.last.entities, {SearchAllEntity.users});
-      expect(queries.last.limit, 20);
-      expect(queries.last.next, {SearchAllEntity.users: 'page-2'});
-    });
-  });
-
-  test('loadMore adds the next page after the loaded results', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      stubSearch(client, (query, _) async {
-        if (query.next != null) {
-          return response(
-            users: SearchAllSection(
-              items: [
-                User(id: 'mateo'),
-                User(id: 'matthew'),
-              ],
-            ),
-          );
-        }
-        return response(
-          users: SearchAllSection(
-            items: [User(id: 'mateo')],
-            next: 'page-2',
-          ),
-        );
-      });
-      final controller = buildController(client);
-
-      controller.text = 'mateo';
-      async.elapse(const Duration(milliseconds: 300));
-      unawaited(controller.loadMore(SearchAllEntity.users));
-      async.flushMicrotasks();
-
-      expect(controller.results.value.users?.items.map((it) => it.id), ['mateo', 'matthew']);
-    });
-  });
-
-  test('loadMore drops results that are already loaded', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      stubSearch(client, (query, _) async {
-        if (query.next != null) {
-          return response(
-            users: SearchAllSection(
-              items: [
-                User(id: 'mateo'),
-                User(id: 'matthew'),
-              ],
-            ),
-          );
-        }
-        return response(
-          users: SearchAllSection(
-            items: [User(id: 'mateo')],
-            next: 'page-2',
-          ),
-        );
-      });
-      final controller = buildController(client);
-
-      controller.text = 'mateo';
-      async.elapse(const Duration(milliseconds: 300));
-      unawaited(controller.loadMore(SearchAllEntity.users));
-      async.flushMicrotasks();
-
-      expect(controller.results.value.users?.items.map((it) => it.id), ['mateo', 'matthew']);
-    });
-  });
-
-  test('loadMore has no more results after the last page', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      stubSearch(client, (query, _) async {
-        if (query.next != null) {
-          return response(
-            users: SearchAllSection(
-              items: [
-                User(id: 'mateo'),
-                User(id: 'matthew'),
-              ],
-            ),
-          );
-        }
-        return response(
-          users: SearchAllSection(
-            items: [User(id: 'mateo')],
-            next: 'page-2',
-          ),
-        );
-      });
-      final controller = buildController(client);
-
-      controller.text = 'mateo';
-      async.elapse(const Duration(milliseconds: 300));
-      unawaited(controller.loadMore(SearchAllEntity.users));
-      async.flushMicrotasks();
-
-      expect(controller.results.value.users?.hasMore, isFalse);
-    });
-  });
-
-  test('loadMore keeps the loaded results when the next page fails', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      stubSearch(client, (query, _) async {
-        if (query.next != null) throw StreamChatNetworkError(ChatErrorCode.internalSystemError);
-        return response(
-          users: SearchAllSection(
-            items: [User(id: 'mateo')],
-            next: 'page-2',
-          ),
-        );
-      });
-      final controller = buildController(client);
-
-      controller.text = 'mateo';
-      async.elapse(const Duration(milliseconds: 300));
-      unawaited(controller.loadMore(SearchAllEntity.users));
-      async.flushMicrotasks();
-
-      expect(
-        controller.results.value.users,
-        StreamUnifiedSearchSection(
-          items: [User(id: 'mateo')],
-          next: 'page-2',
-          isLoadMoreFailed: true,
-        ),
-      );
-    });
-  });
-
-  test('loadMore starts the section over when its cursor was rejected', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      stubSearch(client, (query, _) async {
-        if (query.next != null) {
-          return response(
-            users: SearchAllSection(items: [User(id: 'matthew')], isCursorRejected: true),
-          );
-        }
-        return response(
-          users: SearchAllSection(
-            items: [User(id: 'mateo')],
-            next: 'page-2',
-          ),
-        );
-      });
-      final controller = buildController(client);
-
-      controller.text = 'mateo';
-      async.elapse(const Duration(milliseconds: 300));
-      unawaited(controller.loadMore(SearchAllEntity.users));
-      async.flushMicrotasks();
-
-      expect(controller.results.value.users?.items.map((it) => it.id), ['matthew']);
-    });
-  });
-
-  test('loadMore does nothing for a section without more results', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      final queries = stubSearch(client, (_, _) async {
-        return response(
-          users: SearchAllSection(items: [User(id: 'mateo')]),
-        );
-      });
-      final controller = buildController(client);
-
-      controller.text = 'mateo';
-      async.elapse(const Duration(milliseconds: 300));
-      unawaited(controller.loadMore(SearchAllEntity.users));
-      async.flushMicrotasks();
-
-      expect(queries, hasLength(1));
+      expect(controller.value.channels?.items, hasLength(1));
     });
   });
 
@@ -616,33 +427,7 @@ void main() {
       unawaited(controller.retrySection(SearchAllEntity.users));
       async.flushMicrotasks();
 
-      expect(controller.results.value.users, const StreamUnifiedSearchSection<User>(error: timeout));
-    });
-  });
-
-  test('loadMore does nothing while the next page is already loading', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      final queries = stubSearch(client, (query, _) {
-        if (query.next != null) return Completer<SearchAllResponse>().future;
-        return Future.value(
-          response(
-            users: SearchAllSection(
-              items: [User(id: 'mateo')],
-              next: 'page-2',
-            ),
-          ),
-        );
-      });
-      final controller = buildController(client);
-
-      controller.text = 'mateo';
-      async.elapse(const Duration(milliseconds: 300));
-      unawaited(controller.loadMore(SearchAllEntity.users));
-      unawaited(controller.loadMore(SearchAllEntity.users));
-      async.flushMicrotasks();
-
-      expect(queries, hasLength(2));
+      expect(controller.value.users, const StreamUnifiedSearchSection<User>(error: timeout));
     });
   });
 

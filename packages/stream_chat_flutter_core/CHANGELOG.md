@@ -2,7 +2,7 @@
 
 ✅ Added
 
-- Added `StreamUnifiedSearchController`, a text controller that searches messages, users and channels as its text changes, with per-section paging and retries.
+- Added `StreamUnifiedSearchController`, which searches messages, users and channels as its text field changes, and `StreamUnifiedSearchSectionController` to page through one kind of result.
 
 ## 10.9.0
 
