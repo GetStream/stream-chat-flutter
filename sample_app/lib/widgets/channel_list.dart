@@ -110,10 +110,10 @@ class _ChannelList extends State<ChannelList> {
             SliverSafeArea(
               bottom: false,
               sliver: SliverToBoxAdapter(
-                child: SearchTextField(
-                  controller: _controller,
-                  hintText: 'Search',
-                ),
+                child: switch (context.sampleAppConfig) {
+                  final config when config.enableUnifiedSearch => _UnifiedSearchBar(config: config),
+                  _ => SearchTextField(controller: _controller, hintText: 'Search'),
+                },
               ),
             ),
           ],
@@ -133,6 +133,53 @@ class _ChannelList extends State<ChannelList> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// Opens a unified search of messages, people and channels.
+class _UnifiedSearchBar extends StatelessWidget {
+  const _UnifiedSearchBar({required this.config});
+
+  final SampleAppConfigData config;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.streamSpacing;
+    final sections = [
+      if (config.unifiedSearchPeople) SearchAllEntity.users,
+      SearchAllEntity.channels,
+      SearchAllEntity.messages,
+    ];
+
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(spacing.md, spacing.xs, spacing.md, spacing.xs),
+      child: StreamUnifiedSearchAnchor.bar(
+        options: StreamUnifiedSearchOptions(
+          sections: sections,
+          channelsMatchMemberNames: config.unifiedSearchMemberNames,
+        ),
+        onChannelTap: (context, details) => GoRouter.of(context).pushNamed(
+          Routes.CHANNEL_PAGE.name,
+          pathParameters: Routes.CHANNEL_PAGE.params(details.channel),
+        ),
+        onMessageTap: (context, details) => GoRouter.of(context).pushNamed(
+          Routes.CHANNEL_PAGE.name,
+          pathParameters: Routes.CHANNEL_PAGE.params(details.channel),
+          queryParameters: {'mid': details.message.id},
+        ),
+        onStartChat: (context, details) async {
+          final client = StreamChat.of(context).client;
+          final members = [client.state.currentUser!.id, details.user.id];
+          final channel = client.channel('messaging', extraData: {'members': members});
+          await channel.watch();
+          if (!context.mounted) return;
+          GoRouter.of(context).pushNamed(
+            Routes.CHANNEL_PAGE.name,
+            pathParameters: Routes.CHANNEL_PAGE.params(channel),
+          );
+        },
       ),
     );
   }
