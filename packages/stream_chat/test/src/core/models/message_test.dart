@@ -1136,6 +1136,20 @@ void main() {
       expect(merged.quotedMessage?.text, 'Translated');
     });
 
+    test('takes the incoming quote when the local message has none', () {
+      final quoted = createTestMessage(id: 'quoted-1', text: 'Original');
+      final localReply = createTestMessage(id: 'reply-1', quotedMessageId: quoted.id);
+      final serverReply = createTestMessage(
+        id: 'reply-1',
+        quotedMessageId: quoted.id,
+        quotedMessage: quoted,
+      );
+
+      final merged = localReply.updateWith(serverReply);
+
+      expect(merged.quotedMessage?.text, 'Original');
+    });
+
     test(
       'when the user changes which message is being quoted, the server '
       'payload wins without recursive merging into the previous quote',

@@ -671,8 +671,19 @@ class Message extends Equatable implements ComparableFieldProvider {
     final preservedDeletedForMe = other.deletedForMe ?? deletedForMe;
     final shouldPromoteDeletedForMe = preservedDeletedForMe == true && other.deletedForMe != true;
 
-    // When the local quote last changed: a delete leaves `updatedAt` as it was.
-    final changedAt = quotedMessage?.deletedAt ?? quotedMessage?.updatedAt;
+    // Merges the nested quote so its enrichment survives a stripped payload.
+    Message? mergeQuotedMessage() {
+      final incoming = other.quotedMessage;
+      final local = quotedMessage;
+      if (incoming == null) return local;
+      if (local == null || local.id != incoming.id) return incoming;
+
+      // A delete leaves `updatedAt` as it was, so `deletedAt` is the later change.
+      final localChangedAt = local.deletedAt ?? local.updatedAt;
+      if (localChangedAt.isAfter(incoming.updatedAt)) return local;
+
+      return local.updateWith(incoming);
+    }
 
     return other.copyWith(
       // Local-only timestamps — the server cannot know about these,
@@ -690,18 +701,7 @@ class Message extends Equatable implements ComparableFieldProvider {
       ownReactions: other.ownReactions ?? ownReactions,
       markGroups: other.markGroups ?? markGroups,
       ownMarks: other.ownMarks ?? ownMarks,
-      // Merge the nested quote so its enrichment survives a stripped payload,
-      // unless the local copy changed later.
-      quotedMessage: switch ((other.quotedMessage, quotedMessage)) {
-        // Same target, but the local copy changed later (e.g. was deleted).
-        (final incoming?, final local?) when incoming.id == local.id && changedAt!.isAfter(incoming.updatedAt) => local,
-        // Same target — merge to preserve local enrichment.
-        (final incoming?, final local?) when incoming.id == local.id => local.updateWith(incoming),
-        // Different target — trust the new payload.
-        (final incoming?, _) => incoming,
-        // Server omitted the nested quote — keep the locally-known copy.
-        (_, final local) => local,
-      },
+      quotedMessage: mergeQuotedMessage(),
     );
   }
 
