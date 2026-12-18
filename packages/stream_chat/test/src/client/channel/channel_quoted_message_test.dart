@@ -6,32 +6,36 @@ import '../../fakes.dart';
 import '../../mocks.dart';
 
 void main() {
-  test('a reply the server built before its quoted message was deleted keeps the deleted quote', () {
-    final state = _channel().state!;
-    final sentAt = DateTime.utc(2026, 12, 18, 12, 13);
-    final quoted = Message(id: 'quoted', text: 'Test message', createdAt: sentAt);
-    final reply = Message(
-      id: 'reply',
-      text: 'Alright',
-      quotedMessageId: quoted.id,
-      quotedMessage: quoted,
-      createdAt: sentAt.add(const Duration(seconds: 1)),
-      state: MessageState.sending,
-    );
-    state
-      ..addNewMessage(quoted)
-      ..addNewMessage(reply)
-      ..updateMessage(
-        quoted.copyWith(
-          type: MessageType.deleted,
-          deletedAt: sentAt.add(const Duration(seconds: 2)),
-        ),
-      )
-      ..updateMessage(reply.copyWith(state: MessageState.sent));
+  test(
+    'a reply the server built before its quoted message was deleted '
+    'keeps the deleted quote',
+    () {
+      final state = _channel().state!;
+      final sentAt = DateTime.utc(2026, 12, 18, 12, 13);
+      final quoted = Message(id: 'quoted', text: 'Test message', createdAt: sentAt);
+      final reply = Message(
+        id: 'reply',
+        text: 'Alright',
+        quotedMessageId: quoted.id,
+        quotedMessage: quoted,
+        createdAt: sentAt.add(const Duration(seconds: 1)),
+        state: MessageState.sending,
+      );
+      state
+        ..addNewMessage(quoted)
+        ..addNewMessage(reply)
+        ..updateMessage(
+          quoted.copyWith(
+            type: MessageType.deleted,
+            deletedAt: sentAt.add(const Duration(seconds: 2)),
+          ),
+        )
+        ..updateMessage(reply.copyWith(state: MessageState.sent));
 
-    final quote = state.messages.firstWhere((it) => it.id == reply.id).quotedMessage;
-    expect(quote?.isDeleted, isTrue);
-  });
+      final quote = state.messages.firstWhere((it) => it.id == reply.id).quotedMessage;
+      expect(quote?.isDeleted, isTrue);
+    },
+  );
 }
 
 Channel _channel() {

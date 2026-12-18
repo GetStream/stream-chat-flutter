@@ -657,9 +657,9 @@ class Message extends Equatable implements ComparableFieldProvider {
   /// [sharedLocation], and the nested [quotedMessage] fall back to the
   /// local value when [other] omits them.
   ///
-  /// The nested [quotedMessage] is reconciled recursively, unless the local
-  /// copy was updated or deleted after the incoming one, in which case the
-  /// local copy is kept.
+  /// A [quotedMessage] pointing at the same message on both sides is
+  /// reconciled recursively, unless the local copy changed or was deleted
+  /// later, in which case it is kept as is.
   ///
   /// If [other] is `null`, returns this message unchanged.
   Message updateWith(Message? other) {
@@ -671,14 +671,13 @@ class Message extends Equatable implements ComparableFieldProvider {
     final preservedDeletedForMe = other.deletedForMe ?? deletedForMe;
     final shouldPromoteDeletedForMe = preservedDeletedForMe == true && other.deletedForMe != true;
 
-    // Merges the nested quote so its enrichment survives a stripped payload.
     Message? mergeQuotedMessage() {
       final incoming = other.quotedMessage;
       final local = quotedMessage;
       if (incoming == null) return local;
       if (local == null || local.id != incoming.id) return incoming;
 
-      // A delete leaves `updatedAt` as it was, so `deletedAt` is the later change.
+      // A delete keeps `updatedAt`, so `deletedAt` marks the later change.
       final localChangedAt = local.deletedAt ?? local.updatedAt;
       if (localChangedAt.isAfter(incoming.updatedAt)) return local;
 
