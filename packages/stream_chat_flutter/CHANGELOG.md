@@ -3,6 +3,7 @@
 ✅ Added
 
 - Added a snackbar when Edit or Delete is tapped on an own message after the channel's edit or delete window, instead of starting it.
+- Added `StreamUnifiedSearchView` and `StreamUnifiedSearchAnchor`, a screen that searches messages, channels and, optionally, people at once.
 
 ## 10.9.0
 
