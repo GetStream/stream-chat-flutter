@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use_from_same_package
 
+import 'package:clock/clock.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
@@ -395,6 +396,161 @@ void main() {
         client.isLocalUnreadCountEnabled = true;
         final channel = channelWithReadEvents(available: false);
         expect(channel.usesLocalUnreadCount, true);
+      });
+    });
+
+    group('message edit and delete windows', () {
+      final now = DateTime.utc(2026, 12, 16, 12);
+      const window = Duration(minutes: 15);
+
+      Channel channelWith({
+        Duration editWindow = window,
+        Duration deleteWindow = window,
+        List<ChannelCapability> ownCapabilities = const [],
+      }) {
+        final channelState = ChannelState(
+          channel: ChannelModel(
+            id: channelId,
+            type: channelType,
+            config: ChannelConfig(
+              messageEditWindow: editWindow,
+              messageDeleteWindow: deleteWindow,
+            ),
+            ownCapabilities: ownCapabilities,
+          ),
+        );
+
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        return channel;
+      }
+
+      Message ownMessage({required Duration age}) {
+        return Message(
+          id: 'message-id',
+          user: client.state.currentUser,
+          createdAt: now.subtract(age),
+        );
+      }
+
+      bool editExpired(Channel channel, Message message) {
+        return withClock(Clock.fixed(now), () {
+          return channel.isMessageEditWindowExpired(message);
+        });
+      }
+
+      bool deleteExpired(Channel channel, Message message) {
+        return withClock(Clock.fixed(now), () {
+          return channel.isMessageDeleteWindowExpired(message);
+        });
+      }
+
+      test('never expire under the default channel config', () {
+        final channelState = ChannelState(
+          channel: ChannelModel(id: channelId, type: channelType),
+        );
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        final message = ownMessage(age: const Duration(days: 1));
+
+        expect(editExpired(channel, message), isFalse);
+        expect(deleteExpired(channel, message), isFalse);
+      });
+
+      test('expire once an own message is older than the window', () {
+        final channel = channelWith();
+        final message = ownMessage(age: window + const Duration(seconds: 1));
+
+        expect(editExpired(channel, message), isTrue);
+        expect(deleteExpired(channel, message), isTrue);
+      });
+
+      test('have not expired while the message is exactly as old as the window', () {
+        final channel = channelWith();
+        final message = ownMessage(age: window);
+
+        expect(editExpired(channel, message), isFalse);
+        expect(deleteExpired(channel, message), isFalse);
+      });
+
+      test('check edit and delete against their own windows', () {
+        final channel = channelWith(
+          editWindow: const Duration(minutes: 1),
+          deleteWindow: const Duration(hours: 1),
+        );
+        final message = ownMessage(age: const Duration(minutes: 30));
+
+        expect(editExpired(channel, message), isTrue);
+        expect(deleteExpired(channel, message), isFalse);
+      });
+
+      test('never expire without a window', () {
+        final channel = channelWith(
+          editWindow: Duration.zero,
+          deleteWindow: Duration.zero,
+        );
+        final message = ownMessage(age: const Duration(days: 365));
+
+        expect(editExpired(channel, message), isFalse);
+        expect(deleteExpired(channel, message), isFalse);
+      });
+
+      test('do not limit editing for a user who can update any message', () {
+        final channel = channelWith(
+          ownCapabilities: [ChannelCapability.updateAnyMessage],
+        );
+        final message = ownMessage(age: const Duration(days: 1));
+
+        expect(editExpired(channel, message), isFalse);
+        expect(deleteExpired(channel, message), isTrue);
+      });
+
+      test('do not limit deleting for a user who can delete any message', () {
+        final channel = channelWith(
+          ownCapabilities: [ChannelCapability.deleteAnyMessage],
+        );
+        final message = ownMessage(age: const Duration(days: 1));
+
+        expect(deleteExpired(channel, message), isFalse);
+        expect(editExpired(channel, message), isTrue);
+      });
+
+      test("do not apply to another user's message", () {
+        final channel = channelWith();
+        final message = ownMessage(age: const Duration(days: 1)).copyWith(
+          user: User(id: 'other-user-id'),
+        );
+
+        expect(editExpired(channel, message), isFalse);
+        expect(deleteExpired(channel, message), isFalse);
+      });
+
+      test('do not apply to a message that was never sent', () {
+        final channel = channelWith();
+        final message = Message(
+          id: 'message-id',
+          user: client.state.currentUser,
+          localCreatedAt: now.subtract(const Duration(days: 1)),
+        );
+
+        expect(editExpired(channel, message), isFalse);
+        expect(deleteExpired(channel, message), isFalse);
+      });
+
+      test('do not apply to a bounced message', () {
+        final channel = channelWith();
+        final message = ownMessage(age: const Duration(days: 1)).copyWith(
+          type: MessageType.error,
+          moderation: const Moderation(
+            action: ModerationAction.bounce,
+            originalText: 'Hello there',
+          ),
+        );
+
+        expect(editExpired(channel, message), isFalse);
+        expect(deleteExpired(channel, message), isFalse);
       });
     });
   });

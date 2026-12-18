@@ -239,6 +239,12 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String get deleteMessageQuestion => '이 메시지를 완전히 삭제하시겠습니까?';
 
   @override
+  String get editMessageWindowExpiredText => '이 메시지는 더 이상 편집할 수 없습니다';
+
+  @override
+  String get deleteMessageWindowExpiredText => '이 메시지는 더 이상 삭제할 수 없습니다';
+
+  @override
   String get operationCouldNotBeCompletedText => '작업을 완료할 수 없습니다.';
 
   @override

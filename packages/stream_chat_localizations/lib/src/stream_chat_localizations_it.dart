@@ -251,6 +251,12 @@ Il file è troppo grande per essere caricato. Il limite è di $limitInMB MB.''';
   String get deleteMessageQuestion => 'Sei sicuro di voler definitivamente cancellare questo messaggio?';
 
   @override
+  String get editMessageWindowExpiredText => 'Non puoi più modificare questo messaggio';
+
+  @override
+  String get deleteMessageWindowExpiredText => 'Non puoi più cancellare questo messaggio';
+
+  @override
   String get operationCouldNotBeCompletedText => 'Non è stato possibile completare questa operazione.';
 
   @override

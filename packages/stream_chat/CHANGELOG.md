@@ -1,3 +1,9 @@
+## Upcoming
+
+✅ Added
+
+- Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
+
 ## 10.9.0
 
 ✅ Added

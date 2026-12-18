@@ -238,6 +238,12 @@ class StreamChatLocalizationsJa extends GlobalStreamChatLocalizations {
   String get deleteMessageQuestion => 'このメッセージを完全に削除してもよろしいですか？';
 
   @override
+  String get editMessageWindowExpiredText => 'このメッセージはもう編集できません';
+
+  @override
+  String get deleteMessageWindowExpiredText => 'このメッセージはもう削除できません';
+
+  @override
   String get operationCouldNotBeCompletedText => '操作を完了できませんでした。';
 
   @override

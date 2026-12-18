@@ -1,3 +1,9 @@
+## Upcoming
+
+✅ Added
+
+- Added a snackbar when Edit or Delete is tapped on an own message after the channel's edit or delete window, instead of starting it.
+
 ## 10.9.0
 
 ✅ Added

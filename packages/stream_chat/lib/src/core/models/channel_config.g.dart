@@ -49,6 +49,16 @@ ChannelConfig _$ChannelConfigFromJson(Map<String, dynamic> json) => ChannelConfi
     json['scheduled_messages_max_lead_time_seconds'],
     const DurationInSecondsConverter().fromJson,
   ),
+  messageEditWindow: json['message_edit_window'] == null
+      ? Duration.zero
+      : const DurationInSecondsConverter().fromJson(
+          json['message_edit_window'] as num,
+        ),
+  messageDeleteWindow: json['message_delete_window'] == null
+      ? Duration.zero
+      : const DurationInSecondsConverter().fromJson(
+          json['message_delete_window'] as num,
+        ),
 );
 
 Map<String, dynamic> _$ChannelConfigToJson(ChannelConfig instance) => <String, dynamic>{
@@ -87,6 +97,12 @@ Map<String, dynamic> _$ChannelConfigToJson(ChannelConfig instance) => <String, d
   'scheduled_messages_max_lead_time_seconds': _$JsonConverterToJson<num, Duration>(
     instance.scheduledMessagesMaxLeadTime,
     const DurationInSecondsConverter().toJson,
+  ),
+  'message_edit_window': const DurationInSecondsConverter().toJson(
+    instance.messageEditWindow,
+  ),
+  'message_delete_window': const DurationInSecondsConverter().toJson(
+    instance.messageDeleteWindow,
   ),
 };
 
