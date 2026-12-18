@@ -129,7 +129,7 @@ void main() {
             channelId,
             channelType,
             mockChannelConfig: true,
-            ownCapabilities: const [ChannelCapability.readEvents],
+            ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
             lastMessageAt: initialLastMessageAt,
           );
 
@@ -699,7 +699,7 @@ void main() {
             channelId,
             channelType,
             mockChannelConfig: true,
-            ownCapabilities: const [ChannelCapability.readEvents],
+            ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
           );
 
           channel = Channel.fromState(client, channelState);
@@ -1053,7 +1053,7 @@ void main() {
             channelId,
             channelType,
             mockChannelConfig: true,
-            ownCapabilities: const [ChannelCapability.readEvents],
+            ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
           );
           channel = Channel.fromState(client, channelState);
         });
@@ -1695,7 +1695,7 @@ void main() {
             channelId,
             channelType,
             mockChannelConfig: true,
-            ownCapabilities: const [ChannelCapability.readEvents],
+            ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
           );
           channel = Channel.fromState(client, channelState);
         });
@@ -2244,7 +2244,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           isMember: false,
         );
         final channel = Channel.fromState(client, channelState);
@@ -2276,8 +2276,32 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
           isMember: false,
+        );
+        final channel = Channel.fromState(client, channelState);
+        addTearDown(channel.dispose);
+
+        client.addEvent(
+          Event(
+            cid: channel.cid,
+            type: EventType.messageNew,
+            message: Message(
+              id: 'message-id',
+              user: User(id: 'other-user'),
+            ),
+          ),
+        );
+        await Future.delayed(Duration.zero);
+
+        expect(channel.state!.unreadCount, 0);
+      });
+
+      test('a message in a channel without the mark-read capability does not count as unread', () async {
+        final channelState = _generateChannelState(
+          channelId,
+          channelType,
+          ownCapabilities: [ChannelCapability.readEvents],
         );
         final channel = Channel.fromState(client, channelState);
         addTearDown(channel.dispose);
@@ -2314,7 +2338,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
         final channel = Channel.fromState(client, channelState);
         addTearDown(channel.dispose);
@@ -2374,7 +2398,7 @@ void main() {
         final channelState = _generateChannelState(
           channelId,
           channelType,
-          ownCapabilities: [ChannelCapability.readEvents],
+          ownCapabilities: [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
         final channel = Channel.fromState(client, channelState);
         addTearDown(channel.dispose);
@@ -2600,7 +2624,7 @@ void main() {
           channelId,
           channelType,
           mockChannelConfig: true,
-          ownCapabilities: const [ChannelCapability.readEvents],
+          ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
         channel = Channel.fromState(client, channelState);
       });
@@ -3618,7 +3642,7 @@ void main() {
           channelId,
           channelType,
           mockChannelConfig: true,
-          ownCapabilities: const [ChannelCapability.readEvents],
+          ownCapabilities: const [ChannelCapability.readEvents, ChannelCapability.markRead],
         );
         channel = Channel.fromState(client, channelState);
       });
@@ -3901,7 +3925,7 @@ void main() {
         expect(channel.state!.softUnread, isTrue);
       });
 
-      test('${EventType.channelTruncated} clears softUnread', () async {
+      test('${EventType.channelTruncated} keeps softUnread', () async {
         seedSoftUnread();
 
         await dispatch(
@@ -3911,7 +3935,21 @@ void main() {
           ),
         );
 
-        expect(channel.state!.softUnread, isFalse);
+        expect(channel.state!.softUnread, isTrue);
+      });
+
+      test('${EventType.channelTruncated} reports nothing for a server-tracked softUnread', () async {
+        seedSoftUnread();
+        clearInteractions(client);
+
+        await dispatch(
+          Event(
+            type: EventType.channelTruncated,
+            channel: ChannelModel(id: channelId, type: channelType),
+          ),
+        );
+
+        verifyNever(() => client.handleEvent(any()));
       });
 
       test('${EventType.messageDelivered} keeps softUnread', () async {
@@ -5859,6 +5897,11 @@ void main() {
       when(
         () => client.channelDeliveryReporter.reconcileDelivery(any()),
       ).thenAnswer((_) async {});
+      // Events the SDK emits itself reach the channel, as on a real client.
+      registerFallbackValue(FakeEvent());
+      when(() => client.handleEvent(any())).thenAnswer(
+        (invocation) => client.addEvent(invocation.positionalArguments.first as Event),
+      );
       client.isLocalUnreadCountEnabled = true;
     });
 
@@ -6159,6 +6202,40 @@ void main() {
       await channel.markRead();
 
       expect(channel.state?.softUnread, isFalse);
+    });
+
+    test('${EventType.channelTruncated} clears a local softUnread', () async {
+      final channel = _createLivestreamChannel();
+      await channel.markUnread();
+      final cleared = channel.on(EventType.notificationSoftUnreadCleared).first;
+
+      client.addEvent(
+        Event(
+          cid: channel.cid,
+          type: EventType.channelTruncated,
+          channel: ChannelModel(id: channelId, type: channelType),
+        ),
+      );
+
+      await cleared;
+
+      expect(channel.state?.softUnread, isFalse);
+    });
+
+    test('${EventType.channelTruncated} reports nothing for an unmarked channel', () async {
+      final channel = _createLivestreamChannel();
+      clearInteractions(client);
+
+      client.addEvent(
+        Event(
+          cid: channel.cid,
+          type: EventType.channelTruncated,
+          channel: ChannelModel(id: channelId, type: channelType),
+        ),
+      );
+      await pumpEventQueue();
+
+      verifyNever(() => client.handleEvent(any()));
     });
 
     group('local read boundary anchors', () {

@@ -246,6 +246,12 @@ void main() {
     );
 
     testCapability(
+      'MarkRead',
+      ChannelCapability.markRead,
+      (channel) => channel.canMarkRead,
+    );
+
+    testCapability(
       'ReceiveConnectEvents',
       ChannelCapability.connectEvents,
       (channel) => channel.canReceiveConnectEvents,

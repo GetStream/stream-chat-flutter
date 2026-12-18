@@ -73,8 +73,9 @@ class MessageRules {
   /// messages, messages already read, and every message in a muted channel.
   ///
   /// Unless [Channel.usesLocalUnreadCount] is enabled, also returns `false` if
-  /// the channel doesn't support read events, or if the current user isn't a
-  /// member of it or rejected an invite to it.
+  /// the channel doesn't support read events, if the current user isn't a
+  /// member of it or rejected an invite to it, or if [Channel.canMarkRead] is
+  /// `false`.
   static bool canCountAsUnread(
     Message message,
     Channel channel,
@@ -93,9 +94,11 @@ class MessageRules {
       return false;
     }
 
-    // Don't count for non-members, unless the count is tracked locally.
+    // Don't count if the current user has no read state in the channel, unless
+    // the count is tracked locally.
     final isActiveMember = channel.state?.channelState.membership?.isActive ?? false;
-    if (!isActiveMember && !channel.usesLocalUnreadCount) return false;
+    final hasReadState = channel.canMarkRead && isActiveMember;
+    if (!hasReadState && !channel.usesLocalUnreadCount) return false;
 
     // Don't count if the channel is muted.
     if (channel.isMuted) return false;

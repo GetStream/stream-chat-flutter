@@ -100,18 +100,14 @@ command:
       responsive_builder: ^0.7.0
       rxdart: ^0.28.0
       share_plus: ">=12.0.2 <14.0.0"
-      stream_chat: ^10.8.0
-      stream_chat_flutter: ^10.8.0
-      stream_chat_flutter_core: ^10.8.0
-      stream_chat_localizations: ^10.8.0
-      stream_chat_persistence: ^10.8.0
+      stream_chat: ^10.9.0
+      stream_chat_flutter: ^10.9.0
+      stream_chat_flutter_core: ^10.9.0
+      stream_chat_localizations: ^10.9.0
+      stream_chat_persistence: ^10.9.0
       streaming_shared_preferences: ^2.0.0
       svg_icon_widget: ^0.0.1
-      stream_core_flutter:
-        git:
-          url: https://github.com/GetStream/stream-core-flutter.git
-          ref: a7625b6174eea35146b76159f79ca9a9830419fb
-          path: packages/stream_core_flutter
+      stream_core_flutter: ^0.5.6
       stream_thumbnail: ^0.3.0
       synchronized: ^3.4.0
       url_launcher: ^6.3.2

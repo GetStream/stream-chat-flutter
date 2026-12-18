@@ -119,7 +119,7 @@ class StreamMessageActionsBuilder {
     final canSendReply = channel.canSendReply;
     final canPinMessage = channel.canPinMessage;
     final canQuoteMessage = channel.canQuoteMessage;
-    final canReceiveReadEvents = channel.canUseReadReceipts;
+    final canMarkRead = channel.canMarkRead;
     final isActiveMember = channel.membership?.isActive ?? false;
     final canUpdateAnyMessage = channel.canUpdateAnyMessage;
     final canUpdateOwnMessage = channel.canUpdateOwnMessage;
@@ -186,8 +186,7 @@ class StreamMessageActionsBuilder {
       );
     }
 
-    // Only members can mark other users' messages unread.
-    if (canReceiveReadEvents && isActiveMember && !isSentByCurrentUser) {
+    if (canMarkRead && isActiveMember && !isSentByCurrentUser) {
       StreamContextMenuAction<MessageAction> markUnreadAction() {
         return StreamContextMenuAction(
           value: MarkUnread(message: message),

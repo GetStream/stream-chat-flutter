@@ -466,12 +466,12 @@ class ChannelStateMutations {
     _state.updateRead([updatedRead]);
   }
 
-  /// Clears the channel messages, applying the truncation system [message]
-  /// when provided.
+  /// Clears the channel messages and applies the system [message], if any.
+  ///
+  /// Keeps the current user's soft unread mark, which
+  /// [EventType.notificationSoftUnreadCleared] clears.
   void onChannelTruncated({Message? message}) {
     _state.truncate();
-    // ignore: cascade_invocations
-    _state.clearSoftUnread();
     if (message != null) {
       _state.updateMessage(message);
     }
