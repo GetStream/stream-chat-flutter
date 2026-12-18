@@ -842,6 +842,57 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String get transcribeVoiceMessageError => '음성 메시지를 텍스트로 변환할 수 없습니다';
 
   @override
+  String get unifiedSearchPeopleLabel => '사람';
+
+  @override
+  String get unifiedSearchChannelsLabel => '채널';
+
+  @override
+  String get unifiedSearchMessagesLabel => '메시지';
+
+  @override
+  String get seeAllLabel => '모두 보기';
+
+  @override
+  String get unifiedSearchEmptyQueryText => '검색하려면 입력하세요';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => '"$query"에 대한 결과가 없습니다';
+
+  @override
+  String get unifiedSearchNoResultsDescription => '철자를 확인하거나 다른 이름으로 시도해 보세요.';
+
+  @override
+  String get unifiedSearchFailedTitle => '결과를 불러올 수 없습니다';
+
+  @override
+  String get unifiedSearchFailedDescription => '문제가 발생했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => '사람을 불러올 수 없습니다';
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => '채널을 불러올 수 없습니다';
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => '메시지를 불러올 수 없습니다';
+
+  @override
+  String get unifiedSearchSectionFailedDescription => '다른 결과는 계속 볼 수 있습니다.';
+
+  @override
+  String get openingText => '여는 중…';
+
+  @override
+  String get openFailedText => '열 수 없습니다';
+
+  @override
+  String get directMessageLabel => '다이렉트 메시지';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => '검색어는 최대 $maxLength자까지 입력할 수 있습니다';
+
+  @override
   String get createPollPromptLabel => '투표를 만들고 모두에게 투표하게 하세요!';
 
   @override
@@ -1291,6 +1342,9 @@ class _AccessibilityTranslationsKo extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => '그룹';
+
+  @override
+  String unifiedSearchSeeAllLabel(String section) => '모두 보기: $section';
 
   @override
   String get systemMessagePreviewLabel => '시스템';

@@ -858,6 +858,57 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String get transcribeVoiceMessageError => 'Die Sprachnachricht konnte nicht transkribiert werden';
 
   @override
+  String get unifiedSearchPeopleLabel => 'Personen';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'Kanäle';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'Nachrichten';
+
+  @override
+  String get seeAllLabel => 'Alle anzeigen';
+
+  @override
+  String get unifiedSearchEmptyQueryText => 'Tippen Sie, um zu suchen';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => 'Keine Ergebnisse für "$query"';
+
+  @override
+  String get unifiedSearchNoResultsDescription => 'Prüfen Sie die Schreibweise oder versuchen Sie einen anderen Namen.';
+
+  @override
+  String get unifiedSearchFailedTitle => 'Ergebnisse konnten nicht geladen werden';
+
+  @override
+  String get unifiedSearchFailedDescription => 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => 'Personen konnten nicht geladen werden';
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => 'Kanäle konnten nicht geladen werden';
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => 'Nachrichten konnten nicht geladen werden';
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'Ihre anderen Ergebnisse sind weiterhin verfügbar.';
+
+  @override
+  String get openingText => 'Wird geöffnet…';
+
+  @override
+  String get openFailedText => 'Konnte nicht geöffnet werden';
+
+  @override
+  String get directMessageLabel => 'Direktnachricht';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => 'Suchen können bis zu $maxLength Zeichen lang sein';
+
+  @override
   String get createPollPromptLabel => 'Erstelle eine Umfrage und lass alle abstimmen!';
 
   @override
@@ -1318,6 +1369,9 @@ class _AccessibilityTranslationsDe extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => 'Gruppe';
+
+  @override
+  String unifiedSearchSeeAllLabel(String section) => 'Alle anzeigen: $section';
 
   @override
   String get systemMessagePreviewLabel => 'System';

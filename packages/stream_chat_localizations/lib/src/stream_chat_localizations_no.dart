@@ -842,6 +842,57 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String get transcribeVoiceMessageError => 'Kunne ikke transkribere talemeldingen';
 
   @override
+  String get unifiedSearchPeopleLabel => 'Personer';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'Kanaler';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'Meldinger';
+
+  @override
+  String get seeAllLabel => 'Se alle';
+
+  @override
+  String get unifiedSearchEmptyQueryText => 'Begynn å skrive for å søke';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => 'Ingen resultater for «$query»';
+
+  @override
+  String get unifiedSearchNoResultsDescription => 'Sjekk stavingen eller prøv et annet navn.';
+
+  @override
+  String get unifiedSearchFailedTitle => 'Kunne ikke laste inn resultater';
+
+  @override
+  String get unifiedSearchFailedDescription => 'Noe gikk galt. Prøv igjen.';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => 'Kunne ikke laste inn personer';
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => 'Kunne ikke laste inn kanaler';
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => 'Kunne ikke laste inn meldinger';
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'De andre resultatene dine er fortsatt tilgjengelige.';
+
+  @override
+  String get openingText => 'Åpner…';
+
+  @override
+  String get openFailedText => 'Kunne ikke åpne';
+
+  @override
+  String get directMessageLabel => 'Direktemelding';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => 'Søk kan være opptil $maxLength tegn';
+
+  @override
   String get createPollPromptLabel => 'Lag en avstemning og la alle stemme!';
 
   @override
@@ -1297,6 +1348,9 @@ class _AccessibilityTranslationsNo extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => 'Gruppe';
+
+  @override
+  String unifiedSearchSeeAllLabel(String section) => 'Se alle: $section';
 
   @override
   String get systemMessagePreviewLabel => 'System';

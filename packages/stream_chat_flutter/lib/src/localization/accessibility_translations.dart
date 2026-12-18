@@ -311,6 +311,10 @@ abstract class AccessibilityTranslations {
   /// `"Group"`.
   String get channelGroupLabel;
 
+  /// The label of the link that shows every result of a search section,
+  /// such as "See all People", where [section] is the section's title.
+  String unifiedSearchSeeAllLabel(String section);
+
   /// The screen-reader prefix for system / channel-event last-message
   /// previews, e.g. `"System"`.
   ///
@@ -660,6 +664,9 @@ class DefaultAccessibilityTranslations extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => 'Group';
+
+  @override
+  String unifiedSearchSeeAllLabel(String section) => 'See all $section';
 
   @override
   String get systemMessagePreviewLabel => 'System';

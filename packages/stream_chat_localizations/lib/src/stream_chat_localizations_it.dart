@@ -866,6 +866,57 @@ Attenzione: il limite massimo di $limit file è stato superato.
   String get transcribeVoiceMessageError => 'Impossibile trascrivere il messaggio vocale';
 
   @override
+  String get unifiedSearchPeopleLabel => 'Persone';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'Canali';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'Messaggi';
+
+  @override
+  String get seeAllLabel => 'Vedi tutti';
+
+  @override
+  String get unifiedSearchEmptyQueryText => 'Inizia a digitare per cercare';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => 'Nessun risultato per "$query"';
+
+  @override
+  String get unifiedSearchNoResultsDescription => "Controlla l'ortografia o prova un altro nome.";
+
+  @override
+  String get unifiedSearchFailedTitle => 'Impossibile caricare i risultati';
+
+  @override
+  String get unifiedSearchFailedDescription => 'Qualcosa è andato storto. Riprova.';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => 'Impossibile caricare le persone';
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => 'Impossibile caricare i canali';
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => 'Impossibile caricare i messaggi';
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'Gli altri risultati sono ancora disponibili.';
+
+  @override
+  String get openingText => 'Apertura…';
+
+  @override
+  String get openFailedText => 'Impossibile aprire';
+
+  @override
+  String get directMessageLabel => 'Messaggio diretto';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => 'Le ricerche possono contenere fino a $maxLength caratteri';
+
+  @override
   String get createPollPromptLabel => 'Crea un sondaggio e fai votare tutti!';
 
   @override
@@ -1329,6 +1380,9 @@ class _AccessibilityTranslationsIt extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => 'Gruppo';
+
+  @override
+  String unifiedSearchSeeAllLabel(String section) => 'Vedi tutti: $section';
 
   @override
   String get systemMessagePreviewLabel => 'Sistema';

@@ -820,6 +820,59 @@ abstract class Translations {
   /// The error shown when asking for a transcript fails.
   String get transcribeVoiceMessageError;
 
+  /// The title of the people results of a search, such as "People".
+  String get unifiedSearchPeopleLabel;
+
+  /// The title of the channel results of a search, such as "Channels".
+  String get unifiedSearchChannelsLabel;
+
+  /// The title of the message results of a search, such as "Messages".
+  String get unifiedSearchMessagesLabel;
+
+  /// The link that shows every result of a group, such as "See all".
+  String get seeAllLabel;
+
+  /// The text shown before anything is typed into a search, such as
+  /// "Start typing to search".
+  String get unifiedSearchEmptyQueryText;
+
+  /// The title shown when a search for [query] finds nothing, such as
+  /// 'No results for "mateo"'.
+  String unifiedSearchNoResultsTitle(String query);
+
+  /// The advice shown under the title of a search that found nothing.
+  String get unifiedSearchNoResultsDescription;
+
+  /// The title shown when a search fails, such as "Couldn't load results".
+  String get unifiedSearchFailedTitle;
+
+  /// The text shown under the title of a failed search.
+  String get unifiedSearchFailedDescription;
+
+  /// The title of a group of people results that failed to load.
+  String get unifiedSearchPeopleFailedTitle;
+
+  /// The title of a group of channel results that failed to load.
+  String get unifiedSearchChannelsFailedTitle;
+
+  /// The title of a group of message results that failed to load.
+  String get unifiedSearchMessagesFailedTitle;
+
+  /// The text under the title of a group of results that failed to load.
+  String get unifiedSearchSectionFailedDescription;
+
+  /// The text shown while a result is being opened, such as "Opening…".
+  String get openingText;
+
+  /// The text shown when a result could not be opened, such as "Couldn't open".
+  String get openFailedText;
+
+  /// The label of a one-to-one conversation, such as "Direct message".
+  String get directMessageLabel;
+
+  /// The notice shown when a search reaches its [maxLength] characters.
+  String unifiedSearchQueryLimitText(int maxLength);
+
   /// The label for "Create a poll and let everyone vote!"
   String get createPollPromptLabel;
 
@@ -1953,6 +2006,57 @@ Attachment limit exceeded: it's not possible to add more than $limit attachments
 
   @override
   String get transcribeVoiceMessageError => "Couldn't transcribe the voice message";
+
+  @override
+  String get unifiedSearchPeopleLabel => 'People';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'Channels';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'Messages';
+
+  @override
+  String get seeAllLabel => 'See all';
+
+  @override
+  String get unifiedSearchEmptyQueryText => 'Start typing to search';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => 'No results for "$query"';
+
+  @override
+  String get unifiedSearchNoResultsDescription => 'Check the spelling or try a different name.';
+
+  @override
+  String get unifiedSearchFailedTitle => "Couldn't load results";
+
+  @override
+  String get unifiedSearchFailedDescription => 'Something went wrong. Please try again.';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => "Couldn't load people";
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => "Couldn't load channels";
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => "Couldn't load messages";
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'Your other results are still available.';
+
+  @override
+  String get openingText => 'Opening…';
+
+  @override
+  String get openFailedText => "Couldn't open";
+
+  @override
+  String get directMessageLabel => 'Direct message';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => 'Searches can be up to $maxLength characters';
 
   @override
   String get createPollPromptLabel => 'Create a poll and let everyone vote!';

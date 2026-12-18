@@ -860,6 +860,57 @@ Não é possível adicionar mais de $limit arquivos de uma vez
   String get transcribeVoiceMessageError => 'Não foi possível transcrever a mensagem de voz';
 
   @override
+  String get unifiedSearchPeopleLabel => 'Pessoas';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'Canais';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'Mensagens';
+
+  @override
+  String get seeAllLabel => 'Ver tudo';
+
+  @override
+  String get unifiedSearchEmptyQueryText => 'Comece a digitar para pesquisar';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => 'Nenhum resultado para "$query"';
+
+  @override
+  String get unifiedSearchNoResultsDescription => 'Verifique a ortografia ou tente outro nome.';
+
+  @override
+  String get unifiedSearchFailedTitle => 'Não foi possível carregar os resultados';
+
+  @override
+  String get unifiedSearchFailedDescription => 'Algo deu errado. Tente novamente.';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => 'Não foi possível carregar as pessoas';
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => 'Não foi possível carregar os canais';
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => 'Não foi possível carregar as mensagens';
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'Seus outros resultados continuam disponíveis.';
+
+  @override
+  String get openingText => 'Abrindo…';
+
+  @override
+  String get openFailedText => 'Não foi possível abrir';
+
+  @override
+  String get directMessageLabel => 'Mensagem direta';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => 'As pesquisas podem ter até $maxLength caracteres';
+
+  @override
   String get createPollPromptLabel => 'Crie uma enquete e deixe todos votarem!';
 
   @override
@@ -1315,6 +1366,9 @@ class _AccessibilityTranslationsPt extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => 'Grupo';
+
+  @override
+  String unifiedSearchSeeAllLabel(String section) => 'Ver tudo: $section';
 
   @override
   String get systemMessagePreviewLabel => 'Sistema';
