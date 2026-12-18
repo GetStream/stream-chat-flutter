@@ -540,6 +540,13 @@ void main() {
         expect(MessageRules.canMarkAsDelivered(message, channel), isFalse);
       });
 
+      test('should return false without the mark-delivered capability', () {
+        final message = _createMessage();
+        final channel = _createChannel(client, hasDeliveryEvents: true, hasMarkDelivered: false);
+
+        expect(MessageRules.canMarkAsDelivered(message, channel), isFalse);
+      });
+
       test('should return false when user disabled delivery receipts', () {
         final message = _createMessage();
         final originalUser = client.state.currentUser;
@@ -910,6 +917,7 @@ Channel _createChannel(
   bool hasReadEvents = false,
   bool? hasMarkRead,
   bool hasDeliveryEvents = false,
+  bool? hasMarkDelivered,
   bool skipLastMsgUpdateForSystemMsgs = false,
   List<ChannelCapability>? capabilities,
   List<MessageMarkType> markTypes = const [],
@@ -932,6 +940,7 @@ Channel _createChannel(
         if (hasReadEvents) ChannelCapability.readEvents,
         if (hasMarkRead ?? hasReadEvents) ChannelCapability.markRead,
         if (hasDeliveryEvents) ChannelCapability.deliveryEvents,
+        if (hasMarkDelivered ?? hasDeliveryEvents) ChannelCapability.markDelivered,
       ],
     ),
     messages: [if (lastMessage != null) lastMessage],
