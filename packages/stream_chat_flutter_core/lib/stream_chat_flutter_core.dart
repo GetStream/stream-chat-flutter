@@ -32,5 +32,6 @@ export 'src/stream_reaction_list_controller.dart';
 export 'src/stream_state_scope.dart';
 export 'src/stream_thread_list_controller.dart';
 export 'src/stream_thread_list_event_handler.dart';
+export 'src/stream_unified_search_controller.dart';
 export 'src/stream_user_list_controller.dart';
 export 'src/typedef.dart';

@@ -1,3 +1,9 @@
+## Upcoming
+
+✅ Added
+
+- Added `StreamUnifiedSearchController`, a text controller that searches messages, users and channels as its text changes, with per-section paging and retries.
+
 ## 10.9.0
 
 - Updated `stream_chat` dependency to [`10.9.0`](https://pub.dev/packages/stream_chat/changelog).
