@@ -4,6 +4,10 @@
 
 - Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
 
+🐞 Fixed
+
+- Fixed a deleted message reappearing in the quote of a reply sent just before the delete.
+
 ## 10.9.0
 
 ✅ Added
