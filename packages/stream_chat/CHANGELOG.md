@@ -1,3 +1,9 @@
+## Upcoming
+
+✅ Added
+
+- Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
+
 ## 10.9.0
 
 ✅ Added
@@ -7,7 +13,6 @@
 - Added `Member.isActive`, which is `false` for a member who rejected an invite to the channel.
 - Added `ChannelCapability.markRead` and `Channel.canMarkRead`, which say whether the current user has the capability to mark the channel read or unread.
 - Added `StreamChatClient.eventProtocol`. Set it to `EventProtocol.v3` to receive events of large channels without their member list.
-- Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
 
 🔄 Changed
 

@@ -1,3 +1,9 @@
+## Upcoming
+
+✅ Added
+
+- Added a snackbar when Edit or Delete is tapped on an own message after the channel's edit or delete window, instead of starting it.
+
 ## 10.9.0
 
 ✅ Added
@@ -7,7 +13,6 @@
 - Added `StreamVoiceRecordingAttachmentThemeData.transcriptStyle` (`StreamVoiceTranscriptStyle`) for styling voice message transcripts.
 - Added an unread dot to `StreamChannelListItem` for a channel marked unread as a whole, and `StreamChannelListTile.softUnread` to show it.
 - Added auto mark-read in `StreamMessageListView` for a channel marked unread as a whole.
-- Added a snackbar when Edit or Delete is tapped on an own message after the channel's edit or delete window, instead of starting it.
 
 🔄 Changed
 
