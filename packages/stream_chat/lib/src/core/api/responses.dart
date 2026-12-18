@@ -354,6 +354,7 @@ class SearchMessagesResponse extends _BaseResponse {
 ///
 /// Holds one section for each [SearchAllEntity] that was searched, and null
 /// for each one that was not.
+@JsonSerializable(createToJson: false)
 final class SearchAllResponse extends _BaseResponse {
   /// Messages matching the search, each with the channel it was sent in.
   SearchAllSection<GetMessageResponse>? messages;
@@ -367,44 +368,7 @@ final class SearchAllResponse extends _BaseResponse {
   SearchAllSection<ChannelState>? channels;
 
   /// Creates a new instance from [json].
-  static SearchAllResponse fromJson(Map<String, dynamic> json) {
-    return SearchAllResponse()
-      ..duration = json['duration'] as String?
-      ..messages = _searchAllSectionFromJson(
-        json['messages'],
-        itemsKey: 'results',
-        fromJsonT: GetMessageResponse.fromJson,
-      )
-      ..users = _searchAllSectionFromJson(
-        json['users'],
-        itemsKey: 'users',
-        fromJsonT: User.fromJson,
-      )
-      ..channels = _searchAllSectionFromJson(
-        json['channels'],
-        itemsKey: 'channels',
-        fromJsonT: ChannelState.fromJson,
-      );
-  }
-}
-
-SearchAllSection<T>? _searchAllSectionFromJson<T>(
-  Object? json, {
-  required String itemsKey,
-  required T Function(Map<String, dynamic> json) fromJsonT,
-}) {
-  if (json is! Map<String, dynamic>) return null;
-
-  final items = (json[itemsKey] as List<dynamic>?)?.cast<Map<String, dynamic>>();
-  final error = json['error'] as Map<String, dynamic>?;
-  final warning = json['warning'] as Map<String, dynamic>?;
-
-  return SearchAllSection(
-    items: [...?items?.map(fromJsonT)],
-    next: json['next'] as String?,
-    error: error != null ? SearchAllSectionError.fromJson(error) : null,
-    isCursorRejected: warning?['code'] == 'cursor_rejected',
-  );
+  static SearchAllResponse fromJson(Map<String, dynamic> json) => _$SearchAllResponseFromJson(json);
 }
 
 /// Model response for [Channel.getMessagesById] api call

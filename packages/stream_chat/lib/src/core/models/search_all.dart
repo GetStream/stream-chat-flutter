@@ -33,6 +33,7 @@ extension type const SearchAllEntity(String _) implements String {
 ///
 ///  * [StreamChatClient.searchAll], which returns a section per entity.
 ///  * [SearchAllSectionError], which says why a section failed.
+@JsonSerializable(genericArgumentFactories: true, createToJson: false)
 final class SearchAllSection<T> extends Equatable {
   /// Creates a new search section.
   const SearchAllSection({
@@ -42,9 +43,26 @@ final class SearchAllSection<T> extends Equatable {
     this.isCursorRejected = false,
   });
 
+  /// Creates a new instance from [json], reading each result with [fromJsonT].
+  factory SearchAllSection.fromJson(
+    Map<String, dynamic> json,
+    T Function(Object? json) fromJsonT,
+  ) => _$SearchAllSectionFromJson(json, fromJsonT);
+
+  // Each kind of result keeps its list under its own key.
+  static Object? _readItems(Map<dynamic, dynamic> json, String _) {
+    return json['results'] ?? json['users'] ?? json['channels'];
+  }
+
+  static Object? _readIsCursorRejected(Map<dynamic, dynamic> json, String _) {
+    final warning = json['warning'] as Map<String, dynamic>?;
+    return warning?['code'] == 'cursor_rejected';
+  }
+
   /// The results, in the order the search ranked them.
   ///
   /// Empty when nothing matched or when [error] is set.
+  @JsonKey(readValue: _readItems)
   final List<T> items;
 
   /// The cursor for the next page, or null when there are no more results.
@@ -59,6 +77,7 @@ final class SearchAllSection<T> extends Equatable {
   /// Whether the cursor passed for this section was rejected.
   ///
   /// When true, [items] start again from the first page.
+  @JsonKey(readValue: _readIsCursorRejected)
   final bool isCursorRejected;
 
   @override
