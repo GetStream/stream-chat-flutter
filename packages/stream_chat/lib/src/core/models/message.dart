@@ -671,6 +671,9 @@ class Message extends Equatable implements ComparableFieldProvider {
     final preservedDeletedForMe = other.deletedForMe ?? deletedForMe;
     final shouldPromoteDeletedForMe = preservedDeletedForMe == true && other.deletedForMe != true;
 
+    // When the local quote last changed: a delete leaves `updatedAt` as it was.
+    final changedAt = quotedMessage?.deletedAt ?? quotedMessage?.updatedAt;
+
     return other.copyWith(
       // Local-only timestamps — the server cannot know about these,
       // so they are always taken from this instance.
@@ -691,7 +694,7 @@ class Message extends Equatable implements ComparableFieldProvider {
       // unless the local copy changed later.
       quotedMessage: switch ((other.quotedMessage, quotedMessage)) {
         // Same target, but the local copy changed later (e.g. was deleted).
-        (final incoming?, final local?) when incoming.id == local.id && local._changedAfter(incoming) => local,
+        (final incoming?, final local?) when incoming.id == local.id && changedAt!.isAfter(incoming.updatedAt) => local,
         // Same target — merge to preserve local enrichment.
         (final incoming?, final local?) when incoming.id == local.id => local.updateWith(incoming),
         // Different target — trust the new payload.
@@ -701,13 +704,6 @@ class Message extends Equatable implements ComparableFieldProvider {
       },
     );
   }
-
-  bool _changedAfter(Message other) => _lastChangedAt.isAfter(other._lastChangedAt);
-
-  DateTime get _lastChangedAt => switch (deletedAt) {
-    final deletedAt? when deletedAt.isAfter(updatedAt) => deletedAt,
-    _ => updatedAt,
-  };
 
   /// Returns a new [Message] that is this message reconciled with the local
   /// changes from [other].
