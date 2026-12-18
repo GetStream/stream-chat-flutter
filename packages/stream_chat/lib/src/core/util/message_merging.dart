@@ -24,19 +24,6 @@ class MessageMerging {
   /// ignoring the locally-known message.
   static Message replaceUpdate(Message _, Message updated) => updated;
 
-  /// The rollback `update` strategy, which takes [updated] over [original].
-  ///
-  /// The quote of the same message keeps the copy in [original], so a quoted
-  /// message deleted after [updated] was taken stays deleted.
-  static Message rollbackUpdate(Message original, Message updated) {
-    final quotedMessageId = updated.quotedMessageId;
-    if (quotedMessageId == null) return updated;
-    if (quotedMessageId != original.quotedMessageId) return updated;
-
-    final quotedMessage = original.quotedMessage ?? updated.quotedMessage;
-    return updated.copyWith(quotedMessage: quotedMessage);
-  }
-
   /// Orders messages by [Message.createdAt], the default order of the merge
   /// results.
   static int sortByCreatedAt(Message a, Message b) => a.createdAt.compareTo(b.createdAt);

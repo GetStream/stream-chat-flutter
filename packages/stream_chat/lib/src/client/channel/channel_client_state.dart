@@ -265,15 +265,6 @@ class ChannelClientState {
     return _updateMessages([message], update: MessageMerging.replaceUpdate, upsert: false);
   }
 
-  /// Rolls the [message] back to [snapshot], taken before a failed request.
-  ///
-  /// Like [replaceMessage], except that a quote of the same message keeps its
-  /// current copy, which may have changed during the request.
-  @internal
-  void rollbackMessage(Message snapshot) {
-    return _updateMessages([snapshot], update: MessageMerging.rollbackUpdate, upsert: false);
-  }
-
   /// Cleans up all the stale error messages which requires no action.
   void cleanUpStaleErrorMessages() {
     final errorMessages = messages.where((message) {
@@ -985,12 +976,12 @@ class ChannelClientState {
     _updateChannelMessages(messages, update: update, upsert: upsert);
     _updatePinnedMessages(messages, update: update);
     _updateActiveLiveLocations(messages);
-    _refreshQuotesOfDeleted(messages);
+    _updateQuotedMessages(messages);
   }
 
   // Shows each deleted message as deleted in the threads and the channel, since
   // a reply can quote a message from another thread or from the channel.
-  void _refreshQuotesOfDeleted(Iterable<Message> messages) {
+  void _updateQuotedMessages(Iterable<Message> messages) {
     final deletedById = {
       for (final it in messages)
         if (it.isDeleted) it.id: it,

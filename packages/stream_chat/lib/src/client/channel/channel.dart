@@ -1659,11 +1659,11 @@ class Channel {
       );
       return reactionResp;
     } catch (_) {
-      // Reset the message if the update fails. Use a rollback (not a merge)
-      // so it wins over the optimistic local state — otherwise
+      // Reset the message if the update fails. Use replace (not merge)
+      // so the rollback wins over the optimistic local state — otherwise
       // `Message.updateWith`'s enrichment preservation would keep the
       // optimistic `ownReactions` for messages that previously had none.
-      state?.rollbackMessage(message);
+      state?.replaceMessage(message);
       rethrow;
     }
   }
@@ -1688,9 +1688,9 @@ class Channel {
       );
       return deleteResponse;
     } catch (_) {
-      // Reset the message if the update fails. Use a rollback (not a merge)
+      // Reset the message if the update fails. Use replace (not merge)
       // for symmetry with `sendReaction` — see that method for context.
-      state?.rollbackMessage(message);
+      state?.replaceMessage(message);
       rethrow;
     }
   }
@@ -2295,7 +2295,7 @@ class Channel {
       return transcribeResp;
     } catch (_) {
       // Reset the message if the request fails.
-      state?.rollbackMessage(message);
+      state?.replaceMessage(message);
       rethrow;
     }
   }
