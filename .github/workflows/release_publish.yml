@@ -86,7 +86,7 @@ jobs:
         id: sbom
         if: steps.published.outcome == 'success'
         continue-on-error: true
-        uses: GetStream/stream-actions-flutter/.github/actions/sbom@ade897adedd6e78d0da5afb40e487777db07ab78 # main
+        uses: GetStream/stream-actions-flutter/.github/actions/sbom@0befceeda23372630bd75ddbd16505b21577b182 # main
         with:
           packages: ${{ steps.published.outputs.dirs }}
 
