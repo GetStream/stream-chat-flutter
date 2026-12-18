@@ -7,6 +7,7 @@
 🐞 Fixed
 
 - Fixed a deleted message reappearing in the quote of a reply sent just before the delete.
+- Fixed a quote showing a deleted message undeleted when it quotes a message from another thread or the channel.
 
 ## 10.9.0
 
