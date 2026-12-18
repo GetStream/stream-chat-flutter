@@ -655,8 +655,11 @@ class Message extends Equatable implements ComparableFieldProvider {
   /// payload. Local-only timestamps ([localCreatedAt], [localUpdatedAt],
   /// [localDeletedAt]) are carried over from `this`. [poll],
   /// [sharedLocation], and the nested [quotedMessage] fall back to the
-  /// local value when [other] omits them. The nested [quotedMessage] is
-  /// reconciled recursively.
+  /// local value when [other] omits them.
+  ///
+  /// The nested [quotedMessage] is reconciled recursively, unless the local
+  /// copy was updated or deleted after the incoming one, in which case the
+  /// local copy is kept.
   ///
   /// If [other] is `null`, returns this message unchanged.
   Message updateWith(Message? other) {
@@ -684,8 +687,11 @@ class Message extends Equatable implements ComparableFieldProvider {
       ownReactions: other.ownReactions ?? ownReactions,
       markGroups: other.markGroups ?? markGroups,
       ownMarks: other.ownMarks ?? ownMarks,
-      // Recursively merge so nested enrichment survives a stripped payload.
+      // Merge the nested quote so its enrichment survives a stripped payload,
+      // unless the local copy changed later.
       quotedMessage: switch ((other.quotedMessage, quotedMessage)) {
+        // Same target, but the local copy changed later (e.g. was deleted).
+        (final incoming?, final local?) when incoming.id == local.id && local._changedAfter(incoming) => local,
         // Same target — merge to preserve local enrichment.
         (final incoming?, final local?) when incoming.id == local.id => local.updateWith(incoming),
         // Different target — trust the new payload.
@@ -695,6 +701,13 @@ class Message extends Equatable implements ComparableFieldProvider {
       },
     );
   }
+
+  bool _changedAfter(Message other) => _lastChangedAt.isAfter(other._lastChangedAt);
+
+  DateTime get _lastChangedAt => switch (deletedAt) {
+    final deletedAt? when deletedAt.isAfter(updatedAt) => deletedAt,
+    _ => updatedAt,
+  };
 
   /// Returns a new [Message] that is this message reconciled with the local
   /// changes from [other].

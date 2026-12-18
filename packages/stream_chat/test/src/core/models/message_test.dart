@@ -1068,6 +1068,74 @@ void main() {
       },
     );
 
+    test('keeps a local quote deleted after the incoming copy of it was built', () {
+      final sentAt = DateTime.utc(2026, 12, 18, 12, 13);
+      final quoted = Message(id: 'quoted-1', text: 'Original', createdAt: sentAt);
+      final deletedQuote = quoted.copyWith(
+        type: MessageType.deleted,
+        deletedAt: sentAt.add(const Duration(seconds: 2)),
+      );
+      final localReply = Message(
+        id: 'reply-1',
+        quotedMessageId: quoted.id,
+        quotedMessage: deletedQuote,
+      );
+      final serverReply = Message(
+        id: 'reply-1',
+        quotedMessageId: quoted.id,
+        quotedMessage: quoted,
+      );
+
+      final merged = localReply.updateWith(serverReply);
+
+      expect(merged.quotedMessage?.isDeleted, isTrue);
+    });
+
+    test('takes an incoming quote updated after the local copy was deleted', () {
+      final sentAt = DateTime.utc(2026, 12, 18, 12, 13);
+      final quoted = Message(id: 'quoted-1', text: 'Original', createdAt: sentAt);
+      final deletedQuote = quoted.copyWith(
+        type: MessageType.deleted,
+        deletedAt: sentAt.add(const Duration(seconds: 2)),
+      );
+      final restoredQuote = quoted.copyWith(
+        updatedAt: sentAt.add(const Duration(seconds: 5)),
+      );
+      final localReply = Message(
+        id: 'reply-1',
+        quotedMessageId: quoted.id,
+        quotedMessage: deletedQuote,
+      );
+      final serverReply = Message(
+        id: 'reply-1',
+        quotedMessageId: quoted.id,
+        quotedMessage: restoredQuote,
+      );
+
+      final merged = localReply.updateWith(serverReply);
+
+      expect(merged.quotedMessage?.isDeleted, isFalse);
+    });
+
+    test('merges an incoming quote that changed at the same time as the local copy', () {
+      final sentAt = DateTime.utc(2026, 12, 18, 12, 13);
+      final quoted = Message(id: 'quoted-1', text: 'Original', createdAt: sentAt);
+      final localReply = Message(
+        id: 'reply-1',
+        quotedMessageId: quoted.id,
+        quotedMessage: quoted,
+      );
+      final serverReply = Message(
+        id: 'reply-1',
+        quotedMessageId: quoted.id,
+        quotedMessage: quoted.copyWith(text: 'Translated'),
+      );
+
+      final merged = localReply.updateWith(serverReply);
+
+      expect(merged.quotedMessage?.text, 'Translated');
+    });
+
     test(
       'when the user changes which message is being quoted, the server '
       'payload wins without recursive merging into the previous quote',
