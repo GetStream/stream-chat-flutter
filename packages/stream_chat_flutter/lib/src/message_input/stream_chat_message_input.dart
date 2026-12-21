@@ -211,8 +211,8 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
           _ => 0.0,
         };
 
-        // Shrinks from the bottom up as the recording locks, so the lock
-        // icon stays where the finger left it.
+        // Aligned to the top, so the lock icon glides down into place as the
+        // control shrinks on lock instead of snapping.
         final lockControl = SlideTransitionWidget(
           begin: const Offset(0, 0.7),
           end: Offset.zero,
