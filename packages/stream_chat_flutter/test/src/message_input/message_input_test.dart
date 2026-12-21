@@ -1473,7 +1473,7 @@ void main() {
       await holdAndDrag(
         tester,
         textDirection: TextDirection.ltr,
-        dragOffset: const Offset(-10, -60),
+        dragOffset: const Offset(0, -60),
       );
 
       expect(audioRecorderController.value, isA<RecordStateRecordingLocked>());
@@ -1517,23 +1517,6 @@ void main() {
       await tester.pump();
 
       expect(tester.getCenter(hint).dx, restCenter + 30);
-
-      audioRecorderController.dispose();
-    });
-
-    testWidgets('the locked control shows once the recording locks', (tester) async {
-      await holdAndDrag(
-        tester,
-        textDirection: TextDirection.ltr,
-        dragOffset: const Offset(0, -60),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-
-      final lockedControl = find.byWidgetPredicate(
-        (widget) => widget is SwipeToLockButton && widget.isLocked,
-      );
-      final fade = find.ancestor(of: lockedControl, matching: find.byType(Opacity));
-      expect(tester.widget<Opacity>(fade).opacity, 1);
 
       audioRecorderController.dispose();
     });

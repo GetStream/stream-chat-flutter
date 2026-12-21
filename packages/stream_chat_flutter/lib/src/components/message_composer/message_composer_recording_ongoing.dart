@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:meta/meta.dart';
 
 import '../../../stream_chat_flutter.dart';
-import 'message_composer_input_scope.dart';
 
 /// Distance toward the start edge that cancels a held voice recording.
 @internal
@@ -66,8 +65,6 @@ class StreamMessageComposerRecordingOngoing extends StatelessWidget {
 
 // The "Slide to cancel" hint, which slides toward the start edge and fades out
 // as a held recording is dragged.
-//
-// Centered on the whole input when inside one, and on its own space otherwise.
 class _SlideToCancelHint extends StatelessWidget {
   const _SlideToCancelHint({required this.audioRecorderController});
 
@@ -77,7 +74,6 @@ class _SlideToCancelHint extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = context.streamTextTheme;
     final colorScheme = context.streamColorScheme;
-    final inputScope = MessageComposerInputScope.maybeOf(context);
 
     final hint = Row(
       mainAxisSize: MainAxisSize.min,
@@ -106,23 +102,12 @@ class _SlideToCancelHint extends StatelessWidget {
         };
 
         final slid = (-dragOffset.dx).clamp(0.0, kSlideToCancelDistance);
-        final offset = Offset(-slid, 0).directional(textDirection);
-        final fading = Opacity(opacity: 1 - slid / kSlideToCancelDistance, child: child);
-
-        if (inputScope != null) {
-          return Center(
-            child: CompositedTransformFollower(
-              link: inputScope.link,
-              targetAnchor: Alignment.center,
-              followerAnchor: Alignment.center,
-              offset: offset,
-              child: fading,
-            ),
-          );
-        }
 
         return Center(
-          child: Transform.translate(offset: offset, child: fading),
+          child: Transform.translate(
+            offset: Offset(-slid, 0).directional(textDirection),
+            child: Opacity(opacity: 1 - slid / kSlideToCancelDistance, child: child),
+          ),
         );
       },
       child: hint,

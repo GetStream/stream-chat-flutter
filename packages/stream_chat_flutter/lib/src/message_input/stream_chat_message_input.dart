@@ -205,31 +205,31 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
         const targetAlignment = AlignmentDirectional.topEnd;
         const followerAlignment = AlignmentDirectional.bottomEnd;
 
+        final lockGap = streamSpacing.md + streamSpacing.xxs;
         final lockDragY = switch (state) {
           RecordStateRecordingHold() => state.dragOffset.dy.clamp(-_kSlideToLockDistance, 0.0),
           _ => 0.0,
         };
 
-        final lockControl = _SettleOnLock(
-          isLocked: state is RecordStateRecordingLocked,
-          child: switch (state) {
-            RecordStateRecordingHold() => const SlideTransitionWidget(
-              begin: Offset(0, 0.7),
-              end: Offset.zero,
-              child: SwipeToLockButton(),
-            ),
-            _ => const SwipeToLockButton(isLocked: true),
-          },
+        // Shrinks from the bottom up as the recording locks, so the lock
+        // icon stays where the finger left it.
+        final lockControl = SlideTransitionWidget(
+          begin: const Offset(0, 0.7),
+          end: Offset.zero,
+          child: AnimatedSize(
+            alignment: Alignment.topCenter,
+            clipBehavior: Clip.none,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            child: SwipeToLockButton(isLocked: state is RecordStateRecordingLocked),
+          ),
         );
 
         return PortalTarget(
           anchor: Aligned(
             target: targetAlignment.resolve(textDirection),
             follower: followerAlignment.resolve(textDirection),
-            offset: Offset(
-              -streamSpacing.md,
-              -(streamSpacing.md + streamSpacing.xxs) + lockDragY,
-            ).directional(textDirection),
+            offset: Offset(-streamSpacing.md, -lockGap + lockDragY).directional(textDirection),
           ),
           visible: state is RecordStateRecording,
           portalFollower: lockControl,
@@ -387,81 +387,5 @@ class _StreamChatMessageInputContent extends StatelessWidget {
       );
     }
     return null;
-  }
-}
-
-// Glides the lock control from where the finger left it to its locked place,
-// instead of jumping there when the recording locks.
-class _SettleOnLock extends StatefulWidget {
-  const _SettleOnLock({required this.isLocked, required this.child});
-
-  final bool isLocked;
-  final Widget child;
-
-  @override
-  State<_SettleOnLock> createState() => _SettleOnLockState();
-}
-
-class _SettleOnLockState extends State<_SettleOnLock> with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 300),
-  );
-  late final _progress = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
-
-  // How far the locked control starts from its place.
-  Offset _startOffset = Offset.zero;
-
-  // The locked control's place is only known after its first layout, so it
-  // stays hidden for that frame instead of flashing there.
-  var _measuring = false;
-
-  @override
-  void didUpdateWidget(_SettleOnLock oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!widget.isLocked || oldWidget.isLocked) return;
-
-    // Still where the held control was last laid out, as this frame's layout
-    // hasn't run yet.
-    final from = _position();
-    if (from == null) return;
-
-    _measuring = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final to = _position();
-      setState(() {
-        _measuring = false;
-        if (to == null) return;
-
-        _startOffset = from - to;
-        _controller.forward(from: 0);
-      });
-    });
-  }
-
-  Offset? _position() {
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.hasSize) return null;
-    return box.localToGlobal(Offset.zero);
-  }
-
-  @override
-  void dispose() {
-    _progress.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _progress,
-      builder: (context, child) {
-        final remaining = 1 - _progress.value;
-        return Transform.translate(offset: _startOffset * remaining, child: child);
-      },
-      child: Opacity(opacity: _measuring ? 0 : 1, child: widget.child),
-    );
   }
 }
