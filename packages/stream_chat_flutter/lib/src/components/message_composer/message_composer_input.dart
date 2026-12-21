@@ -4,6 +4,7 @@ import '../../../stream_chat_flutter.dart';
 import 'message_composer_input_center.dart';
 import 'message_composer_input_header.dart';
 import 'message_composer_input_leading.dart';
+import 'message_composer_input_scope.dart';
 import 'message_composer_input_trailing.dart';
 
 /// A widget that shows the input container of the message composer.
@@ -71,20 +72,48 @@ class DefaultStreamMessageComposerInput extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             StreamMessageComposerInputHeader(props: props),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                StreamMessageComposerInputLeading(props: props),
-                Expanded(
-                  child: StreamMessageComposerInputCenter(
-                    props: MessageComposerInputCenterProps.from(props),
-                  ),
-                ),
-                StreamMessageComposerInputTrailing(props: props),
-              ],
-            ),
+            _InputRow(props: props),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// The leading, center and trailing slots, linked so content in the center
+// slot can align to the whole row.
+class _InputRow extends StatefulWidget {
+  const _InputRow({required this.props});
+
+  final MessageComposerInputProps props;
+
+  @override
+  State<_InputRow> createState() => _InputRowState();
+}
+
+class _InputRowState extends State<_InputRow> {
+  final _link = LayerLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final props = widget.props;
+
+    return CompositedTransformTarget(
+      link: _link,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          StreamMessageComposerInputLeading(props: props),
+          Expanded(
+            child: MessageComposerInputScope(
+              link: _link,
+              child: StreamMessageComposerInputCenter(
+                props: MessageComposerInputCenterProps.from(props),
+              ),
+            ),
+          ),
+          StreamMessageComposerInputTrailing(props: props),
+        ],
       ),
     );
   }

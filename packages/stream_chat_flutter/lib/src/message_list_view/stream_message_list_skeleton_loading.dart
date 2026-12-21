@@ -55,10 +55,10 @@ class _IncomingBubble extends StatelessWidget {
             children: [
               StreamSkeletonBox(
                 height: 56,
-                borderRadius: BorderRadius.only(
-                  topRight: context.streamRadius.xl,
-                  bottomRight: context.streamRadius.xl,
-                  topLeft: context.streamRadius.xl,
+                borderRadius: BorderRadiusDirectional.only(
+                  topEnd: context.streamRadius.xl,
+                  bottomEnd: context.streamRadius.xl,
+                  topStart: context.streamRadius.xl,
                 ),
               ),
               SizedBox(height: spacing.xs),
