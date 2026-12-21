@@ -875,6 +875,57 @@ class NnStreamChatLocalizations extends GlobalStreamChatLocalizations {
   String get transcribeVoiceMessageError => "Couldn't transcribe the voice message";
 
   @override
+  String get unifiedSearchPeopleLabel => 'People';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'Channels';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'Messages';
+
+  @override
+  String get seeAllLabel => 'See all';
+
+  @override
+  String get unifiedSearchEmptyQueryText => 'Start typing to search';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => 'No results for "$query"';
+
+  @override
+  String get unifiedSearchNoResultsDescription => 'Check the spelling or try a different name.';
+
+  @override
+  String get unifiedSearchFailedTitle => "Couldn't load results";
+
+  @override
+  String get unifiedSearchFailedDescription => 'Something went wrong. Please try again.';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => "Couldn't load people";
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => "Couldn't load channels";
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => "Couldn't load messages";
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'Your other results are still available.';
+
+  @override
+  String get openingText => 'Opening…';
+
+  @override
+  String get openFailedText => "Couldn't open";
+
+  @override
+  String get directMessageLabel => 'Direct message';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => 'Searches can be up to $maxLength characters';
+
+  @override
   String get createPollPromptLabel => 'Create a poll and let everyone vote!';
 
   @override
