@@ -205,7 +205,10 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
         const targetAlignment = AlignmentDirectional.topEnd;
         const followerAlignment = AlignmentDirectional.bottomEnd;
 
+        // 20 above the composer's top edge, or above the input when floating,
+        // as the floating composer has no visible top edge.
         final lockGap = streamSpacing.md + streamSpacing.xxs;
+        final inputTopInset = widget.isFloating ? streamSpacing.md : 0.0;
         final lockDragY = switch (state) {
           RecordStateRecordingHold() => state.dragOffset.dy.clamp(-_kSlideToLockDistance, 0.0),
           _ => 0.0,
@@ -229,7 +232,7 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
           anchor: Aligned(
             target: targetAlignment.resolve(textDirection),
             follower: followerAlignment.resolve(textDirection),
-            offset: Offset(-streamSpacing.md, -lockGap + lockDragY).directional(textDirection),
+            offset: Offset(-streamSpacing.md, inputTopInset - lockGap + lockDragY).directional(textDirection),
           ),
           visible: state is RecordStateRecording,
           portalFollower: lockControl,
