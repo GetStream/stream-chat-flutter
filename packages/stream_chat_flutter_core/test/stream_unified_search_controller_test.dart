@@ -488,4 +488,135 @@ void main() {
 
     expect(value.hasNoResults, isFalse);
   });
+
+  test('searches for the text it is created with', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final queries = stubSearch(client, (_, _) async => response());
+      final controller = StreamUnifiedSearchController(client: client, text: 'mateo');
+      addTearDown(controller.dispose);
+
+      async.elapse(const Duration(milliseconds: 300));
+
+      expect(queries.single.text, 'mateo');
+    });
+  });
+
+  test('counts each emoji as one character towards the longest text', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final queries = stubSearch(client, (_, _) async => response());
+      final controller = buildController(client);
+
+      controller.text = '👋🏽' * 81;
+      async.elapse(const Duration(milliseconds: 300));
+
+      expect(queries.single.text, '👋🏽' * 80);
+    });
+  });
+
+  test('retry does nothing while the text is empty', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final queries = stubSearch(client, (_, _) async => response());
+      final controller = buildController(client);
+
+      unawaited(controller.retry());
+      async.flushMicrotasks();
+
+      expect(queries, isEmpty);
+    });
+  });
+
+  test('retrySection marks the section as reloading while it runs', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      stubSearch(client, (query, _) {
+        if (query.entities?.length == 1) return Completer<SearchAllResponse>().future;
+        return Future.value(response(users: const SearchAllSection(error: timeout)));
+      });
+      final controller = buildController(client);
+
+      controller.text = 'mateo';
+      async.elapse(const Duration(milliseconds: 300));
+      unawaited(controller.retrySection(SearchAllEntity.users));
+      async.flushMicrotasks();
+
+      expect(controller.value.users?.isReloading, isTrue);
+    });
+  });
+
+  test('retrySection does nothing while the section is reloading', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      final queries = stubSearch(client, (query, _) {
+        if (query.entities?.length == 1) return Completer<SearchAllResponse>().future;
+        return Future.value(response(users: const SearchAllSection(error: timeout)));
+      });
+      final controller = buildController(client);
+
+      controller.text = 'mateo';
+      async.elapse(const Duration(milliseconds: 300));
+      unawaited(controller.retrySection(SearchAllEntity.users));
+      unawaited(controller.retrySection(SearchAllEntity.users));
+      async.flushMicrotasks();
+
+      expect(queries, hasLength(2));
+    });
+  });
+
+  test('retrySection drops its results once the text has changed', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      final retried = Completer<SearchAllResponse>();
+      stubSearch(client, (query, _) {
+        if (query.entities?.length == 1) return retried.future;
+        return Future.value(response(users: const SearchAllSection(error: timeout)));
+      });
+      final controller = buildController(client);
+
+      controller.text = 'mateo';
+      async.elapse(const Duration(milliseconds: 300));
+      unawaited(controller.retrySection(SearchAllEntity.users));
+      controller.text = 'marco';
+      retried.complete(
+        response(
+          users: SearchAllSection(items: [User(id: 'mateo')]),
+        ),
+      );
+      async.flushMicrotasks();
+
+      expect(controller.value.users, isNull);
+    });
+  });
+
+  test('findDirectChannel returns null when the two users have no conversation', () async {
+    final client = MockClient();
+    when(
+      () => client.queryChannelsOnline(
+        filter: any(named: 'filter'),
+        paginationParams: any(named: 'paginationParams'),
+        messageLimit: any(named: 'messageLimit'),
+        watch: any(named: 'watch'),
+        presence: any(named: 'presence'),
+      ),
+    ).thenAnswer((_) async => []);
+    final controller = buildController(client);
+
+    final found = await controller.findDirectChannel(User(id: 'mateo'));
+
+    expect(found, isNull);
+  });
+
+  test('a search that failed as a whole does not count as having no results', () {
+    final value = StreamUnifiedSearchValue(
+      text: 'mateo',
+      error: StreamChatNetworkError(ChatErrorCode.internalSystemError),
+    );
+
+    expect(value.hasNoResults, isFalse);
+  });
 }

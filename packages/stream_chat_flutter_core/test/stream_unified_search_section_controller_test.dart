@@ -78,7 +78,7 @@ void main() {
     });
   });
 
-  test('pages through the messages that matched', () {
+  test('a messages controller starts from the messages the search found', () {
     fakeAsync((async) {
       final client = MockClient();
       final message = GetMessageResponse()..message = Message(id: 'message-1', text: 'hi mateo');
@@ -95,7 +95,7 @@ void main() {
     });
   });
 
-  test('pages through the channels that matched', () {
+  test('a channels controller starts from the channels the search found', () {
     fakeAsync((async) {
       final client = MockClient();
       final channel = ChannelState(channel: ChannelModel(cid: 'messaging:farewell'));
@@ -304,6 +304,62 @@ void main() {
       users.dispose();
 
       expect(tokens.single?.isCancelled, isTrue);
+    });
+  });
+
+  test('holds the error when its first load fails as a whole', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      final search = searchFor(client, async, firstPage: const SearchAllSection(error: timeout));
+      final error = StreamChatNetworkError(ChatErrorCode.internalSystemError);
+      when(
+        () => client.searchAll(any(), cancelToken: any(named: 'cancelToken')),
+      ).thenAnswer((_) => Future.error(error));
+      final users = search.createUsersController();
+      addTearDown(users.dispose);
+
+      unawaited(users.doInitialLoad());
+      async.flushMicrotasks();
+
+      expect(users.value, PagedValue<String, User>.error(error));
+    });
+  });
+
+  test('holds an error when the section of its first load failed', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout, message: 'timed out');
+      final search = searchFor(client, async, firstPage: const SearchAllSection(error: timeout));
+      final users = search.createUsersController();
+      addTearDown(users.dispose);
+
+      unawaited(users.doInitialLoad());
+      async.flushMicrotasks();
+
+      expect(users.value, const PagedValue<String, User>.error(StreamChatError('timed out')));
+    });
+  });
+
+  test('refresh drops a page requested before it', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final search = searchFor(client, async, firstPage: usersPage(['mateo'], next: 'page-2'));
+      final page = Completer<SearchAllResponse>();
+      recordQueries(client, (query) {
+        if (query.next != null) return page.future;
+        return Future.value(response(users: usersPage(['matthew'])));
+      });
+      final users = search.createUsersController();
+      addTearDown(users.dispose);
+
+      unawaited(users.loadMore('page-2'));
+      unawaited(users.refresh());
+      async.flushMicrotasks();
+      page.complete(response(users: usersPage(['marco'])));
+      async.flushMicrotasks();
+
+      expect(users.value.asSuccess.items.map((it) => it.id), ['matthew']);
     });
   });
 }

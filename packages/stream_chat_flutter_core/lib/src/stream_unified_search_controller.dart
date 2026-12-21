@@ -41,7 +41,7 @@ final class StreamUnifiedSearchOptions extends Equatable {
 
   /// Whether the channel of each matching message comes with its members.
   ///
-  /// At most four of them are included, enough to draw the channel's avatar.
+  /// At most four members are included per channel.
   final bool messagesIncludeMembers;
 
   /// Returns a copy with the given fields replaced.
@@ -192,13 +192,12 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
 
 /// A controller for a unified search over messages, users and channels.
 ///
-/// The search follows the text of [textFieldController], which is meant for
-/// the search field: each time the text changes, the search runs after a
-/// short pause. The first results of each section are in [value], and the
-/// rest of a section loads through a [StreamUnifiedSearchSectionController].
+/// The search follows the text of [textFieldController] and runs after a
+/// short pause each time it changes. Only the latest text counts: a search
+/// still running is abandoned, and its results never replace newer ones.
 ///
-/// Only the latest search counts. Changing the text abandons the search still
-/// running, and its results never replace newer ones.
+/// The first results of each section are in [value]; the rest of a section
+/// loads through a [StreamUnifiedSearchSectionController].
 ///
 /// ```dart
 /// final controller = StreamUnifiedSearchController(client: client);
@@ -211,9 +210,8 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
 /// );
 /// ```
 ///
-/// The controller belongs to whoever creates it, who is responsible for
-/// calling [dispose]. Disposing it abandons any running search and disposes
-/// [textFieldController].
+/// The caller that creates it calls [dispose], which also abandons any
+/// running search and disposes [textFieldController].
 ///
 /// See also:
 ///
@@ -320,10 +318,13 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 
   /// Creates a controller that pages through every matching message.
   ///
-  /// It pages through the results for the text searched when it is created,
-  /// starting from the messages already in [value], or loading them first
-  /// when the search has not returned yet. The new controller belongs to the
-  /// caller, who is responsible for disposing it.
+  /// The controller keeps to the text of [value] when it is created, even
+  /// after the text changes. It starts from the messages already in [value],
+  /// or loads them itself when the search has not returned yet or the
+  /// messages failed to load.
+  ///
+  /// The text must not be empty. The new controller belongs to the caller,
+  /// who is responsible for disposing it.
   StreamUnifiedSearchSectionController<GetMessageResponse> createMessagesController() {
     return StreamUnifiedSearchSectionController._(
       client: client,
@@ -337,10 +338,13 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 
   /// Creates a controller that pages through every matching user.
   ///
-  /// It pages through the results for the text searched when it is created,
-  /// starting from the users already in [value], or loading them first
-  /// when the search has not returned yet. The new controller belongs to the
-  /// caller, who is responsible for disposing it.
+  /// The controller keeps to the text of [value] when it is created, even
+  /// after the text changes. It starts from the users already in [value],
+  /// or loads them itself when the search has not returned yet or the
+  /// users failed to load.
+  ///
+  /// The text must not be empty. The new controller belongs to the caller,
+  /// who is responsible for disposing it.
   StreamUnifiedSearchSectionController<User> createUsersController() {
     return StreamUnifiedSearchSectionController._(
       client: client,
@@ -354,10 +358,13 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 
   /// Creates a controller that pages through every matching channel.
   ///
-  /// It pages through the results for the text searched when it is created,
-  /// starting from the channels already in [value], or loading them first
-  /// when the search has not returned yet. The new controller belongs to the
-  /// caller, who is responsible for disposing it.
+  /// The controller keeps to the text of [value] when it is created, even
+  /// after the text changes. It starts from the channels already in [value],
+  /// or loads them itself when the search has not returned yet or the
+  /// channels failed to load.
+  ///
+  /// The text must not be empty. The new controller belongs to the caller,
+  /// who is responsible for disposing it.
   StreamUnifiedSearchSectionController<ChannelState> createChannelsController() {
     return StreamUnifiedSearchSectionController._(
       client: client,
@@ -641,10 +648,9 @@ class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String,
 }
 
 String _normalize(String text) {
-  final trimmed = text.trim();
-  final runes = trimmed.runes;
-  if (runes.length <= StreamUnifiedSearchController.maxTextLength) return trimmed;
-  return String.fromCharCodes(runes.take(StreamUnifiedSearchController.maxTextLength)).trimRight();
+  final trimmed = text.trim().characters;
+  if (trimmed.length <= StreamUnifiedSearchController.maxTextLength) return trimmed.string;
+  return trimmed.take(StreamUnifiedSearchController.maxTextLength).string.trimRight();
 }
 
 extension on SearchAllResponse {

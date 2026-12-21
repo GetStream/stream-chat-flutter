@@ -107,10 +107,7 @@ command:
       stream_chat_persistence: ^10.9.0
       streaming_shared_preferences: ^2.0.0
       svg_icon_widget: ^0.0.1
-      # Pinned to GetStream/stream-core-flutter#310 (search input, list section
-      # header and inline link) until that change is released. Pinned to a SHA
-      # rather than a branch: pub treats a branch ref and a resolved SHA as
-      # different sources, so a branch name fails to solve.
+      # Pinned to GetStream/stream-core-flutter#310 until it is released.
       stream_core_flutter:
         git:
           url: https://github.com/GetStream/stream-core-flutter.git

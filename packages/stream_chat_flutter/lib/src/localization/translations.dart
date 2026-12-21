@@ -829,15 +829,17 @@ abstract class Translations {
   /// The title of the message results of a search, such as "Messages".
   String get unifiedSearchMessagesLabel;
 
-  /// The link that shows every result of a group, such as "See all".
+  /// The link that shows every result of a section, such as "See all".
   String get seeAllLabel;
 
-  /// The text shown before anything is typed into a search, such as
-  /// "Start typing to search".
+  /// The text shown before anything is typed into a search.
+  ///
+  /// For example, "Start typing to search".
   String get unifiedSearchEmptyQueryText;
 
-  /// The title shown when a search for [query] finds nothing, such as
-  /// 'No results for "mateo"'.
+  /// The title shown when a search for [query] finds nothing.
+  ///
+  /// For example, 'No results for "mateo"'.
   String unifiedSearchNoResultsTitle(String query);
 
   /// The advice shown under the title of a search that found nothing.
@@ -849,16 +851,16 @@ abstract class Translations {
   /// The text shown under the title of a failed search.
   String get unifiedSearchFailedDescription;
 
-  /// The title of a group of people results that failed to load.
+  /// The title of a section of people results that failed to load.
   String get unifiedSearchPeopleFailedTitle;
 
-  /// The title of a group of channel results that failed to load.
+  /// The title of a section of channel results that failed to load.
   String get unifiedSearchChannelsFailedTitle;
 
-  /// The title of a group of message results that failed to load.
+  /// The title of a section of message results that failed to load.
   String get unifiedSearchMessagesFailedTitle;
 
-  /// The text under the title of a group of results that failed to load.
+  /// The text under the title of a section of results that failed to load.
   String get unifiedSearchSectionFailedDescription;
 
   /// The text shown while a result is being opened, such as "Opening…".

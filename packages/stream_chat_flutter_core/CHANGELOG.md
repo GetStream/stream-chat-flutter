@@ -2,7 +2,7 @@
 
 ✅ Added
 
-- Added `StreamUnifiedSearchController`, which searches messages, users and channels as its text field changes, and `StreamUnifiedSearchSectionController` to page through one kind of result.
+- Added `StreamUnifiedSearchController`, which searches messages, users and channels together, and `StreamUnifiedSearchSectionController`, which pages through one kind of result.
 
 ## 10.9.0
 

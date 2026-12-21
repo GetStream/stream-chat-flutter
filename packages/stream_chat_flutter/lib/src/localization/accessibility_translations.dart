@@ -311,8 +311,9 @@ abstract class AccessibilityTranslations {
   /// `"Group"`.
   String get channelGroupLabel;
 
-  /// The label of the link that shows every result of a search section,
-  /// such as "See all People", where [section] is the section's title.
+  /// The label of the link that shows every result of a search section.
+  ///
+  /// For example, "See all People" when [section] is "People".
   String unifiedSearchSeeAllLabel(String section);
 
   /// The screen-reader prefix for system / channel-event last-message

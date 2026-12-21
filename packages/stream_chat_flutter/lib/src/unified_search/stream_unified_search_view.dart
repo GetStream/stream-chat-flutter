@@ -71,9 +71,22 @@ final class StreamUnifiedSearchUserDetails {
 
 /// A screen that searches messages, users and channels at once.
 ///
-/// Shows the first few results of each section of [controller], each with a
-/// link to see all of them. The search is kept when a result is opened, so
-/// coming back shows the same results.
+/// Shows the first [previewItemCount] results of each section of
+/// [controller], with a "see all" link when the section has more. The link
+/// lists the whole section in place, and going back shows every section
+/// again.
+///
+/// ```dart
+/// StreamUnifiedSearchView(
+///   controller: searchController,
+///   onChannelTap: (context, details) => openChannel(context, details.channel),
+///   onMessageTap: (context, details) => openChannel(
+///     context,
+///     details.channel,
+///     initialMessageId: details.message.id,
+///   ),
+/// )
+/// ```
 ///
 /// See also:
 ///
@@ -124,6 +137,8 @@ class StreamUnifiedSearchView extends StatefulWidget {
   final VoidCallback? onBack;
 
   /// The number of results each section shows before its "see all" link.
+  ///
+  /// Defaults to 3.
   final int previewItemCount;
 
   /// Whether the search field takes the focus when the view is first shown.
@@ -139,8 +154,8 @@ class _StreamUnifiedSearchViewState extends State<StreamUnifiedSearchView> {
   SearchAllEntity? _seeAllSection;
   StreamUnifiedSearchSectionController<Object?>? _seeAllController;
 
-  // Set while the direct conversation of a picked user is looked up, so a
-  // second tap waits for the first.
+  // Set while the direct conversation of a picked user is looked up, so
+  // another tap is ignored until the lookup finishes.
   bool _isOpeningUser = false;
 
   StreamUnifiedSearchController get _controller => widget.controller;
@@ -197,7 +212,7 @@ class _StreamUnifiedSearchViewState extends State<StreamUnifiedSearchView> {
     final messenger = StreamSnackbarMessenger.maybeOf(context);
     final translations = context.translations;
 
-    // Only a slow lookup shows that it is opening, so a quick one doesn't flash.
+    // Only a slow lookup shows it is opening, so a quick one doesn't flash.
     StreamSnackbarController? opening;
     final openingTimer = Timer(const Duration(milliseconds: 500), () {
       final snackbar = StreamSnackbar(message: Text(translations.openingText), variant: .loading);
@@ -238,39 +253,25 @@ class _StreamUnifiedSearchViewState extends State<StreamUnifiedSearchView> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _closeSeeAll();
       },
-      child: ValueListenableBuilder(
-        valueListenable: _controller,
-        builder: (context, search, _) => Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            if (_seeAllSection case final section?)
-              _SeeAllHeader(title: _sectionTitle(context, section), onBack: _closeSeeAll)
-            else ...[
-              _SearchHeader(controller: _controller, autofocus: widget.autofocus, onBack: widget.onBack),
-              if (_controller.text.characters.length >= StreamUnifiedSearchController.maxTextLength)
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: context.streamSpacing.md),
-                  child: StreamInlineNotification(
-                    type: .warning,
-                    title: Text(
-                      context.translations.unifiedSearchQueryLimitText(StreamUnifiedSearchController.maxTextLength),
-                    ),
-                  ),
-                ),
-            ],
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          if ((_seeAllSection, _seeAllController) case (final section?, final controller?)) ...[
+            _SeeAllHeader(title: _sectionTitle(context, section), onBack: _closeSeeAll),
             Expanded(
-              child: switch ((_seeAllSection, _seeAllController)) {
-                (final section?, final controller?) => _SeeAllList(
-                  section: section,
-                  controller: controller,
-                  query: search.text,
-                  itemBuilder: _buildRow,
-                ),
-                _ => _buildResults(context, search),
-              },
+              child: _SeeAllList(section: section, controller: controller, itemBuilder: _buildRow),
+            ),
+          ] else ...[
+            _SearchHeader(controller: _controller, autofocus: widget.autofocus, onBack: widget.onBack),
+            _QueryLimitWarning(textFieldController: _controller.textFieldController),
+            Expanded(
+              child: ValueListenableBuilder(
+                valueListenable: _controller,
+                builder: (context, search, _) => _buildResults(context, search),
+              ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -331,16 +332,18 @@ class _StreamUnifiedSearchViewState extends State<StreamUnifiedSearchView> {
     String query,
   ) {
     final translations = context.translations;
-    final showsSeeAll = results.error == null && (results.items.length > widget.previewItemCount || results.hasMore);
+    final title = _sectionTitle(context, section);
+    final hasMoreThanPreview = results.items.length > widget.previewItemCount || results.hasMore;
+    final showsSeeAll = results.error == null && hasMoreThanPreview;
 
     return [
       StreamListSectionHeader(
-        title: Text(_sectionTitle(context, section)),
+        title: Text(title),
         action: switch (showsSeeAll) {
           true => StreamInlineLink(
             label: Text(
               translations.seeAllLabel,
-              semanticsLabel: translations.accessibility.unifiedSearchSeeAllLabel(_sectionTitle(context, section)),
+              semanticsLabel: translations.accessibility.unifiedSearchSeeAllLabel(title),
             ),
             onPressed: () => _openSeeAll(section),
           ),
@@ -432,6 +435,33 @@ class _SearchHeader extends StatelessWidget {
   }
 }
 
+// Shown while the text field holds the longest text that is searched for.
+class _QueryLimitWarning extends StatelessWidget {
+  const _QueryLimitWarning({required this.textFieldController});
+
+  final TextEditingController textFieldController;
+
+  @override
+  Widget build(BuildContext context) {
+    const maxLength = StreamUnifiedSearchController.maxTextLength;
+
+    return ValueListenableBuilder(
+      valueListenable: textFieldController,
+      builder: (context, value, _) {
+        if (value.text.characters.length < maxLength) return const SizedBox.shrink();
+
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.streamSpacing.md),
+          child: StreamInlineNotification(
+            type: .warning,
+            title: Text(context.translations.unifiedSearchQueryLimitText(maxLength)),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _SeeAllHeader extends StatelessWidget {
   const _SeeAllHeader({required this.title, required this.onBack});
 
@@ -470,17 +500,16 @@ class _SeeAllList extends StatelessWidget {
   const _SeeAllList({
     required this.section,
     required this.controller,
-    required this.query,
     required this.itemBuilder,
   });
 
   final SearchAllEntity section;
   final StreamUnifiedSearchSectionController<Object?> controller;
-  final String query;
   final Widget Function(BuildContext context, Object? item, String query) itemBuilder;
 
   @override
   Widget build(BuildContext context) {
+    final query = controller.text;
     final translations = context.translations;
 
     return PagedValueListView<String, Object?>(

@@ -112,7 +112,7 @@ class _ChannelList extends State<ChannelList> {
               sliver: SliverToBoxAdapter(
                 child: switch (context.sampleAppConfig) {
                   final config when config.enableUnifiedSearch => _UnifiedSearchBar(config: config),
-                  _ => SearchTextField(controller: _controller, hintText: 'Search'),
+                  _ => SearchTextField(controller: _controller),
                 },
               ),
             ),
@@ -154,7 +154,7 @@ class _UnifiedSearchBar extends StatelessWidget {
     ];
 
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(spacing.md, spacing.xs, spacing.md, spacing.xs),
+      padding: EdgeInsets.symmetric(horizontal: spacing.md, vertical: spacing.xs),
       child: StreamUnifiedSearchAnchor.bar(
         options: StreamUnifiedSearchOptions(
           sections: sections,

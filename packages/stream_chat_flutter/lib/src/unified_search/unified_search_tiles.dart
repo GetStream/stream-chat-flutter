@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// A row for a user that matched a unified search.
@@ -54,7 +55,7 @@ class UnifiedSearchChannelTile extends StatelessWidget {
       titleTextStyle: context.streamTextTheme.bodyEmphasis,
       leading: UnifiedSearchChannelAvatar(channel: channel, members: members, size: .xl),
       title: Text(
-        channelDisplayName(context, channel, members, currentUserId),
+        channelDisplayName(channel, members, currentUserId),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -98,7 +99,7 @@ class UnifiedSearchMessageTile extends StatelessWidget {
     final isSystem = message.type == MessageType.system;
     final sender = message.user;
 
-    final channelName = channelDisplayName(context, channel, members, currentUserId);
+    final channelName = channelDisplayName(channel, members, currentUserId);
     final senderName = switch (sender) {
       final sender? when sender.id == currentUserId => translations.youText,
       final sender? => sender.name,
@@ -207,7 +208,6 @@ bool isDirectConversation(ChannelModel? channel) {
 /// Uses the channel's name, or the names of its other members when it has
 /// none.
 String channelDisplayName(
-  BuildContext context,
   ChannelModel? channel,
   List<Member> members,
   String? currentUserId,
@@ -223,16 +223,19 @@ String channelDisplayName(
   return channel?.id ?? '';
 }
 
+final _whitespace = RegExp(r'\s+');
+final _word = RegExp(r'[\p{L}\p{N}_]+', unicode: true);
+
 /// [text] with each word that starts with a word of [query] in [matchStyle].
 ///
 /// Matching ignores case.
 TextSpan highlightMatches(String text, String query, TextStyle matchStyle) {
-  final queryWords = query.toLowerCase().split(RegExp(r'\s+')).where((it) => it.isNotEmpty).toList();
+  final queryWords = query.toLowerCase().split(_whitespace).where((it) => it.isNotEmpty).toList();
   if (queryWords.isEmpty || text.isEmpty) return TextSpan(text: text);
 
   final spans = <TextSpan>[];
   var start = 0;
-  for (final match in RegExp(r'[\p{L}\p{N}_]+', unicode: true).allMatches(text)) {
+  for (final match in _word.allMatches(text)) {
     final word = match.group(0)!.toLowerCase();
     if (!queryWords.any(word.startsWith)) continue;
 
