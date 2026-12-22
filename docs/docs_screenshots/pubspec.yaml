@@ -22,7 +22,7 @@ dependencies:
   stream_core_flutter:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
-      ref: a0fa4e9fc2f452e1398a821aa1c976e3d6da858d
+      ref: 46fa59f288d5e55fdfa40350bf721e35b4853d03
       path: packages/stream_core_flutter
 
 dev_dependencies:
