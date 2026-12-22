@@ -4,7 +4,11 @@ import 'package:flutter_portal/flutter_portal.dart';
 import '../../stream_chat_flutter.dart';
 import '../components/message_composer/message_composer_input.dart';
 import '../components/message_composer/message_composer_leading.dart';
+import '../components/message_composer/message_composer_recording_ongoing.dart';
 import '../components/message_composer/message_composer_trailing.dart';
+
+// Upward drag distance that locks a held voice recording.
+const double _kSlideToLockDistance = 50;
 
 /// A widget that shows the message composer.
 /// Uses the factory to show custom components or the default implementation.
@@ -201,14 +205,37 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
         const targetAlignment = AlignmentDirectional.topEnd;
         const followerAlignment = AlignmentDirectional.bottomEnd;
 
+        // 20 above the composer's top edge, or above the input when floating,
+        // as the floating composer has no visible top edge.
+        final lockGap = streamSpacing.md + streamSpacing.xxs;
+        final inputTopInset = widget.isFloating ? streamSpacing.md : 0.0;
+        final lockDragY = switch (state) {
+          RecordStateRecordingHold() => state.dragOffset.dy.clamp(-_kSlideToLockDistance, 0.0),
+          _ => 0.0,
+        };
+
+        // Aligned to the top, so the lock icon glides down into place as the
+        // control shrinks on lock instead of snapping.
+        final lockControl = SlideTransitionWidget(
+          begin: const Offset(0, 0.7),
+          end: Offset.zero,
+          child: AnimatedSize(
+            alignment: Alignment.topCenter,
+            clipBehavior: Clip.none,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            child: SwipeToLockButton(isLocked: state is RecordStateRecordingLocked),
+          ),
+        );
+
         return PortalTarget(
           anchor: Aligned(
             target: targetAlignment.resolve(textDirection),
             follower: followerAlignment.resolve(textDirection),
-            offset: Offset(-streamSpacing.md, -streamSpacing.md).directional(textDirection),
+            offset: Offset(-streamSpacing.md, inputTopInset - lockGap + lockDragY).directional(textDirection),
           ),
           visible: state is RecordStateRecording,
-          portalFollower: SwipeToLockButton(isLocked: state is RecordStateRecordingLocked),
+          portalFollower: lockControl,
           child: _StreamChatMessageInputContent(
             widget: widget,
             inputController: _controller,
@@ -236,9 +263,6 @@ class _StreamChatMessageInputContent extends StatelessWidget {
   final StreamChatMessageInput widget;
   final StreamMessageComposerController inputController;
   final AudioRecorderState audioRecorderState;
-
-  static const double _lockRecordThreshold = 50;
-  static const double _cancelRecordThreshold = 75;
 
   @override
   Widget build(BuildContext context) {
@@ -347,14 +371,15 @@ class _StreamChatMessageInputContent extends StatelessWidget {
           // Return if the recording not yet started or already locked.
           if (!audioRecorderController.isRecording || audioRecorderController.isLocked) return;
           final dragOffset = details.offsetFromOrigin;
+          final directionalOffset = dragOffset.directional(Directionality.maybeOf(context));
 
           // Lock recording if the drag offset is greater than the threshold.
-          if (dragOffset.dy <= -_lockRecordThreshold) {
+          if (dragOffset.dy <= -_kSlideToLockDistance) {
             await widget.feedback.onRecordLock(context);
             return audioRecorderController.lockRecord();
           }
           // Cancel recording if the drag offset is greater than the threshold.
-          if (dragOffset.dx <= -_cancelRecordThreshold) {
+          if (directionalOffset.dx <= -kSlideToCancelDistance) {
             await widget.feedback.onRecordCancel(context);
             return audioRecorderController.cancelRecord();
           }

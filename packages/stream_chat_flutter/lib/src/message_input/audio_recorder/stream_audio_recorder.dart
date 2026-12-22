@@ -455,11 +455,16 @@ class SwipeToLockButton extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         color: colorScheme.backgroundElevation1,
-        border: Border.all(color: colorScheme.borderDefault),
         boxShadow: context.streamBoxShadow.elevation1,
       ),
+      // Drawn in the foreground so the border sits inside the padding instead
+      // of adding to the button's size.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: colorScheme.borderDefault),
+      ),
       child: Column(
-        spacing: 8,
+        spacing: context.streamSpacing.xxs,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Icon(

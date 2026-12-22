@@ -272,6 +272,15 @@ extension ChannelCapabilityCheck on Channel {
     return ownCapabilities.contains(ChannelCapability.deliveryEvents);
   }
 
+  /// Whether the current user has the mark-delivered capability.
+  ///
+  /// Marking also needs the user to be an active member of the channel. When
+  /// `false` and [canUseDeliveryReceipts] is `true`, messages received in this
+  /// channel aren't marked delivered.
+  bool get canMarkDelivered {
+    return ownCapabilities.contains(ChannelCapability.markDelivered);
+  }
+
   /// True, if the current user can share location in the channel.
   bool get canShareLocation {
     return ownCapabilities.contains(ChannelCapability.shareLocation);

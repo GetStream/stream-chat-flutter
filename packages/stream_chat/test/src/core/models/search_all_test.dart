@@ -171,6 +171,15 @@ void main() {
     expect(response.users!.isCursorRejected, isFalse);
   });
 
+  test('SearchAllSectionError can be handled as a StreamChatError', () {
+    const error = SearchAllSectionError(code: .backendTimeout, message: 'timed out');
+
+    expect(
+      error,
+      isA<StreamChatError>().having((it) => it.message, 'message', 'timed out'),
+    );
+  });
+
   test('SearchAllSectionError.isRetryable is true for a timed out search', () {
     const error = SearchAllSectionError(code: .backendTimeout);
 

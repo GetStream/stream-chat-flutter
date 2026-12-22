@@ -6,6 +6,8 @@ library;
 import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
 
+import '../error/stream_chat_error.dart';
+
 part 'search_all.g.dart';
 
 /// A kind of result that [StreamChatClient.searchAll] can search for.
@@ -86,22 +88,18 @@ final class SearchAllSection<T> extends Equatable {
 
 /// The failure of one section in a [SearchAllResponse].
 @JsonSerializable(createToJson: false)
-final class SearchAllSectionError extends Equatable {
+final class SearchAllSectionError extends StreamChatError {
   /// Creates a new search section error.
   const SearchAllSectionError({
     this.code = SearchAllErrorCode.internalError,
-    this.message = '',
-  });
+    String message = '',
+  }) : super(message);
 
   /// Creates a new instance from [json].
   factory SearchAllSectionError.fromJson(Map<String, dynamic> json) => _$SearchAllSectionErrorFromJson(json);
 
   /// What went wrong, or [SearchAllErrorCode.internalError] when unknown.
   final SearchAllErrorCode code;
-
-  /// A description of the failure, meant for logs rather than for users.
-  @JsonKey(defaultValue: '')
-  final String message;
 
   /// Whether running the same search again can succeed.
   ///
@@ -113,7 +111,10 @@ final class SearchAllSectionError extends Equatable {
   };
 
   @override
-  List<Object?> get props => [code, message];
+  List<Object?> get props => [...super.props, code];
+
+  @override
+  String toString() => 'SearchAllSectionError(code: $code, message: $message)';
 }
 
 /// The reason one section of a [SearchAllResponse] failed.

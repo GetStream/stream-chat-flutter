@@ -252,6 +252,12 @@ void main() {
     );
 
     testCapability(
+      'MarkDelivered',
+      ChannelCapability.markDelivered,
+      (channel) => channel.canMarkDelivered,
+    );
+
+    testCapability(
       'ReceiveConnectEvents',
       ChannelCapability.connectEvents,
       (channel) => channel.canReceiveConnectEvents,

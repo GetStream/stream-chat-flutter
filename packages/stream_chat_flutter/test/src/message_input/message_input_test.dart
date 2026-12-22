@@ -1378,6 +1378,167 @@ void main() {
     );
   });
 
+  group('while a voice recording is held', () {
+    late _MockAudioRecorder mockRecorder;
+    late StreamAudioRecorderController audioRecorderController;
+
+    setUpAll(() => registerFallbackValue(Duration.zero));
+
+    setUp(() {
+      PathProviderPlatform.instance = FakePathProviderPlatform();
+      mockRecorder = _MockAudioRecorder();
+      const config = RecordConfig(numChannels: 1);
+      when(() => mockRecorder.onAmplitudeChanged(any())).thenAnswer((_) => const Stream.empty());
+      when(() => mockRecorder.onStateChanged()).thenAnswer((_) => const Stream.empty());
+      when(() => mockRecorder.dispose()).thenAnswer((_) async {});
+      when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
+      when(() => mockRecorder.start(config, path: any(named: 'path'))).thenAnswer((_) async {});
+      when(() => mockRecorder.cancel()).thenAnswer((_) async {});
+
+      audioRecorderController = StreamAudioRecorderController.raw(
+        recorder: mockRecorder,
+        config: config,
+      );
+    });
+
+    Future<void> holdAndDrag(
+      WidgetTester tester, {
+      required TextDirection textDirection,
+      required Offset dragOffset,
+    }) async {
+      await tester.pumpWidget(
+        buildWidget(
+          Directionality(
+            textDirection: textDirection,
+            child: StreamChatMessageInput(
+              onSendPressed: () {},
+              audioRecorderController: audioRecorderController,
+              feedback: const AudioRecorderFeedback.disabled(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final mic = find.byKey(const ValueKey('microphone_key'));
+      final gestureDetector = tester.widget<GestureDetector>(mic);
+      gestureDetector.onLongPress!();
+      // Stay under 1s so the recorder's duration timer doesn't tick.
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(audioRecorderController.value, isA<RecordStateRecordingHold>());
+
+      gestureDetector.onLongPressMoveUpdate!(
+        LongPressMoveUpdateDetails(offsetFromOrigin: dragOffset),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('sliding left past the cancel distance cancels in LTR', (tester) async {
+      await holdAndDrag(
+        tester,
+        textDirection: TextDirection.ltr,
+        dragOffset: const Offset(-80, 0),
+      );
+
+      expect(audioRecorderController.value, isA<RecordStateIdle>());
+
+      audioRecorderController.dispose();
+    });
+
+    testWidgets('sliding right past the cancel distance cancels in RTL', (tester) async {
+      await holdAndDrag(
+        tester,
+        textDirection: TextDirection.rtl,
+        dragOffset: const Offset(80, 0),
+      );
+
+      expect(audioRecorderController.value, isA<RecordStateIdle>());
+
+      audioRecorderController.dispose();
+    });
+
+    testWidgets('sliding left keeps recording in RTL', (tester) async {
+      await holdAndDrag(
+        tester,
+        textDirection: TextDirection.rtl,
+        dragOffset: const Offset(-80, 0),
+      );
+
+      expect(audioRecorderController.value, isA<RecordStateRecordingHold>());
+
+      audioRecorderController.dispose();
+    });
+
+    testWidgets('sliding up past the lock distance locks', (tester) async {
+      await holdAndDrag(
+        tester,
+        textDirection: TextDirection.ltr,
+        dragOffset: const Offset(0, -60),
+      );
+
+      expect(audioRecorderController.value, isA<RecordStateRecordingLocked>());
+
+      audioRecorderController.dispose();
+    });
+
+    testWidgets('the lock control follows the finger up', (tester) async {
+      await holdAndDrag(
+        tester,
+        textDirection: TextDirection.ltr,
+        dragOffset: Offset.zero,
+      );
+      final lockControl = find.byType(SwipeToLockButton);
+      final restTop = tester.getTopLeft(lockControl).dy;
+
+      final mic = find.byKey(const ValueKey('microphone_key'));
+      tester.widget<GestureDetector>(mic).onLongPressMoveUpdate!(
+        const LongPressMoveUpdateDetails(offsetFromOrigin: Offset(0, -30)),
+      );
+      await tester.pump();
+
+      expect(tester.getTopLeft(lockControl).dy, restTop - 30);
+
+      audioRecorderController.dispose();
+    });
+
+    testWidgets('the slide to cancel hint slides toward the start edge in RTL', (tester) async {
+      await holdAndDrag(
+        tester,
+        textDirection: TextDirection.rtl,
+        dragOffset: Offset.zero,
+      );
+      final hint = find.text('Slide to cancel');
+      final restCenter = tester.getCenter(hint).dx;
+
+      final mic = find.byKey(const ValueKey('microphone_key'));
+      tester.widget<GestureDetector>(mic).onLongPressMoveUpdate!(
+        const LongPressMoveUpdateDetails(offsetFromOrigin: Offset(30, 0)),
+      );
+      await tester.pump();
+
+      expect(tester.getCenter(hint).dx, restCenter + 30);
+
+      audioRecorderController.dispose();
+    });
+
+    testWidgets('the slide to cancel hint fades as the finger slides', (tester) async {
+      const halfCancelDistance = 75 / 2;
+      await holdAndDrag(
+        tester,
+        textDirection: TextDirection.rtl,
+        dragOffset: const Offset(halfCancelDistance, 0),
+      );
+
+      final hint = find.ancestor(
+        of: find.text('Slide to cancel'),
+        matching: find.byType(Opacity),
+      );
+      expect(tester.widget<Opacity>(hint).opacity, 0.5);
+
+      audioRecorderController.dispose();
+    });
+  });
+
   group('StreamChat global snackbar scope', () {
     testWidgets(
       'descendants without a nearer popup find a fallback messenger',

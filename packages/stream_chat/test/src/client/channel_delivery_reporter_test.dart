@@ -558,6 +558,7 @@ Channel _createChannel(
       config: ChannelConfig(deliveryEvents: hasDeliveryCapability),
       ownCapabilities: [
         if (hasDeliveryCapability) ChannelCapability.deliveryEvents,
+        if (hasDeliveryCapability) ChannelCapability.markDelivered,
       ],
     ),
     messages: [if (lastMessage != null) lastMessage],
