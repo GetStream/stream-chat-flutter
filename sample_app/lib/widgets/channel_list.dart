@@ -141,12 +141,13 @@ class _ChannelList extends State<ChannelList> {
   }
 }
 
-// Opens the chat [load] returns once it has loaded, at [messageId] if given,
-// with "Opening…" shown meanwhile and "Try again" if it fails.
+// Loads a chat with [load] and opens it, at [message] if given.
+//
+// Shows "Opening…" while it loads, and "Try again" if it fails.
 Future<void> _openChat(
   BuildContext context,
   Future<Channel> Function() load, {
-  String? messageId,
+  Message? message,
 }) async {
   final messenger = StreamSnackbarMessenger.maybeOf(context);
   final translations = context.translations;
@@ -162,7 +163,9 @@ Future<void> _openChat(
       GoRouter.of(context).pushNamed(
         Routes.CHANNEL_PAGE.name,
         pathParameters: Routes.CHANNEL_PAGE.params(channel),
-        queryParameters: {'mid': ?messageId},
+        queryParameters: {
+          if (message != null) ...Routes.CHANNEL_PAGE.queryParams(message),
+        },
       ),
     );
   } on StreamChatError {
@@ -174,7 +177,7 @@ Future<void> _openChat(
         action: StreamSnackbarAction(
           label: Text(translations.tryAgainLabel),
           onPressed: () {
-            if (context.mounted) _openChat(context, load, messageId: messageId);
+            if (context.mounted) _openChat(context, load, message: message);
           },
         ),
       ),
@@ -199,7 +202,7 @@ Future<Channel> _directChat(BuildContext context, User user) async {
   return channel;
 }
 
-// Opens a unified search of messages, people and channels.
+// A search bar that opens a unified search.
 class _UnifiedSearchBar extends StatefulWidget {
   const _UnifiedSearchBar({required this.client, required this.config});
 
@@ -256,7 +259,7 @@ class _UnifiedSearchBarState extends State<_UnifiedSearchBar> {
         onMessageTap: (context, details) => _openChat(
           context,
           () => _watched(details.channel),
-          messageId: details.message.id,
+          message: details.message,
         ),
         onUserTap: (context, details) => _openChat(context, () => _directChat(context, details.user)),
       ),

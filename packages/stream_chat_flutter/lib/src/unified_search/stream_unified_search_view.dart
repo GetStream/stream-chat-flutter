@@ -450,7 +450,7 @@ class _QueryLimitWarning extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: textFieldController,
       builder: (context, value, _) {
-        if (value.text.trim().characters.length <= maxLength) return const SizedBox.shrink();
+        if (value.text.trim().runes.length <= maxLength) return const SizedBox.shrink();
 
         final spacing = context.streamSpacing;
 

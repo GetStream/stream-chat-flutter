@@ -167,6 +167,29 @@ void main() {
     expect(_boldSpan('éditer'), findsOneWidget);
   });
 
+  testWidgets('shows a matched word in bold when the search has punctuation', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [_message('Ask Mateo today')]),
+    );
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, '@mateo');
+
+    expect(_boldSpan('Mateo'), findsOneWidget);
+  });
+
+  testWidgets('does not bold a word for the end of a contraction', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [_message("I don't have time today")]),
+    );
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, "don't");
+
+    expect(_boldSpan('don'), findsOneWidget);
+    expect(_boldSpan('time'), findsNothing);
+  });
+
   testWidgets('says nothing matched when no section has results', (tester) async {
     final client = _client((_) async => SearchAllResponse()..channels = const SearchAllSection());
     await tester.pumpWidget(_wrap(client, _view(client)));
@@ -190,6 +213,15 @@ void main() {
     await tester.pumpWidget(_wrap(client, _view(client)));
 
     await _search(tester, 'a' * 81);
+
+    expect(find.text('Searches can be up to 80 characters'), findsOneWidget);
+  });
+
+  testWidgets('warns when the emoji of the search take more than 80 code points', (tester) async {
+    final client = _client((_) async => SearchAllResponse());
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, '👋🏽' * 41);
 
     expect(find.text('Searches can be up to 80 characters'), findsOneWidget);
   });

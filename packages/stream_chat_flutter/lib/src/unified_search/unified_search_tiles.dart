@@ -154,7 +154,7 @@ bool isDirectConversation(ChannelModel? channel) {
 /// The name of [channel] as a search result shows it.
 ///
 /// Uses the channel's name, or the names of its other members when it has
-/// none.
+/// none, or its ID when it has neither.
 String channelDisplayName(
   ChannelModel? channel,
   List<Member> members,
@@ -179,9 +179,15 @@ String _fold(String text) => text.toLowerCase().diacriticsInsensitive;
 
 /// [text] with each word that starts with a word of [query] in [matchStyle].
 ///
-/// Matching ignores case and accents, so "Editer" matches "éditer".
+/// Matching ignores case, accents and punctuation, so "@editer" matches
+/// "éditer".
 TextSpan highlightMatches(String text, String query, TextStyle matchStyle) {
-  final queryWords = _fold(query).split(_whitespace).where((it) => it.isNotEmpty).toList();
+  final queryWords = [
+    for (final part in _fold(query).split(_whitespace))
+      for (final match in _word.allMatches(part))
+        // A single letter counts only on its own, not as the "t" of "don't".
+        if (match.group(0) case final word? when word.length > 1 || word == part) word,
+  ];
   if (queryWords.isEmpty || text.isEmpty) return TextSpan(text: text);
 
   final spans = <TextSpan>[];

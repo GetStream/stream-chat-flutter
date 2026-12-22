@@ -24,12 +24,13 @@ final class StreamUnifiedSearchOptions extends Equatable {
 
   /// The kinds of result to search for.
   ///
-  /// Users are searched only when [SearchAllEntity.users] is included.
+  /// Must not be empty. Defaults to channels and messages.
   final Set<SearchAllEntity> sections;
 
-  /// The number of results asked for each time a section loads more.
+  /// The number of results in each page a section controller loads.
   ///
-  /// Must be from 1 to 30. The first page of each section holds 10.
+  /// Must be from 1 to 30. The first results in a [StreamUnifiedSearchValue]
+  /// are at most 10 per section, whatever this is.
   final int pageSize;
 
   /// Whether channels also match by the names of their members.
@@ -87,7 +88,7 @@ final class StreamUnifiedSearchValue extends Equatable {
   /// The searched text, or empty when nothing is searched.
   ///
   /// This is the controller's text, trimmed and cut to
-  /// [StreamUnifiedSearchController.maxTextLength] characters.
+  /// [StreamUnifiedSearchController.maxTextLength].
   final String text;
 
   /// Whether the search for [text] is running.
@@ -119,7 +120,8 @@ final class StreamUnifiedSearchValue extends Equatable {
 
   /// Whether the search for [text] returned and no section is visible.
   ///
-  /// False while the search runs and when it failed as a whole.
+  /// False while the text is empty, while the search runs and when it failed
+  /// as a whole.
   bool get hasNoResults {
     if (text.isEmpty || isLoading || error != null) return false;
     if (messages?.isVisible ?? false) return false;
@@ -238,9 +240,10 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
     _onTextChanged();
   }
 
-  /// The longest text, in characters, that is searched for.
+  /// The longest text, in Unicode code points, that is searched for.
   ///
-  /// Anything past it is left out of the search.
+  /// Anything past it is left out of the search. An emoji can take several
+  /// code points, and is left out whole when it does not fit.
   static const int maxTextLength = 80;
 
   /// The client the search runs with.
@@ -255,10 +258,10 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
   TextEditingController get textFieldController => _textFieldController;
   final TextEditingController _textFieldController;
 
-  /// The text that is searched for.
+  /// The text of [textFieldController], as it was typed.
   ///
-  /// Setting it replaces the text of [textFieldController] and puts the caret
-  /// after it.
+  /// [StreamUnifiedSearchValue.text] is the part of it that is searched for.
+  /// Setting this replaces the whole text and puts the caret after it.
   String get text => _textFieldController.text;
   set text(String value) {
     _textFieldController.value = TextEditingValue(
@@ -293,8 +296,8 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
   /// Searches the [section] alone again, from its first page.
   ///
   /// Meant for when that section failed; the other sections are kept as they
-  /// are. Does nothing while the section is already reloading, and leaves it
-  /// unchanged if the retry fails as a whole.
+  /// are. Does nothing while the section is null or already reloading, and
+  /// leaves it unchanged if the retry fails as a whole.
   Future<void> retrySection(SearchAllEntity section) async {
     final current = value.section(section);
     if (current == null || current.isReloading) return;
@@ -318,13 +321,12 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 
   /// Creates a controller that pages through every matching message.
   ///
-  /// The controller keeps to the text of [value] when it is created, even
-  /// after the text changes. It starts from the messages already in [value],
-  /// or loads them itself when the search has not returned yet or the
-  /// messages failed to load.
+  /// It keeps to the text of [value], even after the text changes, and starts
+  /// from the messages already there. Its first load fetches them when the
+  /// search has not returned yet or the messages failed to load.
   ///
-  /// The text must not be empty. The new controller belongs to the caller,
-  /// who is responsible for disposing it.
+  /// The text must not be empty. The caller is responsible for disposing the
+  /// new controller.
   StreamUnifiedSearchSectionController<GetMessageResponse> createMessagesController() {
     return StreamUnifiedSearchSectionController._(
       client: client,
@@ -338,13 +340,12 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 
   /// Creates a controller that pages through every matching user.
   ///
-  /// The controller keeps to the text of [value] when it is created, even
-  /// after the text changes. It starts from the users already in [value],
-  /// or loads them itself when the search has not returned yet or the
-  /// users failed to load.
+  /// It keeps to the text of [value], even after the text changes, and starts
+  /// from the users already there. Its first load fetches them when the
+  /// search has not returned yet or the users failed to load.
   ///
-  /// The text must not be empty. The new controller belongs to the caller,
-  /// who is responsible for disposing it.
+  /// The text must not be empty. The caller is responsible for disposing the
+  /// new controller.
   StreamUnifiedSearchSectionController<User> createUsersController() {
     return StreamUnifiedSearchSectionController._(
       client: client,
@@ -358,13 +359,12 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 
   /// Creates a controller that pages through every matching channel.
   ///
-  /// The controller keeps to the text of [value] when it is created, even
-  /// after the text changes. It starts from the channels already in [value],
-  /// or loads them itself when the search has not returned yet or the
-  /// channels failed to load.
+  /// It keeps to the text of [value], even after the text changes, and starts
+  /// from the channels already there. Its first load fetches them when the
+  /// search has not returned yet or the channels failed to load.
   ///
-  /// The text must not be empty. The new controller belongs to the caller,
-  /// who is responsible for disposing it.
+  /// The text must not be empty. The caller is responsible for disposing the
+  /// new controller.
   StreamUnifiedSearchSectionController<ChannelState> createChannelsController() {
     return StreamUnifiedSearchSectionController._(
       client: client,
@@ -424,6 +424,10 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
     } on StreamChatError catch (error) {
       if (generation != _generation) return;
       value = StreamUnifiedSearchValue(text: searchedText, error: error);
+    } catch (error) {
+      if (generation != _generation) return;
+      final chatError = StreamChatError(error.toString());
+      value = StreamUnifiedSearchValue(text: searchedText, error: chatError);
     } finally {
       _cancelTokens.remove(cancelToken);
     }
@@ -446,7 +450,7 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 
     try {
       return await client.searchAll(query, cancelToken: cancelToken);
-    } on StreamChatError {
+    } catch (_) {
       return null;
     } finally {
       _cancelTokens.remove(cancelToken);
@@ -485,9 +489,12 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 /// A controller that pages through one kind of unified search result.
 ///
 /// It starts from the first page the [StreamUnifiedSearchController] already
-/// has, so its first load fetches nothing, and loads the next page with
-/// [loadMore]. A page that fails keeps the loaded results and sets the
-/// value's error, and [retry] loads that page again.
+/// has. If there is none, or it failed, the first load fetches it.
+///
+/// [loadMore] adds the next page, or replaces the results with the first page
+/// when the search has to start over. A page that fails keeps the loaded
+/// results and sets the value's error, and [retry] loads that page again.
+/// After a failed first load, [refresh] tries again.
 ///
 /// The controller belongs to the caller that created it, who is responsible
 /// for calling [dispose].
@@ -563,7 +570,7 @@ class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String,
       }
 
       if (page.error case final error?) {
-        value = PagedValue.error(StreamChatError(error.message));
+        value = PagedValue.error(error);
         return;
       }
 
@@ -571,6 +578,10 @@ class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String,
     } on StreamChatError catch (error) {
       if (generation != _generation) return;
       value = PagedValue.error(error);
+    } catch (error) {
+      if (generation != _generation) return;
+      final chatError = StreamChatError(error.toString());
+      value = PagedValue.error(chatError);
     } finally {
       _cancelTokens.remove(cancelToken);
     }
@@ -594,7 +605,7 @@ class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String,
       if (page == null) return;
 
       if (page.error case final error?) {
-        value = previous.copyWith(error: StreamChatError(error.message));
+        value = previous.copyWith(error: error);
         return;
       }
 
@@ -609,6 +620,10 @@ class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String,
     } on StreamChatError catch (error) {
       if (generation != _generation) return;
       value = previous.copyWith(error: error);
+    } catch (error) {
+      if (generation != _generation) return;
+      final chatError = StreamChatError(error.toString());
+      value = previous.copyWith(error: chatError);
     } finally {
       _cancelTokens.remove(cancelToken);
     }
@@ -624,10 +639,21 @@ class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String,
   }
 }
 
+// [text] trimmed and cut to the longest text that is searched for, never
+// inside an emoji or an accented letter.
 String _normalize(String text) {
-  final trimmed = text.trim().characters;
-  if (trimmed.length <= StreamUnifiedSearchController.maxTextLength) return trimmed.string;
-  return trimmed.take(StreamUnifiedSearchController.maxTextLength).string.trimRight();
+  const maxLength = StreamUnifiedSearchController.maxTextLength;
+  final trimmed = text.trim();
+  if (trimmed.runes.length <= maxLength) return trimmed;
+
+  final searched = StringBuffer();
+  var length = 0;
+  for (final character in trimmed.characters) {
+    length += character.runes.length;
+    if (length > maxLength) break;
+    searched.write(character);
+  }
+  return searched.toString().trimRight();
 }
 
 extension on SearchAllResponse {

@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
@@ -468,17 +469,90 @@ void main() {
     });
   });
 
-  test('counts each emoji as one character towards the longest text', () {
+  test('counts the code points of an emoji towards the longest text', () {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = '👋🏽' * 81;
+      controller.text = '👋🏽' * 41;
       async.elapse(const Duration(milliseconds: 300));
 
-      expect(queries.single.text, '👋🏽' * 80);
+      expect(queries.single.text, '👋🏽' * 40);
     });
+  });
+
+  test('leaves out an emoji that only fits in part', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final queries = stubSearch(client, (_, _) async => response());
+      final controller = buildController(client);
+
+      controller.text = '${'a' * 79}👋🏽';
+      async.elapse(const Duration(milliseconds: 300));
+
+      expect(queries.single.text, 'a' * 79);
+    });
+  });
+
+  test('fails when the search throws something unexpected', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      stubSearch(client, (_, _) async => throw const FormatException('unreadable'));
+      final controller = buildController(client);
+
+      controller.text = 'mateo';
+      async.elapse(const Duration(milliseconds: 300));
+
+      expect(controller.value.isLoading, isFalse);
+      expect(controller.value.error, isA<StreamChatError>());
+    });
+  });
+
+  test('retrySection stops reloading when the search throws something unexpected', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      const timeout = SearchAllSectionError(code: .backendTimeout);
+      stubSearch(client, (query, _) async {
+        if (query.entities?.length == 1) throw const FormatException('unreadable');
+        return response(users: const SearchAllSection(error: timeout));
+      });
+      final controller = buildController(client);
+
+      controller.text = 'mateo';
+      async.elapse(const Duration(milliseconds: 300));
+      unawaited(controller.retrySection(SearchAllEntity.users));
+      async.flushMicrotasks();
+
+      expect(controller.value.users?.isReloading, isFalse);
+    });
+  });
+
+  test('searches channels and messages unless told otherwise', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final queries = stubSearch(client, (_, _) async => response());
+      final controller = buildController(client, options: const StreamUnifiedSearchOptions());
+
+      controller.text = 'mateo';
+      async.elapse(const Duration(milliseconds: 300));
+
+      expect(queries.single.entities, {SearchAllEntity.channels, SearchAllEntity.messages});
+    });
+  });
+
+  test('puts the caret after a text that is set', () {
+    final controller = buildController(MockClient());
+
+    controller.text = 'mateo';
+
+    expect(controller.textFieldController.selection, const TextSelection.collapsed(offset: 5));
+  });
+
+  test('cannot page through the results of an empty search', () {
+    final controller = buildController(MockClient());
+
+    expect(controller.createUsersController, throwsAssertionError);
   });
 
   test('retry does nothing while the text is empty', () {

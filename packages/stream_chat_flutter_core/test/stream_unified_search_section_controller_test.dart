@@ -225,7 +225,10 @@ void main() {
       unawaited(users.loadMore('page-2'));
       async.flushMicrotasks();
 
-      expect(users.value.asSuccess.error, const StreamChatError('timed out'));
+      expect(
+        users.value.asSuccess.error,
+        const SearchAllSectionError(code: .backendTimeout, message: 'timed out'),
+      );
     });
   });
 
@@ -337,7 +340,56 @@ void main() {
       unawaited(users.doInitialLoad());
       async.flushMicrotasks();
 
-      expect(users.value, const PagedValue<String, User>.error(StreamChatError('timed out')));
+      expect(users.value, const PagedValue<String, User>.error(timeout));
+    });
+  });
+
+  test('holds an error when its first load throws something unexpected', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      const timeout = SearchAllSectionError(code: .backendTimeout);
+      final search = searchFor(client, async, firstPage: const SearchAllSection(error: timeout));
+      recordQueries(client, (_) async => throw const FormatException('unreadable'));
+      final users = search.createUsersController();
+      addTearDown(users.dispose);
+
+      unawaited(users.doInitialLoad());
+      async.flushMicrotasks();
+
+      const error = StreamChatError('FormatException: unreadable');
+      expect(users.value, const PagedValue<String, User>.error(error));
+    });
+  });
+
+  test('loadMore keeps the results when it throws something unexpected', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final search = searchFor(client, async, firstPage: usersPage(['mateo'], next: 'page-2'));
+      recordQueries(client, (_) async => throw const FormatException('unreadable'));
+      final users = search.createUsersController();
+      addTearDown(users.dispose);
+
+      unawaited(users.loadMore('page-2'));
+      async.flushMicrotasks();
+
+      expect(users.value.asSuccess.items.map((it) => it.id), ['mateo']);
+      expect(users.value.asSuccess.error, isA<StreamChatError>());
+    });
+  });
+
+  test('keeps to its text after the search text changes', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final search = searchFor(client, async, firstPage: usersPage(['mateo'], next: 'page-2'));
+      final users = search.createUsersController();
+      addTearDown(users.dispose);
+
+      search.text = 'marco';
+      final queries = recordQueries(client, (_) async => response(users: usersPage(['matthew'])));
+      unawaited(users.loadMore('page-2'));
+      async.flushMicrotasks();
+
+      expect(queries.single.text, 'mateo');
     });
   });
 
