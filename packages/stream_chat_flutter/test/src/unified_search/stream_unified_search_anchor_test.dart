@@ -162,6 +162,45 @@ void main() {
 
     expect(tapped?.section, SearchAllEntity.channels);
   });
+
+  testWidgets('shows as many results per section as viewPreviewItemCount', (tester) async {
+    final client = _client(
+      SearchAllResponse()
+        ..channels = SearchAllSection(
+          items: [
+            for (final name in ['A', 'B', 'C', 'D'])
+              ChannelState(
+                channel: ChannelModel(type: 'messaging', id: name, extraData: {'name': name}),
+              ),
+          ],
+        ),
+    );
+    final anchor = StreamUnifiedSearchAnchor.bar(
+      searchController: _controller(client, text: 'mateo'),
+      viewPreviewItemCount: 4,
+    );
+    await tester.pumpWidget(_wrap(client, anchor));
+
+    await _open(tester);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    expect(find.text('D'), findsOneWidget);
+    expect(find.text('See all'), findsNothing);
+  });
+
+  testWidgets('leaves the keyboard closed when viewAutofocus is false', (tester) async {
+    final client = _client();
+    final anchor = StreamUnifiedSearchAnchor.bar(
+      searchController: _controller(client),
+      viewAutofocus: false,
+    );
+    await tester.pumpWidget(_wrap(client, anchor));
+
+    await _open(tester);
+
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }
 
 MockClient _client([SearchAllResponse? response]) {

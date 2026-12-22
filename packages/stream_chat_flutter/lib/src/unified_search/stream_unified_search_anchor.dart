@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
+import 'unified_search_tiles.dart';
 
 /// Signature for the widget a [StreamUnifiedSearchAnchor] shows in place.
 typedef StreamUnifiedSearchAnchorBuilder = Widget Function(BuildContext context, StreamUnifiedSearchAnchorProps props);
@@ -54,7 +55,9 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
     this.onSeeAllTap,
     this.viewOnOpen,
     this.viewOnClose,
-  });
+    this.viewPreviewItemCount = defaultUnifiedSearchPreviewItemCount,
+    this.viewAutofocus = true,
+  }) : assert(viewPreviewItemCount > 0, 'viewPreviewItemCount must be positive, got $viewPreviewItemCount.');
 
   /// Creates a unified search anchor drawn as a search bar.
   ///
@@ -70,6 +73,8 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
     StreamUnifiedSearchSeeAllCallback? onSeeAllTap,
     VoidCallback? viewOnOpen,
     VoidCallback? viewOnClose,
+    int viewPreviewItemCount = defaultUnifiedSearchPreviewItemCount,
+    bool viewAutofocus = true,
   }) {
     return StreamUnifiedSearchAnchor(
       key: key,
@@ -80,6 +85,8 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
       searchController: searchController,
       viewOnOpen: viewOnOpen,
       viewOnClose: viewOnClose,
+      viewPreviewItemCount: viewPreviewItemCount,
+      viewAutofocus: viewAutofocus,
       builder: (context, _) => IgnorePointer(
         child: ExcludeSemantics(
           child: StreamSearchInput(hintText: barHintText, readOnly: true),
@@ -121,6 +128,16 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
 
   /// Called when the search screen closes.
   final VoidCallback? viewOnClose;
+
+  /// The number of results each section shows before its "see all" link.
+  ///
+  /// See [StreamUnifiedSearchView.previewItemCount].
+  final int viewPreviewItemCount;
+
+  /// Whether the search field takes the focus when the search screen opens.
+  ///
+  /// See [StreamUnifiedSearchView.autofocus].
+  final bool viewAutofocus;
 
   @override
   State<StreamUnifiedSearchAnchor> createState() => _StreamUnifiedSearchAnchorState();
@@ -167,6 +184,8 @@ class _StreamUnifiedSearchAnchorState extends State<StreamUnifiedSearchAnchor> {
           onUserTap: widget.onUserTap,
           onSeeAllTap: widget.onSeeAllTap,
           onBack: () => Navigator.of(context).maybePop(),
+          previewItemCount: widget.viewPreviewItemCount,
+          autofocus: widget.viewAutofocus,
         ),
       ),
     );

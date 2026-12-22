@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
 
+/// The number of results each section of a unified search shows before its
+/// "see all" link, unless set otherwise.
+const defaultUnifiedSearchPreviewItemCount = 3;
+
 /// A row for one result of a unified search, whichever kind it is.
 ///
 /// A result whose callback is null cannot be picked, and neither can the

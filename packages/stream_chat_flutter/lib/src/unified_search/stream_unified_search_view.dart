@@ -150,7 +150,7 @@ class StreamUnifiedSearchView extends StatelessWidget {
     this.onUserTap,
     this.onSeeAllTap,
     this.onBack,
-    this.previewItemCount = 3,
+    this.previewItemCount = defaultUnifiedSearchPreviewItemCount,
     this.autofocus = true,
   }) : assert(previewItemCount > 0, 'previewItemCount must be positive, got $previewItemCount.');
 
