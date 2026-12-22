@@ -190,6 +190,17 @@ void main() {
     expect(_boldSpan('time'), findsNothing);
   });
 
+  testWidgets('does not bold a word that only contains the search', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [_message('An unedited draft')]),
+    );
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'edit');
+
+    expect(_boldSpan('unedited'), findsNothing);
+  });
+
   testWidgets('says nothing matched when no section has results', (tester) async {
     final client = _client((_) async => SearchAllResponse()..channels = const SearchAllSection());
     await tester.pumpWidget(_wrap(client, _view(client)));
@@ -235,7 +246,7 @@ void main() {
     expect(find.text('Searches can be up to 80 characters'), findsNothing);
   });
 
-  testWidgets('opens a channel that is tapped', (tester) async {
+  testWidgets('passes a tapped channel to onChannelTap', (tester) async {
     final client = _client(
       (_) async => SearchAllResponse()..channels = SearchAllSection(items: [_channelState('general', 'General')]),
     );
@@ -250,7 +261,7 @@ void main() {
     expect(opened?.channel, general);
   });
 
-  testWidgets('opens the message that is tapped', (tester) async {
+  testWidgets('passes a tapped message to onMessageTap', (tester) async {
     final client = _client(
       (_) async => SearchAllResponse()..messages = SearchAllSection(items: [_message('Mateo shared the deck')]),
     );
@@ -275,6 +286,44 @@ void main() {
     expect(find.text('D'), findsOneWidget);
   });
 
+  testWidgets('names its section in the see all link for screen readers', (tester) async {
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'mateo');
+
+    expect(find.bySemanticsLabel('See all Channels'), findsOneWidget);
+  });
+
+  testWidgets('passes a channel tapped on see all to onChannelTap', (tester) async {
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
+    final channel = MockChannel();
+    when(() => client.channel('messaging', id: 'D')).thenReturn(channel);
+    StreamUnifiedSearchChannelTapDetails? opened;
+    await tester.pumpWidget(_wrap(client, _view(client, onChannelTap: (_, details) => opened = details)));
+
+    await _search(tester, 'mateo');
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('D'));
+
+    expect(opened?.channel, channel);
+  });
+
+  testWidgets('does not offer to try a section again when that cannot succeed', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()
+        ..channels = _fourChannels()
+        ..messages = const SearchAllSection(error: SearchAllSectionError(code: .internalError)),
+    );
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'mateo');
+
+    expect(find.text("Couldn't load messages"), findsOneWidget);
+    expect(find.text('Try Again'), findsNothing);
+  });
+
   testWidgets('goes back from see all to every section', (tester) async {
     final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
     await tester.pumpWidget(_wrap(client, _view(client)));
@@ -285,7 +334,8 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(StreamSearchInput), findsOneWidget);
+    expect(find.byType(StreamUnifiedSearchSectionView), findsNothing);
+    expect(find.text('A'), findsOneWidget);
   });
 
   testWidgets('passes a tapped person to onUserTap', (tester) async {
@@ -557,13 +607,16 @@ void main() {
         client,
         _view(client, options: options, onUserTap: (_, details) => picked = details),
         builders: streamChatComponentBuilders(
-          unifiedSearchUserItem: (context, props) => DefaultStreamUnifiedSearchUserItem(props: props),
+          unifiedSearchUserItem: (context, props) => TextButton(
+            onPressed: props.onTap,
+            child: Text('User ${props.user.id}'),
+          ),
         ),
       ),
     );
 
     await _search(tester, 'mateo');
-    await tester.tap(find.text('Mateo'));
+    await tester.tap(find.text('User mateo'));
 
     expect(picked?.user.id, 'mateo');
   });

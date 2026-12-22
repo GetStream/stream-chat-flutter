@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../stream_chat_flutter.dart';
 import 'unified_search_tiles.dart';
 
-/// Signature for the widget a [StreamUnifiedSearchAnchor] shows in place.
+/// Signature for [StreamUnifiedSearchAnchor.builder].
 typedef StreamUnifiedSearchAnchorBuilder = Widget Function(BuildContext context, StreamUnifiedSearchAnchorProps props);
 
 /// The inputs of a [StreamUnifiedSearchAnchorBuilder].
@@ -12,7 +12,7 @@ final class StreamUnifiedSearchAnchorProps {
   /// Creates the inputs of an anchor's builder.
   const StreamUnifiedSearchAnchorProps({required this.controller});
 
-  /// The search the anchor opens, whose text it can show.
+  /// The controller of the search, whose text the built widget can show.
   final StreamUnifiedSearchController controller;
 }
 
@@ -61,8 +61,8 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
 
   /// Creates a unified search anchor drawn as a search bar.
   ///
-  /// The bar shows [barHintText], or "Search" when it is null, and never the
-  /// searched text.
+  /// The bar shows [barHintText], or a localized "Search" when it is null, and
+  /// never the searched text.
   factory StreamUnifiedSearchAnchor.bar({
     Key? key,
     required StreamUnifiedSearchController searchController,
@@ -96,14 +96,17 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
   }
 
   /// Builds the widget that opens the search when tapped.
+  ///
+  /// A tap the built widget handles itself, such as on an enabled button,
+  /// does not open the search.
   final StreamUnifiedSearchAnchorBuilder builder;
 
-  /// Called when a channel is opened from the search.
+  /// Called when a channel is picked from the search.
   ///
   /// See [StreamUnifiedSearchView.onChannelTap].
   final StreamUnifiedSearchChannelTapCallback? onChannelTap;
 
-  /// Called when a message is opened from the search.
+  /// Called when a message is picked from the search.
   ///
   /// See [StreamUnifiedSearchView.onMessageTap].
   final StreamUnifiedSearchMessageTapCallback? onMessageTap;
@@ -118,7 +121,7 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
   /// See [StreamUnifiedSearchView.onSeeAllTap].
   final StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap;
 
-  /// The search the anchor opens.
+  /// The controller of the search the anchor opens.
   ///
   /// The anchor does not dispose it.
   final StreamUnifiedSearchController searchController;
@@ -126,7 +129,9 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
   /// Called when the search screen opens.
   final VoidCallback? viewOnOpen;
 
-  /// Called when the search screen closes.
+  /// Called when the search screen starts to close.
+  ///
+  /// Not called if the anchor has left the tree by then.
   final VoidCallback? viewOnClose;
 
   /// The number of results each section shows before its "see all" link.

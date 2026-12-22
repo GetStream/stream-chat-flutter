@@ -44,7 +44,7 @@ class StreamUnifiedSearchSectionView extends StatelessWidget {
     this.onUserTap,
   });
 
-  /// The results to show.
+  /// The controller that loads the results to show.
   ///
   /// The view does not dispose it.
   final StreamUnifiedSearchSectionController<Object?> controller;

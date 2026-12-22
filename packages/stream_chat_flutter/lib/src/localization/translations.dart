@@ -829,7 +829,7 @@ abstract class Translations {
   /// The title of the message results of a search, such as "Messages".
   String get unifiedSearchMessagesLabel;
 
-  /// The link that shows every result of a section, such as "See all".
+  /// The link that shows every result of a search section, such as "See all".
   String get unifiedSearchSeeAllLabel;
 
   /// The text shown before anything is typed into a search.

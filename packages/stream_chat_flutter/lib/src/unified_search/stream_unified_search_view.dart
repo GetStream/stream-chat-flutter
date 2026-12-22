@@ -90,12 +90,14 @@ final class StreamUnifiedSearchSeeAllTapDetails {
   final SearchAllEntity section;
 }
 
-/// A screen that searches people, channels and messages at once.
+/// A screen that searches several kinds of result at once.
 ///
-/// Shows the first [previewItemCount] results of each section of
-/// [controller], in the order people, channels, messages, with a "see all"
-/// link when the section has more. The link opens a
-/// [StreamUnifiedSearchSectionView] of the whole section.
+/// Shows the first [previewItemCount] results of each searched section, in
+/// the order people, channels, messages. People are searched only when
+/// [StreamUnifiedSearchOptions.sections] includes [SearchAllEntity.users].
+///
+/// A section with more results has a "see all" link, which opens a
+/// [StreamUnifiedSearchSectionView] unless [onSeeAllTap] handles it.
 ///
 /// ```dart
 /// StreamUnifiedSearchView(
@@ -155,7 +157,7 @@ class StreamUnifiedSearchView extends StatelessWidget {
     this.autofocus = true,
   }) : assert(previewItemCount > 0, 'previewItemCount must be positive, got $previewItemCount.');
 
-  /// The search whose results are shown.
+  /// The controller of the search whose results are shown.
   ///
   /// The view does not dispose it.
   final StreamUnifiedSearchController controller;
@@ -190,7 +192,8 @@ class StreamUnifiedSearchView extends StatelessWidget {
 
   /// The number of results each section shows before its "see all" link.
   ///
-  /// Defaults to 3.
+  /// Must be positive, and defaults to 3. A section never shows more than the
+  /// 10 results of its first page.
   final int previewItemCount;
 
   /// Whether the search field takes the focus when the view is first shown.
@@ -219,7 +222,7 @@ class StreamUnifiedSearchView extends StatelessWidget {
     );
   }
 
-  Future<void> _onSeeAllTap(BuildContext context, SearchAllEntity section) async {
+  Future<void> _handleSeeAllTap(BuildContext context, SearchAllEntity section) async {
     if (onSeeAllTap case final onSeeAllTap?) {
       final handled = await onSeeAllTap(context, StreamUnifiedSearchSeeAllTapDetails(section: section));
       if (handled || !context.mounted) return;
@@ -354,7 +357,7 @@ class _Results extends StatelessWidget {
             translations.unifiedSearchSeeAllLabel,
             semanticsLabel: translations.accessibility.unifiedSearchSeeAllLabel(section: title),
           ),
-          onPressed: () => view._onSeeAllTap(context, section),
+          onPressed: () => view._handleSeeAllTap(context, section),
         ),
         false => null,
       },

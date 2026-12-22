@@ -69,6 +69,55 @@ void main() {
 
     expect(find.text('No results for "zzz"'), findsOneWidget);
   });
+
+  testWidgets('loads the section again when trying again after it failed', (tester) async {
+    final client = _client(SearchAllResponse());
+    final responses = [
+      SearchAllResponse()..users = const SearchAllSection(error: SearchAllSectionError(code: .backendTimeout)),
+      SearchAllResponse()
+        ..users = SearchAllSection(
+          items: [User(id: 'mateo', name: 'Mateo')],
+        ),
+    ];
+    _answerWith(client, (_) async => responses.removeAt(0));
+    final controller = _usersController(client, 'mateo');
+    await tester.pumpWidget(_wrap(client, StreamUnifiedSearchSectionView(controller: controller)));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't load results"), findsOneWidget);
+
+    await tester.tap(find.text('Try Again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mateo'), findsOneWidget);
+  });
+
+  testWidgets('adds the next page to the results', (tester) async {
+    final client = _client(SearchAllResponse());
+    _answerWith(client, (query) async {
+      if (query.next == null) return _usersPage(['Mateo', 'Mathis', 'Matteo'], next: 'page-2');
+      return _usersPage(['Matthew']);
+    });
+    final controller = _usersController(client, 'mat');
+    await tester.pumpWidget(_wrap(client, StreamUnifiedSearchSectionView(controller: controller)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mateo'), findsOneWidget);
+    expect(find.text('Matthew'), findsOneWidget);
+  });
+
+  testWidgets('keeps the results when the next page fails', (tester) async {
+    final client = _client(SearchAllResponse());
+    _answerWith(client, (query) async {
+      if (query.next == null) return _usersPage(['Mateo', 'Mathis', 'Matteo'], next: 'page-2');
+      return SearchAllResponse()..users = const SearchAllSection(error: SearchAllSectionError(code: .backendTimeout));
+    });
+    final controller = _usersController(client, 'mat');
+    await tester.pumpWidget(_wrap(client, StreamUnifiedSearchSectionView(controller: controller)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mateo'), findsOneWidget);
+    expect(find.byType(StreamScrollViewLoadMoreError), findsOneWidget);
+  });
 }
 
 MockClient _client(SearchAllResponse response) {
@@ -98,4 +147,18 @@ Widget _wrap(MockClient client, Widget child) {
     builder: (context, app) => StreamChat(client: client, child: app),
     home: child,
   );
+}
+
+void _answerWith(MockClient client, Future<SearchAllResponse> Function(SearchAllQuery query) answer) {
+  when(() => client.searchAll(any(), cancelToken: any(named: 'cancelToken'))).thenAnswer(
+    (invocation) => answer(invocation.positionalArguments.single as SearchAllQuery),
+  );
+}
+
+SearchAllResponse _usersPage(List<String> names, {String? next}) {
+  return SearchAllResponse()
+    ..users = SearchAllSection(
+      items: [for (final name in names) User(id: name, name: name)],
+      next: next,
+    );
 }

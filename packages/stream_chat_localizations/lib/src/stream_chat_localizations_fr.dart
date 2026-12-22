@@ -878,7 +878,7 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get unifiedSearchEmptyQueryText => 'Commencez à taper pour rechercher';
 
   @override
-  String unifiedSearchNoResultsTitle(String query) => 'Aucun résultat pour « $query »';
+  String unifiedSearchNoResultsTitle(String query) => 'Aucun résultat pour «\u00A0$query\u00A0»';
 
   @override
   String get unifiedSearchNoResultsDescription => "Vérifiez l'orthographe ou essayez un autre nom.";
@@ -887,7 +887,7 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get unifiedSearchFailedTitle => 'Impossible de charger les résultats';
 
   @override
-  String get unifiedSearchFailedDescription => "Une erreur s'est produite. Veuillez réessayer.";
+  String get unifiedSearchFailedDescription => 'Une erreur est survenue. Réessayez';
 
   @override
   String get unifiedSearchPeopleFailedTitle => 'Impossible de charger les personnes';
@@ -908,7 +908,7 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String unifiedSearchQueryLimitText(int maxLength) => "Les recherches peuvent contenir jusqu'à $maxLength caractères";
 
   @override
-  String unifiedSearchResultsForText(String query) => 'Résultats pour « $query »';
+  String unifiedSearchResultsForText(String query) => 'Résultats pour «\u00A0$query\u00A0»';
 
   @override
   String get createPollPromptLabel => 'Créez un sondage et laissez tout le monde voter !';

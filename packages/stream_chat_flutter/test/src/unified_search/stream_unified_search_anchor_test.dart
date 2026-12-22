@@ -107,22 +107,10 @@ void main() {
   });
 
   testWidgets('goes back from see all to the search', (tester) async {
-    final client = _client(
-      SearchAllResponse()
-        ..channels = SearchAllSection(
-          items: [
-            for (final name in ['A', 'B', 'C', 'D'])
-              ChannelState(
-                channel: ChannelModel(type: 'messaging', id: name, extraData: {'name': name}),
-              ),
-          ],
-        ),
-    );
+    final client = _client(_fourChannels());
     await tester.pumpWidget(_wrap(client, _anchor(_controller(client, text: 'mateo'))));
 
-    await _open(tester);
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await _openResults(tester);
     await tester.tap(find.text('See all'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
@@ -133,17 +121,7 @@ void main() {
   });
 
   testWidgets('passes a tapped see all to onSeeAllTap', (tester) async {
-    final client = _client(
-      SearchAllResponse()
-        ..channels = SearchAllSection(
-          items: [
-            for (final name in ['A', 'B', 'C', 'D'])
-              ChannelState(
-                channel: ChannelModel(type: 'messaging', id: name, extraData: {'name': name}),
-              ),
-          ],
-        ),
-    );
+    final client = _client(_fourChannels());
     StreamUnifiedSearchSeeAllTapDetails? tapped;
     final anchor = StreamUnifiedSearchAnchor.bar(
       searchController: _controller(client, text: 'mateo'),
@@ -154,9 +132,7 @@ void main() {
     );
     await tester.pumpWidget(_wrap(client, anchor));
 
-    await _open(tester);
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await _openResults(tester);
     await tester.tap(find.text('See all'));
     await tester.pumpAndSettle();
 
@@ -164,29 +140,26 @@ void main() {
   });
 
   testWidgets('shows as many results per section as viewPreviewItemCount', (tester) async {
-    final client = _client(
-      SearchAllResponse()
-        ..channels = SearchAllSection(
-          items: [
-            for (final name in ['A', 'B', 'C', 'D'])
-              ChannelState(
-                channel: ChannelModel(type: 'messaging', id: name, extraData: {'name': name}),
-              ),
-          ],
-        ),
-    );
+    final client = _client(_fourChannels());
     final anchor = StreamUnifiedSearchAnchor.bar(
       searchController: _controller(client, text: 'mateo'),
       viewPreviewItemCount: 4,
     );
     await tester.pumpWidget(_wrap(client, anchor));
 
-    await _open(tester);
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+    await _openResults(tester);
 
     expect(find.text('D'), findsOneWidget);
     expect(find.text('See all'), findsNothing);
+  });
+
+  testWidgets('opens the keyboard with the search view', (tester) async {
+    final client = _client();
+    await tester.pumpWidget(_wrap(client, _anchor(_controller(client))));
+
+    await _open(tester);
+
+    expect(tester.testTextInput.isVisible, isTrue);
   });
 
   testWidgets('leaves the keyboard closed when viewAutofocus is false', (tester) async {
@@ -200,6 +173,113 @@ void main() {
     await _open(tester);
 
     expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('opens the search view from the widget of its builder', (tester) async {
+    final client = _client();
+    final controller = _controller(client, text: 'mateo');
+    final anchor = StreamUnifiedSearchAnchor(
+      searchController: controller,
+      builder: (context, props) => Text('Search for ${props.controller.text}'),
+    );
+    await tester.pumpWidget(_wrap(client, anchor));
+
+    await tester.tap(find.text('Search for mateo'));
+    await tester.pumpAndSettle();
+
+    expect(_searchView(), findsOneWidget);
+  });
+
+  testWidgets('shows barHintText in its bar', (tester) async {
+    final client = _client();
+    final anchor = StreamUnifiedSearchAnchor.bar(
+      searchController: _controller(client),
+      barHintText: 'Search chats',
+    );
+    await tester.pumpWidget(_wrap(client, anchor));
+
+    expect(find.text('Search chats'), findsOneWidget);
+  });
+
+  testWidgets('passes a tapped channel to onChannelTap', (tester) async {
+    final client = _client(_fourChannels());
+    final channel = MockChannel();
+    when(() => client.channel('messaging', id: 'A')).thenReturn(channel);
+    StreamUnifiedSearchChannelTapDetails? opened;
+    final anchor = StreamUnifiedSearchAnchor.bar(
+      searchController: _controller(client, text: 'mateo'),
+      onChannelTap: (_, details) => opened = details,
+    );
+    await tester.pumpWidget(_wrap(client, anchor));
+
+    await _openResults(tester);
+    await tester.tap(find.text('A'));
+
+    expect(opened?.channel, channel);
+  });
+
+  testWidgets('passes a tapped message to onMessageTap', (tester) async {
+    final result = GetMessageResponse()
+      ..message = Message(
+        id: 'deck',
+        text: 'The deck',
+        user: User(id: 'mateo', name: 'Mateo'),
+      )
+      ..channel = ChannelModel(type: 'messaging', id: 'general');
+    final client = _client(SearchAllResponse()..messages = SearchAllSection(items: [result]));
+    final channel = MockChannel();
+    when(() => client.channel('messaging', id: 'general')).thenReturn(channel);
+    StreamUnifiedSearchMessageTapDetails? opened;
+    final anchor = StreamUnifiedSearchAnchor.bar(
+      searchController: _controller(client, text: 'mateo'),
+      onMessageTap: (_, details) => opened = details,
+    );
+    await tester.pumpWidget(_wrap(client, anchor));
+
+    await _openResults(tester);
+    await tester.tap(find.text('The deck', findRichText: true));
+
+    expect(opened?.message.id, 'deck');
+  });
+
+  testWidgets('passes a tapped person to onUserTap', (tester) async {
+    final client = _client(
+      SearchAllResponse()
+        ..users = SearchAllSection(
+          items: [User(id: 'mateo', name: 'Mateo')],
+        ),
+    );
+    final controller = StreamUnifiedSearchController(
+      client: client,
+      options: const StreamUnifiedSearchOptions(sections: {.users}),
+      text: 'mateo',
+    );
+    addTearDown(controller.dispose);
+    StreamUnifiedSearchUserTapDetails? picked;
+    final anchor = StreamUnifiedSearchAnchor.bar(
+      searchController: controller,
+      onUserTap: (_, details) => picked = details,
+    );
+    await tester.pumpWidget(_wrap(client, anchor));
+
+    await _openResults(tester);
+    await tester.tap(find.text('Mateo'));
+
+    expect(picked?.user.id, 'mateo');
+  });
+
+  testWidgets('shows its bar again once the search screen closes', (tester) async {
+    final client = _client();
+    await tester.pumpWidget(_wrap(client, _anchor(_controller(client))));
+
+    await _open(tester);
+    await _close(tester);
+
+    final bar = find.descendant(
+      of: find.byType(StreamUnifiedSearchAnchor),
+      matching: find.byType(AnimatedOpacity),
+    );
+    expect(tester.widgetList<AnimatedOpacity>(bar).first.opacity, 1);
   });
 }
 
@@ -253,3 +333,23 @@ Future<void> _close(WidgetTester tester) async {
 // The search screen, and the text field in it.
 Finder _searchView() => find.byType(StreamUnifiedSearchView);
 Finder _searchField() => find.descendant(of: _searchView(), matching: find.byType(TextField));
+
+// Opens the search screen and waits for its results.
+Future<void> _openResults(WidgetTester tester) async {
+  await _open(tester);
+  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pumpAndSettle();
+}
+
+// Four channel results, one more than a section shows before "see all".
+SearchAllResponse _fourChannels() {
+  return SearchAllResponse()
+    ..channels = SearchAllSection(
+      items: [
+        for (final name in ['A', 'B', 'C', 'D'])
+          ChannelState(
+            channel: ChannelModel(type: 'messaging', id: name, extraData: {'name': name}),
+          ),
+      ],
+    );
+}

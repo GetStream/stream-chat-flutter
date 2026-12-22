@@ -51,10 +51,10 @@ final class StreamUnifiedSearchMessageItemProps {
   /// The message that matched.
   final Message message;
 
-  /// The channel [message] was sent in, or null when the result came without
-  /// it.
+  /// The channel [message] was sent in.
   ///
-  /// Comes with up to four of its members when the search asks for them.
+  /// Null when the result came without it. Comes with up to four of its
+  /// members when the search asks for them.
   final ChannelModel? channel;
 
   /// The searched text, whose words the default row shows in bold.
@@ -83,7 +83,7 @@ final class StreamUnifiedSearchMessageItemProps {
 ///
 /// Shows who sent it, the group channel it was sent in, when, and its text
 /// with the words that match [StreamUnifiedSearchMessageItemProps.query] in
-/// bold.
+/// bold. A system message shows its channel in place of a sender.
 class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
   /// Creates the default row for [props].
   const DefaultStreamUnifiedSearchMessageItem({super.key, required this.props});

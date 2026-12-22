@@ -63,7 +63,8 @@ final class StreamUnifiedSearchUserItemProps {
 
 /// The default row for a user that matched a unified search.
 ///
-/// Shows the user's avatar, name and username.
+/// Shows the user's avatar and name, and their `username` from
+/// [User.extraData], or their ID when they have none.
 class DefaultStreamUnifiedSearchUserItem extends StatelessWidget {
   /// Creates the default row for [props].
   const DefaultStreamUnifiedSearchUserItem({super.key, required this.props});
