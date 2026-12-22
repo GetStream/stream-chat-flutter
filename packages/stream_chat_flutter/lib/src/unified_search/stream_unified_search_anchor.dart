@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
-import 'unified_search_tiles.dart';
+import 'view/unified_search_results.dart';
 
 /// Signature for [StreamUnifiedSearchAnchor.builder].
 typedef StreamUnifiedSearchAnchorBuilder = Widget Function(BuildContext context, StreamUnifiedSearchAnchorProps props);
@@ -35,6 +35,7 @@ final class StreamUnifiedSearchAnchorProps {
 ///     details.channel,
 ///     initialMessageId: details.message.id,
 ///   ),
+///   onSeeAllTap: (context, details) => openSection(context, details.section),
 /// )
 /// ```
 /// {@end-tool}
@@ -55,7 +56,7 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
     this.onSeeAllTap,
     this.viewOnOpen,
     this.viewOnClose,
-    this.viewPreviewItemCount = defaultUnifiedSearchPreviewItemCount,
+    this.viewPreviewItemCount = kDefaultUnifiedSearchPreviewItemCount,
     this.viewAutofocus = true,
   }) : assert(viewPreviewItemCount > 0, 'viewPreviewItemCount must be positive, got $viewPreviewItemCount.');
 
@@ -73,7 +74,7 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
     StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap,
     VoidCallback? viewOnOpen,
     VoidCallback? viewOnClose,
-    int viewPreviewItemCount = defaultUnifiedSearchPreviewItemCount,
+    int viewPreviewItemCount = kDefaultUnifiedSearchPreviewItemCount,
     bool viewAutofocus = true,
   }) {
     return StreamUnifiedSearchAnchor(
@@ -188,7 +189,6 @@ class _StreamUnifiedSearchAnchorState extends State<StreamUnifiedSearchAnchor> {
           onMessageTap: widget.onMessageTap,
           onUserTap: widget.onUserTap,
           onSeeAllTap: widget.onSeeAllTap,
-          onBack: () => Navigator.of(context).maybePop(),
           previewItemCount: widget.viewPreviewItemCount,
           autofocus: widget.viewAutofocus,
         ),
@@ -331,7 +331,7 @@ class _StreamUnifiedSearchRoute<T> extends PopupRoute<T> {
                     clipBehavior: .antiAlias,
                     color: backgroundColor,
                     child: OverflowBox(
-                      alignment: .topLeft,
+                      alignment: .topStart,
                       maxWidth: screen.width,
                       minWidth: 0,
                       fit: .deferToChild,

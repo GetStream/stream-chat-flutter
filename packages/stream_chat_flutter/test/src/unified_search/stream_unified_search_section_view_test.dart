@@ -61,6 +61,72 @@ void main() {
     expect(picked?.user.id, 'mateo');
   });
 
+  testWidgets('passes a tapped channel to onChannelTap', (tester) async {
+    final client = _client(_channelsPage());
+    final channel = MockChannel();
+    when(() => client.channel('messaging', id: 'design')).thenReturn(channel);
+    final controller = _channelsController(client, 'design');
+    StreamUnifiedSearchChannelTapDetails? picked;
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        StreamUnifiedSearchSectionView(controller: controller, onChannelTap: (_, details) => picked = details),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Design'));
+
+    expect(picked?.channel, channel);
+  });
+
+  testWidgets('passes a tapped message to onMessageTap', (tester) async {
+    final result = GetMessageResponse()
+      ..message = Message(
+        id: 'deck',
+        text: 'The deck',
+        user: User(id: 'mateo', name: 'Mateo'),
+      )
+      ..channel = ChannelModel(type: 'messaging', id: 'general');
+    final client = _client(SearchAllResponse()..messages = SearchAllSection(items: [result]));
+    final channel = MockChannel();
+    when(() => client.channel('messaging', id: 'general')).thenReturn(channel);
+    final search = StreamUnifiedSearchController(client: client, text: 'deck');
+    final controller = search.createMessagesController();
+    search.dispose();
+    addTearDown(controller.dispose);
+    StreamUnifiedSearchMessageTapDetails? picked;
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        StreamUnifiedSearchSectionView(controller: controller, onMessageTap: (_, details) => picked = details),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('The deck', findRichText: true));
+
+    expect(picked?.message.id, 'deck');
+    expect(picked?.channel, channel);
+  });
+
+  testWidgets('draws its rows with a registered builder', (tester) async {
+    final client = _client(_channelsPage());
+    final controller = _channelsController(client, 'design');
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        StreamUnifiedSearchSectionView(controller: controller),
+        builders: streamChatComponentBuilders(
+          unifiedSearchChannelItem: (context, props) => Text('Channel ${props.channelState.channel?.id}'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Channel design'), findsOneWidget);
+  });
+
   testWidgets('says nothing matched when the section has no results', (tester) async {
     final client = _client(SearchAllResponse()..users = const SearchAllSection());
     final controller = _usersController(client, 'zzz');
@@ -142,9 +208,29 @@ StreamUnifiedSearchSectionController<User> _usersController(MockClient client, S
   return controller;
 }
 
-Widget _wrap(MockClient client, Widget child) {
+// A controller of every channel matching [text], disposed when the test ends.
+StreamUnifiedSearchSectionController<ChannelState> _channelsController(MockClient client, String text) {
+  final search = StreamUnifiedSearchController(client: client, text: text);
+  final controller = search.createChannelsController();
+  search.dispose();
+  addTearDown(controller.dispose);
+  return controller;
+}
+
+Widget _wrap(
+  MockClient client,
+  Widget child, {
+  Iterable<StreamComponentBuilderExtension<Object>>? builders,
+}) {
   return MaterialApp(
-    builder: (context, app) => StreamChat(client: client, child: app),
+    builder: (context, app) => StreamChat(
+      client: client,
+      componentBuilders: switch (builders) {
+        final builders? => StreamComponentBuilders(extensions: builders),
+        null => null,
+      },
+      child: app,
+    ),
     home: child,
   );
 }
@@ -160,5 +246,16 @@ SearchAllResponse _usersPage(List<String> names, {String? next}) {
     ..users = SearchAllSection(
       items: [for (final name in names) User(id: name, name: name)],
       next: next,
+    );
+}
+
+SearchAllResponse _channelsPage() {
+  return SearchAllResponse()
+    ..channels = SearchAllSection(
+      items: [
+        ChannelState(
+          channel: ChannelModel(type: 'messaging', id: 'design', extraData: const {'name': 'Design'}),
+        ),
+      ],
     );
 }

@@ -202,9 +202,24 @@ Future<Channel> _directChat(BuildContext context, User user) async {
   return channel;
 }
 
+void _openChannelResult(BuildContext context, StreamUnifiedSearchChannelTapDetails details) {
+  _openChat(context, () => _watched(details.channel));
+}
+
+void _openMessageResult(BuildContext context, StreamUnifiedSearchMessageTapDetails details) {
+  _openChat(context, () => _watched(details.channel), message: details.message);
+}
+
+void _openUserResult(BuildContext context, StreamUnifiedSearchUserTapDetails details) {
+  _openChat(context, () => _directChat(context, details.user));
+}
+
 // A search bar that opens a unified search.
 class _UnifiedSearchBar extends StatefulWidget {
-  const _UnifiedSearchBar({required this.client, required this.config});
+  const _UnifiedSearchBar({
+    required this.client,
+    required this.config,
+  });
 
   final StreamChatClient client;
   final SampleAppConfigData config;
@@ -255,14 +270,64 @@ class _UnifiedSearchBarState extends State<_UnifiedSearchBar> {
       padding: .symmetric(horizontal: spacing.md, vertical: spacing.xs),
       child: StreamUnifiedSearchAnchor.bar(
         searchController: _searchController,
-        onChannelTap: (context, details) => _openChat(context, () => _watched(details.channel)),
-        onMessageTap: (context, details) => _openChat(
-          context,
-          () => _watched(details.channel),
-          message: details.message,
+        onChannelTap: _openChannelResult,
+        onMessageTap: _openMessageResult,
+        onUserTap: _openUserResult,
+        onSeeAllTap: (context, details) => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => _UnifiedSearchSectionPage(
+              searchController: _searchController,
+              section: details.section,
+            ),
+          ),
         ),
-        onUserTap: (context, details) => _openChat(context, () => _directChat(context, details.user)),
       ),
+    );
+  }
+}
+
+// Every result of one section of the search run by [searchController].
+class _UnifiedSearchSectionPage extends StatefulWidget {
+  const _UnifiedSearchSectionPage({
+    required this.searchController,
+    required this.section,
+  });
+
+  final StreamUnifiedSearchController searchController;
+  final SearchAllEntity section;
+
+  @override
+  State<_UnifiedSearchSectionPage> createState() => _UnifiedSearchSectionPageState();
+}
+
+class _UnifiedSearchSectionPageState extends State<_UnifiedSearchSectionPage> {
+  late final StreamUnifiedSearchSectionController<Object?> _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = switch (widget.section) {
+      .users => widget.searchController.createUsersController(),
+      .channels => widget.searchController.createChannelsController(),
+      .messages => widget.searchController.createMessagesController(),
+      final section => throw UnsupportedError('Unknown search section: $section'),
+    };
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamUnifiedSearchSectionView(
+      controller: _controller,
+      // Opened from the page, as a tapped row can scroll away while it loads.
+      onChannelTap: (_, details) => _openChannelResult(context, details),
+      onMessageTap: (_, details) => _openMessageResult(context, details),
+      onUserTap: (_, details) => _openUserResult(context, details),
     );
   }
 }

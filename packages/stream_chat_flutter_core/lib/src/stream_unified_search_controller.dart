@@ -194,7 +194,7 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
 
 /// A controller for a unified search over messages, users and channels.
 ///
-/// The search follows the text of [textFieldController] and runs after a
+/// The search follows the text of [textEditingController] and runs after a
 /// short pause each time it changes. Only the latest text counts: a search
 /// still running is abandoned, and its results never replace newer ones.
 ///
@@ -204,7 +204,7 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
 /// ```dart
 /// final controller = StreamUnifiedSearchController(client: client);
 ///
-/// TextField(controller: controller.textFieldController);
+/// TextField(controller: controller.textEditingController);
 ///
 /// ValueListenableBuilder(
 ///   valueListenable: controller,
@@ -213,7 +213,7 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
 /// ```
 ///
 /// The caller that creates it calls [dispose], which also abandons any
-/// running search and disposes [textFieldController].
+/// running search and disposes [textEditingController].
 ///
 /// See also:
 ///
@@ -233,10 +233,10 @@ final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSea
          options.pageSize >= 1 && options.pageSize <= 30,
          'StreamUnifiedSearchOptions.pageSize must be between 1 and 30, got ${options.pageSize}.',
        ),
-       _textFieldController = TextEditingController(text: text),
+       _textEditingController = TextEditingController(text: text),
        super(const StreamUnifiedSearchValue()) {
     _debouncer = SearchDebouncer(_search);
-    _textFieldController.addListener(_onTextChanged);
+    _textEditingController.addListener(_onTextChanged);
     _onTextChanged();
   }
 
@@ -255,16 +255,16 @@ final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSea
   /// The controller of the text that is searched for.
   ///
   /// Meant for the text field the user types the search into.
-  TextEditingController get textFieldController => _textFieldController;
-  final TextEditingController _textFieldController;
+  TextEditingController get textEditingController => _textEditingController;
+  final TextEditingController _textEditingController;
 
-  /// The text of [textFieldController], as it was typed.
+  /// The text of [textEditingController], as it was typed.
   ///
   /// [StreamUnifiedSearchValue.text] is the part of it that is searched for.
   /// Setting this replaces the whole text and puts the caret after it.
-  String get text => _textFieldController.text;
+  String get text => _textEditingController.text;
   set text(String value) {
-    _textFieldController.value = TextEditingValue(
+    _textEditingController.value = TextEditingValue(
       text: value,
       selection: .collapsed(offset: value.length),
     );
@@ -478,10 +478,10 @@ final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSea
 
   @override
   void dispose() {
-    _textFieldController.removeListener(_onTextChanged);
+    _textEditingController.removeListener(_onTextChanged);
     _debouncer.cancel();
     _restart();
-    _textFieldController.dispose();
+    _textEditingController.dispose();
     super.dispose();
   }
 }

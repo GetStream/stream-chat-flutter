@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
-import '../unified_search_tiles.dart';
+import 'unified_search_channel_avatar.dart';
 
 /// A row for a message that matched a unified search.
 ///
@@ -103,7 +103,7 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
     final isSystem = message.type == .system;
     final sender = message.user;
 
-    final channelName = channelDisplayName(channel, members, currentUserId);
+    final channelName = channel.displayName(members: members, currentUserId: currentUserId);
     final senderName = switch (sender) {
       final sender? when sender.id == currentUserId => translations.youText,
       final sender? => sender.name,
@@ -115,7 +115,7 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
       false => TextSpan(
         text: senderName,
         children: [
-          if (!isDirectConversation(channel) && channelName.isNotEmpty && channelName != senderName)
+          if (!channel.isDirectConversation && channelName.isNotEmpty && channelName != senderName)
             TextSpan(
               text: ' · $channelName',
               style: TextStyle(color: colorScheme.textSecondary, fontWeight: .normal),
@@ -126,10 +126,10 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
 
     final leading = switch ((isSystem, sender)) {
       (false, final sender?) => StreamUserAvatar(user: sender, size: .xl, showOnlineIndicator: false),
-      _ => UnifiedSearchChannelAvatar(channel: channel, members: members, size: .xl),
+      _ => UnifiedSearchChannelAvatar(channel: channel, members: members),
     };
 
-    final highlightedText = highlightMatches(
+    final highlightedText = _highlightMatches(
       message.text ?? '',
       props.query,
       const TextStyle(fontWeight: .w600),
@@ -143,4 +143,38 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
       onTap: props.onTap,
     );
   }
+}
+
+final _whitespace = RegExp(r'\s+');
+final _word = RegExp(r'[\p{L}\p{M}\p{N}_]+', unicode: true);
+
+// [text] in lowercase without accents, so "Éditer" and "editer" compare equal.
+String _fold(String text) => text.toLowerCase().diacriticsInsensitive;
+
+// [text] with each word that starts with a word of [query] in [matchStyle].
+//
+// Matching ignores case, accents and punctuation, so "@editer" matches
+// "éditer".
+TextSpan _highlightMatches(String text, String query, TextStyle matchStyle) {
+  final queryWords = [
+    for (final part in _fold(query).split(_whitespace))
+      for (final match in _word.allMatches(part))
+        // A single letter counts only on its own, not as the "t" of "don't".
+        if (match.group(0) case final word? when word.length > 1 || word == part) word,
+  ];
+  if (queryWords.isEmpty || text.isEmpty) return TextSpan(text: text);
+
+  final spans = <TextSpan>[];
+  var start = 0;
+  for (final match in _word.allMatches(text)) {
+    final word = _fold(match.group(0)!);
+    if (!queryWords.any(word.startsWith)) continue;
+
+    if (match.start > start) spans.add(TextSpan(text: text.substring(start, match.start)));
+    spans.add(TextSpan(text: match.group(0), style: matchStyle));
+    start = match.end;
+  }
+  if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
+
+  return TextSpan(children: spans);
 }

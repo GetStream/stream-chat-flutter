@@ -68,13 +68,13 @@ void main() {
     });
   });
 
-  test('searches for what is typed into the text field controller', () {
+  test('searches for what is typed into the text editing controller', () {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.textFieldController.text = 'mateo';
+      controller.textEditingController.text = 'mateo';
       async.elapse(const Duration(milliseconds: 300));
 
       expect(queries.single.text, 'mateo');
@@ -546,7 +546,7 @@ void main() {
 
     controller.text = 'mateo';
 
-    expect(controller.textFieldController.selection, const TextSelection.collapsed(offset: 5));
+    expect(controller.textEditingController.selection, const TextSelection.collapsed(offset: 5));
   });
 
   test('cannot page through the results of an empty search', () {

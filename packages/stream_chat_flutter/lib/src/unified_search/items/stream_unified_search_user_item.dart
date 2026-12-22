@@ -74,15 +74,20 @@ class DefaultStreamUnifiedSearchUserItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final spacing = context.streamSpacing;
+
     final user = props.user;
     final username = user.extraData['username'].safeCast<String>() ?? user.id;
 
-    return StreamListTile(
-      leading: StreamUserAvatar(user: user, size: .md, showOnlineIndicator: false),
-      title: Text(user.name, maxLines: 1, overflow: .ellipsis),
-      subtitle: Text('@$username', maxLines: 1, overflow: .ellipsis),
-      onTap: props.onTap,
-      enabled: props.onTap != null,
+    return Padding(
+      padding: .symmetric(horizontal: spacing.xxs),
+      child: StreamListTile(
+        leading: StreamUserAvatar(user: user, size: .md, showOnlineIndicator: false),
+        title: Text(user.name, maxLines: 1, overflow: .ellipsis),
+        subtitle: Text('@$username', maxLines: 1, overflow: .ellipsis),
+        onTap: props.onTap,
+        enabled: props.onTap != null,
+      ),
     );
   }
 }

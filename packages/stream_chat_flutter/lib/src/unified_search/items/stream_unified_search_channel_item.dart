@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
-import '../unified_search_tiles.dart';
+import 'unified_search_channel_avatar.dart';
 
 /// A row for a channel that matched a unified search.
 ///
@@ -80,14 +80,14 @@ class DefaultStreamUnifiedSearchChannelItem extends StatelessWidget {
     final channel = props.channelState.channel;
     final members = props.channelState.members ?? channel?.members ?? const [];
 
-    final subtitle = switch (isDirectConversation(channel)) {
+    final subtitle = switch (channel.isDirectConversation) {
       true => translations.directMessageLabel,
       false => translations.membersCountText(channel?.memberCount ?? members.length),
     };
 
     return StreamChannelListTile(
-      avatar: UnifiedSearchChannelAvatar(channel: channel, members: members, size: .xl),
-      title: Text(channelDisplayName(channel, members, currentUserId)),
+      avatar: UnifiedSearchChannelAvatar(channel: channel, members: members),
+      title: Text(channel.displayName(members: members, currentUserId: currentUserId)),
       subtitle: Text(subtitle),
       onTap: props.onTap,
     );

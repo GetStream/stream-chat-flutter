@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
+import '../misc/empty_widget.dart';
 import '../scroll_view/channel_scroll_view/stream_channel_list_skeleton_loading.dart';
 import '../utils/network_error_text.dart';
-import 'unified_search_tiles.dart';
+import 'view/unified_search_result_tile.dart';
+import 'view/unified_search_results.dart';
 
 /// A screen that lists every result of one section of a unified search.
 ///
@@ -30,8 +32,7 @@ import 'unified_search_tiles.dart';
 ///
 /// See also:
 ///
-///  * [StreamUnifiedSearchView], which opens it from a section's "see all"
-///    link.
+///  * [StreamUnifiedSearchView.onSeeAllTap], from which it can be opened.
 ///  * [StreamUnifiedSearchController.createMessagesController] and its
 ///    siblings, which create the controller for a section.
 class StreamUnifiedSearchSectionView extends StatelessWidget {
@@ -73,7 +74,7 @@ class StreamUnifiedSearchSectionView extends StatelessWidget {
 
     return StreamScaffold(
       appBar: StreamAppBar(
-        title: Text(unifiedSearchSectionTitle(context, section)),
+        title: Text(section.title(translations)),
         subtitle: Text(
           translations.unifiedSearchResultsForText(query),
           maxLines: 1,
@@ -90,10 +91,7 @@ class StreamUnifiedSearchSectionView extends StatelessWidget {
           onMessageTap: onMessageTap,
           onUserTap: onUserTap,
         ),
-        separatorBuilder: (context, items, index) => switch (section) {
-          .users => const SizedBox.shrink(),
-          _ => const StreamChannelListSeparator(),
-        },
+        separatorBuilder: (context, items, index) => section.separator ?? const Empty(),
         emptyBuilder: (context) => Center(
           child: StreamScrollViewEmptyWidget(
             emptyIcon: Icon(context.streamIcons.messageBubble),

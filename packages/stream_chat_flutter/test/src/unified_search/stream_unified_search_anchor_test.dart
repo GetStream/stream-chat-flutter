@@ -106,29 +106,12 @@ void main() {
     expect(controller.value.text, 'mateo');
   });
 
-  testWidgets('goes back from see all to the search', (tester) async {
-    final client = _client(_fourChannels());
-    await tester.pumpWidget(_wrap(client, _anchor(_controller(client, text: 'mateo'))));
-
-    await _openResults(tester);
-    await tester.tap(find.text('See all'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(StreamUnifiedSearchSectionView), findsNothing);
-    expect(_searchView(), findsOneWidget);
-  });
-
   testWidgets('passes a tapped see all to onSeeAllTap', (tester) async {
     final client = _client(_fourChannels());
     StreamUnifiedSearchSeeAllTapDetails? tapped;
     final anchor = StreamUnifiedSearchAnchor.bar(
       searchController: _controller(client, text: 'mateo'),
-      onSeeAllTap: (_, details) {
-        tapped = details;
-        return true;
-      },
+      onSeeAllTap: (_, details) => tapped = details,
     );
     await tester.pumpWidget(_wrap(client, anchor));
 
@@ -150,7 +133,6 @@ void main() {
     await _openResults(tester);
 
     expect(find.text('D'), findsOneWidget);
-    expect(find.text('See all'), findsNothing);
   });
 
   testWidgets('opens the keyboard with the search view', (tester) async {
@@ -268,6 +250,25 @@ void main() {
     expect(picked?.user.id, 'mateo');
   });
 
+  testWidgets('grows the search view from its start edge in right-to-left layouts', (tester) async {
+    final client = _client();
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        Padding(padding: const .all(16), child: _anchor(_controller(client))),
+        textDirection: .rtl,
+      ),
+    );
+
+    await tester.tap(find.byType(StreamUnifiedSearchAnchor));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    final box = find.ancestor(of: _searchView(), matching: find.byType(OverflowBox)).first;
+    expect(tester.getSize(box).width, lessThan(tester.getSize(_searchView()).width));
+    expect(tester.getTopRight(_searchView()), tester.getTopRight(box));
+  });
+
   testWidgets('shows its bar again once the search screen closes', (tester) async {
     final client = _client();
     await tester.pumpWidget(_wrap(client, _anchor(_controller(client))));
@@ -313,9 +314,12 @@ StreamUnifiedSearchAnchor _anchor(
   );
 }
 
-Widget _wrap(MockClient client, Widget child) {
+Widget _wrap(MockClient client, Widget child, {TextDirection textDirection = .ltr}) {
   return MaterialApp(
-    builder: (context, app) => StreamChat(client: client, child: app),
+    builder: (context, app) => Directionality(
+      textDirection: textDirection,
+      child: StreamChat(client: client, child: app),
+    ),
     home: Scaffold(body: child),
   );
 }
