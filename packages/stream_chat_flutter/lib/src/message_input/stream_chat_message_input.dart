@@ -8,10 +8,7 @@ import '../components/message_composer/message_composer_recording_ongoing.dart';
 import '../components/message_composer/message_composer_trailing.dart';
 
 // Upward drag distance that locks a held voice recording.
-const double _kSlideToLockDistance = 36;
-
-// Height the composer gains when a held voice recording locks.
-const double _kLockedHeightGain = 48;
+const double _kSlideToLockDistance = 50;
 
 /// A widget that shows the message composer.
 /// Uses the factory to show custom components or the default implementation.
@@ -217,11 +214,6 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
           _ => 0.0,
         };
 
-        // On lock the composer grows more than the finger travels. Starting the
-        // control this much lower keeps the lock icon where the drag left it.
-        final isLocked = state is RecordStateRecordingLocked;
-        final lockDrop = isLocked ? _kLockedHeightGain - _kSlideToLockDistance : 0.0;
-
         // Aligned to the top, so the lock icon glides down into place as the
         // control shrinks on lock instead of snapping.
         final lockControl = SlideTransitionWidget(
@@ -232,10 +224,7 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
             clipBehavior: Clip.none,
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: lockDrop),
-              child: SwipeToLockButton(isLocked: isLocked),
-            ),
+            child: SwipeToLockButton(isLocked: state is RecordStateRecordingLocked),
           ),
         );
 
@@ -243,10 +232,7 @@ class _StreamChatMessageInputState extends State<StreamChatMessageInput> {
           anchor: Aligned(
             target: targetAlignment.resolve(textDirection),
             follower: followerAlignment.resolve(textDirection),
-            offset: Offset(
-              -streamSpacing.md,
-              inputTopInset - lockGap + lockDrop + lockDragY,
-            ).directional(textDirection),
+            offset: Offset(-streamSpacing.md, inputTopInset - lockGap + lockDragY).directional(textDirection),
           ),
           visible: state is RecordStateRecording,
           portalFollower: lockControl,
