@@ -42,7 +42,7 @@ class UnifiedSearchResultTile extends StatelessWidget {
     final streamChat = StreamChat.of(context);
     Channel channelOf(ChannelModel model) => streamChat.client.channel(model.type, id: model.id);
 
-    return switch (item) {
+    final row = switch (item) {
       final GetMessageResponse result => StreamUnifiedSearchMessageItem(
         message: result.message,
         channel: result.channel,
@@ -77,6 +77,9 @@ class UnifiedSearchResultTile extends StatelessWidget {
       ),
       _ => const SizedBox.shrink(),
     };
+
+    // The row's own surface, so its tap ripple scrolls with it.
+    return Material(type: .transparency, child: row);
   }
 }
 
