@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
-import 'unified_search_tiles.dart';
 
 /// Signature for the widget a [StreamUnifiedSearchAnchor] shows in place.
 typedef StreamUnifiedSearchAnchorBuilder = Widget Function(BuildContext context, StreamUnifiedSearchAnchorProps props);
@@ -59,12 +58,12 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
 
   /// Creates a unified search anchor drawn as a search bar.
   ///
-  /// The bar shows [hintText], or "Search" when it is null, and never the
+  /// The bar shows [barHintText], or "Search" when it is null, and never the
   /// searched text.
   factory StreamUnifiedSearchAnchor.bar({
     Key? key,
     required StreamUnifiedSearchController searchController,
-    String? hintText,
+    String? barHintText,
     StreamUnifiedSearchChannelCallback? onChannelTap,
     StreamUnifiedSearchMessageCallback? onMessageTap,
     StreamUnifiedSearchUserCallback? onUserTap,
@@ -83,7 +82,7 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
       viewOnClose: viewOnClose,
       builder: (context, _) => IgnorePointer(
         child: ExcludeSemantics(
-          child: StreamSearchInput(hintText: hintText, readOnly: true),
+          child: StreamSearchInput(hintText: barHintText, readOnly: true),
         ),
       ),
     );
@@ -244,12 +243,6 @@ class _StreamUnifiedSearchRoute<T> extends PopupRoute<T> {
     reverseCurve: const Interval(0, 300 / 600).flipped,
   );
 
-  late final _resultsFade = CurvedAnimation(
-    parent: animation!,
-    curve: const Interval(133 / 600, 233 / 600),
-    reverseCurve: const Interval(133 / 600, 233 / 600).flipped,
-  );
-
   late final _contentFade = CurvedAnimation(
     parent: animation!,
     curve: const Interval(100 / 600, 200 / 600),
@@ -322,7 +315,7 @@ class _StreamUnifiedSearchRoute<T> extends PopupRoute<T> {
                         data: mediaQuery.copyWith(padding: padding),
                         child: FadeTransition(
                           opacity: _contentFade,
-                          child: UnifiedSearchResultsFade(opacity: _resultsFade, child: child!),
+                          child: child,
                         ),
                       ),
                     ),
@@ -342,7 +335,6 @@ class _StreamUnifiedSearchRoute<T> extends PopupRoute<T> {
     _curve.dispose();
     _viewFade.dispose();
     _contentFade.dispose();
-    _resultsFade.dispose();
     super.dispose();
   }
 }

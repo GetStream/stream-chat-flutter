@@ -450,6 +450,111 @@ void main() {
     expect(find.byType(StreamUnifiedSearchSectionView), findsOneWidget);
   });
 
+  testWidgets('draws user rows with a registered builder', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()
+        ..users = SearchAllSection(
+          items: [User(id: 'mateo', name: 'Mateo')],
+        ),
+    );
+    const options = StreamUnifiedSearchOptions(sections: {.users});
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        _view(client, options: options),
+        builders: streamChatComponentBuilders(
+          unifiedSearchUserItem: (context, props) => Text('User ${props.user.id}'),
+        ),
+      ),
+    );
+
+    await _search(tester, 'mateo');
+
+    expect(find.text('User mateo'), findsOneWidget);
+  });
+
+  testWidgets('draws channel rows with a registered builder', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()..channels = SearchAllSection(items: [_channelState('general', 'General')]),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        _view(client),
+        builders: streamChatComponentBuilders(
+          unifiedSearchChannelItem: (context, props) => Text('Channel ${props.channelState.channel?.id}'),
+        ),
+      ),
+    );
+
+    await _search(tester, 'gen');
+
+    expect(find.text('Channel general'), findsOneWidget);
+  });
+
+  testWidgets('draws message rows with a registered builder', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [_message('Mateo shared the deck')]),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        _view(client),
+        builders: streamChatComponentBuilders(
+          unifiedSearchMessageItem: (context, props) => Text('Message ${props.message.text}'),
+        ),
+      ),
+    );
+
+    await _search(tester, 'mateo');
+
+    expect(find.text('Message Mateo shared the deck'), findsOneWidget);
+  });
+
+  testWidgets('keeps the tap of a row drawn by a registered builder', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()
+        ..users = SearchAllSection(
+          items: [User(id: 'mateo', name: 'Mateo')],
+        ),
+    );
+    StreamUnifiedSearchUserDetails? picked;
+    const options = StreamUnifiedSearchOptions(sections: {.users});
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        _view(client, options: options, onUserTap: (_, details) => picked = details),
+        builders: streamChatComponentBuilders(
+          unifiedSearchUserItem: (context, props) => DefaultStreamUnifiedSearchUserItem(props: props),
+        ),
+      ),
+    );
+
+    await _search(tester, 'mateo');
+    await tester.tap(find.text('Mateo'));
+
+    expect(picked?.user.id, 'mateo');
+  });
+
+  testWidgets('draws see all rows with a registered builder', (tester) async {
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        _view(client),
+        builders: streamChatComponentBuilders(
+          unifiedSearchChannelItem: (context, props) => Text('Channel ${props.channelState.channel?.id}'),
+        ),
+      ),
+    );
+
+    await _search(tester, 'mateo');
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Channel D'), findsOneWidget);
+  });
+
   testWidgets('stops loading a section once its screen is closed', (tester) async {
     CancelToken? nextPageToken;
     final client = _client((_) async => SearchAllResponse());
@@ -534,11 +639,22 @@ Widget _view(
   );
 }
 
-// Puts [child] in an app whose every screen has [client], as the screens
-// pushed from it need.
-Widget _wrap(MockClient client, Widget child) {
+// Puts [child] in an app whose every screen has [client] and [builders], as
+// the screens pushed from it need.
+Widget _wrap(
+  MockClient client,
+  Widget child, {
+  Iterable<StreamComponentBuilderExtension<Object>>? builders,
+}) {
   return MaterialApp(
-    builder: (context, app) => StreamChat(client: client, child: app),
+    builder: (context, app) => StreamChat(
+      client: client,
+      componentBuilders: switch (builders) {
+        final builders? => StreamComponentBuilders(extensions: builders),
+        null => null,
+      },
+      child: app,
+    ),
     home: Scaffold(body: child),
   );
 }

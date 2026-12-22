@@ -39,8 +39,9 @@ class UnifiedSearchResultTile extends StatelessWidget {
     Channel channelOf(ChannelModel model) => streamChat.client.channel(model.type, id: model.id);
 
     return switch (item) {
-      final GetMessageResponse result => UnifiedSearchMessageTile(
-        result: result,
+      final GetMessageResponse result => StreamUnifiedSearchMessageItem(
+        message: result.message,
+        channel: result.channel,
         query: query,
         onTap: switch ((onMessageTap, result.channel)) {
           (final onMessageTap?, final model?) => () => onMessageTap(
@@ -50,7 +51,7 @@ class UnifiedSearchResultTile extends StatelessWidget {
           _ => null,
         },
       ),
-      final User user => UnifiedSearchUserTile(
+      final User user => StreamUnifiedSearchUserItem(
         user: user,
         onTap: switch (onUserTap) {
           final onUserTap? when user.id != streamChat.currentUser?.id => () => onUserTap(
@@ -60,7 +61,7 @@ class UnifiedSearchResultTile extends StatelessWidget {
           _ => null,
         },
       ),
-      final ChannelState state => UnifiedSearchChannelTile(
+      final ChannelState state => StreamUnifiedSearchChannelItem(
         channelState: state,
         onTap: switch ((onChannelTap, state.channel)) {
           (final onChannelTap?, final model?) => () => onChannelTap(
@@ -83,143 +84,6 @@ String unifiedSearchSectionTitle(BuildContext context, SearchAllEntity section) 
     .users => translations.unifiedSearchPeopleLabel,
     _ => translations.unifiedSearchChannelsLabel,
   };
-}
-
-/// A row for a user that matched a unified search.
-class UnifiedSearchUserTile extends StatelessWidget {
-  /// Creates a row for [user].
-  const UnifiedSearchUserTile({super.key, required this.user, this.onTap});
-
-  /// The user that matched.
-  final User user;
-
-  /// Called when the row is tapped, or null when it cannot be picked.
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final username = user.extraData['username'].safeCast<String>() ?? user.id;
-
-    return StreamListTile(
-      leading: StreamUserAvatar(user: user, size: .md, showOnlineIndicator: false),
-      title: Text(user.name, maxLines: 1, overflow: .ellipsis),
-      subtitle: Text('@$username', maxLines: 1, overflow: .ellipsis),
-      onTap: onTap,
-      enabled: onTap != null,
-    );
-  }
-}
-
-/// A row for a channel that matched a unified search.
-class UnifiedSearchChannelTile extends StatelessWidget {
-  /// Creates a row for [channelState].
-  const UnifiedSearchChannelTile({
-    super.key,
-    required this.channelState,
-    this.onTap,
-  });
-
-  /// The channel that matched, with up to four of its members.
-  final ChannelState channelState;
-
-  /// Called when the row is tapped, or null when it cannot be picked.
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final translations = context.translations;
-    final currentUserId = StreamChat.of(context).currentUser?.id;
-    final channel = channelState.channel;
-    final members = channelState.members ?? channel?.members ?? const [];
-
-    final subtitle = switch (isDirectConversation(channel)) {
-      true => translations.directMessageLabel,
-      false => translations.membersCountText(channel?.memberCount ?? members.length),
-    };
-
-    return StreamChannelListTile(
-      avatar: UnifiedSearchChannelAvatar(channel: channel, members: members, size: .xl),
-      title: Text(channelDisplayName(channel, members, currentUserId)),
-      subtitle: Text(subtitle),
-      onTap: onTap,
-    );
-  }
-}
-
-/// A row for a message that matched a unified search.
-///
-/// Shows who sent it, the group channel it was sent in, when, and its text
-/// with the words that matched [query] in bold.
-class UnifiedSearchMessageTile extends StatelessWidget {
-  /// Creates a row for [result].
-  const UnifiedSearchMessageTile({
-    super.key,
-    required this.result,
-    required this.query,
-    this.onTap,
-  });
-
-  /// The message that matched, with the channel it was sent in.
-  final GetMessageResponse result;
-
-  /// The searched text, whose words are shown in bold.
-  final String query;
-
-  /// Called when the row is tapped, or null when it cannot be picked.
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.streamColorScheme;
-    final translations = context.translations;
-    final currentUserId = StreamChat.of(context).currentUser?.id;
-
-    final message = result.message;
-    final channel = result.channel;
-    final members = channel?.members ?? const <Member>[];
-    final isSystem = message.type == .system;
-    final sender = message.user;
-
-    final channelName = channelDisplayName(channel, members, currentUserId);
-    final senderName = switch (sender) {
-      final sender? when sender.id == currentUserId => translations.youText,
-      final sender? => sender.name,
-      null => '',
-    };
-
-    final title = switch (isSystem) {
-      true => TextSpan(text: channelName),
-      false => TextSpan(
-        text: senderName,
-        children: [
-          if (!isDirectConversation(channel) && channelName.isNotEmpty && channelName != senderName)
-            TextSpan(
-              text: ' · $channelName',
-              style: TextStyle(color: colorScheme.textSecondary, fontWeight: .normal),
-            ),
-        ],
-      ),
-    };
-
-    final leading = switch ((isSystem, sender)) {
-      (false, final sender?) => StreamUserAvatar(user: sender, size: .xl, showOnlineIndicator: false),
-      _ => UnifiedSearchChannelAvatar(channel: channel, members: members, size: .xl),
-    };
-
-    final highlightedText = highlightMatches(
-      message.text ?? '',
-      query,
-      const TextStyle(fontWeight: .w600),
-    );
-
-    return StreamChannelListTile(
-      avatar: leading,
-      title: Text.rich(title),
-      subtitle: Text.rich(highlightedText),
-      timestamp: StreamTimestamp(date: message.createdAt.toLocal()),
-      onTap: onTap,
-    );
-  }
 }
 
 /// The avatar of a channel in a unified search result.
@@ -326,25 +190,4 @@ TextSpan highlightMatches(String text, String query, TextStyle matchStyle) {
   if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
 
   return TextSpan(children: spans);
-}
-
-/// Provides the results' opacity while the search screen opens or closes.
-class UnifiedSearchResultsFade extends InheritedWidget {
-  /// Provides [opacity] to the search screen in [child].
-  const UnifiedSearchResultsFade({
-    super.key,
-    required this.opacity,
-    required super.child,
-  });
-
-  /// The opacity of the results.
-  final Animation<double> opacity;
-
-  /// The opacity of the results in [context], or null when nothing fades them.
-  static Animation<double>? maybeOf(BuildContext context) {
-    return context.dependOnInheritedWidgetOfExactType<UnifiedSearchResultsFade>()?.opacity;
-  }
-
-  @override
-  bool updateShouldNotify(UnifiedSearchResultsFade oldWidget) => opacity != oldWidget.opacity;
 }

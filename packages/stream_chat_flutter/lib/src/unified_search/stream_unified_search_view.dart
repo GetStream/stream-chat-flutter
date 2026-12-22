@@ -108,6 +108,33 @@ final class StreamUnifiedSearchSeeAllDetails {
 /// )
 /// ```
 ///
+/// ## Customizing the rows
+///
+/// To change how results look, in this view and in
+/// [StreamUnifiedSearchSectionView], consider registering builders with
+/// [streamChatComponentBuilders]:
+///
+/// ```dart
+/// StreamChat(
+///   client: client,
+///   componentBuilders: StreamComponentBuilders(
+///     extensions: streamChatComponentBuilders(
+///       unifiedSearchUserItem: (context, props) => StreamListTile(
+///         leading: StreamUserAvatar(user: props.user),
+///         title: Text(props.user.name),
+///         subtitle: Text(props.user.role ?? ''),
+///         onTap: props.onTap,
+///         enabled: props.onTap != null,
+///       ),
+///     ),
+///   ),
+///   child: child,
+/// )
+/// ```
+///
+/// `unifiedSearchChannelItem` and `unifiedSearchMessageItem` replace the
+/// channel and message rows.
+///
 /// See also:
 ///
 ///  * [StreamUnifiedSearchController], which runs the search.
@@ -180,11 +207,9 @@ class StreamUnifiedSearchView extends StatelessWidget {
             _SearchHeader(controller: controller, autofocus: autofocus, onBack: onBack),
             _QueryLimitWarning(textFieldController: controller.textFieldController),
             Expanded(
-              child: _ResultsFade(
-                child: ValueListenableBuilder(
-                  valueListenable: controller,
-                  builder: (context, search, _) => _Results(view: this, search: search),
-                ),
+              child: ValueListenableBuilder(
+                valueListenable: controller,
+                builder: (context, search, _) => _Results(view: this, search: search),
               ),
             ),
           ],
@@ -438,20 +463,6 @@ class _QueryLimitWarning extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-// Fades the results with the anchor's route while it opens or closes.
-class _ResultsFade extends StatelessWidget {
-  const _ResultsFade({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final opacity = UnifiedSearchResultsFade.maybeOf(context);
-    if (opacity == null) return child;
-    return FadeTransition(opacity: opacity, child: child);
   }
 }
 
