@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
+import 'unified_search_tiles.dart';
 
 /// Signature for the widget a [StreamUnifiedSearchAnchor] shows in place.
 typedef StreamUnifiedSearchAnchorBuilder = Widget Function(BuildContext context, StreamUnifiedSearchAnchorProps props);
@@ -18,9 +19,8 @@ final class StreamUnifiedSearchAnchorProps {
 /// A widget that opens a [StreamUnifiedSearchView] when tapped.
 ///
 /// The tapped widget comes from [builder]; [StreamUnifiedSearchAnchor.bar]
-/// draws a search bar. The search runs on [searchController], or on one of
-/// the anchor's own when it is null. It is kept between openings, so the
-/// search screen opens again on the last results.
+/// draws a search bar. The search runs on [searchController], which is kept
+/// between openings, so the search screen opens again on the last results.
 ///
 /// {@tool snippet}
 ///
@@ -28,6 +28,7 @@ final class StreamUnifiedSearchAnchorProps {
 ///
 /// ```dart
 /// StreamUnifiedSearchAnchor.bar(
+///   searchController: searchController,
 ///   onChannelTap: (context, details) => openChannel(context, details.channel),
 ///   onMessageTap: (context, details) => openChannel(
 ///     context,
@@ -47,28 +48,27 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
   const StreamUnifiedSearchAnchor({
     super.key,
     required this.builder,
-    required this.onChannelTap,
-    required this.onMessageTap,
+    required this.searchController,
+    this.onChannelTap,
+    this.onMessageTap,
     this.onUserTap,
-    this.onStartChat,
-    this.searchController,
-    this.options = const StreamUnifiedSearchOptions(),
+    this.onSeeAllTap,
     this.viewOnOpen,
     this.viewOnClose,
   });
 
   /// Creates a unified search anchor drawn as a search bar.
   ///
-  /// The bar shows [hintText], or "Search" when it is null.
+  /// The bar shows [hintText], or "Search" when it is null, and never the
+  /// searched text.
   factory StreamUnifiedSearchAnchor.bar({
     Key? key,
+    required StreamUnifiedSearchController searchController,
     String? hintText,
-    required StreamUnifiedSearchChannelCallback onChannelTap,
-    required StreamUnifiedSearchMessageCallback onMessageTap,
+    StreamUnifiedSearchChannelCallback? onChannelTap,
+    StreamUnifiedSearchMessageCallback? onMessageTap,
     StreamUnifiedSearchUserCallback? onUserTap,
-    StreamUnifiedSearchUserCallback? onStartChat,
-    StreamUnifiedSearchController? searchController,
-    StreamUnifiedSearchOptions options = const StreamUnifiedSearchOptions(),
+    StreamUnifiedSearchSeeAllCallback? onSeeAllTap,
     VoidCallback? viewOnOpen,
     VoidCallback? viewOnClose,
   }) {
@@ -77,18 +77,13 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
       onChannelTap: onChannelTap,
       onMessageTap: onMessageTap,
       onUserTap: onUserTap,
-      onStartChat: onStartChat,
+      onSeeAllTap: onSeeAllTap,
       searchController: searchController,
-      options: options,
       viewOnOpen: viewOnOpen,
       viewOnClose: viewOnClose,
-      builder: (context, props) => IgnorePointer(
+      builder: (context, _) => IgnorePointer(
         child: ExcludeSemantics(
-          child: StreamSearchInput(
-            controller: props.controller.textFieldController,
-            hintText: hintText,
-            readOnly: true,
-          ),
+          child: StreamSearchInput(hintText: hintText, readOnly: true),
         ),
       ),
     );
@@ -100,33 +95,27 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
   /// Called when a channel is opened from the search.
   ///
   /// See [StreamUnifiedSearchView.onChannelTap].
-  final StreamUnifiedSearchChannelCallback onChannelTap;
+  final StreamUnifiedSearchChannelCallback? onChannelTap;
 
   /// Called when a message is opened from the search.
   ///
   /// See [StreamUnifiedSearchView.onMessageTap].
-  final StreamUnifiedSearchMessageCallback onMessageTap;
+  final StreamUnifiedSearchMessageCallback? onMessageTap;
 
   /// Called when a user is picked from the search.
   ///
   /// See [StreamUnifiedSearchView.onUserTap].
   final StreamUnifiedSearchUserCallback? onUserTap;
 
-  /// Called when a user without a direct conversation is picked.
+  /// Called when a section's "see all" link is tapped.
   ///
-  /// See [StreamUnifiedSearchView.onStartChat].
-  final StreamUnifiedSearchUserCallback? onStartChat;
+  /// See [StreamUnifiedSearchView.onSeeAllTap].
+  final StreamUnifiedSearchSeeAllCallback? onSeeAllTap;
 
-  /// The search to run, or null to use one of the anchor's own.
+  /// The search the anchor opens.
   ///
-  /// The anchor does not dispose a controller it is given.
-  final StreamUnifiedSearchController? searchController;
-
-  /// The settings of the anchor's own search.
-  ///
-  /// Ignored when [searchController] is given. A change starts a new, empty
-  /// search the next time the search screen opens.
-  final StreamUnifiedSearchOptions options;
+  /// The anchor does not dispose it.
+  final StreamUnifiedSearchController searchController;
 
   /// Called when the search screen opens.
   final VoidCallback? viewOnOpen;
@@ -139,86 +128,71 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
 }
 
 class _StreamUnifiedSearchAnchorState extends State<StreamUnifiedSearchAnchor> {
-  StreamUnifiedSearchController? _internalController;
-
-  // The open view keeps using the controller until it closes.
+  // Set from opening the view until it is gone, so it opens only once.
   bool _isViewOpen = false;
 
-  StreamUnifiedSearchController get _controller {
-    if (widget.searchController case final controller?) return controller;
-    return _internalController ??= StreamUnifiedSearchController(
-      client: StreamChat.of(context).client,
-      options: widget.options,
-    );
+  // Hidden while the view covers it, from opening until it starts to close.
+  bool _isHidden = false;
+
+  final _anchorKey = GlobalKey();
+
+  // False while the anchor is out of the tree, when it has no position.
+  bool _isActive = true;
+
+  @override
+  void activate() {
+    super.activate();
+    _isActive = true;
   }
 
   @override
-  void didUpdateWidget(StreamUnifiedSearchAnchor oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _dropOutdatedController();
-  }
-
-  // Drops the anchor's own search once [StreamUnifiedSearchAnchor.options]
-  // changed, unless the open view uses it. Returns whether it was dropped.
-  bool _dropOutdatedController() {
-    if (_isViewOpen) return false;
-
-    final controller = _internalController;
-    if (controller == null || controller.options == widget.options) return false;
-
-    controller.dispose();
-    _internalController = null;
-    return true;
-  }
-
-  @override
-  void dispose() {
-    if (!_isViewOpen) _internalController?.dispose();
-    super.dispose();
+  void deactivate() {
+    _isActive = false;
+    super.deactivate();
   }
 
   Future<void> _openView() async {
     if (_isViewOpen) return;
 
-    // The options may have changed while the view was last open.
-    if (_dropOutdatedController()) {
-      setState(() {
-        // The anchor's own search was replaced; the bar shows the new one.
-      });
-    }
-
     final navigator = Navigator.of(context);
-    final controller = _controller;
+    final controller = widget.searchController;
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     final route = _StreamUnifiedSearchRoute<void>(
+      anchorRect: () => _rectIn(navigator),
+      backgroundColor: context.streamColorScheme.backgroundApp,
       builder: (context) => themes.wrap(
-        Builder(
-          builder: (context) => Scaffold(
-            backgroundColor: context.streamColorScheme.backgroundApp,
-            body: SafeArea(
-              child: StreamUnifiedSearchView(
-                controller: controller,
-                onChannelTap: widget.onChannelTap,
-                onMessageTap: widget.onMessageTap,
-                onUserTap: widget.onUserTap,
-                onStartChat: widget.onStartChat,
-                onBack: () => Navigator.of(context).maybePop(),
-              ),
-            ),
-          ),
+        StreamUnifiedSearchView(
+          controller: controller,
+          onChannelTap: widget.onChannelTap,
+          onMessageTap: widget.onMessageTap,
+          onUserTap: widget.onUserTap,
+          onSeeAllTap: widget.onSeeAllTap,
+          onBack: () => Navigator.of(context).maybePop(),
         ),
       ),
     );
 
     widget.viewOnOpen?.call();
     _isViewOpen = true;
+    setState(() => _isHidden = true);
     await navigator.push(route);
-    if (mounted) widget.viewOnClose?.call();
+    if (mounted) {
+      setState(() => _isHidden = false);
+      widget.viewOnClose?.call();
+    }
 
-    // The view keeps using the controller until it has faded out.
     await route.completed;
     _isViewOpen = false;
-    if (!mounted) _internalController?.dispose();
+  }
+
+  // Where the anchor is within [navigator], or null when it is not laid out.
+  Rect? _rectIn(NavigatorState navigator) {
+    if (!_isActive || !navigator.mounted) return null;
+
+    final box = _anchorKey.currentContext?.findRenderObject();
+    final navigatorBox = navigator.context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || navigatorBox is! RenderBox) return null;
+    return box.localToGlobal(Offset.zero, ancestor: navigatorBox) & box.size;
   }
 
   @override
@@ -231,29 +205,71 @@ class _StreamUnifiedSearchAnchorState extends State<StreamUnifiedSearchAnchor> {
         onTap: _openView,
         excludeFromSemantics: true,
         behavior: .opaque,
-        child: widget.builder(context, StreamUnifiedSearchAnchorProps(controller: _controller)),
+        child: AnimatedOpacity(
+          key: _anchorKey,
+          opacity: _isHidden ? 0 : 1,
+          duration: const Duration(milliseconds: 150),
+          child: widget.builder(context, StreamUnifiedSearchAnchorProps(controller: widget.searchController)),
+        ),
       ),
     );
   }
 }
 
-// A full-screen route that fades the search in over the current screen.
-class _StreamUnifiedSearchRoute<T> extends PageRoute<T> {
-  _StreamUnifiedSearchRoute({required this.builder});
+// A full-screen route that grows the search out of the anchor's rectangle
+// while it fades in, and shrinks it back into it on close.
+class _StreamUnifiedSearchRoute<T> extends PopupRoute<T> {
+  _StreamUnifiedSearchRoute({
+    required this.anchorRect,
+    required this.backgroundColor,
+    required this.builder,
+  });
 
+  final Rect? Function() anchorRect;
+  final Color backgroundColor;
   final WidgetBuilder builder;
+
+  // The last known anchor rectangle, kept for when the anchor goes away.
+  Rect? _lastAnchorRect;
+
+  late final _curve = CurvedAnimation(
+    parent: animation!,
+    curve: Curves.easeInOutCubicEmphasized,
+    reverseCurve: Curves.easeInOutCubicEmphasized.flipped,
+  );
+
+  late final _viewFade = CurvedAnimation(
+    parent: animation!,
+    curve: const Interval(0, 300 / 600),
+    reverseCurve: const Interval(0, 300 / 600).flipped,
+  );
+
+  late final _resultsFade = CurvedAnimation(
+    parent: animation!,
+    curve: const Interval(133 / 600, 233 / 600),
+    reverseCurve: const Interval(133 / 600, 233 / 600).flipped,
+  );
+
+  late final _contentFade = CurvedAnimation(
+    parent: animation!,
+    curve: const Interval(100 / 600, 200 / 600),
+    reverseCurve: const Interval(100 / 600, 200 / 600).flipped,
+  );
+
+  @override
+  bool get opaque => true;
 
   @override
   Color? get barrierColor => null;
 
   @override
+  bool get barrierDismissible => false;
+
+  @override
   String? get barrierLabel => null;
 
   @override
-  bool get maintainState => true;
-
-  @override
-  Duration get transitionDuration => const Duration(milliseconds: 300);
+  Duration get transitionDuration => const Duration(milliseconds: 600);
 
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
@@ -273,6 +289,60 @@ class _StreamUnifiedSearchRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    return FadeTransition(opacity: animation, child: child);
+    return LayoutBuilder(
+      builder: (context, constraints) => AnimatedBuilder(
+        animation: _curve,
+        builder: (context, child) {
+          final mediaQuery = MediaQuery.of(context);
+          final screen = Offset.zero & constraints.biggest;
+          _lastAnchorRect = anchorRect() ?? _lastAnchorRect;
+          final start = _lastAnchorRect ?? screen;
+          final progress = _curve.value;
+          final rect = Rect.lerp(start, screen, progress)!;
+          // The status bar inset grows in as the box reaches the top.
+          final padding = mediaQuery.padding.copyWith(top: mediaQuery.padding.top * progress);
+
+          return FadeTransition(
+            opacity: _viewFade,
+            child: Align(
+              alignment: .topLeft,
+              child: Transform.translate(
+                offset: rect.topLeft,
+                child: SizedBox.fromSize(
+                  size: rect.size,
+                  child: Material(
+                    clipBehavior: .antiAlias,
+                    color: backgroundColor,
+                    child: OverflowBox(
+                      alignment: .topLeft,
+                      maxWidth: screen.width,
+                      minWidth: 0,
+                      fit: .deferToChild,
+                      child: MediaQuery(
+                        data: mediaQuery.copyWith(padding: padding),
+                        child: FadeTransition(
+                          opacity: _contentFade,
+                          child: UnifiedSearchResultsFade(opacity: _resultsFade, child: child!),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+        child: child,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _curve.dispose();
+    _viewFade.dispose();
+    _contentFade.dispose();
+    _resultsFade.dispose();
+    super.dispose();
   }
 }

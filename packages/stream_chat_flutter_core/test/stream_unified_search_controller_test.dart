@@ -12,8 +12,6 @@ import 'mocks.dart';
 void main() {
   setUpAll(() {
     registerFallbackValue(const SearchAllQuery(text: 'fallback'));
-    registerFallbackValue(const Filter.raw(value: {}));
-    registerFallbackValue(const PaginationParams());
   });
 
   // Answers every search with [answer], and records each query it was asked.
@@ -46,7 +44,7 @@ void main() {
   StreamUnifiedSearchController buildController(
     MockClient client, {
     StreamUnifiedSearchOptions options = const StreamUnifiedSearchOptions(
-      sections: [SearchAllEntity.users, SearchAllEntity.channels],
+      sections: {.users, .channels},
     ),
   }) {
     final controller = StreamUnifiedSearchController(client: client, options: options);
@@ -104,7 +102,7 @@ void main() {
       final controller = buildController(
         client,
         options: const StreamUnifiedSearchOptions(
-          sections: [SearchAllEntity.users],
+          sections: {.users},
           channelsMatchMemberNames: true,
         ),
       );
@@ -116,7 +114,7 @@ void main() {
         queries.single,
         const SearchAllQuery(
           text: 'mateo',
-          entities: {SearchAllEntity.users},
+          entities: {.users},
           channelsMatchMemberNames: true,
           messagesIncludeMembers: true,
         ),
@@ -307,7 +305,7 @@ void main() {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async {
-        const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+        const timeout = SearchAllSectionError(code: .backendTimeout);
         return response(users: const SearchAllSection(error: timeout));
       });
       final controller = buildController(client);
@@ -325,7 +323,7 @@ void main() {
   test('retrySection replaces the failed section', () {
     fakeAsync((async) {
       final client = MockClient();
-      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      const timeout = SearchAllSectionError(code: .backendTimeout);
       final channels = SearchAllSection(
         items: [ChannelState(channel: ChannelModel(cid: 'messaging:general'))],
       );
@@ -354,7 +352,7 @@ void main() {
   test('retrySection keeps the other sections', () {
     fakeAsync((async) {
       final client = MockClient();
-      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      const timeout = SearchAllSectionError(code: .backendTimeout);
       final channels = SearchAllSection(
         items: [ChannelState(channel: ChannelModel(cid: 'messaging:general'))],
       );
@@ -380,42 +378,10 @@ void main() {
     });
   });
 
-  test('findDirectChannel looks up the distinct channel of the two users', () async {
-    final client = MockClient();
-    final channel = Channel(client, 'messaging', 'dm');
-    Filter? usedFilter;
-    when(
-      () => client.queryChannelsOnline(
-        filter: any(named: 'filter'),
-        paginationParams: any(named: 'paginationParams'),
-        messageLimit: any(named: 'messageLimit'),
-        watch: any(named: 'watch'),
-        presence: any(named: 'presence'),
-      ),
-    ).thenAnswer((invocation) async {
-      usedFilter = invocation.namedArguments[#filter] as Filter?;
-      return [channel];
-    });
-    final controller = buildController(client);
-
-    final found = await controller.findDirectChannel(User(id: 'mateo'));
-
-    expect(found, channel);
-    expect(
-      usedFilter,
-      const Filter.raw(
-        value: {
-          'distinct': true,
-          'members': ['testUserId', 'mateo'],
-        },
-      ),
-    );
-  });
-
   test('retrySection stops reloading when the retry fails as a whole', () {
     fakeAsync((async) {
       final client = MockClient();
-      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      const timeout = SearchAllSectionError(code: .backendTimeout);
       stubSearch(client, (query, _) async {
         if (query.entities?.length == 1) throw StreamChatNetworkError(ChatErrorCode.internalSystemError);
         return response(users: const SearchAllSection(error: timeout));
@@ -457,7 +423,7 @@ void main() {
 
   test('a section that failed with a retryable error is visible', () {
     const section = StreamUnifiedSearchSection<User>(
-      error: SearchAllSectionError(code: SearchAllErrorCode.backendTimeout),
+      error: SearchAllSectionError(code: .backendTimeout),
     );
 
     expect(section.isVisible, isTrue);
@@ -465,7 +431,7 @@ void main() {
 
   test('a section that cannot be searched in the app is not visible', () {
     const section = StreamUnifiedSearchSection<User>(
-      error: SearchAllSectionError(code: SearchAllErrorCode.unsupported),
+      error: SearchAllSectionError(code: .unsupported),
     );
 
     expect(section.isVisible, isFalse);
@@ -476,7 +442,7 @@ void main() {
       text: 'mateo',
       users: StreamUnifiedSearchSection(),
       channels: StreamUnifiedSearchSection(
-        error: SearchAllSectionError(code: SearchAllErrorCode.unsupported),
+        error: SearchAllSectionError(code: .unsupported),
       ),
     );
 
@@ -531,7 +497,7 @@ void main() {
   test('retrySection marks the section as reloading while it runs', () {
     fakeAsync((async) {
       final client = MockClient();
-      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      const timeout = SearchAllSectionError(code: .backendTimeout);
       stubSearch(client, (query, _) {
         if (query.entities?.length == 1) return Completer<SearchAllResponse>().future;
         return Future.value(response(users: const SearchAllSection(error: timeout)));
@@ -550,7 +516,7 @@ void main() {
   test('retrySection does nothing while the section is reloading', () {
     fakeAsync((async) {
       final client = MockClient();
-      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      const timeout = SearchAllSectionError(code: .backendTimeout);
       final queries = stubSearch(client, (query, _) {
         if (query.entities?.length == 1) return Completer<SearchAllResponse>().future;
         return Future.value(response(users: const SearchAllSection(error: timeout)));
@@ -570,7 +536,7 @@ void main() {
   test('retrySection drops its results once the text has changed', () {
     fakeAsync((async) {
       final client = MockClient();
-      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      const timeout = SearchAllSectionError(code: .backendTimeout);
       final retried = Completer<SearchAllResponse>();
       stubSearch(client, (query, _) {
         if (query.entities?.length == 1) return retried.future;
@@ -591,24 +557,6 @@ void main() {
 
       expect(controller.value.users, isNull);
     });
-  });
-
-  test('findDirectChannel returns null when the two users have no conversation', () async {
-    final client = MockClient();
-    when(
-      () => client.queryChannelsOnline(
-        filter: any(named: 'filter'),
-        paginationParams: any(named: 'paginationParams'),
-        messageLimit: any(named: 'messageLimit'),
-        watch: any(named: 'watch'),
-        presence: any(named: 'presence'),
-      ),
-    ).thenAnswer((_) async => []);
-    final controller = buildController(client);
-
-    final found = await controller.findDirectChannel(User(id: 'mateo'));
-
-    expect(found, isNull);
   });
 
   test('a search that failed as a whole does not count as having no results', () {

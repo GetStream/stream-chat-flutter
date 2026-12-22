@@ -48,7 +48,7 @@ void main() {
       recordQueries(client, (_) async => response(users: usersPage(['mateo'])));
       final search = StreamUnifiedSearchController(
         client: client,
-        options: const StreamUnifiedSearchOptions(sections: [SearchAllEntity.users]),
+        options: const StreamUnifiedSearchOptions(sections: {.users}),
       );
       addTearDown(search.dispose);
       search.text = 'mateo';
@@ -65,7 +65,7 @@ void main() {
   test('loads the first page again when the section had failed', () {
     fakeAsync((async) {
       final client = MockClient();
-      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      const timeout = SearchAllSectionError(code: .backendTimeout);
       final search = searchFor(client, async, firstPage: const SearchAllSection(error: timeout));
       final queries = recordQueries(client, (_) async => response(users: usersPage(['mateo'])));
       final users = search.createUsersController();
@@ -119,7 +119,7 @@ void main() {
         client,
         async,
         firstPage: usersPage(['mateo'], next: 'page-2'),
-        options: const StreamUnifiedSearchOptions(sections: [SearchAllEntity.users], pageSize: 20),
+        options: const StreamUnifiedSearchOptions(sections: {.users}, pageSize: 20),
       );
       final queries = recordQueries(client, (_) async => response(users: usersPage(['matthew'])));
       final users = search.createUsersController();
@@ -216,7 +216,7 @@ void main() {
       final client = MockClient();
       final search = searchFor(client, async, firstPage: usersPage(['mateo'], next: 'page-2'));
       recordQueries(client, (_) async {
-        const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout, message: 'timed out');
+        const timeout = SearchAllSectionError(code: .backendTimeout, message: 'timed out');
         return response(users: const SearchAllSection(error: timeout));
       });
       final users = search.createUsersController();
@@ -310,7 +310,7 @@ void main() {
   test('holds the error when its first load fails as a whole', () {
     fakeAsync((async) {
       final client = MockClient();
-      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+      const timeout = SearchAllSectionError(code: .backendTimeout);
       final search = searchFor(client, async, firstPage: const SearchAllSection(error: timeout));
       final error = StreamChatNetworkError(ChatErrorCode.internalSystemError);
       when(
@@ -329,7 +329,7 @@ void main() {
   test('holds an error when the section of its first load failed', () {
     fakeAsync((async) {
       final client = MockClient();
-      const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout, message: 'timed out');
+      const timeout = SearchAllSectionError(code: .backendTimeout, message: 'timed out');
       final search = searchFor(client, async, firstPage: const SearchAllSection(error: timeout));
       final users = search.createUsersController();
       addTearDown(users.dispose);
@@ -369,7 +369,7 @@ StreamUnifiedSearchController searchFor(
   MockClient client,
   FakeAsync async, {
   required SearchAllSection<User> firstPage,
-  StreamUnifiedSearchOptions options = const StreamUnifiedSearchOptions(sections: [SearchAllEntity.users]),
+  StreamUnifiedSearchOptions options = const StreamUnifiedSearchOptions(sections: {.users}),
 }) {
   recordQueries(client, (_) async => response(users: firstPage));
   final search = StreamUnifiedSearchController(client: client, options: options);

@@ -898,16 +898,13 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get unifiedSearchSectionFailedDescription => 'La resta de resultats encara estan disponibles.';
 
   @override
-  String get openingText => 'Obrint…';
-
-  @override
-  String get openFailedText => "No s'ha pogut obrir";
-
-  @override
   String get directMessageLabel => 'Missatge directe';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => 'Les cerques poden tenir fins a $maxLength caràcters';
+
+  @override
+  String unifiedSearchResultsForText(String query) => 'Resultats per a "$query"';
 
   @override
   String get createPollPromptLabel => 'Crea una enquesta i deixa que tothom voti!';

@@ -905,16 +905,13 @@ Attenzione: il limite massimo di $limit file è stato superato.
   String get unifiedSearchSectionFailedDescription => 'Gli altri risultati sono ancora disponibili.';
 
   @override
-  String get openingText => 'Apertura…';
-
-  @override
-  String get openFailedText => 'Impossibile aprire';
-
-  @override
   String get directMessageLabel => 'Messaggio diretto';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => 'Le ricerche possono contenere fino a $maxLength caratteri';
+
+  @override
+  String unifiedSearchResultsForText(String query) => 'Risultati per "$query"';
 
   @override
   String get createPollPromptLabel => 'Crea un sondaggio e fai votare tutti!';

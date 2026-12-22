@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -8,8 +10,6 @@ import '../mocks.dart';
 void main() {
   setUpAll(() {
     registerFallbackValue(const SearchAllQuery(text: 'fallback'));
-    registerFallbackValue(const Filter.raw(value: {}));
-    registerFallbackValue(const PaginationParams());
   });
 
   testWidgets('asks to start typing before anything is searched', (tester) async {
@@ -32,6 +32,29 @@ void main() {
     expect(find.text('Channels'), findsOneWidget);
     expect(find.text('General'), findsOneWidget);
     expect(find.text('Messages'), findsOneWidget);
+  });
+
+  testWidgets('shows people, channels and messages in that order', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()
+        ..messages = SearchAllSection(items: [_message('Mateo shared the deck')])
+        ..users = SearchAllSection(
+          items: [User(id: 'mateo', name: 'Mateo')],
+        )
+        ..channels = SearchAllSection(items: [_channelState('general', 'General')]),
+    );
+    const options = StreamUnifiedSearchOptions(
+      sections: {.messages, .channels, .users},
+    );
+    await tester.pumpWidget(_wrap(client, _view(client, options: options)));
+
+    await _search(tester, 'mateo');
+
+    final people = tester.getTopLeft(find.text('People')).dy;
+    final channels = tester.getTopLeft(find.text('Channels')).dy;
+    final messages = tester.getTopLeft(find.text('Messages')).dy;
+    expect(people, lessThan(channels));
+    expect(channels, lessThan(messages));
   });
 
   testWidgets('offers to see all of a section that has more results', (tester) async {
@@ -57,7 +80,7 @@ void main() {
   });
 
   testWidgets('hides a section that cannot be searched in the app', (tester) async {
-    const unsupported = SearchAllSectionError(code: SearchAllErrorCode.unsupported);
+    const unsupported = SearchAllSectionError(code: .unsupported);
     final client = _client(
       (_) async => SearchAllResponse()
         ..channels = SearchAllSection(items: [_channelState('a', 'A')])
@@ -71,7 +94,7 @@ void main() {
   });
 
   testWidgets('tells which section failed', (tester) async {
-    const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+    const timeout = SearchAllSectionError(code: .backendTimeout);
     final client = _client(
       (_) async => SearchAllResponse()
         ..channels = SearchAllSection(items: [_channelState('a', 'A')])
@@ -85,7 +108,7 @@ void main() {
   });
 
   testWidgets('keeps the results of the sections that did not fail', (tester) async {
-    const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+    const timeout = SearchAllSectionError(code: .backendTimeout);
     final client = _client(
       (_) async => SearchAllResponse()
         ..channels = SearchAllSection(items: [_channelState('a', 'A')])
@@ -96,6 +119,52 @@ void main() {
     await _search(tester, 'mateo');
 
     expect(find.text('A'), findsOneWidget);
+  });
+
+  testWidgets('shows placeholders for a section while it is searched again', (tester) async {
+    const timeout = SearchAllSectionError(code: .backendTimeout);
+    final retried = Completer<SearchAllResponse>();
+    final client = _client((query) {
+      if (query.entities?.length == 1) return retried.future;
+      return Future.value(
+        SearchAllResponse()
+          ..channels = SearchAllSection(items: [_channelState('a', 'A')])
+          ..messages = const SearchAllSection(error: timeout),
+      );
+    });
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'mateo');
+    await tester.tap(find.text('Try Again'));
+    await tester.pump();
+
+    expect(find.text("Couldn't load messages"), findsNothing);
+    expect(find.byType(StreamSkeletonLoading), findsWidgets);
+  });
+
+  testWidgets('says the search failed when every section fails', (tester) async {
+    const timeout = SearchAllSectionError(code: .backendTimeout);
+    final client = _client(
+      (_) async => SearchAllResponse()
+        ..channels = const SearchAllSection(error: timeout)
+        ..messages = const SearchAllSection(error: timeout),
+    );
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'mateo');
+
+    expect(find.text("Couldn't load results"), findsOneWidget);
+  });
+
+  testWidgets('shows a matched word in bold whatever its accents', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [_message('Je vais éditer ce message')]),
+    );
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'Editer');
+
+    expect(_boldSpan('éditer'), findsOneWidget);
   });
 
   testWidgets('says nothing matched when no section has results', (tester) async {
@@ -116,13 +185,22 @@ void main() {
     expect(find.text("Couldn't load results"), findsOneWidget);
   });
 
-  testWidgets('warns when the search reaches its longest length', (tester) async {
+  testWidgets('warns when the search is longer than 80 characters', (tester) async {
+    final client = _client((_) async => SearchAllResponse());
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'a' * 81);
+
+    expect(find.text('Searches can be up to 80 characters'), findsOneWidget);
+  });
+
+  testWidgets('does not warn when the search is exactly 80 characters', (tester) async {
     final client = _client((_) async => SearchAllResponse());
     await tester.pumpWidget(_wrap(client, _view(client)));
 
     await _search(tester, 'a' * 80);
 
-    expect(find.text('Searches can be up to 80 characters'), findsOneWidget);
+    expect(find.text('Searches can be up to 80 characters'), findsNothing);
   });
 
   testWidgets('opens a channel that is tapped', (tester) async {
@@ -154,86 +232,8 @@ void main() {
     verify(() => client.channel('messaging', id: 'general')).called(1);
   });
 
-  testWidgets('opens the direct conversation with a tapped person', (tester) async {
-    final client = _client(
-      (_) async => SearchAllResponse()
-        ..users = SearchAllSection(
-          items: [User(id: 'mateo', name: 'Mateo')],
-        ),
-    );
-    final directChannel = MockChannel();
-    when(
-      () => client.queryChannelsOnline(
-        filter: any(named: 'filter'),
-        paginationParams: any(named: 'paginationParams'),
-        messageLimit: any(named: 'messageLimit'),
-        watch: any(named: 'watch'),
-        presence: any(named: 'presence'),
-      ),
-    ).thenAnswer((_) async => [directChannel]);
-    StreamUnifiedSearchChannelDetails? opened;
-    await tester.pumpWidget(
-      _wrap(
-        client,
-        _view(
-          client,
-          options: const StreamUnifiedSearchOptions(sections: [SearchAllEntity.users]),
-          onChannelTap: (_, details) => opened = details,
-        ),
-      ),
-    );
-
-    await _search(tester, 'mateo');
-    await tester.tap(find.text('Mateo'));
-    await tester.pump();
-
-    expect(opened?.channel, directChannel);
-  });
-
-  testWidgets('starts a chat with a tapped person without a direct conversation', (tester) async {
-    final client = _client(
-      (_) async => SearchAllResponse()
-        ..users = SearchAllSection(
-          items: [User(id: 'mateo', name: 'Mateo')],
-        ),
-    );
-    when(
-      () => client.queryChannelsOnline(
-        filter: any(named: 'filter'),
-        paginationParams: any(named: 'paginationParams'),
-        messageLimit: any(named: 'messageLimit'),
-        watch: any(named: 'watch'),
-        presence: any(named: 'presence'),
-      ),
-    ).thenAnswer((_) async => []);
-    StreamUnifiedSearchUserDetails? started;
-    await tester.pumpWidget(
-      _wrap(
-        client,
-        _view(
-          client,
-          options: const StreamUnifiedSearchOptions(sections: [SearchAllEntity.users]),
-          onStartChat: (_, details) => started = details,
-        ),
-      ),
-    );
-
-    await _search(tester, 'mateo');
-    await tester.tap(find.text('Mateo'));
-    await tester.pump();
-
-    expect(started?.user.id, 'mateo');
-  });
-
   testWidgets('shows every result of a section on see all', (tester) async {
-    final client = _client(
-      (_) async => SearchAllResponse()
-        ..channels = SearchAllSection(
-          items: [
-            for (final name in ['A', 'B', 'C', 'D']) _channelState(name, name),
-          ],
-        ),
-    );
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
     await tester.pumpWidget(_wrap(client, _view(client)));
 
     await _search(tester, 'mateo');
@@ -244,14 +244,7 @@ void main() {
   });
 
   testWidgets('goes back from see all to every section', (tester) async {
-    final client = _client(
-      (_) async => SearchAllResponse()
-        ..channels = SearchAllSection(
-          items: [
-            for (final name in ['A', 'B', 'C', 'D']) _channelState(name, name),
-          ],
-        ),
-    );
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
     await tester.pumpWidget(_wrap(client, _view(client)));
 
     await _search(tester, 'mateo');
@@ -263,41 +256,89 @@ void main() {
     expect(find.byType(StreamSearchInput), findsOneWidget);
   });
 
-  testWidgets('says a tapped person could not be opened when the lookup fails', (tester) async {
+  testWidgets('passes a tapped person to onUserTap', (tester) async {
     final client = _client(
       (_) async => SearchAllResponse()
         ..users = SearchAllSection(
           items: [User(id: 'mateo', name: 'Mateo')],
         ),
     );
-    when(
-      () => client.queryChannelsOnline(
-        filter: any(named: 'filter'),
-        paginationParams: any(named: 'paginationParams'),
-        messageLimit: any(named: 'messageLimit'),
-        watch: any(named: 'watch'),
-        presence: any(named: 'presence'),
-      ),
-    ).thenThrow(StreamChatNetworkError(ChatErrorCode.internalSystemError));
-    const options = StreamUnifiedSearchOptions(sections: [SearchAllEntity.users]);
-    await tester.pumpWidget(_wrap(client, _view(client, options: options)));
+    StreamUnifiedSearchUserDetails? picked;
+    const options = StreamUnifiedSearchOptions(sections: {.users});
+    await tester.pumpWidget(
+      _wrap(client, _view(client, options: options, onUserTap: (_, details) => picked = details)),
+    );
 
     await _search(tester, 'mateo');
     await tester.tap(find.text('Mateo'));
-    await tester.pumpAndSettle();
 
-    expect(find.text("Couldn't open"), findsOneWidget);
+    expect(picked?.user.id, 'mateo');
+  });
+
+  testWidgets('cannot pick a channel without onChannelTap', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()..channels = SearchAllSection(items: [_channelState('general', 'General')]),
+    );
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'gen');
+
+    final tile = tester.widget<StreamChannelListTile>(find.widgetWithText(StreamChannelListTile, 'General'));
+    expect(tile.onTap, isNull);
+  });
+
+  testWidgets('cannot pick a message without onMessageTap', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [_message('Mateo shared the deck')]),
+    );
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'mateo');
+
+    final row = find.ancestor(
+      of: find.textContaining('shared the deck', findRichText: true),
+      matching: find.byType(StreamChannelListTile),
+    );
+    expect(tester.widget<StreamChannelListTile>(row).onTap, isNull);
+  });
+
+  testWidgets('cannot pick a person without onUserTap', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()
+        ..users = SearchAllSection(
+          items: [User(id: 'mateo', name: 'Mateo')],
+        ),
+    );
+    const options = StreamUnifiedSearchOptions(sections: {.users});
+    await tester.pumpWidget(_wrap(client, _view(client, options: options)));
+
+    await _search(tester, 'mateo');
+
+    final tile = tester.widget<StreamListTile>(find.widgetWithText(StreamListTile, 'Mateo'));
+    expect(tile.props.onTap, isNull);
+  });
+
+  testWidgets('cannot pick the current user', (tester) async {
+    final client = _client(
+      (_) async => SearchAllResponse()
+        ..users = SearchAllSection(
+          items: [User(id: 'me', name: 'Me')],
+        ),
+    );
+    StreamUnifiedSearchUserDetails? picked;
+    const options = StreamUnifiedSearchOptions(sections: {.users});
+    await tester.pumpWidget(
+      _wrap(client, _view(client, options: options, onUserTap: (_, details) => picked = details)),
+    );
+
+    await _search(tester, 'me');
+    await tester.tap(find.text('Me'));
+
+    expect(picked, isNull);
   });
 
   testWidgets('shows only the first few results of each section', (tester) async {
-    final client = _client(
-      (_) async => SearchAllResponse()
-        ..channels = SearchAllSection(
-          items: [
-            for (final name in ['A', 'B', 'C', 'D']) _channelState(name, name),
-          ],
-        ),
-    );
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
     await tester.pumpWidget(_wrap(client, _view(client)));
 
     await _search(tester, 'mateo');
@@ -307,7 +348,7 @@ void main() {
   });
 
   testWidgets('searches a failed section again when trying again', (tester) async {
-    const timeout = SearchAllSectionError(code: SearchAllErrorCode.backendTimeout);
+    const timeout = SearchAllSectionError(code: .backendTimeout);
     final queries = <SearchAllQuery>[];
     final client = _client((query) async {
       queries.add(query);
@@ -339,15 +380,114 @@ void main() {
     expect(searches, 2);
   });
 
-  testWidgets('goes back from see all to every section on a system back', (tester) async {
+  testWidgets('keeps the title of a section in view while its results scroll', (tester) async {
+    tester.view.physicalSize = const Size(400, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final client = _client(
       (_) async => SearchAllResponse()
         ..channels = SearchAllSection(
           items: [
-            for (final name in ['A', 'B', 'C', 'D']) _channelState(name, name),
+            for (final name in ['A', 'B', 'C']) _channelState(name, name),
           ],
-        ),
+        )
+        ..messages = SearchAllSection(items: [_message('one'), _message('two'), _message('three')]),
     );
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'mateo');
+    final titleTop = tester.getTopLeft(find.text('Channels')).dy;
+    final rowTop = tester.getTopLeft(find.text('A')).dy;
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -60));
+    await tester.pump();
+
+    expect(tester.getTopLeft(find.text('A')).dy, lessThan(rowTop));
+    expect(tester.getTopLeft(find.text('Channels')).dy, titleTop);
+  });
+
+  testWidgets('shows the section titles while searching', (tester) async {
+    final response = Completer<SearchAllResponse>();
+    final client = _client((_) => response.future);
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'mateo');
+
+    expect(find.text('Channels'), findsOneWidget);
+  });
+
+  testWidgets('passes a tapped see all to onSeeAllTap instead of opening it', (tester) async {
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
+    StreamUnifiedSearchSeeAllDetails? tapped;
+    await tester.pumpWidget(
+      _wrap(
+        client,
+        _view(
+          client,
+          onSeeAllTap: (_, details) {
+            tapped = details;
+            return true;
+          },
+        ),
+      ),
+    );
+
+    await _search(tester, 'mateo');
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+
+    expect(tapped?.section, SearchAllEntity.channels);
+    expect(find.byType(StreamUnifiedSearchSectionView), findsNothing);
+  });
+
+  testWidgets('opens a section on see all when onSeeAllTap does not handle it', (tester) async {
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
+    await tester.pumpWidget(_wrap(client, _view(client, onSeeAllTap: (_, _) => false)));
+
+    await _search(tester, 'mateo');
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StreamUnifiedSearchSectionView), findsOneWidget);
+  });
+
+  testWidgets('stops loading a section once its screen is closed', (tester) async {
+    CancelToken? nextPageToken;
+    final client = _client((_) async => SearchAllResponse());
+    when(() => client.searchAll(any(), cancelToken: any(named: 'cancelToken'))).thenAnswer((invocation) {
+      final query = invocation.positionalArguments.single as SearchAllQuery;
+      if (query.next == null) {
+        return Future.value(SearchAllResponse()..channels = _fourChannels(next: 'page-2'));
+      }
+      nextPageToken = invocation.namedArguments[#cancelToken] as CancelToken?;
+      return Completer<SearchAllResponse>().future;
+    });
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'mateo');
+    await tester.tap(find.text('See all'));
+    // The next page never arrives, so its spinner keeps the screen animating.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(nextPageToken?.isCancelled, isTrue);
+  });
+
+  testWidgets('names the searched text on see all', (tester) async {
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
+    await tester.pumpWidget(_wrap(client, _view(client)));
+
+    await _search(tester, 'mateo');
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Results for "mateo"'), findsOneWidget);
+  });
+
+  testWidgets('goes back from see all to every section on a system back', (tester) async {
+    final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
     await tester.pumpWidget(_wrap(client, _view(client)));
 
     await _search(tester, 'mateo');
@@ -357,35 +497,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(StreamSearchInput), findsOneWidget);
-  });
-
-  testWidgets('passes a tapped person to onUserTap instead of looking up a conversation', (tester) async {
-    final client = _client(
-      (_) async => SearchAllResponse()
-        ..users = SearchAllSection(
-          items: [User(id: 'mateo', name: 'Mateo')],
-        ),
-    );
-    StreamUnifiedSearchUserDetails? picked;
-    const options = StreamUnifiedSearchOptions(sections: [SearchAllEntity.users]);
-    await tester.pumpWidget(
-      _wrap(client, _view(client, options: options, onUserTap: (_, details) => picked = details)),
-    );
-
-    await _search(tester, 'mateo');
-    await tester.tap(find.text('Mateo'));
-    await tester.pump();
-
-    expect(picked?.user.id, 'mateo');
-    verifyNever(
-      () => client.queryChannelsOnline(
-        filter: any(named: 'filter'),
-        paginationParams: any(named: 'paginationParams'),
-        messageLimit: any(named: 'messageLimit'),
-        watch: any(named: 'watch'),
-        presence: any(named: 'presence'),
-      ),
-    );
   });
 }
 
@@ -408,27 +519,27 @@ Widget _view(
   StreamUnifiedSearchChannelCallback? onChannelTap,
   StreamUnifiedSearchMessageCallback? onMessageTap,
   StreamUnifiedSearchUserCallback? onUserTap,
-  StreamUnifiedSearchUserCallback? onStartChat,
+  StreamUnifiedSearchSeeAllCallback? onSeeAllTap,
 }) {
   return _ControllerHost(
     client: client,
     options: options,
     builder: (controller) => StreamUnifiedSearchView(
       controller: controller,
-      onChannelTap: onChannelTap ?? (_, _) {},
-      onMessageTap: onMessageTap ?? (_, _) {},
+      onChannelTap: onChannelTap,
+      onMessageTap: onMessageTap,
       onUserTap: onUserTap,
-      onStartChat: onStartChat,
+      onSeeAllTap: onSeeAllTap,
     ),
   );
 }
 
+// Puts [child] in an app whose every screen has [client], as the screens
+// pushed from it need.
 Widget _wrap(MockClient client, Widget child) {
   return MaterialApp(
-    home: StreamChat(
-      client: client,
-      child: Scaffold(body: child),
-    ),
+    builder: (context, app) => StreamChat(client: client, child: app),
+    home: Scaffold(body: child),
   );
 }
 
@@ -477,4 +588,27 @@ class _ControllerHostState extends State<_ControllerHost> {
 
   @override
   Widget build(BuildContext context) => widget.builder(_controller);
+}
+
+// A text that shows [text] as one of its spans, in the weight of a match.
+Finder _boldSpan(String text) {
+  return find.byWidgetPredicate((widget) {
+    if (widget is! RichText) return false;
+    var found = false;
+    widget.text.visitChildren((span) {
+      found = span is TextSpan && span.text == text && span.style?.fontWeight == .w600;
+      return !found;
+    });
+    return found;
+  });
+}
+
+// Four channel results, one more than a section shows before "see all".
+SearchAllSection<ChannelState> _fourChannels({String? next}) {
+  return SearchAllSection(
+    items: [
+      for (final name in ['A', 'B', 'C', 'D']) _channelState(name, name),
+    ],
+    next: next,
+  );
 }

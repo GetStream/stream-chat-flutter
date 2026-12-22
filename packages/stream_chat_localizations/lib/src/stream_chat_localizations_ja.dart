@@ -878,16 +878,13 @@ class StreamChatLocalizationsJa extends GlobalStreamChatLocalizations {
   String get unifiedSearchSectionFailedDescription => 'ほかの結果は引き続き表示できます。';
 
   @override
-  String get openingText => '開いています…';
-
-  @override
-  String get openFailedText => '開けませんでした';
-
-  @override
   String get directMessageLabel => 'ダイレクトメッセージ';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => '検索は$maxLength文字までです';
+
+  @override
+  String unifiedSearchResultsForText(String query) => '「$query」の検索結果';
 
   @override
   String get createPollPromptLabel => '投票を作成してみんなに投票してもらおう！';

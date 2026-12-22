@@ -173,6 +173,7 @@ export 'src/stream_chat_configuration.dart';
 export 'src/theme/stream_chat_theme.dart';
 export 'src/theme/themes.dart';
 export 'src/unified_search/stream_unified_search_anchor.dart';
+export 'src/unified_search/stream_unified_search_section_view.dart';
 export 'src/unified_search/stream_unified_search_view.dart';
 export 'src/user/user_mention_tile.dart';
 export 'src/utils/date_formatter.dart';

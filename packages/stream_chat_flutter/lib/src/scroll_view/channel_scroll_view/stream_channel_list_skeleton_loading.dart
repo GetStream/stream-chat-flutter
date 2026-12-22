@@ -30,14 +30,18 @@ class StreamChannelListSkeletonLoading extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         itemCount: itemCount,
         separatorBuilder: (context, index) => const SizedBox(height: 1),
-        itemBuilder: (context, index) => const _StreamChannelListItemSkeleton(),
+        itemBuilder: (context, index) => const StreamChannelListItemSkeleton(),
       ),
     );
   }
 }
 
-class _StreamChannelListItemSkeleton extends StatelessWidget {
-  const _StreamChannelListItemSkeleton();
+/// A placeholder for one row of a channel list while it loads.
+///
+/// Shows a shimmer only inside a [StreamSkeletonLoading].
+class StreamChannelListItemSkeleton extends StatelessWidget {
+  /// Creates a placeholder for one row of a channel list.
+  const StreamChannelListItemSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,15 +50,15 @@ class _StreamChannelListItemSkeleton extends StatelessWidget {
     return StreamSafeArea(
       top: false,
       bottom: false,
-      minimum: EdgeInsets.all(spacing.md),
+      minimum: .all(spacing.md),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: .center,
         spacing: spacing.md,
         children: [
           const StreamSkeletonBox.circular(radius: 24),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               spacing: spacing.xs,
               children: [
                 Row(

@@ -900,16 +900,13 @@ No es posible añadir más de $limit archivos adjuntos
   String get unifiedSearchSectionFailedDescription => 'El resto de resultados sigue disponible.';
 
   @override
-  String get openingText => 'Abriendo…';
-
-  @override
-  String get openFailedText => 'No se pudo abrir';
-
-  @override
   String get directMessageLabel => 'Mensaje directo';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => 'Las búsquedas pueden tener hasta $maxLength caracteres';
+
+  @override
+  String unifiedSearchResultsForText(String query) => 'Resultados para "$query"';
 
   @override
   String get createPollPromptLabel => '¡Crea una encuesta y deja que todos voten!';

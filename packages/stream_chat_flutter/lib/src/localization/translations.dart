@@ -863,17 +863,16 @@ abstract class Translations {
   /// The text under the title of a section of results that failed to load.
   String get unifiedSearchSectionFailedDescription;
 
-  /// The text shown while a result is being opened, such as "Opening…".
-  String get openingText;
-
-  /// The text shown when a result could not be opened, such as "Couldn't open".
-  String get openFailedText;
-
   /// The label of a one-to-one conversation, such as "Direct message".
   String get directMessageLabel;
 
-  /// The notice shown when a search reaches its [maxLength] characters.
+  /// The notice shown when a search is longer than [maxLength] characters.
   String unifiedSearchQueryLimitText(int maxLength);
+
+  /// The subtitle of a section's full list of results for [query].
+  ///
+  /// For example, 'Results for "mateo"'.
+  String unifiedSearchResultsForText(String query);
 
   /// The label for "Create a poll and let everyone vote!"
   String get createPollPromptLabel;
@@ -2049,16 +2048,13 @@ Attachment limit exceeded: it's not possible to add more than $limit attachments
   String get unifiedSearchSectionFailedDescription => 'Your other results are still available.';
 
   @override
-  String get openingText => 'Opening…';
-
-  @override
-  String get openFailedText => "Couldn't open";
-
-  @override
   String get directMessageLabel => 'Direct message';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => 'Searches can be up to $maxLength characters';
+
+  @override
+  String unifiedSearchResultsForText(String query) => 'Results for "$query"';
 
   @override
   String get createPollPromptLabel => 'Create a poll and let everyone vote!';

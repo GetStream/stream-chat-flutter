@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../stream_chat_flutter.dart';
 import '../scroll_view/channel_scroll_view/stream_channel_list_skeleton_loading.dart';
@@ -15,9 +14,15 @@ typedef StreamUnifiedSearchChannelCallback =
 typedef StreamUnifiedSearchMessageCallback =
     void Function(BuildContext context, StreamUnifiedSearchMessageDetails details);
 
-/// Signature for [StreamUnifiedSearchView.onUserTap] and
-/// [StreamUnifiedSearchView.onStartChat].
+/// Signature for [StreamUnifiedSearchView.onUserTap].
 typedef StreamUnifiedSearchUserCallback = void Function(BuildContext context, StreamUnifiedSearchUserDetails details);
+
+/// Signature for [StreamUnifiedSearchView.onSeeAllTap].
+///
+/// Returns whether the tap was handled; when false, the section opens in a
+/// [StreamUnifiedSearchSectionView].
+typedef StreamUnifiedSearchSeeAllCallback =
+    FutureOr<bool> Function(BuildContext context, StreamUnifiedSearchSeeAllDetails details);
 
 /// The channel picked from a unified search.
 ///
@@ -31,7 +36,8 @@ final class StreamUnifiedSearchChannelDetails {
 
   /// The channel to open.
   ///
-  /// It is not watched yet: the screen that shows it starts watching it.
+  /// It may not be watched yet; a screen that shows it, such as one under a
+  /// [StreamChannel], watches it when needed.
   final Channel channel;
 }
 
@@ -47,7 +53,8 @@ final class StreamUnifiedSearchMessageDetails {
 
   /// The channel the message was sent in.
   ///
-  /// It is not watched yet: the screen that shows it starts watching it.
+  /// It may not be watched yet; a screen that shows it, such as one under a
+  /// [StreamChannel], watches it when needed.
   final Channel channel;
 
   /// The message that matched the search.
@@ -58,8 +65,7 @@ final class StreamUnifiedSearchMessageDetails {
 ///
 /// See also:
 ///
-///  * [StreamUnifiedSearchView.onUserTap] and
-///    [StreamUnifiedSearchView.onStartChat], which receive it.
+///  * [StreamUnifiedSearchView.onUserTap], which receives it.
 @immutable
 final class StreamUnifiedSearchUserDetails {
   /// Creates the details of a picked user.
@@ -69,12 +75,26 @@ final class StreamUnifiedSearchUserDetails {
   final User user;
 }
 
-/// A screen that searches messages, users and channels at once.
+/// The section whose "see all" link was tapped in a unified search.
+///
+/// See also:
+///
+///  * [StreamUnifiedSearchView.onSeeAllTap], which receives it.
+@immutable
+final class StreamUnifiedSearchSeeAllDetails {
+  /// Creates the details of a tapped "see all" link.
+  const StreamUnifiedSearchSeeAllDetails({required this.section});
+
+  /// The section to list in full.
+  final SearchAllEntity section;
+}
+
+/// A screen that searches people, channels and messages at once.
 ///
 /// Shows the first [previewItemCount] results of each section of
-/// [controller], with a "see all" link when the section has more. The link
-/// lists the whole section in place, and going back shows every section
-/// again.
+/// [controller], in the order people, channels, messages, with a "see all"
+/// link when the section has more. The link opens a
+/// [StreamUnifiedSearchSectionView] of the whole section.
 ///
 /// ```dart
 /// StreamUnifiedSearchView(
@@ -92,15 +112,16 @@ final class StreamUnifiedSearchUserDetails {
 ///
 ///  * [StreamUnifiedSearchController], which runs the search.
 ///  * [StreamUnifiedSearchAnchor], which opens this view from a search bar.
-class StreamUnifiedSearchView extends StatefulWidget {
+///  * [StreamUnifiedSearchSectionView], which lists a whole section.
+class StreamUnifiedSearchView extends StatelessWidget {
   /// Creates a unified search view.
   const StreamUnifiedSearchView({
     super.key,
     required this.controller,
-    required this.onChannelTap,
-    required this.onMessageTap,
+    this.onChannelTap,
+    this.onMessageTap,
     this.onUserTap,
-    this.onStartChat,
+    this.onSeeAllTap,
     this.onBack,
     this.previewItemCount = 3,
     this.autofocus = true,
@@ -111,27 +132,30 @@ class StreamUnifiedSearchView extends StatefulWidget {
   /// The view does not dispose it.
   final StreamUnifiedSearchController controller;
 
-  /// Called when a channel, or a user's direct conversation, is picked.
+  /// Called when a channel is picked.
   ///
-  /// A user's direct conversation is passed here only when [onUserTap] is
-  /// null.
-  final StreamUnifiedSearchChannelCallback onChannelTap;
+  /// When null, channel results cannot be picked.
+  final StreamUnifiedSearchChannelCallback? onChannelTap;
 
   /// Called when a message is picked.
-  final StreamUnifiedSearchMessageCallback onMessageTap;
+  ///
+  /// When null, message results cannot be picked.
+  final StreamUnifiedSearchMessageCallback? onMessageTap;
 
   /// Called when a user is picked.
   ///
-  /// When null, the view looks up the current user's direct conversation with
-  /// the picked user and calls [onChannelTap] with it, or [onStartChat] when
-  /// there is none yet.
+  /// When null, user results cannot be picked. The current user's own result
+  /// is never pickable.
   final StreamUnifiedSearchUserCallback? onUserTap;
 
-  /// Called when a user without a direct conversation is picked.
+  /// Called when a section's "see all" link is tapped.
   ///
-  /// Only called when [onUserTap] is null. Typically creates the conversation
-  /// and opens it.
-  final StreamUnifiedSearchUserCallback? onStartChat;
+  /// When null, or when it returns false, the link opens a
+  /// [StreamUnifiedSearchSectionView] of the section. To show a section
+  /// another way, consider creating its controller with
+  /// [StreamUnifiedSearchController.createUsersController] or its siblings,
+  /// and disposing it once the section is closed.
+  final StreamUnifiedSearchSeeAllCallback? onSeeAllTap;
 
   /// Called when the back button is pressed, or null to leave it out.
   final VoidCallback? onBack;
@@ -145,159 +169,119 @@ class StreamUnifiedSearchView extends StatefulWidget {
   final bool autofocus;
 
   @override
-  State<StreamUnifiedSearchView> createState() => _StreamUnifiedSearchViewState();
-}
-
-class _StreamUnifiedSearchViewState extends State<StreamUnifiedSearchView> {
-  static const _shownSections = {SearchAllEntity.users, SearchAllEntity.channels, SearchAllEntity.messages};
-
-  SearchAllEntity? _seeAllSection;
-  StreamUnifiedSearchSectionController<Object?>? _seeAllController;
-
-  // Set while the direct conversation of a picked user is looked up, so
-  // another tap is ignored until the lookup finishes.
-  bool _isOpeningUser = false;
-
-  StreamUnifiedSearchController get _controller => widget.controller;
-
-  @override
-  void dispose() {
-    _seeAllController?.dispose();
-    super.dispose();
-  }
-
-  void _openSeeAll(SearchAllEntity section) {
-    final controller = switch (section) {
-      SearchAllEntity.messages => _controller.createMessagesController(),
-      SearchAllEntity.users => _controller.createUsersController(),
-      SearchAllEntity.channels => _controller.createChannelsController(),
-      _ => null,
-    };
-    if (controller == null) return;
-    setState(() {
-      _seeAllSection = section;
-      _seeAllController = controller;
-    });
-  }
-
-  void _closeSeeAll() {
-    _seeAllController?.dispose();
-    setState(() {
-      _seeAllSection = null;
-      _seeAllController = null;
-    });
-  }
-
-  void _openChannel(ChannelModel? model) {
-    if (model == null) return;
-    final client = StreamChat.of(context).client;
-    final channel = client.channel(model.type, id: model.id);
-    widget.onChannelTap(context, StreamUnifiedSearchChannelDetails(channel: channel));
-  }
-
-  void _openMessage(GetMessageResponse result) {
-    final model = result.channel;
-    if (model == null) return;
-    final client = StreamChat.of(context).client;
-    final channel = client.channel(model.type, id: model.id);
-    widget.onMessageTap(context, StreamUnifiedSearchMessageDetails(channel: channel, message: result.message));
-  }
-
-  Future<void> _openUser(User user) async {
-    final details = StreamUnifiedSearchUserDetails(user: user);
-    if (widget.onUserTap case final onUserTap?) return onUserTap(context, details);
-    if (_isOpeningUser) return;
-
-    _isOpeningUser = true;
-    final messenger = StreamSnackbarMessenger.maybeOf(context);
-    final translations = context.translations;
-
-    // Only a slow lookup shows it is opening, so a quick one doesn't flash.
-    StreamSnackbarController? opening;
-    final openingTimer = Timer(const Duration(milliseconds: 500), () {
-      final snackbar = StreamSnackbar(message: Text(translations.openingText), variant: .loading);
-      opening = messenger?.show(snackbar);
-    });
-
-    try {
-      final channel = await _controller.findDirectChannel(user);
-      if (!mounted) return;
-
-      if (channel == null) return widget.onStartChat?.call(context, details);
-      widget.onChannelTap(context, StreamUnifiedSearchChannelDetails(channel: channel));
-    } on StreamChatError {
-      if (!mounted) return;
-      messenger?.show(
-        StreamSnackbar(
-          message: Text(translations.openFailedText),
-          variant: .error,
-          action: StreamSnackbarAction(
-            label: Text(translations.tryAgainLabel),
-            onPressed: () {
-              if (mounted) _openUser(user);
-            },
-          ),
-        ),
-      );
-    } finally {
-      openingTimer.cancel();
-      opening?.close();
-      _isOpeningUser = false;
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: _seeAllSection == null,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _closeSeeAll();
-      },
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          if ((_seeAllSection, _seeAllController) case (final section?, final controller?)) ...[
-            _SeeAllHeader(title: _sectionTitle(context, section), onBack: _closeSeeAll),
+    return StreamScaffold(
+      body: SafeArea(
+        // The lists make room for the navigation bar themselves.
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            _SearchHeader(controller: controller, autofocus: autofocus, onBack: onBack),
+            _QueryLimitWarning(textFieldController: controller.textFieldController),
             Expanded(
-              child: _SeeAllList(section: section, controller: controller, itemBuilder: _buildRow),
-            ),
-          ] else ...[
-            _SearchHeader(controller: _controller, autofocus: widget.autofocus, onBack: widget.onBack),
-            _QueryLimitWarning(textFieldController: _controller.textFieldController),
-            Expanded(
-              child: ValueListenableBuilder(
-                valueListenable: _controller,
-                builder: (context, search, _) => _buildResults(context, search),
+              child: _ResultsFade(
+                child: ValueListenableBuilder(
+                  valueListenable: controller,
+                  builder: (context, search, _) => _Results(view: this, search: search),
+                ),
               ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildResults(BuildContext context, StreamUnifiedSearchValue search) {
+  Future<void> _onSeeAllTap(BuildContext context, SearchAllEntity section) async {
+    if (onSeeAllTap case final onSeeAllTap?) {
+      final handled = await onSeeAllTap(context, StreamUnifiedSearchSeeAllDetails(section: section));
+      if (handled || !context.mounted) return;
+    }
+    return _openSection(context, section);
+  }
+
+  // Lists the whole of [section] on a screen of its own until it is closed.
+  Future<void> _openSection(BuildContext context, SearchAllEntity section) async {
+    final sectionController = switch (section) {
+      .messages => controller.createMessagesController(),
+      .users => controller.createUsersController(),
+      .channels => controller.createChannelsController(),
+      _ => null,
+    };
+    if (sectionController == null) return;
+
+    final navigator = Navigator.of(context);
+    final themes = InheritedTheme.capture(from: context, to: navigator.context);
+    final route = MaterialPageRoute<void>(
+      builder: (_) => themes.wrap(
+        StreamUnifiedSearchSectionView(
+          controller: sectionController,
+          onChannelTap: onChannelTap,
+          onMessageTap: onMessageTap,
+          onUserTap: onUserTap,
+        ),
+      ),
+    );
+    await navigator.push(route);
+    await route.completed;
+    sectionController.dispose();
+  }
+}
+
+class _Results extends StatelessWidget {
+  const _Results({required this.view, required this.search});
+
+  static const List<SearchAllEntity> _sectionOrder = [.users, .channels, .messages];
+
+  final StreamUnifiedSearchView view;
+  final StreamUnifiedSearchValue search;
+
+  // The searched sections, in the order they are shown.
+  Iterable<SearchAllEntity> get _sections => _sectionOrder.where(view.controller.options.sections.contains);
+
+  @override
+  Widget build(BuildContext context) {
     final translations = context.translations;
     final icons = context.streamIcons;
 
     if (search.text.isEmpty) {
       return _Centered(
-        child: StreamEmptyState(icon: Icon(icons.search), description: Text(translations.unifiedSearchEmptyQueryText)),
+        child: StreamEmptyState(
+          icon: Icon(icons.messageBubble),
+          description: Text(translations.unifiedSearchEmptyQueryText),
+        ),
       );
     }
 
-    if (search.isLoading) return const StreamChannelListSkeletonLoading();
+    if (search.isLoading) {
+      return ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          for (final section in _sections) ...[
+            StreamListSectionHeader(title: Text(unifiedSearchSectionTitle(context, section))),
+            ..._skeletonRows(section),
+          ],
+        ],
+      );
+    }
 
-    if (search.error != null) {
+    final shown = [
+      for (final section in _sections)
+        if (search.section(section) case final results? when results.isVisible) (section, results),
+    ];
+    final everySectionFailed = shown.isNotEmpty && shown.every((it) => it.$2.error != null && !it.$2.isReloading);
+
+    if (search.error != null || everySectionFailed) {
       return _Centered(
         child: StreamEmptyState(
-          icon: Icon(icons.exclamationCircle),
+          icon: Icon(icons.messageBubble),
           title: Text(translations.unifiedSearchFailedTitle),
           description: Text(translations.unifiedSearchFailedDescription),
           action: StreamButton(
             style: .secondary,
             type: .outline,
-            onPressed: _controller.retry,
+            onPressed: view.controller.retry,
             child: Text(translations.tryAgainLabel),
           ),
         ),
@@ -307,94 +291,95 @@ class _StreamUnifiedSearchViewState extends State<StreamUnifiedSearchView> {
     if (search.hasNoResults) {
       return _Centered(
         child: StreamEmptyState(
-          icon: Icon(icons.search),
+          icon: Icon(icons.messageBubble),
           title: Text(translations.unifiedSearchNoResultsTitle(search.text)),
           description: Text(translations.unifiedSearchNoResultsDescription),
         ),
       );
     }
 
-    return ListView(
+    return CustomScrollView(
       keyboardDismissBehavior: .onDrag,
-      children: [
-        for (final section in _controller.options.sections)
-          if (_shownSections.contains(section))
-            if (search.section(section) case final results? when results.isVisible)
-              ..._buildSection(context, section, results, search.text),
+      slivers: [
+        SliverSafeArea(
+          top: false,
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              for (final (section, results) in shown) _buildSection(context, section, results),
+            ],
+          ),
+        ),
       ],
     );
   }
 
-  List<Widget> _buildSection(
-    BuildContext context,
-    SearchAllEntity section,
-    StreamUnifiedSearchSection<Object?> results,
-    String query,
-  ) {
+  // A section's header, which stays pinned while its results scroll under it,
+  // followed by its first results, its placeholders or its error.
+  Widget _buildSection(BuildContext context, SearchAllEntity section, StreamUnifiedSearchSection<Object?> results) {
     final translations = context.translations;
-    final title = _sectionTitle(context, section);
-    final hasMoreThanPreview = results.items.length > widget.previewItemCount || results.hasMore;
-    final showsSeeAll = results.error == null && hasMoreThanPreview;
+    final title = unifiedSearchSectionTitle(context, section);
+    final hasMoreThanPreview = results.items.length > view.previewItemCount || results.hasMore;
 
-    return [
-      StreamListSectionHeader(
-        title: Text(title),
-        action: switch (showsSeeAll) {
-          true => StreamInlineLink(
-            label: Text(
-              translations.seeAllLabel,
-              semanticsLabel: translations.accessibility.unifiedSearchSeeAllLabel(title),
-            ),
-            onPressed: () => _openSeeAll(section),
+    final header = StreamListSectionHeader(
+      title: Text(title),
+      action: switch (results.error == null && hasMoreThanPreview) {
+        true => StreamInlineLink(
+          label: Text(
+            translations.seeAllLabel,
+            semanticsLabel: translations.accessibility.unifiedSearchSeeAllLabel(title),
           ),
-          false => null,
-        },
+          onPressed: () => view._onSeeAllTap(context, section),
+        ),
+        false => null,
+      },
+    );
+
+    final body = switch ((results.isReloading, results.error)) {
+      (true, _) => SliverList.list(children: _skeletonRows(section)),
+      (false, final error?) => SliverToBoxAdapter(
+        child: _SectionError(
+          title: switch (section) {
+            .messages => translations.unifiedSearchMessagesFailedTitle,
+            .users => translations.unifiedSearchPeopleFailedTitle,
+            _ => translations.unifiedSearchChannelsFailedTitle,
+          },
+          onRetry: error.isRetryable ? () => view.controller.retrySection(section) : null,
+        ),
       ),
-      if (results.error case final error?)
-        _SectionError(
-          title: _sectionFailedTitle(context, section),
-          onRetry: error.isRetryable && !results.isReloading ? () => _controller.retrySection(section) : null,
-        )
-      else
-        for (final item in results.items.take(widget.previewItemCount)) _buildRow(context, item, query),
+      (false, null) => SliverList.list(
+        children: [
+          for (final item in results.items.take(view.previewItemCount)) ...[
+            UnifiedSearchResultTile(
+              item: item,
+              query: search.text,
+              onChannelTap: view.onChannelTap,
+              onMessageTap: view.onMessageTap,
+              onUserTap: view.onUserTap,
+            ),
+            if (section != .users) const StreamChannelListSeparator(),
+          ],
+        ],
+      ),
+    };
+
+    return SliverMainAxisGroup(
+      slivers: [
+        PinnedHeaderSliver(child: header),
+        body,
+      ],
+    );
+  }
+
+  List<Widget> _skeletonRows(SearchAllEntity section) {
+    return [
+      for (var i = 0; i < view.previewItemCount; i++)
+        if (section == .users)
+          StreamSkeletonLoading(child: const _UserSkeleton())
+        else ...[
+          StreamSkeletonLoading(child: const StreamChannelListItemSkeleton()),
+          const StreamChannelListSeparator(),
+        ],
     ];
-  }
-
-  Widget _buildRow(BuildContext context, Object? item, String query) {
-    return switch (item) {
-      final GetMessageResponse result => UnifiedSearchMessageTile(
-        result: result,
-        query: query,
-        onTap: () => _openMessage(result),
-      ),
-      final User user => UnifiedSearchUserTile(
-        user: user,
-        onTap: user.id == StreamChat.of(context).currentUser?.id ? null : () => _openUser(user),
-      ),
-      final ChannelState channel => UnifiedSearchChannelTile(
-        channelState: channel,
-        onTap: () => _openChannel(channel.channel),
-      ),
-      _ => const SizedBox.shrink(),
-    };
-  }
-
-  String _sectionTitle(BuildContext context, SearchAllEntity section) {
-    final translations = context.translations;
-    return switch (section) {
-      SearchAllEntity.messages => translations.unifiedSearchMessagesLabel,
-      SearchAllEntity.users => translations.unifiedSearchPeopleLabel,
-      _ => translations.unifiedSearchChannelsLabel,
-    };
-  }
-
-  String _sectionFailedTitle(BuildContext context, SearchAllEntity section) {
-    final translations = context.translations;
-    return switch (section) {
-      SearchAllEntity.messages => translations.unifiedSearchMessagesFailedTitle,
-      SearchAllEntity.users => translations.unifiedSearchPeopleFailedTitle,
-      _ => translations.unifiedSearchChannelsFailedTitle,
-    };
   }
 }
 
@@ -410,23 +395,15 @@ class _SearchHeader extends StatelessWidget {
     final spacing = context.streamSpacing;
 
     return Padding(
-      padding: EdgeInsets.all(spacing.md),
+      padding: .all(spacing.sm),
       child: Row(
         spacing: spacing.xs,
         children: [
-          if (onBack case final onBack?)
-            StreamButton.icon(
-              icon: Icon(context.streamIcons.chevronLeft),
-              style: .secondary,
-              type: .ghost,
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: onBack,
-            ),
+          if (onBack case final onBack?) StreamBackButton(onPressed: onBack),
           Expanded(
             child: StreamSearchInput(
               controller: controller.textFieldController,
               autofocus: autofocus,
-              inputFormatters: [LengthLimitingTextInputFormatter(StreamUnifiedSearchController.maxTextLength)],
             ),
           ),
         ],
@@ -435,7 +412,7 @@ class _SearchHeader extends StatelessWidget {
   }
 }
 
-// Shown while the text field holds the longest text that is searched for.
+// Shown while the text is longer than the part that is searched for.
 class _QueryLimitWarning extends StatelessWidget {
   const _QueryLimitWarning({required this.textFieldController});
 
@@ -448,10 +425,12 @@ class _QueryLimitWarning extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: textFieldController,
       builder: (context, value, _) {
-        if (value.text.characters.length < maxLength) return const SizedBox.shrink();
+        if (value.text.trim().characters.length <= maxLength) return const SizedBox.shrink();
+
+        final spacing = context.streamSpacing;
 
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.streamSpacing.md),
+          padding: .fromLTRB(spacing.md, 0, spacing.md, spacing.sm),
           child: StreamInlineNotification(
             type: .warning,
             title: Text(context.translations.unifiedSearchQueryLimitText(maxLength)),
@@ -462,89 +441,44 @@ class _QueryLimitWarning extends StatelessWidget {
   }
 }
 
-class _SeeAllHeader extends StatelessWidget {
-  const _SeeAllHeader({required this.title, required this.onBack});
+// Fades the results with the anchor's route while it opens or closes.
+class _ResultsFade extends StatelessWidget {
+  const _ResultsFade({required this.child});
 
-  final String title;
-  final VoidCallback onBack;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final opacity = UnifiedSearchResultsFade.maybeOf(context);
+    if (opacity == null) return child;
+    return FadeTransition(opacity: opacity, child: child);
+  }
+}
+
+// A placeholder for a user row while the search runs.
+class _UserSkeleton extends StatelessWidget {
+  const _UserSkeleton();
 
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
+    final radius = BorderRadius.all(context.streamRadius.max);
 
     return Padding(
-      padding: EdgeInsets.all(spacing.xs),
+      padding: .symmetric(horizontal: spacing.md, vertical: spacing.xs),
       child: Row(
-        spacing: spacing.xs,
+        spacing: spacing.sm,
         children: [
-          StreamButton.icon(
-            icon: Icon(context.streamIcons.chevronLeft),
-            style: .secondary,
-            type: .ghost,
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: onBack,
-          ),
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(title, style: context.streamTextTheme.headingSm),
-            ),
+          const StreamSkeletonBox.circular(radius: 16),
+          Column(
+            crossAxisAlignment: .start,
+            spacing: spacing.xxs,
+            children: [
+              StreamSkeletonBox(width: 200, height: 16, borderRadius: radius),
+              StreamSkeletonBox(width: 80, height: 12, borderRadius: radius),
+            ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SeeAllList extends StatelessWidget {
-  const _SeeAllList({
-    required this.section,
-    required this.controller,
-    required this.itemBuilder,
-  });
-
-  final SearchAllEntity section;
-  final StreamUnifiedSearchSectionController<Object?> controller;
-  final Widget Function(BuildContext context, Object? item, String query) itemBuilder;
-
-  @override
-  Widget build(BuildContext context) {
-    final query = controller.text;
-    final translations = context.translations;
-
-    return PagedValueListView<String, Object?>(
-      controller: controller,
-      keyboardDismissBehavior: .onDrag,
-      itemBuilder: (context, items, index) => itemBuilder(context, items[index], query),
-      separatorBuilder: (context, items, index) => const SizedBox.shrink(),
-      emptyBuilder: (context) => _Centered(
-        child: StreamEmptyState(
-          icon: Icon(context.streamIcons.search),
-          title: Text(translations.unifiedSearchNoResultsTitle(query)),
-        ),
-      ),
-      loadingBuilder: (context) => const StreamChannelListSkeletonLoading(),
-      errorBuilder: (context, error) => _Centered(
-        child: StreamEmptyState(
-          icon: Icon(context.streamIcons.exclamationCircle),
-          title: Text(translations.unifiedSearchFailedTitle),
-          description: Text(translations.unifiedSearchFailedDescription),
-          action: StreamButton(
-            style: .secondary,
-            type: .outline,
-            onPressed: controller.refresh,
-            child: Text(translations.tryAgainLabel),
-          ),
-        ),
-      ),
-      loadMoreIndicatorBuilder: (context) => const StreamScrollViewLoadMoreIndicator(),
-      loadMoreErrorBuilder: (context, error) => StreamScrollViewLoadMoreError.list(
-        onTap: controller.retry,
-        error: Text(switch (section) {
-          SearchAllEntity.messages => translations.loadingMessagesError,
-          SearchAllEntity.users => translations.loadingUsersError,
-          _ => translations.loadingChannelsError,
-        }),
       ),
     );
   }
@@ -562,7 +496,7 @@ class _SectionError extends StatelessWidget {
     final translations = context.translations;
 
     return Padding(
-      padding: EdgeInsets.all(spacing.md),
+      padding: .all(spacing.md),
       child: Column(
         crossAxisAlignment: .start,
         spacing: spacing.sm,

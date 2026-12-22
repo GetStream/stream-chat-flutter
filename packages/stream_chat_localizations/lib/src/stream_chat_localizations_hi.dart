@@ -898,16 +898,13 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get unifiedSearchSectionFailedDescription => 'आपके अन्य परिणाम अब भी उपलब्ध हैं।';
 
   @override
-  String get openingText => 'खुल रहा है…';
-
-  @override
-  String get openFailedText => 'खुल नहीं सका';
-
-  @override
   String get directMessageLabel => 'सीधा संदेश';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => 'खोज में अधिकतम $maxLength वर्ण हो सकते हैं';
+
+  @override
+  String unifiedSearchResultsForText(String query) => '"$query" के परिणाम';
 
   @override
   String get createPollPromptLabel => 'पोल बनाएं और सबको वोट करने दें!';

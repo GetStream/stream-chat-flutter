@@ -3,6 +3,88 @@ import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
 
+/// A row for one result of a unified search, whichever kind it is.
+///
+/// A result whose callback is null cannot be picked, and neither can the
+/// current user.
+class UnifiedSearchResultTile extends StatelessWidget {
+  /// Creates a row for [item], a message, user or channel result.
+  const UnifiedSearchResultTile({
+    super.key,
+    required this.item,
+    required this.query,
+    this.onChannelTap,
+    this.onMessageTap,
+    this.onUserTap,
+  });
+
+  /// The result, as the search returned it.
+  final Object? item;
+
+  /// The searched text, whose words a message result shows in bold.
+  final String query;
+
+  /// Called when a channel result is picked.
+  final StreamUnifiedSearchChannelCallback? onChannelTap;
+
+  /// Called when a message result is picked.
+  final StreamUnifiedSearchMessageCallback? onMessageTap;
+
+  /// Called when a user result is picked.
+  final StreamUnifiedSearchUserCallback? onUserTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final streamChat = StreamChat.of(context);
+    Channel channelOf(ChannelModel model) => streamChat.client.channel(model.type, id: model.id);
+
+    return switch (item) {
+      final GetMessageResponse result => UnifiedSearchMessageTile(
+        result: result,
+        query: query,
+        onTap: switch ((onMessageTap, result.channel)) {
+          (final onMessageTap?, final model?) => () => onMessageTap(
+            context,
+            StreamUnifiedSearchMessageDetails(channel: channelOf(model), message: result.message),
+          ),
+          _ => null,
+        },
+      ),
+      final User user => UnifiedSearchUserTile(
+        user: user,
+        onTap: switch (onUserTap) {
+          final onUserTap? when user.id != streamChat.currentUser?.id => () => onUserTap(
+            context,
+            StreamUnifiedSearchUserDetails(user: user),
+          ),
+          _ => null,
+        },
+      ),
+      final ChannelState state => UnifiedSearchChannelTile(
+        channelState: state,
+        onTap: switch ((onChannelTap, state.channel)) {
+          (final onChannelTap?, final model?) => () => onChannelTap(
+            context,
+            StreamUnifiedSearchChannelDetails(channel: channelOf(model)),
+          ),
+          _ => null,
+        },
+      ),
+      _ => const SizedBox.shrink(),
+    };
+  }
+}
+
+/// The title of [section], such as "People".
+String unifiedSearchSectionTitle(BuildContext context, SearchAllEntity section) {
+  final translations = context.translations;
+  return switch (section) {
+    .messages => translations.unifiedSearchMessagesLabel,
+    .users => translations.unifiedSearchPeopleLabel,
+    _ => translations.unifiedSearchChannelsLabel,
+  };
+}
+
 /// A row for a user that matched a unified search.
 class UnifiedSearchUserTile extends StatelessWidget {
   /// Creates a row for [user].
@@ -11,7 +93,7 @@ class UnifiedSearchUserTile extends StatelessWidget {
   /// The user that matched.
   final User user;
 
-  /// Called when the row is tapped, or null when it can't be selected.
+  /// Called when the row is tapped, or null when it cannot be picked.
   final VoidCallback? onTap;
 
   @override
@@ -20,8 +102,8 @@ class UnifiedSearchUserTile extends StatelessWidget {
 
     return StreamListTile(
       leading: StreamUserAvatar(user: user, size: .md, showOnlineIndicator: false),
-      title: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('@$username', maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(user.name, maxLines: 1, overflow: .ellipsis),
+      subtitle: Text('@$username', maxLines: 1, overflow: .ellipsis),
       onTap: onTap,
       enabled: onTap != null,
     );
@@ -31,13 +113,17 @@ class UnifiedSearchUserTile extends StatelessWidget {
 /// A row for a channel that matched a unified search.
 class UnifiedSearchChannelTile extends StatelessWidget {
   /// Creates a row for [channelState].
-  const UnifiedSearchChannelTile({super.key, required this.channelState, required this.onTap});
+  const UnifiedSearchChannelTile({
+    super.key,
+    required this.channelState,
+    this.onTap,
+  });
 
   /// The channel that matched, with up to four of its members.
   final ChannelState channelState;
 
-  /// Called when the row is tapped.
-  final VoidCallback onTap;
+  /// Called when the row is tapped, or null when it cannot be picked.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -51,15 +137,10 @@ class UnifiedSearchChannelTile extends StatelessWidget {
       false => translations.membersCountText(channel?.memberCount ?? members.length),
     };
 
-    return StreamListTile(
-      titleTextStyle: context.streamTextTheme.bodyEmphasis,
-      leading: UnifiedSearchChannelAvatar(channel: channel, members: members, size: .xl),
-      title: Text(
-        channelDisplayName(channel, members, currentUserId),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+    return StreamChannelListTile(
+      avatar: UnifiedSearchChannelAvatar(channel: channel, members: members, size: .xl),
+      title: Text(channelDisplayName(channel, members, currentUserId)),
+      subtitle: Text(subtitle),
       onTap: onTap,
     );
   }
@@ -75,7 +156,7 @@ class UnifiedSearchMessageTile extends StatelessWidget {
     super.key,
     required this.result,
     required this.query,
-    required this.onTap,
+    this.onTap,
   });
 
   /// The message that matched, with the channel it was sent in.
@@ -84,8 +165,8 @@ class UnifiedSearchMessageTile extends StatelessWidget {
   /// The searched text, whose words are shown in bold.
   final String query;
 
-  /// Called when the row is tapped.
-  final VoidCallback onTap;
+  /// Called when the row is tapped, or null when it cannot be picked.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +177,7 @@ class UnifiedSearchMessageTile extends StatelessWidget {
     final message = result.message;
     final channel = result.channel;
     final members = channel?.members ?? const <Member>[];
-    final isSystem = message.type == MessageType.system;
+    final isSystem = message.type == .system;
     final sender = message.user;
 
     final channelName = channelDisplayName(channel, members, currentUserId);
@@ -114,7 +195,7 @@ class UnifiedSearchMessageTile extends StatelessWidget {
           if (!isDirectConversation(channel) && channelName.isNotEmpty && channelName != senderName)
             TextSpan(
               text: ' · $channelName',
-              style: TextStyle(color: colorScheme.textSecondary, fontWeight: FontWeight.normal),
+              style: TextStyle(color: colorScheme.textSecondary, fontWeight: .normal),
             ),
         ],
       ),
@@ -125,21 +206,17 @@ class UnifiedSearchMessageTile extends StatelessWidget {
       _ => UnifiedSearchChannelAvatar(channel: channel, members: members, size: .xl),
     };
 
-    final text = message.text ?? '';
+    final highlightedText = highlightMatches(
+      message.text ?? '',
+      query,
+      const TextStyle(fontWeight: .w600),
+    );
 
-    return StreamListTile(
-      titleTextStyle: context.streamTextTheme.bodyEmphasis,
-      leading: leading,
-      title: Text.rich(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text.rich(
-        highlightMatches(text, query, const TextStyle(fontWeight: FontWeight.w600)),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: StreamTimestamp(
-        date: message.createdAt.toLocal(),
-        style: context.streamTextTheme.captionDefault.copyWith(color: colorScheme.textSecondary),
-      ),
+    return StreamChannelListTile(
+      avatar: leading,
+      title: Text.rich(title),
+      subtitle: Text.rich(highlightedText),
+      timestamp: StreamTimestamp(date: message.createdAt.toLocal()),
       onTap: onTap,
     );
   }
@@ -224,19 +301,22 @@ String channelDisplayName(
 }
 
 final _whitespace = RegExp(r'\s+');
-final _word = RegExp(r'[\p{L}\p{N}_]+', unicode: true);
+final _word = RegExp(r'[\p{L}\p{M}\p{N}_]+', unicode: true);
+
+// [text] in lowercase without accents, so "Éditer" and "editer" compare equal.
+String _fold(String text) => text.toLowerCase().diacriticsInsensitive;
 
 /// [text] with each word that starts with a word of [query] in [matchStyle].
 ///
-/// Matching ignores case.
+/// Matching ignores case and accents, so "Editer" matches "éditer".
 TextSpan highlightMatches(String text, String query, TextStyle matchStyle) {
-  final queryWords = query.toLowerCase().split(_whitespace).where((it) => it.isNotEmpty).toList();
+  final queryWords = _fold(query).split(_whitespace).where((it) => it.isNotEmpty).toList();
   if (queryWords.isEmpty || text.isEmpty) return TextSpan(text: text);
 
   final spans = <TextSpan>[];
   var start = 0;
   for (final match in _word.allMatches(text)) {
-    final word = match.group(0)!.toLowerCase();
+    final word = _fold(match.group(0)!);
     if (!queryWords.any(word.startsWith)) continue;
 
     if (match.start > start) spans.add(TextSpan(text: text.substring(start, match.start)));
@@ -246,4 +326,25 @@ TextSpan highlightMatches(String text, String query, TextStyle matchStyle) {
   if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
 
   return TextSpan(children: spans);
+}
+
+/// Provides the results' opacity while the search screen opens or closes.
+class UnifiedSearchResultsFade extends InheritedWidget {
+  /// Provides [opacity] to the search screen in [child].
+  const UnifiedSearchResultsFade({
+    super.key,
+    required this.opacity,
+    required super.child,
+  });
+
+  /// The opacity of the results.
+  final Animation<double> opacity;
+
+  /// The opacity of the results in [context], or null when nothing fades them.
+  static Animation<double>? maybeOf(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<UnifiedSearchResultsFade>()?.opacity;
+  }
+
+  @override
+  bool updateShouldNotify(UnifiedSearchResultsFade oldWidget) => opacity != oldWidget.opacity;
 }

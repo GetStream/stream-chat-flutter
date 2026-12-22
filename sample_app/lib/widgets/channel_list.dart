@@ -111,7 +111,10 @@ class _ChannelList extends State<ChannelList> {
               bottom: false,
               sliver: SliverToBoxAdapter(
                 child: switch (context.sampleAppConfig) {
-                  final config when config.enableUnifiedSearch => _UnifiedSearchBar(config: config),
+                  final config when config.enableUnifiedSearch => _UnifiedSearchBar(
+                    client: _streamChat.client,
+                    config: config,
+                  ),
                   _ => SearchTextField(controller: _controller),
                 },
               ),
@@ -138,28 +141,104 @@ class _ChannelList extends State<ChannelList> {
   }
 }
 
-// Opens a unified search of messages, people and channels.
-class _UnifiedSearchBar extends StatelessWidget {
-  const _UnifiedSearchBar({required this.config});
+// Opens the one-to-one chat with [user], creating it if needed. A slow opening
+// shows "Opening…", and a failed one offers to try again.
+Future<void> _openDirectChat(BuildContext context, User user) async {
+  final client = StreamChat.of(context).client;
+  final messenger = StreamSnackbarMessenger.maybeOf(context);
+  final translations = context.translations;
 
+  StreamSnackbarController? opening;
+  final openingTimer = Timer(const Duration(milliseconds: 500), () {
+    opening = messenger?.show(StreamSnackbar(message: const Text('Opening…'), variant: .loading));
+  });
+
+  try {
+    final members = [client.state.currentUser!.id, user.id];
+    final channel = client.channel('messaging', extraData: {'members': members});
+    await channel.watch();
+    if (!context.mounted) return;
+
+    // The push completes only when the chat closes, so it is not awaited.
+    unawaited(
+      GoRouter.of(context).pushNamed(
+        Routes.CHANNEL_PAGE.name,
+        pathParameters: Routes.CHANNEL_PAGE.params(channel),
+      ),
+    );
+  } on StreamChatError {
+    if (!context.mounted) return;
+    messenger?.show(
+      StreamSnackbar(
+        message: const Text("Couldn't open"),
+        variant: .error,
+        action: StreamSnackbarAction(
+          label: Text(translations.tryAgainLabel),
+          onPressed: () {
+            if (context.mounted) _openDirectChat(context, user);
+          },
+        ),
+      ),
+    );
+  } finally {
+    openingTimer.cancel();
+    opening?.close();
+  }
+}
+
+// Opens a unified search of messages, people and channels.
+class _UnifiedSearchBar extends StatefulWidget {
+  const _UnifiedSearchBar({required this.client, required this.config});
+
+  final StreamChatClient client;
   final SampleAppConfigData config;
+
+  @override
+  State<_UnifiedSearchBar> createState() => _UnifiedSearchBarState();
+}
+
+class _UnifiedSearchBarState extends State<_UnifiedSearchBar> {
+  late var _searchController = _createSearchController();
+
+  StreamUnifiedSearchController _createSearchController() {
+    return StreamUnifiedSearchController(client: widget.client, options: _searchOptions());
+  }
+
+  StreamUnifiedSearchOptions _searchOptions() {
+    final config = widget.config;
+    return StreamUnifiedSearchOptions(
+      sections: {
+        if (config.unifiedSearchPeople) .users,
+        .channels,
+        .messages,
+      },
+      channelsMatchMemberNames: config.unifiedSearchMemberNames,
+    );
+  }
+
+  @override
+  void didUpdateWidget(_UnifiedSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A changed search setting starts a new, empty search.
+    if (_searchOptions() == _searchController.options) return;
+    _searchController.dispose();
+    _searchController = _createSearchController();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
-    final sections = [
-      if (config.unifiedSearchPeople) SearchAllEntity.users,
-      SearchAllEntity.channels,
-      SearchAllEntity.messages,
-    ];
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: spacing.md, vertical: spacing.xs),
+      padding: .symmetric(horizontal: spacing.md, vertical: spacing.xs),
       child: StreamUnifiedSearchAnchor.bar(
-        options: StreamUnifiedSearchOptions(
-          sections: sections,
-          channelsMatchMemberNames: config.unifiedSearchMemberNames,
-        ),
+        searchController: _searchController,
         onChannelTap: (context, details) => GoRouter.of(context).pushNamed(
           Routes.CHANNEL_PAGE.name,
           pathParameters: Routes.CHANNEL_PAGE.params(details.channel),
@@ -169,17 +248,7 @@ class _UnifiedSearchBar extends StatelessWidget {
           pathParameters: Routes.CHANNEL_PAGE.params(details.channel),
           queryParameters: {'mid': details.message.id},
         ),
-        onStartChat: (context, details) async {
-          final client = StreamChat.of(context).client;
-          final members = [client.state.currentUser!.id, details.user.id];
-          final channel = client.channel('messaging', extraData: {'members': members});
-          await channel.watch();
-          if (!context.mounted) return;
-          GoRouter.of(context).pushNamed(
-            Routes.CHANNEL_PAGE.name,
-            pathParameters: Routes.CHANNEL_PAGE.params(channel),
-          );
-        },
+        onUserTap: (context, details) => _openDirectChat(context, details.user),
       ),
     );
   }

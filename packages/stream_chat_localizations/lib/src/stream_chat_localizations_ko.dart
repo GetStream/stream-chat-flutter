@@ -881,16 +881,13 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String get unifiedSearchSectionFailedDescription => '다른 결과는 계속 볼 수 있습니다.';
 
   @override
-  String get openingText => '여는 중…';
-
-  @override
-  String get openFailedText => '열 수 없습니다';
-
-  @override
   String get directMessageLabel => '다이렉트 메시지';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => '검색어는 최대 $maxLength자까지 입력할 수 있습니다';
+
+  @override
+  String unifiedSearchResultsForText(String query) => '"$query" 검색 결과';
 
   @override
   String get createPollPromptLabel => '투표를 만들고 모두에게 투표하게 하세요!';

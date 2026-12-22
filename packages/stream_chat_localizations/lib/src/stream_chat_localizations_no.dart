@@ -881,16 +881,13 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String get unifiedSearchSectionFailedDescription => 'De andre resultatene dine er fortsatt tilgjengelige.';
 
   @override
-  String get openingText => 'Åpner…';
-
-  @override
-  String get openFailedText => 'Kunne ikke åpne';
-
-  @override
   String get directMessageLabel => 'Direktemelding';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => 'Søk kan være opptil $maxLength tegn';
+
+  @override
+  String unifiedSearchResultsForText(String query) => 'Resultater for «$query»';
 
   @override
   String get createPollPromptLabel => 'Lag en avstemning og la alle stemme!';

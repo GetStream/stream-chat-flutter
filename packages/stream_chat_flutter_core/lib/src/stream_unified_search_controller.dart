@@ -16,16 +16,16 @@ import 'search_debouncer.dart';
 final class StreamUnifiedSearchOptions extends Equatable {
   /// Creates options for a unified search.
   const StreamUnifiedSearchOptions({
-    this.sections = const [SearchAllEntity.channels, SearchAllEntity.messages],
+    this.sections = const {SearchAllEntity.channels, SearchAllEntity.messages},
     this.pageSize = 30,
     this.channelsMatchMemberNames = false,
     this.messagesIncludeMembers = true,
   });
 
-  /// The kinds of result to search for, in the order to list them.
+  /// The kinds of result to search for.
   ///
   /// Users are searched only when [SearchAllEntity.users] is included.
-  final List<SearchAllEntity> sections;
+  final Set<SearchAllEntity> sections;
 
   /// The number of results asked for each time a section loads more.
   ///
@@ -46,7 +46,7 @@ final class StreamUnifiedSearchOptions extends Equatable {
 
   /// Returns a copy with the given fields replaced.
   StreamUnifiedSearchOptions copyWith({
-    List<SearchAllEntity>? sections,
+    Set<SearchAllEntity>? sections,
     int? pageSize,
     bool? channelsMatchMemberNames,
     bool? messagesIncludeMembers,
@@ -110,9 +110,9 @@ final class StreamUnifiedSearchValue extends Equatable {
   /// The section holding the results of [entity], or null if there is none.
   StreamUnifiedSearchSection<Object?>? section(SearchAllEntity entity) {
     return switch (entity) {
-      SearchAllEntity.messages => messages,
-      SearchAllEntity.users => users,
-      SearchAllEntity.channels => channels,
+      .messages => messages,
+      .users => users,
+      .channels => channels,
       _ => null,
     };
   }
@@ -183,7 +183,7 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
   bool get isVisible {
     if (items.isNotEmpty) return true;
     final error = this.error;
-    return error != null && error.code != SearchAllErrorCode.unsupported;
+    return error != null && error.code != .unsupported;
   }
 
   @override
@@ -263,7 +263,7 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
   set text(String value) {
     _textFieldController.value = TextEditingValue(
       text: value,
-      selection: TextSelection.collapsed(offset: value.length),
+      selection: .collapsed(offset: value.length),
     );
   }
 
@@ -309,9 +309,9 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
     if (response.section(section) == null) return _setReloading(section, isReloading: false);
 
     value = switch (section) {
-      SearchAllEntity.messages => value._copyWith(messages: response.messages?.toSearchSection()),
-      SearchAllEntity.users => value._copyWith(users: response.users?.toSearchSection()),
-      SearchAllEntity.channels => value._copyWith(channels: response.channels?.toSearchSection()),
+      .messages => value._copyWith(messages: response.messages?.toSearchSection()),
+      .users => value._copyWith(users: response.users?.toSearchSection()),
+      .channels => value._copyWith(channels: response.channels?.toSearchSection()),
       _ => value,
     };
   }
@@ -328,7 +328,7 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
   StreamUnifiedSearchSectionController<GetMessageResponse> createMessagesController() {
     return StreamUnifiedSearchSectionController._(
       client: client,
-      section: SearchAllEntity.messages,
+      section: .messages,
       query: _queryFor({SearchAllEntity.messages}, limit: options.pageSize),
       initial: value.messages,
       sectionOf: (response) => response.messages,
@@ -348,7 +348,7 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
   StreamUnifiedSearchSectionController<User> createUsersController() {
     return StreamUnifiedSearchSectionController._(
       client: client,
-      section: SearchAllEntity.users,
+      section: .users,
       query: _queryFor({SearchAllEntity.users}, limit: options.pageSize),
       initial: value.users,
       sectionOf: (response) => response.users,
@@ -368,37 +368,12 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
   StreamUnifiedSearchSectionController<ChannelState> createChannelsController() {
     return StreamUnifiedSearchSectionController._(
       client: client,
-      section: SearchAllEntity.channels,
+      section: .channels,
       query: _queryFor({SearchAllEntity.channels}, limit: options.pageSize),
       initial: value.channels,
       sectionOf: (response) => response.channels,
       keyOf: (it) => it.channel?.cid,
     );
-  }
-
-  /// Finds the current user's existing direct conversation with [user].
-  ///
-  /// Returns null when the two have no direct conversation yet, or when no
-  /// user is connected. Throws a [StreamChatError] when the lookup fails, for
-  /// example while offline.
-  Future<Channel?> findDirectChannel(User user) async {
-    final currentUserId = client.state.currentUser?.id;
-    if (currentUserId == null) return null;
-
-    final channels = await client.queryChannelsOnline(
-      filter: Filter.raw(
-        value: {
-          'distinct': true,
-          'members': [currentUserId, user.id],
-        },
-      ),
-      paginationParams: const PaginationParams(limit: 1),
-      messageLimit: 0,
-      watch: false,
-      presence: false,
-    );
-
-    return channels.firstOrNull;
   }
 
   void _onTextChanged() {
@@ -436,7 +411,7 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
     _cancelTokens.add(cancelToken);
 
     try {
-      final query = _queryFor(options.sections.toSet());
+      final query = _queryFor(options.sections);
       final response = await client.searchAll(query, cancelToken: cancelToken);
       if (generation != _generation) return;
 
@@ -490,9 +465,9 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
     }
 
     value = switch (section) {
-      SearchAllEntity.messages => value._copyWith(messages: update(value.messages)),
-      SearchAllEntity.users => value._copyWith(users: update(value.users)),
-      SearchAllEntity.channels => value._copyWith(channels: update(value.channels)),
+      .messages => value._copyWith(messages: update(value.messages)),
+      .users => value._copyWith(users: update(value.users)),
+      .channels => value._copyWith(channels: update(value.channels)),
       _ => value,
     };
   }
@@ -524,7 +499,7 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String, T> {
   StreamUnifiedSearchSectionController._({
     required this.client,
-    required this._section,
+    required this.section,
     required this._query,
     required StreamUnifiedSearchSection<T>? initial,
     required this._sectionOf,
@@ -540,7 +515,9 @@ class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String,
   /// The client the search runs with.
   final StreamChatClient client;
 
-  final SearchAllEntity _section;
+  /// The kind of result this controller pages through.
+  final SearchAllEntity section;
+
   final SearchAllQuery _query;
   final SearchAllSection<T>? Function(SearchAllResponse response) _sectionOf;
   final Object? Function(T item) _keyOf;
@@ -609,7 +586,7 @@ class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String,
     _cancelTokens.add(cancelToken);
 
     try {
-      final query = _query.copyWith(next: {_section: nextPageKey});
+      final query = _query.copyWith(next: {section: nextPageKey});
       final response = await client.searchAll(query, cancelToken: cancelToken);
       if (generation != _generation) return;
 
@@ -657,9 +634,9 @@ extension on SearchAllResponse {
   /// The section holding the results of [entity], or null if there is none.
   SearchAllSection<Object?>? section(SearchAllEntity entity) {
     return switch (entity) {
-      SearchAllEntity.messages => messages,
-      SearchAllEntity.users => users,
-      SearchAllEntity.channels => channels,
+      .messages => messages,
+      .users => users,
+      .channels => channels,
       _ => null,
     };
   }

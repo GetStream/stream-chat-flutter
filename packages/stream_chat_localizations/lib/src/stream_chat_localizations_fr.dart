@@ -902,16 +902,13 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get unifiedSearchSectionFailedDescription => 'Vos autres résultats sont toujours disponibles.';
 
   @override
-  String get openingText => 'Ouverture…';
-
-  @override
-  String get openFailedText => "Impossible d'ouvrir";
-
-  @override
   String get directMessageLabel => 'Message direct';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => "Les recherches peuvent contenir jusqu'à $maxLength caractères";
+
+  @override
+  String unifiedSearchResultsForText(String query) => 'Résultats pour « $query »';
 
   @override
   String get createPollPromptLabel => 'Créez un sondage et laissez tout le monde voter !';

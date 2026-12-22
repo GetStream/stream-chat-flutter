@@ -914,16 +914,13 @@ class NnStreamChatLocalizations extends GlobalStreamChatLocalizations {
   String get unifiedSearchSectionFailedDescription => 'Your other results are still available.';
 
   @override
-  String get openingText => 'Opening…';
-
-  @override
-  String get openFailedText => "Couldn't open";
-
-  @override
   String get directMessageLabel => 'Direct message';
 
   @override
   String unifiedSearchQueryLimitText(int maxLength) => 'Searches can be up to $maxLength characters';
+
+  @override
+  String unifiedSearchResultsForText(String query) => 'Results for "$query"';
 
   @override
   String get createPollPromptLabel => 'Create a poll and let everyone vote!';
