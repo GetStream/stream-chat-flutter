@@ -17,7 +17,7 @@ runs:
     # Pana resolves the package on its own, so a dependency on a sibling package would come from pub.dev and miss
     # the changes in this checkout. Point it at the sibling's directory instead.
     - name: 🔗 Resolve Sibling Packages From The Checkout
-      uses: mikefarah/yq@f2944b823f84906a127dbd29e4c2a3e60c4e550e # v4.54.3
+      uses: mikefarah/yq@c445872bc57a912fb752f753abb620fd249f8f09 # v4.55.1
       with:
         cmd: |
           yq eval '.dependencies.stream_chat_flutter = {"path": "../stream_chat_flutter"}' -i packages/stream_chat_localizations/pubspec.yaml
@@ -26,7 +26,7 @@ runs:
           yq eval '.dependencies.stream_chat = {"path": "../stream_chat"}' -i packages/stream_chat_persistence/pubspec.yaml
 
     - name: 🐦 Setup Flutter
-      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
       with:
         cache: true
         channel: stable
