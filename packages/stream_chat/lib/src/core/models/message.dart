@@ -655,8 +655,11 @@ class Message extends Equatable implements ComparableFieldProvider {
   /// payload. Local-only timestamps ([localCreatedAt], [localUpdatedAt],
   /// [localDeletedAt]) are carried over from `this`. [poll],
   /// [sharedLocation], and the nested [quotedMessage] fall back to the
-  /// local value when [other] omits them. The nested [quotedMessage] is
-  /// reconciled recursively.
+  /// local value when [other] omits them.
+  ///
+  /// A [quotedMessage] pointing at the same message on both sides is
+  /// reconciled recursively, unless the local copy changed or was deleted
+  /// later, in which case it is kept as is.
   ///
   /// If [other] is `null`, returns this message unchanged.
   Message updateWith(Message? other) {
@@ -667,6 +670,19 @@ class Message extends Equatable implements ComparableFieldProvider {
     // the message reading as deleted.
     final preservedDeletedForMe = other.deletedForMe ?? deletedForMe;
     final shouldPromoteDeletedForMe = preservedDeletedForMe == true && other.deletedForMe != true;
+
+    Message? mergeQuotedMessage() {
+      final incoming = other.quotedMessage;
+      final local = quotedMessage;
+      if (incoming == null) return local;
+      if (local == null || local.id != incoming.id) return incoming;
+
+      // A delete keeps `updatedAt`, so `deletedAt` marks the later change.
+      final localChangedAt = local.deletedAt ?? local.updatedAt;
+      if (localChangedAt.isAfter(incoming.updatedAt)) return local;
+
+      return local.updateWith(incoming);
+    }
 
     return other.copyWith(
       // Local-only timestamps — the server cannot know about these,
@@ -684,15 +700,7 @@ class Message extends Equatable implements ComparableFieldProvider {
       ownReactions: other.ownReactions ?? ownReactions,
       markGroups: other.markGroups ?? markGroups,
       ownMarks: other.ownMarks ?? ownMarks,
-      // Recursively merge so nested enrichment survives a stripped payload.
-      quotedMessage: switch ((other.quotedMessage, quotedMessage)) {
-        // Same target — merge to preserve local enrichment.
-        (final incoming?, final local?) when incoming.id == local.id => local.updateWith(incoming),
-        // Different target — trust the new payload.
-        (final incoming?, _) => incoming,
-        // Server omitted the nested quote — keep the locally-known copy.
-        (_, final local) => local,
-      },
+      quotedMessage: mergeQuotedMessage(),
     );
   }
 

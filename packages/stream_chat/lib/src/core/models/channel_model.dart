@@ -403,6 +403,9 @@ extension type const ChannelCapability(String capability) implements String {
   /// Ability to receive delivery events.
   static const deliveryEvents = ChannelCapability('delivery-events');
 
+  /// Ability to mark messages in the channel delivered.
+  static const markDelivered = ChannelCapability('mark-delivered');
+
   /// Ability to receive connect events.
   static const connectEvents = ChannelCapability('connect-events');
 
