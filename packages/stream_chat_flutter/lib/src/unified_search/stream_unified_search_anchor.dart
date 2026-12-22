@@ -67,10 +67,10 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
     Key? key,
     required StreamUnifiedSearchController searchController,
     String? barHintText,
-    StreamUnifiedSearchChannelCallback? onChannelTap,
-    StreamUnifiedSearchMessageCallback? onMessageTap,
-    StreamUnifiedSearchUserCallback? onUserTap,
-    StreamUnifiedSearchSeeAllCallback? onSeeAllTap,
+    StreamUnifiedSearchChannelTapCallback? onChannelTap,
+    StreamUnifiedSearchMessageTapCallback? onMessageTap,
+    StreamUnifiedSearchUserTapCallback? onUserTap,
+    StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap,
     VoidCallback? viewOnOpen,
     VoidCallback? viewOnClose,
     int viewPreviewItemCount = defaultUnifiedSearchPreviewItemCount,
@@ -101,22 +101,22 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
   /// Called when a channel is opened from the search.
   ///
   /// See [StreamUnifiedSearchView.onChannelTap].
-  final StreamUnifiedSearchChannelCallback? onChannelTap;
+  final StreamUnifiedSearchChannelTapCallback? onChannelTap;
 
   /// Called when a message is opened from the search.
   ///
   /// See [StreamUnifiedSearchView.onMessageTap].
-  final StreamUnifiedSearchMessageCallback? onMessageTap;
+  final StreamUnifiedSearchMessageTapCallback? onMessageTap;
 
   /// Called when a user is picked from the search.
   ///
   /// See [StreamUnifiedSearchView.onUserTap].
-  final StreamUnifiedSearchUserCallback? onUserTap;
+  final StreamUnifiedSearchUserTapCallback? onUserTap;
 
   /// Called when a section's "see all" link is tapped.
   ///
   /// See [StreamUnifiedSearchView.onSeeAllTap].
-  final StreamUnifiedSearchSeeAllCallback? onSeeAllTap;
+  final StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap;
 
   /// The search the anchor opens.
   ///

@@ -144,7 +144,7 @@ void main() {
           ],
         ),
     );
-    StreamUnifiedSearchSeeAllDetails? tapped;
+    StreamUnifiedSearchSeeAllTapDetails? tapped;
     final anchor = StreamUnifiedSearchAnchor.bar(
       searchController: _controller(client, text: 'mateo'),
       onSeeAllTap: (_, details) {

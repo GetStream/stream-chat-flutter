@@ -875,7 +875,7 @@ Attenzione: il limite massimo di $limit file è stato superato.
   String get unifiedSearchMessagesLabel => 'Messaggi';
 
   @override
-  String get seeAllLabel => 'Vedi tutti';
+  String get unifiedSearchSeeAllLabel => 'Vedi tutti';
 
   @override
   String get unifiedSearchEmptyQueryText => 'Inizia a digitare per cercare';
@@ -1379,7 +1379,7 @@ class _AccessibilityTranslationsIt extends AccessibilityTranslations {
   String get channelGroupLabel => 'Gruppo';
 
   @override
-  String unifiedSearchSeeAllLabel(String section) => 'Vedi tutti: $section';
+  String unifiedSearchSeeAllLabel({required String section}) => 'Vedi tutti: $section';
 
   @override
   String get systemMessagePreviewLabel => 'Sistema';

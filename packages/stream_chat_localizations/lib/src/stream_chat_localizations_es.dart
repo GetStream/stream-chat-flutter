@@ -870,7 +870,7 @@ No es posible añadir más de $limit archivos adjuntos
   String get unifiedSearchMessagesLabel => 'Mensajes';
 
   @override
-  String get seeAllLabel => 'Ver todo';
+  String get unifiedSearchSeeAllLabel => 'Ver todo';
 
   @override
   String get unifiedSearchEmptyQueryText => 'Empieza a escribir para buscar';
@@ -1367,7 +1367,7 @@ class _AccessibilityTranslationsEs extends AccessibilityTranslations {
   String get channelGroupLabel => 'Grupo';
 
   @override
-  String unifiedSearchSeeAllLabel(String section) => 'Ver todo: $section';
+  String unifiedSearchSeeAllLabel({required String section}) => 'Ver todo: $section';
 
   @override
   String get systemMessagePreviewLabel => 'Sistema';

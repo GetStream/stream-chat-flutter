@@ -219,7 +219,7 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
 ///
 ///  * [StreamUnifiedSearchOptions], which shapes every search it runs.
 ///  * [StreamUnifiedSearchValue], which holds the results.
-class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchValue>
+final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchValue>
     with DisposeAwareValueNotifier<StreamUnifiedSearchValue> {
   /// Creates a controller that searches with [client].
   ///
@@ -503,7 +503,7 @@ class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSearchVal
 ///
 ///  * [StreamUnifiedSearchController.createMessagesController], which creates
 ///    one for messages, and its siblings for users and channels.
-class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String, T> {
+final class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<String, T> {
   StreamUnifiedSearchSectionController._({
     required this.client,
     required this.section,

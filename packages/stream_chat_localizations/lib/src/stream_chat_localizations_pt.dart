@@ -869,7 +869,7 @@ Não é possível adicionar mais de $limit arquivos de uma vez
   String get unifiedSearchMessagesLabel => 'Mensagens';
 
   @override
-  String get seeAllLabel => 'Ver tudo';
+  String get unifiedSearchSeeAllLabel => 'Ver tudo';
 
   @override
   String get unifiedSearchEmptyQueryText => 'Comece a digitar para pesquisar';
@@ -1365,7 +1365,7 @@ class _AccessibilityTranslationsPt extends AccessibilityTranslations {
   String get channelGroupLabel => 'Grupo';
 
   @override
-  String unifiedSearchSeeAllLabel(String section) => 'Ver tudo: $section';
+  String unifiedSearchSeeAllLabel({required String section}) => 'Ver tudo: $section';
 
   @override
   String get systemMessagePreviewLabel => 'Sistema';

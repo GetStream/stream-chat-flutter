@@ -7,22 +7,23 @@ import '../scroll_view/channel_scroll_view/stream_channel_list_skeleton_loading.
 import 'unified_search_tiles.dart';
 
 /// Signature for [StreamUnifiedSearchView.onChannelTap].
-typedef StreamUnifiedSearchChannelCallback =
-    void Function(BuildContext context, StreamUnifiedSearchChannelDetails details);
+typedef StreamUnifiedSearchChannelTapCallback =
+    void Function(BuildContext context, StreamUnifiedSearchChannelTapDetails details);
 
 /// Signature for [StreamUnifiedSearchView.onMessageTap].
-typedef StreamUnifiedSearchMessageCallback =
-    void Function(BuildContext context, StreamUnifiedSearchMessageDetails details);
+typedef StreamUnifiedSearchMessageTapCallback =
+    void Function(BuildContext context, StreamUnifiedSearchMessageTapDetails details);
 
 /// Signature for [StreamUnifiedSearchView.onUserTap].
-typedef StreamUnifiedSearchUserCallback = void Function(BuildContext context, StreamUnifiedSearchUserDetails details);
+typedef StreamUnifiedSearchUserTapCallback =
+    void Function(BuildContext context, StreamUnifiedSearchUserTapDetails details);
 
 /// Signature for [StreamUnifiedSearchView.onSeeAllTap].
 ///
 /// Returns whether the tap was handled; when false, the section opens in a
 /// [StreamUnifiedSearchSectionView].
-typedef StreamUnifiedSearchSeeAllCallback =
-    FutureOr<bool> Function(BuildContext context, StreamUnifiedSearchSeeAllDetails details);
+typedef StreamUnifiedSearchSeeAllTapCallback =
+    FutureOr<bool> Function(BuildContext context, StreamUnifiedSearchSeeAllTapDetails details);
 
 /// The channel picked from a unified search.
 ///
@@ -30,9 +31,9 @@ typedef StreamUnifiedSearchSeeAllCallback =
 ///
 ///  * [StreamUnifiedSearchView.onChannelTap], which receives it.
 @immutable
-final class StreamUnifiedSearchChannelDetails {
+final class StreamUnifiedSearchChannelTapDetails {
   /// Creates the details of a picked channel.
-  const StreamUnifiedSearchChannelDetails({required this.channel});
+  const StreamUnifiedSearchChannelTapDetails({required this.channel});
 
   /// The channel to open.
   ///
@@ -47,9 +48,9 @@ final class StreamUnifiedSearchChannelDetails {
 ///
 ///  * [StreamUnifiedSearchView.onMessageTap], which receives it.
 @immutable
-final class StreamUnifiedSearchMessageDetails {
+final class StreamUnifiedSearchMessageTapDetails {
   /// Creates the details of a picked message.
-  const StreamUnifiedSearchMessageDetails({required this.channel, required this.message});
+  const StreamUnifiedSearchMessageTapDetails({required this.channel, required this.message});
 
   /// The channel the message was sent in.
   ///
@@ -67,9 +68,9 @@ final class StreamUnifiedSearchMessageDetails {
 ///
 ///  * [StreamUnifiedSearchView.onUserTap], which receives it.
 @immutable
-final class StreamUnifiedSearchUserDetails {
+final class StreamUnifiedSearchUserTapDetails {
   /// Creates the details of a picked user.
-  const StreamUnifiedSearchUserDetails({required this.user});
+  const StreamUnifiedSearchUserTapDetails({required this.user});
 
   /// The user that was picked.
   final User user;
@@ -81,9 +82,9 @@ final class StreamUnifiedSearchUserDetails {
 ///
 ///  * [StreamUnifiedSearchView.onSeeAllTap], which receives it.
 @immutable
-final class StreamUnifiedSearchSeeAllDetails {
+final class StreamUnifiedSearchSeeAllTapDetails {
   /// Creates the details of a tapped "see all" link.
-  const StreamUnifiedSearchSeeAllDetails({required this.section});
+  const StreamUnifiedSearchSeeAllTapDetails({required this.section});
 
   /// The section to list in full.
   final SearchAllEntity section;
@@ -162,18 +163,18 @@ class StreamUnifiedSearchView extends StatelessWidget {
   /// Called when a channel is picked.
   ///
   /// When null, channel results cannot be picked.
-  final StreamUnifiedSearchChannelCallback? onChannelTap;
+  final StreamUnifiedSearchChannelTapCallback? onChannelTap;
 
   /// Called when a message is picked.
   ///
   /// When null, message results cannot be picked.
-  final StreamUnifiedSearchMessageCallback? onMessageTap;
+  final StreamUnifiedSearchMessageTapCallback? onMessageTap;
 
   /// Called when a user is picked.
   ///
   /// When null, user results cannot be picked. The current user's own result
   /// is never pickable.
-  final StreamUnifiedSearchUserCallback? onUserTap;
+  final StreamUnifiedSearchUserTapCallback? onUserTap;
 
   /// Called when a section's "see all" link is tapped.
   ///
@@ -182,7 +183,7 @@ class StreamUnifiedSearchView extends StatelessWidget {
   /// another way, consider creating its controller with
   /// [StreamUnifiedSearchController.createUsersController] or its siblings,
   /// and disposing it once the section is closed.
-  final StreamUnifiedSearchSeeAllCallback? onSeeAllTap;
+  final StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap;
 
   /// Called when the back button is pressed, or null to leave it out.
   final VoidCallback? onBack;
@@ -220,7 +221,7 @@ class StreamUnifiedSearchView extends StatelessWidget {
 
   Future<void> _onSeeAllTap(BuildContext context, SearchAllEntity section) async {
     if (onSeeAllTap case final onSeeAllTap?) {
-      final handled = await onSeeAllTap(context, StreamUnifiedSearchSeeAllDetails(section: section));
+      final handled = await onSeeAllTap(context, StreamUnifiedSearchSeeAllTapDetails(section: section));
       if (handled || !context.mounted) return;
     }
     return _openSection(context, section);
@@ -350,8 +351,8 @@ class _Results extends StatelessWidget {
       action: switch (results.error == null && hasMoreThanPreview) {
         true => StreamInlineLink(
           label: Text(
-            translations.seeAllLabel,
-            semanticsLabel: translations.accessibility.unifiedSearchSeeAllLabel(title),
+            translations.unifiedSearchSeeAllLabel,
+            semanticsLabel: translations.accessibility.unifiedSearchSeeAllLabel(section: title),
           ),
           onPressed: () => view._onSeeAllTap(context, section),
         ),

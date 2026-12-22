@@ -830,7 +830,7 @@ abstract class Translations {
   String get unifiedSearchMessagesLabel;
 
   /// The link that shows every result of a section, such as "See all".
-  String get seeAllLabel;
+  String get unifiedSearchSeeAllLabel;
 
   /// The text shown before anything is typed into a search.
   ///
@@ -2018,7 +2018,7 @@ Attachment limit exceeded: it's not possible to add more than $limit attachments
   String get unifiedSearchMessagesLabel => 'Messages';
 
   @override
-  String get seeAllLabel => 'See all';
+  String get unifiedSearchSeeAllLabel => 'See all';
 
   @override
   String get unifiedSearchEmptyQueryText => 'Start typing to search';

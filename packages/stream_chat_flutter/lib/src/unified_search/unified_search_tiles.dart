@@ -29,13 +29,13 @@ class UnifiedSearchResultTile extends StatelessWidget {
   final String query;
 
   /// Called when a channel result is picked.
-  final StreamUnifiedSearchChannelCallback? onChannelTap;
+  final StreamUnifiedSearchChannelTapCallback? onChannelTap;
 
   /// Called when a message result is picked.
-  final StreamUnifiedSearchMessageCallback? onMessageTap;
+  final StreamUnifiedSearchMessageTapCallback? onMessageTap;
 
   /// Called when a user result is picked.
-  final StreamUnifiedSearchUserCallback? onUserTap;
+  final StreamUnifiedSearchUserTapCallback? onUserTap;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +50,7 @@ class UnifiedSearchResultTile extends StatelessWidget {
         onTap: switch ((onMessageTap, result.channel)) {
           (final onMessageTap?, final model?) => () => onMessageTap(
             context,
-            StreamUnifiedSearchMessageDetails(channel: channelOf(model), message: result.message),
+            StreamUnifiedSearchMessageTapDetails(channel: channelOf(model), message: result.message),
           ),
           _ => null,
         },
@@ -60,7 +60,7 @@ class UnifiedSearchResultTile extends StatelessWidget {
         onTap: switch (onUserTap) {
           final onUserTap? when user.id != streamChat.currentUser?.id => () => onUserTap(
             context,
-            StreamUnifiedSearchUserDetails(user: user),
+            StreamUnifiedSearchUserTapDetails(user: user),
           ),
           _ => null,
         },
@@ -70,7 +70,7 @@ class UnifiedSearchResultTile extends StatelessWidget {
         onTap: switch ((onChannelTap, state.channel)) {
           (final onChannelTap?, final model?) => () => onChannelTap(
             context,
-            StreamUnifiedSearchChannelDetails(channel: channelOf(model)),
+            StreamUnifiedSearchChannelTapDetails(channel: channelOf(model)),
           ),
           _ => null,
         },

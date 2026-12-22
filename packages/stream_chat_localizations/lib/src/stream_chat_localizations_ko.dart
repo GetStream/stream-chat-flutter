@@ -851,7 +851,7 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String get unifiedSearchMessagesLabel => '메시지';
 
   @override
-  String get seeAllLabel => '모두 보기';
+  String get unifiedSearchSeeAllLabel => '모두 보기';
 
   @override
   String get unifiedSearchEmptyQueryText => '검색하려면 입력하세요';
@@ -1341,7 +1341,7 @@ class _AccessibilityTranslationsKo extends AccessibilityTranslations {
   String get channelGroupLabel => '그룹';
 
   @override
-  String unifiedSearchSeeAllLabel(String section) => '모두 보기: $section';
+  String unifiedSearchSeeAllLabel({required String section}) => '모두 보기: $section';
 
   @override
   String get systemMessagePreviewLabel => '시스템';

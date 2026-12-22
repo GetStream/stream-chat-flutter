@@ -884,7 +884,7 @@ class NnStreamChatLocalizations extends GlobalStreamChatLocalizations {
   String get unifiedSearchMessagesLabel => 'Messages';
 
   @override
-  String get seeAllLabel => 'See all';
+  String get unifiedSearchSeeAllLabel => 'See all';
 
   @override
   String get unifiedSearchEmptyQueryText => 'Start typing to search';

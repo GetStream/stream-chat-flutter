@@ -47,7 +47,7 @@ void main() {
         ),
     );
     final controller = _usersController(client, 'mateo');
-    StreamUnifiedSearchUserDetails? picked;
+    StreamUnifiedSearchUserTapDetails? picked;
     await tester.pumpWidget(
       _wrap(
         client,

@@ -52,18 +52,18 @@ class StreamUnifiedSearchSectionView extends StatelessWidget {
   /// Called when a channel is picked.
   ///
   /// When null, channel results cannot be picked.
-  final StreamUnifiedSearchChannelCallback? onChannelTap;
+  final StreamUnifiedSearchChannelTapCallback? onChannelTap;
 
   /// Called when a message is picked.
   ///
   /// When null, message results cannot be picked.
-  final StreamUnifiedSearchMessageCallback? onMessageTap;
+  final StreamUnifiedSearchMessageTapCallback? onMessageTap;
 
   /// Called when a user is picked.
   ///
   /// When null, user results cannot be picked. The current user's own result
   /// is never pickable.
-  final StreamUnifiedSearchUserCallback? onUserTap;
+  final StreamUnifiedSearchUserTapCallback? onUserTap;
 
   @override
   Widget build(BuildContext context) {

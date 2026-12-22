@@ -241,7 +241,7 @@ void main() {
     );
     final general = MockChannel();
     when(() => client.channel('messaging', id: 'general')).thenReturn(general);
-    StreamUnifiedSearchChannelDetails? opened;
+    StreamUnifiedSearchChannelTapDetails? opened;
     await tester.pumpWidget(_wrap(client, _view(client, onChannelTap: (_, details) => opened = details)));
 
     await _search(tester, 'gen');
@@ -254,7 +254,7 @@ void main() {
     final client = _client(
       (_) async => SearchAllResponse()..messages = SearchAllSection(items: [_message('Mateo shared the deck')]),
     );
-    StreamUnifiedSearchMessageDetails? opened;
+    StreamUnifiedSearchMessageTapDetails? opened;
     await tester.pumpWidget(_wrap(client, _view(client, onMessageTap: (_, details) => opened = details)));
 
     await _search(tester, 'mateo');
@@ -295,7 +295,7 @@ void main() {
           items: [User(id: 'mateo', name: 'Mateo')],
         ),
     );
-    StreamUnifiedSearchUserDetails? picked;
+    StreamUnifiedSearchUserTapDetails? picked;
     const options = StreamUnifiedSearchOptions(sections: {.users});
     await tester.pumpWidget(
       _wrap(client, _view(client, options: options, onUserTap: (_, details) => picked = details)),
@@ -357,7 +357,7 @@ void main() {
           items: [User(id: 'me', name: 'Me')],
         ),
     );
-    StreamUnifiedSearchUserDetails? picked;
+    StreamUnifiedSearchUserTapDetails? picked;
     const options = StreamUnifiedSearchOptions(sections: {.users});
     await tester.pumpWidget(
       _wrap(client, _view(client, options: options, onUserTap: (_, details) => picked = details)),
@@ -449,7 +449,7 @@ void main() {
 
   testWidgets('passes a tapped see all to onSeeAllTap instead of opening it', (tester) async {
     final client = _client((_) async => SearchAllResponse()..channels = _fourChannels());
-    StreamUnifiedSearchSeeAllDetails? tapped;
+    StreamUnifiedSearchSeeAllTapDetails? tapped;
     await tester.pumpWidget(
       _wrap(
         client,
@@ -550,7 +550,7 @@ void main() {
           items: [User(id: 'mateo', name: 'Mateo')],
         ),
     );
-    StreamUnifiedSearchUserDetails? picked;
+    StreamUnifiedSearchUserTapDetails? picked;
     const options = StreamUnifiedSearchOptions(sections: {.users});
     await tester.pumpWidget(
       _wrap(
@@ -653,10 +653,10 @@ MockClient _client(Future<SearchAllResponse> Function(SearchAllQuery query) answ
 Widget _view(
   MockClient client, {
   StreamUnifiedSearchOptions options = const StreamUnifiedSearchOptions(),
-  StreamUnifiedSearchChannelCallback? onChannelTap,
-  StreamUnifiedSearchMessageCallback? onMessageTap,
-  StreamUnifiedSearchUserCallback? onUserTap,
-  StreamUnifiedSearchSeeAllCallback? onSeeAllTap,
+  StreamUnifiedSearchChannelTapCallback? onChannelTap,
+  StreamUnifiedSearchMessageTapCallback? onMessageTap,
+  StreamUnifiedSearchUserTapCallback? onUserTap,
+  StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap,
 }) {
   return _ControllerHost(
     client: client,

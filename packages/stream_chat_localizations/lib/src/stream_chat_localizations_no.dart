@@ -851,7 +851,7 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String get unifiedSearchMessagesLabel => 'Meldinger';
 
   @override
-  String get seeAllLabel => 'Se alle';
+  String get unifiedSearchSeeAllLabel => 'Se alle';
 
   @override
   String get unifiedSearchEmptyQueryText => 'Begynn å skrive for å søke';
@@ -1347,7 +1347,7 @@ class _AccessibilityTranslationsNo extends AccessibilityTranslations {
   String get channelGroupLabel => 'Gruppe';
 
   @override
-  String unifiedSearchSeeAllLabel(String section) => 'Se alle: $section';
+  String unifiedSearchSeeAllLabel({required String section}) => 'Se alle: $section';
 
   @override
   String get systemMessagePreviewLabel => 'System';

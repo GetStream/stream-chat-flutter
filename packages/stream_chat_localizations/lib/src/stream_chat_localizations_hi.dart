@@ -868,7 +868,7 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get unifiedSearchMessagesLabel => 'संदेश';
 
   @override
-  String get seeAllLabel => 'सभी देखें';
+  String get unifiedSearchSeeAllLabel => 'सभी देखें';
 
   @override
   String get unifiedSearchEmptyQueryText => 'खोजने के लिए टाइप करना शुरू करें';
@@ -1363,7 +1363,7 @@ class _AccessibilityTranslationsHi extends AccessibilityTranslations {
   String get channelGroupLabel => 'ग्रुप';
 
   @override
-  String unifiedSearchSeeAllLabel(String section) => 'सभी देखें: $section';
+  String unifiedSearchSeeAllLabel({required String section}) => 'सभी देखें: $section';
 
   @override
   String get systemMessagePreviewLabel => 'सिस्टम';

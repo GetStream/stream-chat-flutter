@@ -872,7 +872,7 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get unifiedSearchMessagesLabel => 'Messages';
 
   @override
-  String get seeAllLabel => 'Tout voir';
+  String get unifiedSearchSeeAllLabel => 'Tout voir';
 
   @override
   String get unifiedSearchEmptyQueryText => 'Commencez à taper pour rechercher';
@@ -1371,7 +1371,7 @@ class _AccessibilityTranslationsFr extends AccessibilityTranslations {
   String get channelGroupLabel => 'Groupe';
 
   @override
-  String unifiedSearchSeeAllLabel(String section) => 'Tout voir : $section';
+  String unifiedSearchSeeAllLabel({required String section}) => 'Tout voir : $section';
 
   @override
   String get systemMessagePreviewLabel => 'Système';
