@@ -141,22 +141,20 @@ class _ChannelList extends State<ChannelList> {
   }
 }
 
-// Opens the one-to-one chat with [user], creating it if needed. A slow opening
-// shows "Opening…", and a failed one offers to try again.
-Future<void> _openDirectChat(BuildContext context, User user) async {
-  final client = StreamChat.of(context).client;
+// Opens the chat [load] returns once it has loaded, at [messageId] if given,
+// with "Opening…" shown meanwhile and "Try again" if it fails.
+Future<void> _openChat(
+  BuildContext context,
+  Future<Channel> Function() load, {
+  String? messageId,
+}) async {
   final messenger = StreamSnackbarMessenger.maybeOf(context);
   final translations = context.translations;
 
-  StreamSnackbarController? opening;
-  final openingTimer = Timer(const Duration(milliseconds: 500), () {
-    opening = messenger?.show(StreamSnackbar(message: const Text('Opening…'), variant: .loading));
-  });
+  final opening = messenger?.show(StreamSnackbar(message: const Text('Opening…'), variant: .loading));
 
   try {
-    final members = [client.state.currentUser!.id, user.id];
-    final channel = client.channel('messaging', extraData: {'members': members});
-    await channel.watch();
+    final channel = await load();
     if (!context.mounted) return;
 
     // The push completes only when the chat closes, so it is not awaited.
@@ -164,6 +162,7 @@ Future<void> _openDirectChat(BuildContext context, User user) async {
       GoRouter.of(context).pushNamed(
         Routes.CHANNEL_PAGE.name,
         pathParameters: Routes.CHANNEL_PAGE.params(channel),
+        queryParameters: {'mid': ?messageId},
       ),
     );
   } on StreamChatError {
@@ -175,15 +174,29 @@ Future<void> _openDirectChat(BuildContext context, User user) async {
         action: StreamSnackbarAction(
           label: Text(translations.tryAgainLabel),
           onPressed: () {
-            if (context.mounted) _openDirectChat(context, user);
+            if (context.mounted) _openChat(context, load, messageId: messageId);
           },
         ),
       ),
     );
   } finally {
-    openingTimer.cancel();
     opening?.close();
   }
+}
+
+// [channel], watched first unless it already is.
+Future<Channel> _watched(Channel channel) async {
+  if (channel.state == null) await channel.watch();
+  return channel;
+}
+
+// The one-to-one chat with [user], created if needed.
+Future<Channel> _directChat(BuildContext context, User user) async {
+  final client = StreamChat.of(context).client;
+  final members = [client.state.currentUser!.id, user.id];
+  final channel = client.channel('messaging', extraData: {'members': members});
+  await channel.watch();
+  return channel;
 }
 
 // Opens a unified search of messages, people and channels.
@@ -239,16 +252,13 @@ class _UnifiedSearchBarState extends State<_UnifiedSearchBar> {
       padding: .symmetric(horizontal: spacing.md, vertical: spacing.xs),
       child: StreamUnifiedSearchAnchor.bar(
         searchController: _searchController,
-        onChannelTap: (context, details) => GoRouter.of(context).pushNamed(
-          Routes.CHANNEL_PAGE.name,
-          pathParameters: Routes.CHANNEL_PAGE.params(details.channel),
+        onChannelTap: (context, details) => _openChat(context, () => _watched(details.channel)),
+        onMessageTap: (context, details) => _openChat(
+          context,
+          () => _watched(details.channel),
+          messageId: details.message.id,
         ),
-        onMessageTap: (context, details) => GoRouter.of(context).pushNamed(
-          Routes.CHANNEL_PAGE.name,
-          pathParameters: Routes.CHANNEL_PAGE.params(details.channel),
-          queryParameters: {'mid': details.message.id},
-        ),
-        onUserTap: (context, details) => _openDirectChat(context, details.user),
+        onUserTap: (context, details) => _openChat(context, () => _directChat(context, details.user)),
       ),
     );
   }
