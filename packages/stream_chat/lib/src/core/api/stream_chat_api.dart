@@ -3,7 +3,6 @@ import 'package:stream_core/stream_core.dart' show ConnectionIdGetter, SystemEnv
 
 import '../http/stream_http_client.dart';
 import 'channel_api.dart';
-import 'push_preferences_api.dart';
 
 /// ApiClient that wraps every other specific api
 class StreamChatApi {
@@ -34,8 +33,4 @@ class StreamChatApi {
   /// Api dedicated to channel operations
   ChannelApi get channel => _channel ??= ChannelApi(_client);
   ChannelApi? _channel;
-
-  /// Api dedicated to push preference operations
-  PushPreferencesApi get pushPreferences => _pushPreferences ??= PushPreferencesApi(_client);
-  PushPreferencesApi? _pushPreferences;
 }
