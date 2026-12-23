@@ -1073,7 +1073,7 @@ class Channel {
       return EmptyResponse();
     }
 
-    // A failed edit must not be sent after the delete. A failed delete stays
+    // A failed update must not be sent after the delete. A failed delete stays
     // queued, as this call can be its retry.
     if (!message.state.isDeletingFailed) state?.cancelRetry(message);
 

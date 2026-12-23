@@ -138,9 +138,13 @@ class ChannelClientState {
 
   /// Drops the retry queued for [message], if any.
   ///
-  /// If [onlyEarlierEdit] is true, only the retry of an earlier edit is dropped.
+  /// If [onlyEarlierEdit] is true, only the retry of an earlier edit is
+  /// dropped.
   @internal
-  void cancelRetry(Message message, {bool onlyEarlierEdit = false}) {
+  void cancelRetry(
+    Message message, {
+    bool onlyEarlierEdit = false,
+  }) {
     return _retryQueue.remove(message, onlyEarlierEdit: onlyEarlierEdit);
   }
 

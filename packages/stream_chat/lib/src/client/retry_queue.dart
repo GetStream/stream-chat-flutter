@@ -65,19 +65,27 @@ class RetryQueue {
   /// Removes the failed operation queued for the id of [message].
   ///
   /// If [onlyEarlierEdit] is true, only a failed edit other than [message]
-  /// itself is removed.
+  /// itself is removed. A failed send, partial update or delete stays queued.
   ///
   /// An attempt already running is not stopped. If it fails, [message] can be
   /// queued again.
-  void remove(Message message, {bool onlyEarlierEdit = false}) {
+  void remove(
+    Message message, {
+    bool onlyEarlierEdit = false,
+  }) {
     final queued = _messageQueue.unorderedElements.firstWhereOrNull((it) => it.id == message.id);
     if (queued == null) return;
 
-    final isEarlierEdit = switch (queued.state) {
-      MessageFailed(state: UpdatingFailed()) => !identical(queued, message),
-      _ => false,
-    };
-    if (onlyEarlierEdit && !isEarlierEdit) return;
+    if (onlyEarlierEdit) {
+      // This is the retry of the queued edit, which must keep its attempts.
+      if (identical(queued, message)) return;
+
+      final isEdit = switch (queued.state) {
+        MessageFailed(state: UpdatingFailed()) => true,
+        _ => false,
+      };
+      if (!isEdit) return;
+    }
 
     _messageQueue.remove(queued);
   }

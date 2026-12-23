@@ -38,7 +38,10 @@ void main() {
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
     final requests = _onSend(client, (_) => Future.error(_networkError));
-    await _send(channel, Message(id: 'message', text: 'Hello'));
+    await expectLater(
+      channel.sendMessage(Message(id: 'message', text: 'Hello')),
+      throwsA(_networkError),
+    );
     await pumpEventQueue();
     final requestsBeforeDelete = requests.length;
 
@@ -55,7 +58,10 @@ void main() {
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
     _onSend(client, (_) => Future.error(_networkError));
-    await _send(channel, Message(id: 'message', text: 'Hello'));
+    await expectLater(
+      channel.sendMessage(Message(id: 'message', text: 'Hello')),
+      throwsA(_networkError),
+    );
     await pumpEventQueue();
 
     await channel.deleteMessage(channel.state!.messages.single, hard: true);
@@ -282,7 +288,10 @@ void main() {
 // A failure that can be retried.
 final _networkError = StreamChatNetworkError.raw(code: -1, message: 'No connection');
 
-Message _failedMessage(String id, {required DateTime createdAt}) {
+Message _failedMessage(
+  String id, {
+  required DateTime createdAt,
+}) {
   return Message(
     id: id,
     text: 'Hello',
@@ -304,13 +313,6 @@ SendMessageResponse _sent(Message message) {
   return SendMessageResponse()..message = message.copyWith(createdAt: DateTime(2026));
 }
 
-// Sends [message], ignoring its failure.
-Future<void> _send(Channel channel, Message message) async {
-  try {
-    await channel.sendMessage(message);
-  } on StreamChatError catch (_) {}
-}
-
 // Edits a sent message and waits for the edit to fail and be queued. Returns
 // the message with its failed edit.
 Future<Message> _failEdit(Channel channel) async {
@@ -327,7 +329,10 @@ Future<Message> _failEdit(Channel channel) async {
 // Fails the first [failures] edit requests, then lets them succeed so that a
 // test cannot retry forever. Returns the texts of the requests as they are
 // made.
-List<String?> _onEdit(StreamChatClient client, {required int failures}) {
+List<String?> _onEdit(
+  StreamChatClient client, {
+  required int failures,
+}) {
   final requests = <String?>[];
   when(
     () => client.updateMessage(
@@ -346,7 +351,10 @@ List<String?> _onEdit(StreamChatClient client, {required int failures}) {
 
 // Fails the first [failures] partial update requests, then lets them succeed.
 // Returns the message ids of the requests as they are made.
-List<String> _onPartialUpdate(StreamChatClient client, {required int failures}) {
+List<String> _onPartialUpdate(
+  StreamChatClient client, {
+  required int failures,
+}) {
   final requests = <String>[];
   when(
     () => client.partialUpdateMessage(
@@ -366,7 +374,10 @@ List<String> _onPartialUpdate(StreamChatClient client, {required int failures}) 
 // Fails the first [failures] hard delete requests, then lets them succeed so
 // that a test cannot retry forever. Returns the message ids of the requests as
 // they are made.
-List<String> _onHardDelete(StreamChatClient client, {required int failures}) {
+List<String> _onHardDelete(
+  StreamChatClient client, {
+  required int failures,
+}) {
   final requests = <String>[];
   when(() => client.deleteMessage(any(), hard: true)).thenAnswer((invocation) async {
     requests.add(invocation.positionalArguments.first as String);
