@@ -2,49 +2,71 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:stream_core/stream_core.dart'
-    show InFlightCache, StreamClientException, StreamLogger, StreamNetworkException;
+    show
+        Failure,
+        InFlightCache,
+        PatternMatching,
+        Result,
+        StreamClientException,
+        StreamException,
+        StreamLogger,
+        StreamNetworkException,
+        Success;
 
-import '../../core/api/responses.dart';
-import '../../core/api/scheduled_messages_api.dart';
 import '../../core/error/stream_chat_exception.dart';
 import '../../core/models/attachment_file.dart';
 import '../../core/models/channel_state.dart';
 import '../../core/models/events/chat_event.dart';
 import '../../core/models/events/connection_events.dart';
 import '../../core/models/message.dart';
+import '../../core/models/request/scheduled_messages_query.dart';
+import '../../core/models/response/delete_scheduled_message_response.dart';
+import '../../core/models/response/query_scheduled_messages_response.dart';
+import '../../core/models/response/schedule_message_response.dart';
+import '../../core/models/response/send_scheduled_message_now_response.dart';
+import '../../core/models/response/update_scheduled_message_response.dart';
 import '../../core/models/scheduled_message.dart';
 import '../../core/util/scheduled_message_rules.dart';
 import '../../event_type.dart';
+import '../../repository/scheduled_messages_repository.dart';
 import '../attachment/attachment_uploader.dart';
 import '../attachment/message_attachment_uploader.dart';
 import '../attachment/scheduled_message_attachment_uploader.dart';
 import '../client.dart';
 import 'scheduled_message_event_handler.dart';
 import 'scheduled_message_list_state.dart';
-import 'scheduled_messages_query.dart';
+
+// What scheduling a message answered with, and the message sent, with its
+// attachments uploaded.
+typedef _Scheduling = ({ScheduleMessageResponse response, Message sent});
+
+// The scheduled copy a message scheduled again resolves to, and the message
+// sent, with its attachments uploaded.
+typedef _ScheduledAgain = ({ScheduledMessage scheduled, Message sent});
 
 /// The runner of the current user's scheduled message requests.
 ///
 /// Its requests update its [state] as they go, and the scheduled message
 /// events the server sends update it too.
 class ScheduledMessageManager {
-  /// Creates a manager for the scheduled messages of `client`.
-  ScheduledMessageManager(this._client) {
+  /// Creates a manager for the scheduled messages of `client`, requested
+  /// through `repository`.
+  ScheduledMessageManager(this._client, this._repository) {
     _eventsSubscription = _client.eventStream.listen(_onEvent);
   }
 
   static const _pageSize = 100;
 
   final StreamChatClient _client;
+  final ScheduledMessagesRepository _repository;
   static const _logger = StreamLogger('SCh:ScheduledMessages');
-  ScheduledMessagesApi get _api => _client.chatApi.scheduledMessages;
 
   final _stateNotifier = ScheduledMessageListStateNotifier();
   late final _eventHandler = ScheduledMessageEventHandler(state: _stateNotifier);
   late final StreamSubscription<ChatEvent> _eventsSubscription;
 
   // The load of the complete list, shared while it runs.
-  var _loadCache = InFlightCache<String, ScheduledMessageListState>();
+  var _loadCache = InFlightCache<String, Result<ScheduledMessageListState>>();
 
   // Whether the complete list was loaded when the connection was lost.
   var _wasLoadedBeforeConnectionLost = false;
@@ -73,7 +95,7 @@ class ScheduledMessageManager {
       upload.cancel();
     }
     _uploads.clear();
-    _loadCache = InFlightCache<String, ScheduledMessageListState>();
+    _loadCache = InFlightCache<String, Result<ScheduledMessageListState>>();
     _wasLoadedBeforeConnectionLost = false;
     _stateNotifier.clear();
   }
@@ -124,11 +146,12 @@ class ScheduledMessageManager {
   Future<void> _onConnectionRecovered() async {
     if (!_wasLoadedBeforeConnectionLost) return;
 
-    try {
-      await loadMessages();
-      _wasLoadedBeforeConnectionLost = false;
-    } catch (error, stackTrace) {
-      _logger.w(() => 'Failed to reload the scheduled messages', error: error, stackTrace: stackTrace);
+    final result = await loadMessages();
+    switch (result) {
+      case Success():
+        _wasLoadedBeforeConnectionLost = false;
+      case Failure(:final error, :final stackTrace):
+        _logger.w(() => 'Failed to reload the scheduled messages', error: error, stackTrace: stackTrace);
     }
   }
 
@@ -137,49 +160,57 @@ class ScheduledMessageManager {
   ///
   /// Adds the page [query] picks to the list, without removing any.
   ///
-  /// Throws a [StreamChatException] if the request fails.
+  /// Returns a failure if the request fails.
   /// {@endtemplate}
-  Future<QueryScheduledMessagesResponse> queryMessages(
-    ScheduledMessagesQuery query,
-  ) async {
+  Future<Result<QueryScheduledMessagesResponse>> queryMessages(ScheduledMessagesQuery query) {
+    return _run(() => _queryMessages(query), failureMessage: 'Failed to query the scheduled messages');
+  }
+
+  Future<Result<QueryScheduledMessagesResponse>> _queryMessages(ScheduledMessagesQuery query) async {
     final generation = _generation;
-    final response = await _api.queryScheduledMessages(query);
+    final result = await _repository.queryScheduledMessages(query);
 
-    if (_isCurrent(generation)) {
-      _stateNotifier.onQueried(response.scheduledMessages);
-    }
-
-    return response;
+    return result.onSuccess((response) {
+      if (_isCurrent(generation)) _stateNotifier.onQueried(response.scheduledMessages);
+    });
   }
 
   /// {@template scheduledMessages.load}
   /// Loads all of the current user's scheduled messages.
   ///
   /// The list then holds all of them, and
-  /// [ScheduledMessageListState.hasLoadedAll] is true. Resolves to the list's
+  /// [ScheduledMessageListState.hasLoadedAll] is true. Succeeds with the list's
   /// state. Calling this again while it runs returns the same result.
   ///
-  /// Throws a [StreamChatException] if a request fails; the ones loaded
-  /// before it stay listed.
+  /// Returns a failure if a request fails; the ones loaded before it stay
+  /// listed.
   /// {@endtemplate}
-  Future<ScheduledMessageListState> loadMessages() {
+  Future<Result<ScheduledMessageListState>> loadMessages() {
+    return _run(_loadMessages, failureMessage: 'Failed to load the scheduled messages');
+  }
+
+  Future<Result<ScheduledMessageListState>> _loadMessages() {
     return _loadCache.run('all', () async {
       final generation = _generation;
       final loaded = <ScheduledMessage>[];
 
       String? next;
       do {
-        final response = await queryMessages(ScheduledMessagesQuery(limit: _pageSize, next: next));
-
-        loaded.addAll(response.scheduledMessages);
-        next = response.next;
+        final page = await _queryMessages(ScheduledMessagesQuery(limit: _pageSize, next: next));
+        switch (page) {
+          case Success(data: final response):
+            loaded.addAll(response.scheduledMessages);
+            next = response.next;
+          case final Failure failure:
+            return failure;
+        }
       } while (next != null && next.isNotEmpty && _isCurrent(generation));
 
       if (_isCurrent(generation)) {
         _stateNotifier.onLoaded(loaded);
       }
 
-      return state;
+      return Result.success(state);
     });
   }
 
@@ -195,16 +226,36 @@ class ScheduledMessageManager {
   /// message carries their progress. If one fails, the message stays listed as
   /// failed, with that attachment's [Attachment.uploadState] failed.
   ///
-  /// Throws a [StreamChatException] if the request fails, if an attachment
-  /// fails to upload, or if its upload is stopped, such as by deleting the
-  /// message.
+  /// Returns a failure if the request fails, if an attachment fails to
+  /// upload, or if its upload is stopped, such as by deleting the message. The
+  /// failure is a [ScheduledMessageRefusedError] if it can't be scheduled in
+  /// that channel or sending it right away is refused.
   ///
-  /// Throws a [ScheduledMessageRefusedError] if it can't be scheduled in that
-  /// channel or sending it right away is refused, an [ArgumentError] if
-  /// [scheduledAt] isn't in the future, and a [StateError] if no user is
-  /// connected.
+  /// Throws an [ArgumentError] if [scheduledAt] isn't in the future, and a
+  /// [StateError] if no user is connected.
   /// {@endtemplate}
-  Future<ScheduleMessageResponse> scheduleMessage(
+  Future<Result<ScheduleMessageResponse>> scheduleMessage(
+    Message message,
+    String channelId,
+    String channelType, {
+    required DateTime scheduledAt,
+    bool skipPush = false,
+    bool skipEnrichUrl = false,
+  }) {
+    return _run(
+      () => _scheduleMessage(
+        message,
+        channelId,
+        channelType,
+        scheduledAt: scheduledAt,
+        skipPush: skipPush,
+        skipEnrichUrl: skipEnrichUrl,
+      ),
+      failureMessage: 'Failed to schedule the message',
+    );
+  }
+
+  Future<Result<ScheduleMessageResponse>> _scheduleMessage(
     Message message,
     String channelId,
     String channelType, {
@@ -229,7 +280,7 @@ class ScheduledMessageManager {
       skipEnrichUrl: skipEnrichUrl,
     );
 
-    return scheduling.response;
+    return scheduling.map((it) => it.response);
   }
 
   /// {@template scheduledMessages.update}
@@ -242,27 +293,34 @@ class ScheduledMessageManager {
   ///
   /// If an upload or the save fails, the edit stays listed as failed.
   ///
-  /// Throws a [StreamChatException] if the request fails, such as with
+  /// Returns a failure if the request fails, such as with
   /// [ScheduledMessageErrorReason.scheduledAtTooSoon] for a time that isn't in
-  /// the future.
+  /// the future, or if an attachment fails to upload or its upload is stopped.
+  /// The failure is a [ScheduledMessageRefusedError] if the edit can't be
+  /// scheduled, or once sending the message failed.
   ///
-  /// Throws a [ScheduledMessageRefusedError] if the edit can't be scheduled, or
-  /// once sending the message failed.
-  ///
-  /// Throws a [StreamChatException] if an attachment fails to upload or its
-  /// upload is stopped, and an [ArgumentError] if [id] isn't listed and an
-  /// attachment of [message] isn't uploaded.
-  ///
-  /// Throws a [StateError] while it is still being scheduled or its
-  /// attachments upload.
+  /// Throws an [ArgumentError] if [id] isn't listed and an attachment of
+  /// [message] isn't uploaded, and a [StateError] while it is still being
+  /// scheduled or its attachments upload.
   /// {@endtemplate}
-  Future<UpdateScheduledMessageResponse> updateMessage(
+  Future<Result<UpdateScheduledMessageResponse>> updateMessage(
+    String id,
+    Message message, {
+    DateTime? scheduledAt,
+  }) {
+    return _run(
+      () => _updateMessage(id, message, scheduledAt: scheduledAt),
+      failureMessage: 'Failed to update the scheduled message',
+    );
+  }
+
+  Future<Result<UpdateScheduledMessageResponse>> _updateMessage(
     String id,
     Message message, {
     DateTime? scheduledAt,
   }) async {
-    Future<UpdateScheduledMessageResponse> request(Message message) {
-      return _api.updateScheduledMessage(id, message: message, scheduledAt: scheduledAt);
+    Future<Result<UpdateScheduledMessageResponse>> request(Message message) {
+      return _repository.updateScheduledMessage(id, message: message, scheduledAt: scheduledAt);
     }
 
     final scheduledMessage = _listed(id);
@@ -275,22 +333,27 @@ class ScheduledMessageManager {
       return _updateUnlisted(() => request(message));
     }
 
-    _refuseChange(scheduledMessage);
+    if (_changeRefusal(scheduledMessage) case final refusal?) return Result.failure(refusal);
     _refuseWhileUploading(scheduledMessage);
 
     if (scheduledMessage.isSchedulingFailed) {
-      _refuseTimePassed(scheduledAt ?? scheduledMessage.scheduledAt);
-      final (:scheduled, :sent) = await _scheduleAgain(scheduledMessage, message: message, scheduledAt: scheduledAt);
-      if (scheduled.status == .sent || _listed(id) == null) {
-        return UpdateScheduledMessageResponse()..scheduledMessage = scheduled;
-      }
+      final time = scheduledAt ?? scheduledMessage.scheduledAt;
+      if (_timePassedRefusal(time) case final refusal?) return Result.failure(refusal);
 
-      // Its attachments were uploaded to schedule it.
-      final edited = scheduled.copyWith(message: sent, scheduledAt: scheduledAt);
-      return _saveChange(scheduled, edited, request);
+      final again = await _scheduleAgain(scheduledMessage, message: message, scheduledAt: scheduledAt);
+      return again.flatMapAsync((it) async {
+        final (:scheduled, :sent) = it;
+        if (scheduled.status == .sent || _listed(id) == null) {
+          return Result.success(UpdateScheduledMessageResponse(duration: '0ms', scheduledMessage: scheduled));
+        }
+
+        // Its attachments were uploaded to schedule it.
+        final edited = scheduled.copyWith(message: sent, scheduledAt: scheduledAt);
+        return _saveChange(scheduled, edited, request);
+      });
     }
 
-    _refuseUnschedulable(scheduledMessage.cid, message);
+    if (_unschedulableRefusal(scheduledMessage.cid, message) case final refusal?) return Result.failure(refusal);
 
     final edited = scheduledMessage.copyWith(message: message, scheduledAt: scheduledAt);
     return _saveChange(scheduledMessage, edited, request);
@@ -303,44 +366,59 @@ class ScheduledMessageManager {
   /// [ScheduledMessageUpdatingFailed] if saving the move fails. An edit that
   /// failed to save is saved with it.
   ///
-  /// Throws a [StreamChatException] if the request fails, such as with
+  /// Returns a failure if the request fails, such as with
   /// [ScheduledMessageErrorReason.scheduledAtTooSoon] for a time that isn't in
-  /// the future.
+  /// the future. The failure is a [ScheduledMessageRefusedError] if it can't be
+  /// scheduled, or once sending it failed.
   ///
-  /// Throws a [ScheduledMessageRefusedError] if it can't be scheduled, or once
-  /// sending it failed, and a [StateError] while it is still being scheduled or
-  /// its attachments upload.
+  /// Throws a [StateError] while it is still being scheduled or its
+  /// attachments upload.
   /// {@endtemplate}
-  Future<UpdateScheduledMessageResponse> rescheduleMessage(
+  Future<Result<UpdateScheduledMessageResponse>> rescheduleMessage(
+    String id, {
+    required DateTime scheduledAt,
+  }) {
+    return _run(
+      () => _rescheduleMessage(id, scheduledAt: scheduledAt),
+      failureMessage: 'Failed to reschedule the scheduled message',
+    );
+  }
+
+  Future<Result<UpdateScheduledMessageResponse>> _rescheduleMessage(
     String id, {
     required DateTime scheduledAt,
   }) async {
-    Future<UpdateScheduledMessageResponse> request() {
-      return _api.updateScheduledMessage(id, scheduledAt: scheduledAt);
+    Future<Result<UpdateScheduledMessageResponse>> request() {
+      return _repository.updateScheduledMessage(id, scheduledAt: scheduledAt);
     }
 
     final scheduledMessage = _listed(id);
     if (scheduledMessage == null) return _updateUnlisted(request);
-    _refuseChange(scheduledMessage);
+    if (_changeRefusal(scheduledMessage) case final refusal?) return Result.failure(refusal);
     _refuseWhileUploading(scheduledMessage);
 
     if (scheduledMessage.isSchedulingFailed) {
-      _refuseTimePassed(scheduledAt);
-      final (:scheduled, sent: _) = await _scheduleAgain(scheduledMessage, scheduledAt: scheduledAt);
-      if (scheduled.status == .sent || _listed(id) == null) {
-        return UpdateScheduledMessageResponse()..scheduledMessage = scheduled;
-      }
+      if (_timePassedRefusal(scheduledAt) case final refusal?) return Result.failure(refusal);
 
-      return _saveChange(scheduled, scheduled.copyWith(scheduledAt: scheduledAt), (_) => request());
+      final again = await _scheduleAgain(scheduledMessage, scheduledAt: scheduledAt);
+      return again.flatMapAsync((it) async {
+        final scheduled = it.scheduled;
+        if (scheduled.status == .sent || _listed(id) == null) {
+          return Result.success(UpdateScheduledMessageResponse(duration: '0ms', scheduledMessage: scheduled));
+        }
+
+        return _saveChange(scheduled, scheduled.copyWith(scheduledAt: scheduledAt), (_) => request());
+      });
     }
 
     if (scheduledMessage.isUpdatingFailed) {
-      return updateMessage(id, scheduledMessage.message, scheduledAt: scheduledAt);
+      return _updateMessage(id, scheduledMessage.message, scheduledAt: scheduledAt);
     }
 
     final isMoved = !scheduledAt.isAtSameMomentAs(scheduledMessage.scheduledAt);
     if (isMoved) {
-      _refuseUnschedulable(scheduledMessage.cid, scheduledMessage.message);
+      final refusal = _unschedulableRefusal(scheduledMessage.cid, scheduledMessage.message);
+      if (refusal != null) return Result.failure(refusal);
     }
 
     final moved = scheduledMessage.copyWith(scheduledAt: scheduledAt);
@@ -356,25 +434,34 @@ class ScheduledMessageManager {
   /// scheduled first. An [EventType.scheduledMessageSent] event follows once
   /// it has been sent.
   ///
-  /// Throws a [StreamChatException] if the request fails, a
+  /// Returns a failure if the request fails. The failure is a
   /// [ScheduledMessageRefusedError] if it quotes a deleted message or sending
-  /// it already failed, and a [StateError] while it is still being scheduled or
-  /// its attachments upload.
+  /// it already failed.
+  ///
+  /// Throws a [StateError] while it is still being scheduled or its
+  /// attachments upload.
   /// {@endtemplate}
-  Future<SendScheduledMessageNowResponse> sendMessageNow(String id) async {
+  Future<Result<SendScheduledMessageNowResponse>> sendMessageNow(String id) {
+    return _run(() => _sendMessageNow(id), failureMessage: 'Failed to send the scheduled message now');
+  }
+
+  Future<Result<SendScheduledMessageNowResponse>> _sendMessageNow(String id) async {
     final scheduledMessage = _listed(id);
-    if (scheduledMessage == null) return _api.sendScheduledMessageNow(id);
-    _refuseChange(scheduledMessage);
+    if (scheduledMessage == null) return _repository.sendScheduledMessageNow(id);
+    if (_changeRefusal(scheduledMessage) case final refusal?) return Result.failure(refusal);
     _refuseWhileUploading(scheduledMessage);
 
     if (!scheduledMessage.isSchedulingFailed) return _sendNow(scheduledMessage);
 
-    final (:scheduled, sent: _) = await _scheduleAgain(scheduledMessage);
-    if (scheduled.status == .sent || _listed(id) == null) {
-      return SendScheduledMessageNowResponse()..scheduledMessage = scheduled;
-    }
+    final again = await _scheduleAgain(scheduledMessage);
+    return again.flatMapAsync((it) async {
+      final scheduled = it.scheduled;
+      if (scheduled.status == .sent || _listed(id) == null) {
+        return Result.success(SendScheduledMessageNowResponse(duration: '0ms', scheduledMessage: scheduled));
+      }
 
-    return _sendNow(scheduled);
+      return _sendNow(scheduled);
+    });
   }
 
   /// {@template scheduledMessages.delete}
@@ -388,12 +475,16 @@ class ScheduledMessageManager {
   ///
   /// Its attachment uploads are canceled.
   ///
-  /// Throws a [StreamChatException] if the request fails, including when it
-  /// no longer exists or was already sent.
+  /// Returns a failure if the request fails, including when it no longer
+  /// exists or was already sent.
   /// {@endtemplate}
-  Future<DeleteScheduledMessageResponse> deleteMessage(String id) async {
+  Future<Result<DeleteScheduledMessageResponse>> deleteMessage(String id) {
+    return _run(() => _deleteMessage(id), failureMessage: 'Failed to delete the scheduled message');
+  }
+
+  Future<Result<DeleteScheduledMessageResponse>> _deleteMessage(String id) async {
     final scheduledMessage = _listed(id);
-    if (scheduledMessage == null) return _api.deleteScheduledMessage(id);
+    if (scheduledMessage == null) return _repository.deleteScheduledMessage(id);
 
     final generation = _generation;
     final canceled = scheduledMessage.asCanceled();
@@ -403,7 +494,7 @@ class ScheduledMessageManager {
     // One being scheduled is deleted once scheduling it ends, and one whose
     // scheduling failed only leaves the list.
     if (scheduledMessage.isNotScheduledYet) {
-      return DeleteScheduledMessageResponse()..scheduledMessage = canceled;
+      return Result.success(DeleteScheduledMessageResponse(duration: '0ms', scheduledMessage: canceled));
     }
 
     // An edit stopped mid-upload is relisted as failed, to resend or delete.
@@ -421,7 +512,7 @@ class ScheduledMessageManager {
     return _request(
       scheduledMessage,
       generation,
-      () => _api.deleteScheduledMessage(id),
+      () => _repository.deleteScheduledMessage(id),
       relistOnFailure: relisted,
       relistIfUnlisted: true,
     );
@@ -431,44 +522,48 @@ class ScheduledMessageManager {
   /// Makes the failed request of the scheduled message [id] again.
   ///
   /// Schedules one whose scheduling failed, or saves the edit of one whose edit
-  /// failed. Resolves to the scheduled message, or null when its time had
-  /// passed and it was sent right away. One that is refused stays listed as
-  /// failed.
+  /// failed. Succeeds with the scheduled message, or with null when its time
+  /// had passed and it was sent right away. One that is refused stays listed
+  /// as failed.
   ///
   /// Its attachments that failed to upload are uploaded again.
   ///
-  /// Throws a [StreamChatException] if the request fails or an attachment
-  /// fails to upload again, a [ScheduledMessageRefusedError] if it is refused,
-  /// and a [StateError] if [id] isn't listed with a failure that can be
+  /// Returns a failure if the request fails or an attachment fails to upload
+  /// again. The failure is a [ScheduledMessageRefusedError] if it is refused.
+  ///
+  /// Throws a [StateError] if [id] isn't listed with a failure that can be
   /// resent, or no user is connected.
   /// {@endtemplate}
-  Future<ScheduledMessage?> resendMessage(String id) async {
+  Future<Result<ScheduledMessage?>> resendMessage(String id) {
+    return _run(() => _resendMessage(id), failureMessage: 'Failed to resend the scheduled message');
+  }
+
+  Future<Result<ScheduledMessage?>> _resendMessage(String id) async {
     final scheduledMessage = _listed(id);
     if (scheduledMessage == null) throw StateError('No scheduled message $id to resend.');
 
     if (scheduledMessage.isUpdatingFailed) {
-      final response = await updateMessage(
+      final result = await _updateMessage(
         id,
         scheduledMessage.message,
         scheduledAt: scheduledMessage.scheduledAt,
       );
 
-      return response.scheduledMessage;
+      return result.map((it) => it.scheduledMessage);
     }
 
     if (!scheduledMessage.isSchedulingFailed) {
       throw StateError('Only a scheduled message whose request failed can be resent.');
     }
 
-    final (:scheduled, sent: _) = await _scheduleAgain(scheduledMessage);
-    return scheduled.status == .sent ? null : scheduled;
+    final again = await _scheduleAgain(scheduledMessage);
+    return again.map((it) => it.scheduled.status == .sent ? null : it.scheduled);
   }
 
   // Schedules [message] at [scheduledAt], which can have passed: it is then
   // sent right away. If it is refused, [restoreOnRefusal] is listed in its
-  // place, if given. Resolves to the response and the message sent, with its
-  // attachments uploaded.
-  Future<({ScheduleMessageResponse response, Message sent})> _schedule(
+  // place, if given.
+  Future<Result<_Scheduling>> _schedule(
     Message message,
     String channelId,
     String channelType, {
@@ -481,7 +576,7 @@ class ScheduledMessageManager {
     if (user == null) throw StateError('Connect a user before scheduling messages.');
 
     final cid = '$channelType:$channelId';
-    _refuseUnschedulable(cid, message);
+    if (_unschedulableRefusal(cid, message) case final refusal?) return Result.failure(refusal);
 
     final generation = _generation;
 
@@ -507,75 +602,113 @@ class ScheduledMessageManager {
     }
 
     if (local.message.hasPendingAttachments) {
-      final result = await _uploadAttachments(local, generation);
-      local = local.copyWith(message: result.message);
+      final upload = await _uploadAttachments(local, generation);
+      switch (upload) {
+        case final Failure failure:
+          return failure;
+        case Success(data: final result):
+          local = local.copyWith(message: result.message);
 
-      if (result is MessageAttachmentsUploadFailed) {
-        final failed = local.copyWith(
-          status: .failed,
-          failure: const ScheduledMessageFailure.schedulingFailed(),
-          localUpdatedAt: clock.now(),
-        );
+          if (result is MessageAttachmentsUploadFailed) {
+            final failed = local.copyWith(
+              status: .failed,
+              failure: const ScheduledMessageFailure.schedulingFailed(),
+              localUpdatedAt: clock.now(),
+            );
 
-        _upsert(failed, generation);
-        throw const StreamClientException(message: 'Failed to upload one or more attachments');
+            _upsert(failed, generation);
+            return const Result.failure(StreamClientException(message: 'Failed to upload one or more attachments'));
+          }
       }
     }
 
-    try {
-      final response = await _api.scheduleMessage(
-        channelId,
-        channelType,
-        local.message,
-        scheduledAt,
-        skipPush: skipPush,
-        skipEnrichUrl: skipEnrichUrl,
-      );
+    final result = await _repository.scheduleMessage(
+      channelId,
+      channelType,
+      local.message,
+      scheduledAt,
+      skipPush: skipPush,
+      skipEnrichUrl: skipEnrichUrl,
+    );
 
-      final created = response.scheduledMessage;
-      if (created == null) {
-        // Its time had passed, but sending it right away was refused, for
-        // example in a frozen channel.
-        if (response.message.type == MessageType.error) {
-          throw ScheduledMessageRefusedError(
-            .scheduledMessageSendRefused,
-            response.message.text ?? 'Sending the message right away was refused',
-          );
+    final Object error;
+    final StackTrace? stackTrace;
+    switch (result) {
+      case Success(data: final response):
+        if (response.scheduledMessage case final created?) {
+          await _upsertUnlessDeleted(created, generation, wasDeletedMeanwhile: wasDeletedMeanwhile());
+          return Result.success((response: response, sent: local.message));
         }
 
         // Its time had passed, so it was sent right away.
-        _remove(local.id, generation);
-        return (response: response, sent: local.message);
-      }
+        if (response.message.type != MessageType.error) {
+          _remove(local.id, generation);
+          return Result.success((response: response, sent: local.message));
+        }
 
-      await _upsertUnlessDeleted(created, generation, wasDeletedMeanwhile: wasDeletedMeanwhile());
-      return (response: response, sent: local.message);
-    } on StreamChatException catch (error) {
-      // Sent or deleted: on a retry, the first attempt went through, scheduled
-      // or sent right away.
-      if (error.isGone || error.isMessageAlreadyExistsError) {
-        _remove(local.id, generation);
-        rethrow;
-      }
-
-      if (!error.isRetriable) {
-        _undoRefused(local, restoreOnRefusal, generation, wasDeletedMeanwhile: wasDeletedMeanwhile());
-        rethrow;
-      }
-
-      final failed = local.copyWith(
-        status: .failed,
-        failure: const ScheduledMessageFailure.schedulingFailed(),
-        localUpdatedAt: clock.now(),
-      );
-
-      // It may have been stored all the same.
-      await _upsertUnlessDeleted(failed, generation, wasDeletedMeanwhile: wasDeletedMeanwhile());
-      rethrow;
-    } catch (_) {
-      _undoRefused(local, restoreOnRefusal, generation, wasDeletedMeanwhile: wasDeletedMeanwhile());
-      rethrow;
+        // Its time had passed, but sending it right away was refused, for
+        // example in a frozen channel.
+        error = ScheduledMessageRefusedError(
+          .scheduledMessageSendRefused,
+          response.message.text ?? 'Sending the message right away was refused',
+        );
+        stackTrace = null;
+      case Failure(error: final failure, stackTrace: final failureStackTrace):
+        error = failure;
+        stackTrace = failureStackTrace;
     }
+
+    return _failScheduling(
+      local,
+      error,
+      stackTrace,
+      generation,
+      restoreOnRefusal: restoreOnRefusal,
+      wasDeletedMeanwhile: wasDeletedMeanwhile,
+    );
+  }
+
+  // Lists [local], whose scheduling failed with [error], as the error calls
+  // for, and returns the failure.
+  //
+  // One sent or deleted, as found on a retry whose first attempt went through,
+  // stops being listed. One that can't be retried is taken out of the list,
+  // or [restoreOnRefusal] is listed in its place. Any other is listed as
+  // failed, to retry.
+  Future<Result<T>> _failScheduling<T>(
+    ScheduledMessage local,
+    Object error,
+    StackTrace? stackTrace,
+    int generation, {
+    required ScheduledMessage? restoreOnRefusal,
+    required bool Function() wasDeletedMeanwhile,
+  }) async {
+    final failure = Result<T>.failure(error, stackTrace);
+
+    if (error is! StreamChatException) {
+      _undoRefused(local, restoreOnRefusal, generation, wasDeletedMeanwhile: wasDeletedMeanwhile());
+      return failure;
+    }
+
+    if (error.isGone || error.isMessageAlreadyExistsError) {
+      _remove(local.id, generation);
+      return failure;
+    }
+
+    if (!error.isRetriable) {
+      _undoRefused(local, restoreOnRefusal, generation, wasDeletedMeanwhile: wasDeletedMeanwhile());
+      return failure;
+    }
+
+    final failed = local.copyWith(
+      status: .failed,
+      failure: const ScheduledMessageFailure.schedulingFailed(),
+      localUpdatedAt: clock.now(),
+    );
+
+    // It may have been stored all the same.
+    await _upsertUnlessDeleted(failed, generation, wasDeletedMeanwhile: wasDeletedMeanwhile());
+    return failure;
   }
 
   // Takes [local], refused, out of the list, or lists [restored] in its place,
@@ -608,32 +741,30 @@ class ScheduledMessageManager {
   // and returns whether it is gone, including when it was already sent or
   // deleted.
   Future<bool> _deleteOnServer(String id) async {
-    try {
-      await _api.deleteScheduledMessage(id);
-      return true;
-    } on StreamChatException catch (error, stackTrace) {
-      if (!error.isGone) {
-        _logger.w(() => 'Failed to delete the scheduled message $id', error: error, stackTrace: stackTrace);
-      }
-      return error.isGone;
-    } catch (error, stackTrace) {
-      _logger.w(() => 'Failed to delete the scheduled message $id', error: error, stackTrace: stackTrace);
-      return false;
+    final result = await _repository.deleteScheduledMessage(id);
+    switch (result) {
+      case Success():
+        return true;
+      case Failure(:final error, :final stackTrace):
+        final isGone = error is StreamChatException && error.isGone;
+        if (!isGone) {
+          _logger.w(() => 'Failed to delete the scheduled message $id', error: error, stackTrace: stackTrace);
+        }
+        return isGone;
     }
   }
 
   // Schedules [scheduledMessage], whose scheduling failed, again with its ID,
-  // with [message] and at [scheduledAt], if given. Returns the scheduled copy,
-  // which can be the one an earlier attempt stored, without the change; or it
-  // marked sent when its time had passed and it was sent right away. Also
-  // returns the message sent, with its attachments uploaded.
-  Future<({ScheduledMessage scheduled, Message sent})> _scheduleAgain(
+  // with [message] and at [scheduledAt], if given. Succeeds with the scheduled
+  // copy, which can be the one an earlier attempt stored, without the change;
+  // or it marked sent when its time had passed and it was sent right away.
+  Future<Result<_ScheduledAgain>> _scheduleAgain(
     ScheduledMessage scheduledMessage, {
     Message? message,
     DateTime? scheduledAt,
   }) async {
     final [channelType, channelId] = scheduledMessage.cid.split(':');
-    final (:response, :sent) = await _schedule(
+    final scheduling = await _schedule(
       (message ?? scheduledMessage.message).copyWith(id: scheduledMessage.id),
       channelId,
       channelType,
@@ -641,18 +772,19 @@ class ScheduledMessageManager {
       restoreOnRefusal: scheduledMessage,
     );
 
-    final scheduled = response.scheduledMessage ?? scheduledMessage.asSent();
-    return (scheduled: scheduled, sent: sent);
+    return scheduling.map(
+      (it) => (scheduled: it.response.scheduledMessage ?? scheduledMessage.asSent(), sent: it.sent),
+    );
   }
 
   // Lists [edited] as being saved while its attachments upload and [request]
   // saves it over [scheduledMessage], then the saved copy. If an upload or the
   // request fails, [edited] stays listed as failed, unless the message is
   // being sent or is gone.
-  Future<UpdateScheduledMessageResponse> _saveChange(
+  Future<Result<UpdateScheduledMessageResponse>> _saveChange(
     ScheduledMessage scheduledMessage,
     ScheduledMessage edited,
-    Future<UpdateScheduledMessageResponse> Function(Message message) request,
+    Future<Result<UpdateScheduledMessageResponse>> Function(Message message) request,
   ) async {
     final generation = _generation;
     final preparing = edited.asPreparing();
@@ -660,23 +792,28 @@ class ScheduledMessageManager {
     _upsert(saving, generation);
 
     if (saving.message.hasPendingAttachments) {
-      final result = await _uploadAttachments(saving, generation);
-      saving = saving.copyWith(message: result.message);
+      final upload = await _uploadAttachments(saving, generation);
+      switch (upload) {
+        case final Failure failure:
+          return failure;
+        case Success(data: final result):
+          saving = saving.copyWith(message: result.message);
 
-      if (result is MessageAttachmentsUploadFailed) {
-        final failed = saving.copyWith(
-          status: .failed,
-          failure: const ScheduledMessageFailure.updatingFailed(isRetriable: true),
-          localUpdatedAt: clock.now(),
-        );
+          if (result is MessageAttachmentsUploadFailed) {
+            final failed = saving.copyWith(
+              status: .failed,
+              failure: const ScheduledMessageFailure.updatingFailed(isRetriable: true),
+              localUpdatedAt: clock.now(),
+            );
 
-        if (_listed(failed.id) != null) _upsert(failed, generation);
-        throw const StreamClientException(message: 'Failed to upload one or more attachments');
+            if (_listed(failed.id) != null) _upsert(failed, generation);
+            return const Result.failure(StreamClientException(message: 'Failed to upload one or more attachments'));
+          }
       }
     }
 
     final edit = saving;
-    final response = await _request(
+    final result = await _request(
       scheduledMessage,
       generation,
       () => request(edit.message),
@@ -686,34 +823,33 @@ class ScheduledMessageManager {
       ),
     );
 
-    _upsertAnswer(scheduledMessage, response.scheduledMessage, generation);
-    return response;
+    return result.onSuccess((response) => _upsertAnswer(scheduledMessage, response.scheduledMessage, generation));
   }
 
   // Sends [scheduledMessage], which is scheduled, right away.
-  Future<SendScheduledMessageNowResponse> _sendNow(ScheduledMessage scheduledMessage) async {
-    _refuseDeletedQuote(scheduledMessage.cid, scheduledMessage.message);
+  Future<Result<SendScheduledMessageNowResponse>> _sendNow(ScheduledMessage scheduledMessage) async {
+    final refusal = _deletedQuoteRefusal(scheduledMessage.cid, scheduledMessage.message);
+    if (refusal != null) return Result.failure(refusal);
 
     final generation = _generation;
     _upsert(scheduledMessage.asPreparing(), generation);
 
-    final response = await _request(
+    final result = await _request(
       scheduledMessage,
       generation,
-      () => _api.sendScheduledMessageNow(scheduledMessage.id),
+      () => _repository.sendScheduledMessageNow(scheduledMessage.id),
       relistOnFailure: (_) => scheduledMessage.asLocallyNewer(),
     );
 
-    _upsertAnswer(scheduledMessage, response.scheduledMessage, generation);
-    return response;
+    return result.onSuccess((response) => _upsertAnswer(scheduledMessage, response.scheduledMessage, generation));
   }
 
   // Uploads the attachments of [scheduledMessage] not uploaded yet, with
-  // their progress on it, and resolves to how the upload ended.
+  // their progress on it, and succeeds with how the upload ended.
   //
-  // Throws a [StreamChatException] if [_cancelUploads] stops them, even once they
-  // have finished.
-  Future<MessageAttachmentsUploadResult> _uploadAttachments(
+  // Fails with a canceled [StreamNetworkException] if [_cancelUploads] stops
+  // them, even once they have finished.
+  Future<Result<MessageAttachmentsUploadResult>> _uploadAttachments(
     ScheduledMessage scheduledMessage,
     int generation,
   ) async {
@@ -735,15 +871,17 @@ class ScheduledMessageManager {
 
     // Deleted, replaced or cleared while it waited.
     if (!identical(_uploads[id], upload)) {
-      throw const StreamNetworkException(message: 'The attachment uploads were canceled', isCancelled: true);
+      return const Result.failure(
+        StreamNetworkException(message: 'The attachment uploads were canceled', isCancelled: true),
+      );
     }
     _uploads.remove(id);
 
-    return result;
+    return Result.success(result);
   }
 
   // Cancels the attachment uploads of the scheduled message [id], so what
-  // waits for them throws.
+  // waits for them fails.
   //
   // Returns whether it was waiting for them.
   bool _cancelUploads(String id) {
@@ -773,95 +911,121 @@ class ScheduledMessageManager {
     });
   }
 
-  // Runs [request] on [scheduledMessage]. If it fails, one found sent or gone
+  // Makes [request] on [scheduledMessage]. If it fails, one found sent or gone
   // stops being listed. Otherwise, if it is still listed or [relistIfUnlisted]
   // is true, it is listed as [relistOnFailure] returns, or as it was when it
   // can no longer be changed.
-  Future<T> _request<T>(
+  Future<Result<T>> _request<T>(
     ScheduledMessage scheduledMessage,
     int generation,
-    Future<T> Function() request, {
+    Future<Result<T>> Function() request, {
     required ScheduledMessage Function(Object error) relistOnFailure,
     bool relistIfUnlisted = false,
   }) async {
-    try {
-      return await request();
-    } catch (error) {
-      final networkError = error is StreamChatException ? error : null;
-      if (networkError != null && networkError.isGone) {
-        _remove(scheduledMessage.id, generation);
-        rethrow;
-      }
+    final result = await request();
+    if (result case Failure(:final error)) {
+      _relistAfterFailure(
+        scheduledMessage,
+        error,
+        generation,
+        relistOnFailure: relistOnFailure,
+        relistIfUnlisted: relistIfUnlisted,
+      );
+    }
 
-      final isListed = _listed(scheduledMessage.id) != null;
-      if (!isListed && !relistIfUnlisted) rethrow;
+    return result;
+  }
 
-      if (networkError == null || !networkError.isNotEditable) {
-        _upsert(relistOnFailure(error), generation);
-        rethrow;
-      }
+  // Lists [scheduledMessage] after a request on it failed with [error], as
+  // [_request] describes.
+  void _relistAfterFailure(
+    ScheduledMessage scheduledMessage,
+    Object error,
+    int generation, {
+    required ScheduledMessage Function(Object error) relistOnFailure,
+    required bool relistIfUnlisted,
+  }) {
+    final apiError = error is StreamChatException ? error : null;
+    if (apiError != null && apiError.isGone) {
+      _remove(scheduledMessage.id, generation);
+      return;
+    }
 
-      // One taken out of the list may be sent by now.
-      if (isListed) {
-        _upsert(scheduledMessage.asLocallyNewer(), generation);
-      }
-      rethrow;
+    final isListed = _listed(scheduledMessage.id) != null;
+    if (!isListed && !relistIfUnlisted) return;
+
+    if (apiError == null || !apiError.isNotEditable) {
+      _upsert(relistOnFailure(error), generation);
+      return;
+    }
+
+    // One taken out of the list may be sent by now.
+    if (isListed) {
+      _upsert(scheduledMessage.asLocallyNewer(), generation);
     }
   }
 
   // Makes [request] to change a scheduled message that isn't listed, so
   // nothing is listed before it, then lists the copy it answers with.
-  Future<UpdateScheduledMessageResponse> _updateUnlisted(
-    Future<UpdateScheduledMessageResponse> Function() request,
+  Future<Result<UpdateScheduledMessageResponse>> _updateUnlisted(
+    Future<Result<UpdateScheduledMessageResponse>> Function() request,
   ) async {
     final generation = _generation;
-    final response = await request();
-    _upsert(response.scheduledMessage, generation);
-    return response;
+    final result = await request();
+    return result.onSuccess((response) => _upsert(response.scheduledMessage, generation));
   }
 
-  // Refuses a change to [scheduledMessage] while it is first scheduled, which
-  // ends by listing the answer, or once sending it failed, as it can then
-  // only be deleted.
-  static void _refuseChange(ScheduledMessage scheduledMessage) {
+  // Why a change to [scheduledMessage] is refused, if it is: once sending it
+  // failed, it can only be deleted.
+  //
+  // Throws a [StateError] while it is first scheduled, which ends by listing
+  // the answer.
+  static ScheduledMessageRefusedError? _changeRefusal(ScheduledMessage scheduledMessage) {
     if (scheduledMessage.isBeingScheduled) {
       throw StateError('The scheduled message ${scheduledMessage.id} is still being scheduled.');
     }
 
     if (scheduledMessage.failure is ScheduledMessageSendingFailed) {
-      throw const ScheduledMessageRefusedError(
+      return const ScheduledMessageRefusedError(
         .scheduledMessageNotEditable,
         "A message that couldn't be sent can't be changed",
       );
     }
+
+    return null;
   }
 
-  // Refuses to schedule a failed message again at [scheduledAt] once it has
-  // passed, which would send it right away.
-  static void _refuseTimePassed(DateTime scheduledAt) {
-    if (scheduledAt.isAfter(clock.now())) return;
+  // Why scheduling a failed message again at [scheduledAt] is refused, if it
+  // is: once the time has passed, it would be sent right away.
+  static ScheduledMessageRefusedError? _timePassedRefusal(DateTime scheduledAt) {
+    if (scheduledAt.isAfter(clock.now())) return null;
 
-    throw const ScheduledMessageRefusedError(.scheduledAtTooSoon, 'The time has passed');
+    return const ScheduledMessageRefusedError(.scheduledAtTooSoon, 'The time has passed');
   }
 
-  // Refuses [message] in the channel [cid] when it quotes a deleted message or
-  // is a command.
-  void _refuseUnschedulable(String cid, Message message) {
-    _refuseDeletedQuote(cid, message);
+  // Why scheduling [message] in the channel [cid] is refused, if it is: when
+  // it quotes a deleted message or is a command.
+  ScheduledMessageRefusedError? _unschedulableRefusal(String cid, Message message) {
+    if (_deletedQuoteRefusal(cid, message) case final refusal?) return refusal;
 
     final channel = _client.state.channels[cid];
     if (ScheduledMessageRules.isCommand(message, channel)) {
-      throw const ScheduledMessageRefusedError(.scheduledMessageIsCommand, "Commands can't be scheduled");
+      return const ScheduledMessageRefusedError(.scheduledMessageIsCommand, "Commands can't be scheduled");
     }
+
+    return null;
   }
 
-  // Refuses [message] in the channel [cid] when it quotes a deleted message.
-  // Sending now checks only this, as a deleted quote would fail it once sent.
-  void _refuseDeletedQuote(String cid, Message message) {
+  // Why sending [message] in the channel [cid] is refused, if it is: when it
+  // quotes a deleted message. Sending now checks only this, as a deleted quote
+  // would fail it once sent.
+  ScheduledMessageRefusedError? _deletedQuoteRefusal(String cid, Message message) {
     final channel = _client.state.channels[cid];
     if (ScheduledMessageRules.quotesDeletedMessage(message, channel)) {
-      throw const ScheduledMessageRefusedError(.scheduledMessageQuoteDeleted, "Can't quote a deleted message");
+      return const ScheduledMessageRefusedError(.scheduledMessageQuoteDeleted, "Can't quote a deleted message");
     }
+
+    return null;
   }
 
   // The failure a change that failed with [error] is listed with. One stopped
@@ -896,6 +1060,27 @@ class ScheduledMessageManager {
     final isSameVersion = answered.remoteUpdatedAt == scheduledMessage.remoteUpdatedAt;
     final listed = isSameVersion ? answered.asLocallyNewer() : answered;
     _upsert(listed, generation);
+  }
+
+  // Runs [block]. A failure whose error isn't a [StreamException], or any
+  // exception [block] throws, becomes a [StreamClientException] with
+  // [failureMessage]. An [Error], such as the [StateError] of a misuse, is
+  // thrown on.
+  static Future<Result<T>> _run<T>(
+    Future<Result<T>> Function() block, {
+    required String failureMessage,
+  }) async {
+    try {
+      final result = await block();
+      if (result case Failure(:final error, :final stackTrace) when error is! StreamException) {
+        return Result.failure(StreamClientException(message: failureMessage, cause: error), stackTrace);
+      }
+
+      return result;
+    } catch (error, stackTrace) {
+      if (error is Error) rethrow;
+      return Result.failure(StreamClientException(message: failureMessage, cause: error), stackTrace);
+    }
   }
 
   // Whether the user is the one who was connected at [generation].

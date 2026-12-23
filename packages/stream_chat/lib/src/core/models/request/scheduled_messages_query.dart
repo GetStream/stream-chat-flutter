@@ -1,8 +1,11 @@
-import 'package:equatable/equatable.dart';
-import 'package:meta/meta.dart';
+/// @docImport '../response/query_scheduled_messages_response.dart';
+library;
 
-import '../../core/api/responses.dart';
-import '../../core/models/scheduled_message.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../scheduled_message.dart';
+
+part 'scheduled_messages_query.freezed.dart';
 
 /// A query for a page of the current user's scheduled messages.
 ///
@@ -10,19 +13,19 @@ import '../../core/models/scheduled_message.dart';
 /// each by [ScheduledMessage.scheduledAt].
 ///
 /// ```dart
-/// final query = ScheduledMessagesQuery(
+/// const query = ScheduledMessagesQuery(
 ///   cid: 'messaging:general',
 ///   statuses: [ScheduledMessageStatus.failed],
 ///   limit: 25,
 /// );
 ///
 /// final page = await client.queryScheduledMessages(query: query);
-/// final nextPage = await client.queryScheduledMessages(
-///   query: query.copyWith(next: page.next),
-/// );
+/// if (page case Success(data: QueryScheduledMessagesResponse(:final next?))) {
+///   await client.queryScheduledMessages(query: query.copyWith(next: next));
+/// }
 /// ```
-@immutable
-final class ScheduledMessagesQuery extends Equatable {
+@freezed
+class ScheduledMessagesQuery with _$ScheduledMessagesQuery {
   /// Creates a query for a page of the current user's scheduled messages.
   const ScheduledMessagesQuery({
     this.cid,
@@ -47,22 +50,4 @@ final class ScheduledMessagesQuery extends Equatable {
   ///
   /// Taken from [QueryScheduledMessagesResponse.next] of the previous page.
   final String? next;
-
-  /// Returns a copy with the given fields replaced.
-  ScheduledMessagesQuery copyWith({
-    String? cid,
-    List<ScheduledMessageStatus>? statuses,
-    int? limit,
-    String? next,
-  }) {
-    return ScheduledMessagesQuery(
-      cid: cid ?? this.cid,
-      statuses: statuses ?? this.statuses,
-      limit: limit ?? this.limit,
-      next: next ?? this.next,
-    );
-  }
-
-  @override
-  List<Object?> get props => [cid, statuses, limit, next];
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_chat/open_api/api.dart' as api;
 import 'package:stream_chat/stream_chat.dart';
 import 'package:stream_core/stream_core.dart' show runSafely;
 import 'package:test/test.dart';
@@ -19,7 +20,7 @@ void main() {
   const imageUrl = 'https://example.com/image.png';
   final uploadError = apiException(code: StreamErrorCode.internalError, statusCode: 500);
 
-  Future<ScheduleMessageResponse> schedule(Message message) {
+  Future<Result<ScheduleMessageResponse>> schedule(Message message) {
     return _schedule(harness, message, now: now, scheduledAt: scheduledAt);
   }
 
@@ -64,14 +65,14 @@ void main() {
 
     await schedule(_withImage());
 
-    final sent = _verifyScheduled(harness).captured.single as Message;
-    expect(sent.attachments.single.imageUrl, imageUrl);
+    final sent = (_verifyScheduled(harness).captured.single as api.SendMessageRequest).message;
+    expect(sent.attachments!.single.imageUrl, imageUrl);
   });
 
   test('scheduleMessage throws when an attachment fails to upload', () async {
     _stubImageUpload(harness, (_) async => throw uploadError);
 
-    await expectLater(schedule(_withImage()), throwsA(isA<StreamChatException>()));
+    await expectLater(schedule(_withImage()), completesWithFailure(isA<StreamChatException>()));
   });
 
   test('scheduleMessage leaves one whose attachment failed to upload listed as failed', () async {
@@ -126,8 +127,8 @@ void main() {
 
     await harness.client.resendScheduledMessage(harness.client.state.scheduledMessages.single.id);
 
-    final sent = _verifyScheduled(harness).captured.single as Message;
-    expect(sent.attachments.single.imageUrl, imageUrl);
+    final sent = (_verifyScheduled(harness).captured.single as api.SendMessageRequest).message;
+    expect(sent.attachments!.single.imageUrl, imageUrl);
   });
 
   test('resendScheduledMessage does not upload an attachment that was uploaded', () async {
@@ -166,7 +167,7 @@ void main() {
 
   test('deleteScheduledMessage makes the scheduleMessage of one still uploading throw', () async {
     _stubImageUpload(harness, _uploadUntilCanceled);
-    final scheduling = expectLater(schedule(_withImage()), throwsA(isA<StreamChatException>()));
+    final scheduling = expectLater(schedule(_withImage()), completesWithFailure(isA<StreamChatException>()));
     await settle();
 
     await harness.client.deleteScheduledMessage(harness.client.state.scheduledMessages.single.id);
@@ -194,7 +195,7 @@ void main() {
     await harness.client.deleteScheduledMessage(harness.client.state.scheduledMessages.single.id);
     await scheduling;
 
-    verifyNever(() => harness.api.scheduledMessages.deleteScheduledMessage(any()));
+    verifyNever(() => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')));
   });
 
   test('deleteScheduledMessage does not schedule one still uploading', () async {
@@ -215,14 +216,14 @@ void main() {
 
     await harness.client.deleteScheduledMessage(harness.client.state.scheduledMessages.single.id);
 
-    verifyNever(() => harness.api.scheduledMessages.deleteScheduledMessage(any()));
+    verifyNever(() => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')));
   });
 
   test('deleteScheduledMessage removes one whose attachment failed to upload', () async {
     _stubImageUpload(harness, (_) async => throw uploadError);
     when(
-      () => harness.api.scheduledMessages.deleteScheduledMessage(any()),
-    ).thenAnswer((_) async => throw missingError);
+      () => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')),
+    ).thenAnswer((_) async => Result.failure(missingError));
     await _ignoringFailure(schedule(_withImage()));
     await settle();
 
@@ -240,8 +241,8 @@ void main() {
 
     await harness.client.updateScheduledMessage(scheduledMessage.id, _withImage(id: 'a'));
 
-    final sent = _verifyUpdated(harness).captured.single as Message;
-    expect(sent.attachments.single.imageUrl, imageUrl);
+    final sent = (_verifyUpdated(harness).captured.single as api.UpdateScheduledMessageRequest).message!;
+    expect(sent.attachments!.single.imageUrl, imageUrl);
   });
 
   test('deleteScheduledMessage makes the updateScheduledMessage still uploading its attachment throw', () async {
@@ -251,7 +252,7 @@ void main() {
     _stubDelete(harness, scheduledMessage);
     final editing = expectLater(
       harness.client.updateScheduledMessage(scheduledMessage.id, _withImage(id: 'a')),
-      throwsA(isA<StreamChatException>()),
+      completesWithFailure(isA<StreamChatException>()),
     );
     await settle();
 
@@ -271,7 +272,7 @@ void main() {
     await harness.client.deleteScheduledMessage(scheduledMessage.id);
     await editing;
 
-    verify(() => harness.api.scheduledMessages.deleteScheduledMessage('a')).called(1);
+    verify(() => harness.defaultApi.deleteScheduledMessage(id: 'a')).called(1);
   });
 
   test('scheduleMessage again for the same message cancels its earlier attachment upload', () async {
@@ -339,8 +340,8 @@ void main() {
     _stubUploadUntilCanceled(harness);
     final error = apiException(code: StreamErrorCode.internalError, statusCode: 500);
     when(
-      () => harness.api.scheduledMessages.deleteScheduledMessage(any()),
-    ).thenAnswer((_) async => throw error);
+      () => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')),
+    ).thenAnswer((_) async => Result.failure(error));
     final editing = _ignoringFailure(harness.client.updateScheduledMessage(scheduledMessage.id, _withImage(id: 'a')));
     await settle();
 
@@ -480,8 +481,8 @@ void main() {
     _stubUploadUntilCanceled(harness);
     final error = apiException(code: StreamErrorCode.internalError, statusCode: 500);
     when(
-      () => harness.api.scheduledMessages.deleteScheduledMessage(any()),
-    ).thenAnswer((_) async => throw error);
+      () => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')),
+    ).thenAnswer((_) async => Result.failure(error));
     final editing = _ignoringFailure(harness.client.updateScheduledMessage(scheduledMessage.id, _withImage(id: 'a')));
     await settle();
 
@@ -507,8 +508,8 @@ void main() {
     final later = scheduledAt.add(const Duration(hours: 1));
     await withClock(Clock.fixed(now), () => harness.client.rescheduleMessage(failed.id, scheduledAt: later));
 
-    final sent = _verifyScheduled(harness).captured.last as Message;
-    expect(sent.attachments.single.imageUrl, imageUrl);
+    final sent = (_verifyScheduled(harness).captured.last as api.SendMessageRequest).message;
+    expect(sent.attachments!.single.imageUrl, imageUrl);
   });
 }
 
@@ -546,7 +547,7 @@ Message _withImages(List<String> ids) {
 
 // Schedules [message] on [harness]'s client in `messaging:general` at
 // [scheduledAt], with the clock fixed at [now].
-Future<ScheduleMessageResponse> _schedule(
+Future<Result<ScheduleMessageResponse>> _schedule(
   ScheduledMessageHarness harness,
   Message message, {
   required DateTime now,
@@ -591,32 +592,21 @@ void _stubImageUpload(
 // Answers every schedule request with the message as scheduled.
 void _stubSchedule(ScheduledMessageHarness harness) {
   when(
-    () => harness.api.scheduledMessages.scheduleMessage(
-      any(),
-      any(),
-      any(),
-      any(),
-      skipPush: any(named: 'skipPush'),
-      skipEnrichUrl: any(named: 'skipEnrichUrl'),
-    ),
+    () => harness.anyScheduleCall(),
   ).thenAnswer((invocation) async {
-    final message = invocation.positionalArguments[2] as Message;
-    return ScheduleMessageResponse()
-      ..message = message
-      ..scheduledMessage = fakeScheduledMessage(message.id);
+    final request = invocation.namedArguments[#sendMessageRequest] as api.SendMessageRequest;
+    final message = Message(id: request.message.id, text: request.message.text);
+    return scheduled(message, fakeScheduledMessage(message.id));
   });
 }
 
 // The schedule requests made, with their messages captured.
 VerificationResult _verifyScheduled(ScheduledMessageHarness harness) {
   return verify(
-    () => harness.api.scheduledMessages.scheduleMessage(
-      any(),
-      any(),
-      captureAny(),
-      any(),
-      skipPush: any(named: 'skipPush'),
-      skipEnrichUrl: any(named: 'skipEnrichUrl'),
+    () => harness.defaultApi.sendMessage(
+      type: any(named: 'type'),
+      id: any(named: 'id'),
+      sendMessageRequest: captureAny(named: 'sendMessageRequest'),
     ),
   );
 }
@@ -624,24 +614,16 @@ VerificationResult _verifyScheduled(ScheduledMessageHarness harness) {
 // Checks that nothing was scheduled.
 void _verifyNeverScheduled(ScheduledMessageHarness harness) {
   verifyNever(
-    () => harness.api.scheduledMessages.scheduleMessage(
-      any(),
-      any(),
-      any(),
-      any(),
-      skipPush: any(named: 'skipPush'),
-      skipEnrichUrl: any(named: 'skipEnrichUrl'),
-    ),
+    () => harness.anyScheduleCall(),
   );
 }
 
 // Answers every update request with [scheduledMessage].
 void _stubUpdate(ScheduledMessageHarness harness, ScheduledMessage scheduledMessage) {
   when(
-    () => harness.api.scheduledMessages.updateScheduledMessage(
-      any(),
-      message: any(named: 'message'),
-      scheduledAt: any(named: 'scheduledAt'),
+    () => harness.defaultApi.updateScheduledMessage(
+      id: any(named: 'id'),
+      updateScheduledMessageRequest: any(named: 'updateScheduledMessageRequest'),
     ),
   ).thenAnswer((_) async => fakeUpdate(scheduledMessage));
 }
@@ -649,10 +631,9 @@ void _stubUpdate(ScheduledMessageHarness harness, ScheduledMessage scheduledMess
 // The update requests made, with their messages captured.
 VerificationResult _verifyUpdated(ScheduledMessageHarness harness) {
   return verify(
-    () => harness.api.scheduledMessages.updateScheduledMessage(
-      any(),
-      message: captureAny(named: 'message'),
-      scheduledAt: any(named: 'scheduledAt'),
+    () => harness.defaultApi.updateScheduledMessage(
+      id: any(named: 'id'),
+      updateScheduledMessageRequest: captureAny(named: 'updateScheduledMessageRequest'),
     ),
   );
 }
@@ -660,10 +641,9 @@ VerificationResult _verifyUpdated(ScheduledMessageHarness harness) {
 // Checks that nothing was updated.
 void _verifyNeverUpdated(ScheduledMessageHarness harness) {
   verifyNever(
-    () => harness.api.scheduledMessages.updateScheduledMessage(
-      any(),
-      message: any(named: 'message'),
-      scheduledAt: any(named: 'scheduledAt'),
+    () => harness.defaultApi.updateScheduledMessage(
+      id: any(named: 'id'),
+      updateScheduledMessageRequest: any(named: 'updateScheduledMessageRequest'),
     ),
   );
 }
@@ -689,6 +669,6 @@ Message _edited(ScheduledMessage scheduledMessage) {
 void _stubDelete(ScheduledMessageHarness harness, ScheduledMessage scheduledMessage) {
   final canceled = fakeScheduledMessage(scheduledMessage.id, status: ScheduledMessageStatus.canceled);
   when(
-    () => harness.api.scheduledMessages.deleteScheduledMessage(any()),
+    () => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')),
   ).thenAnswer((_) async => fakeDelete(canceled));
 }

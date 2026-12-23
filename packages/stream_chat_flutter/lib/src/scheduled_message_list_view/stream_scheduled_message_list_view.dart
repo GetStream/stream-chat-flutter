@@ -191,7 +191,7 @@ class StreamScheduledMessageListView extends StatefulWidget {
 }
 
 class _StreamScheduledMessageListViewState extends State<StreamScheduledMessageListView> {
-  Future<void>? _scheduledMessagesLoad;
+  Future<Result<ScheduledMessageListState>>? _scheduledMessagesLoad;
   Stream<List<ScheduledMessage>>? _scheduledMessagesStream;
 
   @override
@@ -209,7 +209,7 @@ class _StreamScheduledMessageListViewState extends State<StreamScheduledMessageL
     _scheduledMessagesStream = _scopedScheduledMessagesStream();
   }
 
-  Future<void>? _loadScheduledMessagesIfNeeded() {
+  Future<Result<ScheduledMessageListState>>? _loadScheduledMessagesIfNeeded() {
     final client = StreamChat.of(context).client;
     if (client.state.scheduledMessageListState.hasLoadedAll) return null;
 
@@ -217,12 +217,18 @@ class _StreamScheduledMessageListViewState extends State<StreamScheduledMessageL
     return _loadScheduledMessages(client)..ignore();
   }
 
-  // The list stays not fully loaded when this fails, so the next load tries again.
-  Future<void> _loadScheduledMessages(StreamChatClient client) async {
-    try {
-      await client.loadScheduledMessages();
-    } catch (error, stackTrace) {
+  // The list stays not fully loaded when this fails, so the next load tries
+  // again.
+  Future<Result<ScheduledMessageListState>> _loadScheduledMessages(StreamChatClient client) async {
+    void log(Object error, StackTrace? stackTrace) {
       client.logger.w(() => 'Could not load the scheduled messages', error: error, stackTrace: stackTrace);
+    }
+
+    try {
+      final result = await client.loadScheduledMessages();
+      return result.onFailure(log);
+    } catch (error, stackTrace) {
+      log(error, stackTrace);
       rethrow;
     }
   }
@@ -248,10 +254,11 @@ class _StreamScheduledMessageListViewState extends State<StreamScheduledMessageL
       initialData: _scopedScheduledMessages(),
       builder: (context, scheduledMessages) {
         if (scheduledMessages.isEmpty) {
-          return FutureBuilder<void>(
+          return FutureBuilder<Result<ScheduledMessageListState>>(
             future: _scheduledMessagesLoad,
             builder: (context, snapshot) => switch (snapshot) {
               AsyncSnapshot(connectionState: .waiting) => _buildLoading(context),
+              AsyncSnapshot(data: Failure(:final error)) => _buildError(context, error),
               AsyncSnapshot(:final error?) => _buildError(context, error),
               _ => _buildEmpty(context),
             },

@@ -15,7 +15,7 @@ void main() {
     final channel = await pumpThreadPage(tester);
     when(
       () => channel.scheduleMessage(any(), scheduledAt: any(named: 'scheduledAt')),
-    ).thenAnswer((_) async => ScheduleMessageResponse()..message = Message());
+    ).thenAnswer((_) async => Result.success(ScheduleMessageResponse(duration: '0ms', message: Message())));
     await tester.enterText(find.byType(EditableText), 'Hello');
     await tester.pumpAndSettle();
 

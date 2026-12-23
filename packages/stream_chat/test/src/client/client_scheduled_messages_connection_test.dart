@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_chat/open_api/api.dart' as api;
 import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
@@ -32,7 +33,7 @@ void main() {
   });
 
   test('a reload that failed is tried again on the next recovery', () async {
-    harness.stubPage(null, () async => throw offline);
+    harness.stubPage(null, () async => const Result.failure(offline));
     harness.client
       ..handleEvent(ConnectionChangedEvent(online: false))
       ..handleEvent(ConnectionRecoveredEvent());
@@ -53,14 +54,18 @@ void main() {
     await settle();
 
     verifyNever(
-      () => harness.api.scheduledMessages.queryScheduledMessages(any()),
+      () => harness.defaultApi.queryScheduledMessages(
+        queryScheduledMessagesRequest: any(named: 'queryScheduledMessagesRequest'),
+      ),
     );
   });
 
   test('a load that finishes after the user switched is not applied', () async {
-    final page = Completer<QueryScheduledMessagesResponse>();
+    final page = Completer<Result<api.QueryScheduledMessagesResponse>>();
     when(
-      () => harness.api.scheduledMessages.queryScheduledMessages(any()),
+      () => harness.defaultApi.queryScheduledMessages(
+        queryScheduledMessagesRequest: any(named: 'queryScheduledMessagesRequest'),
+      ),
     ).thenAnswer((_) => page.future);
     final load = harness.client.loadScheduledMessages();
 
@@ -74,7 +79,7 @@ void main() {
   });
 
   test('a load asked for after the user switched makes its own request', () async {
-    final first = Completer<QueryScheduledMessagesResponse>();
+    final first = Completer<Result<api.QueryScheduledMessagesResponse>>();
     harness.stubPage(null, () => first.future);
     final stale = harness.client.loadScheduledMessages();
 
@@ -89,14 +94,18 @@ void main() {
     expect(harness.client.state.scheduledMessageListState.hasLoadedAll, isTrue);
     expect(idsOf(harness.client.state.scheduledMessages), ['new-user']);
     verifyNever(
-      () => harness.api.scheduledMessages.queryScheduledMessages(any(that: pageAfter('page-2'))),
+      () => harness.defaultApi.queryScheduledMessages(
+        queryScheduledMessagesRequest: any(named: 'queryScheduledMessagesRequest', that: pageAfter('page-2')),
+      ),
     );
   });
 
   test('queryScheduledMessages does not apply a page that arrives after the user switched', () async {
-    final page = Completer<QueryScheduledMessagesResponse>();
+    final page = Completer<Result<api.QueryScheduledMessagesResponse>>();
     when(
-      () => harness.api.scheduledMessages.queryScheduledMessages(any()),
+      () => harness.defaultApi.queryScheduledMessages(
+        queryScheduledMessagesRequest: any(named: 'queryScheduledMessagesRequest'),
+      ),
     ).thenAnswer((_) => page.future);
     final query = harness.client.queryScheduledMessages();
 

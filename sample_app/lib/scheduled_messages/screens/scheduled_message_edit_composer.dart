@@ -87,7 +87,7 @@ class _ScheduledMessageEditComposerState extends State<ScheduledMessageEditCompo
           final it? when it.failure is ScheduledMessageUpdatingFailed => it.scheduledAt,
           _ => null,
         };
-        await client.updateScheduledMessage(scheduledMessage.id, edited, scheduledAt: scheduledAt);
+        (await client.updateScheduledMessage(scheduledMessage.id, edited, scheduledAt: scheduledAt)).getOrThrow();
       } catch (error) {
         showScheduleError(messenger, error, texts);
       }
@@ -108,14 +108,14 @@ class _ScheduledMessageEditComposerState extends State<ScheduledMessageEditCompo
     );
 
     try {
-      await channel.scheduleMessage(message, scheduledAt: scheduledAt);
+      (await channel.scheduleMessage(message, scheduledAt: scheduledAt)).getOrThrow();
     } catch (error) {
       showScheduleError(messenger, error, texts);
       return;
     }
 
     try {
-      await client.deleteScheduledMessage(scheduledMessage.id);
+      (await client.deleteScheduledMessage(scheduledMessage.id)).getOrThrow();
     } catch (_) {
       const notRemoved = Text(ScheduledMessagesStrings.failedOneNotRemoved);
       messenger.show(StreamSnackbar(message: notRemoved, variant: .error));

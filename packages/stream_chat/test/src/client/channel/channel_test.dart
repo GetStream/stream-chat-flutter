@@ -581,14 +581,18 @@ void main() {
         when(
           () => client.scheduleMessage(message, channelId, channelType, scheduledAt: scheduledAt),
         ).thenAnswer(
-          (_) async => ScheduleMessageResponse()
-            ..message = message
-            ..scheduledMessage = scheduledMessageFor(message),
+          (_) async => Result.success(
+            ScheduleMessageResponse(
+              duration: '0ms',
+              message: message,
+              scheduledMessage: scheduledMessageFor(message),
+            ),
+          ),
         );
 
         final res = await channel.scheduleMessage(message, scheduledAt: scheduledAt);
 
-        expect(res.scheduledMessage?.id, message.id);
+        expect(res.getOrThrow().scheduledMessage?.id, message.id);
         expect(channel.state!.messages, isEmpty);
       });
 
@@ -597,9 +601,13 @@ void main() {
         when(
           () => client.scheduleMessage(reply, channelId, channelType, scheduledAt: scheduledAt),
         ).thenAnswer(
-          (_) async => ScheduleMessageResponse()
-            ..message = reply
-            ..scheduledMessage = scheduledMessageFor(reply),
+          (_) async => Result.success(
+            ScheduleMessageResponse(
+              duration: '0ms',
+              message: reply,
+              scheduledMessage: scheduledMessageFor(reply),
+            ),
+          ),
         );
 
         await channel.scheduleMessage(reply, scheduledAt: scheduledAt);
@@ -612,11 +620,11 @@ void main() {
         final message = Message(id: 'sent-id', text: 'Good morning');
         when(
           () => client.scheduleMessage(message, channelId, channelType, scheduledAt: scheduledAt),
-        ).thenAnswer((_) async => ScheduleMessageResponse()..message = message);
+        ).thenAnswer((_) async => Result.success(ScheduleMessageResponse(duration: '0ms', message: message)));
 
         final res = await channel.scheduleMessage(message, scheduledAt: scheduledAt);
 
-        expect(res.scheduledMessage, isNull);
+        expect(res.getOrThrow().scheduledMessage, isNull);
         expect(channel.state!.messages, isEmpty);
       });
 
@@ -624,7 +632,7 @@ void main() {
         final message = Message(id: 'sent-id', text: 'Good morning');
         when(
           () => client.scheduleMessage(message, channelId, channelType, scheduledAt: scheduledAt),
-        ).thenAnswer((_) async => ScheduleMessageResponse()..message = message);
+        ).thenAnswer((_) async => Result.success(ScheduleMessageResponse(duration: '0ms', message: message)));
         await channel.scheduleMessage(message, scheduledAt: scheduledAt);
 
         client.addEvent(MessageNewEvent(cid: channel.cid, message: message, watcherCount: 1));
@@ -7080,7 +7088,7 @@ void main() {
           channelType,
           scheduledAt: scheduledAt,
         ),
-      ).thenAnswer((_) async => ScheduleMessageResponse()..message = message);
+      ).thenAnswer((_) async => Result.success(ScheduleMessageResponse(duration: '0ms', message: message)));
 
       channel.keyStroke().ignore();
       await channel.scheduleMessage(message, scheduledAt: scheduledAt);

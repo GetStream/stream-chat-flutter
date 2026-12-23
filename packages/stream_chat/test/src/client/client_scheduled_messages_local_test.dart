@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart' show Clock, withClock;
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_chat/open_api/api.dart' as api;
 import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
@@ -11,7 +12,7 @@ import 'scheduled_messages_harness.dart';
 void main() {
   final harness = useScheduledMessageClient();
 
-  Future<ScheduledMessage?> resend(String id) async {
+  Future<Result<ScheduledMessage?>> resend(String id) async {
     final scheduled = await withClock(
       Clock.fixed(now),
       () => harness.client.resendScheduledMessage(id),
@@ -22,7 +23,7 @@ void main() {
 
   test('scheduleMessage lists the message as preparing to schedule before the server answers', () async {
     final message = Message(id: 'a', text: 'Good morning');
-    final answer = Completer<ScheduleMessageResponse>();
+    final answer = Completer<Result<api.SendMessageResponse>>();
     harness.stubSchedule(message, () => answer.future);
 
     final request = harness.schedule(message);
@@ -55,7 +56,7 @@ void main() {
 
   test('a scheduledMessageCreated event replaces the local copy, even when dated earlier', () async {
     final message = Message(id: 'a', text: 'Good morning');
-    final answer = Completer<ScheduleMessageResponse>();
+    final answer = Completer<Result<api.SendMessageResponse>>();
     harness.stubSchedule(message, () => answer.future);
     final server = fakeScheduledMessage(
       'a',
@@ -75,16 +76,16 @@ void main() {
 
   test('a request that fails after the server copy arrived keeps the server copy', () async {
     final message = Message(id: 'a', text: 'Good morning');
-    final answer = Completer<ScheduleMessageResponse>();
+    final answer = Completer<Result<api.SendMessageResponse>>();
     harness.stubSchedule(message, () => answer.future);
     final server = fakeScheduledMessage('a', scheduledAt: scheduledAt);
 
     final request = harness.schedule(message);
     await settle();
     await harness.receive(EventType.scheduledMessageCreated, server);
-    answer.completeError(offline);
+    answer.complete(const Result.failure(offline));
 
-    await expectLater(request, throwsA(offline));
+    await expectLater(request, completesWithFailure(offline));
     expect(harness.client.state.scheduledMessages, [server]);
   });
 
@@ -102,7 +103,7 @@ void main() {
     final refused = Message(id: 'a', text: 'The channel is frozen', type: MessageType.error);
     harness.stubSchedule(message, () async => sentRightAway(refused));
 
-    await expectLater(harness.schedule(message), throwsA(isA<ScheduledMessageRefusedError>()));
+    await expectLater(harness.schedule(message), completesWithFailure(isA<ScheduledMessageRefusedError>()));
 
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
@@ -113,7 +114,7 @@ void main() {
     final refused = Message(id: 'a', text: 'The channel is frozen', type: MessageType.error);
     harness.stubSchedule(message, () async => sentRightAway(refused));
 
-    await expectLater(resend(failed.id), throwsA(isA<ScheduledMessageRefusedError>()));
+    await expectLater(resend(failed.id), completesWithFailure(isA<ScheduledMessageRefusedError>()));
 
     final [listed] = harness.client.state.scheduledMessages;
     expect(listed.failure, const ScheduledMessageSchedulingFailed());
@@ -126,7 +127,7 @@ void main() {
 
     await expectLater(
       harness.schedule(message),
-      throwsA(
+      completesWithFailure(
         isA<ScheduledMessageRefusedError>().having(
           (it) => it.reason,
           'reason',
@@ -139,7 +140,7 @@ void main() {
   test('resendScheduledMessage removes one whose first attempt was sent right away', () async {
     final message = Message(id: 'a', text: 'Good morning');
     final failed = await harness.scheduleUnreachable(message);
-    harness.stubSchedule(message, () async => throw _messageAlreadyExists('a'));
+    harness.stubSchedule(message, () async => Result.failure(_messageAlreadyExists('a')));
 
     await resend(failed.id).then<void>((_) {}, onError: (_) {});
 
@@ -156,9 +157,9 @@ void main() {
 
   test('scheduleMessage stops listing a message the server refuses', () async {
     final message = Message(id: 'a', text: 'Good morning');
-    harness.stubSchedule(message, () async => throw rejected);
+    harness.stubSchedule(message, () async => Result.failure(rejected));
 
-    await expectLater(harness.schedule(message), throwsA(rejected));
+    await expectLater(harness.schedule(message), completesWithFailure(rejected));
 
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
@@ -171,7 +172,7 @@ void main() {
 
     await resend(failed.id);
 
-    verify(() => harness.api.scheduledMessages.scheduleMessage('general', 'messaging', message, scheduledAt)).called(2);
+    verify(() => harness.scheduleCall(message)).called(2);
     expect(harness.client.state.scheduledMessages, [server]);
   });
 
@@ -182,7 +183,7 @@ void main() {
 
     await resend(failed.id);
 
-    verify(() => harness.api.scheduledMessages.scheduleMessage('general', 'messaging', message, scheduledAt)).called(2);
+    verify(() => harness.scheduleCall(message)).called(2);
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
 
@@ -195,7 +196,7 @@ void main() {
     await withClock(Clock.fixed(later), () => harness.client.resendScheduledMessage(failed.id));
     await settle();
 
-    verify(() => harness.api.scheduledMessages.scheduleMessage('general', 'messaging', message, scheduledAt)).called(2);
+    verify(() => harness.scheduleCall(message)).called(2);
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
 
@@ -255,7 +256,7 @@ void main() {
 
   test('scheduleMessage lists one that could not reach the server as preparing, then as failed', () async {
     final message = Message(id: 'a', text: 'Good morning');
-    harness.stubSchedule(message, () async => throw offline);
+    harness.stubSchedule(message, () async => const Result.failure(offline));
 
     final statuses = await harness.statusesDuring(() => expectRequest(harness.schedule(message), offline));
 
@@ -267,7 +268,7 @@ void main() {
 
   test('scheduleMessage lists one the server refuses as preparing, then stops listing it', () async {
     final message = Message(id: 'a', text: 'Good morning');
-    harness.stubSchedule(message, () async => throw rejected);
+    harness.stubSchedule(message, () async => Result.failure(rejected));
 
     final statuses = await harness.statusesDuring(() => expectRequest(harness.schedule(message), rejected));
 
@@ -279,10 +280,10 @@ void main() {
 
   test('scheduleMessage stops listing one refused with an error other than a network one', () async {
     final message = Message(id: 'a', text: 'Good morning');
-    harness.stubSchedule(message, () async => throw StateError('Broken'));
+    harness.stubSchedule(message, () async => const Result.failure(StreamClientException(message: 'Broken')));
 
     final statuses = await harness.statusesDuring(() async {
-      await expectLater(harness.schedule(message), throwsStateError);
+      await expectLater(harness.schedule(message), completesWithFailure(isA<StreamClientException>()));
     });
 
     expect(statuses, [
@@ -298,7 +299,7 @@ void main() {
     test('scheduleMessage stops listing one the server reports $refusal', () async {
       final message = Message(id: 'a', text: 'Good morning');
       final error = refusedWith(code);
-      harness.stubSchedule(message, () async => throw error);
+      harness.stubSchedule(message, () async => Result.failure(error));
 
       final statuses = await harness.statusesDuring(() => expectRequest(harness.schedule(message), error));
 
@@ -309,7 +310,7 @@ void main() {
       final message = Message(id: 'a', text: 'Good morning');
       final failed = await harness.scheduleUnreachable(message);
       final error = refusedWith(code);
-      harness.stubSchedule(message, () async => throw error);
+      harness.stubSchedule(message, () async => Result.failure(error));
 
       final statuses = await harness.statusesDuring(
         () => expectRequest(harness.client.resendScheduledMessage(failed.id), error),
@@ -331,12 +332,24 @@ void main() {
     ]);
   });
 
-  test('scheduleMessage rethrows an error other than a network one and stops listing it', () async {
+  test('scheduleMessage returns an error other than a network one and stops listing it', () async {
     final message = Message(id: 'a', text: 'Good morning');
-    harness.stubSchedule(message, () async => throw StateError('broken'));
+    const error = StreamClientException(message: 'Broken');
+    harness.stubSchedule(message, () async => const Result.failure(error));
 
-    await expectLater(harness.schedule(message), throwsStateError);
+    await expectLater(harness.schedule(message), completesWithFailure(error));
 
+    expect(harness.client.state.scheduledMessages, isEmpty);
+  });
+
+  test('scheduleMessage stops listing one whose request failed with an error of another kind', () async {
+    final message = Message(id: 'a', text: 'Good morning');
+    const error = FormatException('Unreadable');
+    harness.stubSchedule(message, () async => const Result.failure(error));
+
+    final result = await harness.schedule(message);
+
+    expect(result, isA<Failure>().having((it) => it.error, 'error', isA<StreamClientException>()));
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
 
@@ -346,16 +359,16 @@ void main() {
 
     await expectLater(harness.schedule(message), throwsStateError);
 
-    verifyNever(() => harness.api.scheduledMessages.scheduleMessage(any(), any(), any(), any()));
+    verifyNever(harness.anyScheduleCall);
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
 
   test('scheduleMessage leaves one that fails with a retriable server error as failed', () async {
     final unavailable = apiException(code: StreamErrorCode.internalError, statusCode: 503);
     final message = Message(id: 'a', text: 'Good morning');
-    harness.stubSchedule(message, () async => throw unavailable);
+    harness.stubSchedule(message, () async => Result.failure(unavailable));
 
-    await expectLater(harness.schedule(message), throwsA(unavailable));
+    await expectLater(harness.schedule(message), completesWithFailure(unavailable));
 
     final [failed] = harness.client.state.scheduledMessages;
     expect(failed.status, ScheduledMessageStatus.failed);
@@ -366,7 +379,7 @@ void main() {
     final message = Message(id: 'a', text: 'Good morning');
     final failed = await harness.scheduleUnreachable(message);
 
-    await expectLater(resend(failed.id), throwsA(offline));
+    await expectLater(resend(failed.id), completesWithFailure(offline));
 
     final [again] = harness.client.state.scheduledMessages;
     expect(again.status, ScheduledMessageStatus.failed);
@@ -377,7 +390,7 @@ void main() {
     "scheduleMessage leaves the next user's list alone when the user disconnects before the server answers",
     () async {
       final message = Message(id: 'a', text: 'Good morning');
-      final answer = Completer<ScheduleMessageResponse>();
+      final answer = Completer<Result<api.SendMessageResponse>>();
       harness.stubSchedule(message, () => answer.future);
       final request = harness.schedule(message);
       await settle();
@@ -393,8 +406,8 @@ void main() {
 
   test('scheduleMessage schedules one the server refused again with the same ID', () async {
     final message = Message(id: 'a', text: 'Good morning');
-    harness.stubSchedule(message, () async => throw rejected);
-    await expectLater(harness.schedule(message), throwsA(rejected));
+    harness.stubSchedule(message, () async => Result.failure(rejected));
+    await expectLater(harness.schedule(message), completesWithFailure(rejected));
     final server = fakeScheduledMessage('a', scheduledAt: scheduledAt);
     harness.stubSchedule(message, () async => scheduled(message, server));
 

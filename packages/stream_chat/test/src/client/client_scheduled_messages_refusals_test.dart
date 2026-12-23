@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_chat/open_api/api.dart' as api;
 import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
@@ -11,7 +12,7 @@ void main() {
   final now = DateTime.utc(2026, 10, 30, 12);
   final scheduledAt = now.add(const Duration(days: 1));
 
-  Future<ScheduleMessageResponse> schedule(Message message, {DateTime? at}) {
+  Future<Result<ScheduleMessageResponse>> schedule(Message message, {DateTime? at}) {
     return withClock(
       Clock.fixed(now),
       () => harness.client.scheduleMessage(message, 'general', 'messaging', scheduledAt: at ?? scheduledAt),
@@ -31,41 +32,22 @@ void main() {
   }
 
   void stubSchedule() {
-    when(
-      () => harness.api.scheduledMessages.scheduleMessage(
-        any(),
-        any(),
-        any(),
-        any(),
-        skipPush: any(named: 'skipPush'),
-        skipEnrichUrl: any(named: 'skipEnrichUrl'),
-      ),
-    ).thenAnswer(
-      (invocation) async => ScheduleMessageResponse()
-        ..message = invocation.positionalArguments[2] as Message
-        ..scheduledMessage = fakeScheduledMessage('b', scheduledAt: scheduledAt),
-    );
+    when(harness.anyScheduleCall).thenAnswer((invocation) async {
+      final request = invocation.namedArguments[#sendMessageRequest] as api.SendMessageRequest;
+      final message = Message(id: request.message.id, text: request.message.text);
+      return scheduled(message, fakeScheduledMessage('b', scheduledAt: scheduledAt));
+    });
   }
 
   void verifyNotScheduled() {
-    verifyNever(
-      () => harness.api.scheduledMessages.scheduleMessage(
-        any(),
-        any(),
-        any(),
-        any(),
-        skipPush: any(named: 'skipPush'),
-        skipEnrichUrl: any(named: 'skipEnrichUrl'),
-      ),
-    );
+    verifyNever(harness.anyScheduleCall);
   }
 
   void verifyNotUpdated() {
     verifyNever(
-      () => harness.api.scheduledMessages.updateScheduledMessage(
-        any(),
-        message: any(named: 'message'),
-        scheduledAt: any(named: 'scheduledAt'),
+      () => harness.defaultApi.updateScheduledMessage(
+        id: any(named: 'id'),
+        updateScheduledMessageRequest: any(named: 'updateScheduledMessageRequest'),
       ),
     );
   }
@@ -80,7 +62,10 @@ void main() {
   test('scheduleMessage refuses a command in a channel that has commands, without a request', () async {
     loadChannel(commands: [giphy]);
 
-    await expectLater(schedule(Message(id: 'b', text: '/giphy cats')), throwsA(refusedFor(.scheduledMessageIsCommand)));
+    await expectLater(
+      schedule(Message(id: 'b', text: '/giphy cats')),
+      completesWithFailure(refusedFor(.scheduledMessageIsCommand)),
+    );
 
     verifyNotScheduled();
   });
@@ -88,7 +73,10 @@ void main() {
   test('scheduleMessage lists nothing for a command it refuses', () async {
     loadChannel(commands: [giphy]);
 
-    await expectLater(schedule(Message(id: 'b', text: '/unknown')), throwsA(refusedFor(.scheduledMessageIsCommand)));
+    await expectLater(
+      schedule(Message(id: 'b', text: '/unknown')),
+      completesWithFailure(refusedFor(.scheduledMessageIsCommand)),
+    );
 
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
@@ -99,9 +87,7 @@ void main() {
 
     await schedule(Message(id: 'b', text: '/giphy cats'));
 
-    verify(
-      () => harness.api.scheduledMessages.scheduleMessage('general', 'messaging', any(), scheduledAt),
-    ).called(1);
+    verify(harness.anyScheduleCall).called(1);
   });
 
   test('scheduleMessage schedules text that only contains a command after a space', () async {
@@ -110,9 +96,7 @@ void main() {
 
     await schedule(Message(id: 'b', text: ' /giphy cats'));
 
-    verify(
-      () => harness.api.scheduledMessages.scheduleMessage('general', 'messaging', any(), scheduledAt),
-    ).called(1);
+    verify(harness.anyScheduleCall).called(1);
   });
 
   test('updateScheduledMessage refuses editing the text into a command, without a request', () async {
@@ -122,7 +106,7 @@ void main() {
 
     await expectLater(
       harness.client.updateScheduledMessage(a.id, a.message.copyWith(text: '/giphy cats')),
-      throwsA(refusedFor(.scheduledMessageIsCommand)),
+      completesWithFailure(refusedFor(.scheduledMessageIsCommand)),
     );
 
     verifyNotUpdated();
@@ -131,7 +115,7 @@ void main() {
   test('scheduleMessage refuses a quote of a deleted message, without a request', () async {
     final message = Message(id: 'b', text: 'About that', quotedMessageId: 'quoted', quotedMessage: deleted);
 
-    await expectLater(schedule(message), throwsA(refusedFor(.scheduledMessageQuoteDeleted)));
+    await expectLater(schedule(message), completesWithFailure(refusedFor(.scheduledMessageQuoteDeleted)));
 
     verifyNotScheduled();
   });
@@ -140,7 +124,7 @@ void main() {
     loadChannel(messages: [deleted]);
     final message = Message(id: 'b', text: 'About that', quotedMessageId: 'quoted');
 
-    await expectLater(schedule(message), throwsA(refusedFor(.scheduledMessageQuoteDeleted)));
+    await expectLater(schedule(message), completesWithFailure(refusedFor(.scheduledMessageQuoteDeleted)));
 
     verifyNotScheduled();
   });
@@ -152,7 +136,7 @@ void main() {
 
     await expectLater(
       harness.client.updateScheduledMessage(a.id, edited),
-      throwsA(refusedFor(.scheduledMessageQuoteDeleted)),
+      completesWithFailure(refusedFor(.scheduledMessageQuoteDeleted)),
     );
 
     verifyNotUpdated();
@@ -166,7 +150,7 @@ void main() {
 
     await expectLater(
       harness.client.rescheduleMessage(quoting.id, scheduledAt: DateTime.utc(2026, 11, 3)),
-      throwsA(refusedFor(.scheduledMessageQuoteDeleted)),
+      completesWithFailure(refusedFor(.scheduledMessageQuoteDeleted)),
     );
 
     verifyNotUpdated();
@@ -178,13 +162,13 @@ void main() {
     final quoting = a.copyWith(message: a.message.copyWith(quotedMessageId: 'quoted'));
     await harness.hold([quoting]);
     when(
-      () => harness.api.scheduledMessages.updateScheduledMessage('a', scheduledAt: quoting.scheduledAt),
+      () => harness.updateCall('a', scheduledAt: quoting.scheduledAt),
     ).thenAnswer((_) async => fakeUpdate(quoting));
 
     await harness.client.rescheduleMessage(quoting.id, scheduledAt: quoting.scheduledAt);
 
     verify(
-      () => harness.api.scheduledMessages.updateScheduledMessage('a', scheduledAt: quoting.scheduledAt),
+      () => harness.updateCall('a', scheduledAt: quoting.scheduledAt),
     ).called(1);
   });
 
@@ -196,10 +180,10 @@ void main() {
 
     await expectLater(
       harness.client.sendScheduledMessageNow(quoting.id),
-      throwsA(refusedFor(.scheduledMessageQuoteDeleted)),
+      completesWithFailure(refusedFor(.scheduledMessageQuoteDeleted)),
     );
 
-    verifyNever(() => harness.api.scheduledMessages.sendScheduledMessageNow(any()));
+    verifyNever(() => harness.defaultApi.sendScheduledMessageNow(id: any(named: 'id')));
   });
 
   test(
@@ -212,7 +196,7 @@ void main() {
 
       await expectLater(
         harness.client.rescheduleMessage(command.id, scheduledAt: DateTime.utc(2026, 11, 3)),
-        throwsA(refusedFor(.scheduledMessageIsCommand)),
+        completesWithFailure(refusedFor(.scheduledMessageIsCommand)),
       );
 
       verifyNotUpdated();
@@ -225,13 +209,13 @@ void main() {
     final command = a.copyWith(message: a.message.copyWith(text: '/giphy cats'));
     await harness.hold([command]);
     when(
-      () => harness.api.scheduledMessages.updateScheduledMessage('a', scheduledAt: command.scheduledAt),
+      () => harness.updateCall('a', scheduledAt: command.scheduledAt),
     ).thenAnswer((_) async => fakeUpdate(command));
 
     await harness.client.rescheduleMessage(command.id, scheduledAt: command.scheduledAt);
 
     verify(
-      () => harness.api.scheduledMessages.updateScheduledMessage('a', scheduledAt: command.scheduledAt),
+      () => harness.updateCall('a', scheduledAt: command.scheduledAt),
     ).called(1);
   });
 
@@ -257,7 +241,7 @@ void main() {
         () => harness.client.updateScheduledMessage(missing.id, edited),
         (answered) =>
             when(
-              () => harness.api.scheduledMessages.updateScheduledMessage('missing', message: edited),
+              () => harness.updateCall('missing', message: edited),
             ).thenAnswer((_) async {
               await answered();
               return fakeUpdate(saved);
@@ -276,7 +260,7 @@ void main() {
         () => harness.client.rescheduleMessage(missing.id, scheduledAt: later),
         (answered) =>
             when(
-              () => harness.api.scheduledMessages.updateScheduledMessage('missing', scheduledAt: later),
+              () => harness.updateCall('missing', scheduledAt: later),
             ).thenAnswer((_) async {
               await answered();
               return fakeUpdate(moved);
@@ -290,7 +274,7 @@ void main() {
 
     test('sendScheduledMessageNow makes the request without changing the list', () async {
       when(
-        () => harness.api.scheduledMessages.sendScheduledMessageNow('missing'),
+        () => harness.defaultApi.sendScheduledMessageNow(id: 'missing'),
       ).thenAnswer((_) async => fakeSendNow(missing));
 
       final statuses = await harness.statusesDuring(
@@ -300,7 +284,7 @@ void main() {
 
       expect(statuses, isEmpty);
       expect(harness.client.state.scheduledMessages, isEmpty);
-      verify(() => harness.api.scheduledMessages.sendScheduledMessageNow('missing')).called(1);
+      verify(() => harness.defaultApi.sendScheduledMessageNow(id: 'missing')).called(1);
     });
 
     test('resendScheduledMessage has nothing to resend, so it throws without a request', () async {
@@ -312,24 +296,24 @@ void main() {
 
     test('deleteScheduledMessage asks the server to delete it without changing the list', () async {
       final deleted = fakeDelete(missing);
-      when(() => harness.api.scheduledMessages.deleteScheduledMessage('missing')).thenAnswer((_) async => deleted);
+      when(() => harness.defaultApi.deleteScheduledMessage(id: 'missing')).thenAnswer((_) async => deleted);
 
       late DeleteScheduledMessageResponse response;
       final statuses = await harness.statusesDuring(() async {
-        response = await harness.client.deleteScheduledMessage(missing.id);
+        response = (await harness.client.deleteScheduledMessage(missing.id)).getOrThrow();
       }, id: 'missing');
 
-      expect(response, same(deleted));
+      expect(response, DeleteScheduledMessageResponse(duration: '0.01ms', scheduledMessage: missing));
       expect(statuses, isEmpty);
-      verify(() => harness.api.scheduledMessages.deleteScheduledMessage('missing')).called(1);
+      verify(() => harness.defaultApi.deleteScheduledMessage(id: 'missing')).called(1);
     });
 
     test('deleteScheduledMessage rethrows when the server no longer has it either', () async {
       when(
-        () => harness.api.scheduledMessages.deleteScheduledMessage('missing'),
-      ).thenAnswer((_) async => throw missingError);
+        () => harness.defaultApi.deleteScheduledMessage(id: 'missing'),
+      ).thenAnswer((_) async => Result.failure(missingError));
 
-      await expectLater(harness.client.deleteScheduledMessage(missing.id), throwsA(missingError));
+      await expectLater(harness.client.deleteScheduledMessage(missing.id), completesWithFailure(missingError));
     });
   });
 }

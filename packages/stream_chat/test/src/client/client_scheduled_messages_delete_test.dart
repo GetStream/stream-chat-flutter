@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:mocktail/mocktail.dart';
+import 'package:stream_chat/open_api/api.dart' as api;
 import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
@@ -18,17 +19,17 @@ void main() {
     statusCode: 409,
   );
 
-  void stubDelete(Future<DeleteScheduledMessageResponse> Function() answer) {
-    when(() => harness.api.scheduledMessages.deleteScheduledMessage('a')).thenAnswer((_) => answer());
+  void stubDelete(Future<Result<api.DeleteScheduledMessageResponse>> Function() answer) {
+    when(() => harness.defaultApi.deleteScheduledMessage(id: 'a')).thenAnswer((_) => answer());
   }
 
-  Future<List<ScheduledMessageStatus?>> delete({Object? throws}) async {
+  Future<List<ScheduledMessageStatus?>> delete({Object? fails}) async {
     await harness.hold([original]);
-    return harness.statusesDuring(() => expectRequest(harness.client.deleteScheduledMessage(original.id), throws));
+    return harness.statusesDuring(() => expectRequest(harness.client.deleteScheduledMessage(original.id), fails));
   }
 
   test('deleteScheduledMessage stops listing it right away', () async {
-    final answer = Completer<DeleteScheduledMessageResponse>();
+    final answer = Completer<Result<api.DeleteScheduledMessageResponse>>();
     stubDelete(() => answer.future);
     await harness.hold([original]);
 
@@ -50,9 +51,9 @@ void main() {
   });
 
   test('deleteScheduledMessage lists it again when the server is unreachable', () async {
-    stubDelete(() async => throw offline);
+    stubDelete(() async => const Result.failure(offline));
 
-    expect(await delete(throws: offline), [
+    expect(await delete(fails: offline), [
       null,
       ScheduledMessageStatus.scheduled,
     ]);
@@ -60,9 +61,9 @@ void main() {
   });
 
   test('deleteScheduledMessage lists it again when the server refuses', () async {
-    stubDelete(() async => throw refused);
+    stubDelete(() async => Result.failure(refused));
 
-    expect(await delete(throws: refused), [
+    expect(await delete(fails: refused), [
       null,
       ScheduledMessageStatus.scheduled,
     ]);
@@ -70,19 +71,19 @@ void main() {
   });
 
   test("deleteScheduledMessage doesn't list one being sent again, as it may be sent by now", () async {
-    stubDelete(() async => throw sendingError);
+    stubDelete(() async => Result.failure(sendingError));
 
-    expect(await delete(throws: sendingError), [
+    expect(await delete(fails: sendingError), [
       null,
     ]);
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
 
   test('deleteScheduledMessage keeps it unlisted and rethrows when the server no longer has it', () async {
-    stubDelete(() async => throw missingError);
+    stubDelete(() async => Result.failure(missingError));
     await harness.hold([original]);
 
-    await expectLater(harness.client.deleteScheduledMessage(original.id), throwsA(missingError));
+    await expectLater(harness.client.deleteScheduledMessage(original.id), completesWithFailure(missingError));
 
     expect(harness.client.state.scheduledMessages, isEmpty);
   });
@@ -91,20 +92,20 @@ void main() {
     final message = Message(id: 'a', text: 'Good morning');
     final server = fakeScheduledMessage('a', scheduledAt: scheduledAt);
 
-    void stubDelete(Future<DeleteScheduledMessageResponse> Function() answer) {
-      when(() => harness.api.scheduledMessages.deleteScheduledMessage('a')).thenAnswer((_) => answer());
+    void stubDelete(Future<Result<api.DeleteScheduledMessageResponse>> Function() answer) {
+      when(() => harness.defaultApi.deleteScheduledMessage(id: 'a')).thenAnswer((_) => answer());
     }
 
     // Schedules [message], with the server answering [answer], and deletes it
     // before the server answers.
-    Future<(Future<ScheduleMessageResponse>, DeleteScheduledMessageResponse)> deleteWhileScheduling(
-      Completer<ScheduleMessageResponse> answer,
+    Future<(Future<Result<ScheduleMessageResponse>>, DeleteScheduledMessageResponse)> deleteWhileScheduling(
+      Completer<Result<api.SendMessageResponse>> answer,
     ) async {
       harness.stubSchedule(message, () => answer.future);
       final request = harness.schedule(message);
       await settle();
 
-      final deleted = await harness.client.deleteScheduledMessage('a');
+      final deleted = (await harness.client.deleteScheduledMessage('a')).getOrThrow();
       return (request, deleted);
     }
 
@@ -115,17 +116,17 @@ void main() {
       );
       addTearDown(subscription.cancel);
       stubDelete(() async => fakeDelete(server.copyWith(status: ScheduledMessageStatus.canceled)));
-      final answer = Completer<ScheduleMessageResponse>();
+      final answer = Completer<Result<api.SendMessageResponse>>();
 
       final (request, deleted) = await deleteWhileScheduling(answer);
       expect(deleted.scheduledMessage.status, ScheduledMessageStatus.canceled);
       expect(harness.client.state.scheduledMessages, isEmpty);
-      verifyNever(() => harness.api.scheduledMessages.deleteScheduledMessage(any()));
+      verifyNever(() => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')));
 
       answer.complete(scheduled(message, server));
       await request;
 
-      verify(() => harness.api.scheduledMessages.deleteScheduledMessage('a')).called(1);
+      verify(() => harness.defaultApi.deleteScheduledMessage(id: 'a')).called(1);
       expect(listed, [
         <(String, ScheduledMessageStatus)>[],
         [('a', ScheduledMessageStatus.preparingToSchedule)],
@@ -134,59 +135,59 @@ void main() {
     });
 
     test('asks the server to delete it when scheduling it fails in a way the server may have stored', () async {
-      stubDelete(() async => throw missingError);
-      final answer = Completer<ScheduleMessageResponse>();
+      stubDelete(() async => Result.failure(missingError));
+      final answer = Completer<Result<api.SendMessageResponse>>();
 
       final (request, _) = await deleteWhileScheduling(answer);
-      answer.completeError(offline);
-      await expectLater(request, throwsA(offline));
+      answer.complete(const Result.failure(offline));
+      await expectLater(request, completesWithFailure(offline));
 
-      verify(() => harness.api.scheduledMessages.deleteScheduledMessage('a')).called(1);
+      verify(() => harness.defaultApi.deleteScheduledMessage(id: 'a')).called(1);
       expect(harness.client.state.scheduledMessages, isEmpty);
       expect(harness.logs, isNot(contains('Failed to delete the scheduled message a')));
     });
 
     test('lists it as failed again when scheduling it fails and so does deleting it', () async {
-      stubDelete(() async => throw offline);
-      final answer = Completer<ScheduleMessageResponse>();
+      stubDelete(() async => const Result.failure(offline));
+      final answer = Completer<Result<api.SendMessageResponse>>();
 
       final (request, _) = await deleteWhileScheduling(answer);
-      answer.completeError(offline);
-      await expectLater(request, throwsA(offline));
+      answer.complete(const Result.failure(offline));
+      await expectLater(request, completesWithFailure(offline));
 
       final [listed] = harness.client.state.scheduledMessages;
       expect(listed.failure, const ScheduledMessageSchedulingFailed());
     });
 
     test("doesn't ask the server when the server refuses to schedule it", () async {
-      final answer = Completer<ScheduleMessageResponse>();
+      final answer = Completer<Result<api.SendMessageResponse>>();
 
       final (request, _) = await deleteWhileScheduling(answer);
-      answer.completeError(rejected);
-      await expectLater(request, throwsA(rejected));
+      answer.complete(Result.failure(rejected));
+      await expectLater(request, completesWithFailure(rejected));
 
-      verifyNever(() => harness.api.scheduledMessages.deleteScheduledMessage(any()));
+      verifyNever(() => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')));
       expect(harness.client.state.scheduledMessages, isEmpty);
     });
 
     test('lists nothing when it was sent right away', () async {
-      final answer = Completer<ScheduleMessageResponse>();
+      final answer = Completer<Result<api.SendMessageResponse>>();
 
       final (request, _) = await deleteWhileScheduling(answer);
-      answer.complete(ScheduleMessageResponse()..message = message);
+      answer.complete(sentRightAway(message));
       await request;
 
-      verifyNever(() => harness.api.scheduledMessages.deleteScheduledMessage(any()));
+      verifyNever(() => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')));
       expect(harness.client.state.scheduledMessages, isEmpty);
     });
 
     test('lists it again, and still schedules, when deleting it on the server fails', () async {
-      stubDelete(() async => throw offline);
-      final answer = Completer<ScheduleMessageResponse>();
+      stubDelete(() async => const Result.failure(offline));
+      final answer = Completer<Result<api.SendMessageResponse>>();
 
       final (request, _) = await deleteWhileScheduling(answer);
       answer.complete(scheduled(message, server));
-      final response = await request;
+      final response = (await request).getOrThrow();
       await settle();
 
       expect(response.scheduledMessage, server);
@@ -195,8 +196,8 @@ void main() {
     });
 
     test('keeps it out of the list when the server no longer has it', () async {
-      stubDelete(() async => throw missingError);
-      final answer = Completer<ScheduleMessageResponse>();
+      stubDelete(() async => Result.failure(missingError));
+      final answer = Completer<Result<api.SendMessageResponse>>();
 
       final (request, _) = await deleteWhileScheduling(answer);
       answer.complete(scheduled(message, server));
@@ -207,26 +208,26 @@ void main() {
     });
 
     test("lists it again, and keeps it scheduled, when the server's own created event comes first", () async {
-      final answer = Completer<ScheduleMessageResponse>();
+      final answer = Completer<Result<api.SendMessageResponse>>();
 
       final (request, _) = await deleteWhileScheduling(answer);
       await harness.receive(EventType.scheduledMessageCreated, server);
       answer.complete(scheduled(message, server));
       await request;
 
-      verifyNever(() => harness.api.scheduledMessages.deleteScheduledMessage(any()));
+      verifyNever(() => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')));
       expect(idsOf(harness.client.state.scheduledMessages), ['a']);
     });
 
     test('leaves it scheduled on the server when the user disconnects before scheduling it ends', () async {
-      final answer = Completer<ScheduleMessageResponse>();
+      final answer = Completer<Result<api.SendMessageResponse>>();
 
       final (request, _) = await deleteWhileScheduling(answer);
       await harness.client.disconnectUser();
       answer.complete(scheduled(message, server));
       await request;
 
-      verifyNever(() => harness.api.scheduledMessages.deleteScheduledMessage(any()));
+      verifyNever(() => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')));
     });
   });
 
@@ -236,13 +237,13 @@ void main() {
     final statuses = await harness.statusesDuring(() => harness.client.deleteScheduledMessage(failed.id));
 
     expect(statuses, [null]);
-    verifyNever(() => harness.api.scheduledMessages.deleteScheduledMessage(any()));
+    verifyNever(() => harness.defaultApi.deleteScheduledMessage(id: any(named: 'id')));
   });
 
   test('deleteScheduledMessage returns one whose request failed canceled', () async {
     final failed = await harness.scheduleUnreachable(Message(id: 'a', text: 'Good morning'));
 
-    final response = await harness.client.deleteScheduledMessage(failed.id);
+    final response = (await harness.client.deleteScheduledMessage(failed.id)).getOrThrow();
 
     expect(response.scheduledMessage.id, 'a');
     expect(response.scheduledMessage.status, ScheduledMessageStatus.canceled);
@@ -250,7 +251,9 @@ void main() {
 
   test('deleteScheduledMessage deletes one whose request failed while the server is unreachable', () async {
     final failed = await harness.scheduleUnreachable(Message(id: 'a', text: 'Good morning'));
-    when(() => harness.api.scheduledMessages.deleteScheduledMessage('a')).thenAnswer((_) async => throw offline);
+    when(
+      () => harness.defaultApi.deleteScheduledMessage(id: 'a'),
+    ).thenAnswer((_) async => const Result.failure(offline));
 
     await harness.client.deleteScheduledMessage(failed.id);
     await settle();

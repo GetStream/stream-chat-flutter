@@ -26,6 +26,10 @@
 
 - Fixed default English strings such as "1 results" and "1 attachments" to use the singular for a count of one.
 
+🔄 Internal / Non-breaking
+
+- Scheduling from the composer and `StreamScheduledMessageListView` read the `Result` the scheduled message calls now return; what they show is unchanged.
+
 ## Upcoming
 
 ✅ Added

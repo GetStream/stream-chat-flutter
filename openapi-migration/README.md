@@ -21,11 +21,11 @@ generated operations in scope, the decisions that group has to make, its risks, 
 | [07](07-threads-and-drafts.md) | Threads & Drafts | 0 | 7 | ☑ |
 | [08](08-moderation-and-blocklists.md) | Moderation & Blocklists | 0 | 34 | ☑ |
 | [09](09-users.md) | Users | 3 | 3 | ☐ |
-| [10](10-messages.md) | Messages & Search | 0 | 1 | ☐ |
+| [10](10-messages.md) | Messages & Search | 0 | 0 | ☐ |
 | [10a](10a-reactions.md) | Reactions — split out of 10 | 0 | 4 | ☑ |
 | [10b](10b-message-reads.md) | Message Reads & Search — split out of 10 | 0 | 5 | ☑ |
 | [10c](10c-message-writes.md) | Message Writes — split out of 10 | 0 | 7 | ☑ |
-| [11](11-channels-and-members.md) | Channels, Members & Sync | 2 | 16 | ☐ |
+| [11](11-channels-and-members.md) | Channels, Members & Sync | 1 | 16 | ☐ |
 | [12](12-uploads-cdn.md) | Uploads (CDN) | 8 | 8 | ☑ |
 | [13](13-push-preferences.md) | Push Preferences | 1 | 1 | ☐ |
 | [14](14-banned-users.md) | Banned Users — split out of 08 | 1 | 1 | ☐ |
@@ -37,6 +37,8 @@ generated operations in scope, the decisions that group has to make, its risks, 
 | [20](20-user-updates.md) | User Updates — split out of 09 | 0 | 2 | ☑ |
 | [21](21-custom-data.md) | Custom Data Check — no model still says `extraData` | — | — | ☐ |
 | [22](22-voice-transcription.md) | Voice Transcription — split out of 10 | 0 | 1 | ☑ |
+| [23](23-scheduled-messages.md) | Scheduled Messages — ahead of closing 10 | 0 | 4 | ☑ |
+| [24](24-new-in-v241.md) | New in the v241 spec — not planned yet | 0 | 2 | ☐ |
 | [25](25-sending-events.md) | Sending Events — split out of 11 | 0 | 1 | ☑ |
 
 **Coverage:** 47 hand-written methods across 8 files, and all 129 generated operations, each claimed by exactly
@@ -237,6 +239,8 @@ surfaces before it reaches `Message` and `ChannelState`:
   event, which waits for group 10's message mappers.
 - **25** is sending events, split out of 11 after 17. The call reads nothing into client state and its
   echo waits for the WebSocket's move to v2.
+- **23** is scheduled messages, ahead of closing 10: their calls are the last hand-written path that decodes
+  `Message` and sends `Message.toJson`, and the close deletes both.
 - **18** is the current user's unread counts, split out of 09 because it embeds no `User` and nothing persists it.
 - **19** is blocking and unblocking users and listing the blocked ones, split out of 09 because it embeds `User`
   only through the existing mappers and nothing persists it.
