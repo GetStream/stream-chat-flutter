@@ -18,10 +18,8 @@ class QueryUsersResponse with _$QueryUsersResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The users on this page.
-  @override
   final List<User> users;
 }

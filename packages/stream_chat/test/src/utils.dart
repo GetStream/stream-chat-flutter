@@ -51,7 +51,7 @@ StreamApiException apiException({
 UserToken testUserToken(String userId) {
   const header = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
   const signature = 'devtoken';
-  final payload = base64.encode(utf8.encode(json.encode({'user_id': userId})));
+  final payload = base64Url.encode(utf8.encode(json.encode({'user_id': userId}))).replaceAll('=', '');
   return UserToken('$header.$payload.$signature');
 }
 

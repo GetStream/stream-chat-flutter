@@ -83,6 +83,19 @@ void main() {
       expect(json['remove_disable'], isNull);
     });
 
+    test('should send a local disabledUntil in UTC', () {
+      final disabledUntil = DateTime.utc(2100, 1, 1, 8).toLocal();
+
+      final user = PushPreferenceInput(disabledUntil: disabledUntil);
+      final channel = PushPreferenceInput.channel(
+        channelCid: 'messaging:general',
+        disabledUntil: disabledUntil,
+      );
+
+      expect(user.toJson()['disabled_until'], '2100-01-01T08:00:00.000Z');
+      expect(channel.toJson()['disabled_until'], '2100-01-01T08:00:00.000Z');
+    });
+
     test('should include default enum value', () {
       const input = PushPreferenceInput(
         chatLevel: ChatLevel.defaultValue,

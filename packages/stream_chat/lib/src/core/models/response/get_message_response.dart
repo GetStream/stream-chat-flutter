@@ -20,14 +20,11 @@ class GetMessageResponse with _$GetMessageResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The message that was fetched.
-  @override
   final Message message;
 
   /// The channel the message belongs to.
-  @override
   final ChannelModel channel;
 }

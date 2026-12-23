@@ -3,11 +3,11 @@ import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/material.dart';
 // Needed for RenderProxyBox; it also re-exports the semantics library that
 // Assertiveness comes from, which is why flutter/semantics.dart isn't imported.
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../stream_chat_flutter.dart';
 import '../misc/empty_widget.dart';
@@ -29,11 +29,10 @@ typedef OgPreviewFilter = bool Function(Uri matchedUri, String messageText);
 /// [MessageComposerProps.onSendLongPress]. The [BuildContext] is the
 /// composer's, and [controller] holds the message to send, or the edit to
 /// save.
-typedef StreamMessageComposerCallback =
-    FutureOr<void> Function(
-      BuildContext context,
-      StreamMessageComposerController controller,
-    );
+typedef StreamMessageComposerCallback = FutureOr<void> Function(
+  BuildContext context,
+  StreamMessageComposerController controller,
+);
 
 /// Inactive state:
 ///
@@ -1255,7 +1254,6 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
 
     _commandUnavailableSnackbarController = messenger.show(
       StreamSnackbar(message: Text(message), variant: .error),
-      replace: true,
     );
   }
 
@@ -1801,6 +1799,7 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
     if (!mounted) return;
     showModalBottomSheet(
       backgroundColor: context.streamColorScheme.backgroundElevation1,
+      barrierColor: context.streamColorScheme.backgroundScrim,
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(

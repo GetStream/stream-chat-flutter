@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Signature used by [swipeable] to indicate that it has been swiped in
 /// the given `direction`.
@@ -13,11 +13,10 @@ typedef SwipeDirectionCallback = void Function(SwipeDirection direction);
 /// dismissing action.
 ///
 /// Used by [Swipeable.backgroundBuilder].
-typedef BackgroundWidgetBuilder =
-    Widget Function(
-      BuildContext context,
-      SwipeUpdateDetails details,
-    );
+typedef BackgroundWidgetBuilder = Widget Function(
+  BuildContext context,
+  SwipeUpdateDetails details,
+);
 
 /// The direction in which a [Swipeable] can be swiped.
 enum SwipeDirection {

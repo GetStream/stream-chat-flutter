@@ -1,7 +1,7 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 import 'package:stream_core_flutter/chat.dart' as core;
@@ -142,7 +142,7 @@ void main() {
 
     expect(
       tester.getSemantics(find.text('Played by 2')),
-      containsSemantics(label: 'Played by 2', hasTapAction: true),
+      isSemantics(label: 'Played by 2', hasTapAction: true),
     );
     semantics.dispose();
   });

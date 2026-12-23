@@ -16,10 +16,8 @@ class Device with _$Device {
   });
 
   /// The token the push provider issued for this device.
-  @override
   final String id;
 
   /// The provider that delivers pushes to this device.
-  @override
   final PushProvider pushProvider;
 }

@@ -82,7 +82,14 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String get loadingMessagesError => 'Problem med å laste inn meldinger';
 
   @override
-  String resultCountText(int count) => '$count resultater';
+  String resultCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count resultat',
+      other: '$count resultater',
+      locale: localeName,
+    );
+  }
 
   @override
   String get messageDeletedText => 'Denne meldingen er slettet.';
@@ -344,8 +351,12 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
 
   @override
   String membersCountText(int count) {
-    if (count == 1) return '1 medlem';
-    return '$count medlemmer';
+    return Intl.plural(
+      count,
+      one: '$count medlem',
+      other: '$count medlemmer',
+      locale: localeName,
+    );
   }
 
   @override
@@ -438,9 +449,6 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
 
   @override
   String get viewLibrary => 'Se bibliotek';
-
-  @override
-  String unreadMessagesSeparatorText() => 'Nye meldinger.';
 
   @override
   String unreadMessagesSeparatorLabel({required int count}) {
@@ -666,18 +674,26 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String get viewAllLabel => 'Vis alle';
 
   @override
-  String voteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 stemmer',
-    1 => '1 stemme',
-    _ => '$count stemmer',
-  };
+  String voteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes stemme',
+      other: '$votes stemmer',
+      locale: localeName,
+    );
+  }
 
   @override
-  String totalVoteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 stemmer totalt',
-    1 => '1 stemme totalt',
-    _ => '$count stemmer totalt',
-  };
+  String totalVoteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes stemme totalt',
+      other: '$votes stemmer totalt',
+      locale: localeName,
+    );
+  }
 
   @override
   String get noPollVotesLabel => 'Det er ingen stemmer for øyeblikket';
@@ -690,8 +706,12 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
 
   @override
   String newThreadsLabel({required int count}) {
-    if (count == 1) return '1 ny tråd';
-    return '$count nye tråder';
+    return Intl.plural(
+      count,
+      one: '$count ny tråd',
+      other: '$count nye tråder',
+      locale: localeName,
+    );
   }
 
   @override
@@ -738,13 +758,34 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String get linkAttachmentText => 'Lenke';
 
   @override
-  String filesAttachmentCountText(int count) => count == 1 ? 'Fil' : '$count filer';
+  String filesAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Fil',
+      other: '$count filer',
+      locale: localeName,
+    );
+  }
 
   @override
-  String photosAttachmentCountText(int count) => count == 1 ? 'Bilde' : '$count bilder';
+  String photosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Bilde',
+      other: '$count bilder',
+      locale: localeName,
+    );
+  }
 
   @override
-  String videosAttachmentCountText(int count) => count == 1 ? 'Video' : '$count videoer';
+  String videosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Video',
+      other: '$count videoer',
+      locale: localeName,
+    );
+  }
 
   @override
   String get pollYouVotedText => 'Du stemte';
@@ -810,6 +851,32 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => 'Oversatt fra ${_languageNameNo(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transkripsjon';
+
+  @override
+  String get transcribeLabel => 'Transkriber';
+
+  @override
+  String get transcribingLabel => 'Transkriberer…';
+
+  @override
+  String get noSpeechDetectedLabel => 'Ingen tale oppdaget';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transkripsjon utilgjengelig';
+
+  @override
+  String get viewFullTranscriptLabel => 'Vis hele transkripsjonen';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transkribert på ${languageCodes.map(_languageNameNo).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'Kunne ikke transkribere talemeldingen';
+
+  @override
   String get createPollPromptLabel => 'Lag en avstemning og la alle stemme!';
 
   @override
@@ -843,7 +910,14 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String get tapToRemoveReactionLabel => 'Trykk for å fjerne';
 
   @override
-  String reactionsCountText(int count) => '$count reaksjoner';
+  String reactionsCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count reaksjon',
+      other: '$count reaksjoner',
+      locale: localeName,
+    );
+  }
 
   @override
   String get justNowLabel => 'Akkurat nå';
@@ -1014,7 +1088,14 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String scheduleLimitReachedLabel({required int limit}) => 'Grensen er nådd (maks. $limit)';
 
   @override
-  String scheduleUserLimitReachedError({required int limit}) => 'Du har nådd grensen på $limit planlagte meldinger.';
+  String scheduleUserLimitReachedError({required int limit}) {
+    return Intl.plural(
+      limit,
+      one: 'Du har nådd grensen på $limit planlagt melding.',
+      other: 'Du har nådd grensen på $limit planlagte meldinger.',
+      locale: localeName,
+    );
+  }
 
   @override
   String get scheduleMessageError => 'Kunne ikke planlegge meldingen. Prøv igjen';
@@ -1060,7 +1141,12 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
 
   @override
   String scheduledMessagesLimitText({required int count, required int limit}) {
-    return '$count av $limit planlagte meldinger';
+    return Intl.plural(
+      limit,
+      one: '$count av $limit planlagt melding',
+      other: '$count av $limit planlagte meldinger',
+      locale: localeName,
+    );
   }
 }
 
@@ -1078,8 +1164,12 @@ class _AccessibilityTranslationsNo extends AccessibilityTranslations {
 
   @override
   String slowModeTooltip({required int seconds}) {
-    if (seconds == 1) return 'Sakte modus: 1 sekund';
-    return 'Sakte modus: $seconds sekunder';
+    return Intl.plural(
+      seconds,
+      one: 'Sakte modus: $seconds sekund',
+      other: 'Sakte modus: $seconds sekunder',
+      locale: localeName,
+    );
   }
 
   @override
@@ -1394,9 +1484,8 @@ class _AccessibilityTranslationsNo extends AccessibilityTranslations {
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`). Falls back to the uppercased code
-// itself for anything unrecognized.
+// Display name for a language code, such as `es`. Falls back to the
+// uppercased code itself for anything unrecognized.
 String _languageNameNo(String code) => _languageNamesNo[code] ?? code.toUpperCase();
 
 const _languageNamesNo = <String, String>{
@@ -1404,10 +1493,19 @@ const _languageNamesNo = <String, String>{
   'sq': 'Albansk',
   'am': 'Amharisk',
   'ar': 'Arabisk',
+  'hy': 'Armensk',
+  'as': 'Assamesisk',
   'az': 'Aserbajdsjansk',
+  'ba': 'Basjkirsk',
+  'eu': 'Baskisk',
+  'be': 'Belarusisk',
   'bn': 'Bengali',
   'bs': 'Bosnisk',
+  'br': 'Bretonsk',
   'bg': 'Bulgarsk',
+  'my': 'Burmesisk',
+  'yue': 'Kantonesisk',
+  'ca': 'Katalansk',
   'zh': 'Kinesisk (forenklet)',
   'zh-TW': 'Kinesisk (tradisjonell)',
   'hr': 'Kroatisk',
@@ -1417,44 +1515,83 @@ const _languageNamesNo = <String, String>{
   'nl': 'Nederlandsk',
   'en': 'Engelsk',
   'et': 'Estisk',
+  'fo': 'Færøysk',
   'fi': 'Finsk',
   'fr': 'Fransk',
   'fr-CA': 'Fransk (Canada)',
+  'gl': 'Galisisk',
   'ka': 'Georgisk',
   'de': 'Tysk',
   'el': 'Gresk',
+  'gu': 'Gujarati',
   'ht': 'Haitisk kreolsk',
   'ha': 'Hausa',
+  'haw': 'Hawaiisk',
   'he': 'Hebraisk',
   'hi': 'Hindi',
   'hu': 'Ungarsk',
+  'is': 'Islandsk',
   'id': 'Indonesisk',
   'it': 'Italiensk',
   'ja': 'Japansk',
+  'jw': 'Javanesisk',
+  'jv': 'Javanesisk',
+  'kn': 'Kannada',
+  'kk': 'Kasakhisk',
+  'km': 'Khmer',
   'ko': 'Koreansk',
+  'lo': 'Laotisk',
+  'la': 'Latin',
   'lv': 'Latvisk',
+  'ln': 'Lingala',
   'lt': 'Litauisk',
+  'lb': 'Luxemburgsk',
+  'mk': 'Makedonsk',
+  'mg': 'Gassisk',
   'ms': 'Malayisk',
+  'ml': 'Malayalam',
+  'mt': 'Maltesisk',
+  'mi': 'Maori',
+  'mr': 'Marathi',
+  'mn': 'Mongolsk',
+  'ne': 'Nepali',
   'no': 'Norsk',
-  'fa': 'Persisk',
+  'nn': 'Norsk nynorsk',
+  'oc': 'Oksitansk',
   'ps': 'Pashto',
+  'fa': 'Persisk',
   'pl': 'Polsk',
   'pt': 'Portugisisk',
+  'pa': 'Panjabi',
   'ro': 'Rumensk',
   'ru': 'Russisk',
+  'sa': 'Sanskrit',
   'sr': 'Serbisk',
+  'sn': 'Shona',
+  'sd': 'Sindhi',
+  'si': 'Singalesisk',
   'sk': 'Slovakisk',
   'sl': 'Slovensk',
   'so': 'Somalisk',
   'es': 'Spansk',
   'es-MX': 'Spansk (Mexico)',
+  'su': 'Sundanesisk',
   'sw': 'Swahili',
   'sv': 'Svensk',
   'tl': 'Tagalog',
+  'tg': 'Tadsjikisk',
   'ta': 'Tamilsk',
+  'tt': 'Tatarisk',
+  'te': 'Telugu',
   'th': 'Thai',
+  'bo': 'Tibetansk',
   'tr': 'Tyrkisk',
+  'tk': 'Turkmensk',
   'uk': 'Ukrainsk',
   'ur': 'Urdu',
+  'uz': 'Usbekisk',
   'vi': 'Vietnamesisk',
+  'cy': 'Walisisk',
+  'yi': 'Jiddisk',
+  'yo': 'Joruba',
 };

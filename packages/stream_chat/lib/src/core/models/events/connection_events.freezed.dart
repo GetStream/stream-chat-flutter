@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'connection_events.dart';
@@ -9,16 +9,11 @@ part of 'connection_events.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$HealthCheckEvent {
-  String get connectionId;
-  OwnUser get me;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of HealthCheckEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,29 +25,34 @@ mixin _$HealthCheckEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as HealthCheckEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is HealthCheckEvent &&
-            (identical(other.connectionId, connectionId) || other.connectionId == connectionId) &&
-            (identical(other.me, me) || other.me == me) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.connectionId, _this.connectionId) || other.connectionId == _this.connectionId) &&
+            (identical(other.me, _this.me) || other.me == _this.me) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    connectionId,
-    me,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as HealthCheckEvent;
+    return Object.hash(
+      runtimeType,
+      _this.connectionId,
+      _this.me,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'HealthCheckEvent(connectionId: $connectionId, me: $me, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as HealthCheckEvent;
+    return 'HealthCheckEvent(connectionId: ${_this.connectionId}, me: ${_this.me}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -119,11 +119,6 @@ class _$HealthCheckEventCopyWithImpl<$Res> implements $HealthCheckEventCopyWith<
 
 /// @nodoc
 mixin _$ConnectionErrorEvent {
-  StreamApiError get error;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of ConnectionErrorEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -136,27 +131,32 @@ mixin _$ConnectionErrorEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ConnectionErrorEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ConnectionErrorEvent &&
-            (identical(other.error, error) || other.error == error) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.error, _this.error) || other.error == _this.error) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    error,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as ConnectionErrorEvent;
+    return Object.hash(
+      runtimeType,
+      _this.error,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'ConnectionErrorEvent(error: $error, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as ConnectionErrorEvent;
+    return 'ConnectionErrorEvent(error: ${_this.error}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -217,11 +217,6 @@ class _$ConnectionErrorEventCopyWithImpl<$Res> implements $ConnectionErrorEventC
 
 /// @nodoc
 mixin _$ConnectionChangedEvent {
-  bool get online;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of ConnectionChangedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -234,27 +229,32 @@ mixin _$ConnectionChangedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ConnectionChangedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ConnectionChangedEvent &&
-            (identical(other.online, online) || other.online == online) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.online, _this.online) || other.online == _this.online) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    online,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as ConnectionChangedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.online,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'ConnectionChangedEvent(online: $online, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as ConnectionChangedEvent;
+    return 'ConnectionChangedEvent(online: ${_this.online}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -315,10 +315,6 @@ class _$ConnectionChangedEventCopyWithImpl<$Res> implements $ConnectionChangedEv
 
 /// @nodoc
 mixin _$ConnectionRecoveredEvent {
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of ConnectionRecoveredEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -331,25 +327,30 @@ mixin _$ConnectionRecoveredEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ConnectionRecoveredEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ConnectionRecoveredEvent &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as ConnectionRecoveredEvent;
+    return Object.hash(
+      runtimeType,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'ConnectionRecoveredEvent(createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as ConnectionRecoveredEvent;
+    return 'ConnectionRecoveredEvent(createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 

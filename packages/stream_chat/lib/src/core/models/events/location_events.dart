@@ -32,11 +32,9 @@ final class LocationSharedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -96,11 +94,9 @@ final class LocationUpdatedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -150,11 +146,9 @@ final class LocationExpiredEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override

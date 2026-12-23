@@ -23,7 +23,6 @@ final class UserUpdatedEvent extends ChatEvent with HasUser, _$UserUpdatedEvent 
   final User user;
 
   /// The user's privacy settings, when the event carries them.
-  @override
   final PrivacySettings? privacySettings;
 
   @override
@@ -85,18 +84,15 @@ final class UserWatchingStartEvent extends ChatEvent with HasCid, HasUser, _$Use
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
   final User user;
 
   /// The number of users watching the channel after the event.
-  @override
   final int watcherCount;
 
   @override
@@ -131,18 +127,15 @@ final class UserWatchingStopEvent extends ChatEvent with HasCid, HasUser, _$User
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
   final User user;
 
   /// The number of users watching the channel after the event.
-  @override
   final int watcherCount;
 
   @override
@@ -181,11 +174,9 @@ final class UserBannedEvent extends ChatEvent with HasCid, HasUser, HasChannelCo
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -233,11 +224,9 @@ final class UserUnbannedEvent extends ChatEvent with HasCid, HasUser, HasChannel
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -286,11 +275,9 @@ final class UserMessagesDeletedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -303,7 +290,6 @@ final class UserMessagesDeletedEvent extends ChatEvent
   final User user;
 
   /// Whether the messages were removed for good rather than marked as deleted.
-  @override
   final bool? hardDelete;
 
   @override

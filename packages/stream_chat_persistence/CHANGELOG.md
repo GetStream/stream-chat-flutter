@@ -11,6 +11,7 @@
 
 🔄 Changed
 
+- Raised minimum Flutter to `>=3.47.0` and Dart SDK to `^3.13.0`.
 - Every persistence call logged its own name at `info`; that call trace is `verbose` now.
 - Only the current user a connection opens with is stored; the health checks that follow no longer write to the local database.
 - A cached poll with a voting visibility the SDK does not name is read back instead of failing.
@@ -23,7 +24,7 @@
 - Truncating a channel no longer removes the stored messages sent after its truncation time.
 - A message left sending, updating or deleting when the app was closed no longer comes back from the local cache still in progress; it comes back failed, so it is retried.
 
-## Upcoming
+## 10.8.0
 
 ✅ Added
 

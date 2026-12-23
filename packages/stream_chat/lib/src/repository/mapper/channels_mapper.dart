@@ -120,6 +120,7 @@ extension ChannelConfigWithInfoMapper on api.ChannelConfigWithInfo {
     scheduledMessagesMaxPerUser: scheduledMessagesMaxPerUser,
     scheduledMessagesMinLeadTime: scheduledMessagesMinLeadTimeSeconds?.let((it) => Duration(seconds: it)),
     scheduledMessagesMaxLeadTime: scheduledMessagesMaxLeadTimeSeconds?.let((it) => Duration(seconds: it)),
+    voiceTranscription: voiceTranscription,
   );
 }
 

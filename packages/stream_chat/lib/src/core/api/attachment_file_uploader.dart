@@ -25,7 +25,7 @@ abstract class AttachmentFileUploader {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   });
 
   /// Uploads [file] to the channel [channelId] of type [channelType].
@@ -37,7 +37,7 @@ abstract class AttachmentFileUploader {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   });
 
   /// Deletes the image at [url] from the channel [channelId] of type
@@ -47,7 +47,7 @@ abstract class AttachmentFileUploader {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   });
 
   /// Deletes the file at [url] from the channel [channelId] of type
@@ -57,7 +57,7 @@ abstract class AttachmentFileUploader {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   });
 
   // region Standalone upload methods
@@ -113,7 +113,7 @@ class StreamAttachmentFileUploader implements AttachmentFileUploader {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) async {
     final multipart = await runSafely(image.toMultipartFile);
     return multipart.flatMapAsync((multipartFile) async {
@@ -136,7 +136,7 @@ class StreamAttachmentFileUploader implements AttachmentFileUploader {
     String channelType, {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) async {
     final multipart = await runSafely(file.toMultipartFile);
     return multipart.flatMapAsync((multipartFile) async {
@@ -158,7 +158,7 @@ class StreamAttachmentFileUploader implements AttachmentFileUploader {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) async {
     final result = await _api.deleteChannelImage(
       type: channelType,
@@ -176,7 +176,7 @@ class StreamAttachmentFileUploader implements AttachmentFileUploader {
     String channelId,
     String channelType, {
     CancelToken? cancelToken,
-    Map<String, Object?>? extraData,
+    Map<String, Object?>? custom,
   }) async {
     final result = await _api.deleteChannelFile(
       type: channelType,

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'member.dart';
@@ -9,32 +9,11 @@ part of 'member.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Member {
-  User? get user;
-  DateTime? get inviteAcceptedAt;
-  DateTime? get inviteRejectedAt;
-  bool get invited;
-  String? get channelRole;
-  String? get userId;
-  bool get isModerator;
-  bool get banned;
-  DateTime? get banExpires;
-  bool get shadowBanned;
-  DateTime? get pinnedAt;
-  DateTime? get archivedAt;
-  DateTime get createdAt;
-  DateTime get updatedAt;
-  List<String> get deletedMessages;
-  Map<String, Object?> get custom;
-  bool? get notificationsMuted;
-  String? get status;
-  bool? get banFromFutureChannels;
-  DateTime? get futureChannelBanExpires;
-  DateTime? get deletedAt;
-
   /// Create a copy of Member
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -43,64 +22,80 @@ mixin _$Member {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as Member;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is Member &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.inviteAcceptedAt, inviteAcceptedAt) || other.inviteAcceptedAt == inviteAcceptedAt) &&
-            (identical(other.inviteRejectedAt, inviteRejectedAt) || other.inviteRejectedAt == inviteRejectedAt) &&
-            (identical(other.invited, invited) || other.invited == invited) &&
-            (identical(other.channelRole, channelRole) || other.channelRole == channelRole) &&
-            (identical(other.userId, userId) || other.userId == userId) &&
-            (identical(other.isModerator, isModerator) || other.isModerator == isModerator) &&
-            (identical(other.banned, banned) || other.banned == banned) &&
-            (identical(other.banExpires, banExpires) || other.banExpires == banExpires) &&
-            (identical(other.shadowBanned, shadowBanned) || other.shadowBanned == shadowBanned) &&
-            (identical(other.pinnedAt, pinnedAt) || other.pinnedAt == pinnedAt) &&
-            (identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt) &&
-            const DeepCollectionEquality().equals(other.deletedMessages, deletedMessages) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.notificationsMuted, notificationsMuted) ||
-                other.notificationsMuted == notificationsMuted) &&
-            (identical(other.status, status) || other.status == status) &&
-            (identical(other.banFromFutureChannels, banFromFutureChannels) ||
-                other.banFromFutureChannels == banFromFutureChannels) &&
-            (identical(other.futureChannelBanExpires, futureChannelBanExpires) ||
-                other.futureChannelBanExpires == futureChannelBanExpires) &&
-            (identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.inviteAcceptedAt, _this.inviteAcceptedAt) ||
+                other.inviteAcceptedAt == _this.inviteAcceptedAt) &&
+            (identical(other.inviteRejectedAt, _this.inviteRejectedAt) ||
+                other.inviteRejectedAt == _this.inviteRejectedAt) &&
+            (identical(other.invited, _this.invited) || other.invited == _this.invited) &&
+            (identical(other.channelRole, _this.channelRole) || other.channelRole == _this.channelRole) &&
+            (identical(other.userId, _this.userId) || other.userId == _this.userId) &&
+            (identical(other.isModerator, _this.isModerator) || other.isModerator == _this.isModerator) &&
+            (identical(other.banned, _this.banned) || other.banned == _this.banned) &&
+            (identical(other.banExpires, _this.banExpires) || other.banExpires == _this.banExpires) &&
+            (identical(other.shadowBanned, _this.shadowBanned) || other.shadowBanned == _this.shadowBanned) &&
+            (identical(other.pinnedAt, _this.pinnedAt) || other.pinnedAt == _this.pinnedAt) &&
+            (identical(other.archivedAt, _this.archivedAt) || other.archivedAt == _this.archivedAt) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt) &&
+            const DeepCollectionEquality().equals(
+              other.deletedMessages,
+              _this.deletedMessages,
+            ) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.notificationsMuted, _this.notificationsMuted) ||
+                other.notificationsMuted == _this.notificationsMuted) &&
+            (identical(other.status, _this.status) || other.status == _this.status) &&
+            (identical(
+                  other.banFromFutureChannels,
+                  _this.banFromFutureChannels,
+                ) ||
+                other.banFromFutureChannels == _this.banFromFutureChannels) &&
+            (identical(
+                  other.futureChannelBanExpires,
+                  _this.futureChannelBanExpires,
+                ) ||
+                other.futureChannelBanExpires == _this.futureChannelBanExpires) &&
+            (identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    user,
-    inviteAcceptedAt,
-    inviteRejectedAt,
-    invited,
-    channelRole,
-    userId,
-    isModerator,
-    banned,
-    banExpires,
-    shadowBanned,
-    pinnedAt,
-    archivedAt,
-    createdAt,
-    updatedAt,
-    const DeepCollectionEquality().hash(deletedMessages),
-    const DeepCollectionEquality().hash(custom),
-    notificationsMuted,
-    status,
-    banFromFutureChannels,
-    futureChannelBanExpires,
-    deletedAt,
-  ]);
+  int get hashCode {
+    final _this = this as Member;
+    return Object.hashAll([
+      runtimeType,
+      _this.user,
+      _this.inviteAcceptedAt,
+      _this.inviteRejectedAt,
+      _this.invited,
+      _this.channelRole,
+      _this.userId,
+      _this.isModerator,
+      _this.banned,
+      _this.banExpires,
+      _this.shadowBanned,
+      _this.pinnedAt,
+      _this.archivedAt,
+      _this.createdAt,
+      _this.updatedAt,
+      const DeepCollectionEquality().hash(_this.deletedMessages),
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.notificationsMuted,
+      _this.status,
+      _this.banFromFutureChannels,
+      _this.futureChannelBanExpires,
+      _this.deletedAt,
+    ]);
+  }
 
   @override
   String toString() {
-    return 'Member(user: $user, inviteAcceptedAt: $inviteAcceptedAt, inviteRejectedAt: $inviteRejectedAt, invited: $invited, channelRole: $channelRole, userId: $userId, isModerator: $isModerator, banned: $banned, banExpires: $banExpires, shadowBanned: $shadowBanned, pinnedAt: $pinnedAt, archivedAt: $archivedAt, createdAt: $createdAt, updatedAt: $updatedAt, deletedMessages: $deletedMessages, custom: $custom, notificationsMuted: $notificationsMuted, status: $status, banFromFutureChannels: $banFromFutureChannels, futureChannelBanExpires: $futureChannelBanExpires, deletedAt: $deletedAt)';
+    final _this = this as Member;
+    return 'Member(user: ${_this.user}, inviteAcceptedAt: ${_this.inviteAcceptedAt}, inviteRejectedAt: ${_this.inviteRejectedAt}, invited: ${_this.invited}, channelRole: ${_this.channelRole}, userId: ${_this.userId}, isModerator: ${_this.isModerator}, banned: ${_this.banned}, banExpires: ${_this.banExpires}, shadowBanned: ${_this.shadowBanned}, pinnedAt: ${_this.pinnedAt}, archivedAt: ${_this.archivedAt}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, deletedMessages: ${_this.deletedMessages}, custom: ${_this.custom}, notificationsMuted: ${_this.notificationsMuted}, status: ${_this.status}, banFromFutureChannels: ${_this.banFromFutureChannels}, futureChannelBanExpires: ${_this.futureChannelBanExpires}, deletedAt: ${_this.deletedAt})';
   }
 }
 

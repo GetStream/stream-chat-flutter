@@ -18,10 +18,8 @@ class GetThreadResponse with _$GetThreadResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The thread that was fetched.
-  @override
   final Thread thread;
 }

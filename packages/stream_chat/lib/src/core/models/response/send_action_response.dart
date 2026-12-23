@@ -19,10 +19,8 @@ class SendActionResponse with _$SendActionResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The message as the action left it, or null when the action removed it.
-  @override
   final Message? message;
 }
