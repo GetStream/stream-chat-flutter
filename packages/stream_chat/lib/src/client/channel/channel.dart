@@ -887,7 +887,7 @@ class Channel {
     _attachmentUploads.remove(message.id)?.cancel(reason: _messageCancelled);
 
     // An earlier edit that failed must not replace this one when retried.
-    state?.cancelEarlierEditRetry(message);
+    state?.cancelRetry(message, onlyEarlierEdit: true);
 
     // ignore: parameter_assignments
     message = message.copyWith(
