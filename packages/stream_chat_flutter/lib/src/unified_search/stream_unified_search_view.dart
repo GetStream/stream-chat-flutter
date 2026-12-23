@@ -186,8 +186,8 @@ class StreamUnifiedSearchView extends StatelessWidget {
   ///
   /// To list the whole section, consider opening a
   /// [StreamUnifiedSearchSectionView] with a controller from
-  /// [StreamUnifiedSearchController.createUsersController] or its siblings,
-  /// and disposing the controller once the section is closed.
+  /// [StreamUnifiedSearchController.createSectionController], and disposing
+  /// the controller once the section is closed.
   final StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap;
 
   /// Whether the header shows a button to leave the search.

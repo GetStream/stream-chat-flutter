@@ -376,6 +376,27 @@ final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSea
     );
   }
 
+  /// Creates a controller that pages through every result of [section].
+  ///
+  /// Meant for a section picked at run time. For typed results, consider
+  /// [createMessagesController], [createUsersController] or
+  /// [createChannelsController].
+  ///
+  /// It keeps to the text of [value], even after the text changes. The text
+  /// must not be empty, and the caller is responsible for disposing the new
+  /// controller.
+  ///
+  /// Throws an [ArgumentError] if [section] is not messages, users or
+  /// channels.
+  StreamUnifiedSearchSectionController<Object?> createSectionController(SearchAllEntity section) {
+    return switch (section) {
+      .messages => createMessagesController(),
+      .users => createUsersController(),
+      .channels => createChannelsController(),
+      _ => throw ArgumentError.value(section, 'section', 'Must be messages, users or channels'),
+    };
+  }
+
   void _onTextChanged() {
     final searchedText = _normalize(text);
     if (searchedText == _searchedText) return;

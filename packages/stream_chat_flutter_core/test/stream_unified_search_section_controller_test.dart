@@ -112,6 +112,30 @@ void main() {
     });
   });
 
+  test('createSectionController pages through the section it is given', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final search = searchFor(client, async, firstPage: usersPage(['mateo'], next: 'page-2'));
+      final queries = recordQueries(client, (_) async => response(users: usersPage(['matthew'])));
+
+      final users = search.createSectionController(.users);
+      addTearDown(users.dispose);
+      unawaited(users.loadMore('page-2'));
+      async.flushMicrotasks();
+
+      expect(queries.single.entities, {SearchAllEntity.users});
+      expect(users.value.asSuccess.items, hasLength(2));
+    });
+  });
+
+  test('createSectionController throws for a section it cannot page through', () {
+    fakeAsync((async) {
+      final search = searchFor(MockClient(), async, firstPage: usersPage(['mateo']));
+
+      expect(() => search.createSectionController(const SearchAllEntity('files')), throwsArgumentError);
+    });
+  });
+
   test('loadMore asks for the next page of its section alone', () {
     fakeAsync((async) {
       final client = MockClient();

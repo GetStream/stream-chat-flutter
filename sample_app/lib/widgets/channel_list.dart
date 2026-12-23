@@ -306,12 +306,7 @@ class _UnifiedSearchSectionPageState extends State<_UnifiedSearchSectionPage> {
   @override
   void initState() {
     super.initState();
-    _controller = switch (widget.section) {
-      .users => widget.searchController.createUsersController(),
-      .channels => widget.searchController.createChannelsController(),
-      .messages => widget.searchController.createMessagesController(),
-      final section => throw UnsupportedError('Unknown search section: $section'),
-    };
+    _controller = widget.searchController.createSectionController(widget.section);
   }
 
   @override
