@@ -244,7 +244,7 @@ class ChannelApi {
       data: {
         if (message != null) 'message': message,
         if (skipPush != null) 'skip_push': skipPush,
-        if (truncatedAt != null) 'truncated_at': truncatedAt,
+        if (truncatedAt != null) 'truncated_at': truncatedAt.toUtc().toIso8601String(),
       },
     );
     return EmptyResponse.fromJson(response.data);

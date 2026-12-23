@@ -2,21 +2,52 @@
 
 🛑️ Breaking
 
+- Built on [`material_ui`](https://pub.dev/packages/material_ui) and [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) instead of Flutter's `material.dart` and `cupertino.dart`. Import `package:material_ui/material_ui.dart` and use its `MaterialApp`; Stream theme extensions and localizations set through Flutter's own `MaterialApp` are no longer read.
 - `errorBuilder` on the paged scroll views (`StreamChannelListView`, `StreamUserListView`, `StreamMemberListView`, `StreamThreadListView`, `StreamPollVoteListView`, `StreamReactionListView`, `StreamMessageSearchListView`, `StreamScheduledMessageListView`, `StreamPhotoGallery` and the grid variants) now receives a `StreamChatException` instead of a `StreamChatError`.
 - `AttachmentLimitReachedError`, `AttachmentTooLargeError` and `AttachmentBlockedError` now extend the sealed `AttachmentValidationError` rather than `StreamChatError`, and `StreamAttachmentValidator.validate` and `validateCount` return one. A refused attachment is not a failed call, so it is no longer one of the `StreamException` kinds.
 - `StreamMessageSearchListView`, `MessageSearchItemTapCallback` and `MessageSearchItemBuilder` take `SearchMessageResult`s instead of `GetMessageResponse`s, and `StreamMessageSearchListTile.messageResponse` and `MessageSearchListTileTitle.messageResponse` are renamed `searchResult`.
+- Removed the deprecated `Translations.unreadMessagesSeparatorText`; override `unreadMessagesSeparatorLabel` to translate the unread separator.
 
 🔄 Changed
 
+- Raised minimum Flutter to `>=3.47.0` and Dart SDK to `^3.13.0`.
+- Raised minimum `chewie` to `^1.18.0`.
+- Removed the unused `cached_network_image` dependency; apps that import it must declare it themselves.
+- The reaction details sheet, `showConfirmationBottomSheet`, `showInfoBottomSheet`, the composer's error sheet and the poll dialogs now dim the screen with `StreamColorScheme.backgroundScrim`.
 - The default channel error state keys its copy off the failure kind rather than a transport enum, so "slow connection" now covers every timeout and "no internet" covers every other failure to reach the server.
 - `StreamUserAvatar` shows its placeholder icon for a user with no name, instead of initials taken from their id.
+- A `StreamChatLocalizations` or `AccessibilityTranslations` subclass now shows US English for any string it does not override.
+- The default English channel list title is now "Chats".
+- The default English photo and file access messages no longer break onto a second line.
+
+🐞 Fixed
+
+- Fixed default English strings such as "1 results" and "1 attachments" to use the singular for a count of one.
 
 ## Upcoming
 
 ✅ Added
 
+- Added voice message transcripts under the player, and a "Transcribe" link where the user can ask for one, shown with `StreamVoiceTranscript` and opened in full with `showStreamVoiceTranscriptSheet`.
+- Added `StreamChatConfigurationData.voiceTranscript` (`StreamVoiceTranscriptConfiguration`) for a transcript's character limit and whether it lists the detected languages.
+- Added `StreamVoiceRecordingAttachmentThemeData.transcriptStyle` (`StreamVoiceTranscriptStyle`) for styling voice message transcripts.
+
+🔄 Changed
+
+- A class that implements or directly extends `Translations` or `StreamChatLocalizations` must add the voice message transcript strings; extending `DefaultTranslations` provides them.
+
+🐞 Fixed
+
+- Fixed a playing voice recording stopping when its message is updated with the same recording.
+- Fixed "Mark as Unread" showing on thread replies that were not also sent to the channel, where it always failed.
+
+## 10.8.0
+
+✅ Added
+
 - Added `StreamScheduledMessageListView` to list the current user's scheduled messages.
-- Added `showStreamScheduledMessageActionsSheet` to act on a scheduled message.
+- Added `showStreamScheduledMessageActionsSheet` to act on a scheduled message, with an app's own actions added as
+  `StreamScheduledMessageAction` rows.
 - Added `showStreamScheduleMessageSheet` and `showStreamScheduleTimeSheet`, to pick when a message is sent.
 - Added `StreamScheduledMessagesBanner`, which counts a channel's or thread's scheduled messages, themed with `StreamScheduledMessagesBannerTheme` and `StreamScheduledMessagesBannerThemeData`, and replaceable through the `scheduledMessagesBanner` component builder.
 - Added `onScheduledMessagesBannerTap` to `StreamChannelPage` and `StreamThreadPage`.
@@ -29,15 +60,18 @@
 
 🔄 Changed
 
+- A new snackbar replaces the one showing instead of waiting behind it, and a snackbar's margin is 16 pixels, up from 12.
 - A video attachment's thumbnail is generated from its local file when it has one, and otherwise from its `asset_url`, which is only fetched over `http` or `https`.
-- `StreamChannelPage` and `StreamThreadPage` show the scheduled messages banner above their composer, and schedule the message, uploading its attachments first, on a long press of send, in channels where the user can schedule messages. Turn both off with `StreamChatConfigurationData.scheduledMessagesEnabled`.
+- `StreamChannelPage` and `StreamThreadPage` show the scheduled messages banner floating above their composer, and schedule the message, uploading its attachments first, on a long press of send, in channels where the user can schedule messages. Turn both off with `StreamChatConfigurationData.scheduledMessagesEnabled`.
 - A class that implements or directly extends `Translations` or `AccessibilityTranslations` must add the scheduled message strings; extending `DefaultTranslations` or `DefaultAccessibilityTranslations` provides them.
 - A class that implements or directly extends `Translations`, `StreamChatLocalizations` or `GlobalStreamChatLocalizations` must add `messagePlayedLabel` and `messagePlayedByLabel`; extending `DefaultTranslations` provides them.
 - `StreamMessageComposer` keeps its content when its draft is updated on another device while it is open.
 - The current user's messages show "Edited" before the delivery status and timestamp, mirroring other users' messages.
 - Text in Stream components follows the app's font family.
+- Reaction detail sheet and system attachment picker rows are shorter, with 20px icons, matching the design.
 - Allowed `gal` 3.x alongside 2.x (`>=2.3.2 <4.0.0`). gal 3 requires iOS 13 and Android API 24.
 - Tapping a link opens only `http`, `https`, `mailto` and `tel` links by default, and shows the "can't open" snack bar for others. To open more, pass `StreamLinkHandler(schemes: {...StreamLinkHandler.defaultSchemes, 'sms'})` as `linkHandler`.
+- `stream_core_flutter` now resolves to 0.5.5 or later (`^0.5.5`), and `stream_thumbnail` to 0.3.0 or later (`^0.3.0`).
 
 ⚠️ Deprecated
 
@@ -49,6 +83,7 @@
 - Fixed link previews opening a different link than the one they show.
 - Fixed `StreamMessageComposer` refilling a cleared or edited draft when the server's copy of the earlier draft arrived late.
 - Fixed `StreamMessageComposer` and `StreamMentionAutocompleteOptions` showing no user suggestions when `mentionAllAppUsers` is enabled without a `client`.
+- Fixed network images being decoded larger than they are shown.
 
 ## 10.7.0
 

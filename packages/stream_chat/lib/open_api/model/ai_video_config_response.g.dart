@@ -16,6 +16,11 @@ AIVideoConfigResponse _$AIVideoConfigResponseFromJson(
           json['audio_config'] as Map<String, dynamic>,
         ),
   enabled: json['enabled'] as bool,
+  keyframeConfig: json['keyframe_config'] == null
+      ? null
+      : KeyframeConfigResponse.fromJson(
+          json['keyframe_config'] as Map<String, dynamic>,
+        ),
   ocrRules: (json['ocr_rules'] as List<dynamic>?)?.map((e) => OCRRule.fromJson(e as Map<String, dynamic>)).toList(),
   ocrSeverityRules: (json['ocr_severity_rules'] as List<dynamic>?)
       ?.map((e) => BodyguardRule.fromJson(e as Map<String, dynamic>))
@@ -29,6 +34,7 @@ Map<String, dynamic> _$AIVideoConfigResponseToJson(
   'async': instance.async,
   'audio_config': instance.audioConfig?.toJson(),
   'enabled': instance.enabled,
+  'keyframe_config': instance.keyframeConfig?.toJson(),
   'ocr_rules': instance.ocrRules?.map((e) => e.toJson()).toList(),
   'ocr_severity_rules': instance.ocrSeverityRules?.map((e) => e.toJson()).toList(),
   'rules': instance.rules.map((e) => e.toJson()).toList(),

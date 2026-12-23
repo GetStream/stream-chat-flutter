@@ -21,14 +21,11 @@ class DeleteReactionResponse with _$DeleteReactionResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The message the reaction was removed from, no longer including it.
-  @override
   final Message message;
 
   /// The reaction that was removed.
-  @override
   final Reaction reaction;
 }

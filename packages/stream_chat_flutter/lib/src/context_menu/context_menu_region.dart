@@ -1,16 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 
 /// Signature for a function that builds a context menu widget.
 ///
 /// The function receives the [BuildContext] and the [Offset] where
 /// the menu should appear.
-typedef ContextMenuBuilder =
-    Widget Function(
-      BuildContext context,
-      Offset offset,
-    );
+typedef ContextMenuBuilder = Widget Function(
+  BuildContext context,
+  Offset offset,
+);
 
 /// Displays a custom context menu as a general dialog.
 ///

@@ -425,10 +425,7 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get replyToMessageLabel => 'संदेश का जवाब';
 
   @override
-  String attachmentLimitExceedError(int limit) =>
-      '''
-अटैचमेंट लिमिट: $limit अटैचमेंट से अधिक जोड़ना संभव नहीं है
-  ''';
+  String attachmentLimitExceedError(int limit) => 'अटैचमेंट लिमिट: $limit अटैचमेंट से अधिक जोड़ना संभव नहीं है';
 
   @override
   String get viewLibrary => 'पुस्तकालय देखिये';
@@ -498,9 +495,6 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
 
   @override
   String get linkDisabledError => 'लिंक भेजना प्रतिबंधित';
-
-  @override
-  String unreadMessagesSeparatorText() => 'नए संदेश।';
 
   @override
   String unreadMessagesSeparatorLabel({required int count}) {
@@ -707,8 +701,13 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
 
   @override
   String newThreadsLabel({required int count}) {
-    if (count == 1) return '1 नया थ्रेड';
-    return '$count नए थ्रेड्स';
+    return Intl.plural(
+      count,
+      zero: '$count नए थ्रेड्स',
+      one: '$count नया थ्रेड',
+      other: '$count नए थ्रेड्स',
+      locale: localeName,
+    );
   }
 
   @override
@@ -755,13 +754,37 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get linkAttachmentText => 'लिंक';
 
   @override
-  String filesAttachmentCountText(int count) => count == 1 ? 'फ़ाइल' : '$count फ़ाइलें';
+  String filesAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count फ़ाइलें',
+      one: 'फ़ाइल',
+      other: '$count फ़ाइलें',
+      locale: localeName,
+    );
+  }
 
   @override
-  String photosAttachmentCountText(int count) => count == 1 ? 'फ़ोटो' : '$count फ़ोटो';
+  String photosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count फ़ोटो',
+      one: 'फ़ोटो',
+      other: '$count फ़ोटो',
+      locale: localeName,
+    );
+  }
 
   @override
-  String videosAttachmentCountText(int count) => count == 1 ? 'वीडियो' : '$count वीडियो';
+  String videosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count वीडियो',
+      one: 'वीडियो',
+      other: '$count वीडियो',
+      locale: localeName,
+    );
+  }
 
   @override
   String get pollYouVotedText => 'आपने वोट दिया';
@@ -827,6 +850,32 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => '${_languageNameHi(languageCode)} से अनुवादित';
 
   @override
+  String get transcriptLabel => 'ट्रांसक्रिप्ट';
+
+  @override
+  String get transcribeLabel => 'ट्रांसक्राइब करें';
+
+  @override
+  String get transcribingLabel => 'ट्रांसक्राइब हो रहा है…';
+
+  @override
+  String get noSpeechDetectedLabel => 'कोई आवाज़ नहीं मिली';
+
+  @override
+  String get transcriptUnavailableLabel => 'ट्रांसक्रिप्ट उपलब्ध नहीं है';
+
+  @override
+  String get viewFullTranscriptLabel => 'पूरा ट्रांसक्रिप्ट देखें';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return '${languageCodes.map(_languageNameHi).join(', ')} में ट्रांसक्राइब किया गया';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'वॉइस मैसेज ट्रांसक्राइब नहीं हो सका';
+
+  @override
   String get createPollPromptLabel => 'पोल बनाएं और सबको वोट करने दें!';
 
   @override
@@ -860,7 +909,15 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get tapToRemoveReactionLabel => 'हटाने के लिए टैप करें';
 
   @override
-  String reactionsCountText(int count) => '$count प्रतिक्रियाएँ';
+  String reactionsCountText(int count) {
+    return Intl.plural(
+      count,
+      zero: '$count प्रतिक्रियाएँ',
+      one: '$count प्रतिक्रिया',
+      other: '$count प्रतिक्रियाएँ',
+      locale: localeName,
+    );
+  }
 
   @override
   String get justNowLabel => 'अभी अभी';
@@ -1030,8 +1087,15 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String scheduleLimitReachedLabel({required int limit}) => 'सीमा पूरी हो गई (अधिकतम $limit)';
 
   @override
-  String scheduleUserLimitReachedError({required int limit}) =>
-      'आप $limit शेड्यूल किए गए संदेशों की सीमा तक पहुँच गए हैं।';
+  String scheduleUserLimitReachedError({required int limit}) {
+    return Intl.plural(
+      limit,
+      zero: 'आप $limit शेड्यूल किए गए संदेशों की सीमा तक पहुँच गए हैं।',
+      one: 'आप $limit शेड्यूल किए गए संदेश की सीमा तक पहुँच गए हैं।',
+      other: 'आप $limit शेड्यूल किए गए संदेशों की सीमा तक पहुँच गए हैं।',
+      locale: localeName,
+    );
+  }
 
   @override
   String get scheduleMessageError => 'संदेश शेड्यूल नहीं हो सका। फिर से कोशिश करें';
@@ -1410,9 +1474,8 @@ class _AccessibilityTranslationsHi extends AccessibilityTranslations {
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`). Falls back to the uppercased code
-// itself for anything unrecognized.
+// Display name for a language code, such as `es`. Falls back to the
+// uppercased code itself for anything unrecognized.
 String _languageNameHi(String code) => _languageNamesHi[code] ?? code.toUpperCase();
 
 const _languageNamesHi = <String, String>{
@@ -1420,10 +1483,19 @@ const _languageNamesHi = <String, String>{
   'sq': 'अल्बानियाई',
   'am': 'अम्हारी',
   'ar': 'अरबी',
+  'hy': 'आर्मेनियाई',
+  'as': 'असमिया',
   'az': 'अज़रबैजानी',
+  'ba': 'बशख़िर',
+  'eu': 'बास्क',
+  'be': 'बेलारूसी',
   'bn': 'बंगाली',
   'bs': 'बोस्नियाई',
+  'br': 'ब्रेटन',
   'bg': 'बुल्गारियाई',
+  'my': 'बर्मीज़',
+  'yue': 'कैंटोनीज़',
+  'ca': 'कातालान',
   'zh': 'चीनी (सरलीकृत)',
   'zh-TW': 'चीनी (पारंपरिक)',
   'hr': 'क्रोएशियाई',
@@ -1433,44 +1505,83 @@ const _languageNamesHi = <String, String>{
   'nl': 'डच',
   'en': 'अंग्रेज़ी',
   'et': 'एस्टोनियाई',
+  'fo': 'फ़ैरोईस',
   'fi': 'फ़िनिश',
   'fr': 'फ़्रेंच',
   'fr-CA': 'फ़्रेंच (कनाडा)',
+  'gl': 'गैलिशियन',
   'ka': 'जॉर्जियाई',
   'de': 'जर्मन',
   'el': 'यूनानी',
+  'gu': 'गुजराती',
   'ht': 'हाईटियन क्रियोल',
   'ha': 'हौसा',
+  'haw': 'हवाईवी',
   'he': 'हिब्रू',
   'hi': 'हिन्दी',
   'hu': 'हंगेरियाई',
+  'is': 'आइसलैंडिक',
   'id': 'इंडोनेशियाई',
   'it': 'इटालियन',
   'ja': 'जापानी',
+  'jw': 'जावानीज़',
+  'jv': 'जावानीज़',
+  'kn': 'कन्नड़',
+  'kk': 'क़ाज़ाक़',
+  'km': 'खमेर',
   'ko': 'कोरियाई',
+  'lo': 'लाओ',
+  'la': 'लैटिन',
   'lv': 'लातवियाई',
+  'ln': 'लिंगाला',
   'lt': 'लिथुआनियाई',
+  'lb': 'लग्ज़मबर्गी',
+  'mk': 'मकदूनियाई',
+  'mg': 'मालागासी',
   'ms': 'मलय',
+  'ml': 'मलयालम',
+  'mt': 'माल्टीज़',
+  'mi': 'माओरी',
+  'mr': 'मराठी',
+  'mn': 'मंगोलियाई',
+  'ne': 'नेपाली',
   'no': 'नॉर्वेजियन',
-  'fa': 'फ़ारसी',
+  'nn': 'नॉर्वेजियाई नॉयनॉर्स्क',
+  'oc': 'ओसीटान',
   'ps': 'पश्तो',
+  'fa': 'फ़ारसी',
   'pl': 'पोलिश',
   'pt': 'पॉर्चुगीज़',
+  'pa': 'पंजाबी',
   'ro': 'रोमानियाई',
   'ru': 'रूसी',
+  'sa': 'संस्कृत',
   'sr': 'सर्बियाई',
+  'sn': 'शोणा',
+  'sd': 'सिंधी',
+  'si': 'सिंहली',
   'sk': 'स्लोवाक',
   'sl': 'स्लोवेनियाई',
   'so': 'सोमाली',
   'es': 'स्पेनिश',
   'es-MX': 'स्पेनिश (मेक्सिको)',
+  'su': 'सुंडानी',
   'sw': 'स्वाहिली',
   'sv': 'स्वीडिश',
   'tl': 'तागालोग',
+  'tg': 'ताजिक',
   'ta': 'तमिल',
+  'tt': 'तातार',
+  'te': 'तेलुगू',
   'th': 'थाई',
+  'bo': 'तिब्बती',
   'tr': 'तुर्की',
+  'tk': 'तुर्कमेन',
   'uk': 'यूक्रेनियाई',
   'ur': 'उर्दू',
+  'uz': 'उज़्बेक',
   'vi': 'वियतनामी',
+  'cy': 'वेल्श',
+  'yi': 'यहूदी',
+  'yo': 'योरूबा',
 };

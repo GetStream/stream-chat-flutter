@@ -51,7 +51,14 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   String get onlyVisibleToYouText => 'Seulement visible par vous';
 
   @override
-  String threadReplyCountText(int count) => '$count Réponses au fil de discussion';
+  String threadReplyCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count Réponse au fil de discussion',
+      other: '$count Réponses au fil de discussion',
+      locale: localeName,
+    );
+  }
 
   @override
   String attachmentsUploadProgressText({
@@ -82,7 +89,14 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   String get loadingMessagesError => 'Erreur de chargement des messages';
 
   @override
-  String resultCountText(int count) => '$count résultats';
+  String resultCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count résultat',
+      other: '$count résultats',
+      locale: localeName,
+    );
+  }
 
   @override
   String get messageDeletedText => 'Ce message a été supprimé.';
@@ -110,8 +124,12 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
 
   @override
   String threadSeparatorText(int replyCount) {
-    if (replyCount == 1) return '1 Réponse';
-    return '$replyCount Replies';
+    return Intl.plural(
+      replyCount,
+      one: '$replyCount Réponse',
+      other: '$replyCount Réponses',
+      locale: localeName,
+    );
   }
 
   @override
@@ -349,8 +367,12 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
 
   @override
   String membersCountText(int count) {
-    if (count == 1) return '1 Membre';
-    return '$count Membres';
+    return Intl.plural(
+      count,
+      one: '$count Membre',
+      other: '$count Membres',
+      locale: localeName,
+    );
   }
 
   @override
@@ -427,10 +449,14 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   String get replyToMessageLabel => 'Répondre au Message';
 
   @override
-  String attachmentLimitExceedError(int limit) =>
-      '''
-Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $limit pièces jointes
-  ''';
+  String attachmentLimitExceedError(int limit) {
+    return Intl.plural(
+      limit,
+      one: "Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $limit pièce jointe",
+      other: "Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $limit pièces jointes",
+      locale: localeName,
+    );
+  }
 
   @override
   String get viewLibrary => 'Voir la bibliothèque';
@@ -502,9 +528,6 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get linkDisabledError => 'Les liens sont désactivés';
 
   @override
-  String unreadMessagesSeparatorText() => 'Nouveaux messages';
-
-  @override
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(
       count,
@@ -556,12 +579,22 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
 
     // Check if the question is too short.
     if (min != null && length < min) {
-      return 'La question doit comporter au moins $min caractères';
+      return Intl.plural(
+        min,
+        one: 'La question doit comporter au moins $min caractère',
+        other: 'La question doit comporter au moins $min caractères',
+        locale: localeName,
+      );
     }
 
     // Check if the question is too long.
     if (max != null && length > max) {
-      return 'La question doit comporter au plus $max caractères';
+      return Intl.plural(
+        max,
+        one: 'La question doit comporter au plus $max caractère',
+        other: 'La question doit comporter au plus $max caractères',
+        locale: localeName,
+      );
     }
 
     return null;
@@ -687,18 +720,26 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get viewAllLabel => 'Voir tout';
 
   @override
-  String voteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 vote',
-    1 => '1 vote',
-    _ => '$count votes',
-  };
+  String voteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes vote',
+      other: '$votes votes',
+      locale: localeName,
+    );
+  }
 
   @override
-  String totalVoteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 vote au total',
-    1 => '1 vote au total',
-    _ => '$count votes au total',
-  };
+  String totalVoteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes vote au total',
+      other: '$votes votes au total',
+      locale: localeName,
+    );
+  }
 
   @override
   String get noPollVotesLabel => "Il n'y a pas de votes de sondage actuellement";
@@ -711,8 +752,12 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
 
   @override
   String newThreadsLabel({required int count}) {
-    if (count == 1) return '1 Nouveau fil';
-    return '$count Nouveaux fils';
+    return Intl.plural(
+      count,
+      one: '$count Nouveau fil',
+      other: '$count Nouveaux fils',
+      locale: localeName,
+    );
   }
 
   @override
@@ -759,13 +804,34 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get linkAttachmentText => 'Lien';
 
   @override
-  String filesAttachmentCountText(int count) => count == 1 ? 'Fichier' : '$count fichiers';
+  String filesAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Fichier',
+      other: '$count fichiers',
+      locale: localeName,
+    );
+  }
 
   @override
-  String photosAttachmentCountText(int count) => count == 1 ? 'Photo' : '$count photos';
+  String photosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Photo',
+      other: '$count photos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String videosAttachmentCountText(int count) => count == 1 ? 'Vidéo' : '$count vidéos';
+  String videosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Vidéo',
+      other: '$count vidéos',
+      locale: localeName,
+    );
+  }
 
   @override
   String get pollYouVotedText => 'Vous avez voté';
@@ -831,6 +897,32 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String translatedFromLanguageText(String languageCode) => 'Traduit de ${_languageNameFr(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transcription';
+
+  @override
+  String get transcribeLabel => 'Transcrire';
+
+  @override
+  String get transcribingLabel => 'Transcription en cours…';
+
+  @override
+  String get noSpeechDetectedLabel => 'Aucune parole détectée';
+
+  @override
+  String get transcriptUnavailableLabel => 'Transcription indisponible';
+
+  @override
+  String get viewFullTranscriptLabel => 'Voir la transcription complète';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transcrit en ${languageCodes.map(_languageNameFr).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => 'Impossible de transcrire le message vocal';
+
+  @override
   String get createPollPromptLabel => 'Créez un sondage et laissez tout le monde voter !';
 
   @override
@@ -864,7 +956,14 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get tapToRemoveReactionLabel => 'Appuyer pour supprimer';
 
   @override
-  String reactionsCountText(int count) => '$count Réactions';
+  String reactionsCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count Réaction',
+      other: '$count Réactions',
+      locale: localeName,
+    );
+  }
 
   @override
   String get justNowLabel => "À l'instant";
@@ -1036,8 +1135,14 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String scheduleLimitReachedLabel({required int limit}) => 'Limite atteinte ($limit max.)';
 
   @override
-  String scheduleUserLimitReachedError({required int limit}) =>
-      'Vous avez atteint votre limite de $limit messages programmés.';
+  String scheduleUserLimitReachedError({required int limit}) {
+    return Intl.plural(
+      limit,
+      one: 'Vous avez atteint votre limite de $limit message programmé.',
+      other: 'Vous avez atteint votre limite de $limit messages programmés.',
+      locale: localeName,
+    );
+  }
 
   @override
   String get scheduleMessageError => 'Impossible de programmer le message. Réessayez';
@@ -1084,7 +1189,12 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
 
   @override
   String scheduledMessagesLimitText({required int count, required int limit}) {
-    return '$count sur $limit messages programmés';
+    return Intl.plural(
+      limit,
+      one: '$count sur $limit message programmé',
+      other: '$count sur $limit messages programmés',
+      locale: localeName,
+    );
   }
 }
 
@@ -1102,8 +1212,12 @@ class _AccessibilityTranslationsFr extends AccessibilityTranslations {
 
   @override
   String slowModeTooltip({required int seconds}) {
-    if (seconds == 1) return 'Mode lent : 1 seconde';
-    return 'Mode lent : $seconds secondes';
+    return Intl.plural(
+      seconds,
+      one: 'Mode lent : $seconds seconde',
+      other: 'Mode lent : $seconds secondes',
+      locale: localeName,
+    );
   }
 
   @override
@@ -1419,9 +1533,8 @@ class _AccessibilityTranslationsFr extends AccessibilityTranslations {
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`). Falls back to the uppercased code
-// itself for anything unrecognized.
+// Display name for a language code, such as `es`. Falls back to the
+// uppercased code itself for anything unrecognized.
 String _languageNameFr(String code) => _languageNamesFr[code] ?? code.toUpperCase();
 
 const _languageNamesFr = <String, String>{
@@ -1429,10 +1542,19 @@ const _languageNamesFr = <String, String>{
   'sq': 'Albanais',
   'am': 'Amharique',
   'ar': 'Arabe',
+  'hy': 'Arménien',
+  'as': 'Assamais',
   'az': 'Azerbaïdjanais',
+  'ba': 'Bachkir',
+  'eu': 'Basque',
+  'be': 'Biélorusse',
   'bn': 'Bengali',
   'bs': 'Bosnien',
+  'br': 'Breton',
   'bg': 'Bulgare',
+  'my': 'Birman',
+  'yue': 'Cantonais',
+  'ca': 'Catalan',
   'zh': 'Chinois (simplifié)',
   'zh-TW': 'Chinois (traditionnel)',
   'hr': 'Croate',
@@ -1442,44 +1564,83 @@ const _languageNamesFr = <String, String>{
   'nl': 'Néerlandais',
   'en': 'Anglais',
   'et': 'Estonien',
+  'fo': 'Féroïen',
   'fi': 'Finnois',
   'fr': 'Français',
   'fr-CA': 'Français (Canada)',
+  'gl': 'Galicien',
   'ka': 'Géorgien',
   'de': 'Allemand',
   'el': 'Grec',
+  'gu': 'Goudjarati',
   'ht': 'Créole haïtien',
   'ha': 'Haoussa',
+  'haw': 'Hawaïen',
   'he': 'Hébreu',
   'hi': 'Hindi',
   'hu': 'Hongrois',
+  'is': 'Islandais',
   'id': 'Indonésien',
   'it': 'Italien',
   'ja': 'Japonais',
+  'jw': 'Javanais',
+  'jv': 'Javanais',
+  'kn': 'Kannada',
+  'kk': 'Kazakh',
+  'km': 'Khmer',
   'ko': 'Coréen',
+  'lo': 'Lao',
+  'la': 'Latin',
   'lv': 'Letton',
+  'ln': 'Lingala',
   'lt': 'Lituanien',
+  'lb': 'Luxembourgeois',
+  'mk': 'Macédonien',
+  'mg': 'Malgache',
   'ms': 'Malais',
+  'ml': 'Malayalam',
+  'mt': 'Maltais',
+  'mi': 'Maori',
+  'mr': 'Marathi',
+  'mn': 'Mongol',
+  'ne': 'Népalais',
   'no': 'Norvégien',
-  'fa': 'Persan',
+  'nn': 'Norvégien nynorsk',
+  'oc': 'Occitan',
   'ps': 'Pachto',
+  'fa': 'Persan',
   'pl': 'Polonais',
   'pt': 'Portugais',
+  'pa': 'Pendjabi',
   'ro': 'Roumain',
   'ru': 'Russe',
+  'sa': 'Sanskrit',
   'sr': 'Serbe',
+  'sn': 'Shona',
+  'sd': 'Sindhi',
+  'si': 'Cingalais',
   'sk': 'Slovaque',
   'sl': 'Slovène',
   'so': 'Somali',
   'es': 'Espagnol',
   'es-MX': 'Espagnol (Mexique)',
+  'su': 'Soundanais',
   'sw': 'Swahili',
   'sv': 'Suédois',
   'tl': 'Tagalog',
+  'tg': 'Tadjik',
   'ta': 'Tamoul',
+  'tt': 'Tatar',
+  'te': 'Télougou',
   'th': 'Thaï',
+  'bo': 'Tibétain',
   'tr': 'Turc',
+  'tk': 'Turkmène',
   'uk': 'Ukrainien',
   'ur': 'Ourdou',
+  'uz': 'Ouzbek',
   'vi': 'Vietnamien',
+  'cy': 'Gallois',
+  'yi': 'Yiddish',
+  'yo': 'Yoruba',
 };
