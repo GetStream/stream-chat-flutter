@@ -68,6 +68,19 @@ class RetryQueue {
   /// queued again.
   void remove(Message message) => _messageQueue.removeMessage(message);
 
+  /// Removes an earlier failed edit of [message].
+  ///
+  /// Does nothing if [message] itself is queued, so that retrying it keeps its
+  /// place. A failed send, partial update or delete stays queued.
+  void removeEarlierEdit(Message message) {
+    final queued = _messageQueue.unorderedElements.firstWhereOrNull((it) => it.id == message.id);
+    if (queued == null || identical(queued, message)) return;
+
+    if (queued.state case MessageFailed(state: UpdatingFailed())) {
+      _messageQueue.remove(queued);
+    }
+  }
+
   bool _isProcessing = false;
 
   Future<void> _processQueue() async {

@@ -140,6 +140,10 @@ class ChannelClientState {
   @internal
   void cancelRetry(Message message) => _retryQueue.remove(message);
 
+  /// Drops the retry of an earlier edit of [message], if any.
+  @internal
+  void cancelEarlierEditRetry(Message message) => _retryQueue.removeEarlierEdit(message);
+
   /// Retry failed message.
   Future<void> retryFailedMessages() async {
     final allMessages = [...messages, ...threads.values.flattened];

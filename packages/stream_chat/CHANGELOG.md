@@ -10,6 +10,7 @@
 - Fixed a deleted message reappearing in the quote of a reply sent just before the delete.
 - Fixed a failed message being sent after the user deleted it.
 - Fixed a failed edit being sent after its message was deleted.
+- Fixed a failed edit replacing a newer edit of the same message.
 
 ## 10.9.0
 

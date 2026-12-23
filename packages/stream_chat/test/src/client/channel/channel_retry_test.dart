@@ -69,7 +69,7 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final edits = _onFailingEdit(client);
+    final edits = _onEdit(client, failures: 20);
     when(() => client.deleteMessage(any(), hard: true)).thenAnswer((_) async => EmptyResponse());
     final message = await _failEdit(channel);
     final editsBeforeDelete = edits.length;
@@ -86,7 +86,7 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final edits = _onFailingEdit(client);
+    final edits = _onEdit(client, failures: 20);
     final deletes = _onHardDelete(client, failures: 1);
     final message = await _failEdit(channel);
     final editsBeforeDelete = edits.length;
@@ -107,7 +107,7 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final edits = _onFailingEdit(client);
+    final edits = _onEdit(client, failures: 20);
     when(() => client.deleteMessage(any())).thenAnswer((_) async => EmptyResponse());
     final message = await _failEdit(channel);
     final editsBeforeDelete = edits.length;
@@ -124,7 +124,7 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final edits = _onFailingEdit(client);
+    final edits = _onEdit(client, failures: 20);
     when(() => client.deleteMessageForMe(any())).thenAnswer((_) async => EmptyResponse());
     final message = await _failEdit(channel);
     final editsBeforeDelete = edits.length;
@@ -141,7 +141,7 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final edits = _onFailingEdit(client);
+    final edits = _onEdit(client, failures: 20);
     final message = await _failEdit(channel);
     final editsBeforeDelete = edits.length;
 
@@ -165,7 +165,7 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    _onFailingEdit(client);
+    _onEdit(client, failures: 20);
     _onHardDelete(client, failures: 1);
     final message = await _failEdit(channel);
     await expectLater(
@@ -207,6 +207,75 @@ void main() {
     await pumpEventQueue();
 
     expect(channel.state!.messages.single.state.isDeletingFailed, isTrue);
+  });
+
+  test('a failed edit is not sent after a newer edit', () async {
+    final client = _DeliveringClient();
+    final shouldRetry = Completer<bool>();
+    final channel = _channel(client, shouldRetry: () => shouldRetry.future);
+    // The edit and its first retry.
+    final edits = _onEdit(client, failures: 2);
+    final message = await _failEdit(channel);
+
+    await channel.updateMessage(message.copyWith(text: 'Edited again'));
+    shouldRetry.complete(true);
+    await pumpEventQueue();
+
+    expect(edits, ['Edited', 'Edited', 'Edited again']);
+    expect(channel.state!.messages.single.text, 'Edited again');
+  });
+
+  test('a newer edit that fails is retried instead of the older one', () async {
+    final client = _DeliveringClient();
+    final shouldRetry = Completer<bool>();
+    final channel = _channel(client, shouldRetry: () => shouldRetry.future);
+    // The edit, its first retry and the newer edit.
+    final edits = _onEdit(client, failures: 3);
+    final message = await _failEdit(channel);
+
+    await expectLater(
+      channel.updateMessage(message.copyWith(text: 'Edited again')),
+      throwsA(_networkError),
+    );
+    shouldRetry.complete(true);
+    await pumpEventQueue();
+
+    expect(edits, ['Edited', 'Edited', 'Edited again', 'Edited again']);
+    expect(channel.state!.messages.single.text, 'Edited again');
+  });
+
+  test('an edit that keeps failing is retried up to the limit', () async {
+    final client = _DeliveringClient();
+    final channel = _channel(client);
+    final edits = _onEdit(client, failures: 20);
+
+    await _failEdit(channel);
+    await pumpEventQueue(times: 200);
+
+    // The edit itself, then its retries.
+    expect(edits, hasLength(1 + client.retryPolicy.maxRetryAttempts));
+  });
+
+  test('a failed partial update is still retried after an edit', () async {
+    final client = _DeliveringClient();
+    final shouldRetry = Completer<bool>();
+    final channel = _channel(client, shouldRetry: () => shouldRetry.future);
+    _onEdit(client, failures: 0);
+    // The partial update and its first retry.
+    final partialUpdates = _onPartialUpdate(client, failures: 2);
+    final message = _sentMessage();
+    channel.state!.updateMessage(message);
+    await expectLater(
+      channel.partialUpdateMessage(message, set: {'pinned': true}),
+      throwsA(_networkError),
+    );
+    await pumpEventQueue();
+
+    await channel.updateMessage(message.copyWith(text: 'Edited'));
+    shouldRetry.complete(true);
+    await pumpEventQueue();
+
+    expect(partialUpdates, hasLength(3));
   });
 }
 
@@ -255,10 +324,11 @@ Future<Message> _failEdit(Channel channel) async {
   return channel.state!.messages.single;
 }
 
-// Fails the edit requests. Returns the message ids of the requests as they
-// are made.
-List<String> _onFailingEdit(StreamChatClient client) {
-  final requests = <String>[];
+// Fails the first [failures] edit requests, then lets them succeed so that a
+// test cannot retry forever. Returns the texts of the requests as they are
+// made.
+List<String?> _onEdit(StreamChatClient client, {required int failures}) {
+  final requests = <String?>[];
   when(
     () => client.updateMessage(
       any(),
@@ -266,8 +336,29 @@ List<String> _onFailingEdit(StreamChatClient client) {
       skipEnrichUrl: any(named: 'skipEnrichUrl'),
     ),
   ).thenAnswer((invocation) async {
-    requests.add((invocation.positionalArguments.first as Message).id);
-    throw _networkError;
+    final message = invocation.positionalArguments.first as Message;
+    requests.add(message.text);
+    if (requests.length <= failures) throw _networkError;
+    return UpdateMessageResponse()..message = message;
+  });
+  return requests;
+}
+
+// Fails the first [failures] partial update requests, then lets them succeed.
+// Returns the message ids of the requests as they are made.
+List<String> _onPartialUpdate(StreamChatClient client, {required int failures}) {
+  final requests = <String>[];
+  when(
+    () => client.partialUpdateMessage(
+      any(),
+      set: any(named: 'set'),
+      unset: any(named: 'unset'),
+      skipEnrichUrl: any(named: 'skipEnrichUrl'),
+    ),
+  ).thenAnswer((invocation) async {
+    requests.add(invocation.positionalArguments.first as String);
+    if (requests.length <= failures) throw _networkError;
+    return UpdateMessageResponse()..message = _sentMessage();
   });
   return requests;
 }
@@ -335,7 +426,7 @@ Channel _channel(
   final channel = Channel.fromState(
     client,
     ChannelState(
-      channel: ChannelModel(type: 'messaging', id: 'delete-while-retrying'),
+      channel: ChannelModel(type: 'messaging', id: 'retry'),
     ),
   );
   addTearDown(channel.dispose);
