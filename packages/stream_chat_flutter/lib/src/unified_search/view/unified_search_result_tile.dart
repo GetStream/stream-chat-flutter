@@ -23,7 +23,7 @@ class UnifiedSearchResultTile extends StatelessWidget {
   /// The result, as the search returned it.
   final Object? item;
 
-  /// The searched text, whose words a message result shows in bold.
+  /// The searched text, whose words the row highlights.
   final String query;
 
   /// Called when a channel result is picked.
@@ -41,8 +41,8 @@ class UnifiedSearchResultTile extends StatelessWidget {
     return Material(
       type: .transparency,
       child: switch (item) {
-        final User user => _UserResult(user: user, onTap: onUserTap),
-        final ChannelState state => _ChannelResult(channelState: state, onTap: onChannelTap),
+        final User user => _UserResult(user: user, query: query, onTap: onUserTap),
+        final ChannelState state => _ChannelResult(channelState: state, query: query, onTap: onChannelTap),
         final GetMessageResponse result => _MessageResult(result: result, query: query, onTap: onMessageTap),
         _ => const Empty(),
       },
@@ -53,10 +53,12 @@ class UnifiedSearchResultTile extends StatelessWidget {
 class _UserResult extends StatelessWidget {
   const _UserResult({
     required this.user,
+    required this.query,
     this.onTap,
   });
 
   final User user;
+  final String query;
   final StreamUnifiedSearchUserTapCallback? onTap;
 
   @override
@@ -69,17 +71,23 @@ class _UserResult extends StatelessWidget {
       onItemTap = () => onTap(context, details);
     }
 
-    return StreamUnifiedSearchUserItem(user: user, onTap: onItemTap);
+    return StreamUnifiedSearchUserItem(
+      user: user,
+      query: query,
+      onTap: onItemTap,
+    );
   }
 }
 
 class _ChannelResult extends StatelessWidget {
   const _ChannelResult({
     required this.channelState,
+    required this.query,
     this.onTap,
   });
 
   final ChannelState channelState;
+  final String query;
   final StreamUnifiedSearchChannelTapCallback? onTap;
 
   @override
@@ -96,6 +104,7 @@ class _ChannelResult extends StatelessWidget {
 
     return StreamUnifiedSearchChannelItem(
       channelState: channelState,
+      query: query,
       onTap: onItemTap,
     );
   }

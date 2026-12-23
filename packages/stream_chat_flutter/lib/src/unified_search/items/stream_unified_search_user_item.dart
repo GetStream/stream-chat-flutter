@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
+import 'unified_search_highlighted_text.dart';
 
 /// A row for a user that matched a unified search.
 ///
@@ -18,8 +19,9 @@ class StreamUnifiedSearchUserItem extends StatelessWidget {
   StreamUnifiedSearchUserItem({
     super.key,
     required User user,
+    String query = '',
     VoidCallback? onTap,
-  }) : props = .new(user: user, onTap: onTap);
+  }) : props = .new(user: user, query: query, onTap: onTap);
 
   /// Creates a row from pre-built [props].
   const StreamUnifiedSearchUserItem.fromProps({super.key, required this.props});
@@ -40,11 +42,15 @@ final class StreamUnifiedSearchUserItemProps {
   /// Creates the properties of a user row.
   const StreamUnifiedSearchUserItemProps({
     required this.user,
+    this.query = '',
     this.onTap,
   });
 
   /// The user that matched.
   final User user;
+
+  /// The searched text, whose words the default row highlights.
+  final String query;
 
   /// Called when the row is tapped, or null when it cannot be picked.
   final VoidCallback? onTap;
@@ -52,10 +58,12 @@ final class StreamUnifiedSearchUserItemProps {
   /// Creates a copy with the given fields replaced.
   StreamUnifiedSearchUserItemProps copyWith({
     User? user,
+    String? query,
     VoidCallback? onTap,
   }) {
     return StreamUnifiedSearchUserItemProps(
       user: user ?? this.user,
+      query: query ?? this.query,
       onTap: onTap ?? this.onTap,
     );
   }
@@ -64,7 +72,8 @@ final class StreamUnifiedSearchUserItemProps {
 /// The default row for a user that matched a unified search.
 ///
 /// Shows the user's avatar and name, and their `username` from
-/// [User.extraData], or their ID when they have none.
+/// [User.extraData], or their ID when they have none. Words that match
+/// [StreamUnifiedSearchUserItemProps.query] are highlighted.
 class DefaultStreamUnifiedSearchUserItem extends StatelessWidget {
   /// Creates the default row for [props].
   const DefaultStreamUnifiedSearchUserItem({super.key, required this.props});
@@ -75,18 +84,24 @@ class DefaultStreamUnifiedSearchUserItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
+    final colorScheme = context.streamColorScheme;
 
     final user = props.user;
     final username = user.extraData['username'].safeCast<String>() ?? user.id;
+    final enabled = props.onTap != null;
 
     return Padding(
       padding: .symmetric(horizontal: spacing.xxs),
       child: StreamListTile(
         leading: StreamUserAvatar(user: user, size: .md, showOnlineIndicator: false),
-        title: Text(user.name, maxLines: 1, overflow: .ellipsis),
-        subtitle: Text('@$username', maxLines: 1, overflow: .ellipsis),
+        title: UnifiedSearchHighlightedText(user.name, query: props.query),
+        subtitle: UnifiedSearchHighlightedText(
+          '@$username',
+          query: props.query,
+          matchStyle: enabled ? TextStyle(color: colorScheme.textPrimary) : null,
+        ),
         onTap: props.onTap,
-        enabled: props.onTap != null,
+        enabled: enabled,
       ),
     );
   }

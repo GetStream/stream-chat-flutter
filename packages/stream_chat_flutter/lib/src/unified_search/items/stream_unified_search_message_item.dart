@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
 import 'unified_search_channel_avatar.dart';
+import 'unified_search_highlighted_text.dart';
 
 /// A row for a message that matched a unified search.
 ///
@@ -57,7 +58,7 @@ final class StreamUnifiedSearchMessageItemProps {
   /// members when the search asks for them.
   final ChannelModel? channel;
 
-  /// The searched text, whose words the default row shows in bold.
+  /// The searched text, whose words the default row highlights.
   final String query;
 
   /// Called when the row is tapped, or null when it cannot be picked.
@@ -81,9 +82,9 @@ final class StreamUnifiedSearchMessageItemProps {
 
 /// The default row for a message that matched a unified search.
 ///
-/// Shows who sent it, the group channel it was sent in, when, and its text
-/// with the words that match [StreamUnifiedSearchMessageItemProps.query] in
-/// bold. A system message shows its channel in place of a sender.
+/// Shows who sent it, the group channel it was sent in, when, and its text.
+/// Words that match [StreamUnifiedSearchMessageItemProps.query] are
+/// highlighted. A system message shows its channel in place of a sender.
 class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
   /// Creates the default row for [props].
   const DefaultStreamUnifiedSearchMessageItem({super.key, required this.props});
@@ -124,57 +125,28 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
       ),
     };
 
+    final titleStyle = StreamChannelListItemTheme.of(context).titleStyle;
+    final titleColor = titleStyle?.color ?? colorScheme.textPrimary;
+
     final leading = switch ((isSystem, sender)) {
       (false, final sender?) => StreamUserAvatar(user: sender, size: .xl, showOnlineIndicator: false),
       _ => UnifiedSearchChannelAvatar(channel: channel, members: members),
     };
 
-    final highlightedText = _highlightMatches(
-      message.text ?? '',
-      props.query,
-      const TextStyle(fontWeight: .w600),
-    );
-
     return StreamChannelListTile(
       avatar: leading,
-      title: Text.rich(title),
-      subtitle: Text.rich(highlightedText),
+      title: UnifiedSearchHighlightedText.rich(
+        title,
+        query: props.query,
+        matchStyle: TextStyle(color: titleColor),
+      ),
+      subtitle: UnifiedSearchHighlightedText(
+        message.text ?? '',
+        query: props.query,
+        matchStyle: TextStyle(color: colorScheme.textPrimary, fontWeight: .w600),
+      ),
       timestamp: StreamTimestamp(date: message.createdAt.toLocal()),
       onTap: props.onTap,
     );
   }
-}
-
-final _whitespace = RegExp(r'\s+');
-final _word = RegExp(r'[\p{L}\p{M}\p{N}_]+', unicode: true);
-
-// [text] in lowercase without accents, so "Éditer" and "editer" compare equal.
-String _fold(String text) => text.toLowerCase().diacriticsInsensitive;
-
-// [text] with each word that starts with a word of [query] in [matchStyle].
-//
-// Matching ignores case, accents and punctuation, so "@editer" matches
-// "éditer".
-TextSpan _highlightMatches(String text, String query, TextStyle matchStyle) {
-  final queryWords = [
-    for (final part in _fold(query).split(_whitespace))
-      for (final match in _word.allMatches(part))
-        // A single letter counts only on its own, not as the "t" of "don't".
-        if (match.group(0) case final word? when word.length > 1 || word == part) word,
-  ];
-  if (queryWords.isEmpty || text.isEmpty) return TextSpan(text: text);
-
-  final spans = <TextSpan>[];
-  var start = 0;
-  for (final match in _word.allMatches(text)) {
-    final word = _fold(match.group(0)!);
-    if (!queryWords.any(word.startsWith)) continue;
-
-    if (match.start > start) spans.add(TextSpan(text: text.substring(start, match.start)));
-    spans.add(TextSpan(text: match.group(0), style: matchStyle));
-    start = match.end;
-  }
-  if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
-
-  return TextSpan(children: spans);
 }
