@@ -83,8 +83,8 @@ class RetryQueue {
         await backOff(
           () async {
             // Removed while waiting for this attempt.
-            if (!contains(message)) return;
-            await channel.retryMessage(message);
+            if (!contains(message)) return null;
+            return channel.retryMessage(message);
           },
           delayFactor: retryPolicy.delayFactor,
           randomizationFactor: retryPolicy.randomizationFactor,
