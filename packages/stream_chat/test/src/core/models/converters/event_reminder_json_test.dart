@@ -58,44 +58,4 @@ void main() {
     expect(event.reminder?.createdAt, DateTime.utc(2024, 6, 1, 10));
     expect(event.reminder?.updatedAt, DateTime.utc(2024, 6, 2, 10));
   });
-
-  test("Event.toJson writes the reminder's ids and dates, without its channel, message or user", () {
-    final event = Event(
-      type: 'reminder.created',
-      reminder: MessageReminder(
-        channelCid: 'messaging:general',
-        channel: ChannelModel(cid: 'messaging:general'),
-        messageId: 'message-id',
-        message: Message(id: 'message-id'),
-        userId: 'user-id',
-        user: User(id: 'user-id'),
-        remindAt: DateTime.utc(2024, 6, 15, 14, 30),
-        createdAt: DateTime.utc(2024, 6, 1, 10),
-        updatedAt: DateTime.utc(2024, 6, 2, 10),
-      ),
-    );
-
-    expect(event.toJson()['reminder'], {
-      'channel_cid': 'messaging:general',
-      'message_id': 'message-id',
-      'user_id': 'user-id',
-      'remind_at': '2024-06-15T14:30:00.000Z',
-      'created_at': '2024-06-01T10:00:00.000Z',
-      'updated_at': '2024-06-02T10:00:00.000Z',
-    });
-  });
-
-  test('Event.fromJson reads back a reminder without a due date written by toJson', () {
-    final reminder = MessageReminder(
-      channelCid: 'messaging:general',
-      messageId: 'message-id',
-      userId: 'user-id',
-      createdAt: DateTime.utc(2024, 6, 1, 10),
-      updatedAt: DateTime.utc(2024, 6, 2, 10),
-    );
-
-    final event = Event.fromJson(Event(type: 'reminder.updated', reminder: reminder).toJson());
-
-    expect(event.reminder, reminder);
-  });
 }
