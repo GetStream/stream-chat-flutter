@@ -287,10 +287,13 @@ extension UpdateChannelDataMapper on UpdateChannelData {
 /// Maps a [ChannelMemberData] to the generated [api.ChannelMemberRequest].
 extension ChannelMemberDataMapper on ChannelMemberData {
   /// Converts this request into the generated one.
+  ///
+  /// Empty [custom] data is sent as an empty map; a null would become an entry
+  /// of the member's custom data.
   api.ChannelMemberRequest toRequest() => api.ChannelMemberRequest(
     userId: userId,
     channelRole: channelRole,
-    custom: custom.isEmpty ? null : custom,
+    custom: custom,
   );
 }
 
