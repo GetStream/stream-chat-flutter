@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:collection/collection.dart';
+import 'package:equatable/equatable.dart';
 import 'package:stream_core_flutter/chat.dart';
 
 /// {@template playlistLoopMode}
@@ -20,7 +20,7 @@ enum PlaylistLoopMode {
 /// {@template audioPlaylistState}
 /// Represents the current state of an audio playlist.
 /// {@endtemplate}
-class AudioPlaylistState {
+class AudioPlaylistState extends Equatable {
   /// {@macro audioPlaylistState}
   const AudioPlaylistState({
     required this.tracks,
@@ -60,17 +60,7 @@ class AudioPlaylistState {
   }
 
   @override
-  int get hashCode => Object.hash(tracks, currentIndex, speed, loopMode);
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is AudioPlaylistState &&
-          runtimeType == other.runtimeType &&
-          const ListEquality().equals(tracks, other.tracks) &&
-          currentIndex == other.currentIndex &&
-          speed == other.speed &&
-          loopMode == other.loopMode;
+  List<Object?> get props => [tracks, currentIndex, speed, loopMode];
 }
 
 /// {@template trackState}
@@ -105,7 +95,7 @@ enum TrackState {
 /// {@template playlistTrack}
 /// Represents a track in a playlist.
 /// {@endtemplate}
-class PlaylistTrack {
+class PlaylistTrack extends Equatable {
   /// {@macro playlistTrack}
   const PlaylistTrack({
     required this.uri,
@@ -177,19 +167,5 @@ class PlaylistTrack {
   }
 
   @override
-  int get hashCode {
-    return Object.hash(uri, title, duration, Object.hashAll(waveform), position, state);
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PlaylistTrack &&
-          runtimeType == other.runtimeType &&
-          uri == other.uri &&
-          title == other.title &&
-          duration == other.duration &&
-          const ListEquality<double>().equals(waveform, other.waveform) &&
-          position == other.position &&
-          state == other.state;
+  List<Object?> get props => [key, uri, title, waveform, duration, position, state];
 }

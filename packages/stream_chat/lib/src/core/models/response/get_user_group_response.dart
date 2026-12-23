@@ -14,10 +14,8 @@ class GetUserGroupResponse with _$GetUserGroupResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The fetched user group.
-  @override
   final UserGroup? userGroup;
 }

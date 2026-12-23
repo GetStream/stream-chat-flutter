@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'get_unread_count_response.dart';
@@ -9,18 +9,11 @@ part of 'get_unread_count_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$GetUnreadCountResponse {
-  String get duration;
-  int get totalUnreadCount;
-  int get totalUnreadThreadsCount;
-  Map<String, int>? get totalUnreadCountByTeam;
-  List<UnreadCountsChannel> get channels;
-  List<UnreadCountsChannelType> get channelType;
-  List<UnreadCountsThread> get threads;
-
   /// Create a copy of GetUnreadCountResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,43 +26,55 @@ mixin _$GetUnreadCountResponse {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as GetUnreadCountResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is GetUnreadCountResponse &&
-            (identical(other.duration, duration) || other.duration == duration) &&
-            (identical(other.totalUnreadCount, totalUnreadCount) || other.totalUnreadCount == totalUnreadCount) &&
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            (identical(other.totalUnreadCount, _this.totalUnreadCount) ||
+                other.totalUnreadCount == _this.totalUnreadCount) &&
             (identical(
                   other.totalUnreadThreadsCount,
-                  totalUnreadThreadsCount,
+                  _this.totalUnreadThreadsCount,
                 ) ||
-                other.totalUnreadThreadsCount == totalUnreadThreadsCount) &&
+                other.totalUnreadThreadsCount == _this.totalUnreadThreadsCount) &&
             const DeepCollectionEquality().equals(
               other.totalUnreadCountByTeam,
-              totalUnreadCountByTeam,
+              _this.totalUnreadCountByTeam,
             ) &&
-            const DeepCollectionEquality().equals(other.channels, channels) &&
+            const DeepCollectionEquality().equals(
+              other.channels,
+              _this.channels,
+            ) &&
             const DeepCollectionEquality().equals(
               other.channelType,
-              channelType,
+              _this.channelType,
             ) &&
-            const DeepCollectionEquality().equals(other.threads, threads));
+            const DeepCollectionEquality().equals(
+              other.threads,
+              _this.threads,
+            ));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    duration,
-    totalUnreadCount,
-    totalUnreadThreadsCount,
-    const DeepCollectionEquality().hash(totalUnreadCountByTeam),
-    const DeepCollectionEquality().hash(channels),
-    const DeepCollectionEquality().hash(channelType),
-    const DeepCollectionEquality().hash(threads),
-  );
+  int get hashCode {
+    final _this = this as GetUnreadCountResponse;
+    return Object.hash(
+      runtimeType,
+      _this.duration,
+      _this.totalUnreadCount,
+      _this.totalUnreadThreadsCount,
+      const DeepCollectionEquality().hash(_this.totalUnreadCountByTeam),
+      const DeepCollectionEquality().hash(_this.channels),
+      const DeepCollectionEquality().hash(_this.channelType),
+      const DeepCollectionEquality().hash(_this.threads),
+    );
+  }
 
   @override
   String toString() {
-    return 'GetUnreadCountResponse(duration: $duration, totalUnreadCount: $totalUnreadCount, totalUnreadThreadsCount: $totalUnreadThreadsCount, totalUnreadCountByTeam: $totalUnreadCountByTeam, channels: $channels, channelType: $channelType, threads: $threads)';
+    final _this = this as GetUnreadCountResponse;
+    return 'GetUnreadCountResponse(duration: ${_this.duration}, totalUnreadCount: ${_this.totalUnreadCount}, totalUnreadThreadsCount: ${_this.totalUnreadThreadsCount}, totalUnreadCountByTeam: ${_this.totalUnreadCountByTeam}, channels: ${_this.channels}, channelType: ${_this.channelType}, threads: ${_this.threads})';
   }
 }
 

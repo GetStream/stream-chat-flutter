@@ -24,19 +24,15 @@ class UserGroupMember with _$UserGroupMember {
   factory UserGroupMember.fromData(Map<String, dynamic> json) => _$UserGroupMemberFromJson(json);
 
   /// The date when the member was added to the group.
-  @override
   final DateTime createdAt;
 
   /// The id of the group the member belongs to.
-  @override
   final String groupId;
 
   /// Whether the member is an admin of the group.
-  @override
   final bool isAdmin;
 
   /// The id of the member.
-  @override
   final String userId;
 
   /// Serializes this member to the format `stream_chat_persistence` stores.

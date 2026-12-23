@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_polls_response.dart';
@@ -9,46 +9,57 @@ part of 'query_polls_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryPollsResponse {
-  String get duration;
-  List<Poll> get polls;
-  String? get next;
-  String? get prev;
-
   /// Create a copy of QueryPollsResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $QueryPollsResponseCopyWith<QueryPollsResponse> get copyWith =>
-      _$QueryPollsResponseCopyWithImpl<QueryPollsResponse>(this as QueryPollsResponse, _$identity);
+  $QueryPollsResponseCopyWith<QueryPollsResponse> get copyWith => _$QueryPollsResponseCopyWithImpl<QueryPollsResponse>(
+    this as QueryPollsResponse,
+    _$identity,
+  );
 
   @override
   bool operator ==(Object other) {
+    final _this = this as QueryPollsResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryPollsResponse &&
-            (identical(other.duration, duration) || other.duration == duration) &&
-            const DeepCollectionEquality().equals(other.polls, polls) &&
-            (identical(other.next, next) || other.next == next) &&
-            (identical(other.prev, prev) || other.prev == prev));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            const DeepCollectionEquality().equals(other.polls, _this.polls) &&
+            (identical(other.next, _this.next) || other.next == _this.next) &&
+            (identical(other.prev, _this.prev) || other.prev == _this.prev));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, duration, const DeepCollectionEquality().hash(polls), next, prev);
+  int get hashCode {
+    final _this = this as QueryPollsResponse;
+    return Object.hash(
+      runtimeType,
+      _this.duration,
+      const DeepCollectionEquality().hash(_this.polls),
+      _this.next,
+      _this.prev,
+    );
+  }
 
   @override
   String toString() {
-    return 'QueryPollsResponse(duration: $duration, polls: $polls, next: $next, prev: $prev)';
+    final _this = this as QueryPollsResponse;
+    return 'QueryPollsResponse(duration: ${_this.duration}, polls: ${_this.polls}, next: ${_this.next}, prev: ${_this.prev})';
   }
 }
 
 /// @nodoc
 abstract mixin class $QueryPollsResponseCopyWith<$Res> {
-  factory $QueryPollsResponseCopyWith(QueryPollsResponse value, $Res Function(QueryPollsResponse) _then) =
-      _$QueryPollsResponseCopyWithImpl;
+  factory $QueryPollsResponseCopyWith(
+    QueryPollsResponse value,
+    $Res Function(QueryPollsResponse) _then,
+  ) = _$QueryPollsResponseCopyWithImpl;
   @useResult
   $Res call({String duration, List<Poll> polls, String? next, String? prev});
 }
@@ -64,7 +75,12 @@ class _$QueryPollsResponseCopyWithImpl<$Res> implements $QueryPollsResponseCopyW
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? duration = null, Object? polls = null, Object? next = freezed, Object? prev = freezed}) {
+  $Res call({
+    Object? duration = null,
+    Object? polls = null,
+    Object? next = freezed,
+    Object? prev = freezed,
+  }) {
     return _then(
       QueryPollsResponse(
         duration: null == duration

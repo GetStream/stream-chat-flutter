@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   stream_chat:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout
@@ -32,7 +32,7 @@ jobs:
           min_score: 100
 
   stream_chat_persistence:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout
@@ -47,7 +47,7 @@ jobs:
           min_score: 100
 
   stream_chat_flutter_core:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout
@@ -62,7 +62,7 @@ jobs:
           min_score: 100
 
   stream_chat_flutter:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout
@@ -77,7 +77,7 @@ jobs:
           min_score: 100
 
   stream_chat_localizations:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: 📚 Checkout

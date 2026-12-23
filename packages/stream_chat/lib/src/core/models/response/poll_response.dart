@@ -14,10 +14,8 @@ class PollResponse with _$PollResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The poll as it stands after the request.
-  @override
   final Poll poll;
 }

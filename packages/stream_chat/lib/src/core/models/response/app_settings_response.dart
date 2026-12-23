@@ -14,10 +14,8 @@ class AppSettingsResponse with _$AppSettingsResponse {
   });
 
   /// How long the server took to handle the request, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The settings configured for the application.
-  @override
   final AppSettings app;
 }

@@ -85,7 +85,7 @@ void main() {
     () async {
       final response = api.PollResponse(
         duration: '4.21ms',
-        poll: generatedPoll.copyWith(custom: const {'topic': 'food', 'name': 'custom-name', 'own_votes': 'custom'}),
+        poll: buildGeneratedPoll(custom: const {'topic': 'food', 'name': 'custom-name', 'own_votes': 'custom'}),
       );
       when(() => defaultApi.getPoll(pollId: 'poll-id')).thenAnswer((_) async => Result.success(response));
 
@@ -102,7 +102,7 @@ void main() {
   test('StreamChatClient.getPoll keeps a voting visibility the SDK does not name', () async {
     final response = api.PollResponse(
       duration: '4.21ms',
-      poll: generatedPoll.copyWith(votingVisibility: const api.VotingVisibility('members_only')),
+      poll: buildGeneratedPoll(votingVisibility: const api.VotingVisibility('members_only')),
     );
     when(() => defaultApi.getPoll(pollId: 'poll-id')).thenAnswer((_) async => Result.success(response));
 
@@ -114,9 +114,19 @@ void main() {
   test("StreamChatClient.getPoll reads someone else's vote in an anonymous poll without a user", () async {
     final response = api.PollResponse(
       duration: '4.21ms',
-      poll: generatedPoll.copyWith(
+      poll: buildGeneratedPoll(
         latestVotesByOption: {
-          'pizza': [generatedVote.copyWith(userId: null, user: null)],
+          'pizza': [
+            api.PollVoteResponseData(
+              answerTextI18n: const {'language': 'en'},
+              createdAt: DateTime.utc(2024, 4, 17, 10),
+              id: 'vote-id',
+              isAnswer: false,
+              optionId: 'pizza',
+              pollId: 'poll-id',
+              updatedAt: DateTime.utc(2024, 4, 17, 11),
+            ),
+          ],
         },
       ),
     );
@@ -129,7 +139,7 @@ void main() {
   });
 
   test('StreamChatClient.getPoll reads a poll that does not say whether it is closed as open', () async {
-    final response = api.PollResponse(duration: '4.21ms', poll: generatedPoll.copyWith(isClosed: null));
+    final response = api.PollResponse(duration: '4.21ms', poll: buildGeneratedPoll(isClosed: null));
     when(() => defaultApi.getPoll(pollId: 'poll-id')).thenAnswer((_) async => Result.success(response));
 
     final result = await client.getPoll('poll-id');
@@ -385,13 +395,18 @@ void main() {
   test(
     "StreamChatClient.getPollOption keeps a custom field named like one of the option's own fields",
     () async {
-      final response = api.PollOptionResponse(
+      const response = api.PollOptionResponse(
         duration: '4.21ms',
-        pollOption: generatedPizza.copyWith(custom: const {'color': 'red', 'text': 'custom-text'}),
+        pollOption: api.PollOptionResponseData(
+          custom: {'color': 'red', 'text': 'custom-text'},
+          id: 'pizza',
+          text: 'Pizza',
+          textI18n: {'it': 'Pizza'},
+        ),
       );
       when(
         () => defaultApi.getPollOption(pollId: 'poll-id', optionId: 'pizza'),
-      ).thenAnswer((_) async => Result.success(response));
+      ).thenAnswer((_) async => const Result.success(response));
 
       final result = await client.getPollOption('poll-id', 'pizza');
 

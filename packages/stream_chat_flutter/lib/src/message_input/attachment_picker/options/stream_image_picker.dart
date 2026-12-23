@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
+
 import '../../../../stream_chat_flutter.dart';
 
 /// Widget used to pick images from the device.

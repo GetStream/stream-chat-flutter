@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'send_message_response.dart';
@@ -9,42 +9,50 @@ part of 'send_message_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$SendMessageResponse {
-  String get duration;
-  Message get message;
-
   /// Create a copy of SendMessageResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $SendMessageResponseCopyWith<SendMessageResponse> get copyWith =>
-      _$SendMessageResponseCopyWithImpl<SendMessageResponse>(this as SendMessageResponse, _$identity);
+      _$SendMessageResponseCopyWithImpl<SendMessageResponse>(
+        this as SendMessageResponse,
+        _$identity,
+      );
 
   @override
   bool operator ==(Object other) {
+    final _this = this as SendMessageResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SendMessageResponse &&
-            (identical(other.duration, duration) || other.duration == duration) &&
-            (identical(other.message, message) || other.message == message));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            (identical(other.message, _this.message) || other.message == _this.message));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, duration, message);
+  int get hashCode {
+    final _this = this as SendMessageResponse;
+    return Object.hash(runtimeType, _this.duration, _this.message);
+  }
 
   @override
   String toString() {
-    return 'SendMessageResponse(duration: $duration, message: $message)';
+    final _this = this as SendMessageResponse;
+    return 'SendMessageResponse(duration: ${_this.duration}, message: ${_this.message})';
   }
 }
 
 /// @nodoc
 abstract mixin class $SendMessageResponseCopyWith<$Res> {
-  factory $SendMessageResponseCopyWith(SendMessageResponse value, $Res Function(SendMessageResponse) _then) =
-      _$SendMessageResponseCopyWithImpl;
+  factory $SendMessageResponseCopyWith(
+    SendMessageResponse value,
+    $Res Function(SendMessageResponse) _then,
+  ) = _$SendMessageResponseCopyWithImpl;
   @useResult
   $Res call({String duration, Message message});
 }

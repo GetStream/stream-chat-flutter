@@ -113,7 +113,7 @@ jobs:
     # Always on pull_request; opt-out via the checkbox on workflow_dispatch.
     if: (github.event_name != 'workflow_dispatch' || inputs.android) && needs.select.outputs.e2e_batches != '[]'
     needs: [select, allure_launch_android]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -223,15 +223,15 @@ jobs:
     # Only on workflow_dispatch, when the checkbox is ticked.
     if: github.event_name == 'workflow_dispatch' && inputs.ios && needs.select.outputs.e2e_batches != '[]'
     needs: [select, allure_launch_ios]
-    runs-on: { group: scaleway-macos }
+    runs-on: xcode-27
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         batch: ${{ fromJson(needs.select.outputs.e2e_batches) }}
     env:
-      IOS_SIMULATOR_VERSION: "26.2"
-      IOS_SIMULATOR_DEVICE: "iPhone 17"
+      IOS_SIMULATOR_VERSION: "27.2"
+      IOS_SIMULATOR_DEVICE: "iPhone 18 Pro"
       ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
       LAUNCH_ID: ${{ needs.allure_launch_ios.outputs.launch_id }}
     steps:
@@ -244,7 +244,7 @@ jobs:
         uses: ./.github/actions/setup-xcode
         with:
           # Pinned to match the simulator runtimes this job selects.
-          xcode-version: '26.2'
+          xcode-version: '27.2'
 
       - name: 🐦 Setup Flutter
         uses: ./.github/actions/setup-flutter
@@ -295,7 +295,7 @@ jobs:
   # the per-batch job names come and go.
   result:
     name: E2E result
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     if: ${{ always() }}
     needs: [select, allure_launch_android, allure_launch_ios, android, ios]

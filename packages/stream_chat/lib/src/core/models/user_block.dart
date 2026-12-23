@@ -21,25 +21,20 @@ class UserBlock with _$UserBlock {
   });
 
   /// The user who placed the block.
-  @override
   final User user;
 
   /// The user [user] blocked.
   ///
   /// A placeholder named `Deleted User` when that user no longer exists; then
   /// only [blockedUserId] carries their id.
-  @override
   final User blockedUser;
 
   /// The id of [user].
-  @override
   final String userId;
 
   /// The id of [blockedUser].
-  @override
   final String blockedUserId;
 
   /// The time [user] blocked [blockedUser].
-  @override
   final DateTime createdAt;
 }

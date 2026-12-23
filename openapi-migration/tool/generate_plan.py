@@ -715,17 +715,20 @@ GROUPS = [
     dict(
         num='10', slug='messages', title='Messages & Search',
         hand=['message_api.dart'],
-        match=owns('/api/v2/chat/messages',
+        match=owns('/api/v2/chat/messages', '/api/v2/chat/search/all',
                    unless=('/api/v2/chat/messages/{message_id}/polls',
                            '/api/v2/chat/messages/{message_id}/reminders',
                            '/api/v2/chat/messages/{id}/reaction',
                            '/api/v2/chat/messages/{id}/action'),
                    unless_ops=('GET /api/v2/chat/messages/{id}',
                                'GET /api/v2/chat/messages/{parent_id}/replies',
+                               'POST /api/v2/chat/messages/{id}/transcribe',
                                'POST /api/v2/chat/messages/{id}/translate',
                                'POST /api/v2/chat/messages/{id}',
                                'PUT /api/v2/chat/messages/{id}',
-                               'DELETE /api/v2/chat/messages/{id}')),
+                               'DELETE /api/v2/chat/messages/{id}',
+                               'POST /api/v2/chat/messages/{id}/marks',
+                               'POST /api/v2/chat/messages/{id}/marks/query')),
         goal='The core of the SDK, and the group with the most customisation pressure on its models.',
         decisions=[
             '`Message` is public, persisted, WebSocket-delivered and the most customised type in the SDK. Keep '
@@ -910,23 +913,26 @@ GROUPS = [
         num='10c', slug='message-writes', title='Message Writes',
         hand=['message_api.dart::sendMessage', 'message_api.dart::updateMessage',
               'message_api.dart::partialUpdateMessage', 'message_api.dart::deleteMessage',
-              'message_api.dart::sendAction'],
+              'message_api.dart::sendAction', 'message_api.dart::sendMessageMark',
+              'message_api.dart::queryMessageMarks'],
         match=only_ops('POST /api/v2/chat/channels/{type}/{id}/message',
                        'POST /api/v2/chat/messages/{id}',
                        'PUT /api/v2/chat/messages/{id}',
                        'DELETE /api/v2/chat/messages/{id}',
-                       'POST /api/v2/chat/messages/{id}/action'),
+                       'POST /api/v2/chat/messages/{id}/action',
+                       'POST /api/v2/chat/messages/{id}/marks',
+                       'POST /api/v2/chat/messages/{id}/marks/query'),
         goal='Split out of [10](10-messages.md): sending, updating and deleting messages and running their '
              'actions, with the optimistic state and the offline retry queue around them.',
         decisions=[],
         taken=textwrap.dedent("""\
-            - **The v2 routes are the v1 handlers.** `lib/chat/routes.go` mounts all five in the shared
+            - **The v2 routes are the v1 handlers.** `lib/chat/routes.go` mounts all seven in the shared
               `coreRoutes`; none is gated or in beta. Only the JSON options differ: v2 reads custom data from
               `custom` alone and silently drops flat keys, which v10 sent.
             - **`sendMessage` belongs here, not in [11](11-channels-and-members.md),** although its path is under
               `/channels`: its hand-written method is `MessageApi.sendMessage`, and it answers a message.
             - **Moved off `MessageApi`:** `sendMessage`, `updateMessage`, `updateMessagePartial`, `deleteMessage`
-              (and `deleteMessageForMe`) and `sendAction`, each a `StreamChatClient` method over
+              (and `deleteMessageForMe`), `sendAction`, `sendMessageMark` and `queryMessageMarks`, each a `StreamChatClient` method over
               `MessagesRepository`; `pinMessage` and `unpinMessage` go through `updateMessagePartial`. `Channel`'s
               versions, `sendStaticLocation` and `startLiveLocationSharing` return a `Result` too and keep the
               optimistic update, the failed states and the retry scheduling; they still throw a `StateError` on an
@@ -989,7 +995,7 @@ GROUPS = [
              '[15](15-partial-updates.md) split the partial channel and member updates out of it, '
              '[16](16-channel-lifecycle.md) hiding, showing and deleting a channel, '
              '[17](17-read-receipts.md) the read and delivery receipts, and '
-             '[22](22-sending-events.md) sending events.',
+             '[25](25-sending-events.md) sending events.',
         decisions=[
             '`ChannelState`, `ChannelModel` and `Member` are public, persisted, and rebuilt from WebSocket '
             'events. Keep ours and map.',
@@ -1472,7 +1478,49 @@ GROUPS = [
         ],
     ),
     dict(
-        num='22', slug='sending-events', title='Sending Events',
+        num='22', slug='voice-transcription', title='Voice Transcription',
+        hand=[],
+        match=only_ops('POST /api/v2/chat/messages/{id}/transcribe'),
+        goal='Move voice message transcription, which landed on `master` after the migration began, onto the '
+             'generated client in one piece: the request, the transcript on an attachment and the channel flag '
+             'that enables it.',
+        decisions=[],
+        taken=textwrap.dedent("""\
+            - **Split out of [10](10-messages.md), ahead of it.** `transcribeMessage` lived in
+              `message_api.dart`, which 10 claims, but nothing else in 10 depends on it, and the merge from
+              `master` that brought it in had left messages loaded through the generated client without their
+              transcripts.
+            - **`transcribeMessage` on `StreamChatClient` and `Channel` returns
+              `Result<TranscribeMessageResponse>`.** The response carries `duration` and the message, which
+              the spec requires, so `message` is non-nullable. It routes through a new `MessagesRepository`, and
+              `MessageApi.transcribeMessage` is deleted.
+            - **`Channel.transcribeMessage` keeps its optimistic state.** It marks the recordings without a
+              transcript pending before the request and puts the message back when the result is a `Failure`,
+              branching on the `Result` instead of catching. On `Success` it applies the returned message, as
+              `master`'s #3311 does, unless a recording in it is still pending: a pending one keeps getting its
+              transcript from `message.updated`, which may already have arrived.
+            - **The v2 route is the v1 handler.** `lib/chat/routes.go` mounts `TranscribeMessage` once; it is
+              gated by the app's `VoiceTranscription` feature on both paths, so the switch changes who can call it
+              for no one.
+            - **`AttachmentTranscript` and `TranscriptLanguage` are plain `@freezed` models,** ahead of
+              `Attachment`, as `Action` was. They lose `fromJson`, `toJson` and `Equatable`, and gain `copyWith`.
+              `Attachment.voiceTranscript` reads and writes through `AttachmentTranscriptV1JsonConverter`, which
+              stores the bytes v10 stored (`languages` always, `text` and `error` only when set), so no
+              `schemaVersion` bump.
+            - **A transcript with no status is failed when it carries an error, and completed otherwise,** in
+              the mapper and the converter alike. Transcripts stored before the status existed still arrive
+              without one, and they are always final: completed with text, or failed with an error.
+            - **`ChannelConfig.voiceTranscription` is mapped** from `ChannelConfigWithInfo`, which the merge
+              from `master` had left out.
+            """),
+        risks=[
+            '[10](10-messages.md) adds its own `MessagesRepository` methods and turns `Attachment` plain; '
+            'it deletes `AttachmentTranscriptV1JsonConverter` with the other attachment converters.',
+        ],
+        done=DONE.replace('- [ ]', '- [x]'),
+    ),
+    dict(
+        num='25', slug='sending-events', title='Sending Events',
         hand=[],
         match=only_ops('POST /api/v2/chat/channels/{type}/{id}/event'),
         goal='Move sending events — typing indicators, the AI stop event and custom events — ahead of '

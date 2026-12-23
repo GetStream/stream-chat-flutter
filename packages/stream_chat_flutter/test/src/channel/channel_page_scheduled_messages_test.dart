@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/src/message_input/stream_chat_message_input.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
@@ -16,6 +16,25 @@ void main() {
     final input = tester.getRect(find.byType(StreamChatMessageInput));
     expect(find.text(_scheduledForLabel), findsOneWidget);
     expect(banner.bottom, lessThanOrEqualTo(input.top));
+  });
+
+  testWidgets('floats the scheduled messages banner over the message list', (tester) async {
+    await pumpChannelPage(tester, scheduledMessages: [scheduledMessage()]);
+
+    final list = tester.getRect(find.byType(StreamMessageListView));
+    expect(list.bottom, greaterThan(bannerPill(tester).top));
+  });
+
+  testWidgets('keeps the scheduled messages banner clear of the side safe area', (tester) async {
+    tester.view.padding = const FakeViewPadding(left: 120, right: 120);
+    addTearDown(tester.view.resetPadding);
+    await pumpChannelPage(tester, scheduledMessages: [scheduledMessage()]);
+
+    final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    final insetLeft = 120 / tester.view.devicePixelRatio;
+    final banner = bannerPill(tester);
+    expect(banner.left, greaterThanOrEqualTo(insetLeft));
+    expect(banner.right, lessThanOrEqualTo(width - insetLeft));
   });
 
   testWidgets('adds no space above the composer without scheduled messages', (tester) async {

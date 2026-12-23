@@ -1,13 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../stream_chat_flutter.dart';
 import 'page_composer.dart';
+import 'page_scheduled_messages_banner.dart';
 
 /// Signature for a tap on a page's [StreamScheduledMessagesBanner].
 ///
 /// [parent] is the parent message of the thread whose banner was tapped, or
 /// null for the channel's own banner.
-typedef StreamScheduledMessagesBannerTapCallback =
-    void Function(BuildContext context, Channel channel, Message? parent);
+typedef StreamScheduledMessagesBannerTapCallback = void Function(
+  BuildContext context,
+  Channel channel,
+  Message? parent,
+);
 
 /// A channel page with optional floating composer support.
 ///
@@ -150,8 +155,6 @@ class _StreamChannelPageState extends State<StreamChannelPage> {
     );
 
     final composer = PageComposer(
-      controller: _messageComposerController,
-      onScheduledMessagesBannerTap: _onScheduledMessagesBannerTap(),
       builder: (context, onSendLongPress) => StreamMessageComposer(
         focusNode: _focusNode,
         messageComposerController: _messageComposerController,
@@ -164,6 +167,10 @@ class _StreamChannelPageState extends State<StreamChannelPage> {
     return StreamScaffold(
       appBar: appBar,
       bottom: composer,
+      bottomAccessory: PageScheduledMessagesBanner(
+        controller: _messageComposerController,
+        onTap: _onScheduledMessagesBannerTap(),
+      ),
       // Resolved from the slots so the body inset matches what the chrome draws.
       appBarSurfaceStyle: StreamChannelHeader.resolveSurfaceStyle(context),
       bottomSurfaceStyle: StreamMessageComposer.resolveSurfaceStyle(context),
