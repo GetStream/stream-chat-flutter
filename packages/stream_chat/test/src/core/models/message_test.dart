@@ -88,8 +88,7 @@ void main() {
             'author_name': 'GIPHY',
             'title': 'The Lion King Disney GIF - Find \u0026 Share on GIPHY',
             'title_link': 'https://media.giphy.com/media/5zvN79uTGfLMOVfQaA/giphy.gif',
-            'text':
-                '''Discover \u0026 share this Lion King Live Action GIF with everyone you know. GIPHY is how you search, share, discover, and create GIFs.''',
+            'text': '''Discover \u0026 share this Lion King Live Action GIF with everyone you know. GIPHY is how you search, share, discover, and create GIFs.''',
             'image_url': 'https://media.giphy.com/media/5zvN79uTGfLMOVfQaA/giphy.gif',
             'thumb_url': 'https://media.giphy.com/media/5zvN79uTGfLMOVfQaA/giphy.gif',
             'asset_url': 'https://media.giphy.com/media/5zvN79uTGfLMOVfQaA/giphy.mp4',

@@ -19,10 +19,8 @@ class QueryMembersResponse with _$QueryMembersResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The members on this page.
-  @override
   final List<Member> members;
 }

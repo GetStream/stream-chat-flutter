@@ -19,10 +19,8 @@ class TranslateMessageResponse with _$TranslateMessageResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The message, with the translation added to its [Message.i18n].
-  @override
   final Message message;
 }

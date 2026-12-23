@@ -51,7 +51,14 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get onlyVisibleToYouText => 'Només visible per a tu';
 
   @override
-  String threadReplyCountText(int count) => '$count respostes al fil';
+  String threadReplyCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count resposta al fil',
+      other: '$count respostes al fil',
+      locale: localeName,
+    );
+  }
 
   @override
   String attachmentsUploadProgressText({
@@ -82,7 +89,14 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get loadingMessagesError => 'Hi ha hagut un error mentre carregava el missatge';
 
   @override
-  String resultCountText(int count) => '$count resultats';
+  String resultCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count resultat',
+      other: '$count resultats',
+      locale: localeName,
+    );
+  }
 
   @override
   String get messageDeletedText => 'Aquest missatge ha estat esborrat';
@@ -110,8 +124,12 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
 
   @override
   String threadSeparatorText(int replyCount) {
-    if (replyCount == 1) return '1 resposta';
-    return '$replyCount respostes';
+    return Intl.plural(
+      replyCount,
+      one: '$replyCount resposta',
+      other: '$replyCount respostes',
+      locale: localeName,
+    );
   }
 
   @override
@@ -349,8 +367,12 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
 
   @override
   String membersCountText(int count) {
-    if (count == 1) return '1 membre';
-    return '$count membres';
+    return Intl.plural(
+      count,
+      one: '$count membre',
+      other: '$count membres',
+      locale: localeName,
+    );
   }
 
   @override
@@ -427,7 +449,14 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get replyToMessageLabel => 'Respondre al missatge';
 
   @override
-  String attachmentLimitExceedError(int limit) => 'No és possible afegir més de $limit fitxers adjunts';
+  String attachmentLimitExceedError(int limit) {
+    return Intl.plural(
+      limit,
+      one: 'No és possible afegir més de $limit fitxer adjunt',
+      other: 'No és possible afegir més de $limit fitxers adjunts',
+      locale: localeName,
+    );
+  }
 
   @override
   String get viewLibrary => 'Veure llibreria';
@@ -499,9 +528,6 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get linkDisabledError => 'Els enllaços estan deshabilitats';
 
   @override
-  String unreadMessagesSeparatorText() => 'Missatges nous';
-
-  @override
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(
       count,
@@ -552,12 +578,22 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
 
     // Check if the question is too short.
     if (min != null && length < min) {
-      return 'La pregunta ha de tenir com a mínim $min caràcters';
+      return Intl.plural(
+        min,
+        one: 'La pregunta ha de tenir com a mínim $min caràcter',
+        other: 'La pregunta ha de tenir com a mínim $min caràcters',
+        locale: localeName,
+      );
     }
 
     // Check if the question is too long.
     if (max != null && length > max) {
-      return 'La pregunta ha de tenir com a màxim $max caràcters';
+      return Intl.plural(
+        max,
+        one: 'La pregunta ha de tenir com a màxim $max caràcter',
+        other: 'La pregunta ha de tenir com a màxim $max caràcters',
+        locale: localeName,
+      );
     }
 
     return null;
@@ -683,18 +719,26 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get viewAllLabel => 'Veure-ho tot';
 
   @override
-  String voteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 vots',
-    1 => '1 vot',
-    _ => '$count vots',
-  };
+  String voteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes vot',
+      other: '$votes vots',
+      locale: localeName,
+    );
+  }
 
   @override
-  String totalVoteCountLabel({int? count}) => switch (count) {
-    null || < 1 => '0 vots en total',
-    1 => '1 vot en total',
-    _ => '$count vots en total',
-  };
+  String totalVoteCountLabel({int? count}) {
+    final votes = count == null || count < 1 ? 0 : count;
+    return Intl.plural(
+      votes,
+      one: '$votes vot en total',
+      other: '$votes vots en total',
+      locale: localeName,
+    );
+  }
 
   @override
   String get noPollVotesLabel => 'No hi ha vots en aquest moment';
@@ -707,8 +751,12 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
 
   @override
   String newThreadsLabel({required int count}) {
-    if (count == 1) return '1 fil nou';
-    return '$count fils nous';
+    return Intl.plural(
+      count,
+      one: '$count fil nou',
+      other: '$count fils nous',
+      locale: localeName,
+    );
   }
 
   @override
@@ -755,13 +803,34 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get linkAttachmentText => 'Enllaç';
 
   @override
-  String filesAttachmentCountText(int count) => count == 1 ? 'Fitxer' : '$count fitxers';
+  String filesAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Fitxer',
+      other: '$count fitxers',
+      locale: localeName,
+    );
+  }
 
   @override
-  String photosAttachmentCountText(int count) => count == 1 ? 'Foto' : '$count fotos';
+  String photosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Foto',
+      other: '$count fotos',
+      locale: localeName,
+    );
+  }
 
   @override
-  String videosAttachmentCountText(int count) => count == 1 ? 'Vídeo' : '$count vídeos';
+  String videosAttachmentCountText(int count) {
+    return Intl.plural(
+      count,
+      one: 'Vídeo',
+      other: '$count vídeos',
+      locale: localeName,
+    );
+  }
 
   @override
   String get pollYouVotedText => 'Has votat';
@@ -827,6 +896,32 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String translatedFromLanguageText(String languageCode) => 'Traduït de ${_languageNameCa(languageCode)}';
 
   @override
+  String get transcriptLabel => 'Transcripció';
+
+  @override
+  String get transcribeLabel => 'Transcriu';
+
+  @override
+  String get transcribingLabel => "S'està transcrivint…";
+
+  @override
+  String get noSpeechDetectedLabel => "No s'ha detectat cap veu";
+
+  @override
+  String get transcriptUnavailableLabel => 'Transcripció no disponible';
+
+  @override
+  String get viewFullTranscriptLabel => 'Mostra la transcripció completa';
+
+  @override
+  String transcribedInLanguagesText(List<String> languageCodes) {
+    return 'Transcrit en ${languageCodes.map(_languageNameCa).join(', ')}';
+  }
+
+  @override
+  String get transcribeVoiceMessageError => "No s'ha pogut transcriure el missatge de veu";
+
+  @override
   String get createPollPromptLabel => 'Crea una enquesta i deixa que tothom voti!';
 
   @override
@@ -860,7 +955,14 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get tapToRemoveReactionLabel => 'Toca per eliminar';
 
   @override
-  String reactionsCountText(int count) => '$count reaccions';
+  String reactionsCountText(int count) {
+    return Intl.plural(
+      count,
+      one: '$count reacció',
+      other: '$count reaccions',
+      locale: localeName,
+    );
+  }
 
   @override
   String get justNowLabel => 'Ara mateix';
@@ -1031,7 +1133,14 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String scheduleLimitReachedLabel({required int limit}) => 'Límit assolit (màx. $limit)';
 
   @override
-  String scheduleUserLimitReachedError({required int limit}) => 'Has arribat al límit de $limit missatges programats.';
+  String scheduleUserLimitReachedError({required int limit}) {
+    return Intl.plural(
+      limit,
+      one: 'Has arribat al límit de $limit missatge programat.',
+      other: 'Has arribat al límit de $limit missatges programats.',
+      locale: localeName,
+    );
+  }
 
   @override
   String get scheduleMessageError => "No s'ha pogut programar el missatge. Torna-ho a provar";
@@ -1077,7 +1186,12 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
 
   @override
   String scheduledMessagesLimitText({required int count, required int limit}) {
-    return '$count de $limit missatges programats';
+    return Intl.plural(
+      limit,
+      one: '$count de $limit missatge programat',
+      other: '$count de $limit missatges programats',
+      locale: localeName,
+    );
   }
 }
 
@@ -1095,8 +1209,12 @@ class _AccessibilityTranslationsCa extends AccessibilityTranslations {
 
   @override
   String slowModeTooltip({required int seconds}) {
-    if (seconds == 1) return 'Mode lent: 1 segon';
-    return 'Mode lent: $seconds segons';
+    return Intl.plural(
+      seconds,
+      one: 'Mode lent: $seconds segon',
+      other: 'Mode lent: $seconds segons',
+      locale: localeName,
+    );
   }
 
   @override
@@ -1412,9 +1530,8 @@ class _AccessibilityTranslationsCa extends AccessibilityTranslations {
   }
 }
 
-// Display name for each language code Stream Chat's translation API
-// supports (`Message.i18n['language']`). Falls back to the uppercased code
-// itself for anything unrecognized.
+// Display name for a language code, such as `es`. Falls back to the
+// uppercased code itself for anything unrecognized.
 String _languageNameCa(String code) => _languageNamesCa[code] ?? code.toUpperCase();
 
 const _languageNamesCa = <String, String>{
@@ -1422,10 +1539,19 @@ const _languageNamesCa = <String, String>{
   'sq': 'Albanès',
   'am': 'Amhàric',
   'ar': 'Àrab',
+  'hy': 'Armeni',
+  'as': 'Assamès',
   'az': 'Azerbaidjanès',
+  'ba': 'Baixkir',
+  'eu': 'Basc',
+  'be': 'Belarús',
   'bn': 'Bengalí',
   'bs': 'Bosnià',
+  'br': 'Bretó',
   'bg': 'Búlgar',
+  'my': 'Birmà',
+  'yue': 'Cantonès',
+  'ca': 'Català',
   'zh': 'Xinès (simplificat)',
   'zh-TW': 'Xinès (tradicional)',
   'hr': 'Croat',
@@ -1435,44 +1561,83 @@ const _languageNamesCa = <String, String>{
   'nl': 'Neerlandès',
   'en': 'Anglès',
   'et': 'Estonià',
+  'fo': 'Feroès',
   'fi': 'Finès',
   'fr': 'Francès',
   'fr-CA': 'Francès (Canadà)',
+  'gl': 'Gallec',
   'ka': 'Georgià',
   'de': 'Alemany',
   'el': 'Grec',
+  'gu': 'Gujarati',
   'ht': 'Crioll haitià',
   'ha': 'Haussa',
+  'haw': 'Hawaià',
   'he': 'Hebreu',
   'hi': 'Hindi',
   'hu': 'Hongarès',
+  'is': 'Islandès',
   'id': 'Indonesi',
   'it': 'Italià',
   'ja': 'Japonès',
+  'jw': 'Javanès',
+  'jv': 'Javanès',
+  'kn': 'Kannada',
+  'kk': 'Kazakh',
+  'km': 'Khmer',
   'ko': 'Coreà',
+  'lo': 'Laosià',
+  'la': 'Llatí',
   'lv': 'Letó',
+  'ln': 'Lingala',
   'lt': 'Lituà',
+  'lb': 'Luxemburguès',
+  'mk': 'Macedoni',
+  'mg': 'Malgaix',
   'ms': 'Malai',
+  'ml': 'Malaiàlam',
+  'mt': 'Maltès',
+  'mi': 'Maori',
+  'mr': 'Marathi',
+  'mn': 'Mongol',
+  'ne': 'Nepalès',
   'no': 'Noruec',
-  'fa': 'Persa',
+  'nn': 'Noruec nynorsk',
+  'oc': 'Occità',
   'ps': 'Paixtu',
+  'fa': 'Persa',
   'pl': 'Polonès',
   'pt': 'Portuguès',
+  'pa': 'Panjabi',
   'ro': 'Romanès',
   'ru': 'Rus',
+  'sa': 'Sànscrit',
   'sr': 'Serbi',
+  'sn': 'Shona',
+  'sd': 'Sindi',
+  'si': 'Singalès',
   'sk': 'Eslovac',
   'sl': 'Eslovè',
   'so': 'Somali',
   'es': 'Espanyol',
   'es-MX': 'Espanyol (Mèxic)',
+  'su': 'Sondanès',
   'sw': 'Swahili',
   'sv': 'Suec',
   'tl': 'Tagal',
+  'tg': 'Tadjik',
   'ta': 'Tàmil',
+  'tt': 'Tàtar',
+  'te': 'Telugu',
   'th': 'Tailandès',
+  'bo': 'Tibetà',
   'tr': 'Turc',
+  'tk': 'Turcman',
   'uk': 'Ucraïnès',
   'ur': 'Urdú',
+  'uz': 'Uzbek',
   'vi': 'Vietnamita',
+  'cy': 'Gal·lès',
+  'yi': 'Ídix',
+  'yo': 'Ioruba',
 };

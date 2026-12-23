@@ -21,14 +21,11 @@ class SendReactionResponse with _$SendReactionResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The message the reaction was sent to, including the reaction.
-  @override
   final Message message;
 
   /// The reaction that was sent.
-  @override
   final Reaction reaction;
 }

@@ -19,10 +19,8 @@ class GetReactionsResponse with _$GetReactionsResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The reactions on this page.
-  @override
   final List<Reaction> reactions;
 }

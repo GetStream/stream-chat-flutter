@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// Returns the screen-reader announcement string for an attachment

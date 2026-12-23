@@ -28,18 +28,14 @@ class UpdateChannelResponse with _$UpdateChannelResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The updated channel.
-  @override
   final ChannelModel? channel;
 
   /// A page of the channel's members after the update.
-  @override
   final List<Member> members;
 
   /// The system message sent with the update, if one was given.
-  @override
   final Message? message;
 }

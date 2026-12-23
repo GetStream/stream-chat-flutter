@@ -246,7 +246,7 @@ void main() {
   test('StreamChatClient.queryChannel reads a zero last message date as none', () async {
     final defaultApi = _defaultApi(
       response: _channelStateResponse(
-        channel: generatedChannel.copyWith(lastMessageAt: DateTime.fromMicrosecondsSinceEpoch(0, isUtc: true)),
+        channel: generatedChannelWith(lastMessageAt: DateTime.fromMicrosecondsSinceEpoch(0, isUtc: true)),
       ),
     );
     final client = _client(defaultApi);
@@ -321,7 +321,7 @@ api.ChannelStateResponse _channelStateResponse({
   List<api.PendingMessageResponse>? pendingMessages,
 }) => api.ChannelStateResponse(
   duration: '0.01ms',
-  channel: channel ?? generatedChannel.copyWith(activeMemberCount: 3),
+  channel: channel ?? generatedChannelWith(activeMemberCount: 3),
   messages: [generatedLeafMessage('message-1')],
   pinnedMessages: [generatedLeafMessage('pinned-1')],
   members: [fakeChannelMemberResponse()],
@@ -377,7 +377,7 @@ api.ChannelStateResponse _channelStateResponse({
       id: 'scheduled-id',
       message: const api.ScheduledMessageContentResponse(custom: {'color': 'red'}, text: 'Good morning'),
       scheduledAt: DateTime.utc(2026, 2),
-      status: const api.ScheduledMessageStatus('scheduled'),
+      status: api.ScheduledMessageStatus.scheduled,
       updatedAt: DateTime.utc(2026, 1, 6),
       user: fakeUserResponse('sender'),
     ),

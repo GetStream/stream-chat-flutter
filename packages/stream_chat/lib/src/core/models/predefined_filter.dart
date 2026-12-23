@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:stream_core/stream_core.dart' show Filter;
 
 import 'channel_state.dart';
 
@@ -20,7 +19,6 @@ class PredefinedFilter with _$PredefinedFilter {
   });
 
   /// The name of the predefined filter.
-  @override
   final String name;
 
   /// The filter conditions the predefined filter resolved to.
@@ -28,11 +26,9 @@ class PredefinedFilter with _$PredefinedFilter {
   /// Wrapped in [ChannelFilter.raw], since it is not authored here and may use an
   /// operator this package does not model. Read it with [ChannelFilter.toJson];
   /// [ChannelFilter.matches] throws for it.
-  @override
   final ChannelFilter filter;
 
   /// The sort the predefined filter resolved to, if it names one.
-  @override
   final List<ChannelSort>? sort;
 
   /// The sort that reproduces this predefined filter's ordering locally.

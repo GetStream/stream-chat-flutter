@@ -52,39 +52,30 @@ class ChannelModel with _$ChannelModel {
        custom = {...custom};
 
   /// The id of this channel
-  @override
   final String id;
 
   /// The type of this channel
-  @override
   final String type;
 
   /// The cid of this channel
-  @override
   final String cid;
 
   /// List of various capabilities that a user can have in a channel.
-  @override
   final List<ChannelCapability>? ownCapabilities;
 
   /// The channel configuration data
-  @override
   final ChannelConfig config;
 
   /// The user that created this channel
-  @override
   final User? createdBy;
 
   /// True if this channel is frozen
-  @override
   final bool frozen;
 
   /// The date of the last message
-  @override
   final DateTime? lastMessageAt;
 
   /// The date of channel creation
-  @override
   final DateTime createdAt;
 
   /// The date at which the channel was last updated.
@@ -101,68 +92,53 @@ class ChannelModel with _$ChannelModel {
   }
 
   /// The date of the last channel update
-  @override
   final DateTime updatedAt;
 
   /// The date of channel deletion
-  @override
   final DateTime? deletedAt;
 
   /// The count of this channel members
-  @override
   final int memberCount;
 
   /// The list of this channel members
-  @override
   final List<Member>? members;
 
   /// The number of seconds in a cooldown
-  @override
   final int cooldown;
 
   /// Whether this channel is disabled.
   ///
   /// Loading a disabled channel fails, and channel queries leave it out for
   /// users who lack the permission to see it.
-  @override
   final bool? disabled;
 
   /// Whether this channel is hidden for the current user.
-  @override
   final bool? hidden;
 
   /// Whether this channel is muted for the current user.
-  @override
   final bool? muted;
 
   /// Whether this channel is blocked by the current user.
-  @override
   final bool? blocked;
 
   /// The date this channel was last truncated.
-  @override
   final DateTime? truncatedAt;
 
   /// The user that last truncated this channel.
-  @override
   final User? truncatedBy;
 
   /// Whether messages in this channel are translated automatically.
-  @override
   final bool? autoTranslationEnabled;
 
   /// The language this channel's messages are translated into automatically.
   ///
   /// It can name several languages, separated by commas.
-  @override
   final String? autoTranslationLanguage;
 
   /// This channel's custom data.
-  @override
   final Map<String, Object?> custom;
 
   /// The team the channel belongs to
-  @override
   final String? team;
 
   /// Shortcut for channel name
@@ -177,7 +153,6 @@ class ChannelModel with _$ChannelModel {
   ///
   /// Note: This field is only populated if the `count_messages` option is
   /// enabled for your app.
-  @override
   final int? messageCount;
 
   /// The number of members whose users are neither deactivated nor deleted.
@@ -185,13 +160,11 @@ class ChannelModel with _$ChannelModel {
   /// Null until a channel query made with `includeActiveMemberCount` loads this
   /// channel. Once set, it keeps its last value until another such query
   /// refreshes it.
-  @override
   final int? activeMemberCount;
 
   /// List of filter tags applied to the channel.
   ///
   /// This is generally used for querying filtered channels based on tags.
-  @override
   final List<String>? filterTags;
 
   /// A copy of this channel updated with the fields [other] carries.
@@ -361,6 +334,9 @@ extension type const ChannelCapability(String _) implements String {
 
   /// Ability to share location.
   static const shareLocation = ChannelCapability('share-location');
+
+  /// Ability to ask for a voice recording to be transcribed.
+  static const transcribeVoiceMessage = ChannelCapability('transcribe-voice-message');
 
   /// Ability to send an "@channel" mention that notifies all channel members.
   static const notifyChannel = ChannelCapability('notify-channel');

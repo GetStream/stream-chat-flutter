@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 import 'scheduled_message_actions_sheet_harness.dart';
@@ -171,7 +171,7 @@ void main() {
 
     final results = await showActions(tester, saving);
 
-    expect(find.byType(StreamScheduledMessageActionTile), findsNothing);
+    expect(find.byType(StreamScheduledMessageAction), findsNothing);
     expect(results, [null]);
   });
 
@@ -188,14 +188,14 @@ void main() {
       ) async {
         final results = await showActions(tester, fakeScheduledMessage(status: status));
 
-        expect(find.byType(StreamScheduledMessageActionTile), findsNothing);
+        expect(find.byType(StreamScheduledMessageAction), findsNothing);
         expect(results, [null]);
       },
     );
   }
 
   testWidgets('StreamScheduledMessageActionsBuilder offers no actions on a message being sent', (tester) async {
-    late List<StreamScheduledMessageActionTile> actions;
+    late List<StreamScheduledMessageAction> actions;
     await tester.pumpWidget(
       wrapWithMaterialApp(
         Builder(
