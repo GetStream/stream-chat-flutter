@@ -1,3 +1,6 @@
+/// @docImport '../models/attachment.dart';
+library;
+
 import 'dart:convert';
 
 import '../http/stream_http_client.dart';

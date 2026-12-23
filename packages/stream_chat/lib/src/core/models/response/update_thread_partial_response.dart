@@ -18,7 +18,6 @@ class UpdateThreadPartialResponse with _$UpdateThreadPartialResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The thread after the update.
@@ -26,6 +25,5 @@ class UpdateThreadPartialResponse with _$UpdateThreadPartialResponse {
   /// Its [Thread.latestReplies] and [Thread.read] are empty and it has no
   /// [Thread.draft], so merging it into a loaded thread with [Thread.merge]
   /// clears them.
-  @override
   final Thread thread;
 }

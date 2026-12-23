@@ -6,6 +6,7 @@ import '../../core/models/response/get_many_messages_response.dart';
 import '../../core/models/response/get_message_response.dart';
 import '../../core/models/response/get_replies_response.dart';
 import '../../core/models/response/search_messages_response.dart';
+import '../../core/models/response/transcribe_message_response.dart';
 import '../../core/models/response/translate_message_response.dart';
 import '../../core/models/search_message_result.dart';
 import '../../core/models/translation_language.dart';
@@ -284,5 +285,14 @@ extension ModerationV2ResponseMapper on api.ModerationV2Response {
     blocklistMatched: blocklistMatched,
     semanticFilterMatched: semanticFilterMatched,
     platformCircumvented: platformCircumvented ?? false,
+  );
+}
+
+/// Maps an [api.TranscribeMessageResponse] to a [TranscribeMessageResponse].
+extension TranscribeMessageResponseMapper on api.TranscribeMessageResponse {
+  /// Converts this response into a [TranscribeMessageResponse].
+  TranscribeMessageResponse toModel() => TranscribeMessageResponse(
+    duration: duration,
+    message: message.toModel(),
   );
 }

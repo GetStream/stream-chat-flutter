@@ -320,7 +320,7 @@ Future<Result<UploadedFile>> _sendImage(StreamChatClient client) {
     any(),
     onSendProgress: any(named: 'onSendProgress'),
     cancelToken: any(named: 'cancelToken'),
-    extraData: any(named: 'extraData'),
+    custom: any(named: 'custom'),
   );
 }
 

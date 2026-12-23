@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 import 'search_text_field.dart';
@@ -191,20 +191,14 @@ class _UserRow extends StatelessWidget {
 
     return Padding(
       padding: .symmetric(horizontal: spacing.xxs),
-      child: StreamListTileTheme(
-        data: StreamListTileThemeData(
-          minTileHeight: 48, // Matches the design's tap target size for action rows
-          contentPadding: .symmetric(horizontal: spacing.sm),
+      child: StreamListTile(
+        leading: StreamUserAvatar(user: user, size: .md),
+        title: Text(user.nameOrId),
+        trailing: StreamCheckbox.circular(
+          value: selected,
+          onChanged: onTap == null ? null : (_) => onTap!(),
         ),
-        child: StreamListTile(
-          leading: StreamUserAvatar(user: user, size: .md),
-          title: Text(user.nameOrId),
-          trailing: StreamCheckbox.circular(
-            value: selected,
-            onChanged: onTap == null ? null : (_) => onTap!(),
-          ),
-          onTap: onTap,
-        ),
+        onTap: onTap,
       ),
     );
   }

@@ -730,29 +730,69 @@ void main() {
     verifyNoMoreInteractions(client);
   });
 
-  test('truncateChannel', () async {
+  test('truncateChannel sends an empty body when no options are given', () async {
     const channelId = 'test-channel-id';
     const channelType = 'test-channel-type';
-
     final path = '${_getChannelUrl(channelId, channelType)}/truncate';
 
     when(
-      () => client.post(
-        path,
-        data: {},
-      ),
+      () => client.post(path, data: {}),
     ).thenAnswer((_) async => successResponse(path, data: <String, dynamic>{}));
 
     final res = await channelApi.truncateChannel(channelId, channelType);
 
     expect(res, isNotNull);
+    verify(() => client.post(path, data: {})).called(1);
+    verifyNoMoreInteractions(client);
+  });
 
-    verify(
-      () => client.post(
-        path,
-        data: {},
-      ),
-    ).called(1);
+  test('truncateChannel sends a local truncatedAt as a UTC string', () async {
+    const channelId = 'test-channel-id';
+    const channelType = 'test-channel-type';
+    final truncatedAt = DateTime.utc(2100, 1, 1, 8).toLocal();
+    final path = '${_getChannelUrl(channelId, channelType)}/truncate';
+
+    when(
+      () => client.post(path, data: {'truncated_at': '2100-01-01T08:00:00.000Z'}),
+    ).thenAnswer((_) async => successResponse(path, data: <String, dynamic>{}));
+
+    final res = await channelApi.truncateChannel(channelId, channelType, truncatedAt: truncatedAt);
+
+    expect(res, isNotNull);
+    verify(() => client.post(path, data: {'truncated_at': '2100-01-01T08:00:00.000Z'})).called(1);
+    verifyNoMoreInteractions(client);
+  });
+
+  test('truncateChannel sends skipPush', () async {
+    const channelId = 'test-channel-id';
+    const channelType = 'test-channel-type';
+    final path = '${_getChannelUrl(channelId, channelType)}/truncate';
+
+    when(
+      () => client.post(path, data: {'skip_push': true}),
+    ).thenAnswer((_) async => successResponse(path, data: <String, dynamic>{}));
+
+    final res = await channelApi.truncateChannel(channelId, channelType, skipPush: true);
+
+    expect(res, isNotNull);
+    verify(() => client.post(path, data: {'skip_push': true})).called(1);
+    verifyNoMoreInteractions(client);
+  });
+
+  test('truncateChannel sends the message', () async {
+    const channelId = 'test-channel-id';
+    const channelType = 'test-channel-type';
+    final message = Message(id: 'test-message-id', text: 'channel-truncated');
+    final path = '${_getChannelUrl(channelId, channelType)}/truncate';
+
+    when(
+      () => client.post(path, data: {'message': message}),
+    ).thenAnswer((_) async => successResponse(path, data: <String, dynamic>{}));
+
+    final res = await channelApi.truncateChannel(channelId, channelType, message: message);
+
+    expect(res, isNotNull);
+    verify(() => client.post(path, data: {'message': message})).called(1);
     verifyNoMoreInteractions(client);
   });
 

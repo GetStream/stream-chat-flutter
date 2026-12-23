@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
@@ -24,7 +24,7 @@ void main() {
 
       expect(
         tester.getSemantics(find.byType(StreamButton)),
-        containsSemantics(tooltip: 'Send message', hasLongPressAction: true, onLongPressHint: 'Schedule message'),
+        isSemantics(tooltip: 'Send message', hasLongPressAction: true, onLongPressHint: 'Schedule message'),
       );
     } finally {
       handle.dispose();
@@ -48,7 +48,7 @@ void main() {
 
       expect(
         tester.getSemantics(find.byType(StreamButton)),
-        isNot(containsSemantics(onLongPressHint: 'Schedule message')),
+        isNot(isSemantics(onLongPressHint: 'Schedule message')),
       );
     } finally {
       handle.dispose();
@@ -65,7 +65,7 @@ void main() {
 
       expect(
         tester.getSemantics(find.byType(StreamButton)),
-        isNot(containsSemantics(onLongPressHint: 'Schedule message')),
+        isNot(isSemantics(onLongPressHint: 'Schedule message')),
       );
     } finally {
       handle.dispose();

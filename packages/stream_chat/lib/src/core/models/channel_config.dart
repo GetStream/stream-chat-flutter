@@ -2,6 +2,7 @@
 library;
 
 import 'package:json_annotation/json_annotation.dart';
+
 import 'chat_preferences.dart';
 import 'command.dart';
 import 'converters/duration_in_seconds_converter.dart';
@@ -39,6 +40,7 @@ class ChannelConfig {
     this.markMessagesPending = false,
     this.deliveryEvents = false,
     this.sharedLocations = false,
+    this.voiceTranscription = false,
     this.markTypes = const [],
     this.scheduledMessagesMaxPerChannel,
     this.scheduledMessagesMaxPerUser,
@@ -135,6 +137,9 @@ class ChannelConfig {
 
   /// True if shared locations are enabled for this channel.
   final bool sharedLocations;
+
+  /// Whether voice recordings in this channel are transcribed automatically.
+  final bool voiceTranscription;
 
   /// The types of marks members can put on messages in this channel.
   ///

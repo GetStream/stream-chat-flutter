@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'thread_options.dart';
@@ -9,47 +9,65 @@ part of 'thread_options.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ThreadOptions {
-  bool get watch;
-  int get replyLimit;
-  int get participantLimit;
-  int get memberLimit;
-
   /// Create a copy of ThreadOptions
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $ThreadOptionsCopyWith<ThreadOptions> get copyWith =>
-      _$ThreadOptionsCopyWithImpl<ThreadOptions>(this as ThreadOptions, _$identity);
+  $ThreadOptionsCopyWith<ThreadOptions> get copyWith => _$ThreadOptionsCopyWithImpl<ThreadOptions>(
+    this as ThreadOptions,
+    _$identity,
+  );
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ThreadOptions;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ThreadOptions &&
-            (identical(other.watch, watch) || other.watch == watch) &&
-            (identical(other.replyLimit, replyLimit) || other.replyLimit == replyLimit) &&
-            (identical(other.participantLimit, participantLimit) || other.participantLimit == participantLimit) &&
-            (identical(other.memberLimit, memberLimit) || other.memberLimit == memberLimit));
+            (identical(other.watch, _this.watch) || other.watch == _this.watch) &&
+            (identical(other.replyLimit, _this.replyLimit) || other.replyLimit == _this.replyLimit) &&
+            (identical(other.participantLimit, _this.participantLimit) ||
+                other.participantLimit == _this.participantLimit) &&
+            (identical(other.memberLimit, _this.memberLimit) || other.memberLimit == _this.memberLimit));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, watch, replyLimit, participantLimit, memberLimit);
+  int get hashCode {
+    final _this = this as ThreadOptions;
+    return Object.hash(
+      runtimeType,
+      _this.watch,
+      _this.replyLimit,
+      _this.participantLimit,
+      _this.memberLimit,
+    );
+  }
 
   @override
   String toString() {
-    return 'ThreadOptions(watch: $watch, replyLimit: $replyLimit, participantLimit: $participantLimit, memberLimit: $memberLimit)';
+    final _this = this as ThreadOptions;
+    return 'ThreadOptions(watch: ${_this.watch}, replyLimit: ${_this.replyLimit}, participantLimit: ${_this.participantLimit}, memberLimit: ${_this.memberLimit})';
   }
 }
 
 /// @nodoc
 abstract mixin class $ThreadOptionsCopyWith<$Res> {
-  factory $ThreadOptionsCopyWith(ThreadOptions value, $Res Function(ThreadOptions) _then) = _$ThreadOptionsCopyWithImpl;
+  factory $ThreadOptionsCopyWith(
+    ThreadOptions value,
+    $Res Function(ThreadOptions) _then,
+  ) = _$ThreadOptionsCopyWithImpl;
   @useResult
-  $Res call({bool watch, int replyLimit, int participantLimit, int memberLimit});
+  $Res call({
+    bool watch,
+    int replyLimit,
+    int participantLimit,
+    int memberLimit,
+  });
 }
 
 /// @nodoc

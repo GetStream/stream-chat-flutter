@@ -33,6 +33,8 @@ export 'src/attachment/thumbnail/thumbnail_error.dart';
 export 'src/attachment/thumbnail/video_attachment_thumbnail.dart';
 export 'src/attachment/video_attachment.dart';
 export 'src/attachment/voice_recording_attachment_playlist.dart';
+export 'src/attachment/voice_transcript.dart';
+export 'src/attachment/voice_transcript_configuration.dart';
 export 'src/autocomplete/stream_autocomplete.dart';
 export 'src/avatars/gradient_avatar.dart';
 export 'src/channel/channel_header.dart';

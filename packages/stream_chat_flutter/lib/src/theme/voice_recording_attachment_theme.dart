@@ -3,6 +3,7 @@ import 'package:stream_core_flutter/chat.dart';
 import 'package:theme_extensions_builder_annotation/theme_extensions_builder_annotation.dart';
 
 import 'stream_chat_theme.dart';
+import 'voice_transcript_style.dart';
 
 part 'voice_recording_attachment_theme.g.theme.dart';
 
@@ -104,6 +105,7 @@ class StreamVoiceRecordingAttachmentThemeData with _$StreamVoiceRecordingAttachm
     this.controlButtonStyle,
     this.speedToggleStyle,
     this.waveformStyle,
+    this.transcriptStyle,
   });
 
   /// The text style for the audio file title.
@@ -140,6 +142,11 @@ class StreamVoiceRecordingAttachmentThemeData with _$StreamVoiceRecordingAttachm
   /// Chat-specific waveform colors for idle bars, playing bars, and thumb.
   /// If null, defaults to [StreamAudioWaveformTheme] defaults.
   final StreamAudioWaveformThemeData? waveformStyle;
+
+  /// The visual styling for the transcript shown under the recording.
+  ///
+  /// Values left null fall back to defaults that follow the message's side.
+  final StreamVoiceTranscriptStyle? transcriptStyle;
 
   /// Linearly interpolate between two
   /// [StreamVoiceRecordingAttachmentThemeData] objects.

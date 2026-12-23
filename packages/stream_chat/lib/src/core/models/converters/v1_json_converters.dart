@@ -3,7 +3,9 @@ import 'package:meta/meta.dart';
 import 'package:stream_core/stream_core.dart' show StreamDateTimeConverter;
 
 import '../../util/serializer.dart';
+import '../../util/transcript_decoding.dart';
 import '../action.dart';
+import '../attachment_transcript.dart';
 import '../channel_model.dart';
 import '../device.dart';
 import '../draft.dart';
@@ -53,6 +55,45 @@ class ActionV1JsonConverter implements JsonConverter<Action, Map<String, dynamic
     'text': action.text,
     'type': action.type,
     'value': action.value,
+  };
+}
+
+/// Converts an [AttachmentTranscript] to and from its v1 keys.
+///
+/// [fromJson] reads a transcript with no status as failed when it carries an
+/// error, and completed otherwise. [toJson] always writes `languages`, and
+/// leaves out a null `text` or `error`.
+// TODO(openapi-migration): remove in group 10
+@internal
+class AttachmentTranscriptV1JsonConverter implements JsonConverter<AttachmentTranscript, Map<String, dynamic>> {
+  /// Creates a new [AttachmentTranscriptV1JsonConverter].
+  const AttachmentTranscriptV1JsonConverter();
+
+  @override
+  AttachmentTranscript fromJson(Map<String, dynamic> json) {
+    final status = json['status'] as String?;
+    final error = json['error'] as String?;
+    final languages = json['languages'] as List<dynamic>? ?? const [];
+
+    return AttachmentTranscript(
+      status: decodeTranscriptStatus(status, error),
+      text: json['text'] as String?,
+      languages: [
+        for (final language in languages.cast<Map<String, dynamic>>())
+          TranscriptLanguage(code: language['code'] as String),
+      ],
+      error: error == null ? null : TranscriptError(error),
+    );
+  }
+
+  @override
+  Map<String, dynamic> toJson(AttachmentTranscript transcript) => {
+    'status': transcript.status,
+    'text': ?transcript.text,
+    'languages': [
+      for (final language in transcript.languages) {'code': language.code},
+    ],
+    'error': ?transcript.error,
   };
 }
 

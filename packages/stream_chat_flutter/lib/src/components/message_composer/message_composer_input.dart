@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../stream_chat_flutter.dart';
 import 'message_composer_input_center.dart';
