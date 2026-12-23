@@ -263,7 +263,7 @@ class _StreamMentionAutocompleteOptionsState extends State<StreamMentionAutocomp
 
   Future<List<User>> _queryUsers(String query) async {
     final client = widget.client ?? widget.channel.client;
-    final response = await client.queryUsers(
+    final result = await client.queryUsers(
       pagination: PaginationParams(limit: widget.limit),
       filter: query.isEmpty
           ? null
@@ -273,7 +273,7 @@ class _StreamMentionAutocompleteOptionsState extends State<StreamMentionAutocomp
             ]),
       sort: [UserSort.asc(UserSortField.id)],
     );
-    return response.users;
+    return result.map((it) => it.users).getOrDefault(const []);
   }
 }
 

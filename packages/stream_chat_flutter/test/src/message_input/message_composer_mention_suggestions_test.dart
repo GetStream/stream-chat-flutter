@@ -28,7 +28,7 @@ void _stubAppUsers(MockClient client, List<User> users) {
       sort: any(named: 'sort'),
       pagination: any(named: 'pagination'),
     ),
-  ).thenAnswer((_) async => QueryUsersResponse()..users = users);
+  ).thenAnswer((_) async => Result.success(QueryUsersResponse(duration: '0ms', users: users)));
 }
 
 Future<void> _typeText(WidgetTester tester, String text) async {
