@@ -690,9 +690,6 @@ class Channel {
 
   final _sendMessageLock = Lock();
 
-  // The local messages deleted since they were last sent.
-  final _deletedLocalMessageIds = <String>{};
-
   /// Send a [message] to this channel.
   ///
   /// Also stops the current user's typing.
@@ -708,8 +705,6 @@ class Channel {
     _checkInitialized();
 
     _keyStrokeHandler.cancel();
-
-    _deletedLocalMessageIds.remove(message.id);
 
     // Clean up stale error messages before sending a new message.
     state?.cleanUpStaleErrorMessages();
@@ -760,18 +755,13 @@ class Channel {
       // Wait for the previous sendMessage call to finish. Otherwise, the order
       // of messages will not be maintained.
       final response = await _sendMessageLock.synchronized(
-        () {
-          // Deleted while waiting for the previous call.
-          if (_deletedLocalMessageIds.contains(message.id)) throw _messageDeleted;
-
-          return _client.sendMessage(
-            message,
-            id!,
-            type,
-            skipPush: skipPush,
-            skipEnrichUrl: skipEnrichUrl,
-          );
-        },
+        () => _client.sendMessage(
+          message,
+          id!,
+          type,
+          skipPush: skipPush,
+          skipEnrichUrl: skipEnrichUrl,
+        ),
       );
 
       final sentMessage = message
@@ -792,10 +782,6 @@ class Channel {
       if (e is StreamChatNetworkError && e.isMessageAlreadyExistsError) {
         return SendMessageResponse()..message = _markMessageAsSent(message);
       }
-
-      // Deleted while the request was running, so it must not come back.
-      if (_deletedLocalMessageIds.remove(message.id)) rethrow;
-
       final failedMessage = message.copyWith(
         // Update the message state to failed.
         state: MessageState.sendingFailed(
@@ -1142,7 +1128,6 @@ class Channel {
       state: MessageState.hardDeleted,
     );
 
-    _deletedLocalMessageIds.add(message.id);
     state?.cancelRetry(message);
     state?.deleteMessage(deletedMessage, hardDelete: true);
 
