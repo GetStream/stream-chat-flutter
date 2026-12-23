@@ -55,8 +55,8 @@ void main() {
           channelGetOrCreateRequest: api.ChannelGetOrCreateRequest(
             data: const api.ChannelInput(
               members: [
-                api.ChannelMemberRequest(userId: 'mo'),
-                api.ChannelMemberRequest(userId: 'jo'),
+                api.ChannelMemberRequest(userId: 'mo', custom: {}),
+                api.ChannelMemberRequest(userId: 'jo', custom: {}),
               ],
               custom: {'name': 'General'},
             ),
@@ -105,8 +105,8 @@ void main() {
         channelGetOrCreateRequest: const api.ChannelGetOrCreateRequest(
           data: api.ChannelInput(
             members: [
-              api.ChannelMemberRequest(userId: 'mo'),
-              api.ChannelMemberRequest(userId: 'jo'),
+              api.ChannelMemberRequest(userId: 'mo', custom: {}),
+              api.ChannelMemberRequest(userId: 'jo', custom: {}),
             ],
             custom: {},
           ),
@@ -153,7 +153,7 @@ void main() {
         members: [
           api.ChannelMemberRequest(userId: 'jo', channelRole: 'channel_moderator', custom: {'nickname': 'Jo'}),
         ],
-        invites: [api.ChannelMemberRequest(userId: 'mo')],
+        invites: [api.ChannelMemberRequest(userId: 'mo', custom: {})],
         team: 'blue',
         frozen: true,
         disabled: false,
