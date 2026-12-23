@@ -54,9 +54,9 @@ void main() {
       const api.ChannelInputRequest(
         members: [
           api.ChannelMemberRequest(userId: 'mo', channelRole: 'channel_moderator', custom: {'nickname': 'Mo'}),
-          api.ChannelMemberRequest(userId: 'jo'),
+          api.ChannelMemberRequest(userId: 'jo', custom: {}),
         ],
-        invites: [api.ChannelMemberRequest(userId: 'li')],
+        invites: [api.ChannelMemberRequest(userId: 'li', custom: {})],
         team: 'blue',
         frozen: true,
         disabled: false,
