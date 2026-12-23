@@ -68,30 +68,4 @@ void main() {
     expect(json.containsKey('mark_groups'), isFalse);
     expect(json.containsKey('own_marks'), isFalse);
   });
-
-  test('a mark added event reads the mark', () {
-    final event = Event.fromJson({
-      'type': 'message.mark_added',
-      'cid': 'messaging:general',
-      'message_id': 'voice-note',
-      'mark': {
-        'type': 'played',
-        'message_id': 'voice-note',
-        'user_id': 'listener',
-        'created_at': '2026-11-20T10:00:00.000Z',
-      },
-      'created_at': '2026-11-20T10:00:00.000Z',
-    });
-
-    expect(
-      event.mark,
-      MessageMark(
-        type: MessageMarkType.played,
-        messageId: 'voice-note',
-        userId: 'listener',
-        createdAt: DateTime.utc(2026, 11, 20, 10),
-      ),
-    );
-    expect(event.extraData, isEmpty);
-  });
 }

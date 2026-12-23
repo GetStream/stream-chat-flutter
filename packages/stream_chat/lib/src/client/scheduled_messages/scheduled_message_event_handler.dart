@@ -1,5 +1,6 @@
-import '../../event_type.dart';
-import '../../ws/events/event.dart';
+import '../../core/models/events/chat_event.dart';
+import '../../core/models/events/message_events.dart';
+import '../../core/models/events/scheduled_message_events.dart';
 import 'scheduled_message_list_state.dart';
 
 /// A handler that applies the server's events to a
@@ -12,36 +13,19 @@ class ScheduledMessageEventHandler {
   final ScheduledMessageListStateNotifier state;
 
   /// Applies [event] to [state].
-  void handleEvent(Event event) {
-    // A scheduled message shows the latest copy of the message it quotes.
-    if (event.type case EventType.messageUpdated || EventType.messageDeleted) {
-      final message = event.message;
-      if (message == null) return;
-
-      return state.onQuotedMessageUpdated(message);
-    }
-
-    final scheduledMessage = event.scheduledMessage;
-    if (scheduledMessage == null) return;
-
-    if (event.type == EventType.scheduledMessageCreated) {
-      return state.onScheduledMessageUpserted(scheduledMessage);
-    }
-
-    if (event.type == EventType.scheduledMessageUpdated) {
-      return state.onScheduledMessageUpserted(scheduledMessage);
-    }
-
-    if (event.type == EventType.scheduledMessageFailed) {
-      return state.onScheduledMessageUpserted(scheduledMessage);
-    }
-
-    if (event.type == EventType.scheduledMessageSent) {
-      return state.onScheduledMessageRemoved(scheduledMessage.id);
-    }
-
-    if (event.type == EventType.scheduledMessageDeleted) {
-      return state.onScheduledMessageRemoved(scheduledMessage.id);
+  void handleEvent(ChatEvent event) {
+    switch (event) {
+      // A scheduled message shows the latest copy of the message it quotes.
+      case MessageUpdatedEvent(:final message):
+      case MessageDeletedEvent(:final message):
+        return state.onQuotedMessageUpdated(message);
+      case ScheduledMessageCreatedEvent(:final scheduledMessage?):
+      case ScheduledMessageUpdatedEvent(:final scheduledMessage?):
+      case ScheduledMessageFailedEvent(:final scheduledMessage?):
+        return state.onScheduledMessageUpserted(scheduledMessage);
+      case ScheduledMessageSentEvent(:final scheduledMessage?):
+      case ScheduledMessageDeletedEvent(:final scheduledMessage?):
+        return state.onScheduledMessageRemoved(scheduledMessage.id);
     }
   }
 }

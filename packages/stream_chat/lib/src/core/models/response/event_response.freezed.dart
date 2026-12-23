@@ -29,19 +29,20 @@ mixin _$EventResponse {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is EventResponse &&
-            (identical(other.duration, _this.duration) || other.duration == _this.duration));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            (identical(other.event, _this.event) || other.event == _this.event));
   }
 
   @override
   int get hashCode {
     final _this = this as EventResponse;
-    return Object.hash(runtimeType, _this.duration);
+    return Object.hash(runtimeType, _this.duration, _this.event);
   }
 
   @override
   String toString() {
     final _this = this as EventResponse;
-    return 'EventResponse(duration: ${_this.duration})';
+    return 'EventResponse(duration: ${_this.duration}, event: ${_this.event})';
   }
 }
 
@@ -52,7 +53,7 @@ abstract mixin class $EventResponseCopyWith<$Res> {
     $Res Function(EventResponse) _then,
   ) = _$EventResponseCopyWithImpl;
   @useResult
-  $Res call({String duration});
+  $Res call({String duration, ChatEvent event});
 }
 
 /// @nodoc
@@ -66,13 +67,17 @@ class _$EventResponseCopyWithImpl<$Res> implements $EventResponseCopyWith<$Res> 
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? duration = null}) {
+  $Res call({Object? duration = null, Object? event = null}) {
     return _then(
       EventResponse(
         duration: null == duration
             ? _self.duration
             : duration // ignore: cast_nullable_to_non_nullable
                   as String,
+        event: null == event
+            ? _self.event
+            : event // ignore: cast_nullable_to_non_nullable
+                  as ChatEvent,
       ),
     );
   }

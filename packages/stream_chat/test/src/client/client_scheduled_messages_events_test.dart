@@ -76,7 +76,17 @@ void main() {
     );
 
     Future<void> receiveMessageEvent(String type, Message message) async {
-      harness.client.handleEvent(Event(type: type, cid: testCid, message: message, isLocal: false));
+      harness.client.handleEvent(
+        switch (type) {
+          EventType.messageDeleted => MessageDeletedEvent(
+            cid: testCid,
+            message: message,
+            hardDelete: false,
+            isLocal: false,
+          ),
+          _ => MessageUpdatedEvent(cid: testCid, message: message, isLocal: false),
+        },
+      );
       await settle();
     }
 

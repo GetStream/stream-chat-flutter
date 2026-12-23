@@ -29,19 +29,20 @@ mixin _$MarkReadResponse {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MarkReadResponse &&
-            (identical(other.duration, _this.duration) || other.duration == _this.duration));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            (identical(other.event, _this.event) || other.event == _this.event));
   }
 
   @override
   int get hashCode {
     final _this = this as MarkReadResponse;
-    return Object.hash(runtimeType, _this.duration);
+    return Object.hash(runtimeType, _this.duration, _this.event);
   }
 
   @override
   String toString() {
     final _this = this as MarkReadResponse;
-    return 'MarkReadResponse(duration: ${_this.duration})';
+    return 'MarkReadResponse(duration: ${_this.duration}, event: ${_this.event})';
   }
 }
 
@@ -52,7 +53,9 @@ abstract mixin class $MarkReadResponseCopyWith<$Res> {
     $Res Function(MarkReadResponse) _then,
   ) = _$MarkReadResponseCopyWithImpl;
   @useResult
-  $Res call({String duration});
+  $Res call({String duration, MessageReadEvent? event});
+
+  $MessageReadEventCopyWith<$Res>? get event;
 }
 
 /// @nodoc
@@ -66,14 +69,32 @@ class _$MarkReadResponseCopyWithImpl<$Res> implements $MarkReadResponseCopyWith<
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? duration = null}) {
+  $Res call({Object? duration = null, Object? event = freezed}) {
     return _then(
       MarkReadResponse(
         duration: null == duration
             ? _self.duration
             : duration // ignore: cast_nullable_to_non_nullable
                   as String,
+        event: freezed == event
+            ? _self.event
+            : event // ignore: cast_nullable_to_non_nullable
+                  as MessageReadEvent?,
       ),
     );
+  }
+
+  /// Create a copy of MarkReadResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MessageReadEventCopyWith<$Res>? get event {
+    if (_self.event == null) {
+      return null;
+    }
+
+    return $MessageReadEventCopyWith<$Res>(_self.event!, (value) {
+      return _then(_self.copyWith(event: value));
+    });
   }
 }
