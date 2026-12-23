@@ -214,7 +214,6 @@ void main() {
 
     final client = StreamChatClient(
       'test-api-key',
-      chatApi: FakeChatApi(),
       defaultApi: FakeDefaultApi(),
       attachmentFileUploaderProvider: (_) => uploader,
     );
@@ -229,7 +228,6 @@ class MockCdnApi extends Mock implements CdnApi {}
 StreamChatClient _client(CdnApi cdnApi) {
   return StreamChatClient(
     'test-api-key',
-    chatApi: FakeChatApi(),
     defaultApi: FakeDefaultApi(),
     attachmentFileUploaderProvider: (_) => StreamAttachmentFileUploader.fromApi(cdnApi),
   );

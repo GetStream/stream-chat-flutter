@@ -86,7 +86,7 @@ whether the old symbol is still in `stream_chat/lib`:
 | `LocationCoordinates` | `LocationCoordinate` | 08 | yes — gone from chat |
 | `CurrentPlatform.name` | `.operatingSystem` | 02 | not yet — still 4 files |
 | `StreamChatNetworkError` | `StreamApiException` | 03 | yes — gone from chat, along with `StreamChatError` and `StreamWebSocketError` |
-| `StreamHttpClient` | (removed) | 05 | not yet — still 17 files |
+| `StreamHttpClient` | (removed) | 05 | yes — gone from chat, along with `StreamChatApi` and `EmptyResponse` |
 | `ConnectionStatus` | `WebSocketConnectionState` | 07 | not yet, and 07 is parked |
 
 The two `08` rows cannot be pure `dart fix` renames — a string key becomes a typed field

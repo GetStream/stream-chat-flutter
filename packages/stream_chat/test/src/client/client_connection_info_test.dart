@@ -56,7 +56,6 @@ Future<({StreamChatClient client, MockPersistenceClient persistence, FakeChatSer
   final client = StreamChatClient(
     'test-api-key',
     defaultApi: defaultApi,
-    chatApi: FakeChatApi(),
     wsProvider: server.connect,
   )..chatPersistenceClient = persistence;
   addTearDown(client.dispose);

@@ -5,7 +5,7 @@ import 'package:stream_core/stream_core.dart' show ConnectionIdInterceptor;
 import 'package:test/test.dart';
 
 void main() {
-  // Wired the way `StreamHttpClient` wires it: a closure reading the id off the connection.
+  // Wired the way `StreamChatClient` wires it: a closure reading the id off the connection.
   String? connectionId;
   final connectionIdInterceptor = ConnectionIdInterceptor(() => connectionId);
 

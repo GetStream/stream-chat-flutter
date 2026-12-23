@@ -327,6 +327,16 @@ class ChannelsRepository {
     return result.map((response) => response.toModel());
   }
 
+  /// Stops watching a channel on the current connection.
+  Future<Result<void>> stopWatchingChannel(
+    String channelId,
+    String channelType,
+  ) async {
+    final result = await _api.stopWatchingChannel(type: channelType, id: channelId);
+
+    return result.ignoreValue();
+  }
+
   /// Deletes a channel and its messages.
   Future<Result<DeleteChannelResponse>> deleteChannel(
     String channelId,

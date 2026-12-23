@@ -22,7 +22,7 @@ const _cid = 'messaging:general';
 
 // A client with no user connected, applying the events handed to it.
 StreamChatClient _client() {
-  final client = StreamChatClient('test-api-key', defaultApi: FakeDefaultApi(), chatApi: FakeChatApi());
+  final client = StreamChatClient('test-api-key', defaultApi: FakeDefaultApi());
   addTearDown(client.dispose);
   return client;
 }

@@ -197,7 +197,6 @@ Future<StreamChatClient> _connectedClient(FakeChatServer server) async {
   final client = StreamChatClient(
     'test-api-key',
     defaultApi: FakeDefaultApi(),
-    chatApi: FakeChatApi(),
     wsProvider: server.connect,
   );
   addTearDown(client.dispose);

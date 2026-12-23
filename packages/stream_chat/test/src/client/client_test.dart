@@ -17,7 +17,6 @@ import 'query_channels_fixtures.dart';
 void main() {
   group('Fake web-socket connection functions', () {
     const apiKey = 'test-api-key';
-    late final fakeChatApi = FakeChatApi();
 
     late StreamChatClient client;
 
@@ -28,7 +27,7 @@ void main() {
 
     setUp(() {
       final ws = FakeChatServer();
-      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi(), wsProvider: ws.connect, chatApi: fakeChatApi);
+      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi(), wsProvider: ws.connect);
     });
 
     tearDown(() {
@@ -129,7 +128,6 @@ void main() {
 
   group('Fake web-socket connection functions failure', () {
     const apiKey = 'test-api-key';
-    late final fakeChatApi = FakeChatApi();
 
     late StreamChatClient client;
 
@@ -140,7 +138,7 @@ void main() {
 
     setUp(() {
       final ws = FakeChatServer()..handshakeFails = true;
-      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi(), chatApi: fakeChatApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi(), wsProvider: ws.connect);
     });
 
     tearDown(() {
@@ -186,7 +184,6 @@ void main() {
 
   group('Connect user calls with `connectWebSocket`: false', () {
     const apiKey = 'test-api-key';
-    late final fakeChatApi = FakeChatApi();
 
     late StreamChatClient client;
 
@@ -196,7 +193,7 @@ void main() {
     });
 
     setUp(() {
-      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi(), chatApi: fakeChatApi);
+      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi());
     });
 
     tearDown(() {
@@ -250,7 +247,6 @@ void main() {
 
   group('Fake web-socket connection function with failure and persistence', () {
     const apiKey = 'test-api-key';
-    late final fakeChatApi = FakeChatApi();
     late final persistence = MockPersistenceClient();
 
     late StreamChatClient client;
@@ -262,7 +258,7 @@ void main() {
 
     setUp(() {
       final ws = FakeChatServer()..handshakeFails = true;
-      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi(), chatApi: fakeChatApi, wsProvider: ws.connect)
+      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi(), wsProvider: ws.connect)
         ..chatPersistenceClient = persistence;
     });
 
@@ -327,7 +323,6 @@ void main() {
 
   group('Client with connected user with persistence', () {
     const apiKey = 'test-api-key';
-    late final fakeChatApi = FakeChatApi();
     late MockDefaultApi defaultApi;
     late final persistence = MockPersistenceClient();
 
@@ -359,7 +354,7 @@ void main() {
       // connection info before any test has had a chance to stub it.
       when(() => persistence.updateConnectionInfo(any())).thenAnswer((_) => Future.value());
       ws = FakeChatServer(user: OwnUser.fromUser(user));
-      client = StreamChatClient(apiKey, defaultApi: defaultApi, chatApi: fakeChatApi, wsProvider: ws.connect)
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect)
         ..chatPersistenceClient = persistence;
       await client.connectUser(user, token);
       await delay(300);
@@ -998,7 +993,6 @@ void main() {
   group('Client with connected user without persistence', () {
     const apiKey = 'test-api-key';
     const userId = 'test-user-id';
-    late final fakeChatApi = FakeChatApi();
     late final defaultApi = MockDefaultApi();
 
     final user = User(id: userId);
@@ -1018,7 +1012,7 @@ void main() {
 
     setUp(() async {
       final ws = FakeChatServer();
-      client = StreamChatClient(apiKey, chatApi: fakeChatApi, defaultApi: defaultApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect);
       // Stub getApp so the background fetch after connectUser succeeds.
       when(defaultApi.getApp).thenAnswer((_) async => Result.success(fakeGetApplicationResponse()));
       await client.connectUser(user, token);
@@ -2203,19 +2197,6 @@ void main() {
       });
     });
 
-    test('`.stopChannelWatching`', () async {
-      const channelType = 'test-channel-type';
-      const channelId = 'test-channel-id';
-
-      when(() => fakeChatApi.channel.stopWatching(channelId, channelType)).thenAnswer((_) async => EmptyResponse());
-
-      final res = await client.stopChannelWatching(channelId, channelType);
-      expect(res, isNotNull);
-
-      verify(() => fakeChatApi.channel.stopWatching(channelId, channelType)).called(1);
-      verifyNoMoreInteractions(fakeChatApi.channel);
-    });
-
     group('Live Location Event Handling', () {
       test('should handle location.shared event', () async {
         final location = Location(
@@ -2662,7 +2643,6 @@ void main() {
 
   group('PersistenceConnectionTests', () {
     const apiKey = 'test-api-key';
-    late final fakeChatApi = FakeChatApi();
     late MockDefaultApi defaultApi;
 
     final user = User(id: 'test-user-id');
@@ -2674,7 +2654,7 @@ void main() {
       defaultApi = MockDefaultApi();
       when(defaultApi.getApp).thenAnswer((_) async => Result.success(fakeGetApplicationResponse()));
       final ws = FakeChatServer();
-      client = StreamChatClient(apiKey, defaultApi: defaultApi, chatApi: fakeChatApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect);
       expect(client.persistenceEnabled, isFalse);
     });
 
@@ -2973,7 +2953,6 @@ void main() {
     final user = User(id: 'test-user-id');
     final token = testUserToken(user.id).rawValue;
 
-    late FakeChatApi fakeChatApi;
     late MockDefaultApi defaultApi;
     late FakeChatServer ws;
     late StreamChatClient client;
@@ -2984,7 +2963,6 @@ void main() {
     });
 
     setUp(() {
-      fakeChatApi = FakeChatApi();
       defaultApi = MockDefaultApi();
       when(defaultApi.getApp).thenAnswer((_) async => Result.success(fakeGetApplicationResponse()));
       ws = FakeChatServer();
@@ -3020,7 +2998,7 @@ void main() {
 
     test('should re-query active channels on reconnect when enabled (default)', () async {
       // Setup: connect with default flag, register two channels.
-      client = StreamChatClient(apiKey, defaultApi: defaultApi, chatApi: fakeChatApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect);
       await client.connectUser(user, token);
       await delay(300);
 
@@ -3054,7 +3032,6 @@ void main() {
       client = StreamChatClient(
         apiKey,
         defaultApi: defaultApi,
-        chatApi: fakeChatApi,
         wsProvider: ws.connect,
         recoverStateOnReconnect: false,
       );
@@ -3076,7 +3053,6 @@ void main() {
       client = StreamChatClient(
         apiKey,
         defaultApi: defaultApi,
-        chatApi: fakeChatApi,
         wsProvider: ws.connect,
         recoverStateOnReconnect: false,
       );
@@ -3105,7 +3081,7 @@ void main() {
         () => defaultApi.queryChannels(queryChannelsRequest: any(named: 'queryChannelsRequest')),
       ).thenAnswer((_) async => Result.failure(apiException(code: StreamErrorCode.inputError, statusCode: 400)));
 
-      client = StreamChatClient(apiKey, defaultApi: defaultApi, chatApi: fakeChatApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect);
       await client.connectUser(user, token);
       await delay(300);
 
@@ -3124,7 +3100,7 @@ void main() {
     });
 
     test('should skip the re-query when no active channels are tracked', () async {
-      client = StreamChatClient(apiKey, defaultApi: defaultApi, chatApi: fakeChatApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect);
       await client.connectUser(user, token);
       await delay(300);
 
@@ -3144,7 +3120,6 @@ void main() {
       client = StreamChatClient(
         apiKey,
         defaultApi: defaultApi,
-        chatApi: fakeChatApi,
         wsProvider: ws.connect,
         recoverStateOnReconnect: false,
       );
@@ -3194,7 +3169,7 @@ void main() {
     // A failed sync applied nothing and moved nothing, so the configured
     // recovery still runs and the window stays outstanding for the next sync.
     test('should re-query active channels when the sync fails, keeping lastSyncAt', () async {
-      client = StreamChatClient(apiKey, defaultApi: defaultApi, chatApi: fakeChatApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect);
       await client.connectUser(user, token);
       await delay(300);
 
@@ -3244,7 +3219,6 @@ void main() {
       client = StreamChatClient(
         apiKey,
         defaultApi: defaultApi,
-        chatApi: fakeChatApi,
         wsProvider: ws.connect,
         recoverStateOnReconnect: false,
       );
@@ -3282,7 +3256,6 @@ void main() {
       client = StreamChatClient(
         apiKey,
         defaultApi: defaultApi,
-        chatApi: fakeChatApi,
         wsProvider: ws.connect,
         recoverStateOnReconnect: false,
       );
@@ -3341,7 +3314,7 @@ void main() {
     // it fires. Emitting it before the catch-up finishes would have them act
     // on state the sync has not written yet.
     test('should finish recovering before `connectionRecovered` fires', () async {
-      client = StreamChatClient(apiKey, defaultApi: defaultApi, chatApi: fakeChatApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect);
       await client.connectUser(user, token);
       await delay(300);
 
@@ -3381,7 +3354,6 @@ void main() {
       client = StreamChatClient(
         apiKey,
         defaultApi: defaultApi,
-        chatApi: fakeChatApi,
         wsProvider: ws.connect,
         recoverStateOnReconnect: false,
       );
@@ -3442,7 +3414,7 @@ void main() {
     });
 
     test('should respect runtime toggling via the setter', () async {
-      client = StreamChatClient(apiKey, defaultApi: defaultApi, chatApi: fakeChatApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect);
       await client.connectUser(user, token);
       await delay(300);
 
@@ -3471,7 +3443,6 @@ void main() {
     final user = User(id: 'test-user-id');
     final token = testUserToken(user.id).rawValue;
 
-    late FakeChatApi fakeChatApi;
     late MockDefaultApi defaultApi;
     late FakeChatServer ws;
     late StreamChatClient client;
@@ -3483,7 +3454,6 @@ void main() {
     });
 
     setUp(() {
-      fakeChatApi = FakeChatApi();
       defaultApi = MockDefaultApi();
       when(defaultApi.getApp).thenAnswer((_) async => Result.success(fakeGetApplicationResponse()));
       ws = FakeChatServer();
@@ -3506,7 +3476,7 @@ void main() {
         () => defaultApi.queryChannels(queryChannelsRequest: any(named: 'queryChannelsRequest')),
       ).thenAnswer((_) => pendingQuery.future);
 
-      client = StreamChatClient(apiKey, defaultApi: defaultApi, chatApi: fakeChatApi, wsProvider: ws.connect);
+      client = StreamChatClient(apiKey, defaultApi: defaultApi, wsProvider: ws.connect);
       await client.connectUser(user, token);
       await delay(300);
 
@@ -3695,12 +3665,11 @@ void main() {
 
   group('ClientState mutation guards', () {
     const apiKey = 'test-api-key';
-    late final fakeChatApi = FakeChatApi();
     late StreamChatClient client;
 
     setUp(() {
       final ws = FakeChatServer();
-      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi(), wsProvider: ws.connect, chatApi: fakeChatApi);
+      client = StreamChatClient(apiKey, defaultApi: FakeDefaultApi(), wsProvider: ws.connect);
     });
 
     tearDown(() {
@@ -3821,7 +3790,6 @@ void main() {
       final client = StreamChatClient(
         apiKey,
         defaultApi: FakeDefaultApi(),
-        chatApi: FakeChatApi(),
         wsProvider: server.connect,
       );
       addTearDown(client.dispose);
@@ -3872,7 +3840,6 @@ void main() {
       final client = StreamChatClient(
         apiKey,
         defaultApi: FakeDefaultApi(),
-        chatApi: FakeChatApi(),
         wsProvider: server.connect,
       );
       addTearDown(client.dispose);
@@ -3927,7 +3894,6 @@ void main() {
       final client = StreamChatClient(
         apiKey,
         defaultApi: FakeDefaultApi(),
-        chatApi: FakeChatApi(),
         wsProvider: server.connect,
       );
       addTearDown(client.dispose);
@@ -3994,7 +3960,6 @@ void main() {
       final client = StreamChatClient(
         apiKey,
         defaultApi: defaultApi,
-        chatApi: FakeChatApi(),
         wsProvider: server.connect,
       );
       addTearDown(client.dispose);
@@ -4019,7 +3984,6 @@ void main() {
       final client = StreamChatClient(
         apiKey,
         defaultApi: FakeDefaultApi(),
-        chatApi: FakeChatApi(),
         wsProvider: server.connect,
       );
       addTearDown(client.dispose);
@@ -4034,7 +3998,6 @@ void main() {
       final client = StreamChatClient(
         apiKey,
         defaultApi: FakeDefaultApi(),
-        chatApi: FakeChatApi(),
         wsProvider: server.connect,
       );
       addTearDown(client.dispose);
@@ -4106,7 +4069,6 @@ void main() {
       final client = StreamChatClient(
         apiKey,
         defaultApi: defaultApi,
-        chatApi: FakeChatApi(),
         wsProvider: FakeChatServer(user: OwnUser.fromUser(user)).connect,
       );
       addTearDown(client.dispose);
@@ -4192,7 +4154,6 @@ void main() {
       final client = StreamChatClient(
         apiKey,
         defaultApi: FakeDefaultApi(),
-        chatApi: FakeChatApi(),
         wsProvider: FakeChatServer().connect,
       );
       addTearDown(client.dispose);
@@ -4236,7 +4197,6 @@ void main() {
       final client = StreamChatClient(
         apiKey,
         defaultApi: FakeDefaultApi(),
-        chatApi: FakeChatApi(),
         wsProvider: ws.connect,
       );
       addTearDown(client.dispose);

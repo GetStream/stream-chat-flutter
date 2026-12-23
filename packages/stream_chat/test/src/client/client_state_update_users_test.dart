@@ -121,7 +121,7 @@ void main() {
 }
 
 StreamChatClient _client() {
-  final client = StreamChatClient('test-api-key', chatApi: FakeChatApi(), defaultApi: FakeDefaultApi());
+  final client = StreamChatClient('test-api-key', defaultApi: FakeDefaultApi());
   addTearDown(client.dispose);
   return client;
 }

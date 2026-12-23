@@ -62,7 +62,6 @@ Future<StreamChatClient> _connectedClient(HttpClientAdapter adapter) async {
   final ws = FakeChatServer()..user = OwnUser.fromUser(user);
   final client = StreamChatClient(
     'test-api-key',
-    chatApi: FakeChatApi(),
     defaultApi: FakeDefaultApi(),
     wsProvider: ws.connect,
     httpClientAdapter: adapter,

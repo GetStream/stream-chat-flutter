@@ -82,7 +82,6 @@ StreamChatClient _client({FakeChatServer? server}) {
   final client = StreamChatClient(
     'test-api-key',
     defaultApi: FakeDefaultApi(),
-    chatApi: FakeChatApi(),
     wsProvider: (server ?? FakeChatServer()).connect,
   );
   addTearDown(client.dispose);
