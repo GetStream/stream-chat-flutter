@@ -40,97 +40,76 @@ class Member with _$Member {
        custom = {...custom};
 
   /// The interested user
-  @override
   final User? user;
 
   /// The date in which the user accepted the invite to the channel
-  @override
   final DateTime? inviteAcceptedAt;
 
   /// The date in which the user rejected the invite to the channel
-  @override
   final DateTime? inviteRejectedAt;
 
   /// True if the user has been invited to the channel
-  @override
   final bool invited;
 
   /// The role of this member in the channel
-  @override
   final String? channelRole;
 
   /// The id of the interested user
-  @override
   final String? userId;
 
   /// True if the user is a moderator of the channel
-  @override
   final bool isModerator;
 
   /// True if the member is banned from the channel
-  @override
   final bool banned;
 
   /// The date at which the ban will expire.
-  @override
   final DateTime? banExpires;
 
   /// True if the member is shadow banned from the channel
-  @override
   final bool shadowBanned;
 
   /// The date at which the channel was pinned by the member
-  @override
   final DateTime? pinnedAt;
 
   /// The date at which the channel was archived by the member
-  @override
   final DateTime? archivedAt;
 
   /// The date of creation
-  @override
   final DateTime createdAt;
 
   /// The last date of update
-  @override
   final DateTime updatedAt;
 
   /// List of message ids deleted by this member only for himself.
   ///
   /// These messages are not visible to this member anymore, but are still
   /// visible to other channel members.
-  @override
   final List<String> deletedMessages;
 
   /// This member's custom data.
-  @override
   final Map<String, Object?> custom;
 
   /// Whether this member muted notifications for the channel.
-  @override
   final bool? notificationsMuted;
 
   /// The status of this membership, such as `member`, or `pending` while an
   /// invite is outstanding.
-  @override
   final String? status;
 
   /// Whether this member is banned from future channels.
   ///
   /// The ban covers the channels the channel's creator creates later.
-  @override
   final bool? banFromFutureChannels;
 
   /// The date at which this member's ban from future channels expires.
   ///
   /// Null when there is no such ban or it has no expiry.
-  @override
   final DateTime? futureChannelBanExpires;
 
   /// The date at which this membership was deleted.
   ///
   /// Null while the member belongs to the channel.
-  @override
   final DateTime? deletedAt;
 }
 

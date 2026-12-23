@@ -24,7 +24,6 @@ final class ScheduledMessageCreatedEvent extends ChatEvent with HasCid, HasUser,
   final String? cid;
 
   /// The scheduled message the event concerns.
-  @override
   final ScheduledMessage? scheduledMessage;
 
   @override
@@ -60,7 +59,6 @@ final class ScheduledMessageUpdatedEvent extends ChatEvent with HasCid, HasUser,
   final String? cid;
 
   /// The scheduled message the event concerns.
-  @override
   final ScheduledMessage? scheduledMessage;
 
   @override
@@ -96,7 +94,6 @@ final class ScheduledMessageDeletedEvent extends ChatEvent with HasCid, HasUser,
   final String? cid;
 
   /// The scheduled message the event concerns.
-  @override
   final ScheduledMessage? scheduledMessage;
 
   @override
@@ -132,7 +129,6 @@ final class ScheduledMessageFailedEvent extends ChatEvent with HasCid, HasUser, 
   final String? cid;
 
   /// The scheduled message the event concerns.
-  @override
   final ScheduledMessage? scheduledMessage;
 
   @override
@@ -169,14 +165,12 @@ final class ScheduledMessageSentEvent extends ChatEvent with HasCid, HasUser, _$
   final String? cid;
 
   /// The scheduled message the event concerns.
-  @override
   final ScheduledMessage? scheduledMessage;
 
   @override
   final User user;
 
   /// The id of the message that was sent, when it is known.
-  @override
   final String? messageId;
 
   @override

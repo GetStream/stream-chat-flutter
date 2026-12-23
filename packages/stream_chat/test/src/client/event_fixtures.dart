@@ -249,11 +249,11 @@ final generatedEventScheduledMessage = api.ScheduledMessageResponse(
   ),
   cid: 'messaging:general',
   createdAt: DateTime.utc(2026, 1, 5),
-  failureReason: const api.ScheduledMessageFailureReason('channel_frozen'),
+  failureReason: api.ScheduledMessageFailureReason.channelFrozen,
   id: 'scheduled-id',
   message: const api.ScheduledMessageContentResponse(custom: {'color': 'red'}, text: 'Good morning'),
   scheduledAt: DateTime.utc(2026, 2),
-  status: const api.ScheduledMessageStatus('failed'),
+  status: api.ScheduledMessageStatus.failed,
   updatedAt: DateTime.utc(2026, 1, 6),
   user: fakeUserResponse('scheduler'),
 );
@@ -283,7 +283,7 @@ ScheduledMessage expectedEventScheduledMessage() => ScheduledMessage(
   ),
   scheduledAt: DateTime.utc(2026, 2),
   status: ScheduledMessageStatus.failed,
-  failure: const ScheduledMessageFailure.sendingFailed(reason: ScheduledMessageSendingFailureReason('channel_frozen')),
+  failure: const ScheduledMessageFailure.sendingFailed(reason: ScheduledMessageSendingFailureReason.channelFrozen),
   createdAt: DateTime.utc(2026, 1, 5),
   updatedAt: DateTime.utc(2026, 1, 6),
 );

@@ -18,10 +18,8 @@ class SharedLocationsResponse with _$SharedLocationsResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The live locations the current user is still sharing.
-  @override
   final List<Location> activeLiveLocations;
 }

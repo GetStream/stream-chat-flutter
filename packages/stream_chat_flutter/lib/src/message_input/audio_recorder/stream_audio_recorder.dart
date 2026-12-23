@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_portal/flutter_portal.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/chat.dart';
 
 import '../../audio/audio_playlist_controller.dart';
@@ -19,12 +19,11 @@ import 'audio_recorder_state.dart';
 ///   - [StreamAudioRecorderButton], which uses this builder function.
 ///   - [StreamAudioRecorderState], which provides the state of the recorder.
 /// {@endtemplate}
-typedef AudioRecorderBuilder =
-    Widget Function(
-      BuildContext,
-      AudioRecorderState,
-      Widget,
-    );
+typedef AudioRecorderBuilder = Widget Function(
+  BuildContext,
+  AudioRecorderState,
+  Widget,
+);
 
 /// {@template recordButton}
 /// A widget representing the record button for the audio recorder.

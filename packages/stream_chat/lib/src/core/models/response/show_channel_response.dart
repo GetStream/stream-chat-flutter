@@ -15,6 +15,5 @@ class ShowChannelResponse with _$ShowChannelResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 import 'package:stream_core_flutter/chat.dart';
 
@@ -114,7 +114,7 @@ class StreamMessageActionsBuilder {
     final isInThreadView = listKind == .thread;
     final isThreadMessage = message.parentId != null;
     final isParentMessage = (message.replyCount ?? 0) > 0;
-    final canShowInChannel = message.showInChannel ?? true;
+    final canShowInChannel = message.showInChannel ?? false;
     final isPrivateMessage = message.hasRestrictedVisibility;
     final canSendReply = channel.canSendReply;
     final canPinMessage = channel.canPinMessage;

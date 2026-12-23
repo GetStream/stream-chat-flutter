@@ -15,6 +15,7 @@ import 'package:stream_core/stream_core.dart'
         StreamCoreHttpClient,
         SystemEnvironmentManager,
         TokenManager;
+
 import '../error/stream_chat_exception.dart';
 import 'interceptor/additional_headers_interceptor.dart';
 

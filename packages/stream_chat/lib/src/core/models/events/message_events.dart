@@ -36,11 +36,9 @@ final class MessageNewEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -59,7 +57,6 @@ final class MessageNewEvent extends ChatEvent
   final User? user;
 
   /// The number of users watching the channel after the event.
-  @override
   final int watcherCount;
 
   @override
@@ -106,11 +103,9 @@ final class MessageUpdatedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -162,11 +157,9 @@ final class MessageDeletedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -182,11 +175,9 @@ final class MessageDeletedEvent extends ChatEvent
   final User? user;
 
   /// Whether the message was removed for good rather than marked as deleted.
-  @override
   final bool hardDelete;
 
   /// Whether the message was deleted only for the current user.
-  @override
   final bool? deletedForMe;
 
   @override
@@ -225,11 +216,9 @@ final class MessageReadEvent extends ChatEvent with HasCid, HasUser, HasChannel,
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -245,11 +234,9 @@ final class MessageReadEvent extends ChatEvent with HasCid, HasUser, HasChannel,
   final User? user;
 
   /// The id of the last message the user has read, when known.
-  @override
   final String? lastReadMessageId;
 
   /// The thread the user read, when they read a thread rather than the channel.
-  @override
   final Thread? thread;
 
   @override
@@ -289,11 +276,9 @@ final class MessageDeliveredEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -309,11 +294,9 @@ final class MessageDeliveredEvent extends ChatEvent
   final User? user;
 
   /// When the last message was delivered to the user.
-  @override
   final DateTime? lastDeliveredAt;
 
   /// The id of the last message delivered to the user.
-  @override
   final String? lastDeliveredMessageId;
 
   @override
@@ -355,23 +338,18 @@ final class MessageMarkAddedEvent extends ChatEvent with HasCid, HasUser, _$Mess
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   /// The mark that was added.
-  @override
   final MessageMark mark;
 
   /// The id of the marked message.
-  @override
   final String messageId;
 
   /// The id of the thread's parent message, if the marked message is a reply.
-  @override
   final String? parentId;
 
   @override

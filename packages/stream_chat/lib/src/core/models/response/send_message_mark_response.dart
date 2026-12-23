@@ -19,20 +19,17 @@ class SendMessageMarkResponse with _$SendMessageMarkResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The mark on the message.
   ///
   /// When the user had already marked the message with this type, this is the
   /// existing mark.
-  @override
   final MessageMark mark;
 
   /// Whether this call marked the message.
   ///
   /// False when the user had already marked the message with this type, or
   /// when the user is its author.
-  @override
   final bool created;
 }

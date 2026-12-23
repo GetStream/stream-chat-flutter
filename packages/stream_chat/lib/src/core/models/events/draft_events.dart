@@ -24,11 +24,9 @@ final class DraftUpdatedEvent extends ChatEvent with HasCid, _$DraftUpdatedEvent
   final String? cid;
 
   /// The draft the event concerns.
-  @override
   final Draft? draft;
 
   /// The id of the thread's parent message, when the draft is a thread reply.
-  @override
   final String? parentId;
 
   @override
@@ -61,11 +59,9 @@ final class DraftDeletedEvent extends ChatEvent with HasCid, _$DraftDeletedEvent
   final String? cid;
 
   /// The draft the event concerns.
-  @override
   final Draft? draft;
 
   /// The id of the thread's parent message, when the draft is a thread reply.
-  @override
   final String? parentId;
 
   @override

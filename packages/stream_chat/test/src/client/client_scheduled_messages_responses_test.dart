@@ -165,9 +165,7 @@ void main() {
         api.QueryScheduledMessagesResponse(
           duration: '0.01ms',
           scheduledMessages: [
-            _generatedScheduledMessage.copyWith(
-              message: _generatedScheduledMessage.message.copyWith(quotedMessage: messages.generatedMessage),
-            ),
+            _generatedScheduledMessageWith(quotedMessage: messages.generatedMessage),
           ],
         ),
       ),
@@ -184,7 +182,7 @@ void main() {
       Result.success(
         api.QueryScheduledMessagesResponse(
           duration: '0.01ms',
-          scheduledMessages: [_generatedScheduledMessage.copyWith(status: api.ScheduledMessageStatus.scheduled)],
+          scheduledMessages: [_generatedScheduledMessageWith(status: api.ScheduledMessageStatus.scheduled)],
         ),
       ),
     );
@@ -347,7 +345,14 @@ void main() {
 T withClockAt<T>(DateTime time, T Function() body) => withClock(Clock.fixed(time), body);
 
 // A generated scheduled message with every field the SDK reads.
-final _generatedScheduledMessage = api.ScheduledMessageResponse(
+final _generatedScheduledMessage = _generatedScheduledMessageWith();
+
+// The [_generatedScheduledMessage], with [status] and quoting [quotedMessage]
+// if given.
+api.ScheduledMessageResponse _generatedScheduledMessageWith({
+  api.ScheduledMessageStatus status = api.ScheduledMessageStatus.failed,
+  api.MessageResponse? quotedMessage,
+}) => api.ScheduledMessageResponse(
   channel: api.ScheduledMessageChannelResponse(
     cid: testCid,
     id: 'general',
@@ -359,7 +364,7 @@ final _generatedScheduledMessage = api.ScheduledMessageResponse(
   ),
   cid: testCid,
   createdAt: DateTime.utc(2026, 10, 29),
-  failureReason: const api.ScheduledMessageFailureReason('channel_frozen'),
+  failureReason: api.ScheduledMessageFailureReason.channelFrozen,
   id: 'scheduled-id',
   message: api.ScheduledMessageContentResponse(
     attachments: const [
@@ -377,6 +382,7 @@ final _generatedScheduledMessage = api.ScheduledMessageResponse(
     pinExpires: DateTime.utc(2026, 12),
     pinned: true,
     pollId: 'poll-id',
+    quotedMessage: quotedMessage,
     quotedMessageId: 'quoted-id',
     restrictedVisibility: const ['mo'],
     sharedLocation: api.ScheduledMessageLocation(
@@ -391,7 +397,7 @@ final _generatedScheduledMessage = api.ScheduledMessageResponse(
     type: 'regular',
   ),
   scheduledAt: DateTime.utc(2026, 11, 2, 9),
-  status: api.ScheduledMessageStatus.failed,
+  status: status,
   updatedAt: DateTime.utc(2026, 10, 30),
   user: fakeUserResponse('scheduler'),
 );
@@ -455,7 +461,7 @@ ScheduledMessage _expectedScheduledMessageLike(ScheduledMessage actual) => Sched
   scheduledAt: DateTime.utc(2026, 11, 2, 9),
   status: ScheduledMessageStatus.failed,
   failure: const ScheduledMessageFailure.sendingFailed(
-    reason: ScheduledMessageSendingFailureReason('channel_frozen'),
+    reason: ScheduledMessageSendingFailureReason.channelFrozen,
   ),
   createdAt: DateTime.utc(2026, 10, 29),
   updatedAt: DateTime.utc(2026, 10, 30),

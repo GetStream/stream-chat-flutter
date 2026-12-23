@@ -31,11 +31,9 @@ final class ReactionNewEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -51,7 +49,6 @@ final class ReactionNewEvent extends ChatEvent
   final Message? message;
 
   /// The reaction the event concerns.
-  @override
   final Reaction? reaction;
 
   @override
@@ -94,11 +91,9 @@ final class ReactionUpdatedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -114,7 +109,6 @@ final class ReactionUpdatedEvent extends ChatEvent
   final Message message;
 
   /// The reaction the event concerns.
-  @override
   final Reaction? reaction;
 
   @override
@@ -157,11 +151,9 @@ final class ReactionDeletedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -177,7 +169,6 @@ final class ReactionDeletedEvent extends ChatEvent
   final Message? message;
 
   /// The reaction the event concerns.
-  @override
   final Reaction? reaction;
 
   @override
