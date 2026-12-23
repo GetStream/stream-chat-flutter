@@ -33,7 +33,7 @@ void main() {
           updateChannelRequest: const api.UpdateChannelRequest(
             addMembers: [
               api.ChannelMemberRequest(userId: 'mo', channelRole: 'channel_moderator', custom: {'nickname': 'Mo'}),
-              api.ChannelMemberRequest(userId: 'jo'),
+              api.ChannelMemberRequest(userId: 'jo', custom: {}),
             ],
             message: systemMessageRequest,
             hideHistory: false,
@@ -55,7 +55,7 @@ void main() {
         type: 'messaging',
         id: 'general',
         updateChannelRequest: const api.UpdateChannelRequest(
-          addMembers: [api.ChannelMemberRequest(userId: 'mo')],
+          addMembers: [api.ChannelMemberRequest(userId: 'mo', custom: {})],
           hideHistory: true,
         ),
       ),
@@ -82,7 +82,7 @@ void main() {
           type: 'messaging',
           id: 'general',
           updateChannelRequest: api.UpdateChannelRequest(
-            addMembers: const [api.ChannelMemberRequest(userId: 'mo')],
+            addMembers: const [api.ChannelMemberRequest(userId: 'mo', custom: {})],
             hideHistoryBefore: DateTime.utc(2026, 3),
           ),
         ),

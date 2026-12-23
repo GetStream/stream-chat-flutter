@@ -29,8 +29,8 @@ void main() {
           id: 'general',
           updateChannelRequest: const api.UpdateChannelRequest(
             invites: [
-              api.ChannelMemberRequest(userId: 'mo', channelRole: 'channel_moderator'),
-              api.ChannelMemberRequest(userId: 'jo'),
+              api.ChannelMemberRequest(userId: 'mo', channelRole: 'channel_moderator', custom: {}),
+              api.ChannelMemberRequest(userId: 'jo', custom: {}),
             ],
             message: systemMessageRequest,
           ),
