@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'read.dart';
@@ -9,17 +9,11 @@ part of 'read.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Read {
-  DateTime get lastRead;
-  User get user;
-  int get unreadMessages;
-  String? get lastReadMessageId;
-  DateTime? get lastDeliveredAt;
-  String? get lastDeliveredMessageId;
-
   /// Create a copy of Read
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,32 +22,42 @@ mixin _$Read {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as Read;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is Read &&
-            (identical(other.lastRead, lastRead) || other.lastRead == lastRead) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.unreadMessages, unreadMessages) || other.unreadMessages == unreadMessages) &&
-            (identical(other.lastReadMessageId, lastReadMessageId) || other.lastReadMessageId == lastReadMessageId) &&
-            (identical(other.lastDeliveredAt, lastDeliveredAt) || other.lastDeliveredAt == lastDeliveredAt) &&
-            (identical(other.lastDeliveredMessageId, lastDeliveredMessageId) ||
-                other.lastDeliveredMessageId == lastDeliveredMessageId));
+            (identical(other.lastRead, _this.lastRead) || other.lastRead == _this.lastRead) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.unreadMessages, _this.unreadMessages) || other.unreadMessages == _this.unreadMessages) &&
+            (identical(other.lastReadMessageId, _this.lastReadMessageId) ||
+                other.lastReadMessageId == _this.lastReadMessageId) &&
+            (identical(other.lastDeliveredAt, _this.lastDeliveredAt) ||
+                other.lastDeliveredAt == _this.lastDeliveredAt) &&
+            (identical(
+                  other.lastDeliveredMessageId,
+                  _this.lastDeliveredMessageId,
+                ) ||
+                other.lastDeliveredMessageId == _this.lastDeliveredMessageId));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    lastRead,
-    user,
-    unreadMessages,
-    lastReadMessageId,
-    lastDeliveredAt,
-    lastDeliveredMessageId,
-  );
+  int get hashCode {
+    final _this = this as Read;
+    return Object.hash(
+      runtimeType,
+      _this.lastRead,
+      _this.user,
+      _this.unreadMessages,
+      _this.lastReadMessageId,
+      _this.lastDeliveredAt,
+      _this.lastDeliveredMessageId,
+    );
+  }
 
   @override
   String toString() {
-    return 'Read(lastRead: $lastRead, user: $user, unreadMessages: $unreadMessages, lastReadMessageId: $lastReadMessageId, lastDeliveredAt: $lastDeliveredAt, lastDeliveredMessageId: $lastDeliveredMessageId)';
+    final _this = this as Read;
+    return 'Read(lastRead: ${_this.lastRead}, user: ${_this.user}, unreadMessages: ${_this.unreadMessages}, lastReadMessageId: ${_this.lastReadMessageId}, lastDeliveredAt: ${_this.lastDeliveredAt}, lastDeliveredMessageId: ${_this.lastDeliveredMessageId})';
   }
 }
 

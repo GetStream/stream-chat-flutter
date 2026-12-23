@@ -32,62 +32,48 @@ class DraftMessage with _$DraftMessage {
 
   /// The message ID. This is either created by Stream or set client side when
   /// the message is added.
-  @override
   final String id;
 
   /// The text of this message.
-  @override
   final String? text;
 
   /// The message type.
-  @override
   final MessageType type;
 
   /// The list of attachments, either provided by the user or generated from a
   /// command or as a result of URL scraping.
-  @override
   final List<Attachment> attachments;
 
   /// The ID of the parent message, if the message is a thread reply.
-  @override
   final String? parentId;
 
   /// Check if this message needs to show in the channel.
-  @override
   final bool? showInChannel;
 
   /// The list of user mentioned in the message.
-  @override
   final List<User> mentionedUsers;
 
   /// A quoted reply message.
-  @override
   final Message? quotedMessage;
 
   /// The ID of the quoted message, if the message is a quoted reply.
   String? get quotedMessageId => _quotedMessageId ?? quotedMessage?.id;
-  @override
   final String? _quotedMessageId;
 
   /// If true the message is silent.
-  @override
   final bool silent;
 
   /// Optional command associated with the message.
-  @override
   final String? command;
 
   /// The poll associated with the message.
-  @override
   final Poll? poll;
 
   /// The ID of the poll, if a poll is associated with the message.
   String? get pollId => _pollId ?? poll?.id;
-  @override
   final String? _pollId;
 
   /// This draft message's custom data.
-  @override
   final Map<String, Object?> custom;
 
   /// Create a copy of this message with the provided values.

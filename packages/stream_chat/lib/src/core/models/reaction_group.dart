@@ -17,19 +17,15 @@ class ReactionGroup with _$ReactionGroup {
        lastReactionAt = lastReactionAt ?? DateTime.timestamp();
 
   /// The number of users that reacted with this reaction.
-  @override
   final int count;
 
   /// The sum of scores of all reactions in this group.
-  @override
   final int sumScores;
 
   /// The date of the first reaction in this group.
-  @override
   final DateTime firstReactionAt;
 
   /// The date of the last reaction in this group.
-  @override
   final DateTime lastReactionAt;
 }
 

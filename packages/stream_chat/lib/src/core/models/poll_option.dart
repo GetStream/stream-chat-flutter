@@ -17,11 +17,9 @@ class PollOption with _$PollOption {
   });
 
   /// The unique identifier of this option, or null before it is created.
-  @override
   final String? id;
 
   /// The text shown for this option.
-  @override
   final String text;
 
   /// The translations of [text], keyed as `<language>_text`, plus the
@@ -29,10 +27,8 @@ class PollOption with _$PollOption {
   ///
   /// Filled in by the server when the poll is sent to a channel with
   /// automatic translation enabled.
-  @override
   final Map<String, String>? textI18n;
 
   /// Custom data attached to this option.
-  @override
   final Map<String, Object?> custom;
 }

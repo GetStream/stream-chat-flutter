@@ -41,24 +41,19 @@ final class MessageMark with _$MessageMark {
   });
 
   /// The type of the mark.
-  @override
   final MessageMarkType type;
 
   /// The ID of the marked message.
-  @override
   final String messageId;
 
   /// The ID of the user who marked the message.
-  @override
   final String userId;
 
   /// The user who marked the message.
   ///
   /// Only set on marks returned by [StreamChatClient.queryMessageMarks].
-  @override
   final User? user;
 
   /// When the message was marked.
-  @override
   final DateTime createdAt;
 }

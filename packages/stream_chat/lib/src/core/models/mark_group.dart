@@ -12,13 +12,11 @@ final class MarkGroup with _$MarkGroup {
   });
 
   /// The number of users who marked the message.
-  @override
   final int count;
 
   /// The users who marked the message most recently, newest first.
   ///
   /// Holds at most the latest 100 users, so it can be shorter than [count].
-  @override
   final List<MessageMarker> latestBy;
 }
 
@@ -32,10 +30,8 @@ final class MessageMarker with _$MessageMarker {
   });
 
   /// The ID of the user who marked the message.
-  @override
   final String userId;
 
   /// When the user marked the message.
-  @override
   final DateTime createdAt;
 }

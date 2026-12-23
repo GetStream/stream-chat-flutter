@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'draft_events.dart';
@@ -9,17 +9,11 @@ part of 'draft_events.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$DraftUpdatedEvent {
-  String? get cid;
-  Draft? get draft;
-  String? get parentId;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of DraftUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,31 +25,36 @@ mixin _$DraftUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as DraftUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is DraftUpdatedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.draft, draft) || other.draft == draft) &&
-            (identical(other.parentId, parentId) || other.parentId == parentId) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.draft, _this.draft) || other.draft == _this.draft) &&
+            (identical(other.parentId, _this.parentId) || other.parentId == _this.parentId) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    draft,
-    parentId,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as DraftUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.draft,
+      _this.parentId,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'DraftUpdatedEvent(cid: $cid, draft: $draft, parentId: $parentId, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as DraftUpdatedEvent;
+    return 'DraftUpdatedEvent(cid: ${_this.cid}, draft: ${_this.draft}, parentId: ${_this.parentId}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -74,6 +73,8 @@ abstract mixin class $DraftUpdatedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $DraftCopyWith<$Res>? get draft;
 }
 
 /// @nodoc
@@ -124,17 +125,24 @@ class _$DraftUpdatedEventCopyWithImpl<$Res> implements $DraftUpdatedEventCopyWit
       ),
     );
   }
+
+  /// Create a copy of DraftUpdatedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DraftCopyWith<$Res>? get draft {
+    if (_self.draft == null) {
+      return null;
+    }
+
+    return $DraftCopyWith<$Res>(_self.draft!, (value) {
+      return _then(_self.copyWith(draft: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$DraftDeletedEvent {
-  String? get cid;
-  Draft? get draft;
-  String? get parentId;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of DraftDeletedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -146,31 +154,36 @@ mixin _$DraftDeletedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as DraftDeletedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is DraftDeletedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.draft, draft) || other.draft == draft) &&
-            (identical(other.parentId, parentId) || other.parentId == parentId) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.draft, _this.draft) || other.draft == _this.draft) &&
+            (identical(other.parentId, _this.parentId) || other.parentId == _this.parentId) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    draft,
-    parentId,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as DraftDeletedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.draft,
+      _this.parentId,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'DraftDeletedEvent(cid: $cid, draft: $draft, parentId: $parentId, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as DraftDeletedEvent;
+    return 'DraftDeletedEvent(cid: ${_this.cid}, draft: ${_this.draft}, parentId: ${_this.parentId}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -189,6 +202,8 @@ abstract mixin class $DraftDeletedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $DraftCopyWith<$Res>? get draft;
 }
 
 /// @nodoc
@@ -238,5 +253,19 @@ class _$DraftDeletedEventCopyWithImpl<$Res> implements $DraftDeletedEventCopyWit
                   as bool,
       ),
     );
+  }
+
+  /// Create a copy of DraftDeletedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DraftCopyWith<$Res>? get draft {
+    if (_self.draft == null) {
+      return null;
+    }
+
+    return $DraftCopyWith<$Res>(_self.draft!, (value) {
+      return _then(_self.copyWith(draft: value));
+    });
   }
 }

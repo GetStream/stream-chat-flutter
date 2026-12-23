@@ -133,6 +133,26 @@ void main() {
     expect(restored.custom, {'caption': 'A cat'});
   });
 
+  test('MessageComposerRestorationCodec keeps the transcript of a voice recording', () {
+    const transcripts = [
+      AttachmentTranscript(status: .pending),
+      AttachmentTranscript(
+        status: .completed,
+        text: 'Hi',
+        languages: [TranscriptLanguage(code: 'en')],
+      ),
+      AttachmentTranscript(status: .failed, error: .tooLarge),
+    ];
+    final message = Message(
+      attachments: [
+        for (final transcript in transcripts)
+          Attachment(type: AttachmentType.voiceRecording, voiceTranscript: transcript),
+      ],
+    );
+
+    expect(_roundTrip(message).attachments.map((it) => it.voiceTranscript), transcripts);
+  });
+
   test('MessageComposerRestorationCodec reads an attachment back uploaded, with a new id and no local file', () {
     final attachment = Attachment(
       type: 'file',

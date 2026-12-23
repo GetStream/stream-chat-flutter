@@ -23,6 +23,7 @@ const _fieldKeys = {
   'actions',
   'original_width',
   'original_height',
+  'voice_transcript',
   'giphy',
   'file',
   'upload_state',
@@ -57,6 +58,7 @@ extension AttachmentData on Attachment {
       'actions': ?actions?.map((it) => it.toData()).toList(),
       'original_width': ?originalWidth,
       'original_height': ?originalHeight,
+      'voice_transcript': ?voiceTranscript?.toData(),
       'file': ?file?.toData(),
       'upload_state': uploadState.toData(),
       'id': id,
@@ -100,6 +102,10 @@ Attachment attachmentFromData(Map<String, Object?> data) => Attachment(
       const [],
   originalWidth: (data['original_width'] as num?)?.toInt(),
   originalHeight: (data['original_height'] as num?)?.toInt(),
+  voiceTranscript: switch (data['voice_transcript']) {
+    final Map<String, Object?> transcript => attachmentTranscriptFromData(transcript),
+    _ => null,
+  },
   custom: {
     for (final MapEntry(:key, :value) in data.entries)
       if (key != 'id' && !_fieldKeys.contains(key)) key: value,
@@ -117,6 +123,38 @@ Attachment attachmentFromData(Map<String, Object?> data) => Attachment(
     _ => null,
   },
 );
+
+/// Writes an [AttachmentTranscript] in the format the local database stores.
+extension AttachmentTranscriptData on AttachmentTranscript {
+  /// Serializes this transcript, leaving out a text or error that is null.
+  Map<String, Object?> toData() => {
+    'status': status,
+    'text': ?text,
+    'languages': [
+      for (final language in languages) {'code': language.code},
+    ],
+    'error': ?error,
+  };
+}
+
+/// Reads an [AttachmentTranscript] written by
+/// [AttachmentTranscriptData.toData].
+///
+/// A missing status reads as failed when there is an error, and as completed
+/// otherwise. Missing languages read as none.
+AttachmentTranscript attachmentTranscriptFromData(Map<String, Object?> data) {
+  final error = data['error'] as TranscriptError?;
+
+  return AttachmentTranscript(
+    status: data['status'] as TranscriptStatus? ?? (error == null ? .completed : .failed),
+    text: data['text'] as String?,
+    languages: [
+      for (final language in (data['languages'] as List<Object?>?) ?? const [])
+        TranscriptLanguage(code: (language! as Map<String, Object?>)['code']! as String),
+    ],
+    error: error,
+  );
+}
 
 /// Writes [GiphyImages] in the format the local database stores.
 extension GiphyImagesData on GiphyImages {

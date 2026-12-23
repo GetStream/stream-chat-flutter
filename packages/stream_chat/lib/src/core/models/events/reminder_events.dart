@@ -26,11 +26,9 @@ final class ReminderCreatedEvent extends ChatEvent with HasCid, HasReminder, _$R
   final String cid;
 
   /// The id of the message the reminder is set on.
-  @override
   final String messageId;
 
   /// The id of the thread's parent message, when the message is a thread reply.
-  @override
   final String? parentId;
 
   /// The reminder the event concerns.
@@ -38,7 +36,6 @@ final class ReminderCreatedEvent extends ChatEvent with HasCid, HasReminder, _$R
   final MessageReminder reminder;
 
   /// The id of the user the reminder belongs to.
-  @override
   final String userId;
 
   @override
@@ -73,11 +70,9 @@ final class ReminderUpdatedEvent extends ChatEvent with HasCid, HasReminder, _$R
   final String cid;
 
   /// The id of the message the reminder is set on.
-  @override
   final String messageId;
 
   /// The id of the thread's parent message, when the message is a thread reply.
-  @override
   final String? parentId;
 
   /// The reminder the event concerns.
@@ -85,7 +80,6 @@ final class ReminderUpdatedEvent extends ChatEvent with HasCid, HasReminder, _$R
   final MessageReminder reminder;
 
   /// The id of the user the reminder belongs to.
-  @override
   final String userId;
 
   @override
@@ -120,11 +114,9 @@ final class ReminderDeletedEvent extends ChatEvent with HasCid, HasReminder, _$R
   final String cid;
 
   /// The id of the message the reminder is set on.
-  @override
   final String messageId;
 
   /// The id of the thread's parent message, when the message is a thread reply.
-  @override
   final String? parentId;
 
   /// The reminder the event concerns.
@@ -132,7 +124,6 @@ final class ReminderDeletedEvent extends ChatEvent with HasCid, HasReminder, _$R
   final MessageReminder reminder;
 
   /// The id of the user the reminder belongs to.
-  @override
   final String userId;
 
   @override

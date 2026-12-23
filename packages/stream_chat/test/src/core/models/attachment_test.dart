@@ -1,6 +1,7 @@
 import 'package:stream_chat/src/core/models/action.dart';
 import 'package:stream_chat/src/core/models/attachment.dart';
 import 'package:stream_chat/src/core/models/attachment_file.dart';
+import 'package:stream_chat/src/core/models/attachment_transcript.dart';
 import 'package:stream_chat/src/core/models/response/og_attachment_response.dart';
 import 'package:test/test.dart';
 
@@ -184,6 +185,24 @@ void main() {
 
         expect(attachment.type, AttachmentType.urlPreview);
         expect(attachment.rawType, isNull);
+      });
+    });
+
+    group('voiceTranscript', () {
+      test('takes the transcript of the attachment merged in', () {
+        final untranscribed = Attachment(id: 'voice', type: AttachmentType.voiceRecording);
+        final transcribed = Attachment(
+          id: 'voice',
+          type: AttachmentType.voiceRecording,
+          voiceTranscript: const AttachmentTranscript(
+            status: .completed,
+            text: 'Hi',
+          ),
+        );
+
+        final merged = untranscribed.merge(transcribed);
+
+        expect(merged.voiceTranscript, transcribed.voiceTranscript);
       });
     });
   });

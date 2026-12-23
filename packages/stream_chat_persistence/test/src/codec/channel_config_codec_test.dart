@@ -31,6 +31,7 @@ void main() {
     markTypes: const [MessageMarkType.played],
     deliveryEvents: true,
     sharedLocations: true,
+    voiceTranscription: true,
     scheduledMessagesMaxPerChannel: 10,
     scheduledMessagesMaxPerUser: 100,
     scheduledMessagesMinLeadTime: const Duration(minutes: 1),
@@ -70,6 +71,7 @@ void main() {
         'mark_messages_pending': true,
         'delivery_events': true,
         'shared_locations': true,
+        'voice_transcription': true,
         'mark_types': ['played'],
         'scheduled_messages_max_per_channel': 10,
         'scheduled_messages_max_per_user': 100,
@@ -93,6 +95,10 @@ void main() {
     ).toData();
 
     expect(channelConfigFromData(data).toData(), data);
+  });
+
+  test('channelConfigFromData reads a missing voice transcription as off', () {
+    expect(channelConfigFromData(const {}).voiceTranscription, isFalse);
   });
 
   test('channelConfigFromData reads the scheduled message limits', () {

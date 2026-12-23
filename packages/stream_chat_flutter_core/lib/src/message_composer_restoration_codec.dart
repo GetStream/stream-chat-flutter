@@ -128,6 +128,10 @@ abstract final class MessageComposerRestorationCodec {
     ],
     'original_width': attachment.originalWidth,
     'original_height': attachment.originalHeight,
+    'voice_transcript': switch (attachment.voiceTranscript) {
+      final transcript? => _encodeTranscript(transcript),
+      _ => null,
+    },
     'giphy': switch (attachment.giphy) {
       final giphy? => _encodeGiphy(giphy),
       _ => null,
@@ -167,12 +171,35 @@ abstract final class MessageComposerRestorationCodec {
     ],
     originalWidth: (data['original_width'] as num?)?.toInt(),
     originalHeight: (data['original_height'] as num?)?.toInt(),
+    voiceTranscript: switch (data['voice_transcript']) {
+      final Map<String, Object?> transcript => _decodeTranscript(transcript),
+      _ => null,
+    },
     giphy: switch (data['giphy']) {
       final Map<String, Object?> giphy => _decodeGiphy(giphy),
       _ => null,
     },
     custom: (data['custom'] as Map<String, Object?>?) ?? const {},
     uploadState: const UploadState.success(),
+  );
+
+  static Map<String, Object?> _encodeTranscript(AttachmentTranscript transcript) => {
+    'status': transcript.status,
+    'text': transcript.text,
+    'languages': [
+      for (final language in transcript.languages) {'code': language.code},
+    ],
+    'error': transcript.error,
+  };
+
+  static AttachmentTranscript _decodeTranscript(Map<String, Object?> data) => AttachmentTranscript(
+    status: data['status']! as TranscriptStatus,
+    text: data['text'] as String?,
+    languages: [
+      for (final language in data['languages']! as List<Object?>)
+        TranscriptLanguage(code: (language! as Map<String, Object?>)['code']! as String),
+    ],
+    error: data['error'] as TranscriptError?,
   );
 
   static Map<String, Object?> _encodeGiphy(GiphyImages giphy) => {

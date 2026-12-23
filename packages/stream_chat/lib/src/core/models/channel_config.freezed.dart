@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'channel_config.dart';
@@ -9,130 +9,146 @@ part of 'channel_config.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelConfig {
-  String get automod;
-  List<Command> get commands;
-  bool get connectEvents;
-  DateTime get createdAt;
-  DateTime get updatedAt;
-  int get maxMessageLength;
-  String get messageRetention;
-  bool get mutes;
-  bool get reactions;
-  bool get readEvents;
-  bool get replies;
-  bool get search;
-  bool get polls;
-  PushLevel? get pushLevel;
-  bool get pushNotifications;
-  ChatPreferences? get chatPreferences;
-  bool get typingEvents;
-  bool get uploads;
-  bool get urlEnrichment;
-  bool get skipLastMsgUpdateForSystemMsgs;
-  bool get userMessageReminders;
-  bool get markMessagesPending;
-  bool get deliveryEvents;
-  bool get sharedLocations;
-  int? get scheduledMessagesMaxPerChannel;
-  int? get scheduledMessagesMaxPerUser;
-  Duration? get scheduledMessagesMinLeadTime;
-  Duration? get scheduledMessagesMaxLeadTime;
-
   /// Create a copy of ChannelConfig
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $ChannelConfigCopyWith<ChannelConfig> get copyWith =>
-      _$ChannelConfigCopyWithImpl<ChannelConfig>(this as ChannelConfig, _$identity);
+  $ChannelConfigCopyWith<ChannelConfig> get copyWith => _$ChannelConfigCopyWithImpl<ChannelConfig>(
+    this as ChannelConfig,
+    _$identity,
+  );
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ChannelConfig;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ChannelConfig &&
-            (identical(other.automod, automod) || other.automod == automod) &&
-            const DeepCollectionEquality().equals(other.commands, commands) &&
-            (identical(other.connectEvents, connectEvents) || other.connectEvents == connectEvents) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt) &&
-            (identical(other.maxMessageLength, maxMessageLength) || other.maxMessageLength == maxMessageLength) &&
-            (identical(other.messageRetention, messageRetention) || other.messageRetention == messageRetention) &&
-            (identical(other.mutes, mutes) || other.mutes == mutes) &&
-            (identical(other.reactions, reactions) || other.reactions == reactions) &&
-            (identical(other.readEvents, readEvents) || other.readEvents == readEvents) &&
-            (identical(other.replies, replies) || other.replies == replies) &&
-            (identical(other.search, search) || other.search == search) &&
-            (identical(other.polls, polls) || other.polls == polls) &&
-            (identical(other.pushLevel, pushLevel) || other.pushLevel == pushLevel) &&
-            (identical(other.pushNotifications, pushNotifications) || other.pushNotifications == pushNotifications) &&
-            (identical(other.chatPreferences, chatPreferences) || other.chatPreferences == chatPreferences) &&
-            (identical(other.typingEvents, typingEvents) || other.typingEvents == typingEvents) &&
-            (identical(other.uploads, uploads) || other.uploads == uploads) &&
-            (identical(other.urlEnrichment, urlEnrichment) || other.urlEnrichment == urlEnrichment) &&
-            (identical(other.skipLastMsgUpdateForSystemMsgs, skipLastMsgUpdateForSystemMsgs) ||
-                other.skipLastMsgUpdateForSystemMsgs == skipLastMsgUpdateForSystemMsgs) &&
-            (identical(other.userMessageReminders, userMessageReminders) ||
-                other.userMessageReminders == userMessageReminders) &&
-            (identical(other.markMessagesPending, markMessagesPending) ||
-                other.markMessagesPending == markMessagesPending) &&
-            (identical(other.deliveryEvents, deliveryEvents) || other.deliveryEvents == deliveryEvents) &&
-            (identical(other.sharedLocations, sharedLocations) || other.sharedLocations == sharedLocations) &&
-            (identical(other.scheduledMessagesMaxPerChannel, scheduledMessagesMaxPerChannel) ||
-                other.scheduledMessagesMaxPerChannel == scheduledMessagesMaxPerChannel) &&
-            (identical(other.scheduledMessagesMaxPerUser, scheduledMessagesMaxPerUser) ||
-                other.scheduledMessagesMaxPerUser == scheduledMessagesMaxPerUser) &&
-            (identical(other.scheduledMessagesMinLeadTime, scheduledMessagesMinLeadTime) ||
-                other.scheduledMessagesMinLeadTime == scheduledMessagesMinLeadTime) &&
-            (identical(other.scheduledMessagesMaxLeadTime, scheduledMessagesMaxLeadTime) ||
-                other.scheduledMessagesMaxLeadTime == scheduledMessagesMaxLeadTime));
+            (identical(other.automod, _this.automod) || other.automod == _this.automod) &&
+            const DeepCollectionEquality().equals(
+              other.commands,
+              _this.commands,
+            ) &&
+            (identical(other.connectEvents, _this.connectEvents) || other.connectEvents == _this.connectEvents) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt) &&
+            (identical(other.maxMessageLength, _this.maxMessageLength) ||
+                other.maxMessageLength == _this.maxMessageLength) &&
+            (identical(other.messageRetention, _this.messageRetention) ||
+                other.messageRetention == _this.messageRetention) &&
+            (identical(other.mutes, _this.mutes) || other.mutes == _this.mutes) &&
+            (identical(other.reactions, _this.reactions) || other.reactions == _this.reactions) &&
+            (identical(other.readEvents, _this.readEvents) || other.readEvents == _this.readEvents) &&
+            (identical(other.replies, _this.replies) || other.replies == _this.replies) &&
+            (identical(other.search, _this.search) || other.search == _this.search) &&
+            (identical(other.polls, _this.polls) || other.polls == _this.polls) &&
+            (identical(other.pushLevel, _this.pushLevel) || other.pushLevel == _this.pushLevel) &&
+            (identical(other.pushNotifications, _this.pushNotifications) ||
+                other.pushNotifications == _this.pushNotifications) &&
+            (identical(other.chatPreferences, _this.chatPreferences) ||
+                other.chatPreferences == _this.chatPreferences) &&
+            (identical(other.typingEvents, _this.typingEvents) || other.typingEvents == _this.typingEvents) &&
+            (identical(other.uploads, _this.uploads) || other.uploads == _this.uploads) &&
+            (identical(other.urlEnrichment, _this.urlEnrichment) || other.urlEnrichment == _this.urlEnrichment) &&
+            (identical(
+                  other.skipLastMsgUpdateForSystemMsgs,
+                  _this.skipLastMsgUpdateForSystemMsgs,
+                ) ||
+                other.skipLastMsgUpdateForSystemMsgs == _this.skipLastMsgUpdateForSystemMsgs) &&
+            (identical(
+                  other.userMessageReminders,
+                  _this.userMessageReminders,
+                ) ||
+                other.userMessageReminders == _this.userMessageReminders) &&
+            (identical(other.markMessagesPending, _this.markMessagesPending) ||
+                other.markMessagesPending == _this.markMessagesPending) &&
+            (identical(other.deliveryEvents, _this.deliveryEvents) || other.deliveryEvents == _this.deliveryEvents) &&
+            (identical(other.sharedLocations, _this.sharedLocations) ||
+                other.sharedLocations == _this.sharedLocations) &&
+            (identical(other.voiceTranscription, _this.voiceTranscription) ||
+                other.voiceTranscription == _this.voiceTranscription) &&
+            const DeepCollectionEquality().equals(
+              other.markTypes,
+              _this.markTypes,
+            ) &&
+            (identical(
+                  other.scheduledMessagesMaxPerChannel,
+                  _this.scheduledMessagesMaxPerChannel,
+                ) ||
+                other.scheduledMessagesMaxPerChannel == _this.scheduledMessagesMaxPerChannel) &&
+            (identical(
+                  other.scheduledMessagesMaxPerUser,
+                  _this.scheduledMessagesMaxPerUser,
+                ) ||
+                other.scheduledMessagesMaxPerUser == _this.scheduledMessagesMaxPerUser) &&
+            (identical(
+                  other.scheduledMessagesMinLeadTime,
+                  _this.scheduledMessagesMinLeadTime,
+                ) ||
+                other.scheduledMessagesMinLeadTime == _this.scheduledMessagesMinLeadTime) &&
+            (identical(
+                  other.scheduledMessagesMaxLeadTime,
+                  _this.scheduledMessagesMaxLeadTime,
+                ) ||
+                other.scheduledMessagesMaxLeadTime == _this.scheduledMessagesMaxLeadTime));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    automod,
-    const DeepCollectionEquality().hash(commands),
-    connectEvents,
-    createdAt,
-    updatedAt,
-    maxMessageLength,
-    messageRetention,
-    mutes,
-    reactions,
-    readEvents,
-    replies,
-    search,
-    polls,
-    pushLevel,
-    pushNotifications,
-    chatPreferences,
-    typingEvents,
-    uploads,
-    urlEnrichment,
-    skipLastMsgUpdateForSystemMsgs,
-    userMessageReminders,
-    markMessagesPending,
-    deliveryEvents,
-    sharedLocations,
-    scheduledMessagesMaxPerChannel,
-    scheduledMessagesMaxPerUser,
-    scheduledMessagesMinLeadTime,
-    scheduledMessagesMaxLeadTime,
-  ]);
+  int get hashCode {
+    final _this = this as ChannelConfig;
+    return Object.hashAll([
+      runtimeType,
+      _this.automod,
+      const DeepCollectionEquality().hash(_this.commands),
+      _this.connectEvents,
+      _this.createdAt,
+      _this.updatedAt,
+      _this.maxMessageLength,
+      _this.messageRetention,
+      _this.mutes,
+      _this.reactions,
+      _this.readEvents,
+      _this.replies,
+      _this.search,
+      _this.polls,
+      _this.pushLevel,
+      _this.pushNotifications,
+      _this.chatPreferences,
+      _this.typingEvents,
+      _this.uploads,
+      _this.urlEnrichment,
+      _this.skipLastMsgUpdateForSystemMsgs,
+      _this.userMessageReminders,
+      _this.markMessagesPending,
+      _this.deliveryEvents,
+      _this.sharedLocations,
+      _this.voiceTranscription,
+      const DeepCollectionEquality().hash(_this.markTypes),
+      _this.scheduledMessagesMaxPerChannel,
+      _this.scheduledMessagesMaxPerUser,
+      _this.scheduledMessagesMinLeadTime,
+      _this.scheduledMessagesMaxLeadTime,
+    ]);
+  }
 
   @override
   String toString() {
-    return 'ChannelConfig(automod: $automod, commands: $commands, connectEvents: $connectEvents, createdAt: $createdAt, updatedAt: $updatedAt, maxMessageLength: $maxMessageLength, messageRetention: $messageRetention, mutes: $mutes, reactions: $reactions, readEvents: $readEvents, replies: $replies, search: $search, polls: $polls, pushLevel: $pushLevel, pushNotifications: $pushNotifications, chatPreferences: $chatPreferences, typingEvents: $typingEvents, uploads: $uploads, urlEnrichment: $urlEnrichment, skipLastMsgUpdateForSystemMsgs: $skipLastMsgUpdateForSystemMsgs, userMessageReminders: $userMessageReminders, markMessagesPending: $markMessagesPending, deliveryEvents: $deliveryEvents, sharedLocations: $sharedLocations, scheduledMessagesMaxPerChannel: $scheduledMessagesMaxPerChannel, scheduledMessagesMaxPerUser: $scheduledMessagesMaxPerUser, scheduledMessagesMinLeadTime: $scheduledMessagesMinLeadTime, scheduledMessagesMaxLeadTime: $scheduledMessagesMaxLeadTime)';
+    final _this = this as ChannelConfig;
+    return 'ChannelConfig(automod: ${_this.automod}, commands: ${_this.commands}, connectEvents: ${_this.connectEvents}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, maxMessageLength: ${_this.maxMessageLength}, messageRetention: ${_this.messageRetention}, mutes: ${_this.mutes}, reactions: ${_this.reactions}, readEvents: ${_this.readEvents}, replies: ${_this.replies}, search: ${_this.search}, polls: ${_this.polls}, pushLevel: ${_this.pushLevel}, pushNotifications: ${_this.pushNotifications}, chatPreferences: ${_this.chatPreferences}, typingEvents: ${_this.typingEvents}, uploads: ${_this.uploads}, urlEnrichment: ${_this.urlEnrichment}, skipLastMsgUpdateForSystemMsgs: ${_this.skipLastMsgUpdateForSystemMsgs}, userMessageReminders: ${_this.userMessageReminders}, markMessagesPending: ${_this.markMessagesPending}, deliveryEvents: ${_this.deliveryEvents}, sharedLocations: ${_this.sharedLocations}, voiceTranscription: ${_this.voiceTranscription}, markTypes: ${_this.markTypes}, scheduledMessagesMaxPerChannel: ${_this.scheduledMessagesMaxPerChannel}, scheduledMessagesMaxPerUser: ${_this.scheduledMessagesMaxPerUser}, scheduledMessagesMinLeadTime: ${_this.scheduledMessagesMinLeadTime}, scheduledMessagesMaxLeadTime: ${_this.scheduledMessagesMaxLeadTime})';
   }
 }
 
 /// @nodoc
 abstract mixin class $ChannelConfigCopyWith<$Res> {
-  factory $ChannelConfigCopyWith(ChannelConfig value, $Res Function(ChannelConfig) _then) = _$ChannelConfigCopyWithImpl;
+  factory $ChannelConfigCopyWith(
+    ChannelConfig value,
+    $Res Function(ChannelConfig) _then,
+  ) = _$ChannelConfigCopyWithImpl;
   @useResult
   $Res call({
     String automod,
@@ -159,6 +175,8 @@ abstract mixin class $ChannelConfigCopyWith<$Res> {
     bool markMessagesPending,
     bool deliveryEvents,
     bool sharedLocations,
+    bool voiceTranscription,
+    List<MessageMarkType> markTypes,
     int? scheduledMessagesMaxPerChannel,
     int? scheduledMessagesMaxPerUser,
     Duration? scheduledMessagesMinLeadTime,
@@ -202,6 +220,8 @@ class _$ChannelConfigCopyWithImpl<$Res> implements $ChannelConfigCopyWith<$Res> 
     Object? markMessagesPending = null,
     Object? deliveryEvents = null,
     Object? sharedLocations = null,
+    Object? voiceTranscription = null,
+    Object? markTypes = null,
     Object? scheduledMessagesMaxPerChannel = freezed,
     Object? scheduledMessagesMaxPerUser = freezed,
     Object? scheduledMessagesMinLeadTime = freezed,
@@ -305,6 +325,14 @@ class _$ChannelConfigCopyWithImpl<$Res> implements $ChannelConfigCopyWith<$Res> 
             ? _self.sharedLocations
             : sharedLocations // ignore: cast_nullable_to_non_nullable
                   as bool,
+        voiceTranscription: null == voiceTranscription
+            ? _self.voiceTranscription
+            : voiceTranscription // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        markTypes: null == markTypes
+            ? _self.markTypes
+            : markTypes // ignore: cast_nullable_to_non_nullable
+                  as List<MessageMarkType>,
         scheduledMessagesMaxPerChannel: freezed == scheduledMessagesMaxPerChannel
             ? _self.scheduledMessagesMaxPerChannel
             : scheduledMessagesMaxPerChannel // ignore: cast_nullable_to_non_nullable

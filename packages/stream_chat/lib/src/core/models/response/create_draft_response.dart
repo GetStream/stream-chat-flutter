@@ -19,10 +19,8 @@ class CreateDraftResponse with _$CreateDraftResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The draft that was saved.
-  @override
   final Draft draft;
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/chat.dart';
 
 import '../../utils/extensions.dart';
@@ -18,6 +18,7 @@ Future<String?> showPollAddCommentDialog({
   String initialValue = '',
 }) => showDialog<String?>(
   context: context,
+  barrierColor: context.streamColorScheme.backgroundScrim,
   barrierDismissible: false,
   builder: (_) => PollAddCommentDialog(
     initialValue: initialValue,

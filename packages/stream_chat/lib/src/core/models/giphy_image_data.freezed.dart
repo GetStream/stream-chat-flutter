@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'giphy_image_data.dart';
@@ -9,16 +9,11 @@ part of 'giphy_image_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$GiphyImageData {
-  String get url;
-  String get width;
-  String get height;
-  String get size;
-  String get frames;
-
   /// Create a copy of GiphyImageData
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,22 +25,34 @@ mixin _$GiphyImageData {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as GiphyImageData;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is GiphyImageData &&
-            (identical(other.url, url) || other.url == url) &&
-            (identical(other.width, width) || other.width == width) &&
-            (identical(other.height, height) || other.height == height) &&
-            (identical(other.size, size) || other.size == size) &&
-            (identical(other.frames, frames) || other.frames == frames));
+            (identical(other.url, _this.url) || other.url == _this.url) &&
+            (identical(other.width, _this.width) || other.width == _this.width) &&
+            (identical(other.height, _this.height) || other.height == _this.height) &&
+            (identical(other.size, _this.size) || other.size == _this.size) &&
+            (identical(other.frames, _this.frames) || other.frames == _this.frames));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, url, width, height, size, frames);
+  int get hashCode {
+    final _this = this as GiphyImageData;
+    return Object.hash(
+      runtimeType,
+      _this.url,
+      _this.width,
+      _this.height,
+      _this.size,
+      _this.frames,
+    );
+  }
 
   @override
   String toString() {
-    return 'GiphyImageData(url: $url, width: $width, height: $height, size: $size, frames: $frames)';
+    final _this = this as GiphyImageData;
+    return 'GiphyImageData(url: ${_this.url}, width: ${_this.width}, height: ${_this.height}, size: ${_this.size}, frames: ${_this.frames})';
   }
 }
 

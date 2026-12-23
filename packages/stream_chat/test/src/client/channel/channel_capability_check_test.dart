@@ -292,6 +292,12 @@ void main() {
     );
 
     testCapability(
+      'TranscribeVoiceMessage',
+      ChannelCapability.transcribeVoiceMessage,
+      (channel) => channel.canTranscribeVoiceMessage,
+    );
+
+    testCapability(
       'NotifyChannel',
       ChannelCapability.notifyChannel,
       (channel) => channel.canNotifyChannel,

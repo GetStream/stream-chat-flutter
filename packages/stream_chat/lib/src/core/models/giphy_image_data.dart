@@ -21,22 +21,17 @@ class GiphyImageData with _$GiphyImageData {
   });
 
   /// The address of this rendition.
-  @override
   final String url;
 
   /// The width of this rendition, in pixels.
-  @override
   final String width;
 
   /// The height of this rendition, in pixels.
-  @override
   final String height;
 
   /// The size of this rendition's file, in bytes.
-  @override
   final String size;
 
   /// The number of frames in this rendition.
-  @override
   final String frames;
 }

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/src/audio/audio_playlist_state.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
@@ -85,6 +85,34 @@ void main() {
     await _setTrackPosition(tester, const Duration(seconds: 2));
 
     verify(() => channel.markMessage(message, MessageMarkType.played)).called(1);
+  });
+
+  testWidgets('a recording whose transcript arrives while playing is reported once', (tester) async {
+    final message = _voiceMessage();
+    final started = <AttachmentPlaybackStartedDetails>[];
+    Widget playlist(Message message) {
+      return _wrap(
+        _channel(),
+        StreamVoiceRecordingAttachmentPlaylist(
+          message: message,
+          voiceRecordings: message.attachments,
+          onPlaybackStarted: started.add,
+        ),
+      );
+    }
+
+    await tester.pumpWidget(playlist(message));
+    await tester.pump();
+    await _play(tester);
+
+    final transcribed = _voiceRecording.copyWith(
+      voiceTranscript: const AttachmentTranscript(status: .completed, text: 'Hi'),
+    );
+    await tester.pumpWidget(playlist(message.copyWith(attachments: [transcribed])));
+    await _setTrackPosition(tester, const Duration(seconds: 2));
+    await _setTrackPosition(tester, const Duration(seconds: 3));
+
+    expect(started, hasLength(1));
   });
 
   testWidgets('a playlist shown outside a message marks nothing', (tester) async {

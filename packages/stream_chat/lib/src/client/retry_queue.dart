@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
+
 import '../../stream_chat.dart';
 
 /// The retry queue associated to a channel.

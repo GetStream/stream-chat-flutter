@@ -24,11 +24,9 @@ final class PollUpdatedEvent extends ChatEvent with HasCid, _$PollUpdatedEvent {
   final String? cid;
 
   /// The id of the message the poll is attached to.
-  @override
   final String? messageId;
 
   /// The poll as it is after the event.
-  @override
   final Poll poll;
 
   @override
@@ -61,11 +59,9 @@ final class PollClosedEvent extends ChatEvent with HasCid, _$PollClosedEvent {
   final String? cid;
 
   /// The id of the message the poll is attached to.
-  @override
   final String? messageId;
 
   /// The poll as it is after the event.
-  @override
   final Poll poll;
 
   @override
@@ -98,11 +94,9 @@ final class PollDeletedEvent extends ChatEvent with HasCid, _$PollDeletedEvent {
   final String? cid;
 
   /// The id of the message the poll is attached to.
-  @override
   final String? messageId;
 
   /// The poll as it is after the event.
-  @override
   final Poll poll;
 
   @override
@@ -138,7 +132,6 @@ final class PollVoteCastedEvent extends ChatEvent with HasCid, HasPollVote, _$Po
   final String? cid;
 
   /// The id of the message the poll is attached to.
-  @override
   final String? messageId;
 
   @override
@@ -180,7 +173,6 @@ final class PollVoteChangedEvent extends ChatEvent with HasCid, HasPollVote, _$P
   final String? cid;
 
   /// The id of the message the poll is attached to.
-  @override
   final String? messageId;
 
   @override
@@ -222,7 +214,6 @@ final class PollVoteRemovedEvent extends ChatEvent with HasCid, HasPollVote, _$P
   final String? cid;
 
   /// The id of the message the poll is attached to.
-  @override
   final String? messageId;
 
   @override
@@ -262,7 +253,6 @@ final class PollAnswerCastedEvent extends ChatEvent with HasCid, HasPollVote, _$
   final String? cid;
 
   /// The id of the message the poll is attached to.
-  @override
   final String? messageId;
 
   @override
@@ -302,7 +292,6 @@ final class PollAnswerRemovedEvent extends ChatEvent with HasCid, HasPollVote, _
   final String? cid;
 
   /// The id of the message the poll is attached to.
-  @override
   final String? messageId;
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:stream_chat/stream_chat.dart';
+
 import '../codec/attachment_codec.dart';
 import '../db/drift_chat_database.dart';
 

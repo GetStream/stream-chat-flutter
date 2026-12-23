@@ -24,31 +24,24 @@ class Draft with _$Draft {
   });
 
   /// The channel cid this draft belongs to.
-  @override
   final String channelCid;
 
   /// The date at which the draft was created.
-  @override
   final DateTime createdAt;
 
   /// The draft message.
-  @override
   final DraftMessage message;
 
   /// The channel this draft belongs to.
-  @override
   final ChannelModel? channel;
 
   /// The ID of the parent message, if the message is a thread reply.
-  @override
   final String? parentId;
 
   /// The parent message, if the message is a thread reply.
-  @override
   final Message? parentMessage;
 
   /// The quoted message, if the message is a quoted reply.
-  @override
   final Message? quotedMessage;
 }
 

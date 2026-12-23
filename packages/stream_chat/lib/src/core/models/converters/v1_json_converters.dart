@@ -9,6 +9,7 @@ import '../chat_preferences.dart';
 import '../command.dart';
 import '../device.dart';
 import '../member.dart';
+import '../message_mark.dart';
 import '../push_level.dart';
 import '../push_provider.dart';
 import '../user.dart';
@@ -160,6 +161,10 @@ ChannelConfig _channelConfigFromV1Json(Map<String, dynamic> json) => ChannelConf
   markMessagesPending: json['mark_messages_pending'] as bool? ?? false,
   deliveryEvents: json['delivery_events'] as bool? ?? false,
   sharedLocations: json['shared_locations'] as bool? ?? false,
+  voiceTranscription: json['voice_transcription'] as bool? ?? false,
+  markTypes: [
+    for (final type in json['mark_types'] as List<dynamic>? ?? const []) MessageMarkType(type as String),
+  ],
   scheduledMessagesMaxPerChannel: (json['scheduled_messages_max_per_channel'] as num?)?.toInt(),
   scheduledMessagesMaxPerUser: (json['scheduled_messages_max_per_user'] as num?)?.toInt(),
   scheduledMessagesMinLeadTime: _secondsOrNull(json['scheduled_messages_min_lead_time_seconds']),

@@ -5,6 +5,7 @@ import 'package:stream_chat/src/core/models/chat_preferences.dart';
 import 'package:stream_chat/src/core/models/command.dart';
 import 'package:stream_chat/src/core/models/converters/v1_json_converters.dart';
 import 'package:stream_chat/src/core/models/device.dart';
+import 'package:stream_chat/src/core/models/message_mark.dart';
 import 'package:stream_chat/src/core/models/push_level.dart';
 import 'package:stream_chat/src/core/models/push_provider.dart';
 import 'package:stream_chat/src/core/models/user.dart';
@@ -45,6 +46,8 @@ void main() {
         'mark_messages_pending': true,
         'delivery_events': true,
         'shared_locations': true,
+        'voice_transcription': true,
+        'mark_types': ['played'],
         'scheduled_messages_max_per_channel': 10,
         'scheduled_messages_max_per_user': 100,
         'scheduled_messages_min_lead_time_seconds': 60,
@@ -78,6 +81,8 @@ void main() {
     expect(config.markMessagesPending, isTrue);
     expect(config.deliveryEvents, isTrue);
     expect(config.sharedLocations, isTrue);
+    expect(config.voiceTranscription, isTrue);
+    expect(config.markTypes, [MessageMarkType.played]);
     expect(config.scheduledMessagesMaxPerChannel, 10);
     expect(config.scheduledMessagesMaxPerUser, 100);
     expect(config.scheduledMessagesMinLeadTime, const Duration(minutes: 1));
@@ -98,6 +103,8 @@ void main() {
     expect(config.pushLevel, isNull);
     expect(config.chatPreferences, isNull);
     expect(config.maxMessageLength, 0);
+    expect(config.voiceTranscription, isFalse);
+    expect(config.markTypes, isEmpty);
     expect(config.scheduledMessagesMaxPerChannel, isNull);
     expect(config.scheduledMessagesMaxPerUser, isNull);
     expect(config.scheduledMessagesMinLeadTime, isNull);

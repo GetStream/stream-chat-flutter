@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import '../codec/mark_codec.dart';
 
 /// Stores [Message.markGroups] as json in a [String] column.

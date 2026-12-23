@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'message_mark.dart';
@@ -9,16 +9,11 @@ part of 'message_mark.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MessageMark {
-  MessageMarkType get type;
-  String get messageId;
-  String get userId;
-  User? get user;
-  DateTime get createdAt;
-
   /// Create a copy of MessageMark
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,22 +23,34 @@ mixin _$MessageMark {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MessageMark;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MessageMark &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.userId, userId) || other.userId == userId) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.userId, _this.userId) || other.userId == _this.userId) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, type, messageId, userId, user, createdAt);
+  int get hashCode {
+    final _this = this as MessageMark;
+    return Object.hash(
+      runtimeType,
+      _this.type,
+      _this.messageId,
+      _this.userId,
+      _this.user,
+      _this.createdAt,
+    );
+  }
 
   @override
   String toString() {
-    return 'MessageMark(type: $type, messageId: $messageId, userId: $userId, user: $user, createdAt: $createdAt)';
+    final _this = this as MessageMark;
+    return 'MessageMark(type: ${_this.type}, messageId: ${_this.messageId}, userId: ${_this.userId}, user: ${_this.user}, createdAt: ${_this.createdAt})';
   }
 }
 

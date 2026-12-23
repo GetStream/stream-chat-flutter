@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'mark_group.dart';
@@ -9,13 +9,11 @@ part of 'mark_group.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MarkGroup {
-  int get count;
-  List<MessageMarker> get latestBy;
-
   /// Create a copy of MarkGroup
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -24,23 +22,31 @@ mixin _$MarkGroup {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MarkGroup;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MarkGroup &&
-            (identical(other.count, count) || other.count == count) &&
-            const DeepCollectionEquality().equals(other.latestBy, latestBy));
+            (identical(other.count, _this.count) || other.count == _this.count) &&
+            const DeepCollectionEquality().equals(
+              other.latestBy,
+              _this.latestBy,
+            ));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    count,
-    const DeepCollectionEquality().hash(latestBy),
-  );
+  int get hashCode {
+    final _this = this as MarkGroup;
+    return Object.hash(
+      runtimeType,
+      _this.count,
+      const DeepCollectionEquality().hash(_this.latestBy),
+    );
+  }
 
   @override
   String toString() {
-    return 'MarkGroup(count: $count, latestBy: $latestBy)';
+    final _this = this as MarkGroup;
+    return 'MarkGroup(count: ${_this.count}, latestBy: ${_this.latestBy})';
   }
 }
 
@@ -80,9 +86,6 @@ class _$MarkGroupCopyWithImpl<$Res> implements $MarkGroupCopyWith<$Res> {
 
 /// @nodoc
 mixin _$MessageMarker {
-  String get userId;
-  DateTime get createdAt;
-
   /// Create a copy of MessageMarker
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -94,19 +97,24 @@ mixin _$MessageMarker {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MessageMarker;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MessageMarker &&
-            (identical(other.userId, userId) || other.userId == userId) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+            (identical(other.userId, _this.userId) || other.userId == _this.userId) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, userId, createdAt);
+  int get hashCode {
+    final _this = this as MessageMarker;
+    return Object.hash(runtimeType, _this.userId, _this.createdAt);
+  }
 
   @override
   String toString() {
-    return 'MessageMarker(userId: $userId, createdAt: $createdAt)';
+    final _this = this as MessageMarker;
+    return 'MessageMarker(userId: ${_this.userId}, createdAt: ${_this.createdAt})';
   }
 }
 

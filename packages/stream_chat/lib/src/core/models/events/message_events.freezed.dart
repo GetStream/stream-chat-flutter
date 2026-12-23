@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'message_events.dart';
@@ -9,25 +9,11 @@ part of 'message_events.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$MessageNewEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  int? get channelMemberCount;
-  int? get channelMessageCount;
-  ChannelModel? get channel;
-  Message get message;
-  User? get user;
-  int get watcherCount;
-  int? get totalUnreadCount;
-  int? get unreadChannels;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of MessageNewEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -39,49 +25,55 @@ mixin _$MessageNewEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MessageNewEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MessageNewEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.channelMemberCount, channelMemberCount) ||
-                other.channelMemberCount == channelMemberCount) &&
-            (identical(other.channelMessageCount, channelMessageCount) ||
-                other.channelMessageCount == channelMessageCount) &&
-            (identical(other.channel, channel) || other.channel == channel) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.watcherCount, watcherCount) || other.watcherCount == watcherCount) &&
-            (identical(other.totalUnreadCount, totalUnreadCount) || other.totalUnreadCount == totalUnreadCount) &&
-            (identical(other.unreadChannels, unreadChannels) || other.unreadChannels == unreadChannels) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.channelMemberCount, _this.channelMemberCount) ||
+                other.channelMemberCount == _this.channelMemberCount) &&
+            (identical(other.channelMessageCount, _this.channelMessageCount) ||
+                other.channelMessageCount == _this.channelMessageCount) &&
+            (identical(other.channel, _this.channel) || other.channel == _this.channel) &&
+            (identical(other.message, _this.message) || other.message == _this.message) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.watcherCount, _this.watcherCount) || other.watcherCount == _this.watcherCount) &&
+            (identical(other.totalUnreadCount, _this.totalUnreadCount) ||
+                other.totalUnreadCount == _this.totalUnreadCount) &&
+            (identical(other.unreadChannels, _this.unreadChannels) || other.unreadChannels == _this.unreadChannels) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    channelMemberCount,
-    channelMessageCount,
-    channel,
-    message,
-    user,
-    watcherCount,
-    totalUnreadCount,
-    unreadChannels,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as MessageNewEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.channelMemberCount,
+      _this.channelMessageCount,
+      _this.channel,
+      _this.message,
+      _this.user,
+      _this.watcherCount,
+      _this.totalUnreadCount,
+      _this.unreadChannels,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'MessageNewEvent(cid: $cid, channelId: $channelId, channelType: $channelType, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, channel: $channel, message: $message, user: $user, watcherCount: $watcherCount, totalUnreadCount: $totalUnreadCount, unreadChannels: $unreadChannels, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as MessageNewEvent;
+    return 'MessageNewEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, channelMemberCount: ${_this.channelMemberCount}, channelMessageCount: ${_this.channelMessageCount}, channel: ${_this.channel}, message: ${_this.message}, user: ${_this.user}, watcherCount: ${_this.watcherCount}, totalUnreadCount: ${_this.totalUnreadCount}, unreadChannels: ${_this.unreadChannels}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -108,6 +100,8 @@ abstract mixin class $MessageNewEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $ChannelModelCopyWith<$Res>? get channel;
 }
 
 /// @nodoc
@@ -198,21 +192,24 @@ class _$MessageNewEventCopyWithImpl<$Res> implements $MessageNewEventCopyWith<$R
       ),
     );
   }
+
+  /// Create a copy of MessageNewEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res>? get channel {
+    if (_self.channel == null) {
+      return null;
+    }
+
+    return $ChannelModelCopyWith<$Res>(_self.channel!, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$MessageUpdatedEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  int? get channelMemberCount;
-  int? get channelMessageCount;
-  Message get message;
-  User? get user;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of MessageUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -225,41 +222,46 @@ mixin _$MessageUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MessageUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MessageUpdatedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.channelMemberCount, channelMemberCount) ||
-                other.channelMemberCount == channelMemberCount) &&
-            (identical(other.channelMessageCount, channelMessageCount) ||
-                other.channelMessageCount == channelMessageCount) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.channelMemberCount, _this.channelMemberCount) ||
+                other.channelMemberCount == _this.channelMemberCount) &&
+            (identical(other.channelMessageCount, _this.channelMessageCount) ||
+                other.channelMessageCount == _this.channelMessageCount) &&
+            (identical(other.message, _this.message) || other.message == _this.message) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    channelMemberCount,
-    channelMessageCount,
-    message,
-    user,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as MessageUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.channelMemberCount,
+      _this.channelMessageCount,
+      _this.message,
+      _this.user,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'MessageUpdatedEvent(cid: $cid, channelId: $channelId, channelType: $channelType, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, message: $message, user: $user, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as MessageUpdatedEvent;
+    return 'MessageUpdatedEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, channelMemberCount: ${_this.channelMemberCount}, channelMessageCount: ${_this.channelMessageCount}, message: ${_this.message}, user: ${_this.user}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -356,19 +358,6 @@ class _$MessageUpdatedEventCopyWithImpl<$Res> implements $MessageUpdatedEventCop
 
 /// @nodoc
 mixin _$MessageDeletedEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  int? get channelMemberCount;
-  int? get channelMessageCount;
-  Message get message;
-  User? get user;
-  bool get hardDelete;
-  bool? get deletedForMe;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of MessageDeletedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -381,45 +370,50 @@ mixin _$MessageDeletedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MessageDeletedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MessageDeletedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.channelMemberCount, channelMemberCount) ||
-                other.channelMemberCount == channelMemberCount) &&
-            (identical(other.channelMessageCount, channelMessageCount) ||
-                other.channelMessageCount == channelMessageCount) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.hardDelete, hardDelete) || other.hardDelete == hardDelete) &&
-            (identical(other.deletedForMe, deletedForMe) || other.deletedForMe == deletedForMe) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.channelMemberCount, _this.channelMemberCount) ||
+                other.channelMemberCount == _this.channelMemberCount) &&
+            (identical(other.channelMessageCount, _this.channelMessageCount) ||
+                other.channelMessageCount == _this.channelMessageCount) &&
+            (identical(other.message, _this.message) || other.message == _this.message) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.hardDelete, _this.hardDelete) || other.hardDelete == _this.hardDelete) &&
+            (identical(other.deletedForMe, _this.deletedForMe) || other.deletedForMe == _this.deletedForMe) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    channelMemberCount,
-    channelMessageCount,
-    message,
-    user,
-    hardDelete,
-    deletedForMe,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as MessageDeletedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.channelMemberCount,
+      _this.channelMessageCount,
+      _this.message,
+      _this.user,
+      _this.hardDelete,
+      _this.deletedForMe,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'MessageDeletedEvent(cid: $cid, channelId: $channelId, channelType: $channelType, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, message: $message, user: $user, hardDelete: $hardDelete, deletedForMe: $deletedForMe, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as MessageDeletedEvent;
+    return 'MessageDeletedEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, channelMemberCount: ${_this.channelMemberCount}, channelMessageCount: ${_this.channelMessageCount}, message: ${_this.message}, user: ${_this.user}, hardDelete: ${_this.hardDelete}, deletedForMe: ${_this.deletedForMe}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -528,19 +522,6 @@ class _$MessageDeletedEventCopyWithImpl<$Res> implements $MessageDeletedEventCop
 
 /// @nodoc
 mixin _$MessageReadEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  int? get channelMemberCount;
-  int? get channelMessageCount;
-  ChannelModel? get channel;
-  User? get user;
-  String? get lastReadMessageId;
-  Thread? get thread;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of MessageReadEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -552,45 +533,51 @@ mixin _$MessageReadEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MessageReadEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MessageReadEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.channelMemberCount, channelMemberCount) ||
-                other.channelMemberCount == channelMemberCount) &&
-            (identical(other.channelMessageCount, channelMessageCount) ||
-                other.channelMessageCount == channelMessageCount) &&
-            (identical(other.channel, channel) || other.channel == channel) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.lastReadMessageId, lastReadMessageId) || other.lastReadMessageId == lastReadMessageId) &&
-            (identical(other.thread, thread) || other.thread == thread) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.channelMemberCount, _this.channelMemberCount) ||
+                other.channelMemberCount == _this.channelMemberCount) &&
+            (identical(other.channelMessageCount, _this.channelMessageCount) ||
+                other.channelMessageCount == _this.channelMessageCount) &&
+            (identical(other.channel, _this.channel) || other.channel == _this.channel) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.lastReadMessageId, _this.lastReadMessageId) ||
+                other.lastReadMessageId == _this.lastReadMessageId) &&
+            (identical(other.thread, _this.thread) || other.thread == _this.thread) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    channelMemberCount,
-    channelMessageCount,
-    channel,
-    user,
-    lastReadMessageId,
-    thread,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as MessageReadEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.channelMemberCount,
+      _this.channelMessageCount,
+      _this.channel,
+      _this.user,
+      _this.lastReadMessageId,
+      _this.thread,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'MessageReadEvent(cid: $cid, channelId: $channelId, channelType: $channelType, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, channel: $channel, user: $user, lastReadMessageId: $lastReadMessageId, thread: $thread, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as MessageReadEvent;
+    return 'MessageReadEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, channelMemberCount: ${_this.channelMemberCount}, channelMessageCount: ${_this.channelMessageCount}, channel: ${_this.channel}, user: ${_this.user}, lastReadMessageId: ${_this.lastReadMessageId}, thread: ${_this.thread}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -615,6 +602,9 @@ abstract mixin class $MessageReadEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $ChannelModelCopyWith<$Res>? get channel;
+  $ThreadCopyWith<$Res>? get thread;
 }
 
 /// @nodoc
@@ -695,23 +685,38 @@ class _$MessageReadEventCopyWithImpl<$Res> implements $MessageReadEventCopyWith<
       ),
     );
   }
+
+  /// Create a copy of MessageReadEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res>? get channel {
+    if (_self.channel == null) {
+      return null;
+    }
+
+    return $ChannelModelCopyWith<$Res>(_self.channel!, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
+  }
+
+  /// Create a copy of MessageReadEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ThreadCopyWith<$Res>? get thread {
+    if (_self.thread == null) {
+      return null;
+    }
+
+    return $ThreadCopyWith<$Res>(_self.thread!, (value) {
+      return _then(_self.copyWith(thread: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$MessageDeliveredEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  int? get channelMemberCount;
-  int? get channelMessageCount;
-  ChannelModel? get channel;
-  User? get user;
-  DateTime? get lastDeliveredAt;
-  String? get lastDeliveredMessageId;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of MessageDeliveredEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -724,46 +729,55 @@ mixin _$MessageDeliveredEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MessageDeliveredEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MessageDeliveredEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.channelMemberCount, channelMemberCount) ||
-                other.channelMemberCount == channelMemberCount) &&
-            (identical(other.channelMessageCount, channelMessageCount) ||
-                other.channelMessageCount == channelMessageCount) &&
-            (identical(other.channel, channel) || other.channel == channel) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.lastDeliveredAt, lastDeliveredAt) || other.lastDeliveredAt == lastDeliveredAt) &&
-            (identical(other.lastDeliveredMessageId, lastDeliveredMessageId) ||
-                other.lastDeliveredMessageId == lastDeliveredMessageId) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.channelMemberCount, _this.channelMemberCount) ||
+                other.channelMemberCount == _this.channelMemberCount) &&
+            (identical(other.channelMessageCount, _this.channelMessageCount) ||
+                other.channelMessageCount == _this.channelMessageCount) &&
+            (identical(other.channel, _this.channel) || other.channel == _this.channel) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.lastDeliveredAt, _this.lastDeliveredAt) ||
+                other.lastDeliveredAt == _this.lastDeliveredAt) &&
+            (identical(
+                  other.lastDeliveredMessageId,
+                  _this.lastDeliveredMessageId,
+                ) ||
+                other.lastDeliveredMessageId == _this.lastDeliveredMessageId) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    channelMemberCount,
-    channelMessageCount,
-    channel,
-    user,
-    lastDeliveredAt,
-    lastDeliveredMessageId,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as MessageDeliveredEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.channelMemberCount,
+      _this.channelMessageCount,
+      _this.channel,
+      _this.user,
+      _this.lastDeliveredAt,
+      _this.lastDeliveredMessageId,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'MessageDeliveredEvent(cid: $cid, channelId: $channelId, channelType: $channelType, channelMemberCount: $channelMemberCount, channelMessageCount: $channelMessageCount, channel: $channel, user: $user, lastDeliveredAt: $lastDeliveredAt, lastDeliveredMessageId: $lastDeliveredMessageId, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as MessageDeliveredEvent;
+    return 'MessageDeliveredEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, channelMemberCount: ${_this.channelMemberCount}, channelMessageCount: ${_this.channelMessageCount}, channel: ${_this.channel}, user: ${_this.user}, lastDeliveredAt: ${_this.lastDeliveredAt}, lastDeliveredMessageId: ${_this.lastDeliveredMessageId}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -788,6 +802,8 @@ abstract mixin class $MessageDeliveredEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $ChannelModelCopyWith<$Res>? get channel;
 }
 
 /// @nodoc
@@ -868,21 +884,24 @@ class _$MessageDeliveredEventCopyWithImpl<$Res> implements $MessageDeliveredEven
       ),
     );
   }
+
+  /// Create a copy of MessageDeliveredEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res>? get channel {
+    if (_self.channel == null) {
+      return null;
+    }
+
+    return $ChannelModelCopyWith<$Res>(_self.channel!, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$MessageMarkAddedEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  MessageMark get mark;
-  String get messageId;
-  String? get parentId;
-  User? get user;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of MessageMarkAddedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -895,39 +914,44 @@ mixin _$MessageMarkAddedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as MessageMarkAddedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is MessageMarkAddedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.mark, mark) || other.mark == mark) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.parentId, parentId) || other.parentId == parentId) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.mark, _this.mark) || other.mark == _this.mark) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.parentId, _this.parentId) || other.parentId == _this.parentId) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    mark,
-    messageId,
-    parentId,
-    user,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as MessageMarkAddedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.mark,
+      _this.messageId,
+      _this.parentId,
+      _this.user,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'MessageMarkAddedEvent(cid: $cid, channelId: $channelId, channelType: $channelType, mark: $mark, messageId: $messageId, parentId: $parentId, user: $user, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as MessageMarkAddedEvent;
+    return 'MessageMarkAddedEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, mark: ${_this.mark}, messageId: ${_this.messageId}, parentId: ${_this.parentId}, user: ${_this.user}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -950,6 +974,8 @@ abstract mixin class $MessageMarkAddedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $MessageMarkCopyWith<$Res> get mark;
 }
 
 /// @nodoc
@@ -1019,5 +1045,15 @@ class _$MessageMarkAddedEventCopyWithImpl<$Res> implements $MessageMarkAddedEven
                   as bool,
       ),
     );
+  }
+
+  /// Create a copy of MessageMarkAddedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MessageMarkCopyWith<$Res> get mark {
+    return $MessageMarkCopyWith<$Res>(_self.mark, (value) {
+      return _then(_self.copyWith(mark: value));
+    });
   }
 }

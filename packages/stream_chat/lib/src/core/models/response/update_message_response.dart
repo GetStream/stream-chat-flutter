@@ -19,10 +19,8 @@ class UpdateMessageResponse with _$UpdateMessageResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The updated message.
-  @override
   final Message message;
 }

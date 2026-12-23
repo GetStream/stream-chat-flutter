@@ -19,10 +19,8 @@ class CreateReminderResponse with _$CreateReminderResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The reminder that was created.
-  @override
   final MessageReminder reminder;
 }

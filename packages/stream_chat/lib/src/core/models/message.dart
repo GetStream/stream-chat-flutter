@@ -97,111 +97,86 @@ class Message with _$Message {
 
   /// The message ID. This is either created by Stream or set client side when
   /// the message is added.
-  @override
   final String id;
 
   /// The text of this message.
-  @override
   final String? text;
 
   /// The current state of the message.
-  @override
   final MessageState state;
 
   /// The message type.
-  @override
   final MessageType type;
 
   /// The list of attachments, either provided by the user or generated from a
   /// command or as a result of URL scraping.
-  @override
   final List<Attachment> attachments;
 
   /// Boolean indicator if the message contains a "@channel" mention.
-  @override
   final bool? mentionedChannel;
 
   /// The list of group ids mentioned in the message.
-  @override
   final List<String>? mentionedGroupIds;
 
   /// The groups mentioned in the message, resolved from [mentionedGroupIds].
-  @override
   final List<UserGroup>? mentionedGroups;
 
   /// Boolean indicator if the message contains a "@here" mention.
-  @override
   final bool? mentionedHere;
 
   /// The list of roles mentioned in the message.
-  @override
   final List<String>? mentionedRoles;
 
   /// The list of user mentioned in the message.
-  @override
   final List<User> mentionedUsers;
 
   /// A map of reaction types and their corresponding reaction groups.
-  @override
   final Map<String, ReactionGroup>? reactionGroups;
 
   /// The latest reactions to the message created by any user.
-  @override
   final List<Reaction>? latestReactions;
 
   /// The reactions added to the message by the current user.
-  @override
   final List<Reaction>? ownReactions;
 
   /// The users who marked this message, by mark type.
   ///
   /// Only set on the current user's own messages, and only for types with at
   /// least one mark.
-  @override
   final Map<MessageMarkType, MarkGroup>? markGroups;
 
   /// The marks the current user put on this message.
   ///
   /// Only set on other users' messages.
-  @override
   final List<OwnMark>? ownMarks;
 
   /// The ID of the parent message, if the message is a thread reply.
-  @override
   final String? parentId;
 
   /// A quoted reply message.
-  @override
   final Message? quotedMessage;
 
-  @override
   final String? _quotedMessageId;
 
   /// The ID of the quoted message, if the message is a quoted reply.
   String? get quotedMessageId => _quotedMessageId ?? quotedMessage?.id;
 
   /// Reserved field indicating the number of replies for this message.
-  @override
   final int? replyCount;
 
   /// Reserved field indicating the thread participants for this message.
-  @override
   final List<User>? threadParticipants;
 
   /// Check if this message needs to show in the channel.
-  @override
   final bool? showInChannel;
 
   /// If true the message is silent.
-  @override
   final bool silent;
 
   /// If true the message is shadowed.
-  @override
   final bool shadowed;
 
   /// A used command name.
-  @override
   final String? command;
 
   /// Indicates when the message was created.
@@ -210,11 +185,9 @@ class Message with _$Message {
   DateTime get createdAt => remoteCreatedAt ?? localCreatedAt ?? DateTime.now();
 
   /// Indicates when the message was created locally.
-  @override
   final DateTime? localCreatedAt;
 
   /// Indicates when the message was created on the server.
-  @override
   final DateTime? remoteCreatedAt;
 
   /// Indicates when the message was updated last time.
@@ -224,11 +197,9 @@ class Message with _$Message {
   DateTime get updatedAt => remoteUpdatedAt ?? localUpdatedAt ?? createdAt;
 
   /// Indicates when the message was updated locally.
-  @override
   final DateTime? localUpdatedAt;
 
   /// Indicates when the message was updated on the server.
-  @override
   final DateTime? remoteUpdatedAt;
 
   /// Indicates when the message was deleted.
@@ -238,46 +209,36 @@ class Message with _$Message {
   DateTime? get deletedAt => remoteDeletedAt ?? localDeletedAt;
 
   /// Reserved field indicating when the message text was edited.
-  @override
   final DateTime? messageTextUpdatedAt;
 
   /// Indicates when the message was deleted locally.
-  @override
   final DateTime? localDeletedAt;
 
   /// Indicates when the message was deleted on the server.
-  @override
   final DateTime? remoteDeletedAt;
 
   /// User who sent the message.
-  @override
   final User? user;
 
   /// If true the message is pinned.
-  @override
   final bool pinned;
 
   /// Reserved field indicating when the message was pinned.
-  @override
   final DateTime? pinnedAt;
 
   /// Reserved field indicating when the message will expire.
   ///
   /// If `null` message has no expiry.
-  @override
   final DateTime? pinExpires;
 
   /// Reserved field indicating who pinned the message.
-  @override
   final User? pinnedBy;
 
   /// The poll associated with this message.
-  @override
   final Poll? poll;
 
   /// The ID of the [poll] associated with this message.
   String? get pollId => _pollId ?? poll?.id;
-  @override
   final String? _pollId;
 
   /// The list of user ids that should be able to see the message.
@@ -285,62 +246,49 @@ class Message with _$Message {
   /// If null or empty, the message is visible to all users.
   /// If populated, only users whose ids are included in this list can see
   /// the message.
-  @override
   final List<String>? restrictedVisibility;
 
   /// The moderation details for this message.
-  @override
   final Moderation? moderation;
 
   /// Optional draft message linked to this message.
   ///
   /// This is present when the message is a thread i.e. contains replies.
-  @override
   final Draft? draft;
 
   /// Optional reminder for this message.
   ///
   /// This is present when a user has set a reminder for this message.
-  @override
   final MessageReminder? reminder;
 
   /// The role of the user in the channel the message belongs to.
-  @override
   final String? channelRole;
 
   /// Optional shared location associated with this message.
   ///
   /// This is used to share a location in a message, allowing users to view the
   /// location on a map.
-  @override
   final Location? sharedLocation;
 
   /// Whether the message was deleted only for the current user.
-  @override
   final bool? deletedForMe;
 
   /// This message's custom data.
-  @override
   final Map<String, Object?> custom;
 
   /// The full id of this message's channel, such as `messaging:general`.
-  @override
   final String? cid;
 
   /// The text of this message rendered as HTML.
-  @override
   final String? html;
 
   /// The message markup language (MML) source of this message.
-  @override
   final String? mml;
 
   /// The number of replies to this message that were deleted.
-  @override
   final int? deletedReplyCount;
 
   /// A Map of translations.
-  @override
   final Map<String, String>? i18n;
 
   /// Creates a copy of [Message] with specified attributes overridden.

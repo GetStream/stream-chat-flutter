@@ -39,37 +39,32 @@ class PushPreferenceInput with _$PushPreferenceInput {
 
   /// The cid of the channel this change applies to, such as
   /// `messaging:general`, or null for a change to the user's own preferences.
-  @override
   final String? channelCid;
 
   /// Which chat messages send a push notification.
-  @override
   final ChatLevel? chatLevel;
 
   /// Granular per-category push preferences for chat messages.
   ///
   /// When both are given, these take precedence over [chatLevel].
-  @override
   final ChatPreferences? chatPreferences;
 
   /// The time until which push notifications are snoozed.
-  @override
+  ///
+  /// A local time is sent as the same instant in UTC.
   final DateTime? disabledUntil;
 
   /// Whether to end a snooze set through [disabledUntil].
-  @override
   final bool? removeDisable;
 
   /// Recurring quiet hours that replace the user's current schedule.
   ///
   /// Cannot be set together with [disabledUntil] on the same input, and is
   /// always null for a channel input.
-  @override
   final PushSchedule? schedule;
 
   /// Whether to clear the user's quiet-hours schedule.
   ///
   /// Always null for a channel input.
-  @override
   final bool? removeSchedule;
 }

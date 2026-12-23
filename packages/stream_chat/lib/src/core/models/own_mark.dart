@@ -14,10 +14,8 @@ final class OwnMark with _$OwnMark {
   });
 
   /// The type of the mark.
-  @override
   final MessageMarkType type;
 
   /// When the current user marked the message.
-  @override
   final DateTime createdAt;
 }

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'thread.dart';
@@ -9,30 +9,11 @@ part of 'thread.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$Thread {
-  int? get activeParticipantCount;
-  String get channelCid;
-  ChannelModel? get channel;
-  DateTime get createdAt;
-  DateTime get updatedAt;
-  DateTime? get deletedAt;
-  String get createdByUserId;
-  User? get createdBy;
-  String? get title;
-  String get parentMessageId;
-  Message? get parentMessage;
-  int get replyCount;
-  int get participantCount;
-  List<ThreadParticipant> get threadParticipants;
-  DateTime? get lastMessageAt;
-  List<Message> get latestReplies;
-  List<Read>? get read;
-  Draft? get draft;
-  Map<String, Object?> get custom;
-
   /// Create a copy of Thread
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -41,64 +22,75 @@ mixin _$Thread {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as Thread;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is Thread &&
-            (identical(other.activeParticipantCount, activeParticipantCount) ||
-                other.activeParticipantCount == activeParticipantCount) &&
-            (identical(other.channelCid, channelCid) || other.channelCid == channelCid) &&
-            (identical(other.channel, channel) || other.channel == channel) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt) &&
-            (identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt) &&
-            (identical(other.createdByUserId, createdByUserId) || other.createdByUserId == createdByUserId) &&
-            (identical(other.createdBy, createdBy) || other.createdBy == createdBy) &&
-            (identical(other.title, title) || other.title == title) &&
-            (identical(other.parentMessageId, parentMessageId) || other.parentMessageId == parentMessageId) &&
-            (identical(other.parentMessage, parentMessage) || other.parentMessage == parentMessage) &&
-            (identical(other.replyCount, replyCount) || other.replyCount == replyCount) &&
-            (identical(other.participantCount, participantCount) || other.participantCount == participantCount) &&
+            (identical(
+                  other.activeParticipantCount,
+                  _this.activeParticipantCount,
+                ) ||
+                other.activeParticipantCount == _this.activeParticipantCount) &&
+            (identical(other.channelCid, _this.channelCid) || other.channelCid == _this.channelCid) &&
+            (identical(other.channel, _this.channel) || other.channel == _this.channel) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt) &&
+            (identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt) &&
+            (identical(other.createdByUserId, _this.createdByUserId) ||
+                other.createdByUserId == _this.createdByUserId) &&
+            (identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy) &&
+            (identical(other.title, _this.title) || other.title == _this.title) &&
+            (identical(other.parentMessageId, _this.parentMessageId) ||
+                other.parentMessageId == _this.parentMessageId) &&
+            (identical(other.parentMessage, _this.parentMessage) || other.parentMessage == _this.parentMessage) &&
+            (identical(other.replyCount, _this.replyCount) || other.replyCount == _this.replyCount) &&
+            (identical(other.participantCount, _this.participantCount) ||
+                other.participantCount == _this.participantCount) &&
             const DeepCollectionEquality().equals(
               other.threadParticipants,
-              threadParticipants,
+              _this.threadParticipants,
             ) &&
-            (identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt) &&
+            (identical(other.lastMessageAt, _this.lastMessageAt) || other.lastMessageAt == _this.lastMessageAt) &&
             const DeepCollectionEquality().equals(
               other.latestReplies,
-              latestReplies,
+              _this.latestReplies,
             ) &&
-            const DeepCollectionEquality().equals(other.read, read) &&
-            (identical(other.draft, draft) || other.draft == draft) &&
-            const DeepCollectionEquality().equals(other.custom, custom));
+            const DeepCollectionEquality().equals(other.read, _this.read) &&
+            (identical(other.draft, _this.draft) || other.draft == _this.draft) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    activeParticipantCount,
-    channelCid,
-    channel,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    createdByUserId,
-    createdBy,
-    title,
-    parentMessageId,
-    parentMessage,
-    replyCount,
-    participantCount,
-    const DeepCollectionEquality().hash(threadParticipants),
-    lastMessageAt,
-    const DeepCollectionEquality().hash(latestReplies),
-    const DeepCollectionEquality().hash(read),
-    draft,
-    const DeepCollectionEquality().hash(custom),
-  ]);
+  int get hashCode {
+    final _this = this as Thread;
+    return Object.hashAll([
+      runtimeType,
+      _this.activeParticipantCount,
+      _this.channelCid,
+      _this.channel,
+      _this.createdAt,
+      _this.updatedAt,
+      _this.deletedAt,
+      _this.createdByUserId,
+      _this.createdBy,
+      _this.title,
+      _this.parentMessageId,
+      _this.parentMessage,
+      _this.replyCount,
+      _this.participantCount,
+      const DeepCollectionEquality().hash(_this.threadParticipants),
+      _this.lastMessageAt,
+      const DeepCollectionEquality().hash(_this.latestReplies),
+      const DeepCollectionEquality().hash(_this.read),
+      _this.draft,
+      const DeepCollectionEquality().hash(_this.custom),
+    ]);
+  }
 
   @override
   String toString() {
-    return 'Thread(activeParticipantCount: $activeParticipantCount, channelCid: $channelCid, channel: $channel, createdAt: $createdAt, updatedAt: $updatedAt, deletedAt: $deletedAt, createdByUserId: $createdByUserId, createdBy: $createdBy, title: $title, parentMessageId: $parentMessageId, parentMessage: $parentMessage, replyCount: $replyCount, participantCount: $participantCount, threadParticipants: $threadParticipants, lastMessageAt: $lastMessageAt, latestReplies: $latestReplies, read: $read, draft: $draft, custom: $custom)';
+    final _this = this as Thread;
+    return 'Thread(activeParticipantCount: ${_this.activeParticipantCount}, channelCid: ${_this.channelCid}, channel: ${_this.channel}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, deletedAt: ${_this.deletedAt}, createdByUserId: ${_this.createdByUserId}, createdBy: ${_this.createdBy}, title: ${_this.title}, parentMessageId: ${_this.parentMessageId}, parentMessage: ${_this.parentMessage}, replyCount: ${_this.replyCount}, participantCount: ${_this.participantCount}, threadParticipants: ${_this.threadParticipants}, lastMessageAt: ${_this.lastMessageAt}, latestReplies: ${_this.latestReplies}, read: ${_this.read}, draft: ${_this.draft}, custom: ${_this.custom})';
   }
 }
 
@@ -127,6 +119,9 @@ abstract mixin class $ThreadCopyWith<$Res> {
     Draft? draft,
     Map<String, Object?> custom,
   });
+
+  $ChannelModelCopyWith<$Res>? get channel;
+  $DraftCopyWith<$Res>? get draft;
 }
 
 /// @nodoc
@@ -241,5 +236,33 @@ class _$ThreadCopyWithImpl<$Res> implements $ThreadCopyWith<$Res> {
                   as Map<String, Object?>,
       ),
     );
+  }
+
+  /// Create a copy of Thread
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res>? get channel {
+    if (_self.channel == null) {
+      return null;
+    }
+
+    return $ChannelModelCopyWith<$Res>(_self.channel!, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
+  }
+
+  /// Create a copy of Thread
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DraftCopyWith<$Res>? get draft {
+    if (_self.draft == null) {
+      return null;
+    }
+
+    return $DraftCopyWith<$Res>(_self.draft!, (value) {
+      return _then(_self.copyWith(draft: value));
+    });
   }
 }

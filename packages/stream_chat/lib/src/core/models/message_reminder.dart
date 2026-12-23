@@ -31,41 +31,32 @@ class MessageReminder with _$MessageReminder {
        updatedAt = updatedAt ?? DateTime.now();
 
   /// The full id of the channel holding the message, in the form `type:id`.
-  @override
   final String channelCid;
 
   /// The channel holding the message.
-  @override
   final ChannelModel? channel;
 
   /// The id of the message the reminder is set on.
-  @override
   final String messageId;
 
   /// The message the reminder is set on.
-  @override
   final Message? message;
 
   /// The id of the user who set the reminder.
-  @override
   final String userId;
 
   /// The user who set the reminder.
-  @override
   final User? user;
 
   /// The time at which the user wants to be reminded about the message.
   ///
   /// If `null`, the reminder is a bookmark and no notification is sent.
-  @override
   final DateTime? remindAt;
 
   /// The date at which the reminder was created.
-  @override
   final DateTime createdAt;
 
   /// The date at which the reminder was last updated.
-  @override
   final DateTime updatedAt;
 
   /// A copy of this reminder updated with the fields [other] carries.

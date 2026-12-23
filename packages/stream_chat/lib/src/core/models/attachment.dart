@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import 'action.dart';
 import 'attachment_file.dart';
+import 'attachment_transcript.dart';
 import 'giphy_images.dart';
 import 'response/og_attachment_response.dart';
 
@@ -40,6 +41,7 @@ class Attachment with _$Attachment {
     this.actions = const [],
     this.originalWidth,
     this.originalHeight,
+    this.voiceTranscript,
     Map<String, Object?> custom = const {},
     this.file,
     this.uploadState = const UploadState.preparing(),
@@ -85,96 +87,77 @@ class Attachment with _$Attachment {
     return _type;
   }
 
-  @override
   final AttachmentType? _type;
 
   /// The type this attachment was created or received with.
   String? get rawType => _type;
 
   ///The link to which the attachment message points to.
-  @override
   final String? titleLink;
 
   /// The attachment title
-  @override
   final String? title;
 
   /// The URL to the attached file thumbnail. You can use this to represent the
   /// attached link.
-  @override
   final String? thumbUrl;
 
   /// The attachment text. It will be displayed in the channel next to the
   /// original message.
-  @override
   final String? text;
 
   /// Optional text that appears above the attachment block
-  @override
   final String? pretext;
 
   /// The original URL that was used to scrape this attachment.
-  @override
   final String? ogScrapeUrl;
 
   /// The URL to the attached image. This is present for URL pointing to an
   /// image article (eg. Unsplash)
-  @override
   final String? imageUrl;
-  @override
   final String? footerIcon;
-  @override
   final String? footer;
-  @override
   final dynamic fields;
-  @override
   final String? fallback;
-  @override
   final String? color;
 
   /// The name of the author.
-  @override
   final String? authorName;
-  @override
   final String? authorLink;
-  @override
   final String? authorIcon;
 
   /// The URL to the audio, video or image related to the URL.
-  @override
   final String? assetUrl;
 
   /// Actions from a command
-  @override
   final List<Action>? actions;
 
   /// The original width of the attached image.
-  @override
   final int? originalWidth;
 
   /// The original height of the attached image.
-  @override
   final int? originalHeight;
 
-  @override
+  /// The transcript of this voice recording.
+  ///
+  /// Null until a transcript arrives. On a message loaded in a channel's
+  /// state, `Channel.transcribeMessage` sets a pending one right away.
+  final AttachmentTranscript? voiceTranscript;
+
   final Uri? localUri;
 
   /// The file present inside this attachment.
-  @override
   final AttachmentFile? file;
 
   /// The current upload state of the attachment
-  @override
   final UploadState uploadState;
 
   /// This attachment's custom data.
-  @override
   final Map<String, Object?> custom;
 
   /// The attachment ID.
   ///
   /// This is created locally for uniquely identifying a attachment.
-  @override
   final String id;
 
   /// Shortcut for file size.
@@ -189,7 +172,6 @@ class Attachment with _$Attachment {
 
   /// The renditions of this Giphy attachment, or null for an attachment that
   /// is not one.
-  @override
   final GiphyImages? giphy;
 
   Attachment copyWith({
@@ -214,6 +196,7 @@ class Attachment with _$Attachment {
     List<Action>? actions,
     int? originalWidth,
     int? originalHeight,
+    AttachmentTranscript? voiceTranscript,
     AttachmentFile? file,
     UploadState? uploadState,
     Map<String, Object?>? custom,
@@ -240,6 +223,7 @@ class Attachment with _$Attachment {
     actions: actions ?? this.actions,
     originalWidth: originalWidth ?? this.originalWidth,
     originalHeight: originalHeight ?? this.originalHeight,
+    voiceTranscript: voiceTranscript ?? this.voiceTranscript,
     file: file ?? this.file,
     uploadState: uploadState ?? this.uploadState,
     custom: custom ?? this.custom,
@@ -269,6 +253,7 @@ class Attachment with _$Attachment {
       actions: other.actions,
       originalWidth: other.originalWidth,
       originalHeight: other.originalHeight,
+      voiceTranscript: other.voiceTranscript,
       file: other.file,
       uploadState: other.uploadState,
       custom: other.custom,
@@ -307,6 +292,7 @@ class Attachment with _$Attachment {
     actions,
     originalWidth,
     originalHeight,
+    voiceTranscript,
     file,
     uploadState,
     custom,

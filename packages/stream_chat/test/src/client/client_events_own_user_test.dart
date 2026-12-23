@@ -138,7 +138,7 @@ void main() {
         schedule: const PushSchedule(
           timezone: 'Europe/Sofia',
           quietHours: [
-            QuietHoursRule(start: '22:00', end: '08:00', days: [QuietHoursDay.monday, QuietHoursDay('sat')]),
+            QuietHoursRule(start: '22:00', end: '08:00', days: [QuietHoursDay.monday, QuietHoursDay.saturday]),
           ],
         ),
       ),

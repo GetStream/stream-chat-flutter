@@ -18,10 +18,8 @@ class GetRepliesResponse with _$GetRepliesResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The replies on this page, oldest first.
-  @override
   final List<Message> messages;
 }

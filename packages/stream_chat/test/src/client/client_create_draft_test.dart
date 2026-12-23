@@ -179,7 +179,7 @@ void main() {
   );
 
   test(
-    'StreamChatClient.createDraft sends every field of a received attachment, its Giphy renditions included',
+    'StreamChatClient.createDraft sends every field of a received attachment, its Giphy renditions and transcript included',
     () async {
       final request = api.CreateDraftRequest(
         message: api.MessageRequest(
@@ -204,6 +204,12 @@ void main() {
               assetUrl: 'https://example.com/asset.gif',
               originalWidth: 400,
               originalHeight: 300,
+              voiceTranscript: const api.AttachmentTranscriptResponse(
+                status: 'failed',
+                text: 'Meow',
+                languages: [api.TranscriptLanguageResponse(code: 'en')],
+                error: 'too_large',
+              ),
               fields: const [api.Field(short: true, title: 'Size', value: 'L')],
               actions: const [api.Action(name: 'answer', style: 'primary', text: 'Send', type: 'button', value: 'yes')],
               giphy: api.Images(
@@ -253,6 +259,12 @@ void main() {
               assetUrl: 'https://example.com/asset.gif',
               originalWidth: 400,
               originalHeight: 300,
+              voiceTranscript: const AttachmentTranscript(
+                status: .failed,
+                text: 'Meow',
+                languages: [TranscriptLanguage(code: 'en')],
+                error: .tooLarge,
+              ),
               fields: const [
                 {'short': true, 'title': 'Size', 'value': 'L'},
               ],

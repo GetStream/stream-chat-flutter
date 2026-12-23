@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'stream_poll_controller.dart';
@@ -9,6 +9,7 @@ part of 'stream_poll_controller.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
@@ -38,7 +39,7 @@ class $PollValidationErrorCopyWith<$Res> {
 /// @nodoc
 
 class _PollValidationErrorDuplicateOptions implements PollValidationError {
-  const _PollValidationErrorDuplicateOptions(final List<PollOption> options) : _options = options;
+  const _PollValidationErrorDuplicateOptions(List<PollOption> options) : _options = options;
 
   final List<PollOption> _options;
   List<PollOption> get options {
@@ -59,11 +60,16 @@ class _PollValidationErrorDuplicateOptions implements PollValidationError {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _PollValidationErrorDuplicateOptions &&
-            const DeepCollectionEquality().equals(other._options, _options));
+            const DeepCollectionEquality().equals(other.options, _options));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, const DeepCollectionEquality().hash(_options));
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_options),
+    );
+  }
 
   @override
   String toString() {
@@ -129,7 +135,9 @@ class _PollValidationErrorNameRange implements PollValidationError {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, name, range);
+  int get hashCode {
+    return Object.hash(runtimeType, name, range);
+  }
 
   @override
   String toString() {
@@ -177,7 +185,7 @@ class __$PollValidationErrorNameRangeCopyWithImpl<$Res> implements _$PollValidat
 
 class _PollValidationErrorOptionsRange implements PollValidationError {
   const _PollValidationErrorOptionsRange(
-    final List<PollOption> options, {
+    List<PollOption> options, {
     required this.range,
   }) : _options = options;
 
@@ -202,16 +210,18 @@ class _PollValidationErrorOptionsRange implements PollValidationError {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _PollValidationErrorOptionsRange &&
-            const DeepCollectionEquality().equals(other._options, _options) &&
+            const DeepCollectionEquality().equals(other.options, _options) &&
             (identical(other.range, range) || other.range == range));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(_options),
-    range,
-  );
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_options),
+      range,
+    );
+  }
 
   @override
   String toString() {
@@ -283,7 +293,9 @@ class _PollValidationErrorMaxVotesAllowed implements PollValidationError {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, maxVotesAllowed, range);
+  int get hashCode {
+    return Object.hash(runtimeType, maxVotesAllowed, range);
+  }
 
   @override
   String toString() {

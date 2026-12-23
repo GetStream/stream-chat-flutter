@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'message_state.dart';
@@ -9,6 +9,7 @@ part of 'message_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
@@ -87,7 +88,9 @@ class MessageOutgoing implements MessageState {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, state);
+  int get hashCode {
+    return Object.hash(runtimeType, state);
+  }
 
   @override
   String toString() {
@@ -162,7 +165,9 @@ class MessageCompleted implements MessageState {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, state);
+  int get hashCode {
+    return Object.hash(runtimeType, state);
+  }
 
   @override
   String toString() {
@@ -238,11 +243,13 @@ class MessageFailed implements MessageState {
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    state,
-    const DeepCollectionEquality().hash(reason),
-  );
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      state,
+      const DeepCollectionEquality().hash(reason),
+    );
+  }
 
   @override
   String toString() {
@@ -342,7 +349,9 @@ class Sending implements OutgoingState {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  int get hashCode {
+    return Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  }
 
   @override
   String toString() {
@@ -409,7 +418,9 @@ class Updating implements OutgoingState {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  int get hashCode {
+    return Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  }
 
   @override
   String toString() {
@@ -454,8 +465,8 @@ class _$UpdatingCopyWithImpl<$Res> implements $UpdatingCopyWith<$Res> {
 
 class PartialUpdating implements OutgoingState {
   const PartialUpdating({
-    final Map<String, Object?>? set,
-    final List<String>? unset,
+    Map<String, Object?>? set,
+    List<String>? unset,
     this.skipEnrichUrl = false,
   }) : _set = set,
        _unset = unset;
@@ -493,18 +504,20 @@ class PartialUpdating implements OutgoingState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PartialUpdating &&
-            const DeepCollectionEquality().equals(other._set, _set) &&
-            const DeepCollectionEquality().equals(other._unset, _unset) &&
+            const DeepCollectionEquality().equals(other.set, _set) &&
+            const DeepCollectionEquality().equals(other.unset, _unset) &&
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(_set),
-    const DeepCollectionEquality().hash(_unset),
-    skipEnrichUrl,
-  );
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_set),
+      const DeepCollectionEquality().hash(_unset),
+      skipEnrichUrl,
+    );
+  }
 
   @override
   String toString() {
@@ -583,7 +596,9 @@ class Deleting implements OutgoingState {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, scope);
+  int get hashCode {
+    return Object.hash(runtimeType, scope);
+  }
 
   @override
   String toString() {
@@ -740,7 +755,9 @@ class Deleted implements CompletedState {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, scope);
+  int get hashCode {
+    return Object.hash(runtimeType, scope);
+  }
 
   @override
   String toString() {
@@ -836,7 +853,9 @@ class SendingFailed implements FailedState {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  int get hashCode {
+    return Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  }
 
   @override
   String toString() {
@@ -907,7 +926,9 @@ class UpdatingFailed implements FailedState {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  int get hashCode {
+    return Object.hash(runtimeType, skipPush, skipEnrichUrl);
+  }
 
   @override
   String toString() {
@@ -955,8 +976,8 @@ class _$UpdatingFailedCopyWithImpl<$Res> implements $UpdatingFailedCopyWith<$Res
 
 class PartialUpdatingFailed implements FailedState {
   const PartialUpdatingFailed({
-    final Map<String, Object?>? set,
-    final List<String>? unset,
+    Map<String, Object?>? set,
+    List<String>? unset,
     this.skipEnrichUrl = false,
   }) : _set = set,
        _unset = unset;
@@ -997,18 +1018,20 @@ class PartialUpdatingFailed implements FailedState {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PartialUpdatingFailed &&
-            const DeepCollectionEquality().equals(other._set, _set) &&
-            const DeepCollectionEquality().equals(other._unset, _unset) &&
+            const DeepCollectionEquality().equals(other.set, _set) &&
+            const DeepCollectionEquality().equals(other.unset, _unset) &&
             (identical(other.skipEnrichUrl, skipEnrichUrl) || other.skipEnrichUrl == skipEnrichUrl));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(_set),
-    const DeepCollectionEquality().hash(_unset),
-    skipEnrichUrl,
-  );
+  int get hashCode {
+    return Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_set),
+      const DeepCollectionEquality().hash(_unset),
+      skipEnrichUrl,
+    );
+  }
 
   @override
   String toString() {
@@ -1088,7 +1111,9 @@ class DeletingFailed implements FailedState {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, scope);
+  int get hashCode {
+    return Object.hash(runtimeType, scope);
+  }
 
   @override
   String toString() {

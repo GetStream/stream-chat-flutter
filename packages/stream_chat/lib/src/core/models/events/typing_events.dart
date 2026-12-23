@@ -26,11 +26,9 @@ final class TypingStartEvent extends ChatEvent with HasCid, HasUser, _$TypingSta
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -38,7 +36,6 @@ final class TypingStartEvent extends ChatEvent with HasCid, HasUser, _$TypingSta
 
   /// The id of the thread's parent message, when the user is typing in a
   /// thread.
-  @override
   final String? parentId;
 
   @override
@@ -73,11 +70,9 @@ final class TypingStopEvent extends ChatEvent with HasCid, HasUser, _$TypingStop
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -85,7 +80,6 @@ final class TypingStopEvent extends ChatEvent with HasCid, HasUser, _$TypingStop
 
   /// The id of the thread's parent message, when the user is typing in a
   /// thread.
-  @override
   final String? parentId;
 
   @override

@@ -115,6 +115,82 @@ void main() {
     expect(attachmentFromData(const {'type': 'image'}).uploadState, const UploadState.success());
   });
 
+  test('AttachmentData.toData writes a transcript after the original size and before the file', () {
+    final attachment = Attachment(
+      id: 'voice',
+      type: AttachmentType.voiceRecording,
+      originalHeight: 200,
+      voiceTranscript: const AttachmentTranscript(
+        status: .failed,
+        text: 'Hi',
+        languages: [
+          TranscriptLanguage(code: 'en'),
+          TranscriptLanguage(code: 'de'),
+        ],
+        error: .tooLarge,
+      ),
+      file: AttachmentFile(size: 42, path: '/tmp/voice.m4a', name: 'voice.m4a'),
+      uploadState: const UploadState.success(),
+    );
+
+    expectStored(attachment.toData(), {
+      'type': 'voiceRecording',
+      'title': 'voice.m4a',
+      'actions': <Object?>[],
+      'original_height': 200,
+      'voice_transcript': {
+        'status': 'failed',
+        'text': 'Hi',
+        'languages': [
+          {'code': 'en'},
+          {'code': 'de'},
+        ],
+        'error': 'too_large',
+      },
+      'file': {'path': '/tmp/voice.m4a', 'name': 'voice.m4a', 'size': 42},
+      'upload_state': {'runtimeType': 'success'},
+      'id': 'voice',
+      'file_size': 42,
+      'mime_type': 'audio/mp4',
+    });
+  });
+
+  test('AttachmentTranscriptData.toData writes a pending transcript with empty languages and no text or error', () {
+    const transcript = AttachmentTranscript(status: .pending);
+
+    expectStored(transcript.toData(), {'status': 'pending', 'languages': <Object?>[]});
+  });
+
+  test('attachmentFromData reads back the transcript written by toData, out of the custom data', () {
+    final attachment = Attachment(
+      type: AttachmentType.voiceRecording,
+      voiceTranscript: const AttachmentTranscript(
+        status: .completed,
+        text: 'Hi',
+        languages: [TranscriptLanguage(code: 'en')],
+      ),
+    );
+
+    final stored = attachmentFromData(attachment.toData());
+
+    expect(stored.voiceTranscript, attachment.voiceTranscript);
+    expect(stored.custom, isEmpty);
+  });
+
+  test('attachmentTranscriptFromData reads a transcript with no status as completed', () {
+    expect(attachmentTranscriptFromData(const {'text': 'Hi'}).status, TranscriptStatus.completed);
+  });
+
+  test('attachmentTranscriptFromData reads a transcript with no status but an error as failed', () {
+    expect(attachmentTranscriptFromData(const {'error': 'too_large'}).status, TranscriptStatus.failed);
+  });
+
+  test('attachmentTranscriptFromData keeps an error it does not know', () {
+    final transcript = attachmentTranscriptFromData(const {'status': 'failed', 'error': 'quota_exceeded'});
+
+    expect(transcript.error, 'quota_exceeded');
+  });
+
   test('GiphyImagesData.toData writes each rendition under its Giphy name, in the stored order', () {
     final data = _giphy().toData();
 

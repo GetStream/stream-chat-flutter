@@ -22,27 +22,21 @@ class Read with _$Read {
   }) : unreadMessages = unreadMessages ?? 0;
 
   /// Date of the read event
-  @override
   final DateTime lastRead;
 
   /// User who sent the event
-  @override
   final User user;
 
   /// Number of unread messages
-  @override
   final int unreadMessages;
 
   /// The id of the last read message
-  @override
   final String? lastReadMessageId;
 
   /// Date of the last delivered message
-  @override
   final DateTime? lastDeliveredAt;
 
   /// The id of the last delivered message
-  @override
   final String? lastDeliveredMessageId;
 
   /// Creates a new [Read] which is the merge of this and [other].

@@ -24,30 +24,23 @@ class GiphyImages with _$GiphyImages {
   });
 
   /// The image at its original size, the largest of the renditions.
-  @override
   final GiphyImageData original;
 
   /// The image at a fixed height.
-  @override
   final GiphyImageData fixedHeight;
 
   /// The first frame of [fixedHeight].
-  @override
   final GiphyImageData fixedHeightStill;
 
   /// [fixedHeight] at a lower frame rate.
-  @override
   final GiphyImageData fixedHeightDownsampled;
 
   /// The image at a fixed width.
-  @override
   final GiphyImageData fixedWidth;
 
   /// The first frame of [fixedWidth].
-  @override
   final GiphyImageData fixedWidthStill;
 
   /// [fixedWidth] at a lower frame rate.
-  @override
   final GiphyImageData fixedWidthDownsampled;
 }

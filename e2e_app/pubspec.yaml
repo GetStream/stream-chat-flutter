@@ -21,16 +21,17 @@ version: 1.0.0
 #   2. Add it to the melos.yaml file for future updates.
 
 environment:
-  sdk: ^3.12.0
-  flutter: ">=3.44.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  flutter_slidable: ^3.1.1
-  stream_chat_flutter: ^10.7.0
-  stream_chat_localizations: ^10.7.0
-  stream_chat_persistence: ^10.7.0
+  flutter_slidable: ^5.2.0
+  material_ui: ^1.0.0
+  stream_chat_flutter: ^10.8.0
+  stream_chat_localizations: ^10.8.0
+  stream_chat_persistence: ^10.8.0
 
 dev_dependencies:
   flutter_test:
@@ -50,4 +51,4 @@ dependency_overrides:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
       path: packages/stream_core
-      ref: a2307aca138ee4cc6753e3ead17cf42271058396
+      ref: 70c637ca2c893c2f580c108503d9ab294fa4da14

@@ -18,13 +18,11 @@ class SendScheduledMessageNowResponse with _$SendScheduledMessageNowResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The scheduled message being sent.
   ///
   /// It can still be waiting to go out; an [EventType.scheduledMessageSent]
   /// event follows once it has been sent.
-  @override
   final ScheduledMessage scheduledMessage;
 }
