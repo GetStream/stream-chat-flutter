@@ -878,6 +878,18 @@ class Channel {
     Message message, {
     bool skipPush = false,
     bool skipEnrichUrl = false,
+  }) {
+    // An earlier operation that failed must not undo this update when retried.
+    state?.cancelRetry(message);
+
+    return _updateMessage(message, skipPush: skipPush, skipEnrichUrl: skipEnrichUrl);
+  }
+
+  // Updates the [message], keeping its queued retry, as this call can be it.
+  Future<UpdateMessageResponse> _updateMessage(
+    Message message, {
+    required bool skipPush,
+    required bool skipEnrichUrl,
   }) async {
     _checkInitialized();
 
@@ -885,9 +897,6 @@ class Channel {
 
     // Stops the attachment upload of an earlier call for the message.
     _attachmentUploads.remove(message.id)?.cancel(reason: _messageCancelled);
-
-    // An earlier edit that failed must not replace this one when retried.
-    state?.cancelRetry(message, onlyEarlierEdit: true);
 
     // ignore: parameter_assignments
     message = message.copyWith(
@@ -1034,6 +1043,9 @@ class Channel {
   Future<EmptyResponse> deleteMessage(Message message, {bool hard = false}) {
     final deletionScope = MessageDeleteScope.deleteForAll(hard: hard);
 
+    // A retry would bring the message back.
+    state?.cancelRetry(message);
+
     return _deleteMessage(message, scope: deletionScope);
   }
 
@@ -1043,6 +1055,9 @@ class Channel {
   /// they can still see the message.
   Future<EmptyResponse> deleteMessageForMe(Message message) {
     const deletionScope = MessageDeleteScope.deleteForMe();
+
+    // A retry would bring the message back.
+    state?.cancelRetry(message);
 
     return _deleteMessage(message, scope: deletionScope);
   }
@@ -1072,10 +1087,6 @@ class Channel {
       // Returning empty response to mark the api call as success.
       return EmptyResponse();
     }
-
-    // A failed update must not be sent after the delete. A failed delete stays
-    // queued, as this call can be its retry.
-    if (!message.state.isDeletingFailed) state?.cancelRetry(message);
 
     // ignore: parameter_assignments
     message = message.copyWith(
@@ -1135,7 +1146,6 @@ class Channel {
       state: MessageState.hardDeleted,
     );
 
-    state?.cancelRetry(message);
     state?.deleteMessage(deletedMessage, hardDelete: true);
 
     // Stopping the attachment uploads still running for the message, and the
@@ -1199,7 +1209,7 @@ class Channel {
           skipPush: skipPush,
           skipEnrichUrl: skipEnrichUrl,
         ),
-        updatingFailed: (skipPush, skipEnrichUrl) => updateMessage(
+        updatingFailed: (skipPush, skipEnrichUrl) => _updateMessage(
           message,
           skipPush: skipPush,
           skipEnrichUrl: skipEnrichUrl,
@@ -1212,10 +1222,7 @@ class Channel {
             skipEnrichUrl: skipEnrichUrl,
           );
         },
-        deletingFailed: (scope) => switch (scope) {
-          DeleteForMe() => deleteMessageForMe(message),
-          DeleteForAll(hard: final hard) => deleteMessage(message, hard: hard),
-        },
+        deletingFailed: (scope) => _deleteMessage(message, scope: scope),
       ),
       orElse: () {
         // Check if the message is bounced with error.

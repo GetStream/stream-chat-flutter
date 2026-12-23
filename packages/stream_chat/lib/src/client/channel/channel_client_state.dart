@@ -137,16 +137,8 @@ class ChannelClientState {
   void scheduleRetry(Message message) => _retryQueue.add([message]);
 
   /// Drops the retry queued for [message], if any.
-  ///
-  /// If [onlyEarlierEdit] is true, only the retry of an earlier edit is
-  /// dropped.
   @internal
-  void cancelRetry(
-    Message message, {
-    bool onlyEarlierEdit = false,
-  }) {
-    return _retryQueue.remove(message, onlyEarlierEdit: onlyEarlierEdit);
-  }
+  void cancelRetry(Message message) => _retryQueue.remove(message);
 
   /// Retry failed message.
   Future<void> retryFailedMessages() async {

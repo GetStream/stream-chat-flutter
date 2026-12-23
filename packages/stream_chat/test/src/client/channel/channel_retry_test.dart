@@ -188,6 +188,30 @@ void main() {
     expect(shown, isEmpty);
   });
 
+  test('a failed soft delete is not retried after a hard delete', () async {
+    final client = _DeliveringClient();
+    final shouldRetry = Completer<bool>();
+    final channel = _channel(client, shouldRetry: () => shouldRetry.future);
+    var softDeletes = 0;
+    when(() => client.deleteMessage(any())).thenAnswer((_) async {
+      softDeletes += 1;
+      throw _networkError;
+    });
+    _onHardDelete(client, failures: 0);
+    final message = _sentMessage();
+    channel.state!.updateMessage(message);
+    await expectLater(channel.deleteMessage(message), throwsA(_networkError));
+    await pumpEventQueue();
+    final softDeletesBeforeHardDelete = softDeletes;
+
+    await channel.deleteMessage(channel.state!.messages.single, hard: true);
+    shouldRetry.complete(true);
+    await pumpEventQueue();
+
+    expect(softDeletes, softDeletesBeforeHardDelete);
+    expect(channel.state!.messages, isEmpty);
+  });
+
   test('a hard delete that keeps failing is retried up to the limit', () async {
     final client = _DeliveringClient();
     final channel = _channel(client);
@@ -261,28 +285,6 @@ void main() {
     // The edit itself, then its retries.
     expect(edits, hasLength(1 + client.retryPolicy.maxRetryAttempts));
   });
-
-  test('a failed partial update is still retried after an edit', () async {
-    final client = _DeliveringClient();
-    final shouldRetry = Completer<bool>();
-    final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    _onEdit(client, failures: 0);
-    // The partial update and its first retry.
-    final partialUpdates = _onPartialUpdate(client, failures: 2);
-    final message = _sentMessage();
-    channel.state!.updateMessage(message);
-    await expectLater(
-      channel.partialUpdateMessage(message, set: {'pinned': true}),
-      throwsA(_networkError),
-    );
-    await pumpEventQueue();
-
-    await channel.updateMessage(message.copyWith(text: 'Edited'));
-    shouldRetry.complete(true);
-    await pumpEventQueue();
-
-    expect(partialUpdates, hasLength(3));
-  });
 }
 
 // A failure that can be retried.
@@ -345,28 +347,6 @@ List<String?> _onEdit(
     requests.add(message.text);
     if (requests.length <= failures) throw _networkError;
     return UpdateMessageResponse()..message = message;
-  });
-  return requests;
-}
-
-// Fails the first [failures] partial update requests, then lets them succeed.
-// Returns the message ids of the requests as they are made.
-List<String> _onPartialUpdate(
-  StreamChatClient client, {
-  required int failures,
-}) {
-  final requests = <String>[];
-  when(
-    () => client.partialUpdateMessage(
-      any(),
-      set: any(named: 'set'),
-      unset: any(named: 'unset'),
-      skipEnrichUrl: any(named: 'skipEnrichUrl'),
-    ),
-  ).thenAnswer((invocation) async {
-    requests.add(invocation.positionalArguments.first as String);
-    if (requests.length <= failures) throw _networkError;
-    return UpdateMessageResponse()..message = _sentMessage();
   });
   return requests;
 }
