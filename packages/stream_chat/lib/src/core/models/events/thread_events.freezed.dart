@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'thread_events.dart';
@@ -9,18 +9,11 @@ part of 'thread_events.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ThreadUpdatedEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  Thread? get thread;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of ThreadUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,33 +25,38 @@ mixin _$ThreadUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ThreadUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ThreadUpdatedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.thread, thread) || other.thread == thread) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.thread, _this.thread) || other.thread == _this.thread) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    thread,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as ThreadUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.thread,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'ThreadUpdatedEvent(cid: $cid, channelId: $channelId, channelType: $channelType, thread: $thread, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as ThreadUpdatedEvent;
+    return 'ThreadUpdatedEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, thread: ${_this.thread}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -78,6 +76,8 @@ abstract mixin class $ThreadUpdatedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $ThreadCopyWith<$Res>? get thread;
 }
 
 /// @nodoc
@@ -132,5 +132,19 @@ class _$ThreadUpdatedEventCopyWithImpl<$Res> implements $ThreadUpdatedEventCopyW
                   as bool,
       ),
     );
+  }
+
+  /// Create a copy of ThreadUpdatedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ThreadCopyWith<$Res>? get thread {
+    if (_self.thread == null) {
+      return null;
+    }
+
+    return $ThreadCopyWith<$Res>(_self.thread!, (value) {
+      return _then(_self.copyWith(thread: value));
+    });
   }
 }

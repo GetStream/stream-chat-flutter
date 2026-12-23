@@ -29,11 +29,9 @@ final class MemberAddedEvent extends ChatEvent with HasCid, HasUser, HasChannel,
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -46,7 +44,6 @@ final class MemberAddedEvent extends ChatEvent with HasCid, HasUser, HasChannel,
   final ChannelModel channel;
 
   /// The channel membership the event concerns.
-  @override
   final Member member;
 
   @override
@@ -88,11 +85,9 @@ final class MemberRemovedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -105,7 +100,6 @@ final class MemberRemovedEvent extends ChatEvent
   final ChannelModel channel;
 
   /// The channel membership the event concerns.
-  @override
   final Member member;
 
   @override
@@ -147,11 +141,9 @@ final class MemberUpdatedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -164,7 +156,6 @@ final class MemberUpdatedEvent extends ChatEvent
   final ChannelModel channel;
 
   /// The channel membership the event concerns.
-  @override
   final Member member;
 
   @override

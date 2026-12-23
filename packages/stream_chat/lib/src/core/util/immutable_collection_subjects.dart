@@ -3,6 +3,7 @@ import 'dart:collection';
 
 import 'package:meta/meta.dart';
 import 'package:rxdart/rxdart.dart';
+
 import 'extension.dart';
 
 /// A map that throws `UnsupportedError` on any mutating operation.

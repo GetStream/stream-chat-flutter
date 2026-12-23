@@ -15,10 +15,8 @@ class SearchMessageResult with _$SearchMessageResult {
   });
 
   /// The matching message.
-  @override
   final Message message;
 
   /// The channel the message belongs to, or null when it is not known.
-  @override
   final ChannelModel? channel;
 }

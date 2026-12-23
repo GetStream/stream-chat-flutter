@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'banned_user.dart';
@@ -9,18 +9,11 @@ part of 'banned_user.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$BannedUser {
-  User get user;
-  User? get bannedBy;
-  ChannelModel? get channel;
-  DateTime get createdAt;
-  DateTime? get expires;
-  bool get shadow;
-  String? get reason;
-
   /// Create a copy of BannedUser
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,33 +22,38 @@ mixin _$BannedUser {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as BannedUser;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is BannedUser &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.bannedBy, bannedBy) || other.bannedBy == bannedBy) &&
-            (identical(other.channel, channel) || other.channel == channel) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.expires, expires) || other.expires == expires) &&
-            (identical(other.shadow, shadow) || other.shadow == shadow) &&
-            (identical(other.reason, reason) || other.reason == reason));
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.bannedBy, _this.bannedBy) || other.bannedBy == _this.bannedBy) &&
+            (identical(other.channel, _this.channel) || other.channel == _this.channel) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.expires, _this.expires) || other.expires == _this.expires) &&
+            (identical(other.shadow, _this.shadow) || other.shadow == _this.shadow) &&
+            (identical(other.reason, _this.reason) || other.reason == _this.reason));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    user,
-    bannedBy,
-    channel,
-    createdAt,
-    expires,
-    shadow,
-    reason,
-  );
+  int get hashCode {
+    final _this = this as BannedUser;
+    return Object.hash(
+      runtimeType,
+      _this.user,
+      _this.bannedBy,
+      _this.channel,
+      _this.createdAt,
+      _this.expires,
+      _this.shadow,
+      _this.reason,
+    );
+  }
 
   @override
   String toString() {
-    return 'BannedUser(user: $user, bannedBy: $bannedBy, channel: $channel, createdAt: $createdAt, expires: $expires, shadow: $shadow, reason: $reason)';
+    final _this = this as BannedUser;
+    return 'BannedUser(user: ${_this.user}, bannedBy: ${_this.bannedBy}, channel: ${_this.channel}, createdAt: ${_this.createdAt}, expires: ${_this.expires}, shadow: ${_this.shadow}, reason: ${_this.reason})';
   }
 }
 
@@ -75,6 +73,8 @@ abstract mixin class $BannedUserCopyWith<$Res> {
     bool shadow,
     String? reason,
   });
+
+  $ChannelModelCopyWith<$Res>? get channel;
 }
 
 /// @nodoc
@@ -129,5 +129,19 @@ class _$BannedUserCopyWithImpl<$Res> implements $BannedUserCopyWith<$Res> {
                   as String?,
       ),
     );
+  }
+
+  /// Create a copy of BannedUser
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res>? get channel {
+    if (_self.channel == null) {
+      return null;
+    }
+
+    return $ChannelModelCopyWith<$Res>(_self.channel!, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
   }
 }

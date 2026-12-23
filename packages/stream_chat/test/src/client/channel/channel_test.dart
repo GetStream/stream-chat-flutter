@@ -225,6 +225,17 @@ void main() {
       expect(res.exceptionOrNull(), isA<TypeError>());
       await initializedFailure;
     });
+
+    test('requests a transcript before the channel is initialized', () async {
+      final message = Message(id: 'voice-note');
+      when(
+        () => client.transcribeMessage(message.id),
+      ).thenAnswer((_) async => _transcribeResult(message));
+
+      await channel.transcribeMessage(message);
+
+      verify(() => client.transcribeMessage(message.id)).called(1);
+    });
   });
 
   group('Initialized Channel with Persistence', () {
@@ -1107,7 +1118,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => sendImageResult);
 
@@ -1118,7 +1129,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => sendFileResult);
 
@@ -1238,7 +1249,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).called(2);
 
@@ -1249,7 +1260,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).called(1);
 
@@ -1277,7 +1288,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => const Result.success(UploadedFile(fileUrl: 'image-url')));
         when(() => client.sendMessage(any(), channelId, channelType)).thenAnswer(
@@ -1310,7 +1321,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer(
           (_) async => const Result.success(UploadedFile(fileUrl: 'clip-url', thumbUrl: 'thumb-url')),
@@ -1350,7 +1361,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => const Result.failure(StreamClientException(message: 'boom')));
 
@@ -1391,7 +1402,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) => upload.future);
         addTearDown(
@@ -1431,7 +1442,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) => upload.future);
         addTearDown(
@@ -1468,7 +1479,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           ).thenAnswer(
             (_) async => const Result.failure(StreamNetworkException(message: 'Request cancelled', isCancelled: true)),
@@ -1484,7 +1495,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           );
 
@@ -1516,7 +1527,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           ).thenAnswer(
             (_) async => const Result.failure(StreamNetworkException(message: 'Request cancelled', isCancelled: true)),
@@ -1552,7 +1563,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           );
 
@@ -1593,7 +1604,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           ).thenAnswer(
             (_) async => const Result.failure(StreamNetworkException(message: 'Request cancelled', isCancelled: true)),
@@ -1629,7 +1640,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           );
 
@@ -1665,7 +1676,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           ).thenAnswer(
             (_) async => const Result.failure(StreamNetworkException(message: 'Request cancelled', isCancelled: true)),
@@ -1701,7 +1712,7 @@ void main() {
               channelType,
               onSendProgress: any(named: 'onSendProgress'),
               cancelToken: any(named: 'cancelToken'),
-              extraData: any(named: 'extraData'),
+              custom: any(named: 'custom'),
             ),
           );
 
@@ -2094,7 +2105,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => sendImageResult);
 
@@ -2105,7 +2116,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) async => sendFileResult);
 
@@ -2223,7 +2234,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).called(2);
 
@@ -2234,7 +2245,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).called(1);
 
@@ -2545,7 +2556,7 @@ void main() {
             channelType,
             onSendProgress: any(named: 'onSendProgress'),
             cancelToken: any(named: 'cancelToken'),
-            extraData: any(named: 'extraData'),
+            custom: any(named: 'custom'),
           ),
         ).thenAnswer((_) => upload.future);
         addTearDown(
@@ -2613,6 +2624,38 @@ void main() {
         final stored = channel.state!.messages.single;
         expect(stored.id, equals(messageId));
         expect(stored.text, equals('new'));
+      });
+    });
+
+    group('`ChannelClientState.replaceMessage`', () {
+      test('does not add an unknown message', () async {
+        final message = Message(
+          id: 'unknown-message',
+          user: client.state.currentUser,
+          text: 'hello',
+          createdAt: DateTime.utc(2026),
+        );
+
+        channel.state!.replaceMessage(message);
+
+        expect(channel.state!.messages, isEmpty);
+      });
+
+      test('replaces a message already in the window', () async {
+        const messageId = 'known-message';
+        final seeded = Message(
+          id: messageId,
+          user: client.state.currentUser,
+          text: 'old',
+          createdAt: DateTime.utc(2026),
+        );
+        channel.state!.updateChannelState(
+          channel.state!.channelState.copyWith(messages: [seeded]),
+        );
+
+        channel.state!.replaceMessage(seeded.copyWith(text: 'new'));
+
+        expect(channel.state!.messages.single.text, 'new');
       });
     });
 
@@ -4969,6 +5012,192 @@ void main() {
       expect(res.exceptionOrNull(), error);
       final stateMessage = channel.state!.messages.firstWhere((it) => it.id == messageId);
       expect(stateMessage.i18n, isNull);
+    });
+
+    group('`.transcribeMessage`', () {
+      const pending = AttachmentTranscript(status: .pending);
+      const transcribed = AttachmentTranscript(
+        status: .completed,
+        text: 'Hi',
+      );
+
+      final message = Message(
+        id: 'test-message-id',
+        attachments: [
+          Attachment(id: 'untranscribed', type: AttachmentType.voiceRecording),
+          Attachment(
+            id: 'transcribed',
+            type: AttachmentType.voiceRecording,
+            voiceTranscript: transcribed,
+          ),
+          Attachment(id: 'image', type: AttachmentType.image),
+        ],
+      );
+
+      Message? storedMessage(String id) {
+        final threadMessages = channel.state!.threads.values.expand((it) => it);
+        return channel.state!.messages.followedBy(threadMessages).where((it) => it.id == id).firstOrNull;
+      }
+
+      List<AttachmentTranscript?> transcriptsInState(String id) {
+        return [...?storedMessage(id)?.attachments.map((it) => it.voiceTranscript)];
+      }
+
+      // The message as the request returns it, with its recording without a
+      // transcript now being transcribed.
+      final requested = message.copyWith(
+        attachments: [
+          message.attachments[0].copyWith(voiceTranscript: pending),
+          message.attachments[1],
+          message.attachments[2],
+        ],
+      );
+
+      test('marks the recordings without a transcript as pending', () async {
+        channel.state!.updateMessage(message);
+        final request = Completer<Result<TranscribeMessageResponse>>();
+        when(() => client.transcribeMessage(message.id)).thenAnswer(
+          (_) => request.future,
+        );
+
+        final response = channel.transcribeMessage(message);
+
+        expect(transcriptsInState(message.id), [pending, transcribed, null]);
+
+        request.complete(_transcribeResult(requested));
+        await response;
+
+        expect(transcriptsInState(message.id), [pending, transcribed, null]);
+        verify(() => client.transcribeMessage(message.id)).called(1);
+      });
+
+      test('clears the pending transcripts if the request fails', () async {
+        channel.state!.updateMessage(message);
+        when(() => client.transcribeMessage(message.id)).thenAnswer(
+          (_) async => Result.failure(apiException()),
+        );
+
+        final result = await channel.transcribeMessage(message);
+
+        expect(result.exceptionOrNull(), isA<StreamApiException>());
+
+        expect(transcriptsInState(message.id), [null, transcribed, null]);
+      });
+
+      test('marks the recordings of a loaded thread reply as pending', () async {
+        final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
+        channel.state!.updateMessage(reply);
+        final request = Completer<Result<TranscribeMessageResponse>>();
+        when(() => client.transcribeMessage(reply.id)).thenAnswer(
+          (_) => request.future,
+        );
+
+        final response = channel.transcribeMessage(reply);
+
+        expect(transcriptsInState(reply.id), [pending, transcribed, null]);
+
+        request.complete(
+          _transcribeResult(
+            requested.copyWith(id: 'reply-id', parentId: 'parent-id'),
+          ),
+        );
+        await response;
+      });
+
+      test('clears the pending transcripts of a thread reply if the request fails', () async {
+        final reply = message.copyWith(id: 'reply-id', parentId: 'parent-id');
+        channel.state!.updateMessage(reply);
+        when(() => client.transcribeMessage(reply.id)).thenAnswer(
+          (_) async => Result.failure(apiException()),
+        );
+
+        final result = await channel.transcribeMessage(reply);
+
+        expect(result.exceptionOrNull(), isA<StreamApiException>());
+
+        expect(transcriptsInState(reply.id), [null, transcribed, null]);
+      });
+
+      test('does not add a message that is not loaded', () async {
+        when(() => client.transcribeMessage(message.id)).thenAnswer(
+          (_) async => _transcribeResult(requested),
+        );
+
+        await channel.transcribeMessage(message);
+
+        expect(storedMessage(message.id), isNull);
+        verify(() => client.transcribeMessage(message.id)).called(1);
+      });
+
+      test('does not add a message that is not loaded if the request fails', () async {
+        when(() => client.transcribeMessage(message.id)).thenAnswer(
+          (_) async => Result.failure(apiException()),
+        );
+
+        final result = await channel.transcribeMessage(message);
+
+        expect(result.exceptionOrNull(), isA<StreamApiException>());
+
+        expect(storedMessage(message.id), isNull);
+      });
+
+      test('leaves the state alone when every recording has a transcript', () async {
+        final done = message.copyWith(attachments: [message.attachments[1]]);
+        channel.state!.updateMessage(done);
+        when(() => client.transcribeMessage(done.id)).thenAnswer(
+          (_) async => _transcribeResult(done),
+        );
+
+        await channel.transcribeMessage(done);
+
+        expect(transcriptsInState(done.id), [transcribed]);
+        verify(() => client.transcribeMessage(done.id)).called(1);
+      });
+
+      test('applies a transcript the request returns that this device missed', () async {
+        final missed = message.copyWith(
+          attachments: [message.attachments.first],
+        );
+        channel.state!.updateMessage(missed);
+        final returned = missed.copyWith(
+          attachments: [
+            missed.attachments.first.copyWith(voiceTranscript: transcribed),
+          ],
+        );
+        when(() => client.transcribeMessage(missed.id)).thenAnswer(
+          (_) async => _transcribeResult(returned),
+        );
+
+        await channel.transcribeMessage(missed);
+
+        expect(transcriptsInState(missed.id), [transcribed]);
+      });
+
+      test('keeps a transcript that arrived before the request returned it pending', () async {
+        final queued = message.copyWith(
+          attachments: [message.attachments.first],
+        );
+        channel.state!.updateMessage(queued);
+        final finished = queued.copyWith(
+          attachments: [
+            queued.attachments.first.copyWith(voiceTranscript: transcribed),
+          ],
+        );
+        final returned = queued.copyWith(
+          attachments: [
+            queued.attachments.first.copyWith(voiceTranscript: pending),
+          ],
+        );
+        when(() => client.transcribeMessage(queued.id)).thenAnswer((_) async {
+          // The transcript arrives with message.updated before the response.
+          channel.state!.updateMessage(finished);
+          return _transcribeResult(returned);
+        });
+
+        await channel.transcribeMessage(queued);
+
+        expect(transcriptsInState(queued.id), [transcribed]);
+      });
     });
 
     group('`.query`', () {
@@ -7581,4 +7810,10 @@ void main() {
       });
     });
   });
+}
+
+Result<TranscribeMessageResponse> _transcribeResult(Message message) {
+  return Result.success(
+    TranscribeMessageResponse(duration: '0.01ms', message: message),
+  );
 }

@@ -1,5 +1,6 @@
 // coverage:ignore-file
 import 'package:drift/drift.dart';
+
 import '../converter/map_converter.dart';
 import 'entity.dart';
 

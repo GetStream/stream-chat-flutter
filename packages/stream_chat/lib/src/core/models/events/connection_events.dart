@@ -23,7 +23,6 @@ final class HealthCheckEvent extends ChatEvent with HasOwnUser, _$HealthCheckEve
   String get type => EventType.healthCheck;
 
   /// The id the connection is identified by while it stays open.
-  @override
   final String connectionId;
 
   @override
@@ -54,7 +53,6 @@ final class ConnectionErrorEvent extends ChatEvent with _$ConnectionErrorEvent {
   String get type => EventType.connectionError;
 
   /// Why the connection was refused or closed.
-  @override
   final StreamApiError error;
 
   @override
@@ -82,7 +80,6 @@ final class ConnectionChangedEvent extends ChatEvent with _$ConnectionChangedEve
   String get type => EventType.connectionChanged;
 
   /// Whether the connection is open.
-  @override
   final bool online;
 
   @override

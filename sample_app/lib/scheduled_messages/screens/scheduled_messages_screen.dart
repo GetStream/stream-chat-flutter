@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 import '../scheduled_messages_strings.dart';
@@ -157,6 +157,7 @@ Future<void> _onScheduledMessageAction(
     SendScheduledMessageNow() => _sendNow(context, action.scheduledMessage),
     CopyScheduledMessageText() => _copyText(context, action.scheduledMessage),
     DeleteScheduledMessage() => _maybeDelete(context, action.scheduledMessage),
+    _ => null,
   };
 }
 

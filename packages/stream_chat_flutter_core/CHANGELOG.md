@@ -2,6 +2,7 @@
 
 🛑️ Breaking
 
+- Built on [`material_ui`](https://pub.dev/packages/material_ui) instead of Flutter's own `material.dart`. Apps should import `package:material_ui/material_ui.dart` and use its `MaterialApp`.
 - `StreamChatCoreState.currentUser` is typed `OwnUser?`, and `currentUserStream` `Stream<OwnUser?>`.
 - `PagedValue.error` and every `errorBuilder` now carry a `StreamChatException` instead of a `StreamChatError`, following the low-level client's error layer. A generic throwable is reported as a `StreamClientException` naming the load that failed, with the original kept as its `cause` rather than stringified into the message.
 - Each list controller's `filter` is typed for the query it runs — `StreamChannelListController` a `ChannelFilter?`, `StreamUserListController` a `UserFilter?`, and so on — so a field from another model does not compile.
@@ -18,6 +19,11 @@
 - `StreamChannelListController.getChannel` returns a `Result<Channel>` and `leaveChannel` a `Result<UpdateChannelResponse>` instead of throwing.
 - `EventHandler`, `StreamChatCore.onBackgroundEventReceived` and the `eventListener` of `StreamChannelListController`, `StreamDraftListController`, `StreamMessageReminderListController`, `StreamPollVoteListController` and `StreamThreadListController` take a `ChatEvent` instead of an `Event`.
 - The methods of `StreamChannelListEventHandler`, `StreamDraftListEventHandler`, `StreamMessageReminderListEventHandler`, `StreamPollVoteEventHandler` and `StreamThreadListEventHandler` take the type of the event they handle, such as `onMessageNew(MessageNewEvent, …)` or `onPollVoteCasted(HasPollVote, …)`, instead of an `Event`.
+- `StreamThreadListController` lists the reworked `Thread` from `stream_chat`: its custom data is `custom` instead of `extraData`, and it no longer converts to or from JSON.
+
+🔄 Changed
+
+- Raised minimum Flutter to `>=3.47.0` and Dart SDK to `^3.13.0`.
 
 🐞 Fixed
 
@@ -27,7 +33,7 @@
 - `StreamThreadListController` no longer reorders a thread when a reply it does not hold is deleted.
 - `StreamThreadListController` now marks a thread unread when it receives a mark-unread event for that thread.
 
-## Upcoming
+## 10.8.0
 
 ✅ Added
 

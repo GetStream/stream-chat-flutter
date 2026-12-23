@@ -219,12 +219,11 @@ class TypewriterController extends ValueNotifier<TypewriterValue> {
   'Moved to package:stream_chat_flutter_ai. '
   'Will be removed in a future release.',
 )
-typedef TypewriterWidgetBuilder =
-    Widget Function(
-      BuildContext context,
-      TypewriterValue value,
-      Widget? child,
-    );
+typedef TypewriterWidgetBuilder = Widget Function(
+  BuildContext context,
+  TypewriterValue value,
+  Widget? child,
+);
 
 /// {@template streamTypewriterBuilder}
 /// A widget that listens to a [TypewriterController] and rebuilds whenever the

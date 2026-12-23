@@ -24,7 +24,7 @@ class MockServer {
   static Future<MockServer> start({String? testName}) async {
     final name = testName ?? _currentTestName();
     final driverUrl = 'http://$_host:$_driverPort';
-    final port = (await _get('$driverUrl/start/$name', timeout: _driverStartTimeout)).trim();
+    final port = (await _get('$driverUrl/start/$name?api_version=v2', timeout: _driverStartTimeout)).trim();
     final server = MockServer._('http://$_host:$port', 'ws://$_host:$port');
     await server.waitUntilReady();
     return server;

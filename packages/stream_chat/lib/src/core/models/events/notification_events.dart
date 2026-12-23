@@ -31,11 +31,9 @@ final class NotificationAddedToChannelEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -48,7 +46,6 @@ final class NotificationAddedToChannelEvent extends ChatEvent
   final ChannelModel channel;
 
   /// The channel membership the event concerns.
-  @override
   final Member member;
 
   @override
@@ -93,11 +90,9 @@ final class NotificationRemovedFromChannelEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -110,7 +105,6 @@ final class NotificationRemovedFromChannelEvent extends ChatEvent
   final ChannelModel channel;
 
   /// The channel membership the event concerns.
-  @override
   final Member member;
 
   @override
@@ -152,11 +146,9 @@ final class NotificationInvitedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -169,7 +161,6 @@ final class NotificationInvitedEvent extends ChatEvent
   final ChannelModel channel;
 
   /// The channel membership the event concerns.
-  @override
   final Member member;
 
   @override
@@ -211,11 +202,9 @@ final class NotificationInviteAcceptedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -228,7 +217,6 @@ final class NotificationInviteAcceptedEvent extends ChatEvent
   final ChannelModel channel;
 
   /// The channel membership the event concerns.
-  @override
   final Member member;
 
   @override
@@ -270,11 +258,9 @@ final class NotificationChannelDeletedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -329,11 +315,9 @@ final class NotificationChannelTruncatedEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -460,11 +444,9 @@ final class NotificationMarkReadEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -480,11 +462,9 @@ final class NotificationMarkReadEvent extends ChatEvent
   final User? user;
 
   /// The id of the last message the user has read, when known.
-  @override
   final String? lastReadMessageId;
 
   /// The thread that was read, when a thread rather than the channel was read.
-  @override
   final Thread? thread;
 
   @override
@@ -495,7 +475,6 @@ final class NotificationMarkReadEvent extends ChatEvent
 
   /// The number of unread replies across the current user's threads after the
   /// event.
-  @override
   final int? unreadThreadMessages;
 
   @override
@@ -551,11 +530,9 @@ final class NotificationMarkUnreadEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -572,15 +549,12 @@ final class NotificationMarkUnreadEvent extends ChatEvent
 
   /// The id of the thread's parent message, when a thread rather than the
   /// channel was marked unread.
-  @override
   final String? threadId;
 
   /// When the user last read the channel, as it is after the event.
-  @override
   final DateTime? lastReadAt;
 
   /// The id of the last message the user has read, when known.
-  @override
   final String? lastReadMessageId;
 
   @override
@@ -590,12 +564,10 @@ final class NotificationMarkUnreadEvent extends ChatEvent
   final int? unreadChannels;
 
   /// The number of messages the user has unread in the channel after the event.
-  @override
   final int? unreadMessages;
 
   /// The number of unread replies across the current user's threads after the
   /// event.
-  @override
   final int? unreadThreadMessages;
 
   @override
@@ -642,11 +614,9 @@ final class NotificationMessageNewEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -665,7 +635,6 @@ final class NotificationMessageNewEvent extends ChatEvent
   ///
   /// The client does not apply it, because the current user is not watching
   /// the channel.
-  @override
   final int watcherCount;
 
   @override
@@ -713,11 +682,9 @@ final class NotificationThreadMessageNewEvent extends ChatEvent
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -733,12 +700,10 @@ final class NotificationThreadMessageNewEvent extends ChatEvent
   final Message message;
 
   /// The number of users watching the channel after the event.
-  @override
   final int watcherCount;
 
   /// The number of unread replies across the current user's threads after the
   /// event.
-  @override
   final int? unreadThreadMessages;
 
   @override
@@ -776,11 +741,9 @@ final class NotificationReminderDueEvent extends ChatEvent with HasCid, HasRemin
   final String cid;
 
   /// The id of the message the reminder is set on.
-  @override
   final String messageId;
 
   /// The id of the thread's parent message, when the message is a thread reply.
-  @override
   final String? parentId;
 
   /// The reminder the event concerns.
@@ -788,7 +751,6 @@ final class NotificationReminderDueEvent extends ChatEvent with HasCid, HasRemin
   final MessageReminder reminder;
 
   /// The id of the user the reminder belongs to.
-  @override
   final String userId;
 
   @override

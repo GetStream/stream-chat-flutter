@@ -21,14 +21,11 @@ class TruncateChannelResponse with _$TruncateChannelResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The truncated channel.
-  @override
   final ChannelModel? channel;
 
   /// The system message sent with the truncation, if one was given.
-  @override
   final Message? message;
 }

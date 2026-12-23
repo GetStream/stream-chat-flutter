@@ -13,14 +13,11 @@ class ChannelMemberData with _$ChannelMemberData {
   });
 
   /// The id of the user.
-  @override
   final String userId;
 
   /// The role the user gets in the channel, such as `channel_moderator`.
-  @override
   final String? channelRole;
 
   /// Custom data stored on the membership.
-  @override
   final Map<String, Object?> custom;
 }

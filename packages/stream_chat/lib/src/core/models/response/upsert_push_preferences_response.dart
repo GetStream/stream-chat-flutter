@@ -16,15 +16,12 @@ class UpsertPushPreferencesResponse with _$UpsertPushPreferencesResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The preferences of each user in the update, keyed by user id.
-  @override
   final Map<String, PushPreference> userPreferences;
 
   /// The resulting preferences of each changed channel, keyed by user id and
   /// then by channel cid.
-  @override
   final Map<String, Map<String, ChannelPushPreference>> userChannelPreferences;
 }

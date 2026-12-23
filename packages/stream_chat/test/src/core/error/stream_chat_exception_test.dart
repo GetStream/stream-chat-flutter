@@ -252,8 +252,7 @@ void main() {
 
     test('is false when the quoted message is not found', () {
       const error = StreamApiException(
-        message:
-            'UpdateScheduledMessage failed with error: "Can\'t quote this message. Message with id a could not be found"',
+        message: 'UpdateScheduledMessage failed with error: "Can\'t quote this message. Message with id a could not be found"',
         statusCode: 404,
         code: StreamErrorCode.notFound,
       );

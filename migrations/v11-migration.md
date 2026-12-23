@@ -54,6 +54,8 @@ onto Stream's OpenAPI-generated API client.
     - [Message Custom Data](#message-custom-data)
     - [Channel Truncation](#channel-truncation)
     - [Message States](#message-states)
+    - [Localizations](#localizations)
+    - [Material and Cupertino](#material-and-cupertino)
 - [Migration Checklist](#migration-checklist)
 - [For AI Agents](#for-ai-agents)
 - [Contributing to this guide](#contributing-to-this-guide)
@@ -103,13 +105,13 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Polls**](#polls) | Poll calls return a `Result`; eight responses become `PollResponse`, `PollOptionResponse` and `PollVoteResponse`; queries take `limit`/`next`/`prev`; `VotingVisibility` is an extension type; `extraData` is `custom` |
 | [**Message Reminders**](#message-reminders) | Reminder calls return a `Result`; `deleteReminder` answers a new `DeleteReminderResponse`; `queryReminders` takes `limit`/`next`/`prev`; `MessageReminder` no longer decodes JSON |
 | [**Threads & Drafts**](#threads--drafts) | Thread and draft calls return a `Result`; `partialUpdateThread` becomes `updateThreadPartial`; `deleteDraft` returns `Result<void>`; queries take `limit`/`next`/`prev`; `Thread` no longer decodes JSON, and its `extraData` is `custom` |
-| [**File Upload**](#file-upload) | Uploads return a `Result<UploadedFile>` and deletes a `Result<void>` instead of throwing; `AttachmentFileUploaderProvider` receives a `Dio` |
+| [**File Upload**](#file-upload) | Uploads return a `Result<UploadedFile>` and deletes a `Result<void>` instead of throwing; `AttachmentFileUploaderProvider` receives a `Dio`; `extraData` is `custom` |
 | [**Partial Updates**](#partial-updates) | Channel and member partial updates — `updatePartial`, `updateName`, `updateImage`, slow mode, pin and archive — return a `Result` instead of throwing; their responses take the API's names, `UpdateChannelPartialResponse` and `UpdateMemberPartialResponse`, and `partialMemberUpdate` becomes `updateMemberPartial` |
 | [**Channel Lifecycle**](#channel-lifecycle) | Hiding, showing and deleting a channel return a `Result` instead of throwing |
 | [**Read Receipts**](#read-receipts) | Marking read, unread and delivered return a `Result` instead of throwing; `ChannelDeliveryReporter`'s callback returns a `Result` |
 | [**Unread Counts**](#unread-counts) | `getUnreadCount` returns a `Result<GetUnreadCountResponse>` instead of throwing; the response and its `UnreadCounts*` models lose their JSON codecs and compare by value |
 | [**User Blocking**](#user-blocking) | `blockUser`, `unblockUser` and `getBlockedUsers` (was `queryBlockedUsers`) return a `Result` instead of throwing; their responses are renamed `BlockUserResponse` and `GetBlockedUsersResponse`, `unblockUser` answers a new `UnblockUserResponse`, and `UserBlock`'s fields are all non-nullable |
-| [**Messages**](#messages) | `Moderation`, `ReactionGroup`, `Action`, `Reaction` and `Location` no longer decode from or encode to JSON; `Action` compares by value; reaction calls return a `Result`, `getReactions` answers a new `GetReactionsResponse`, and the reaction queries take `limit`/`offset` or `limit`/`next`/`prev`; message reads and search return a `Result`, `getMessagesById` is `getManyMessages`, `getReplies` takes a required `limit` and reply ids, `translateMessage` takes a `TranslationLanguage`, search results are `SearchMessageResult`s, `sendAction` returns a `Result`, takes `Map<String, String>` form data and, on the client, no channel id or type; sending, updating, pinning and deleting messages return a `Result`, `partialUpdateMessage` is `updateMessagePartial` and deletes answer a `DeleteMessageResponse` |
+| [**Messages**](#messages) | `Moderation`, `ReactionGroup`, `Action`, `Reaction`, `Location` and `AttachmentTranscript` no longer decode from or encode to JSON; `Action` compares by value; reaction calls and `transcribeMessage` return a `Result`, `getReactions` answers a new `GetReactionsResponse`, and the reaction queries take `limit`/`offset` or `limit`/`next`/`prev`; message reads and search return a `Result`, `getMessagesById` is `getManyMessages`, `getReplies` takes a required `limit` and reply ids, `translateMessage` takes a `TranslationLanguage`, search results are `SearchMessageResult`s, `sendAction` returns a `Result`, takes `Map<String, String>` form data and, on the client, no channel id or type; sending, updating, pinning and deleting messages return a `Result`, `partialUpdateMessage` is `updateMessagePartial` and deletes answer a `DeleteMessageResponse` |
 | [**User Updates**](#user-updates) | `updateUser` and `updateUsers` return a `Result<UpdateUsersResponse>` instead of throwing; `partialUpdateUser(s)` becomes `updateUserPartial` / `updateUsersPartial` and `PartialUpdateUserRequest` becomes `UpdateUserPartialRequest`; `updateUser` no longer sends `role`, `teams` or `teamsRole`, and the returned users no longer carry their private fields in `extraData` |
 | [**Users**](#users) | `queryUsers` returns a `Result<QueryUsersResponse>` instead of throwing; `QueryUsersResponse` no longer decodes from JSON and compares by value; `getActiveLiveLocations` is `getUserLiveLocations`, and it, `updateLiveLocation` and `stopLiveLocation` return a `Result`, with the last two no longer taking `createdByDeviceId`; `StreamChat(Core)`'s `currentUser` is an `OwnUser?` |
 | [**Channel and Member Custom Data**](#channel-and-member-custom-data) | `extraData` is `custom` on `ChannelModel`, `Member` and `Channel`; the channel and member flags it carried are fields |
@@ -122,6 +124,8 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Real-time Events**](#real-time-events) | `Event` is replaced by one class per event type extending `ChatEvent`, and a custom or unknown type arrives as an `UnknownEvent`; `on<MessageNewEvent>()` filters by class; an event's `extraData` is `custom`; `typingEvents` holds `TypingStartEvent`s; `AITypingState` is an extension type; a custom `ChatPersistenceClient`'s `updateConnectionInfo` takes a `HealthCheckEvent` and `getConnectionInfo` returns an `OwnUser`; the WebSocket connects to `/api/v2/connect` and no longer puts the user token in its address |
 | [**Scheduled Messages**](#scheduled-messages) | Scheduling, listing, editing, rescheduling, sending now, resending and deleting scheduled messages return a `Result` instead of throwing; their responses are immutable and no longer decode JSON; `ScheduledMessage` no longer decodes JSON; `StreamChatApi.scheduledMessages` is removed |
 | [**Push Preferences**](#push-preferences) | `setPushPreferences` returns a `Result<UpsertPushPreferencesResponse>` instead of throwing; `callLevel` and `CallLevel` are removed; `PushPreferenceInput` and `UpsertPushPreferencesResponse` no longer encode or decode JSON; `StreamChatApi.device` is removed |
+| [**Localizations**](#localizations) | Every string has a US English default; `unreadMessagesSeparatorText` is removed; English formats dates as US English |
+| [**Material and Cupertino**](#material-and-cupertino) | The UI package is built on `material_ui` and `cupertino_ui`; apps import `package:material_ui/material_ui.dart` and use its `MaterialApp` |
 | _(filled in per feature as PRs land)_ | |
 
 ---
@@ -289,6 +293,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `sendImage` / `sendFile` / `uploadImage` / `uploadFile` → `Future<SendImageResponse>` and siblings | `Future<Result<UploadedFile>>` | `retyped` | On `StreamChatClient`, `Channel` and `AttachmentFileUploader`. Returns a `Result` instead of throwing |
 | `deleteImage` / `deleteFile` / `removeImage` / `removeFile` → `Future<EmptyResponse>` | `Future<Result<void>>` | `retyped` | On `StreamChatClient`, `Channel` and `AttachmentFileUploader`. Returns a `Result` instead of throwing |
 | `SendAttachmentResponse`, `SendFileResponse`, `SendImageResponse`, `UploadImageResponse`, `UploadFileResponse` | `UploadedFile` (`stream_core`) | `removed` | `.file` becomes `.fileUrl`; `.thumbUrl` is unchanged; `duration` is gone |
+| `sendImage(extraData: …)` / `sendFile(extraData: …)` / `deleteImage(extraData: …)` / `deleteFile(extraData: …)` | `custom:` | `renamed` | On `StreamChatClient`, `Channel` and `AttachmentFileUploader`; an uploader's overrides rename it too |
 | `AttachmentFileUploaderProvider` = `AttachmentFileUploader Function(StreamHttpClient)` | `AttachmentFileUploader Function(Dio)` | `retyped` | Receives the client's `Dio`; `StreamAttachmentFileUploader(dio)` builds the default |
 | `StreamChatApi.fileUploader`, `StreamChatApi(attachmentFileUploaderProvider:)` | `StreamChatClient(attachmentFileUploaderProvider:)` | `removed` | The uploader belongs to `StreamChatClient` |
 | `PartialUpdateChannelResponse` | `UpdateChannelPartialResponse` | `renamed` | The name of the API's response. Same fields: `duration`, `channel` and `members` |
@@ -404,6 +409,13 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `MessageReminder.fromJson` / `toJson` | — | `removed` | A plain class; construct it directly. Messages and events still read reminders |
 | `MessageReminder extends Equatable`, `MessageReminder.props` | `MessageReminder` (value `==`) | `removed` | Equality and `merge` are unchanged; `props` is gone and `MessageReminder` is no longer an `Equatable` |
 | `Location.copyWith` / `MessageReminder.copyWith` / `Reaction.copyWith` / `ReactionGroup.copyWith` keeping a field passed as `null` | `copyWith` that clears a field passed as `null` | `retyped` | `null` clears a nullable field and resets `createdAt`, `updatedAt`, `firstReactionAt` and `lastReactionAt` to now; `MessageReminder.remindAt` already cleared |
+| `AttachmentTranscript.fromJson` / `toJson`, `TranscriptLanguage.fromJson` / `toJson` | — | `removed` | Plain classes; construct them directly. `Attachment.fromJson` and `toJson` still read and write a recording's transcript |
+| `AttachmentTranscript` / `TranscriptLanguage extends Equatable`, `props` | value `==`, plus `copyWith` | `removed` | Equality is unchanged; `props` is gone and neither is an `Equatable` |
+| `StreamChatClient.transcribeMessage` / `Channel.transcribeMessage` → `Future<TranscribeMessageResponse>` | `Future<Result<TranscribeMessageResponse>>` | `retyped` | Returns a `Result` instead of throwing. `Channel.transcribeMessage` still puts the message back when the request fails |
+| `TranscribeMessageResponse()..message = …` and its other setters | `TranscribeMessageResponse(duration: …, message: …)` | `retyped` | A plain class with a const constructor and final fields, compared by value, with `copyWith` |
+| `TranscribeMessageResponse.fromJson` | — | `removed` | Construct the response directly |
+| `TranscribeMessageResponse.duration` (`String?`) / `message` (`Message?`) | `String` / `Message` | `retyped` | Always present; drop any `!`, `?.` or null check |
+| `StreamChatApi.message.transcribeMessage` | `StreamChatClient.transcribeMessage` | `removed` | The endpoint moved to the generated client |
 | `StreamChatApi.reminders` (`RemindersApi`) | `StreamChatClient` reminder methods | `removed` | The endpoints moved to the generated client |
 | `Message.extraData` / `Attachment.extraData` / `Reaction.extraData` / `DraftMessage.extraData` | `Message.custom` / `Attachment.custom` / `Reaction.custom` / `DraftMessage.custom` | `renamed` | The wire's name for it; also the constructor and `copyWith` arguments |
 | `Channel.sendStaticLocation(extraData: …)` / `startLiveLocationSharing(extraData: …)` | `sendStaticLocation(custom: …)` / `startLiveLocationSharing(custom: …)` | `renamed` | The message's custom data |
@@ -562,6 +574,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `PushPreferenceInput.callLevel`, `PushPreference.callLevel`, `CallLevel` | — | `removed` | Call notification preferences are not set or reported through the chat client |
 | `PushPreferenceInput.toJson` | — | `removed` | `PushPreferenceInput` now compares by value |
 | `UpsertPushPreferencesResponse.fromJson`, its mutable `duration`, `userPreferences` and `userChannelPreferences` | `const UpsertPushPreferencesResponse({required duration, userPreferences, userChannelPreferences})` | `retyped` | Immutable, compared by value, with `copyWith` and a non-nullable `duration`; no longer decodes JSON |
+| `Translations.unreadMessagesSeparatorText()` | `unreadMessagesSeparatorLabel({required int count})` | `removed` | Deprecated since 10.5.0; the separator shows the count |
 | _(more added per feature as PRs land)_ | | | |
 
 ---
@@ -2399,6 +2412,9 @@ result.fold(
 returning `Result`s, and build the uploader from the `Dio` the provider hands it — the client's own, with its
 authentication and error handling.
 
+**The `extraData` argument of `sendImage`, `sendFile`, `deleteImage` and `deleteFile` is renamed `custom`**, on
+`StreamChatClient`, `Channel` and `AttachmentFileUploader`. A custom uploader renames it in its overrides.
+
 ```dart
 // v10
 StreamChatClient(apiKey, attachmentFileUploaderProvider: (httpClient) => MyUploader(httpClient));
@@ -2423,6 +2439,28 @@ holding them follows suit.
 `Equatable`; equality is unchanged, as is `Reaction.merge`. Messages, events, channel states, `sendReaction` and
 the live location calls still carry them as before. `copyWith` on `Reaction`, `Location` and `ReactionGroup` clears
 a nullable field passed as `null` and resets a date passed as `null` to now.
+
+**`AttachmentTranscript` and `TranscriptLanguage` are plain classes.** Neither decodes from or encodes to JSON any
+more, and neither is an `Equatable`: equality is unchanged, `props` is gone, and both gain `copyWith`. A recording
+still carries its transcript in `Attachment.voiceTranscript`, read from the API and the offline database as before.
+
+**`transcribeMessage` returns a `Result`.** On `StreamChatClient` and `Channel` it answers a
+`Result<TranscribeMessageResponse>`, and a failure arrives as a `Failure` rather than a thrown exception. The
+response is immutable, and its `message` is always there. `Channel.transcribeMessage` still marks the recordings
+pending right away and puts the message back when the request fails.
+
+```dart
+// v10
+try {
+  await channel.transcribeMessage(message);
+} on StreamChatError catch (e) {
+  report(e);
+}
+
+// v11
+final result = await channel.transcribeMessage(message);
+if (result case Failure(:final error)) report(error);
+```
 
 ```dart
 // v10
@@ -2598,6 +2636,106 @@ options their requests were made with. `MessageState.settled` gives the failed s
 > **Why:** each request in progress now keeps what is needed to send it again, mirroring its failed state, so a
 > send, edit or delete interrupted by the app closing is retried as it was made.
 
+### Localizations
+
+**Every string has a US English default.** A class that extends `StreamChatLocalizations` or
+`GlobalStreamChatLocalizations` overrides only the strings it translates; the rest, including strings added in later
+releases, show in US English. To translate the screen-reader strings as well, override `accessibility`. A class that
+implements `StreamChatLocalizations` still has to add every string, so extend it instead.
+
+**`unreadMessagesSeparatorText` is removed.** Override `unreadMessagesSeparatorLabel`, which shows the count, to
+translate the unread separator.
+
+```dart
+// v10
+@override
+String unreadMessagesSeparatorText() => 'Neue Nachrichten';
+
+// v11
+@override
+String unreadMessagesSeparatorLabel({required int count}) {
+  return Intl.plural(
+    count,
+    one: '$count ungelesene Nachricht',
+    other: '$count ungelesene Nachrichten',
+    locale: 'de',
+  );
+}
+```
+
+**`StreamChatLocalizationsEn` formats dates as US English.** `scheduledMessageSendAtText`,
+`scheduledMessageScheduledForText`, `scheduleTomorrowText` and `scheduleWeekdayText` format as US English whatever its
+`localeName`, so `StreamChatLocalizationsEn(localeName: 'en_GB')` shows "Mon, Jan 15". Override them to format for
+another English locale.
+
+> **Why:** an abstract string broke every custom language each time the SDK added one. Defaults make an added string
+> safe and leave one English copy to maintain.
+
+### Material and Cupertino
+
+`stream_chat_flutter` is built on [`material_ui`](https://pub.dev/packages/material_ui) and
+[`cupertino_ui`](https://pub.dev/packages/cupertino_ui) instead of Flutter's own `material.dart` and
+`cupertino.dart`. The two libraries declare their own `ThemeData`, `ThemeExtension` and `MaterialLocalizations`
+types, unrelated to Flutter's, so the SDK reads its theme and localizations only from `material_ui`'s `MaterialApp`.
+
+#### Key Changes:
+
+- Stream's theme extensions, such as `StreamChatThemeData` and `StreamTheme`, are `material_ui` `ThemeExtension`s.
+  Set through Flutter's own `ThemeData`, they are no longer read.
+- The SDK's widgets look up `material_ui`'s `MaterialLocalizations`. An app still built on Flutter's own
+  `MaterialApp` provides none, so the first SDK sheet or dialog it opens throws
+  `No MaterialLocalizations found`.
+- `GlobalMaterialLocalizations` and `GlobalCupertinoLocalizations`, re-exported from `stream_chat_localizations`,
+  come from `material_ui` and `cupertino_ui`.
+
+#### Migration Steps:
+
+Add `material_ui` (and `cupertino_ui`, if you use Cupertino widgets) to your dependencies and replace the
+Material and Cupertino imports throughout your app:
+
+**Before:**
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+
+MaterialApp(
+  theme: ThemeData(extensions: [StreamTheme(brightness: Brightness.light)]),
+  localizationsDelegates: const [
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ],
+  home: const ChannelListPage(),
+);
+```
+
+**After:**
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+import 'package:stream_chat_localizations/stream_chat_localizations.dart';
+
+MaterialApp(
+  theme: ThemeData(extensions: [StreamTheme(brightness: Brightness.light)]),
+  localizationsDelegates: GlobalStreamChatLocalizations.delegates,
+  home: const ChannelListPage(),
+);
+```
+
+The code reads the same; only the imports change. If you use a package that is still built on Flutter's own
+Material library, wrap your app in `material_ui`'s `MaterialUiCompatibilityBridge` until that package moves to
+`material_ui`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
+  // ...
+);
+```
+
+Wrapping only that package's widgets doesn't cover the sheets and dialogs it opens, which then throw
+`No MaterialLocalizations found`.
+
 ---
 
 ## Migration Checklist
@@ -2612,7 +2750,8 @@ Work top to bottom; each item is independently verifiable.
 - [ ] Replace `ChatErrorCode` comparisons with `StreamErrorCode` constants
 - [ ] Apply every row of the [Symbol Map](#symbol-map)
 - [ ] Re-check custom data access: fields that used to arrive in `extraData` may now be typed properties
-- [ ] If you implement `AttachmentFileUploader`, return a `Result` from it — see [File Upload](#file-upload)
+- [ ] If you implement `AttachmentFileUploader`, return a `Result` from it and rename `extraData` to `custom` — see
+      [File Upload](#file-upload)
 - [ ] If you pass a custom `onMarkChannelsDelivered` to `ChannelDeliveryReporter`, return a `Result` from it — see
       [Read Receipts](#read-receipts)
 - [ ] If you build a `KeyStrokeHandler` with your own callbacks, return a `Result` from them — see
@@ -2633,6 +2772,10 @@ Work top to bottom; each item is independently verifiable.
       [Real-time Events](#real-time-events)
 - [ ] If a proxy, firewall or allow-list matches the WebSocket's path, add `/api/v2/connect` — see
       [Real-time Events](#real-time-events)
+- [ ] If you translate the SDK yourself, override `unreadMessagesSeparatorLabel` instead of `unreadMessagesSeparatorText` — see
+      [Localizations](#localizations)
+- [ ] Replace `package:flutter/material.dart` and `package:flutter/cupertino.dart` with `material_ui` and `cupertino_ui`,
+      and use `material_ui`'s `MaterialApp` — see [Material and Cupertino](#material-and-cupertino)
 - [ ] Run `dart analyze` and your test suite; the analyzer finds most of the mechanical work for you
 
 ---

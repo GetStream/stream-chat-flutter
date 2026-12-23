@@ -19,14 +19,11 @@ class QueryScheduledMessagesResponse with _$QueryScheduledMessagesResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The scheduled messages on this page.
-  @override
   final List<ScheduledMessage> scheduledMessages;
 
   /// The cursor for the next page, or null on the last page.
-  @override
   final String? next;
 }

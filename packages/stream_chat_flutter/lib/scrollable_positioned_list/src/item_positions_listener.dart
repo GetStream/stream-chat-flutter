@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'package:flutter/foundation.dart';
+
 import 'item_positions_notifier.dart';
 import 'scrollable_positioned_list.dart';
 
