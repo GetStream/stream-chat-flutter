@@ -62,6 +62,11 @@ class RetryQueue {
     _processQueue();
   }
 
+  /// Removes [message] from the queue, so it is not retried again.
+  ///
+  /// An attempt already running is not stopped.
+  void remove(Message message) => _messageQueue.removeMessage(message);
+
   bool _isProcessing = false;
 
   Future<void> _processQueue() async {
@@ -76,7 +81,11 @@ class RetryQueue {
       final retryPolicy = _retryPolicy;
       try {
         await backOff(
-          () => channel.retryMessage(message),
+          () async {
+            // Removed while waiting for this attempt.
+            if (!contains(message)) return;
+            await channel.retryMessage(message);
+          },
           delayFactor: retryPolicy.delayFactor,
           randomizationFactor: retryPolicy.randomizationFactor,
           maxDelay: retryPolicy.maxDelay,
@@ -89,8 +98,8 @@ class RetryQueue {
       } catch (error) {
         logger?.severe('Error while retrying message ${message.id}', error);
         // If we are unable to successfully retry the message, update the state
-        // with the failed state.
-        channel.state?.updateMessage(message);
+        // with the failed state, unless it was removed in the meantime.
+        if (contains(message)) channel.state?.updateMessage(message);
       } finally {
         // remove the message from the queue after it's handled.
         _messageQueue.removeMessage(message);

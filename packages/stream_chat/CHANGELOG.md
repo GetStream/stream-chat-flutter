@@ -8,6 +8,7 @@
 🐞 Fixed
 
 - Fixed a deleted message reappearing in the quote of a reply sent just before the delete.
+- Fixed a failed message being sent after the user deleted it.
 
 ## 10.9.0
 
