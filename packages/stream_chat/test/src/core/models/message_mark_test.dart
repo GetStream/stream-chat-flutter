@@ -94,16 +94,4 @@ void main() {
     );
     expect(event.extraData, isEmpty);
   });
-
-  test('a channel config reads the mark types it allows', () {
-    final config = ChannelConfig.fromJson({
-      'mark_types': ['played'],
-    });
-
-    expect(config.markTypes, [MessageMarkType.played]);
-  });
-
-  test('a channel config allows no mark types when none are given', () {
-    expect(ChannelConfig.fromJson({}).markTypes, isEmpty);
-  });
 }

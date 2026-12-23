@@ -267,7 +267,15 @@ final generatedSearchResultMessage = api.SearchResultMessage.fromJson({
 });
 
 /// The generated channel every fixture message belongs to.
-final generatedChannel = api.ChannelResponse(
+final generatedChannel = generatedChannelWith();
+
+/// The [generatedChannel], carrying [activeMemberCount] and [lastMessageAt] if
+/// given.
+api.ChannelResponse generatedChannelWith({
+  int? activeMemberCount,
+  DateTime? lastMessageAt,
+}) => api.ChannelResponse(
+  activeMemberCount: activeMemberCount,
   cid: 'messaging:general',
   createdAt: DateTime.utc(2026),
   custom: const {},
@@ -276,6 +284,7 @@ final generatedChannel = api.ChannelResponse(
   id: 'general',
   type: 'messaging',
   updatedAt: DateTime.utc(2026),
+  lastMessageAt: lastMessageAt,
 );
 
 // A link preview, read as one whatever type it was sent with.
