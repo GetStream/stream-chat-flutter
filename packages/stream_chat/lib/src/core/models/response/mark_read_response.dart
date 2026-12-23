@@ -20,11 +20,9 @@ class MarkReadResponse with _$MarkReadResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The event announcing the read, or null when there is none, such as when
   /// [Channel.markRead] only updates the local unread count.
-  @override
   final MessageReadEvent? event;
 }

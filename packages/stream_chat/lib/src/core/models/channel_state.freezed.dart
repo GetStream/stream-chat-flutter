@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'channel_state.dart';
@@ -9,78 +9,97 @@ part of 'channel_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelState {
-  ChannelModel? get channel;
-  List<Message>? get messages;
-  List<Member>? get members;
-  List<Message>? get pinnedMessages;
-  int? get watcherCount;
-  List<User>? get watchers;
-  List<Read>? get read;
-  Member? get membership;
-  Draft? get draft;
-  List<Message>? get pendingMessages;
-  ChannelPushPreference? get pushPreferences;
-  List<Location>? get activeLiveLocations;
-  List<ScheduledMessage>? get scheduledMessages;
-
   /// Create a copy of ChannelState
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $ChannelStateCopyWith<ChannelState> get copyWith =>
-      _$ChannelStateCopyWithImpl<ChannelState>(this as ChannelState, _$identity);
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is ChannelState &&
-            (identical(other.channel, channel) || other.channel == channel) &&
-            const DeepCollectionEquality().equals(other.messages, messages) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            const DeepCollectionEquality().equals(other.pinnedMessages, pinnedMessages) &&
-            (identical(other.watcherCount, watcherCount) || other.watcherCount == watcherCount) &&
-            const DeepCollectionEquality().equals(other.watchers, watchers) &&
-            const DeepCollectionEquality().equals(other.read, read) &&
-            (identical(other.membership, membership) || other.membership == membership) &&
-            (identical(other.draft, draft) || other.draft == draft) &&
-            const DeepCollectionEquality().equals(other.pendingMessages, pendingMessages) &&
-            (identical(other.pushPreferences, pushPreferences) || other.pushPreferences == pushPreferences) &&
-            const DeepCollectionEquality().equals(other.activeLiveLocations, activeLiveLocations) &&
-            const DeepCollectionEquality().equals(other.scheduledMessages, scheduledMessages));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    channel,
-    const DeepCollectionEquality().hash(messages),
-    const DeepCollectionEquality().hash(members),
-    const DeepCollectionEquality().hash(pinnedMessages),
-    watcherCount,
-    const DeepCollectionEquality().hash(watchers),
-    const DeepCollectionEquality().hash(read),
-    membership,
-    draft,
-    const DeepCollectionEquality().hash(pendingMessages),
-    pushPreferences,
-    const DeepCollectionEquality().hash(activeLiveLocations),
-    const DeepCollectionEquality().hash(scheduledMessages),
+  $ChannelStateCopyWith<ChannelState> get copyWith => _$ChannelStateCopyWithImpl<ChannelState>(
+    this as ChannelState,
+    _$identity,
   );
 
   @override
+  bool operator ==(Object other) {
+    final _this = this as ChannelState;
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is ChannelState &&
+            (identical(other.channel, _this.channel) || other.channel == _this.channel) &&
+            const DeepCollectionEquality().equals(
+              other.messages,
+              _this.messages,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other.pinnedMessages,
+              _this.pinnedMessages,
+            ) &&
+            (identical(other.watcherCount, _this.watcherCount) || other.watcherCount == _this.watcherCount) &&
+            const DeepCollectionEquality().equals(
+              other.watchers,
+              _this.watchers,
+            ) &&
+            const DeepCollectionEquality().equals(other.read, _this.read) &&
+            (identical(other.membership, _this.membership) || other.membership == _this.membership) &&
+            (identical(other.draft, _this.draft) || other.draft == _this.draft) &&
+            const DeepCollectionEquality().equals(
+              other.pendingMessages,
+              _this.pendingMessages,
+            ) &&
+            (identical(other.pushPreferences, _this.pushPreferences) ||
+                other.pushPreferences == _this.pushPreferences) &&
+            const DeepCollectionEquality().equals(
+              other.activeLiveLocations,
+              _this.activeLiveLocations,
+            ) &&
+            const DeepCollectionEquality().equals(
+              other.scheduledMessages,
+              _this.scheduledMessages,
+            ));
+  }
+
+  @override
+  int get hashCode {
+    final _this = this as ChannelState;
+    return Object.hash(
+      runtimeType,
+      _this.channel,
+      const DeepCollectionEquality().hash(_this.messages),
+      const DeepCollectionEquality().hash(_this.members),
+      const DeepCollectionEquality().hash(_this.pinnedMessages),
+      _this.watcherCount,
+      const DeepCollectionEquality().hash(_this.watchers),
+      const DeepCollectionEquality().hash(_this.read),
+      _this.membership,
+      _this.draft,
+      const DeepCollectionEquality().hash(_this.pendingMessages),
+      _this.pushPreferences,
+      const DeepCollectionEquality().hash(_this.activeLiveLocations),
+      const DeepCollectionEquality().hash(_this.scheduledMessages),
+    );
+  }
+
+  @override
   String toString() {
-    return 'ChannelState(channel: $channel, messages: $messages, members: $members, pinnedMessages: $pinnedMessages, watcherCount: $watcherCount, watchers: $watchers, read: $read, membership: $membership, draft: $draft, pendingMessages: $pendingMessages, pushPreferences: $pushPreferences, activeLiveLocations: $activeLiveLocations, scheduledMessages: $scheduledMessages)';
+    final _this = this as ChannelState;
+    return 'ChannelState(channel: ${_this.channel}, messages: ${_this.messages}, members: ${_this.members}, pinnedMessages: ${_this.pinnedMessages}, watcherCount: ${_this.watcherCount}, watchers: ${_this.watchers}, read: ${_this.read}, membership: ${_this.membership}, draft: ${_this.draft}, pendingMessages: ${_this.pendingMessages}, pushPreferences: ${_this.pushPreferences}, activeLiveLocations: ${_this.activeLiveLocations}, scheduledMessages: ${_this.scheduledMessages})';
   }
 }
 
 /// @nodoc
 abstract mixin class $ChannelStateCopyWith<$Res> {
-  factory $ChannelStateCopyWith(ChannelState value, $Res Function(ChannelState) _then) = _$ChannelStateCopyWithImpl;
+  factory $ChannelStateCopyWith(
+    ChannelState value,
+    $Res Function(ChannelState) _then,
+  ) = _$ChannelStateCopyWithImpl;
   @useResult
   $Res call({
     ChannelModel? channel,
@@ -97,6 +116,9 @@ abstract mixin class $ChannelStateCopyWith<$Res> {
     List<Location>? activeLiveLocations,
     List<ScheduledMessage>? scheduledMessages,
   });
+
+  $ChannelModelCopyWith<$Res>? get channel;
+  $MemberCopyWith<$Res>? get membership;
 }
 
 /// @nodoc
@@ -181,5 +203,33 @@ class _$ChannelStateCopyWithImpl<$Res> implements $ChannelStateCopyWith<$Res> {
                   as List<ScheduledMessage>?,
       ),
     );
+  }
+
+  /// Create a copy of ChannelState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res>? get channel {
+    if (_self.channel == null) {
+      return null;
+    }
+
+    return $ChannelModelCopyWith<$Res>(_self.channel!, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
+  }
+
+  /// Create a copy of ChannelState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MemberCopyWith<$Res>? get membership {
+    if (_self.membership == null) {
+      return null;
+    }
+
+    return $MemberCopyWith<$Res>(_self.membership!, (value) {
+      return _then(_self.copyWith(membership: value));
+    });
   }
 }

@@ -18,12 +18,10 @@ class EventResponse with _$EventResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The event that was sent.
   ///
   /// An event with a custom type comes back as an [UnknownEvent].
-  @override
   final ChatEvent event;
 }

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import '../db/drift_chat_database.dart';
 import '../entity/connection_events.dart';
 
@@ -15,8 +16,8 @@ class ConnectionEventDao extends DatabaseAccessor<DriftChatDatabase> with _$Conn
 
   /// The current user stored from the last opened connection, or null when
   /// none was stored.
-  Future<OwnUser?> get connectedUser =>
-      select(connectionEvents).getSingleOrNull()
+  Future<OwnUser?> get connectedUser => select(connectionEvents)
+      .getSingleOrNull()
       // A row carrying only a checkpoint names no user.
       .then((entity) => entity?.type == EventType.any ? null : entity?.toOwnUser());
 

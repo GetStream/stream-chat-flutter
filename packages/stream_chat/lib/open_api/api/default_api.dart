@@ -993,11 +993,13 @@ abstract interface class DefaultApi {
     String? channelCid,
     bool? removeFutureChannelsBan,
     String? channelType,
+    String? feedFid,
   }) => _unban(
     targetUserId: targetUserId,
     channelCid: channelCid,
     removeFutureChannelsBan: removeFutureChannelsBan,
     channelType: channelType,
+    feedFid: feedFid,
     body: const <String, Object?>{},
   );
 
@@ -1008,6 +1010,7 @@ abstract interface class DefaultApi {
     @Query('channel_cid') String? channelCid,
     @Query('remove_future_channels_ban') bool? removeFutureChannelsBan,
     @Query('channel_type') String? channelType,
+    @Query('feed_fid') String? feedFid,
     @Body() required Map<String, Object?> body,
   });
 

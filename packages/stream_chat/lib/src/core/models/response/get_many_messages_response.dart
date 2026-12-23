@@ -19,12 +19,10 @@ class GetManyMessagesResponse with _$GetManyMessagesResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The messages that were found, in the order their ids were given.
   ///
   /// A message that does not exist or cannot be shown is left out.
-  @override
   final List<Message> messages;
 }

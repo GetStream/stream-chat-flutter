@@ -1,4 +1,4 @@
-# 22 — Sending Events
+# 25 — Sending Events
 
 **Goal:** Move sending events — typing indicators, the AI stop event and custom events — ahead of [11](11-channels-and-members.md): the call reads nothing into client state and answers only a `duration` and an echo of the event.
 

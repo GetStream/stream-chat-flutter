@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'channel_model.dart';
@@ -9,122 +9,121 @@ part of 'channel_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ChannelModel {
-  String get id;
-  String get type;
-  String get cid;
-  List<ChannelCapability>? get ownCapabilities;
-  ChannelConfig get config;
-  User? get createdBy;
-  bool get frozen;
-  DateTime? get lastMessageAt;
-  DateTime get createdAt;
-  DateTime get updatedAt;
-  DateTime? get deletedAt;
-  int get memberCount;
-  List<Member>? get members;
-  int get cooldown;
-  bool? get disabled;
-  bool? get hidden;
-  bool? get muted;
-  bool? get blocked;
-  DateTime? get truncatedAt;
-  User? get truncatedBy;
-  bool? get autoTranslationEnabled;
-  String? get autoTranslationLanguage;
-  Map<String, Object?> get custom;
-  String? get team;
-  int? get messageCount;
-  int? get activeMemberCount;
-  List<String>? get filterTags;
-
   /// Create a copy of ChannelModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
-  $ChannelModelCopyWith<ChannelModel> get copyWith =>
-      _$ChannelModelCopyWithImpl<ChannelModel>(this as ChannelModel, _$identity);
+  $ChannelModelCopyWith<ChannelModel> get copyWith => _$ChannelModelCopyWithImpl<ChannelModel>(
+    this as ChannelModel,
+    _$identity,
+  );
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ChannelModel;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ChannelModel &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.type, type) || other.type == type) &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            const DeepCollectionEquality().equals(other.ownCapabilities, ownCapabilities) &&
-            (identical(other.config, config) || other.config == config) &&
-            (identical(other.createdBy, createdBy) || other.createdBy == createdBy) &&
-            (identical(other.frozen, frozen) || other.frozen == frozen) &&
-            (identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt) &&
-            (identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt) &&
-            (identical(other.memberCount, memberCount) || other.memberCount == memberCount) &&
-            const DeepCollectionEquality().equals(other.members, members) &&
-            (identical(other.cooldown, cooldown) || other.cooldown == cooldown) &&
-            (identical(other.disabled, disabled) || other.disabled == disabled) &&
-            (identical(other.hidden, hidden) || other.hidden == hidden) &&
-            (identical(other.muted, muted) || other.muted == muted) &&
-            (identical(other.blocked, blocked) || other.blocked == blocked) &&
-            (identical(other.truncatedAt, truncatedAt) || other.truncatedAt == truncatedAt) &&
-            (identical(other.truncatedBy, truncatedBy) || other.truncatedBy == truncatedBy) &&
-            (identical(other.autoTranslationEnabled, autoTranslationEnabled) ||
-                other.autoTranslationEnabled == autoTranslationEnabled) &&
-            (identical(other.autoTranslationLanguage, autoTranslationLanguage) ||
-                other.autoTranslationLanguage == autoTranslationLanguage) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.team, team) || other.team == team) &&
-            (identical(other.messageCount, messageCount) || other.messageCount == messageCount) &&
-            (identical(other.activeMemberCount, activeMemberCount) || other.activeMemberCount == activeMemberCount) &&
-            const DeepCollectionEquality().equals(other.filterTags, filterTags));
+            (identical(other.id, _this.id) || other.id == _this.id) &&
+            (identical(other.type, _this.type) || other.type == _this.type) &&
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            const DeepCollectionEquality().equals(
+              other.ownCapabilities,
+              _this.ownCapabilities,
+            ) &&
+            (identical(other.config, _this.config) || other.config == _this.config) &&
+            (identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy) &&
+            (identical(other.frozen, _this.frozen) || other.frozen == _this.frozen) &&
+            (identical(other.lastMessageAt, _this.lastMessageAt) || other.lastMessageAt == _this.lastMessageAt) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt) &&
+            (identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt) &&
+            (identical(other.memberCount, _this.memberCount) || other.memberCount == _this.memberCount) &&
+            const DeepCollectionEquality().equals(
+              other.members,
+              _this.members,
+            ) &&
+            (identical(other.cooldown, _this.cooldown) || other.cooldown == _this.cooldown) &&
+            (identical(other.disabled, _this.disabled) || other.disabled == _this.disabled) &&
+            (identical(other.hidden, _this.hidden) || other.hidden == _this.hidden) &&
+            (identical(other.muted, _this.muted) || other.muted == _this.muted) &&
+            (identical(other.blocked, _this.blocked) || other.blocked == _this.blocked) &&
+            (identical(other.truncatedAt, _this.truncatedAt) || other.truncatedAt == _this.truncatedAt) &&
+            (identical(other.truncatedBy, _this.truncatedBy) || other.truncatedBy == _this.truncatedBy) &&
+            (identical(
+                  other.autoTranslationEnabled,
+                  _this.autoTranslationEnabled,
+                ) ||
+                other.autoTranslationEnabled == _this.autoTranslationEnabled) &&
+            (identical(
+                  other.autoTranslationLanguage,
+                  _this.autoTranslationLanguage,
+                ) ||
+                other.autoTranslationLanguage == _this.autoTranslationLanguage) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.team, _this.team) || other.team == _this.team) &&
+            (identical(other.messageCount, _this.messageCount) || other.messageCount == _this.messageCount) &&
+            (identical(other.activeMemberCount, _this.activeMemberCount) ||
+                other.activeMemberCount == _this.activeMemberCount) &&
+            const DeepCollectionEquality().equals(
+              other.filterTags,
+              _this.filterTags,
+            ));
   }
 
   @override
-  int get hashCode => Object.hashAll([
-    runtimeType,
-    id,
-    type,
-    cid,
-    const DeepCollectionEquality().hash(ownCapabilities),
-    config,
-    createdBy,
-    frozen,
-    lastMessageAt,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    memberCount,
-    const DeepCollectionEquality().hash(members),
-    cooldown,
-    disabled,
-    hidden,
-    muted,
-    blocked,
-    truncatedAt,
-    truncatedBy,
-    autoTranslationEnabled,
-    autoTranslationLanguage,
-    const DeepCollectionEquality().hash(custom),
-    team,
-    messageCount,
-    activeMemberCount,
-    const DeepCollectionEquality().hash(filterTags),
-  ]);
+  int get hashCode {
+    final _this = this as ChannelModel;
+    return Object.hashAll([
+      runtimeType,
+      _this.id,
+      _this.type,
+      _this.cid,
+      const DeepCollectionEquality().hash(_this.ownCapabilities),
+      _this.config,
+      _this.createdBy,
+      _this.frozen,
+      _this.lastMessageAt,
+      _this.createdAt,
+      _this.updatedAt,
+      _this.deletedAt,
+      _this.memberCount,
+      const DeepCollectionEquality().hash(_this.members),
+      _this.cooldown,
+      _this.disabled,
+      _this.hidden,
+      _this.muted,
+      _this.blocked,
+      _this.truncatedAt,
+      _this.truncatedBy,
+      _this.autoTranslationEnabled,
+      _this.autoTranslationLanguage,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.team,
+      _this.messageCount,
+      _this.activeMemberCount,
+      const DeepCollectionEquality().hash(_this.filterTags),
+    ]);
+  }
 
   @override
   String toString() {
-    return 'ChannelModel(id: $id, type: $type, cid: $cid, ownCapabilities: $ownCapabilities, config: $config, createdBy: $createdBy, frozen: $frozen, lastMessageAt: $lastMessageAt, createdAt: $createdAt, updatedAt: $updatedAt, deletedAt: $deletedAt, memberCount: $memberCount, members: $members, cooldown: $cooldown, disabled: $disabled, hidden: $hidden, muted: $muted, blocked: $blocked, truncatedAt: $truncatedAt, truncatedBy: $truncatedBy, autoTranslationEnabled: $autoTranslationEnabled, autoTranslationLanguage: $autoTranslationLanguage, custom: $custom, team: $team, messageCount: $messageCount, activeMemberCount: $activeMemberCount, filterTags: $filterTags)';
+    final _this = this as ChannelModel;
+    return 'ChannelModel(id: ${_this.id}, type: ${_this.type}, cid: ${_this.cid}, ownCapabilities: ${_this.ownCapabilities}, config: ${_this.config}, createdBy: ${_this.createdBy}, frozen: ${_this.frozen}, lastMessageAt: ${_this.lastMessageAt}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, deletedAt: ${_this.deletedAt}, memberCount: ${_this.memberCount}, members: ${_this.members}, cooldown: ${_this.cooldown}, disabled: ${_this.disabled}, hidden: ${_this.hidden}, muted: ${_this.muted}, blocked: ${_this.blocked}, truncatedAt: ${_this.truncatedAt}, truncatedBy: ${_this.truncatedBy}, autoTranslationEnabled: ${_this.autoTranslationEnabled}, autoTranslationLanguage: ${_this.autoTranslationLanguage}, custom: ${_this.custom}, team: ${_this.team}, messageCount: ${_this.messageCount}, activeMemberCount: ${_this.activeMemberCount}, filterTags: ${_this.filterTags})';
   }
 }
 
 /// @nodoc
 abstract mixin class $ChannelModelCopyWith<$Res> {
-  factory $ChannelModelCopyWith(ChannelModel value, $Res Function(ChannelModel) _then) = _$ChannelModelCopyWithImpl;
+  factory $ChannelModelCopyWith(
+    ChannelModel value,
+    $Res Function(ChannelModel) _then,
+  ) = _$ChannelModelCopyWithImpl;
   @useResult
   $Res call({
     String? id,
@@ -155,6 +154,8 @@ abstract mixin class $ChannelModelCopyWith<$Res> {
     bool? autoTranslationEnabled,
     String? autoTranslationLanguage,
   });
+
+  $ChannelConfigCopyWith<$Res>? get config;
 }
 
 /// @nodoc
@@ -309,5 +310,19 @@ class _$ChannelModelCopyWithImpl<$Res> implements $ChannelModelCopyWith<$Res> {
                   as String?,
       ),
     );
+  }
+
+  /// Create a copy of ChannelModel
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelConfigCopyWith<$Res>? get config {
+    if (_self.config == null) {
+      return null;
+    }
+
+    return $ChannelConfigCopyWith<$Res>(_self.config!, (value) {
+      return _then(_self.copyWith(config: value));
+    });
   }
 }

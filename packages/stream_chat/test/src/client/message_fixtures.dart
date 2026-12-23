@@ -267,7 +267,15 @@ final generatedSearchResultMessage = api.SearchResultMessage.fromJson({
 });
 
 /// The generated channel every fixture message belongs to.
-final generatedChannel = api.ChannelResponse(
+final generatedChannel = generatedChannelWith();
+
+/// The [generatedChannel], carrying [activeMemberCount] and [lastMessageAt] if
+/// given.
+api.ChannelResponse generatedChannelWith({
+  int? activeMemberCount,
+  DateTime? lastMessageAt,
+}) => api.ChannelResponse(
+  activeMemberCount: activeMemberCount,
   cid: 'messaging:general',
   createdAt: DateTime.utc(2026),
   custom: const {},
@@ -276,6 +284,7 @@ final generatedChannel = api.ChannelResponse(
   id: 'general',
   type: 'messaging',
   updatedAt: DateTime.utc(2026),
+  lastMessageAt: lastMessageAt,
 );
 
 // A link preview, read as one whatever type it was sent with.
@@ -310,6 +319,15 @@ final _generatedAttachment = api.Attachment(
   title: 'Cat',
   titleLink: 'https://example.com/cat',
   type: 'giphy',
+  voiceTranscript: const api.AttachmentTranscriptResponse(
+    error: 'too_large',
+    languages: [
+      api.TranscriptLanguageResponse(code: 'en'),
+      api.TranscriptLanguageResponse(code: 'de'),
+    ],
+    status: 'failed',
+    text: 'Meow',
+  ),
 );
 
 Attachment _expectedAttachment(String id) => Attachment(
@@ -336,6 +354,15 @@ Attachment _expectedAttachment(String id) => Attachment(
   actions: const [Action(name: 'answer', style: 'primary', text: 'Send', type: 'button', value: 'yes')],
   originalWidth: 400,
   originalHeight: 300,
+  voiceTranscript: const AttachmentTranscript(
+    status: .failed,
+    text: 'Meow',
+    languages: [
+      TranscriptLanguage(code: 'en'),
+      TranscriptLanguage(code: 'de'),
+    ],
+    error: .tooLarge,
+  ),
   custom: const {'id': 'attachment-id', 'caption': 'A cat'},
   giphy: {
     for (final rendition in const [
@@ -689,9 +716,12 @@ Thread expectedThreadLike(Thread actual) => Thread(
 );
 
 /// A generated message with the id [id] and only the fields the API always
-/// sends.
-api.MessageResponse generatedLeafMessage(String id) => api.MessageResponse(
-  attachments: const [],
+/// sends, carrying [attachments] if given.
+api.MessageResponse generatedLeafMessage(
+  String id, {
+  List<api.Attachment> attachments = const [],
+}) => api.MessageResponse(
+  attachments: attachments,
   cid: 'messaging:general',
   createdAt: DateTime.utc(2025, 12, 1),
   custom: const {},

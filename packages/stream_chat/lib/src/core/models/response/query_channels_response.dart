@@ -16,15 +16,12 @@ class QueryChannelsResponse with _$QueryChannelsResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The state of each channel on this page.
-  @override
   final List<ChannelState> channels;
 
   /// The predefined filter the query named, as resolved for it, or null when
   /// the query named none.
-  @override
   final PredefinedFilter? predefinedFilter;
 }

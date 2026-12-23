@@ -20,7 +20,6 @@ final class PushPreferenceUpdatedEvent extends ChatEvent with _$PushPreferenceUp
   String get type => EventType.pushPreferenceUpdated;
 
   /// The current user's push notification preferences after the change.
-  @override
   final PushPreference pushPreference;
 
   @override
@@ -54,7 +53,6 @@ final class ChannelPushPreferenceUpdatedEvent extends ChatEvent with HasCid, _$C
 
   /// The current user's push notification preferences for the channel after the
   /// change.
-  @override
   final ChannelPushPreference channelPushPreference;
 
   @override

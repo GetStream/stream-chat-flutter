@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ai_indicator_events.dart';
@@ -9,21 +9,11 @@ part of 'ai_indicator_events.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AIIndicatorUpdateEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  User? get user;
-  AITypingState get aiState;
-  String? get aiMessage;
-  String get messageId;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of AIIndicatorUpdateEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -36,39 +26,44 @@ mixin _$AIIndicatorUpdateEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as AIIndicatorUpdateEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is AIIndicatorUpdateEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.aiState, aiState) || other.aiState == aiState) &&
-            (identical(other.aiMessage, aiMessage) || other.aiMessage == aiMessage) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.aiState, _this.aiState) || other.aiState == _this.aiState) &&
+            (identical(other.aiMessage, _this.aiMessage) || other.aiMessage == _this.aiMessage) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    user,
-    aiState,
-    aiMessage,
-    messageId,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as AIIndicatorUpdateEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.user,
+      _this.aiState,
+      _this.aiMessage,
+      _this.messageId,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'AIIndicatorUpdateEvent(cid: $cid, channelId: $channelId, channelType: $channelType, user: $user, aiState: $aiState, aiMessage: $aiMessage, messageId: $messageId, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as AIIndicatorUpdateEvent;
+    return 'AIIndicatorUpdateEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, user: ${_this.user}, aiState: ${_this.aiState}, aiMessage: ${_this.aiMessage}, messageId: ${_this.messageId}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -165,14 +160,6 @@ class _$AIIndicatorUpdateEventCopyWithImpl<$Res> implements $AIIndicatorUpdateEv
 
 /// @nodoc
 mixin _$AIIndicatorStopEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  User? get user;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of AIIndicatorStopEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -185,33 +172,38 @@ mixin _$AIIndicatorStopEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as AIIndicatorStopEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is AIIndicatorStopEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    user,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as AIIndicatorStopEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.user,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'AIIndicatorStopEvent(cid: $cid, channelId: $channelId, channelType: $channelType, user: $user, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as AIIndicatorStopEvent;
+    return 'AIIndicatorStopEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, user: ${_this.user}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -290,14 +282,6 @@ class _$AIIndicatorStopEventCopyWithImpl<$Res> implements $AIIndicatorStopEventC
 
 /// @nodoc
 mixin _$AIIndicatorClearEvent {
-  String? get cid;
-  String? get channelId;
-  String? get channelType;
-  User? get user;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of AIIndicatorClearEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -310,33 +294,38 @@ mixin _$AIIndicatorClearEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as AIIndicatorClearEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is AIIndicatorClearEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.channelId, channelId) || other.channelId == channelId) &&
-            (identical(other.channelType, channelType) || other.channelType == channelType) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.channelId, _this.channelId) || other.channelId == _this.channelId) &&
+            (identical(other.channelType, _this.channelType) || other.channelType == _this.channelType) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    channelId,
-    channelType,
-    user,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as AIIndicatorClearEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.channelId,
+      _this.channelType,
+      _this.user,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'AIIndicatorClearEvent(cid: $cid, channelId: $channelId, channelType: $channelType, user: $user, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as AIIndicatorClearEvent;
+    return 'AIIndicatorClearEvent(cid: ${_this.cid}, channelId: ${_this.channelId}, channelType: ${_this.channelType}, user: ${_this.user}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
