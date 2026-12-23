@@ -84,7 +84,7 @@ class RetryQueue {
         await backOff(
           () async {
             // Removed while waiting for this attempt.
-            if (!contains(message)) return null;
+            if (!_isQueued(message)) return null;
             return channel.retryMessage(message);
           },
           delayFactor: retryPolicy.delayFactor,
@@ -100,10 +100,10 @@ class RetryQueue {
         logger?.severe('Error while retrying message ${message.id}', error);
         // If we are unable to successfully retry the message, update the state
         // with the failed state, unless it was removed in the meantime.
-        if (contains(message)) channel.state?.updateMessage(message);
+        if (_isQueued(message)) channel.state?.updateMessage(message);
       } finally {
         // remove the message from the queue after it's handled.
-        _messageQueue.removeMessage(message);
+        if (_isQueued(message)) _messageQueue.removeMessage(message);
       }
     }
 
@@ -115,6 +115,12 @@ class RetryQueue {
 
   /// Returns true if the queue contains the given [message].
   bool contains(Message message) => _messageQueue.containsMessage(message);
+
+  // Whether this exact [message] is queued, and not another failed operation
+  // on the same message.
+  bool _isQueued(Message message) {
+    return _messageQueue.unorderedElements.any((it) => identical(it, message));
+  }
 
   /// Call this method to dispose this object.
   void dispose() {
