@@ -2,6 +2,8 @@ import '../../../open_api/api.dart' as api;
 import '../../core/models/action.dart';
 import '../../core/models/attachment.dart';
 import '../../core/models/attachment_file.dart';
+import '../../core/models/attachment_transcript.dart';
+import '../../core/util/transcript_decoding.dart';
 
 // TODO(openapi-migration): re-point these mappers in group 10.
 
@@ -32,6 +34,7 @@ extension AttachmentMapper on api.Attachment {
     actions: actions?.map((action) => action.toModel()).toList() ?? const [],
     originalWidth: originalWidth,
     originalHeight: originalHeight,
+    voiceTranscript: voiceTranscript?.toModel(),
     custom: custom,
     giphy: giphy?.toJson(),
     uploadState: const UploadState.success(),
@@ -76,6 +79,7 @@ extension AttachmentRequestMapper on Attachment {
     actions: actions?.map((action) => action.toRequest()).toList(),
     originalWidth: originalWidth,
     originalHeight: originalHeight,
+    voiceTranscript: voiceTranscript?.toRequest(),
     giphy: switch (giphy) {
       final giphy? => _imagesToRequest(giphy),
       null => null,
@@ -90,11 +94,30 @@ extension ActionRequestMapper on Action {
   api.Action toRequest() => api.Action(name: name, style: style, text: text, type: type, value: value);
 }
 
+/// Maps an [AttachmentTranscript] to the generated
+/// [api.AttachmentTranscriptResponse] a request sends.
+extension AttachmentTranscriptRequestMapper on AttachmentTranscript {
+  /// Converts this transcript into the shape a request sends.
+  api.AttachmentTranscriptResponse toRequest() => api.AttachmentTranscriptResponse(
+    status: status,
+    text: text,
+    languages: languages.map((language) => language.toRequest()).toList(),
+    error: error,
+  );
+}
+
+/// Maps a [TranscriptLanguage] to the generated
+/// [api.TranscriptLanguageResponse] a request sends.
+extension TranscriptLanguageRequestMapper on TranscriptLanguage {
+  /// Converts this language into the shape a request sends.
+  api.TranscriptLanguageResponse toRequest() => api.TranscriptLanguageResponse(code: code);
+}
+
 // A key missing from a field reads as its empty value.
 List<api.Field>? _fieldsToRequest(Object? fields) => switch (fields) {
-  final List<Object?> fields => [
+  List<Object?>() => [
     for (final field in fields)
-      if (field case final Map<String, Object?> field)
+      if (field is Map<String, Object?>)
         api.Field(
           title: _stringOrEmpty(field['title']),
           value: _stringOrEmpty(field['value']),
@@ -137,6 +160,26 @@ api.Images _imagesToRequest(Map<String, Object?> giphy) {
 }
 
 String _stringOrEmpty(Object? value) => switch (value) {
-  final String value => value,
+  String() => value,
   _ => '',
 };
+
+/// Maps an [api.AttachmentTranscriptResponse] to an [AttachmentTranscript].
+extension AttachmentTranscriptResponseMapper on api.AttachmentTranscriptResponse {
+  /// Converts this transcript into an [AttachmentTranscript].
+  ///
+  /// A transcript with no status is failed when it carries an error, and
+  /// completed otherwise.
+  AttachmentTranscript toModel() => AttachmentTranscript(
+    status: decodeTranscriptStatus(status, error),
+    text: text,
+    languages: [...?languages?.map((language) => language.toModel())],
+    error: error == null ? null : TranscriptError(error!),
+  );
+}
+
+/// Maps an [api.TranscriptLanguageResponse] to a [TranscriptLanguage].
+extension TranscriptLanguageResponseMapper on api.TranscriptLanguageResponse {
+  /// Converts this language into a [TranscriptLanguage].
+  TranscriptLanguage toModel() => TranscriptLanguage(code: code);
+}

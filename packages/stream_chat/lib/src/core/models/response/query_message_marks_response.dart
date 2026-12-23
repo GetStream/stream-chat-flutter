@@ -19,14 +19,11 @@ class QueryMessageMarksResponse with _$QueryMessageMarksResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The marks on this page, newest first.
-  @override
   final List<MessageMark> marks;
 
   /// The cursor for the next page, or null on the last page.
-  @override
   final String? next;
 }

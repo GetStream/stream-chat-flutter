@@ -19,10 +19,8 @@ class SendMessageResponse with _$SendMessageResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The sent message.
-  @override
   final Message message;
 }

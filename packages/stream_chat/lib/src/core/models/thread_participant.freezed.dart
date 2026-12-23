@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'thread_participant.dart';
@@ -9,19 +9,11 @@ part of 'thread_participant.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ThreadParticipant {
-  String get channelCid;
-  DateTime get createdAt;
-  DateTime get lastReadAt;
-  DateTime? get lastThreadMessageAt;
-  DateTime? get leftThreadAt;
-  String? get threadId;
-  String? get userId;
-  User? get user;
-
   /// Create a copy of ThreadParticipant
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,36 +25,41 @@ mixin _$ThreadParticipant {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ThreadParticipant;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ThreadParticipant &&
-            (identical(other.channelCid, channelCid) || other.channelCid == channelCid) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            (identical(other.lastReadAt, lastReadAt) || other.lastReadAt == lastReadAt) &&
-            (identical(other.lastThreadMessageAt, lastThreadMessageAt) ||
-                other.lastThreadMessageAt == lastThreadMessageAt) &&
-            (identical(other.leftThreadAt, leftThreadAt) || other.leftThreadAt == leftThreadAt) &&
-            (identical(other.threadId, threadId) || other.threadId == threadId) &&
-            (identical(other.userId, userId) || other.userId == userId) &&
-            (identical(other.user, user) || other.user == user));
+            (identical(other.channelCid, _this.channelCid) || other.channelCid == _this.channelCid) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            (identical(other.lastReadAt, _this.lastReadAt) || other.lastReadAt == _this.lastReadAt) &&
+            (identical(other.lastThreadMessageAt, _this.lastThreadMessageAt) ||
+                other.lastThreadMessageAt == _this.lastThreadMessageAt) &&
+            (identical(other.leftThreadAt, _this.leftThreadAt) || other.leftThreadAt == _this.leftThreadAt) &&
+            (identical(other.threadId, _this.threadId) || other.threadId == _this.threadId) &&
+            (identical(other.userId, _this.userId) || other.userId == _this.userId) &&
+            (identical(other.user, _this.user) || other.user == _this.user));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    channelCid,
-    createdAt,
-    lastReadAt,
-    lastThreadMessageAt,
-    leftThreadAt,
-    threadId,
-    userId,
-    user,
-  );
+  int get hashCode {
+    final _this = this as ThreadParticipant;
+    return Object.hash(
+      runtimeType,
+      _this.channelCid,
+      _this.createdAt,
+      _this.lastReadAt,
+      _this.lastThreadMessageAt,
+      _this.leftThreadAt,
+      _this.threadId,
+      _this.userId,
+      _this.user,
+    );
+  }
 
   @override
   String toString() {
-    return 'ThreadParticipant(channelCid: $channelCid, createdAt: $createdAt, lastReadAt: $lastReadAt, lastThreadMessageAt: $lastThreadMessageAt, leftThreadAt: $leftThreadAt, threadId: $threadId, userId: $userId, user: $user)';
+    final _this = this as ThreadParticipant;
+    return 'ThreadParticipant(channelCid: ${_this.channelCid}, createdAt: ${_this.createdAt}, lastReadAt: ${_this.lastReadAt}, lastThreadMessageAt: ${_this.lastThreadMessageAt}, leftThreadAt: ${_this.leftThreadAt}, threadId: ${_this.threadId}, userId: ${_this.userId}, user: ${_this.user})';
   }
 }
 

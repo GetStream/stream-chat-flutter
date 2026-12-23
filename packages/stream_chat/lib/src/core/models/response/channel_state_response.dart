@@ -21,10 +21,8 @@ class ChannelStateResponse with _$ChannelStateResponse {
   /// How long the request took to handle, such as `4.21ms`.
   ///
   /// A state read from the offline storage reports `0ms`.
-  @override
   final String duration;
 
   /// The channel and the messages, members and reads the query loaded.
-  @override
   final ChannelState channelState;
 }

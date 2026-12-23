@@ -51,11 +51,9 @@ class Poll with _$Poll {
        updatedAt = updatedAt ?? DateTime.now();
 
   /// The unique identifier of this poll.
-  @override
   final String id;
 
   /// The question this poll asks.
-  @override
   final String name;
 
   /// The translations of [name], keyed as `<language>_text`, plus the
@@ -63,118 +61,94 @@ class Poll with _$Poll {
   ///
   /// Filled in by the server when the poll is sent to a channel with
   /// automatic translation enabled.
-  @override
   final Map<String, String>? nameI18n;
 
   /// A longer explanation of the question.
-  @override
   final String? description;
 
   /// The translations of [description], in the same shape as [nameI18n].
-  @override
   final Map<String, String>? descriptionI18n;
 
   /// The options that can be voted for.
-  @override
   final List<PollOption> options;
 
   /// The rule for who can see which option each user voted for.
   ///
   /// Defaults to [VotingVisibility.public].
-  @override
   final VotingVisibility votingVisibility;
 
   /// Whether each user may vote for one option only.
   ///
   /// Voting for another option replaces the previous vote. Defaults to true.
-  @override
   final bool enforceUniqueVote;
 
   /// The maximum number of options each user may vote for, or null for no
   /// limit.
   ///
   /// Applies only when [enforceUniqueVote] is false.
-  @override
   final int? maxVotesAllowed;
 
   /// Whether users may add their own options to this poll.
   ///
   /// Defaults to false.
-  @override
   final bool allowUserSuggestedOptions;
 
   /// Whether users may add a free-form answer.
   ///
   /// Defaults to false.
-  @override
   final bool allowAnswers;
 
   /// Whether this poll no longer accepts votes or answers.
-  @override
   final bool isClosed;
 
   /// The total number of answers added to this poll.
-  @override
   final int answersCount;
 
   /// The number of votes each option received, keyed by option id.
-  @override
   final Map<String, int> voteCountsByOption;
 
   /// The most recent votes for each option, keyed by option id.
   ///
   /// Empty for an anonymous poll.
-  @override
   final Map<String, List<PollVote>> latestVotesByOption;
 
   /// The most recent votes across all options.
   ///
   /// Answers are not included; see [latestAnswers] for those.
-  @override
   late final List<PollVote> latestVotes = [...latestVotesByOption.values.flattened];
 
   /// The most recent answers added to this poll.
-  @override
   final List<PollVote> latestAnswers;
 
   /// The votes and answers of the current user.
-  @override
   final List<PollVote> ownVotesAndAnswers;
 
   /// The total number of votes cast on this poll.
-  @override
   final int voteCount;
 
   /// The votes of the current user.
   ///
   /// Answers are not included; see [ownAnswers] for those.
-  @override
   late final List<PollVote> ownVotes = [...ownVotesAndAnswers.where((it) => !it.isAnswer)];
 
   /// The answers of the current user.
   ///
   /// Votes are not included; see [ownVotes] for those.
-  @override
   late final List<PollVote> ownAnswers = [...ownVotesAndAnswers.where((it) => it.isAnswer)];
 
   /// The unique identifier of the user who created this poll.
-  @override
   final String? createdById;
 
   /// The user who created this poll.
-  @override
   final User? createdBy;
 
   /// The date this poll was created.
-  @override
   final DateTime createdAt;
 
   /// The date this poll was last changed.
-  @override
   final DateTime updatedAt;
 
   /// Custom data attached to this poll.
-  @override
   final Map<String, Object?> custom;
 
   /// This poll with the translations of [oldPoll] filled in where this one

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import '../db/drift_chat_database.dart';
 import '../entity/channel_queries.dart';
 import '../entity/channel_queries_metadata.dart';

@@ -1,13 +1,42 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/src/poll/interactor/poll_end_vote_dialog.dart';
-import 'package:stream_chat_flutter/src/theme/stream_chat_theme.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 void main() {
   group('showPollEndVoteDialog', () {
+    testWidgets(
+      'dims the screen behind it with backgroundScrim',
+      (tester) async {
+        late Color scrim;
+
+        await tester.pumpWidget(
+          _wrapWithMaterialApp(
+            Builder(
+              builder: (context) => Center(
+                child: TextButton(
+                  onPressed: () {
+                    scrim = context.streamColorScheme.backgroundScrim;
+                    showPollEndVoteDialog(context: context);
+                  },
+                  child: const Text('End Vote'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('End Vote'));
+        await tester.pumpAndSettle();
+
+        final barrier = tester.widget<ModalBarrier>(find.byType(ModalBarrier).last);
+        expect(barrier.color, scrim);
+      },
+    );
+
     testWidgets(
       "returns 'True' when 'End' button is pressed",
       (tester) async {

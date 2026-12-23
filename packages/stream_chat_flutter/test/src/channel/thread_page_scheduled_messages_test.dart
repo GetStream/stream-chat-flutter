@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/src/message_input/stream_chat_message_input.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
@@ -16,6 +16,17 @@ void main() {
     final label = DefaultTranslations.instance.scheduledMessageScheduledForText(scheduledAt: reply.scheduledAt);
     expect(find.text(label), findsOneWidget);
     expect(banner.bottom, lessThanOrEqualTo(input.top));
+  });
+
+  testWidgets('hides the scheduled messages banner when the deleted parent has no replies', (tester) async {
+    final parent = Message(id: 'parent-id', text: 'Hello world!', type: MessageType.deleted);
+    await pumpThreadPage(
+      tester,
+      parent: parent,
+      scheduledMessages: [scheduledMessage(parentId: 'parent-id')],
+    );
+
+    expect(find.byType(StreamScheduledMessagesBanner), findsNothing);
   });
 
   testWidgets('hides the scheduled messages banner while a message is edited', (tester) async {

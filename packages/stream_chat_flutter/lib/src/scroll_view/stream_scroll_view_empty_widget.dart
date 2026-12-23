@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// A widget that shows an empty view when the [StreamScrollView] loads

@@ -38,60 +38,47 @@ class ChannelState with _$ChannelState {
   });
 
   /// The channel to which this state belongs
-  @override
   final ChannelModel? channel;
 
   /// A paginated list of channel messages
-  @override
   final List<Message>? messages;
 
   /// A paginated list of channel members
-  @override
   final List<Member>? members;
 
   /// A paginated list of pinned messages
-  @override
   final List<Message>? pinnedMessages;
 
   /// The count of users watching the channel
-  @override
   final int? watcherCount;
 
   /// A paginated list of users watching the channel
-  @override
   final List<User>? watchers;
 
   /// The list of channel reads
-  @override
   final List<Read>? read;
 
   /// Relationship of the current user to this channel.
-  @override
   final Member? membership;
 
   /// The draft message for this channel if it exists.
-  @override
   final Draft? draft;
 
   /// List of messages pending for moderation on this channel.
   ///
   /// These messages are only visible to the author until they are approved.
-  @override
   final List<Message>? pendingMessages;
 
   /// The push preferences for this channel if it exists.
-  @override
   final ChannelPushPreference? pushPreferences;
 
   /// The list of active live locations in the channel.
-  @override
   final List<Location>? activeLiveLocations;
 
   /// The current user's scheduled messages in this channel when it was queried.
   ///
   /// Use [ChannelClientState.scheduledMessages] for the list as it changes.
   /// Null when the query did not ask for them.
-  @override
   final List<ScheduledMessage>? scheduledMessages;
 
   /// Returns this state updated with [other], a newer state of the same
