@@ -60,7 +60,7 @@
 
 ## Decisions to make
 
-- None outstanding. `queryBannedUsers` is the one method still hand-written; see below for when it moves.
+- None outstanding. `queryBannedUsers` moved in [14](14-banned-users.md).
 
 ## Decisions taken
 

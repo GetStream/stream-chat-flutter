@@ -9,7 +9,6 @@ import 'package:stream_chat/src/client/moderation_client.dart';
 import 'package:stream_chat/src/client/scheduled_messages/scheduled_message_manager.dart';
 import 'package:stream_chat/src/core/api/attachment_file_uploader.dart';
 import 'package:stream_chat/src/core/api/channel_api.dart';
-import 'package:stream_chat/src/core/api/moderation_api.dart';
 import 'package:stream_chat/src/core/api/push_preferences_api.dart';
 import 'package:stream_chat/src/core/http/stream_http_client.dart';
 import 'package:stream_chat/src/core/models/channel_config.dart';
@@ -44,8 +43,6 @@ class MockTokenManager extends Mock implements TokenManager {}
 class MockChannelApi extends Mock implements ChannelApi {}
 
 class MockPushPreferencesApi extends Mock implements PushPreferencesApi {}
-
-class MockModerationApi extends Mock implements ModerationApi {}
 
 class MockDefaultApi extends Mock implements DefaultApi {}
 

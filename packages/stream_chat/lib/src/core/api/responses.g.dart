@@ -21,12 +21,6 @@ Map<String, dynamic> _$ErrorResponseToJson(ErrorResponse instance) => <String, d
   'more_info': instance.moreInfo,
 };
 
-QueryBannedUsersResponse _$QueryBannedUsersResponseFromJson(
-  Map<String, dynamic> json,
-) => QueryBannedUsersResponse()
-  ..duration = json['duration'] as String?
-  ..bans = (json['bans'] as List<dynamic>?)?.map((e) => BannedUser.fromJson(e as Map<String, dynamic>)).toList() ?? [];
-
 EmptyResponse _$EmptyResponseFromJson(Map<String, dynamic> json) =>
     EmptyResponse()..duration = json['duration'] as String?;
 
