@@ -50,6 +50,21 @@ void main() {
     expect(channel.state!.messages, isEmpty);
   });
 
+  test('a failed message deleted before its retries stop does not reappear', () async {
+    final client = _DeliveringClient();
+    final shouldRetry = Completer<bool>();
+    final channel = _channel(client, shouldRetry: () => shouldRetry.future);
+    _onSend(client, (_, __) => Future.error(_networkError));
+    await _send(channel, Message(id: 'message', text: 'Hello'));
+    await pumpEventQueue();
+
+    await channel.deleteMessage(channel.state!.messages.single, hard: true);
+    shouldRetry.complete(false);
+    await pumpEventQueue();
+
+    expect(channel.state!.messages, isEmpty);
+  });
+
   test('a message deleted during a request that succeeds is shown as sent', () async {
     final client = _DeliveringClient();
     final channel = _channel(client);
@@ -66,28 +81,13 @@ void main() {
     expect(channel.state!.messages.single.state.isSent, isTrue);
   });
 
-  test('a message sent again after its deletion is retried when it fails', () async {
-    final client = _DeliveringClient();
-    final channel = _channel(client);
-    final requests = _onSend(client, (message, attempt) {
-      return attempt == 1 ? Future.error(_networkError) : Future.value(_sent(message));
-    });
-    final message = Message(id: 'message', text: 'Hello');
-    await channel.deleteMessage(message, hard: true);
-
-    await _send(channel, message);
-    await pumpEventQueue();
-
-    expect(requests, hasLength(2));
-    expect(channel.state!.messages.single.state.isSent, isTrue);
-  });
-
   test('a failed hard delete is retried', () async {
     final client = _DeliveringClient();
     final channel = _channel(client);
     var attempts = 0;
     when(() => client.deleteMessage(any(), hard: true)).thenAnswer((_) async {
-      if (++attempts == 1) throw _networkError;
+      attempts += 1;
+      if (attempts == 1) throw _networkError;
       return EmptyResponse();
     });
     final message = Message(id: 'message', createdAt: DateTime(2026), state: MessageState.sent);

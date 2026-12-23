@@ -62,9 +62,10 @@ class RetryQueue {
     _processQueue();
   }
 
-  /// Removes [message] from the queue, so it is not retried again.
+  /// Removes [message] from the queue.
   ///
-  /// An attempt already running is not stopped.
+  /// An attempt already running is not stopped. If it fails, [message] can be
+  /// queued again.
   void remove(Message message) => _messageQueue.removeMessage(message);
 
   bool _isProcessing = false;
