@@ -47,9 +47,8 @@ class DefaultStreamMessageComposerInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFloating = props.isFloating;
-    final borderColor = props.isSlowModeActive
-        ? context.streamColorScheme.borderDisabled
-        : context.streamColorScheme.borderDefault;
+    final colorScheme = context.streamColorScheme;
+    final borderColor = props.isSlowModeActive ? colorScheme.borderDisabled : colorScheme.borderDefault;
 
     final borderRadius = BorderRadius.all(context.streamRadius.xxxl);
     final elevation = context.streamElevation;
@@ -65,8 +64,9 @@ class DefaultStreamMessageComposerInput extends StatelessWidget {
       child: Material(
         borderRadius: borderRadius,
         clipBehavior: Clip.antiAlias,
-        color: context.streamColorScheme.backgroundElevation1,
+        color: colorScheme.backgroundElevation1,
         elevation: isFloating ? elevation.level3 : elevation.none,
+        shadowColor: colorScheme.shadowColor,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
