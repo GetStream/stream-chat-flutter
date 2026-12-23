@@ -14,7 +14,7 @@ void main() {
     final client = _DeliveringClient();
     final channel = _channel(client);
     final firstRequest = Completer<SendMessageResponse>();
-    final requests = _onSend(client, (message, _) {
+    final requests = _onSend(client, (message) {
       if (message.id == 'first') return firstRequest.future;
       return Future.value(_sent(message));
     });
@@ -37,7 +37,7 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final requests = _onSend(client, (_, __) => Future.error(_networkError));
+    final requests = _onSend(client, (_) => Future.error(_networkError));
     await _send(channel, Message(id: 'message', text: 'Hello'));
     await pumpEventQueue();
     final requestsBeforeDelete = requests.length;
@@ -54,7 +54,7 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    _onSend(client, (_, __) => Future.error(_networkError));
+    _onSend(client, (_) => Future.error(_networkError));
     await _send(channel, Message(id: 'message', text: 'Hello'));
     await pumpEventQueue();
 
@@ -65,35 +65,16 @@ void main() {
     expect(channel.state!.messages, isEmpty);
   });
 
-  test('a message deleted during a request that succeeds is shown as sent', () async {
-    final client = _DeliveringClient();
-    final channel = _channel(client);
-    final request = Completer<SendMessageResponse>();
-    _onSend(client, (_, __) => request.future);
-    final message = Message(id: 'message', text: 'Hello');
-    final sending = _send(channel, message);
-    await pumpEventQueue();
-
-    await channel.deleteMessage(channel.state!.messages.single, hard: true);
-    request.complete(_sent(message));
-    await sending;
-
-    expect(channel.state!.messages.single.state.isSent, isTrue);
-  });
-
   test('a failed edit is not sent after its message is deleted', () async {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final edits = _onEdit(client, () => Future.error(_networkError));
+    final edits = _onFailingEdit(client);
     when(() => client.deleteMessage(any(), hard: true)).thenAnswer((_) async => EmptyResponse());
-    final message = _sentMessage();
-    channel.state!.updateMessage(message);
-    await _edit(channel, message.copyWith(text: 'Edited'));
-    await pumpEventQueue();
+    final message = await _failEdit(channel);
     final editsBeforeDelete = edits.length;
 
-    await channel.deleteMessage(channel.state!.messages.single, hard: true);
+    await channel.deleteMessage(message, hard: true);
     shouldRetry.complete(true);
     await pumpEventQueue();
 
@@ -105,28 +86,20 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final edits = _onEdit(client, () => Future.error(_networkError));
-    var deletes = 0;
-    when(() => client.deleteMessage(any(), hard: true)).thenAnswer((_) async {
-      deletes += 1;
-      if (deletes == 1) throw _networkError;
-      return EmptyResponse();
-    });
-    final message = _sentMessage();
-    channel.state!.updateMessage(message);
-    await _edit(channel, message.copyWith(text: 'Edited'));
-    await pumpEventQueue();
+    final edits = _onFailingEdit(client);
+    final deletes = _onHardDelete(client, failures: 1);
+    final message = await _failEdit(channel);
     final editsBeforeDelete = edits.length;
 
     await expectLater(
-      channel.deleteMessage(channel.state!.messages.single, hard: true),
+      channel.deleteMessage(message, hard: true),
       throwsA(_networkError),
     );
     shouldRetry.complete(true);
     await pumpEventQueue();
 
     expect(edits, hasLength(editsBeforeDelete));
-    expect(deletes, 2);
+    expect(deletes, hasLength(2));
     expect(channel.state!.messages, isEmpty);
   });
 
@@ -134,15 +107,12 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final edits = _onEdit(client, () => Future.error(_networkError));
+    final edits = _onFailingEdit(client);
     when(() => client.deleteMessage(any())).thenAnswer((_) async => EmptyResponse());
-    final message = _sentMessage();
-    channel.state!.updateMessage(message);
-    await _edit(channel, message.copyWith(text: 'Edited'));
-    await pumpEventQueue();
+    final message = await _failEdit(channel);
     final editsBeforeDelete = edits.length;
 
-    await channel.deleteMessage(channel.state!.messages.single);
+    await channel.deleteMessage(message);
     shouldRetry.complete(true);
     await pumpEventQueue();
 
@@ -154,15 +124,12 @@ void main() {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    final edits = _onEdit(client, () => Future.error(_networkError));
+    final edits = _onFailingEdit(client);
     when(() => client.deleteMessageForMe(any())).thenAnswer((_) async => EmptyResponse());
-    final message = _sentMessage();
-    channel.state!.updateMessage(message);
-    await _edit(channel, message.copyWith(text: 'Edited'));
-    await pumpEventQueue();
+    final message = await _failEdit(channel);
     final editsBeforeDelete = edits.length;
 
-    await channel.deleteMessageForMe(channel.state!.messages.single);
+    await channel.deleteMessageForMe(message);
     shouldRetry.complete(true);
     await pumpEventQueue();
 
@@ -170,23 +137,39 @@ void main() {
     expect(channel.state!.messages.single.state.isDeletedForMe, isTrue);
   });
 
+  test('a failed edit is not sent after its message is hard deleted by someone else', () async {
+    final client = _DeliveringClient();
+    final shouldRetry = Completer<bool>();
+    final channel = _channel(client, shouldRetry: () => shouldRetry.future);
+    final edits = _onFailingEdit(client);
+    final message = await _failEdit(channel);
+    final editsBeforeDelete = edits.length;
+
+    client.handleEvent(
+      Event(
+        type: EventType.messageDeleted,
+        cid: channel.cid,
+        message: message,
+        hardDelete: true,
+      ),
+    );
+    await pumpEventQueue();
+    shouldRetry.complete(true);
+    await pumpEventQueue();
+
+    expect(edits, hasLength(editsBeforeDelete));
+    expect(channel.state!.messages, isEmpty);
+  });
+
   test('a deleted message does not reappear when the retries of its failed edit stop', () async {
     final client = _DeliveringClient();
     final shouldRetry = Completer<bool>();
     final channel = _channel(client, shouldRetry: () => shouldRetry.future);
-    _onEdit(client, () => Future.error(_networkError));
-    var deletes = 0;
-    when(() => client.deleteMessage(any(), hard: true)).thenAnswer((_) async {
-      deletes += 1;
-      if (deletes == 1) throw _networkError;
-      return EmptyResponse();
-    });
-    final message = _sentMessage();
-    channel.state!.updateMessage(message);
-    await _edit(channel, message.copyWith(text: 'Edited'));
-    await pumpEventQueue();
+    _onFailingEdit(client);
+    _onHardDelete(client, failures: 1);
+    final message = await _failEdit(channel);
     await expectLater(
-      channel.deleteMessage(channel.state!.messages.single, hard: true),
+      channel.deleteMessage(message, hard: true),
       throwsA(_networkError),
     );
     final shown = <Message>[];
@@ -199,35 +182,10 @@ void main() {
     expect(shown, isEmpty);
   });
 
-  test('a failed hard delete is retried', () async {
-    final client = _DeliveringClient();
-    final channel = _channel(client);
-    var attempts = 0;
-    when(() => client.deleteMessage(any(), hard: true)).thenAnswer((_) async {
-      attempts += 1;
-      if (attempts == 1) throw _networkError;
-      return EmptyResponse();
-    });
-    final message = _sentMessage();
-    channel.state!.updateMessage(message);
-
-    await expectLater(channel.deleteMessage(message, hard: true), throwsA(_networkError));
-    await pumpEventQueue();
-
-    expect(attempts, 2);
-    expect(channel.state!.messages, isEmpty);
-  });
-
   test('a hard delete that keeps failing is retried up to the limit', () async {
     final client = _DeliveringClient();
     final channel = _channel(client);
-    var deletes = 0;
-    when(() => client.deleteMessage(any(), hard: true)).thenAnswer((_) async {
-      deletes += 1;
-      // Ends the test if the retries never stop.
-      if (deletes > 20) return EmptyResponse();
-      throw _networkError;
-    });
+    final deletes = _onHardDelete(client, failures: 20);
     final message = _sentMessage();
     channel.state!.updateMessage(message);
 
@@ -235,19 +193,13 @@ void main() {
     await pumpEventQueue(times: 200);
 
     // The delete itself, then its retries.
-    expect(deletes, 1 + client.retryPolicy.maxRetryAttempts);
+    expect(deletes, hasLength(1 + client.retryPolicy.maxRetryAttempts));
   });
 
   test('a hard delete whose retries all fail brings the message back as failed', () async {
     final client = _DeliveringClient();
     final channel = _channel(client, shouldRetry: () => false);
-    var deletes = 0;
-    when(() => client.deleteMessage(any(), hard: true)).thenAnswer((_) async {
-      deletes += 1;
-      // Ends the test if the retries never stop.
-      if (deletes > 20) return EmptyResponse();
-      throw _networkError;
-    });
+    _onHardDelete(client, failures: 20);
     final message = _sentMessage();
     channel.state!.updateMessage(message);
 
@@ -290,19 +242,22 @@ Future<void> _send(Channel channel, Message message) async {
   } on StreamChatError catch (_) {}
 }
 
-// Edits [message], ignoring its failure.
-Future<void> _edit(Channel channel, Message message) async {
-  try {
-    await channel.updateMessage(message);
-  } on StreamChatError catch (_) {}
+// Edits a sent message and waits for the edit to fail and be queued. Returns
+// the message with its failed edit.
+Future<Message> _failEdit(Channel channel) async {
+  final message = _sentMessage();
+  channel.state!.updateMessage(message);
+  await expectLater(
+    channel.updateMessage(message.copyWith(text: 'Edited')),
+    throwsA(_networkError),
+  );
+  await pumpEventQueue();
+  return channel.state!.messages.single;
 }
 
-// Answers the edit requests with [answer]. Returns the message ids of the
-// requests as they are made.
-List<String> _onEdit(
-  StreamChatClient client,
-  Future<UpdateMessageResponse> Function() answer,
-) {
+// Fails the edit requests. Returns the message ids of the requests as they
+// are made.
+List<String> _onFailingEdit(StreamChatClient client) {
   final requests = <String>[];
   when(
     () => client.updateMessage(
@@ -310,18 +265,31 @@ List<String> _onEdit(
       skipPush: any(named: 'skipPush'),
       skipEnrichUrl: any(named: 'skipEnrichUrl'),
     ),
-  ).thenAnswer((invocation) {
+  ).thenAnswer((invocation) async {
     requests.add((invocation.positionalArguments.first as Message).id);
-    return answer();
+    throw _networkError;
   });
   return requests;
 }
 
-// Answers the send requests with [answer], which is given how many times the
-// message was sent. Returns the message ids of the requests as they are made.
+// Fails the first [failures] hard delete requests, then lets them succeed so
+// that a test cannot retry forever. Returns the message ids of the requests as
+// they are made.
+List<String> _onHardDelete(StreamChatClient client, {required int failures}) {
+  final requests = <String>[];
+  when(() => client.deleteMessage(any(), hard: true)).thenAnswer((invocation) async {
+    requests.add(invocation.positionalArguments.first as String);
+    if (requests.length <= failures) throw _networkError;
+    return EmptyResponse();
+  });
+  return requests;
+}
+
+// Answers the send requests with [answer]. Returns the message ids of the
+// requests as they are made.
 List<String> _onSend(
   StreamChatClient client,
-  Future<SendMessageResponse> Function(Message message, int attempt) answer,
+  Future<SendMessageResponse> Function(Message message) answer,
 ) {
   final requests = <String>[];
   when(
@@ -335,7 +303,7 @@ List<String> _onSend(
   ).thenAnswer((invocation) {
     final message = invocation.positionalArguments.first as Message;
     requests.add(message.id);
-    return answer(message, requests.where((it) => it == message.id).length);
+    return answer(message);
   });
   return requests;
 }

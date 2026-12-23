@@ -62,7 +62,7 @@ class RetryQueue {
     _processQueue();
   }
 
-  /// Removes [message] from the queue.
+  /// Removes the failed operation queued for the id of [message].
   ///
   /// An attempt already running is not stopped. If it fails, [message] can be
   /// queued again.
@@ -110,17 +110,17 @@ class RetryQueue {
     _isProcessing = false;
   }
 
-  /// Whether our [_messageQueue] has messages or not.
-  bool get hasMessages => _messageQueue.isNotEmpty;
-
-  /// Returns true if the queue contains the given [message].
-  bool contains(Message message) => _messageQueue.containsMessage(message);
-
   // Whether this exact [message] is queued, and not another failed operation
   // on the same message.
   bool _isQueued(Message message) {
     return _messageQueue.unorderedElements.any((it) => identical(it, message));
   }
+
+  /// Whether our [_messageQueue] has messages or not.
+  bool get hasMessages => _messageQueue.isNotEmpty;
+
+  /// Returns true if the queue contains the given [message].
+  bool contains(Message message) => _messageQueue.containsMessage(message);
 
   /// Call this method to dispose this object.
   void dispose() {

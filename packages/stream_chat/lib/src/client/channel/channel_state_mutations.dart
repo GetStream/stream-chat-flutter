@@ -84,6 +84,9 @@ class ChannelStateMutations {
       _state.unreadCount -= 1;
     }
 
+    // Retrying a failed edit would bring the message back.
+    if (hardDelete) _state.cancelRetry(message);
+
     return _state.deleteMessage(message, hardDelete: hardDelete);
   }
 

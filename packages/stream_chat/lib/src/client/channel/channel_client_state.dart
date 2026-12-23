@@ -136,7 +136,7 @@ class ChannelClientState {
   @internal
   void scheduleRetry(Message message) => _retryQueue.add([message]);
 
-  /// Drops the retries queued for [message].
+  /// Drops the retry queued for [message], if any.
   @internal
   void cancelRetry(Message message) => _retryQueue.remove(message);
 
