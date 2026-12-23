@@ -22,33 +22,6 @@ void main() {
       expect(reactionGroup.lastReactionAt, lastReactionAtDate);
     });
 
-    test('toData writes snake_case keys and ISO-8601 dates', () {
-      final reactionGroup = ReactionGroup(
-        count: count,
-        sumScores: sumScores,
-        firstReactionAt: firstReactionAtDate,
-        lastReactionAt: lastReactionAtDate,
-      );
-
-      expect(reactionGroup.toData(), {
-        'count': count,
-        'sum_scores': sumScores,
-        'first_reaction_at': '2023-10-26T10:00:00.000Z',
-        'last_reaction_at': '2023-10-26T12:00:00.000Z',
-      });
-    });
-
-    test('fromData reads back the group written by toData', () {
-      final reactionGroup = ReactionGroup(
-        count: count,
-        sumScores: sumScores,
-        firstReactionAt: firstReactionAtDate,
-        lastReactionAt: lastReactionAtDate,
-      );
-
-      expect(ReactionGroup.fromData(reactionGroup.toData()), reactionGroup);
-    });
-
     test('copyWith creates a new object with updated values', () {
       final reactionGroup = ReactionGroup(
         count: count,

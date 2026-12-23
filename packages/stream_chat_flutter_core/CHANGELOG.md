@@ -24,6 +24,7 @@
 🔄 Changed
 
 - Raised minimum Flutter to `>=3.47.0` and Dart SDK to `^3.13.0`.
+- `StreamRestorableMessageComposerController` keeps a custom entry named like a message field when it restores the composed message, and restores a command saved without text as `/<command>` rather than `/<command> null`.
 
 🐞 Fixed
 

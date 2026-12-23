@@ -5,8 +5,6 @@ import '../../core/models/response/shared_locations_response.dart';
 import 'channels_mapper.dart';
 import 'messages_mapper.dart';
 
-// TODO(openapi-migration): re-point this mapper in group 10.
-
 /// Maps a generated [api.SharedLocationResponseData] to a [Location].
 extension SharedLocationResponseDataMapper on api.SharedLocationResponseData {
   /// Converts this response into a [Location].

@@ -64,6 +64,8 @@ abstract mixin class $UpdateChannelPartialResponseCopyWith<$Res> {
   ) = _$UpdateChannelPartialResponseCopyWithImpl;
   @useResult
   $Res call({String duration, ChannelModel? channel, List<Member> members});
+
+  $ChannelModelCopyWith<$Res>? get channel;
 }
 
 /// @nodoc
@@ -98,5 +100,19 @@ class _$UpdateChannelPartialResponseCopyWithImpl<$Res> implements $UpdateChannel
                   as List<Member>,
       ),
     );
+  }
+
+  /// Create a copy of UpdateChannelPartialResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res>? get channel {
+    if (_self.channel == null) {
+      return null;
+    }
+
+    return $ChannelModelCopyWith<$Res>(_self.channel!, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
   }
 }

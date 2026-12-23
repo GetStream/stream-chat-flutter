@@ -1,16 +1,17 @@
 import 'package:collection/collection.dart';
-import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'message.dart';
 import 'user.dart';
 
-part 'read.g.dart';
+part 'read.freezed.dart';
 
 /// The class that defines a read event
-@JsonSerializable(createToJson: false)
-class Read extends Equatable {
-  /// Constructor used for json serialization
+@freezed
+class Read with _$Read {
+  /// Creates a read state.
+  ///
+  /// A read state created without [unreadMessages] has none.
   const Read({
     required this.lastRead,
     required this.user,
@@ -19,9 +20,6 @@ class Read extends Equatable {
     this.lastDeliveredAt,
     this.lastDeliveredMessageId,
   }) : unreadMessages = unreadMessages ?? 0;
-
-  /// Create a new instance from a json
-  factory Read.fromJson(Map<String, dynamic> json) => _$ReadFromJson(json);
 
   /// Date of the read event
   final DateTime lastRead;
@@ -41,48 +39,22 @@ class Read extends Equatable {
   /// The id of the last delivered message
   final String? lastDeliveredMessageId;
 
-  /// Creates a copy of [Read] with specified attributes overridden.
-  Read copyWith({
-    DateTime? lastRead,
-    String? lastReadMessageId,
-    User? user,
-    int? unreadMessages,
-    DateTime? lastDeliveredAt,
-    String? lastDeliveredMessageId,
-  }) {
-    return Read(
-      lastRead: lastRead ?? this.lastRead,
-      lastReadMessageId: lastReadMessageId ?? this.lastReadMessageId,
-      user: user ?? this.user,
-      unreadMessages: unreadMessages ?? this.unreadMessages,
-      lastDeliveredAt: lastDeliveredAt ?? this.lastDeliveredAt,
-      lastDeliveredMessageId: lastDeliveredMessageId ?? this.lastDeliveredMessageId,
-    );
-  }
-
   /// Creates a new [Read] which is the merge of this and [other].
+  ///
+  /// The values of [other] win, except the last read message id and the last
+  /// delivery, which this read keeps where [other] has none.
   Read merge(Read? other) {
     if (other == null) return this;
 
-    return copyWith(
+    return Read(
       lastRead: other.lastRead,
-      lastReadMessageId: other.lastReadMessageId,
+      lastReadMessageId: other.lastReadMessageId ?? lastReadMessageId,
       user: other.user,
       unreadMessages: other.unreadMessages,
-      lastDeliveredAt: other.lastDeliveredAt,
-      lastDeliveredMessageId: other.lastDeliveredMessageId,
+      lastDeliveredAt: other.lastDeliveredAt ?? lastDeliveredAt,
+      lastDeliveredMessageId: other.lastDeliveredMessageId ?? lastDeliveredMessageId,
     );
   }
-
-  @override
-  List<Object?> get props => [
-    lastRead,
-    lastReadMessageId,
-    user,
-    unreadMessages,
-    lastDeliveredAt,
-    lastDeliveredMessageId,
-  ];
 }
 
 /// Helper extension methods for [Iterable]<[Read]>.

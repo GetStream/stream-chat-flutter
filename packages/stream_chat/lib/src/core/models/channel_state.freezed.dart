@@ -119,6 +119,7 @@ abstract mixin class $ChannelStateCopyWith<$Res> {
 
   $ChannelModelCopyWith<$Res>? get channel;
   $MemberCopyWith<$Res>? get membership;
+  $DraftCopyWith<$Res>? get draft;
 }
 
 /// @nodoc
@@ -230,6 +231,20 @@ class _$ChannelStateCopyWithImpl<$Res> implements $ChannelStateCopyWith<$Res> {
 
     return $MemberCopyWith<$Res>(_self.membership!, (value) {
       return _then(_self.copyWith(membership: value));
+    });
+  }
+
+  /// Create a copy of ChannelState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DraftCopyWith<$Res>? get draft {
+    if (_self.draft == null) {
+      return null;
+    }
+
+    return $DraftCopyWith<$Res>(_self.draft!, (value) {
+      return _then(_self.copyWith(draft: value));
     });
   }
 }

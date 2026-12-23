@@ -49,8 +49,6 @@ extension QueryReactionsResponseMapper on api.QueryReactionsResponse {
   );
 }
 
-// TODO(openapi-migration): re-point these mappers in group 10.
-
 /// Maps a generated [api.ReactionResponse] to a [Reaction].
 extension ReactionResponseMapper on api.ReactionResponse {
   /// Converts this response into a [Reaction].

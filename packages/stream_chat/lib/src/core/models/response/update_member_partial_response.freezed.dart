@@ -55,6 +55,8 @@ abstract mixin class $UpdateMemberPartialResponseCopyWith<$Res> {
   ) = _$UpdateMemberPartialResponseCopyWithImpl;
   @useResult
   $Res call({String duration, Member? channelMember});
+
+  $MemberCopyWith<$Res>? get channelMember;
 }
 
 /// @nodoc
@@ -81,5 +83,19 @@ class _$UpdateMemberPartialResponseCopyWithImpl<$Res> implements $UpdateMemberPa
                   as Member?,
       ),
     );
+  }
+
+  /// Create a copy of UpdateMemberPartialResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MemberCopyWith<$Res>? get channelMember {
+    if (_self.channelMember == null) {
+      return null;
+    }
+
+    return $MemberCopyWith<$Res>(_self.channelMember!, (value) {
+      return _then(_self.copyWith(channelMember: value));
+    });
   }
 }

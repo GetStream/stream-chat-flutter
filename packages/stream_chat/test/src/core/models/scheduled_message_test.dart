@@ -2,6 +2,17 @@ import 'package:stream_chat/stream_chat.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('ScheduledMessageFailure equals a failure of the same kind and values, with the same hash code', () {
+    const updating = ScheduledMessageFailure.updatingFailed(isRetriable: true);
+    const sending = ScheduledMessageFailure.sendingFailed();
+
+    expect(updating, const ScheduledMessageFailure.updatingFailed(isRetriable: true));
+    expect(updating.hashCode, const ScheduledMessageFailure.updatingFailed(isRetriable: true).hashCode);
+    expect(updating, isNot(const ScheduledMessageFailure.updatingFailed(isRetriable: false)));
+    expect(const ScheduledMessageFailure.schedulingFailed(), const ScheduledMessageFailure.schedulingFailed());
+    expect(sending, isNot(const ScheduledMessageFailure.schedulingFailed()));
+  });
+
   test('ScheduledMessage tells apart a renamed channel', () {
     ScheduledMessage inChannel(String name) => ScheduledMessage(
       cid: 'messaging:general',

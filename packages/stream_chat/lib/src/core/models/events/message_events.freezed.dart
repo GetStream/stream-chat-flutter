@@ -974,6 +974,8 @@ abstract mixin class $MessageMarkAddedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $MessageMarkCopyWith<$Res> get mark;
 }
 
 /// @nodoc
@@ -1043,5 +1045,15 @@ class _$MessageMarkAddedEventCopyWithImpl<$Res> implements $MessageMarkAddedEven
                   as bool,
       ),
     );
+  }
+
+  /// Create a copy of MessageMarkAddedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MessageMarkCopyWith<$Res> get mark {
+    return $MessageMarkCopyWith<$Res>(_self.mark, (value) {
+      return _then(_self.copyWith(mark: value));
+    });
   }
 }

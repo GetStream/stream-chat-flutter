@@ -1,22 +1,24 @@
 // ignore_for_file: public_member_api_docs
 
-import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:uuid/uuid.dart';
 
-import '../util/serializer.dart';
 import 'action.dart';
 import 'attachment_file.dart';
 import 'attachment_transcript.dart';
-import 'converters/v1_json_converters.dart';
+import 'giphy_images.dart';
 import 'response/og_attachment_response.dart';
 
-part 'attachment.g.dart';
+part 'attachment.freezed.dart';
 
 /// The class that contains the information about an attachment
-@JsonSerializable(includeIfNull: false)
-class Attachment extends Equatable {
-  /// Constructor used for json serialization
+@Freezed(copyWith: false, equal: false)
+class Attachment with _$Attachment {
+  /// Creates an attachment.
+  ///
+  /// An attachment created without an [id] gets a new random one, and one
+  /// without a [title] takes the name of its [file]. The size and media type of
+  /// the [file] are added to [custom] as `file_size` and `mime_type`.
   Attachment({
     String? id,
     String? type,
@@ -58,16 +60,6 @@ class Attachment extends Equatable {
          if (file?.mediaType != null) 'mime_type': file?.mediaType?.mimeType,
        };
 
-  /// Create a new instance from a json
-  factory Attachment.fromJson(Map<String, dynamic> json) => _$AttachmentFromJson(
-    Serializer.moveToExtraDataFromRoot(json, topLevelFields),
-  );
-
-  /// Create a new instance from a db data
-  factory Attachment.fromData(Map<String, dynamic> json) => _$AttachmentFromJson(
-    Serializer.moveToExtraDataFromRoot(json, _dataTopLevelFields),
-  );
-
   factory Attachment.fromOGAttachment(OGAttachmentResponse ogAttachment) => Attachment(
     type: ogAttachment.type,
     title: ogAttachment.title,
@@ -87,10 +79,6 @@ class Attachment extends Equatable {
   /// An attachment scraped from a link in the message text is
   /// [AttachmentType.urlPreview], whatever the link points to. [rawType] holds
   /// the type it was created or received with.
-  @JsonKey(
-    includeToJson: false,
-    fromJson: AttachmentType.fromJson,
-  )
   AttachmentType? get type {
     // If the attachment was scraped from a link, we consider it as a
     // urlPreview, whatever the link points to.
@@ -102,7 +90,6 @@ class Attachment extends Equatable {
   final AttachmentType? _type;
 
   /// The type this attachment was created or received with.
-  @JsonKey(name: 'type', includeFromJson: false, includeToJson: true)
   String? get rawType => _type;
 
   ///The link to which the attachment message points to.
@@ -143,7 +130,6 @@ class Attachment extends Equatable {
   final String? assetUrl;
 
   /// Actions from a command
-  @ActionV1JsonConverter()
   final List<Action>? actions;
 
   /// The original width of the attached image.
@@ -156,7 +142,6 @@ class Attachment extends Equatable {
   ///
   /// Null until a transcript arrives. On a message loaded in a channel's
   /// state, `Channel.transcribeMessage` sets a pending one right away.
-  @AttachmentTranscriptV1JsonConverter()
   final AttachmentTranscript? voiceTranscript;
 
   final Uri? localUri;
@@ -165,11 +150,9 @@ class Attachment extends Equatable {
   final AttachmentFile? file;
 
   /// The current upload state of the attachment
-  @JsonKey(defaultValue: UploadState.success)
   final UploadState uploadState;
 
   /// This attachment's custom data.
-  @JsonKey(name: 'extra_data')
   final Map<String, Object?> custom;
 
   /// The attachment ID.
@@ -180,76 +163,16 @@ class Attachment extends Equatable {
   /// Shortcut for file size.
   ///
   /// {@macro fileSize}
-  @JsonKey(includeToJson: false, includeFromJson: false)
   int? get fileSize => custom['file_size'] as int?;
 
   /// Shortcut for file mimeType.
   ///
   /// {@macro mimeType}
-  @JsonKey(includeToJson: false, includeFromJson: false)
   String? get mimeType => custom['mime_type'] as String?;
 
-  /// The renditions of this Giphy attachment, keyed by name.
-  ///
-  /// Names include `original` and `fixed_height`. Each rendition holds its
-  /// `url`, `width`, `height`, `size` and `frames`, as strings.
-  final Map<String, Object?>? giphy;
-
-  /// Known top level fields.
-  /// Useful for [Serializer] methods.
-  static const topLevelFields = [
-    'type',
-    'title_link',
-    'title',
-    'thumb_url',
-    'text',
-    'pretext',
-    'og_scrape_url',
-    'image_url',
-    'footer_icon',
-    'footer',
-    'fields',
-    'fallback',
-    'color',
-    'author_name',
-    'author_link',
-    'author_icon',
-    'asset_url',
-    'actions',
-    'original_width',
-    'original_height',
-    'voice_transcript',
-    'giphy',
-  ];
-
-  /// Known db specific top level fields.
-  /// Useful for [Serializer] methods.
-  static const dbSpecificTopLevelFields = [
-    'id',
-    'upload_state',
-    'file',
-  ];
-
-  static const _dataTopLevelFields = [
-    ...topLevelFields,
-    ...dbSpecificTopLevelFields,
-  ];
-
-  /// Serializes this attachment to JSON.
-  ///
-  /// Writes the entries of [custom] at the root, leaving out any named like one
-  /// of [topLevelFields].
-  Map<String, dynamic> toJson() =>
-      Serializer.moveFromExtraDataToRoot(_$AttachmentToJson(this), topLevelFields: topLevelFields)
-        ..removeWhere((key, value) => dbSpecificTopLevelFields.contains(key));
-
-  // The fields toData leaves custom data out of. A custom `id`, the id the
-  // attachment was sent with, replaces the local one.
-  static const _storedFields = [...topLevelFields, 'file', 'upload_state'];
-
-  /// Serialize to db data
-  Map<String, dynamic> toData() =>
-      Serializer.moveFromExtraDataToRoot(_$AttachmentToJson(this), topLevelFields: _storedFields);
+  /// The renditions of this Giphy attachment, or null for an attachment that
+  /// is not one.
+  final GiphyImages? giphy;
 
   Attachment copyWith({
     String? id,
@@ -277,7 +200,7 @@ class Attachment extends Equatable {
     AttachmentFile? file,
     UploadState? uploadState,
     Map<String, Object?>? custom,
-    Map<String, Object?>? giphy,
+    GiphyImages? giphy,
   }) => Attachment(
     id: id ?? this.id,
     type: type ?? rawType,
@@ -339,7 +262,15 @@ class Attachment extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Attachment && other.runtimeType == runtimeType && _equality.equals(_props, other._props);
+
+  @override
+  int get hashCode => _equality.hash(_props);
+
+  // The values two Attachments are compared by.
+  List<Object?> get _props => [
     id,
     rawType,
     titleLink,
@@ -420,3 +351,5 @@ extension AttachmentTypeHelper on Attachment {
   /// True if the attachment is a URL preview.
   bool get isUrlPreview => type == AttachmentType.urlPreview;
 }
+
+const _equality = DeepCollectionEquality();

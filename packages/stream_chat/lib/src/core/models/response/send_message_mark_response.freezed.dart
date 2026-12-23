@@ -56,6 +56,8 @@ abstract mixin class $SendMessageMarkResponseCopyWith<$Res> {
   ) = _$SendMessageMarkResponseCopyWithImpl;
   @useResult
   $Res call({String duration, MessageMark mark, bool created});
+
+  $MessageMarkCopyWith<$Res> get mark;
 }
 
 /// @nodoc
@@ -90,5 +92,15 @@ class _$SendMessageMarkResponseCopyWithImpl<$Res> implements $SendMessageMarkRes
                   as bool,
       ),
     );
+  }
+
+  /// Create a copy of SendMessageMarkResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $MessageMarkCopyWith<$Res> get mark {
+    return $MessageMarkCopyWith<$Res>(_self.mark, (value) {
+      return _then(_self.copyWith(mark: value));
+    });
   }
 }

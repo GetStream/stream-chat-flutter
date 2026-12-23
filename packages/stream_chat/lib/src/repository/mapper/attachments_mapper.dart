@@ -3,9 +3,8 @@ import '../../core/models/action.dart';
 import '../../core/models/attachment.dart';
 import '../../core/models/attachment_file.dart';
 import '../../core/models/attachment_transcript.dart';
-import '../../core/util/transcript_decoding.dart';
-
-// TODO(openapi-migration): re-point these mappers in group 10.
+import '../../core/models/giphy_image_data.dart';
+import '../../core/models/giphy_images.dart';
 
 /// Maps a generated [api.Attachment] to an [Attachment].
 extension AttachmentMapper on api.Attachment {
@@ -36,9 +35,29 @@ extension AttachmentMapper on api.Attachment {
     originalHeight: originalHeight,
     voiceTranscript: voiceTranscript?.toModel(),
     custom: custom,
-    giphy: giphy?.toJson(),
+    giphy: giphy?.toModel(),
     uploadState: const UploadState.success(),
   );
+}
+
+/// Maps generated [api.Images] to [GiphyImages].
+extension ImagesMapper on api.Images {
+  /// Converts these renditions into [GiphyImages].
+  GiphyImages toModel() => GiphyImages(
+    original: original.toModel(),
+    fixedHeight: fixedHeight.toModel(),
+    fixedHeightStill: fixedHeightStill.toModel(),
+    fixedHeightDownsampled: fixedHeightDownsampled.toModel(),
+    fixedWidth: fixedWidth.toModel(),
+    fixedWidthStill: fixedWidthStill.toModel(),
+    fixedWidthDownsampled: fixedWidthDownsampled.toModel(),
+  );
+}
+
+/// Maps a generated [api.ImageData] to a [GiphyImageData].
+extension ImageDataMapper on api.ImageData {
+  /// Converts this rendition into a [GiphyImageData].
+  GiphyImageData toModel() => GiphyImageData(url: url, width: width, height: height, size: size, frames: frames);
 }
 
 /// Maps a generated [api.Action] to an [Action].
@@ -80,12 +99,29 @@ extension AttachmentRequestMapper on Attachment {
     originalWidth: originalWidth,
     originalHeight: originalHeight,
     voiceTranscript: voiceTranscript?.toRequest(),
-    giphy: switch (giphy) {
-      final giphy? => _imagesToRequest(giphy),
-      null => null,
-    },
+    giphy: giphy?.toRequest(),
     custom: custom,
   );
+}
+
+/// Maps [GiphyImages] to the generated [api.Images] a request sends.
+extension GiphyImagesRequestMapper on GiphyImages {
+  /// Converts these renditions into the shape a request sends.
+  api.Images toRequest() => api.Images(
+    original: original.toRequest(),
+    fixedHeight: fixedHeight.toRequest(),
+    fixedHeightStill: fixedHeightStill.toRequest(),
+    fixedHeightDownsampled: fixedHeightDownsampled.toRequest(),
+    fixedWidth: fixedWidth.toRequest(),
+    fixedWidthStill: fixedWidthStill.toRequest(),
+    fixedWidthDownsampled: fixedWidthDownsampled.toRequest(),
+  );
+}
+
+/// Maps a [GiphyImageData] to the generated [api.ImageData] a request sends.
+extension GiphyImageDataRequestMapper on GiphyImageData {
+  /// Converts this rendition into the shape a request sends.
+  api.ImageData toRequest() => api.ImageData(url: url, width: width, height: height, size: size, frames: frames);
 }
 
 /// Maps an [Action] to the generated [api.Action] a request sends.
@@ -130,35 +166,6 @@ List<api.Field>? _fieldsToRequest(Object? fields) => switch (fields) {
   _ => null,
 };
 
-// A rendition, or a key of one, missing from the Giphy data reads as its empty
-// value.
-api.Images _imagesToRequest(Map<String, Object?> giphy) {
-  api.ImageData rendition(String name) {
-    final data = switch (giphy[name]) {
-      final Map<String, Object?> data => data,
-      _ => const <String, Object?>{},
-    };
-
-    return api.ImageData(
-      url: _stringOrEmpty(data['url']),
-      width: _stringOrEmpty(data['width']),
-      height: _stringOrEmpty(data['height']),
-      size: _stringOrEmpty(data['size']),
-      frames: _stringOrEmpty(data['frames']),
-    );
-  }
-
-  return api.Images(
-    original: rendition('original'),
-    fixedHeight: rendition('fixed_height'),
-    fixedHeightStill: rendition('fixed_height_still'),
-    fixedHeightDownsampled: rendition('fixed_height_downsampled'),
-    fixedWidth: rendition('fixed_width'),
-    fixedWidthStill: rendition('fixed_width_still'),
-    fixedWidthDownsampled: rendition('fixed_width_downsampled'),
-  );
-}
-
 String _stringOrEmpty(Object? value) => switch (value) {
   String() => value,
   _ => '',
@@ -171,7 +178,10 @@ extension AttachmentTranscriptResponseMapper on api.AttachmentTranscriptResponse
   /// A transcript with no status is failed when it carries an error, and
   /// completed otherwise.
   AttachmentTranscript toModel() => AttachmentTranscript(
-    status: decodeTranscriptStatus(status, error),
+    status: switch (status) {
+      final status? => TranscriptStatus(status),
+      _ => error == null ? .completed : .failed,
+    },
     text: text,
     languages: [...?languages?.map((language) => language.toModel())],
     error: error == null ? null : TranscriptError(error!),

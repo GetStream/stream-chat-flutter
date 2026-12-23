@@ -119,6 +119,9 @@ abstract mixin class $ThreadCopyWith<$Res> {
     Draft? draft,
     Map<String, Object?> custom,
   });
+
+  $ChannelModelCopyWith<$Res>? get channel;
+  $DraftCopyWith<$Res>? get draft;
 }
 
 /// @nodoc
@@ -233,5 +236,33 @@ class _$ThreadCopyWithImpl<$Res> implements $ThreadCopyWith<$Res> {
                   as Map<String, Object?>,
       ),
     );
+  }
+
+  /// Create a copy of Thread
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res>? get channel {
+    if (_self.channel == null) {
+      return null;
+    }
+
+    return $ChannelModelCopyWith<$Res>(_self.channel!, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
+  }
+
+  /// Create a copy of Thread
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DraftCopyWith<$Res>? get draft {
+    if (_self.draft == null) {
+      return null;
+    }
+
+    return $DraftCopyWith<$Res>(_self.draft!, (value) {
+      return _then(_self.copyWith(draft: value));
+    });
   }
 }

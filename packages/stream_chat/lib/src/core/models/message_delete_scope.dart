@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'message_delete_scope.freezed.dart';
-part 'message_delete_scope.g.dart';
 
 /// Represents the scope of deletion for a message.
 ///
@@ -26,9 +25,6 @@ sealed class MessageDeleteScope with _$MessageDeleteScope {
   const factory MessageDeleteScope.deleteForAll({
     @Default(false) bool hard,
   }) = DeleteForAll;
-
-  /// Creates a instance of [MessageDeleteScope] from a JSON map.
-  factory MessageDeleteScope.fromJson(Map<String, dynamic> json) => _$MessageDeleteScopeFromJson(json);
 
   // region Predefined Scopes
 

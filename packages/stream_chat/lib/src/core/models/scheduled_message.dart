@@ -3,7 +3,6 @@
 library;
 
 import 'package:clock/clock.dart';
-import 'package:equatable/equatable.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../error/stream_chat_exception.dart';
@@ -239,7 +238,7 @@ extension type const ScheduledMessageStatus(String _) implements String {
 ///  * [ScheduledMessageUpdatingFailed], which leaves the message scheduled as
 ///    it was.
 ///  * [ScheduledMessageSendingFailed], which can't be retried or changed.
-abstract final class ScheduledMessageFailure extends Equatable {
+abstract final class ScheduledMessageFailure {
   const ScheduledMessageFailure._();
 
   /// Scheduling the message failed.
@@ -274,7 +273,10 @@ final class ScheduledMessageSchedulingFailed extends ScheduledMessageFailure {
   bool get isRetriable => true;
 
   @override
-  List<Object?> get props => [];
+  bool operator ==(Object other) => other is ScheduledMessageSchedulingFailed;
+
+  @override
+  int get hashCode => (ScheduledMessageSchedulingFailed).hashCode;
 }
 
 /// A failure to save a change to a [ScheduledMessage].
@@ -294,7 +296,11 @@ final class ScheduledMessageUpdatingFailed extends ScheduledMessageFailure {
   final bool isRetriable;
 
   @override
-  List<Object?> get props => [reason, isRetriable];
+  bool operator ==(Object other) =>
+      other is ScheduledMessageUpdatingFailed && other.reason == reason && other.isRetriable == isRetriable;
+
+  @override
+  int get hashCode => Object.hash(ScheduledMessageUpdatingFailed, reason, isRetriable);
 }
 
 /// A failure to send a [ScheduledMessage] at its time.
@@ -309,7 +315,10 @@ final class ScheduledMessageSendingFailed extends ScheduledMessageFailure {
   bool get isRetriable => false;
 
   @override
-  List<Object?> get props => [reason];
+  bool operator ==(Object other) => other is ScheduledMessageSendingFailed && other.reason == reason;
+
+  @override
+  int get hashCode => Object.hash(ScheduledMessageSendingFailed, reason);
 }
 
 /// The reason a [ScheduledMessage] could not be sent at its time.

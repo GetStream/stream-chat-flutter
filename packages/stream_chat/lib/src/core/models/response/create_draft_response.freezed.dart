@@ -55,6 +55,8 @@ abstract mixin class $CreateDraftResponseCopyWith<$Res> {
   ) = _$CreateDraftResponseCopyWithImpl;
   @useResult
   $Res call({String duration, Draft draft});
+
+  $DraftCopyWith<$Res> get draft;
 }
 
 /// @nodoc
@@ -81,5 +83,15 @@ class _$CreateDraftResponseCopyWithImpl<$Res> implements $CreateDraftResponseCop
                   as Draft,
       ),
     );
+  }
+
+  /// Create a copy of CreateDraftResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DraftCopyWith<$Res> get draft {
+    return $DraftCopyWith<$Res>(_self.draft, (value) {
+      return _then(_self.copyWith(draft: value));
+    });
   }
 }

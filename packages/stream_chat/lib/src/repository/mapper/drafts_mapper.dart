@@ -40,8 +40,6 @@ extension QueryDraftsResponseMapper on api.QueryDraftsResponse {
   );
 }
 
-// TODO(openapi-migration): re-point these mappers in group 10.
-
 /// Maps a generated [api.DraftResponse] to a [Draft].
 extension DraftResponseMapper on api.DraftResponse {
   /// Converts this response into a [Draft].

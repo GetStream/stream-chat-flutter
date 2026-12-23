@@ -10,6 +10,22 @@ import 'package:stream_chat/src/core/models/user.dart';
 import 'package:test/test.dart';
 
 void main() {
+  DraftMessage draftMessage({String text = 'Hi'}) => DraftMessage(
+    id: 'd1',
+    text: text,
+    attachments: [Attachment(id: 'a1', type: 'image')],
+    custom: const {'mood': 'busy'},
+  );
+
+  test('DraftMessage equals another built from the same values, with the same hash code', () {
+    expect(draftMessage(), draftMessage());
+    expect(draftMessage().hashCode, draftMessage().hashCode);
+  });
+
+  test('DraftMessage differs from one whose text differs', () {
+    expect(draftMessage(), isNot(draftMessage(text: 'Bye')));
+  });
+
   group('DraftMessage', () {
     const id = 'draft-message-id';
     const text = 'Hello, world!';
@@ -113,54 +129,6 @@ void main() {
 
       expect(messageWithPollId.poll, isNull);
       expect(messageWithPollId.pollId, equals(pollId));
-    });
-
-    test('should correctly deserialize from JSON', () {
-      final json = {
-        'id': id,
-        'text': text,
-        'type': 'regular',
-        'attachments': [],
-        'mentioned_users': [],
-        'silent': false,
-      };
-
-      final deserializedMessage = DraftMessage.fromJson(json);
-
-      expect(deserializedMessage.id, equals(id));
-      expect(deserializedMessage.text, equals(text));
-      expect(deserializedMessage.type, equals(MessageType.regular));
-      expect(deserializedMessage.attachments, isEmpty);
-      expect(deserializedMessage.silent, isFalse);
-    });
-
-    test('should deserialize custom data correctly', () {
-      final json = {
-        'id': id,
-        'text': text,
-        'custom_field': 'custom_value',
-        'priority': 5,
-      };
-
-      final deserializedMessage = DraftMessage.fromJson(json);
-
-      expect(deserializedMessage.id, equals(id));
-      expect(deserializedMessage.text, equals(text));
-      expect(deserializedMessage.custom, {'custom_field': 'custom_value', 'priority': 5});
-    });
-
-    test('should deserialize poll_id correctly', () {
-      final json = {
-        'id': id,
-        'text': text,
-        'poll_id': 'poll-123',
-      };
-
-      final deserializedMessage = DraftMessage.fromJson(json);
-
-      expect(deserializedMessage.id, equals(id));
-      expect(deserializedMessage.text, equals(text));
-      expect(deserializedMessage.pollId, equals('poll-123'));
     });
 
     test('should implement equality correctly', () {

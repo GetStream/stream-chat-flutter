@@ -60,6 +60,8 @@ abstract mixin class $GetMessageResponseCopyWith<$Res> {
   ) = _$GetMessageResponseCopyWithImpl;
   @useResult
   $Res call({String duration, Message message, ChannelModel channel});
+
+  $ChannelModelCopyWith<$Res> get channel;
 }
 
 /// @nodoc
@@ -94,5 +96,15 @@ class _$GetMessageResponseCopyWithImpl<$Res> implements $GetMessageResponseCopyW
                   as ChannelModel,
       ),
     );
+  }
+
+  /// Create a copy of GetMessageResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res> get channel {
+    return $ChannelModelCopyWith<$Res>(_self.channel, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
   }
 }

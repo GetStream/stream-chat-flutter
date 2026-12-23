@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:stream_chat/stream_chat.dart';
 
+import '../codec/message_state_codec.dart';
 import '../db/drift_chat_database.dart';
 import '../entity/messages.dart';
 import '../entity/users.dart';
@@ -29,8 +30,8 @@ class MessageDao extends DatabaseAccessor<DriftChatDatabase> with _$MessageDaoMi
     final query = select(messages)..where((tbl) => tbl.state.like('%"runtimeType":"outgoing"%'));
     final rows = await query.get();
     for (final row in rows) {
-      final state = MessageState.fromJson(jsonDecode(row.state)).settled;
-      final settled = MessagesCompanion(state: Value(jsonEncode(state)));
+      final state = messageStateFromData(jsonDecode(row.state)).settled;
+      final settled = MessagesCompanion(state: Value(jsonEncode(state.toData())));
       await (update(messages)..where((tbl) => tbl.id.equals(row.id))).write(settled);
     }
   }
@@ -553,7 +554,7 @@ class MessageDao extends DatabaseAccessor<DriftChatDatabase> with _$MessageDaoMi
       MessagesCompanion(
         type: const Value('deleted'),
         remoteDeletedAt: Value(deletedAt ?? DateTime.now()),
-        state: Value(jsonEncode(MessageState.softDeleted)),
+        state: Value(jsonEncode(MessageState.softDeleted.toData())),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'attachment.dart';
+import 'giphy_image_data.dart';
 
 /// {@template giphy_info_type}
 /// The different types of quality for a Giphy attachment.
@@ -52,18 +53,27 @@ class GiphyInfo {
 
 /// GiphyInfo extension on [Attachment] class.
 extension GiphyInfoX on Attachment {
-  /// Returns the [GiphyInfo] for the given [type].
+  /// Returns the [GiphyInfo] of the rendition [type] names.
+  ///
+  /// Returns null when this attachment has no Giphy renditions, or when the
+  /// rendition has no address or its width or height is not a number.
   GiphyInfo? giphyInfo(GiphyInfoType type) {
-    final giphy = this.giphy;
-    if (giphy == null) return null;
+    final rendition = switch (type) {
+      GiphyInfoType.original => giphy?.original,
+      GiphyInfoType.fixedHeight => giphy?.fixedHeight,
+      GiphyInfoType.fixedHeightStill => giphy?.fixedHeightStill,
+      GiphyInfoType.fixedHeightDownsampled => giphy?.fixedHeightDownsampled,
+    };
 
-    final info = giphy[type.value] as Map<String, Object?>?;
-    if (info == null) return null;
-
-    return GiphyInfo(
-      url: info['url']! as String,
-      width: double.parse(info['width']! as String),
-      height: double.parse(info['height']! as String),
-    );
+    return switch (rendition) {
+      GiphyImageData(:final url, :final width, :final height) when url.isNotEmpty => switch ((
+        double.tryParse(width),
+        double.tryParse(height),
+      )) {
+        (final width?, final height?) => GiphyInfo(url: url, width: width, height: height),
+        _ => null,
+      },
+      _ => null,
+    };
   }
 }

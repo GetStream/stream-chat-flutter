@@ -55,6 +55,8 @@ abstract mixin class $SearchMessageResultCopyWith<$Res> {
   ) = _$SearchMessageResultCopyWithImpl;
   @useResult
   $Res call({Message message, ChannelModel? channel});
+
+  $ChannelModelCopyWith<$Res>? get channel;
 }
 
 /// @nodoc
@@ -81,5 +83,19 @@ class _$SearchMessageResultCopyWithImpl<$Res> implements $SearchMessageResultCop
                   as ChannelModel?,
       ),
     );
+  }
+
+  /// Create a copy of SearchMessageResult
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $ChannelModelCopyWith<$Res>? get channel {
+    if (_self.channel == null) {
+      return null;
+    }
+
+    return $ChannelModelCopyWith<$Res>(_self.channel!, (value) {
+      return _then(_self.copyWith(channel: value));
+    });
   }
 }

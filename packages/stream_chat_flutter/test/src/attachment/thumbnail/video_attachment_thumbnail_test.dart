@@ -60,11 +60,12 @@ void main() {
   testWidgets('an uploaded video is thumbnailed from its asset URL even when it names a file', (tester) async {
     await _pumpThumbnail(
       tester,
-      Attachment.fromJson(const {
-        'type': 'video',
-        'asset_url': 'https://cdn.example.com/a.mp4',
-        'file': {'path': '/videos/a.mp4', 'size': 100},
-      }),
+      Attachment(
+        type: 'video',
+        assetUrl: 'https://cdn.example.com/a.mp4',
+        file: AttachmentFile(path: '/videos/a.mp4', size: 100),
+        uploadState: const UploadState.success(),
+      ),
     );
 
     expect(_thumbnailSource(tester), StreamThumbnailSource.network(Uri.parse('https://cdn.example.com/a.mp4')));

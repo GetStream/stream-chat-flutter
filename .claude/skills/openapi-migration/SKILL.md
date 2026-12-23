@@ -202,10 +202,10 @@ the domain (`PushProviderName` rather than `PushProvider`) — which is why they
 - **Whether persistence stores it as JSON text,** alone, as the elements of a list column, or nested inside
   another persisted model. Search `stream_chat_persistence/lib/src/{mapper,converter,dao}` for `jsonEncode`,
   `fromJson`, `toJson` and `toData`, and trace each hit to the type it encodes: a search on the type's name misses
-  `options.map(jsonEncode)`, which is how `polls.options` stores `PollOption`. If it is stored as JSON text, the
-  model gets the temporary `@DataSerializable` codec (rule 8; see
-  [Persisted models](#persisted-models-the-dataserializable-codec)). A model stored only as a table row, mapped
-  column by column like `Poll` in `polls`, needs no codec.
+  `options.map(jsonEncode)`, which is how `polls.options` stores `PollOption`. If it is stored as JSON text,
+  persistence needs a codec of its own for it (rule 8; see
+  [Persisted models](#persisted-models-codecs-in-stream_chat_persistence)). A model stored only as a table row,
+  mapped column by column like `Poll` in `polls`, needs no codec.
 - **Which request enums need a hand-written public type** (rule 6).
 - **Whether v10 has a `copyWith`.** If it has one, run `scripts/copywith_audit.py <Model>` before deleting it;
   [Replacing a v10 `copyWith`](#replacing-a-v10-copywith) says what to do with the report.
@@ -370,98 +370,38 @@ comm -12 \
     | sed "s|.*/\([a-z_]*\)\.dart';|\1|" | sort)
 ```
 
-### Persisted models: the `@DataSerializable` codec
+### Persisted models: codecs in `stream_chat_persistence`
 
-`DataSerializable` (`packages/stream_chat/lib/src/db/data_serializable.dart`) is a typedef for `JsonSerializable`,
-so json_serializable generates the storage codec and the model exposes it as `fromData`/`toData`. It is the only
-class-level json_serializable annotation a public model may carry — field-level `@JsonKey` pairs are expected,
-see below — and it is temporary: group 10 decides what replaces it.
-
-**Use it** when `stream_chat_persistence` stores a plain model in a JSON text column, as the elements of a list
-column (`polls.options` holds one JSON string per `PollOption`), or nested inside another plain model that is.
-Today that covers `messages.mentioned_groups` (`UserGroup`). The group that makes a stored model plain adds its
-codec: `PollOption` in `polls.options` (05); `User` in the `mentioned_users` columns of `messages`,
-`pinned_messages` and `draft_messages`, and `OwnUser` in `connection_events.own_user` (09). `Attachment` and the
-reaction groups (`attachments`, `reaction_groups`) become plain in group 10 itself, and `channels.config` (11)
-lands after it, so those use whatever group 10 puts in the codec's place. `channel_queries_metadata.filter` and
-`.sort` store `ChannelFilter` and `ChannelSort`, which are query objects rather than models, so they need no codec.
-
-A plain model nested in a parent that is **still json_serializable** needs no codec: the parent's rule-7 converter
-already writes it, in both directions if the parent is stored. `Device` inside `OwnUser` is stored this way,
-through `DeviceV1JsonConverter`.
-
-**Don't use it** for:
-
-- envelopes, which are never persisted;
-- a model persistence stores as a table row;
-- decoding the wire, which goes through the repository mappers or a rule-7 converter.
-
-**Where it doesn't fit:**
-
-- **freezed unions** (`MessageState`, `UploadState`, `MessageDeleteScope`). freezed only generates union JSON from
-  a factory named `fromJson`, so a union whose factory is renamed to `fromData` gets no JSON at all. These
-  local-only unions keep their freezed `fromJson`/`toJson` until the user decides how to handle them. This comes
-  from freezed's documented behaviour and hasn't been tried in this repo, so test it before relying on it.
-- **Deeply nested models get expensive.** json_serializable hardcodes the names `fromJson`/`toJson` for nested
-  types (`json_serializable/lib/src/type_helpers/json_helper.dart`), so every field holding a plain model needs a
-  hand-written `@JsonKey(fromJson: ..., toJson: ...)` pair, and every nested model needs its own annotation. The
-  cost grows with the depth of the graph. `OwnUser` is the worst case: `Device`, `Mute` (two `User`s),
-  `ChannelMute` (a `User` and a full `ChannelModel`), `PushPreference` and `PrivacySettings`. Before annotating a
-  graph like that, raise the alternative of storing less with the user: rows in existing tables plus ids.
-
-The pattern, from `lib/src/core/models/user_group.dart`:
+A public model carries no storage surface. When `stream_chat_persistence` stores a plain model as JSON text — alone,
+as the elements of a list column (`polls.options` holds one JSON string per `PollOption`), or nested inside another
+stored model — the codec lives in persistence, one file per model family in `lib/src/codec/`:
 
 ```dart
-@freezed
-// TODO(openapi-migration): remove in group 10
-@DataSerializable(includeIfNull: false)
-class UserGroup with _$UserGroup {
-  const UserGroup({...});
-
-  /// Creates a [UserGroup] from the offline-database format written by [toData].
-  ///
-  /// It is not a codec for API payloads.
-  factory UserGroup.fromData(Map<String, dynamic> json) => _$UserGroupFromJson(json);
-
-  @override
-  @JsonKey(fromJson: _membersFromData, toJson: _membersToData)
-  final List<UserGroupMember>? members;
-
-  /// Serializes this group to the format `stream_chat_persistence` stores.
-  ///
-  /// It is not a codec for API payloads.
-  Map<String, dynamic> toData() => _$UserGroupToJson(this);
+/// Writes a [UserGroup] in the format the local database stores.
+extension UserGroupData on UserGroup {
+  /// Serializes this group, its members included, leaving out the fields that
+  /// are null.
+  Map<String, Object?> toData() => {
+    'created_at': createdAt.toIso8601String(),
+    'id': id,
+    'members': ?members?.map((it) => it.toData()).toList(),
+    // …
+  };
 }
 
-List<UserGroupMember>? _membersFromData(List<dynamic>? data) =>
-    data?.map((it) => UserGroupMember.fromData(it as Map<String, dynamic>)).toList();
-
-List<Map<String, dynamic>>? _membersToData(List<UserGroupMember>? members) =>
-    members?.map((it) => it.toData()).toList();
+/// Reads a [UserGroup] written by [UserGroupData.toData].
+UserGroup userGroupFromData(Map<String, Object?> data) => UserGroup(/* … */);
 ```
 
-- **Tag every use** on the model in `stream_chat` with `// TODO(openapi-migration): remove in group 10`, and add
-  the models to the adapters table. Group 10 replaces every use and deletes the typedef, so no group after it adds
-  one. The typedef carries the same tag, so `generate_plan.py --check` (which scans `packages/stream_chat/lib`)
-  fails while it outlives group 10, and deleting it breaks every remaining use at compile time.
-- **A field holding another plain model needs a `@JsonKey(fromJson: ..., toJson: ...)` pair** calling the nested
-  model's `fromData`/`toData`, as `members` does above. Both models carry `@DataSerializable`: the parent for its
-  own codec, the nested model for the one the pair calls. Without the pair the generated code calls a
-  `fromJson`/`toJson` that doesn't exist and fails to compile.
-- **`stream_chat`'s `build.yaml` already sets `field_rename: snake` and `explicit_to_json: true`,** and
-  `includeIfNull: false` leaves out null keys. Extension-type fields such as `PushLevel` pass through as their
-  representation, and `DateTime` is stored as an ISO-8601 string.
-- **Decide whether the stored format changes.** The generated codec stores `extraData` nested under `extra_data`,
-  where v10 flattened custom fields into the root. If the bytes differ from what the column holds today, bump
+- **Hand-written, not generated.** Persistence has no json_serializable; a nested model calls the nested codec's
+  `toData()` / `<model>FromData()` directly.
+- **Decide whether the stored format changes.** If the bytes differ from what the column holds today, bump
   `schemaVersion` in `drift_chat_database.dart` in the same PR; the upgrade is destructive, so the cache is simply
-  rebuilt. If they are identical, prove it with a test against the old format and leave the version alone.
-- **A model that already has storage methods** (`Attachment.fromData`/`toData`) switches them to the generated
-  functions rather than adding a second pair.
-- **In persistence,** replace the model's `fromJson`/`toJson` calls, including an implicit `jsonEncode(model)`,
-  with `fromData`/`toData`.
-- **Generate with a full `dart run build_runner build`** in `packages/stream_chat`, then `dart format`. Commit the
-  `.g.dart` and `.freezed.dart` files of the models you changed; `--build-filter` deletes every generated output
-  outside the filter, so never use it.
+  rebuilt. If they are identical, leave the version alone and pin the format with a literal-map test.
+- **Don't use one** for a model persistence stores as a table row, or for decoding the wire, which goes through the
+  repository mappers or a rule-7 converter.
+- **A plain model nested in a parent that is still json_serializable** needs no codec: the parent's rule-7
+  converter writes it. `Device` inside `OwnUser` is stored this way, through `DeviceV1JsonConverter`.
 
 ### Replacing a v10 `copyWith`
 
@@ -521,9 +461,10 @@ Budget for this: on a typical feature it is most of the diff, and none of it is 
   failure test too.
 - **Flip the tests that pinned a v10 `copyWith`'s `null` handling** to freezed's behaviour; the audit lists them.
 - **Test each temporary converter through its parent's `fromJson`/`toJson`.**
-- **Test each `@DataSerializable` model's stored format:** pin `toData()` to a literal map, so a rename that changes
-  the stored keys fails; round-trip `fromData(toData())`; cover null versus empty for nullable lists. Extend the
-  existing persistence mapper and DAO tests with the field rather than writing tests scoped to it.
+- **Test each persistence codec's stored format** in `stream_chat_persistence/test/src/codec/`: pin `toData()` to a
+  literal map, so a rename that changes the stored keys fails; round-trip `<model>FromData(toData())`; cover null
+  versus empty for nullable lists. Extend the existing persistence mapper and DAO tests with the field rather than
+  writing tests scoped to it.
 
 Rewrite onto `TESTING.md` rather than carrying the old file's habits across. What breaks most often:
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat/stream_chat.dart';
+import 'package:stream_chat_persistence/src/codec/attachment_codec.dart';
 import 'package:stream_chat_persistence/src/db/drift_chat_database.dart';
 import 'package:stream_chat_persistence/src/mapper/draft_message_mapper.dart';
 
@@ -80,7 +81,7 @@ void main() {
       for (var i = 0; i < draft.message.attachments.length; i++) {
         final draftAttachment = draft.message.attachments[i];
         final entityAttachmentData = jsonDecode(entity.attachments[i]);
-        final entityAttachment = Attachment.fromData(entityAttachmentData);
+        final entityAttachment = attachmentFromData(entityAttachmentData);
         expect(draftAttachment.id, entityAttachment.id);
         expect(draftAttachment.type, entityAttachment.type);
         expect(draftAttachment.assetUrl, entityAttachment.assetUrl);
@@ -161,7 +162,7 @@ void main() {
       expect(entity.attachments.length, draft.message.attachments.length);
       for (var i = 0; i < entity.attachments.length; i++) {
         final entityAttachmentData = jsonDecode(entity.attachments[i]);
-        final entityAttachment = Attachment.fromData(entityAttachmentData);
+        final entityAttachment = attachmentFromData(entityAttachmentData);
         final draftAttachment = draft.message.attachments[i];
         expect(entityAttachment.id, draftAttachment.id);
         expect(entityAttachment.type, draftAttachment.type);

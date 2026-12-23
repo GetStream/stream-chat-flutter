@@ -73,6 +73,8 @@ abstract mixin class $DraftUpdatedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $DraftCopyWith<$Res>? get draft;
 }
 
 /// @nodoc
@@ -122,6 +124,20 @@ class _$DraftUpdatedEventCopyWithImpl<$Res> implements $DraftUpdatedEventCopyWit
                   as bool,
       ),
     );
+  }
+
+  /// Create a copy of DraftUpdatedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DraftCopyWith<$Res>? get draft {
+    if (_self.draft == null) {
+      return null;
+    }
+
+    return $DraftCopyWith<$Res>(_self.draft!, (value) {
+      return _then(_self.copyWith(draft: value));
+    });
   }
 }
 
@@ -186,6 +202,8 @@ abstract mixin class $DraftDeletedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $DraftCopyWith<$Res>? get draft;
 }
 
 /// @nodoc
@@ -235,5 +253,19 @@ class _$DraftDeletedEventCopyWithImpl<$Res> implements $DraftDeletedEventCopyWit
                   as bool,
       ),
     );
+  }
+
+  /// Create a copy of DraftDeletedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DraftCopyWith<$Res>? get draft {
+    if (_self.draft == null) {
+      return null;
+    }
+
+    return $DraftCopyWith<$Res>(_self.draft!, (value) {
+      return _then(_self.copyWith(draft: value));
+    });
   }
 }
