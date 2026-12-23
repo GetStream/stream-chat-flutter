@@ -489,9 +489,6 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String get linkDisabledError => '링크가 비활성화되었습니다.';
 
   @override
-  String unreadMessagesSeparatorText() => '새 메시지.';
-
-  @override
   String unreadMessagesSeparatorLabel({required int count}) {
     return Intl.plural(
       count,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import 'converter.dart';
 
 /// A [TypeConverter] that stores a message's [ReactionGroup]s as JSON text.

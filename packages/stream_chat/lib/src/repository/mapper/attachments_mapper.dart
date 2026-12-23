@@ -79,6 +79,7 @@ extension AttachmentRequestMapper on Attachment {
     actions: actions?.map((action) => action.toRequest()).toList(),
     originalWidth: originalWidth,
     originalHeight: originalHeight,
+    voiceTranscript: voiceTranscript?.toRequest(),
     giphy: switch (giphy) {
       final giphy? => _imagesToRequest(giphy),
       null => null,
@@ -91,6 +92,25 @@ extension AttachmentRequestMapper on Attachment {
 extension ActionRequestMapper on Action {
   /// Converts this action into the shape a request sends.
   api.Action toRequest() => api.Action(name: name, style: style, text: text, type: type, value: value);
+}
+
+/// Maps an [AttachmentTranscript] to the generated
+/// [api.AttachmentTranscriptResponse] a request sends.
+extension AttachmentTranscriptRequestMapper on AttachmentTranscript {
+  /// Converts this transcript into the shape a request sends.
+  api.AttachmentTranscriptResponse toRequest() => api.AttachmentTranscriptResponse(
+    status: status,
+    text: text,
+    languages: languages.map((language) => language.toRequest()).toList(),
+    error: error,
+  );
+}
+
+/// Maps a [TranscriptLanguage] to the generated
+/// [api.TranscriptLanguageResponse] a request sends.
+extension TranscriptLanguageRequestMapper on TranscriptLanguage {
+  /// Converts this language into the shape a request sends.
+  api.TranscriptLanguageResponse toRequest() => api.TranscriptLanguageResponse(code: code);
 }
 
 // A key missing from a field reads as its empty value.

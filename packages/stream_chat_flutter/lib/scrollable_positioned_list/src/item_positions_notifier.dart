@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'package:flutter/foundation.dart';
+
 import 'item_positions_listener.dart';
 
 /// Internal implementation of [ItemPositionsListener].

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart' show FileType;
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../stream_chat_flutter.dart';
 import '../../misc/empty_widget.dart';
@@ -16,8 +16,10 @@ import 'options/options.dart';
 /// The function receives the [BuildContext] and a list of [defaultOptions]
 /// that can be modified or extended.
 /// {@endtemplate}
-typedef AttachmentPickerOptionsBuilder<T extends AttachmentPickerOption> =
-    List<T> Function(BuildContext context, List<T> defaultOptions);
+typedef AttachmentPickerOptionsBuilder<T extends AttachmentPickerOption> = List<T> Function(
+  BuildContext context,
+  List<T> defaultOptions,
+);
 
 /// Inline widget for the system attachment picker interface.
 ///
@@ -280,12 +282,11 @@ class _TabbedAttachmentPickerOptions extends StatelessWidget {
 
 /// Signature used by [EndOfFrameCallbackWidget.errorBuilder] to build a
 /// replacement widget when [EndOfFrameCallbackWidget.onEndOfFrame] throws.
-typedef EndOfFrameCallbackErrorWidgetBuilder =
-    Widget Function(
-      BuildContext context,
-      Object error,
-      StackTrace? stackTrace,
-    );
+typedef EndOfFrameCallbackErrorWidgetBuilder = Widget Function(
+  BuildContext context,
+  Object error,
+  StackTrace? stackTrace,
+);
 
 /// Signature for callbacks invoked by [EndOfFrameCallbackWidget] once the
 /// first frame has been rendered.

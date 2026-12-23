@@ -2,7 +2,7 @@ name: pr_labels
 
 # Labels every pull request with the major version it targets and keeps its
 # review-state labels (ready, pending, approved) in sync, through the shared
-# workflows in stream-core-flutter.
+# workflows in stream-actions-flutter.
 
 on:
   pull_request:
@@ -26,10 +26,10 @@ permissions:
 jobs:
   version_label:
     name: Version Label
-    uses: GetStream/stream-core-flutter/.github/workflows/pr_version_labels.yml@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
+    uses: GetStream/stream-actions-flutter/.github/workflows/pr_version_labels.yml@2b4719d98cd358edb8832df0c03420dc4a038a1e # main
     with:
       version-file: packages/stream_chat/pubspec.yaml
 
   review_labels:
     name: Review Labels
-    uses: GetStream/stream-core-flutter/.github/workflows/pr_review_labels.yml@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
+    uses: GetStream/stream-actions-flutter/.github/workflows/pr_review_labels.yml@2b4719d98cd358edb8832df0c03420dc4a038a1e # main

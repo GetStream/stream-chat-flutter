@@ -14,10 +14,8 @@ class AddUserGroupMembersResponse with _$AddUserGroupMembersResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The user group, with the added members.
-  @override
   final UserGroup? userGroup;
 }

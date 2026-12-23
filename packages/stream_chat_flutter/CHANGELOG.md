@@ -2,13 +2,26 @@
 
 🛑️ Breaking
 
+- Built on [`material_ui`](https://pub.dev/packages/material_ui) and [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) instead of Flutter's `material.dart` and `cupertino.dart`. Import `package:material_ui/material_ui.dart` and use its `MaterialApp`; Stream theme extensions and localizations set through Flutter's own `MaterialApp` are no longer read.
 - `errorBuilder` on the paged scroll views (`StreamChannelListView`, `StreamUserListView`, `StreamMemberListView`, `StreamThreadListView`, `StreamPollVoteListView`, `StreamReactionListView`, `StreamMessageSearchListView`, `StreamScheduledMessageListView`, `StreamPhotoGallery` and the grid variants) now receives a `StreamChatException` instead of a `StreamChatError`.
 - `AttachmentLimitReachedError`, `AttachmentTooLargeError` and `AttachmentBlockedError` now extend the sealed `AttachmentValidationError` rather than `StreamChatError`, and `StreamAttachmentValidator.validate` and `validateCount` return one. A refused attachment is not a failed call, so it is no longer one of the `StreamException` kinds.
+- Removed the deprecated `Translations.unreadMessagesSeparatorText`; override `unreadMessagesSeparatorLabel` to translate the unread separator.
 
 🔄 Changed
 
+- Raised minimum Flutter to `>=3.47.0` and Dart SDK to `^3.13.0`.
+- Raised minimum `chewie` to `^1.18.0`.
+- Removed the unused `cached_network_image` dependency; apps that import it must declare it themselves.
+- The reaction details sheet, `showConfirmationBottomSheet`, `showInfoBottomSheet`, the composer's error sheet and the poll dialogs now dim the screen with `StreamColorScheme.backgroundScrim`.
 - The default channel error state keys its copy off the failure kind rather than a transport enum, so "slow connection" now covers every timeout and "no internet" covers every other failure to reach the server.
 - `StreamUserAvatar` shows its placeholder icon for a user with no name, instead of initials taken from their id.
+- A `StreamChatLocalizations` or `AccessibilityTranslations` subclass now shows US English for any string it does not override.
+- The default English channel list title is now "Chats".
+- The default English photo and file access messages no longer break onto a second line.
+
+🐞 Fixed
+
+- Fixed default English strings such as "1 results" and "1 attachments" to use the singular for a count of one.
 
 ## Upcoming
 
@@ -25,6 +38,7 @@
 🐞 Fixed
 
 - Fixed a playing voice recording stopping when its message is updated with the same recording.
+- Fixed "Mark as Unread" showing on thread replies that were not also sent to the channel, where it always failed.
 
 ## 10.8.0
 

@@ -1,7 +1,8 @@
 // ignore_for_file: no-empty-block
 
-import 'package:flutter/material.dart';
 import 'package:flutter_portal/flutter_portal.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../stream_chat_flutter.dart';
 
 export 'stream_command_autocomplete_options.dart';
@@ -42,12 +43,11 @@ enum OptionsAlignment {
 /// See also:
 ///
 ///   * [StreamAutocomplete.fieldViewBuilder], which is of this type.
-typedef StreamAutocompleteFieldViewBuilder =
-    Widget Function(
-      BuildContext context,
-      StreamMessageComposerController messageComposerController,
-      FocusNode focusNode,
-    );
+typedef StreamAutocompleteFieldViewBuilder = Widget Function(
+  BuildContext context,
+  StreamMessageComposerController messageComposerController,
+  FocusNode focusNode,
+);
 
 /// The type of the [StreamAutocompleteTrigger] callback which returns a
 /// [Widget] that displays the specified [options].
@@ -55,12 +55,11 @@ typedef StreamAutocompleteFieldViewBuilder =
 /// See also:
 ///
 ///   * [StreamAutocompleteTrigger.optionsViewBuilder], which is of this type.
-typedef StreamAutocompleteOptionsViewBuilder =
-    Widget Function(
-      BuildContext context,
-      StreamAutocompleteQuery autocompleteQuery,
-      StreamMessageComposerController messageComposerController,
-    );
+typedef StreamAutocompleteOptionsViewBuilder = Widget Function(
+  BuildContext context,
+  StreamAutocompleteQuery autocompleteQuery,
+  StreamMessageComposerController messageComposerController,
+);
 
 /// The query to determine the autocomplete options.
 class StreamAutocompleteQuery {

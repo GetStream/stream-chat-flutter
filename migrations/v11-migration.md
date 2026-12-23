@@ -48,6 +48,8 @@ onto Stream's OpenAPI-generated API client.
     - [Message Custom Data](#message-custom-data)
     - [Channel Truncation](#channel-truncation)
     - [Message States](#message-states)
+    - [Localizations](#localizations)
+    - [Material and Cupertino](#material-and-cupertino)
 - [Migration Checklist](#migration-checklist)
 - [For AI Agents](#for-ai-agents)
 - [Contributing to this guide](#contributing-to-this-guide)
@@ -108,6 +110,8 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Message Custom Data**](#message-custom-data) | `extraData` is `custom` on `Message`, `Attachment`, `Reaction` and `DraftMessage`; a message's channel id, HTML, markup and deleted reply count, and an attachment's Giphy renditions, are fields |
 | [**Channel Truncation**](#channel-truncation) | `ChannelClientState.truncate` truncates the channel instead of emptying the loaded messages, which is now `clearMessages`; `ChatPersistenceClient.truncateChannel` is required |
 | [**Message States**](#message-states) | `MessageState.sending` and `.updating` are factories carrying the request's options; a partial update has its own `partialUpdating` state |
+| [**Localizations**](#localizations) | Every string has a US English default; `unreadMessagesSeparatorText` is removed; English formats dates as US English |
+| [**Material and Cupertino**](#material-and-cupertino) | The UI package is built on `material_ui` and `cupertino_ui`; apps import `package:material_ui/material_ui.dart` and use its `MaterialApp` |
 | _(filled in per feature as PRs land)_ | |
 
 ---
@@ -408,6 +412,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | — | `ChatPersistenceClient.settleInterruptedRequests()` | `added` | Abstract: a custom persistence client must implement it |
 | — | `OutgoingState.partialUpdating` / `MessageState.partialUpdating(...)` | `added` | The state of a partial update, such as a pin, while it runs. An exhaustive `switch` over `OutgoingState` needs the new case |
 | `OutgoingState.when(sending: () => …, updating: () => …)` | `when(sending: (skipPush, skipEnrichUrl) => …, updating: (skipPush, skipEnrichUrl) => …, partialUpdating: (set, unset, skipEnrichUrl) => …)` | `retyped` | Also `whenOrNull` and `maybeWhen`; `map`, `mapOrNull` and `maybeMap` take a `partialUpdating` callback |
+| `Translations.unreadMessagesSeparatorText()` | `unreadMessagesSeparatorLabel({required int count})` | `removed` | Deprecated since 10.5.0; the separator shows the count |
 | _(more added per feature as PRs land)_ | | | |
 
 ---
@@ -1706,6 +1711,106 @@ options their requests were made with. `MessageState.settled` gives the failed s
 > **Why:** each request in progress now keeps what is needed to send it again, mirroring its failed state, so a
 > send, edit or delete interrupted by the app closing is retried as it was made.
 
+### Localizations
+
+**Every string has a US English default.** A class that extends `StreamChatLocalizations` or
+`GlobalStreamChatLocalizations` overrides only the strings it translates; the rest, including strings added in later
+releases, show in US English. To translate the screen-reader strings as well, override `accessibility`. A class that
+implements `StreamChatLocalizations` still has to add every string, so extend it instead.
+
+**`unreadMessagesSeparatorText` is removed.** Override `unreadMessagesSeparatorLabel`, which shows the count, to
+translate the unread separator.
+
+```dart
+// v10
+@override
+String unreadMessagesSeparatorText() => 'Neue Nachrichten';
+
+// v11
+@override
+String unreadMessagesSeparatorLabel({required int count}) {
+  return Intl.plural(
+    count,
+    one: '$count ungelesene Nachricht',
+    other: '$count ungelesene Nachrichten',
+    locale: 'de',
+  );
+}
+```
+
+**`StreamChatLocalizationsEn` formats dates as US English.** `scheduledMessageSendAtText`,
+`scheduledMessageScheduledForText`, `scheduleTomorrowText` and `scheduleWeekdayText` format as US English whatever its
+`localeName`, so `StreamChatLocalizationsEn(localeName: 'en_GB')` shows "Mon, Jan 15". Override them to format for
+another English locale.
+
+> **Why:** an abstract string broke every custom language each time the SDK added one. Defaults make an added string
+> safe and leave one English copy to maintain.
+
+### Material and Cupertino
+
+`stream_chat_flutter` is built on [`material_ui`](https://pub.dev/packages/material_ui) and
+[`cupertino_ui`](https://pub.dev/packages/cupertino_ui) instead of Flutter's own `material.dart` and
+`cupertino.dart`. The two libraries declare their own `ThemeData`, `ThemeExtension` and `MaterialLocalizations`
+types, unrelated to Flutter's, so the SDK reads its theme and localizations only from `material_ui`'s `MaterialApp`.
+
+#### Key Changes:
+
+- Stream's theme extensions, such as `StreamChatThemeData` and `StreamTheme`, are `material_ui` `ThemeExtension`s.
+  Set through Flutter's own `ThemeData`, they are no longer read.
+- The SDK's widgets look up `material_ui`'s `MaterialLocalizations`. An app still built on Flutter's own
+  `MaterialApp` provides none, so the first SDK sheet or dialog it opens throws
+  `No MaterialLocalizations found`.
+- `GlobalMaterialLocalizations` and `GlobalCupertinoLocalizations`, re-exported from `stream_chat_localizations`,
+  come from `material_ui` and `cupertino_ui`.
+
+#### Migration Steps:
+
+Add `material_ui` (and `cupertino_ui`, if you use Cupertino widgets) to your dependencies and replace the
+Material and Cupertino imports throughout your app:
+
+**Before:**
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+
+MaterialApp(
+  theme: ThemeData(extensions: [StreamTheme(brightness: Brightness.light)]),
+  localizationsDelegates: const [
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ],
+  home: const ChannelListPage(),
+);
+```
+
+**After:**
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+import 'package:stream_chat_localizations/stream_chat_localizations.dart';
+
+MaterialApp(
+  theme: ThemeData(extensions: [StreamTheme(brightness: Brightness.light)]),
+  localizationsDelegates: GlobalStreamChatLocalizations.delegates,
+  home: const ChannelListPage(),
+);
+```
+
+The code reads the same; only the imports change. If you use a package that is still built on Flutter's own
+Material library, wrap your app in `material_ui`'s `MaterialUiCompatibilityBridge` until that package moves to
+`material_ui`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
+  // ...
+);
+```
+
+Wrapping only that package's widgets doesn't cover the sheets and dialogs it opens, which then throw
+`No MaterialLocalizations found`.
+
 ---
 
 ## Migration Checklist
@@ -1734,6 +1839,10 @@ Work top to bottom; each item is independently verifiable.
 - [ ] Add `()` to `MessageState.sending` and `MessageState.updating`, and handle `OutgoingState.partialUpdating` in exhaustive
       `switch`es — see [Message States](#message-states)
 - [ ] If you implement `ChatPersistenceClient`, implement `settleInterruptedRequests` — see [Message States](#message-states)
+- [ ] If you translate the SDK yourself, override `unreadMessagesSeparatorLabel` instead of `unreadMessagesSeparatorText` — see
+      [Localizations](#localizations)
+- [ ] Replace `package:flutter/material.dart` and `package:flutter/cupertino.dart` with `material_ui` and `cupertino_ui`,
+      and use `material_ui`'s `MaterialApp` — see [Material and Cupertino](#material-and-cupertino)
 - [ ] Run `dart analyze` and your test suite; the analyzer finds most of the mechanical work for you
 
 ---
