@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
@@ -53,7 +53,7 @@ Future<List<ScheduledMessageAction?>> showActions(
 }
 
 List<String?> rowLabels(WidgetTester tester) {
-  final actions = tester.widgetList<StreamScheduledMessageActionTile>(find.byType(StreamScheduledMessageActionTile));
+  final actions = tester.widgetList<StreamScheduledMessageAction>(find.byType(StreamScheduledMessageAction));
   return [for (final action in actions) (action.label as Text).data];
 }
 

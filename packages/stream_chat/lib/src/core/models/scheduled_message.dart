@@ -55,22 +55,18 @@ class ScheduledMessage with _$ScheduledMessage {
   ///
   /// The sent message gets an ID of its own, given by
   /// [ScheduledMessageSentEvent.messageId] when it is known.
-  @override
   final String id;
 
   /// The ID of the channel this message is sent to, in the form `type:id`.
-  @override
   final String cid;
 
   /// A summary of the channel this message is sent to.
   ///
   /// Only set on scheduled messages returned by
   /// [StreamChatClient.queryScheduledMessages].
-  @override
   final ChannelModel? channel;
 
   /// The user this message is sent as.
-  @override
   final User user;
 
   /// The message as it will be sent.
@@ -82,21 +78,17 @@ class ScheduledMessage with _$ScheduledMessage {
   ///
   /// Its [Message.quotedMessage] is null when the quoted message no longer
   /// exists, or [user] can't see it.
-  @override
   final Message message;
 
   /// The time this message is sent at.
-  @override
   final DateTime scheduledAt;
 
   /// The stage of this scheduled message's lifecycle.
-  @override
   final ScheduledMessageStatus status;
 
   /// What stopped this message from being scheduled, changed or sent.
   ///
   /// Set when, and only when, [status] is [ScheduledMessageStatus.failed].
-  @override
   final ScheduledMessageFailure? failure;
 
   /// The time this message was scheduled.
@@ -106,11 +98,9 @@ class ScheduledMessage with _$ScheduledMessage {
   DateTime get createdAt => remoteCreatedAt ?? localCreatedAt ?? clock.now();
 
   /// The time this message was scheduled on this device.
-  @override
   final DateTime? localCreatedAt;
 
   /// The time this message was scheduled, as returned by the API.
-  @override
   final DateTime? remoteCreatedAt;
 
   /// The time this scheduled message last changed.
@@ -120,11 +110,9 @@ class ScheduledMessage with _$ScheduledMessage {
   DateTime get updatedAt => remoteUpdatedAt ?? localUpdatedAt ?? createdAt;
 
   /// The time this scheduled message last changed on this device.
-  @override
   final DateTime? localUpdatedAt;
 
   /// The time this scheduled message last changed, as returned by the API.
-  @override
   final DateTime? remoteUpdatedAt;
 
   /// Returns a copy of this scheduled message with the given fields replaced.

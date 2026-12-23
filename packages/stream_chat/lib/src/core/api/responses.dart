@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+
 import '../../client/client.dart';
 import '../models/push_preference.dart';
 

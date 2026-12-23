@@ -35,23 +35,19 @@ class ScheduledMessagesQuery with _$ScheduledMessagesQuery {
   });
 
   /// The channel to list scheduled messages from, or null for every channel.
-  @override
   final String? cid;
 
   /// The statuses the listed ones have, or null for any status.
   ///
   /// A status is one of [ScheduledMessageStatus.scheduled],
   /// [ScheduledMessageStatus.sending] and [ScheduledMessageStatus.failed].
-  @override
   final List<ScheduledMessageStatus>? statuses;
 
   /// The number of scheduled messages in the page, from 1 to 100.
-  @override
   final int? limit;
 
   /// The cursor of the page to get, or null for the first page.
   ///
   /// Taken from [QueryScheduledMessagesResponse.next] of the previous page.
-  @override
   final String? next;
 }

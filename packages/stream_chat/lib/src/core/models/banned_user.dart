@@ -21,35 +21,28 @@ class BannedUser with _$BannedUser {
   });
 
   /// The user the ban applies to.
-  @override
   final User user;
 
   /// The user who issued the ban.
-  @override
   final User? bannedBy;
 
   /// The channel the [user] is banned from.
   ///
   /// If null, the ban applies to the whole app.
-  @override
   final ChannelModel? channel;
 
   /// The time the ban was issued.
-  @override
   final DateTime createdAt;
 
   /// The time the ban ends.
   ///
   /// If null, the ban lasts until it is lifted.
-  @override
   final DateTime? expires;
 
   /// Whether this is a shadow ban, which the banned user is not told about.
-  @override
   final bool shadow;
 
   /// The reason given for the ban.
-  @override
   final String? reason;
 }
 

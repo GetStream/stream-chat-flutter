@@ -19,10 +19,8 @@ class MessageDelivery with _$MessageDelivery {
   });
 
   /// The cid of the message's channel, such as `messaging:general`.
-  @override
   final String channelCid;
 
   /// The id of the message received.
-  @override
   final String messageId;
 }

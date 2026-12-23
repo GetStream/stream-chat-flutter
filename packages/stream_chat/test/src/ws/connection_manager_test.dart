@@ -380,7 +380,7 @@ final _token = testUserToken('test-user-id');
 UserToken _numberedToken(int number, {bool expired = false}) {
   const header = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
   final claims = {'user_id': 'test-user-id', 'number': number, if (expired) 'exp': 946684800};
-  final payload = base64.encode(utf8.encode(json.encode(claims)));
+  final payload = base64Url.encode(utf8.encode(json.encode(claims))).replaceAll('=', '');
   return UserToken('$header.$payload.devtoken');
 }
 

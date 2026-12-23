@@ -14,10 +14,8 @@ class ListUserGroupsResponse with _$ListUserGroupsResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The user groups on this page.
-  @override
   final List<UserGroup> userGroups;
 }

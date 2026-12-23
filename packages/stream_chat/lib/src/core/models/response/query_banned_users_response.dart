@@ -14,10 +14,8 @@ class QueryBannedUsersResponse with _$QueryBannedUsersResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The bans on this page, in the order the query sorted them.
-  @override
   final List<BannedUser> bans;
 }

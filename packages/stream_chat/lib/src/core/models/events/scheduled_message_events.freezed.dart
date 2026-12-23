@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'scheduled_message_events.dart';
@@ -9,17 +9,11 @@ part of 'scheduled_message_events.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ScheduledMessageCreatedEvent {
-  String? get cid;
-  ScheduledMessage? get scheduledMessage;
-  User get user;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of ScheduledMessageCreatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,31 +26,37 @@ mixin _$ScheduledMessageCreatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ScheduledMessageCreatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ScheduledMessageCreatedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.scheduledMessage, scheduledMessage) || other.scheduledMessage == scheduledMessage) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.scheduledMessage, _this.scheduledMessage) ||
+                other.scheduledMessage == _this.scheduledMessage) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    scheduledMessage,
-    user,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as ScheduledMessageCreatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.scheduledMessage,
+      _this.user,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'ScheduledMessageCreatedEvent(cid: $cid, scheduledMessage: $scheduledMessage, user: $user, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as ScheduledMessageCreatedEvent;
+    return 'ScheduledMessageCreatedEvent(cid: ${_this.cid}, scheduledMessage: ${_this.scheduledMessage}, user: ${_this.user}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -129,13 +129,6 @@ class _$ScheduledMessageCreatedEventCopyWithImpl<$Res> implements $ScheduledMess
 
 /// @nodoc
 mixin _$ScheduledMessageUpdatedEvent {
-  String? get cid;
-  ScheduledMessage? get scheduledMessage;
-  User get user;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of ScheduledMessageUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -148,31 +141,37 @@ mixin _$ScheduledMessageUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ScheduledMessageUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ScheduledMessageUpdatedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.scheduledMessage, scheduledMessage) || other.scheduledMessage == scheduledMessage) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.scheduledMessage, _this.scheduledMessage) ||
+                other.scheduledMessage == _this.scheduledMessage) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    scheduledMessage,
-    user,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as ScheduledMessageUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.scheduledMessage,
+      _this.user,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'ScheduledMessageUpdatedEvent(cid: $cid, scheduledMessage: $scheduledMessage, user: $user, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as ScheduledMessageUpdatedEvent;
+    return 'ScheduledMessageUpdatedEvent(cid: ${_this.cid}, scheduledMessage: ${_this.scheduledMessage}, user: ${_this.user}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -245,13 +244,6 @@ class _$ScheduledMessageUpdatedEventCopyWithImpl<$Res> implements $ScheduledMess
 
 /// @nodoc
 mixin _$ScheduledMessageDeletedEvent {
-  String? get cid;
-  ScheduledMessage? get scheduledMessage;
-  User get user;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of ScheduledMessageDeletedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -264,31 +256,37 @@ mixin _$ScheduledMessageDeletedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ScheduledMessageDeletedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ScheduledMessageDeletedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.scheduledMessage, scheduledMessage) || other.scheduledMessage == scheduledMessage) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.scheduledMessage, _this.scheduledMessage) ||
+                other.scheduledMessage == _this.scheduledMessage) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    scheduledMessage,
-    user,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as ScheduledMessageDeletedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.scheduledMessage,
+      _this.user,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'ScheduledMessageDeletedEvent(cid: $cid, scheduledMessage: $scheduledMessage, user: $user, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as ScheduledMessageDeletedEvent;
+    return 'ScheduledMessageDeletedEvent(cid: ${_this.cid}, scheduledMessage: ${_this.scheduledMessage}, user: ${_this.user}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -361,13 +359,6 @@ class _$ScheduledMessageDeletedEventCopyWithImpl<$Res> implements $ScheduledMess
 
 /// @nodoc
 mixin _$ScheduledMessageFailedEvent {
-  String? get cid;
-  ScheduledMessage? get scheduledMessage;
-  User get user;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of ScheduledMessageFailedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -380,31 +371,37 @@ mixin _$ScheduledMessageFailedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ScheduledMessageFailedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ScheduledMessageFailedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.scheduledMessage, scheduledMessage) || other.scheduledMessage == scheduledMessage) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.scheduledMessage, _this.scheduledMessage) ||
+                other.scheduledMessage == _this.scheduledMessage) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    scheduledMessage,
-    user,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as ScheduledMessageFailedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.scheduledMessage,
+      _this.user,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'ScheduledMessageFailedEvent(cid: $cid, scheduledMessage: $scheduledMessage, user: $user, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as ScheduledMessageFailedEvent;
+    return 'ScheduledMessageFailedEvent(cid: ${_this.cid}, scheduledMessage: ${_this.scheduledMessage}, user: ${_this.user}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -477,14 +474,6 @@ class _$ScheduledMessageFailedEventCopyWithImpl<$Res> implements $ScheduledMessa
 
 /// @nodoc
 mixin _$ScheduledMessageSentEvent {
-  String? get cid;
-  ScheduledMessage? get scheduledMessage;
-  User get user;
-  String? get messageId;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of ScheduledMessageSentEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -497,33 +486,39 @@ mixin _$ScheduledMessageSentEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ScheduledMessageSentEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ScheduledMessageSentEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.scheduledMessage, scheduledMessage) || other.scheduledMessage == scheduledMessage) &&
-            (identical(other.user, user) || other.user == user) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.scheduledMessage, _this.scheduledMessage) ||
+                other.scheduledMessage == _this.scheduledMessage) &&
+            (identical(other.user, _this.user) || other.user == _this.user) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    scheduledMessage,
-    user,
-    messageId,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as ScheduledMessageSentEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.scheduledMessage,
+      _this.user,
+      _this.messageId,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'ScheduledMessageSentEvent(cid: $cid, scheduledMessage: $scheduledMessage, user: $user, messageId: $messageId, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as ScheduledMessageSentEvent;
+    return 'ScheduledMessageSentEvent(cid: ${_this.cid}, scheduledMessage: ${_this.scheduledMessage}, user: ${_this.user}, messageId: ${_this.messageId}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 

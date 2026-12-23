@@ -1,5 +1,6 @@
 import 'package:diacritic/diacritic.dart';
 import 'package:meta/meta.dart';
+
 import '../../stream_chat_flutter.dart';
 
 /// The subset of [users] whose name matches [query] word by word.

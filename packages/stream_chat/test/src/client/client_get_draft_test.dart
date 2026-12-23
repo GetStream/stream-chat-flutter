@@ -62,7 +62,13 @@ void main() {
 
 // A fetched draft carries the message it quotes, but not its channel or parent
 // message.
-final _generatedFetchedDraft = generatedDraft.copyWith(channel: null, parentMessage: null);
+final _generatedFetchedDraft = api.DraftResponse(
+  channelCid: generatedDraft.channelCid,
+  createdAt: generatedDraft.createdAt,
+  message: generatedDraft.message,
+  parentId: generatedDraft.parentId,
+  quotedMessage: generatedDraft.quotedMessage,
+);
 
 Draft _expectedFetchedDraft({required String attachmentId}) {
   final draft = expectedDraft(attachmentId: attachmentId, channel: null);

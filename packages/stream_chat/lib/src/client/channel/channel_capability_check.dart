@@ -219,6 +219,11 @@ extension ChannelCapabilityCheck on Channel {
     return ownCapabilities.contains(ChannelCapability.shareLocation);
   }
 
+  /// Whether the current user can ask for voice recordings to be transcribed.
+  bool get canTranscribeVoiceMessage {
+    return ownCapabilities.contains(ChannelCapability.transcribeVoiceMessage);
+  }
+
   /// True, if the current user can send an "@channel" mention that notifies
   /// all channel members.
   bool get canNotifyChannel {

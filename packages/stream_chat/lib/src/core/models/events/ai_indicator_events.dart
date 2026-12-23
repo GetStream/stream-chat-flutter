@@ -28,27 +28,22 @@ final class AIIndicatorUpdateEvent extends ChatEvent with HasCid, HasUser, _$AII
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
   final User? user;
 
   /// What the AI assistant is doing.
-  @override
   final AITypingState aiState;
 
   /// A message the AI assistant shows with its state, such as what it is
   /// looking up.
-  @override
   final String? aiMessage;
 
   /// The id of the message the AI assistant is working on.
-  @override
   final String messageId;
 
   @override
@@ -82,11 +77,9 @@ final class AIIndicatorStopEvent extends ChatEvent with HasCid, HasUser, _$AIInd
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override
@@ -123,11 +116,9 @@ final class AIIndicatorClearEvent extends ChatEvent with HasCid, HasUser, _$AIIn
   final String? cid;
 
   /// The id of the channel the event belongs to, without its type.
-  @override
   final String? channelId;
 
   /// The type of the channel the event belongs to, such as `messaging`.
-  @override
   final String? channelType;
 
   @override

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'poll_events.dart';
@@ -9,17 +9,11 @@ part of 'poll_events.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$PollUpdatedEvent {
-  String? get cid;
-  String? get messageId;
-  Poll get poll;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of PollUpdatedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,31 +25,36 @@ mixin _$PollUpdatedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PollUpdatedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollUpdatedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.poll, poll) || other.poll == poll) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    messageId,
-    poll,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as PollUpdatedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.messageId,
+      _this.poll,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'PollUpdatedEvent(cid: $cid, messageId: $messageId, poll: $poll, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as PollUpdatedEvent;
+    return 'PollUpdatedEvent(cid: ${_this.cid}, messageId: ${_this.messageId}, poll: ${_this.poll}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -74,6 +73,8 @@ abstract mixin class $PollUpdatedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $PollCopyWith<$Res> get poll;
 }
 
 /// @nodoc
@@ -124,17 +125,20 @@ class _$PollUpdatedEventCopyWithImpl<$Res> implements $PollUpdatedEventCopyWith<
       ),
     );
   }
+
+  /// Create a copy of PollUpdatedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollCopyWith<$Res> get poll {
+    return $PollCopyWith<$Res>(_self.poll, (value) {
+      return _then(_self.copyWith(poll: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$PollClosedEvent {
-  String? get cid;
-  String? get messageId;
-  Poll get poll;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of PollClosedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -146,31 +150,36 @@ mixin _$PollClosedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PollClosedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollClosedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.poll, poll) || other.poll == poll) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    messageId,
-    poll,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as PollClosedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.messageId,
+      _this.poll,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'PollClosedEvent(cid: $cid, messageId: $messageId, poll: $poll, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as PollClosedEvent;
+    return 'PollClosedEvent(cid: ${_this.cid}, messageId: ${_this.messageId}, poll: ${_this.poll}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -189,6 +198,8 @@ abstract mixin class $PollClosedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $PollCopyWith<$Res> get poll;
 }
 
 /// @nodoc
@@ -239,17 +250,20 @@ class _$PollClosedEventCopyWithImpl<$Res> implements $PollClosedEventCopyWith<$R
       ),
     );
   }
+
+  /// Create a copy of PollClosedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollCopyWith<$Res> get poll {
+    return $PollCopyWith<$Res>(_self.poll, (value) {
+      return _then(_self.copyWith(poll: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$PollDeletedEvent {
-  String? get cid;
-  String? get messageId;
-  Poll get poll;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of PollDeletedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -261,31 +275,36 @@ mixin _$PollDeletedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PollDeletedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollDeletedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.poll, poll) || other.poll == poll) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    messageId,
-    poll,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as PollDeletedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.messageId,
+      _this.poll,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'PollDeletedEvent(cid: $cid, messageId: $messageId, poll: $poll, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as PollDeletedEvent;
+    return 'PollDeletedEvent(cid: ${_this.cid}, messageId: ${_this.messageId}, poll: ${_this.poll}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -304,6 +323,8 @@ abstract mixin class $PollDeletedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $PollCopyWith<$Res> get poll;
 }
 
 /// @nodoc
@@ -354,18 +375,20 @@ class _$PollDeletedEventCopyWithImpl<$Res> implements $PollDeletedEventCopyWith<
       ),
     );
   }
+
+  /// Create a copy of PollDeletedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollCopyWith<$Res> get poll {
+    return $PollCopyWith<$Res>(_self.poll, (value) {
+      return _then(_self.copyWith(poll: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$PollVoteCastedEvent {
-  String? get cid;
-  String? get messageId;
-  Poll get poll;
-  PollVote get pollVote;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of PollVoteCastedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -378,33 +401,38 @@ mixin _$PollVoteCastedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PollVoteCastedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollVoteCastedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.poll, poll) || other.poll == poll) &&
-            (identical(other.pollVote, pollVote) || other.pollVote == pollVote) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll) &&
+            (identical(other.pollVote, _this.pollVote) || other.pollVote == _this.pollVote) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    messageId,
-    poll,
-    pollVote,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as PollVoteCastedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.messageId,
+      _this.poll,
+      _this.pollVote,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'PollVoteCastedEvent(cid: $cid, messageId: $messageId, poll: $poll, pollVote: $pollVote, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as PollVoteCastedEvent;
+    return 'PollVoteCastedEvent(cid: ${_this.cid}, messageId: ${_this.messageId}, poll: ${_this.poll}, pollVote: ${_this.pollVote}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -424,6 +452,9 @@ abstract mixin class $PollVoteCastedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $PollCopyWith<$Res> get poll;
+  $PollVoteCopyWith<$Res> get pollVote;
 }
 
 /// @nodoc
@@ -479,18 +510,30 @@ class _$PollVoteCastedEventCopyWithImpl<$Res> implements $PollVoteCastedEventCop
       ),
     );
   }
+
+  /// Create a copy of PollVoteCastedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollCopyWith<$Res> get poll {
+    return $PollCopyWith<$Res>(_self.poll, (value) {
+      return _then(_self.copyWith(poll: value));
+    });
+  }
+
+  /// Create a copy of PollVoteCastedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollVoteCopyWith<$Res> get pollVote {
+    return $PollVoteCopyWith<$Res>(_self.pollVote, (value) {
+      return _then(_self.copyWith(pollVote: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$PollVoteChangedEvent {
-  String? get cid;
-  String? get messageId;
-  Poll get poll;
-  PollVote get pollVote;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of PollVoteChangedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -503,33 +546,38 @@ mixin _$PollVoteChangedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PollVoteChangedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollVoteChangedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.poll, poll) || other.poll == poll) &&
-            (identical(other.pollVote, pollVote) || other.pollVote == pollVote) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll) &&
+            (identical(other.pollVote, _this.pollVote) || other.pollVote == _this.pollVote) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    messageId,
-    poll,
-    pollVote,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as PollVoteChangedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.messageId,
+      _this.poll,
+      _this.pollVote,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'PollVoteChangedEvent(cid: $cid, messageId: $messageId, poll: $poll, pollVote: $pollVote, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as PollVoteChangedEvent;
+    return 'PollVoteChangedEvent(cid: ${_this.cid}, messageId: ${_this.messageId}, poll: ${_this.poll}, pollVote: ${_this.pollVote}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -549,6 +597,9 @@ abstract mixin class $PollVoteChangedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $PollCopyWith<$Res> get poll;
+  $PollVoteCopyWith<$Res> get pollVote;
 }
 
 /// @nodoc
@@ -604,18 +655,30 @@ class _$PollVoteChangedEventCopyWithImpl<$Res> implements $PollVoteChangedEventC
       ),
     );
   }
+
+  /// Create a copy of PollVoteChangedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollCopyWith<$Res> get poll {
+    return $PollCopyWith<$Res>(_self.poll, (value) {
+      return _then(_self.copyWith(poll: value));
+    });
+  }
+
+  /// Create a copy of PollVoteChangedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollVoteCopyWith<$Res> get pollVote {
+    return $PollVoteCopyWith<$Res>(_self.pollVote, (value) {
+      return _then(_self.copyWith(pollVote: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$PollVoteRemovedEvent {
-  String? get cid;
-  String? get messageId;
-  Poll get poll;
-  PollVote get pollVote;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of PollVoteRemovedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -628,33 +691,38 @@ mixin _$PollVoteRemovedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PollVoteRemovedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollVoteRemovedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.poll, poll) || other.poll == poll) &&
-            (identical(other.pollVote, pollVote) || other.pollVote == pollVote) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll) &&
+            (identical(other.pollVote, _this.pollVote) || other.pollVote == _this.pollVote) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    messageId,
-    poll,
-    pollVote,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as PollVoteRemovedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.messageId,
+      _this.poll,
+      _this.pollVote,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'PollVoteRemovedEvent(cid: $cid, messageId: $messageId, poll: $poll, pollVote: $pollVote, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as PollVoteRemovedEvent;
+    return 'PollVoteRemovedEvent(cid: ${_this.cid}, messageId: ${_this.messageId}, poll: ${_this.poll}, pollVote: ${_this.pollVote}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -674,6 +742,9 @@ abstract mixin class $PollVoteRemovedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $PollCopyWith<$Res> get poll;
+  $PollVoteCopyWith<$Res> get pollVote;
 }
 
 /// @nodoc
@@ -729,18 +800,30 @@ class _$PollVoteRemovedEventCopyWithImpl<$Res> implements $PollVoteRemovedEventC
       ),
     );
   }
+
+  /// Create a copy of PollVoteRemovedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollCopyWith<$Res> get poll {
+    return $PollCopyWith<$Res>(_self.poll, (value) {
+      return _then(_self.copyWith(poll: value));
+    });
+  }
+
+  /// Create a copy of PollVoteRemovedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollVoteCopyWith<$Res> get pollVote {
+    return $PollVoteCopyWith<$Res>(_self.pollVote, (value) {
+      return _then(_self.copyWith(pollVote: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$PollAnswerCastedEvent {
-  String? get cid;
-  String? get messageId;
-  Poll get poll;
-  PollVote get pollVote;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of PollAnswerCastedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -753,33 +836,38 @@ mixin _$PollAnswerCastedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PollAnswerCastedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollAnswerCastedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.poll, poll) || other.poll == poll) &&
-            (identical(other.pollVote, pollVote) || other.pollVote == pollVote) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll) &&
+            (identical(other.pollVote, _this.pollVote) || other.pollVote == _this.pollVote) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    messageId,
-    poll,
-    pollVote,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as PollAnswerCastedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.messageId,
+      _this.poll,
+      _this.pollVote,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'PollAnswerCastedEvent(cid: $cid, messageId: $messageId, poll: $poll, pollVote: $pollVote, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as PollAnswerCastedEvent;
+    return 'PollAnswerCastedEvent(cid: ${_this.cid}, messageId: ${_this.messageId}, poll: ${_this.poll}, pollVote: ${_this.pollVote}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -799,6 +887,9 @@ abstract mixin class $PollAnswerCastedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $PollCopyWith<$Res> get poll;
+  $PollVoteCopyWith<$Res> get pollVote;
 }
 
 /// @nodoc
@@ -854,18 +945,30 @@ class _$PollAnswerCastedEventCopyWithImpl<$Res> implements $PollAnswerCastedEven
       ),
     );
   }
+
+  /// Create a copy of PollAnswerCastedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollCopyWith<$Res> get poll {
+    return $PollCopyWith<$Res>(_self.poll, (value) {
+      return _then(_self.copyWith(poll: value));
+    });
+  }
+
+  /// Create a copy of PollAnswerCastedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollVoteCopyWith<$Res> get pollVote {
+    return $PollVoteCopyWith<$Res>(_self.pollVote, (value) {
+      return _then(_self.copyWith(pollVote: value));
+    });
+  }
 }
 
 /// @nodoc
 mixin _$PollAnswerRemovedEvent {
-  String? get cid;
-  String? get messageId;
-  Poll get poll;
-  PollVote get pollVote;
-  DateTime get createdAt;
-  Map<String, Object?> get custom;
-  bool get isLocal;
-
   /// Create a copy of PollAnswerRemovedEvent
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -878,33 +981,38 @@ mixin _$PollAnswerRemovedEvent {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as PollAnswerRemovedEvent;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is PollAnswerRemovedEvent &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            (identical(other.messageId, messageId) || other.messageId == messageId) &&
-            (identical(other.poll, poll) || other.poll == poll) &&
-            (identical(other.pollVote, pollVote) || other.pollVote == pollVote) &&
-            (identical(other.createdAt, createdAt) || other.createdAt == createdAt) &&
-            const DeepCollectionEquality().equals(other.custom, custom) &&
-            (identical(other.isLocal, isLocal) || other.isLocal == isLocal));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            (identical(other.messageId, _this.messageId) || other.messageId == _this.messageId) &&
+            (identical(other.poll, _this.poll) || other.poll == _this.poll) &&
+            (identical(other.pollVote, _this.pollVote) || other.pollVote == _this.pollVote) &&
+            (identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt) &&
+            const DeepCollectionEquality().equals(other.custom, _this.custom) &&
+            (identical(other.isLocal, _this.isLocal) || other.isLocal == _this.isLocal));
   }
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    cid,
-    messageId,
-    poll,
-    pollVote,
-    createdAt,
-    const DeepCollectionEquality().hash(custom),
-    isLocal,
-  );
+  int get hashCode {
+    final _this = this as PollAnswerRemovedEvent;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      _this.messageId,
+      _this.poll,
+      _this.pollVote,
+      _this.createdAt,
+      const DeepCollectionEquality().hash(_this.custom),
+      _this.isLocal,
+    );
+  }
 
   @override
   String toString() {
-    return 'PollAnswerRemovedEvent(cid: $cid, messageId: $messageId, poll: $poll, pollVote: $pollVote, createdAt: $createdAt, custom: $custom, isLocal: $isLocal)';
+    final _this = this as PollAnswerRemovedEvent;
+    return 'PollAnswerRemovedEvent(cid: ${_this.cid}, messageId: ${_this.messageId}, poll: ${_this.poll}, pollVote: ${_this.pollVote}, createdAt: ${_this.createdAt}, custom: ${_this.custom}, isLocal: ${_this.isLocal})';
   }
 }
 
@@ -924,6 +1032,9 @@ abstract mixin class $PollAnswerRemovedEventCopyWith<$Res> {
     Map<String, Object?> custom,
     bool isLocal,
   });
+
+  $PollCopyWith<$Res> get poll;
+  $PollVoteCopyWith<$Res> get pollVote;
 }
 
 /// @nodoc
@@ -978,5 +1089,25 @@ class _$PollAnswerRemovedEventCopyWithImpl<$Res> implements $PollAnswerRemovedEv
                   as bool,
       ),
     );
+  }
+
+  /// Create a copy of PollAnswerRemovedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollCopyWith<$Res> get poll {
+    return $PollCopyWith<$Res>(_self.poll, (value) {
+      return _then(_self.copyWith(poll: value));
+    });
+  }
+
+  /// Create a copy of PollAnswerRemovedEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PollVoteCopyWith<$Res> get pollVote {
+    return $PollVoteCopyWith<$Res>(_self.pollVote, (value) {
+      return _then(_self.copyWith(pollVote: value));
+    });
   }
 }

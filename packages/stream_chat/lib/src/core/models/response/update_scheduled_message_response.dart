@@ -19,10 +19,8 @@ class UpdateScheduledMessageResponse with _$UpdateScheduledMessageResponse {
   });
 
   /// How long the request took to handle, such as `4.21ms`.
-  @override
   final String duration;
 
   /// The scheduled message as saved.
-  @override
   final ScheduledMessage scheduledMessage;
 }

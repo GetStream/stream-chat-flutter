@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'scheduled_messages_query.dart';
@@ -9,48 +9,68 @@ part of 'scheduled_messages_query.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ScheduledMessagesQuery {
-  String? get cid;
-  List<ScheduledMessageStatus>? get statuses;
-  int? get limit;
-  String? get next;
-
   /// Create a copy of ScheduledMessagesQuery
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $ScheduledMessagesQueryCopyWith<ScheduledMessagesQuery> get copyWith =>
-      _$ScheduledMessagesQueryCopyWithImpl<ScheduledMessagesQuery>(this as ScheduledMessagesQuery, _$identity);
+      _$ScheduledMessagesQueryCopyWithImpl<ScheduledMessagesQuery>(
+        this as ScheduledMessagesQuery,
+        _$identity,
+      );
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ScheduledMessagesQuery;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ScheduledMessagesQuery &&
-            (identical(other.cid, cid) || other.cid == cid) &&
-            const DeepCollectionEquality().equals(other.statuses, statuses) &&
-            (identical(other.limit, limit) || other.limit == limit) &&
-            (identical(other.next, next) || other.next == next));
+            (identical(other.cid, _this.cid) || other.cid == _this.cid) &&
+            const DeepCollectionEquality().equals(
+              other.statuses,
+              _this.statuses,
+            ) &&
+            (identical(other.limit, _this.limit) || other.limit == _this.limit) &&
+            (identical(other.next, _this.next) || other.next == _this.next));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, cid, const DeepCollectionEquality().hash(statuses), limit, next);
+  int get hashCode {
+    final _this = this as ScheduledMessagesQuery;
+    return Object.hash(
+      runtimeType,
+      _this.cid,
+      const DeepCollectionEquality().hash(_this.statuses),
+      _this.limit,
+      _this.next,
+    );
+  }
 
   @override
   String toString() {
-    return 'ScheduledMessagesQuery(cid: $cid, statuses: $statuses, limit: $limit, next: $next)';
+    final _this = this as ScheduledMessagesQuery;
+    return 'ScheduledMessagesQuery(cid: ${_this.cid}, statuses: ${_this.statuses}, limit: ${_this.limit}, next: ${_this.next})';
   }
 }
 
 /// @nodoc
 abstract mixin class $ScheduledMessagesQueryCopyWith<$Res> {
-  factory $ScheduledMessagesQueryCopyWith(ScheduledMessagesQuery value, $Res Function(ScheduledMessagesQuery) _then) =
-      _$ScheduledMessagesQueryCopyWithImpl;
+  factory $ScheduledMessagesQueryCopyWith(
+    ScheduledMessagesQuery value,
+    $Res Function(ScheduledMessagesQuery) _then,
+  ) = _$ScheduledMessagesQueryCopyWithImpl;
   @useResult
-  $Res call({String? cid, List<ScheduledMessageStatus>? statuses, int? limit, String? next});
+  $Res call({
+    String? cid,
+    List<ScheduledMessageStatus>? statuses,
+    int? limit,
+    String? next,
+  });
 }
 
 /// @nodoc
@@ -64,7 +84,12 @@ class _$ScheduledMessagesQueryCopyWithImpl<$Res> implements $ScheduledMessagesQu
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? cid = freezed, Object? statuses = freezed, Object? limit = freezed, Object? next = freezed}) {
+  $Res call({
+    Object? cid = freezed,
+    Object? statuses = freezed,
+    Object? limit = freezed,
+    Object? next = freezed,
+  }) {
     return _then(
       ScheduledMessagesQuery(
         cid: freezed == cid

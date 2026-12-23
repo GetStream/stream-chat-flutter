@@ -178,6 +178,7 @@ void main() {
     expect(config.scheduledMessagesMaxPerUser, 100);
     expect(config.scheduledMessagesMinLeadTime, const Duration(minutes: 1));
     expect(config.scheduledMessagesMaxLeadTime, const Duration(days: 30));
+    expect(config.voiceTranscription, isTrue);
   });
 
   test('StreamChatClient.updateChannelPartial returns a null channel when the response has none', () async {
@@ -314,7 +315,6 @@ api.ChannelResponse _channelResponse({
   blocked: true,
   cid: 'messaging:general',
   config: api.ChannelConfigWithInfo(
-    voiceTranscription: false,
     allowedFlagReasons: const ['spam'],
     automod: api.AutomodMode.simple,
     automodBehavior: api.ChannelModerationBehavior.flag,
@@ -351,6 +351,8 @@ api.ChannelResponse _channelResponse({
     markMessagesPending: false,
     markTypes: const ['played'],
     maxMessageLength: 5000,
+    messageDeleteWindow: 0,
+    messageEditWindow: 0,
     messageRetention: 'infinite',
     mutes: false,
     name: 'messaging',
@@ -376,6 +378,7 @@ api.ChannelResponse _channelResponse({
     uploads: false,
     urlEnrichment: true,
     userMessageReminders: true,
+    voiceTranscription: true,
   ),
   cooldown: cooldown,
   createdAt: DateTime.utc(2026),

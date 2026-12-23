@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:stream_chat/stream_chat.dart';
+
 import 'paged_value_notifier.dart';
 import 'stream_thread_list_event_handler.dart';
 
@@ -161,7 +162,10 @@ class StreamThreadListController extends PagedValueNotifier<String, Thread> {
         if (disposed) return;
         _subscribeToThreadListEvents();
       },
-      onFailure: (error, _) => value = PagedValue.error(_chatException(error, 'Failed to load threads')),
+      onFailure: (error, _) {
+        const message = 'Failed to load threads';
+        value = PagedValue.error(_chatException(error, message));
+      },
     );
   }
 
@@ -186,13 +190,14 @@ class StreamThreadListController extends PagedValueNotifier<String, Thread> {
         );
       },
       onFailure: (error, _) {
-        value = previousValue.copyWith(error: _chatException(error, 'Failed to load more threads'));
+        const message = 'Failed to load more threads';
+        value = previousValue.copyWith(error: _chatException(error, message));
       },
     );
   }
 
   StreamChatException _chatException(Object error, String message) => switch (error) {
-    final StreamChatException error => error,
+    StreamChatException() => error,
     _ => StreamClientException(message: message, cause: error),
   };
 

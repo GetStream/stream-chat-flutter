@@ -157,7 +157,6 @@ final class UnknownEvent extends ChatEvent with _$UnknownEvent {
   final String type;
 
   /// The event as it was received, including the data the SDK does not model.
-  @override
   final Map<String, Object?> rawData;
 
   @override
