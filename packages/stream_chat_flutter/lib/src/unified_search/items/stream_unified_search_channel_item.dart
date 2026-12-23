@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
-import 'unified_search_channel_avatar.dart';
-import 'unified_search_highlighted_text.dart';
+import '../view/unified_search_channel_avatar.dart';
+import '../view/unified_search_highlighted_text.dart';
 
 /// A row for a channel that matched a unified search.
 ///
@@ -20,7 +20,7 @@ class StreamUnifiedSearchChannelItem extends StatelessWidget {
   StreamUnifiedSearchChannelItem({
     super.key,
     required ChannelState channelState,
-    String query = '',
+    required String query,
     VoidCallback? onTap,
   }) : props = .new(channelState: channelState, query: query, onTap: onTap);
 
@@ -43,7 +43,7 @@ final class StreamUnifiedSearchChannelItemProps {
   /// Creates the properties of a channel row.
   const StreamUnifiedSearchChannelItemProps({
     required this.channelState,
-    this.query = '',
+    required this.query,
     this.onTap,
   });
 
@@ -102,6 +102,7 @@ class DefaultStreamUnifiedSearchChannelItem extends StatelessWidget {
       ),
       subtitle: Text(subtitle),
       onTap: props.onTap,
+      enabled: props.onTap != null,
     );
   }
 }

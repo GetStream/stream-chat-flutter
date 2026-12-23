@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
-import 'unified_search_highlighted_text.dart';
+import '../view/unified_search_highlighted_text.dart';
 
 /// A row for a user that matched a unified search.
 ///
@@ -19,7 +19,7 @@ class StreamUnifiedSearchUserItem extends StatelessWidget {
   StreamUnifiedSearchUserItem({
     super.key,
     required User user,
-    String query = '',
+    required String query,
     VoidCallback? onTap,
   }) : props = .new(user: user, query: query, onTap: onTap);
 
@@ -42,7 +42,7 @@ final class StreamUnifiedSearchUserItemProps {
   /// Creates the properties of a user row.
   const StreamUnifiedSearchUserItemProps({
     required this.user,
-    this.query = '',
+    required this.query,
     this.onTap,
   });
 

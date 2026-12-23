@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
-import 'unified_search_channel_avatar.dart';
-import 'unified_search_highlighted_text.dart';
+import '../view/unified_search_channel_avatar.dart';
+import '../view/unified_search_highlighted_text.dart';
 
 /// A row for a message that matched a unified search.
 ///
@@ -20,8 +20,8 @@ class StreamUnifiedSearchMessageItem extends StatelessWidget {
   StreamUnifiedSearchMessageItem({
     super.key,
     required Message message,
+    required String query,
     ChannelModel? channel,
-    String query = '',
     VoidCallback? onTap,
   }) : props = .new(message: message, channel: channel, query: query, onTap: onTap);
 
@@ -44,8 +44,8 @@ final class StreamUnifiedSearchMessageItemProps {
   /// Creates the properties of a message row.
   const StreamUnifiedSearchMessageItemProps({
     required this.message,
+    required this.query,
     this.channel,
-    this.query = '',
     this.onTap,
   });
 
@@ -103,6 +103,7 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
     final members = channel?.members ?? const <Member>[];
     final isSystem = message.type == .system;
     final sender = message.user;
+    final enabled = props.onTap != null;
 
     final channelName = channel.displayName(members: members, currentUserId: currentUserId);
     final senderName = switch (sender) {
@@ -119,7 +120,7 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
           if (!channel.isDirectConversation && channelName.isNotEmpty && channelName != senderName)
             TextSpan(
               text: ' · $channelName',
-              style: TextStyle(color: colorScheme.textSecondary, fontWeight: .normal),
+              style: TextStyle(color: enabled ? colorScheme.textSecondary : null, fontWeight: .normal),
             ),
         ],
       ),
@@ -138,15 +139,16 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
       title: UnifiedSearchHighlightedText.rich(
         title,
         query: props.query,
-        matchStyle: TextStyle(color: titleColor),
+        matchStyle: enabled ? TextStyle(color: titleColor) : null,
       ),
       subtitle: UnifiedSearchHighlightedText(
         message.text ?? '',
         query: props.query,
-        matchStyle: TextStyle(color: colorScheme.textPrimary, fontWeight: .w600),
+        matchStyle: TextStyle(color: enabled ? colorScheme.textPrimary : null, fontWeight: .w600),
       ),
       timestamp: StreamTimestamp(date: message.createdAt.toLocal()),
       onTap: props.onTap,
+      enabled: enabled,
     );
   }
 }

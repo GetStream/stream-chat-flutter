@@ -10,7 +10,7 @@ void main() {
   testWidgets('a user row shows the username', (tester) async {
     final user = User(id: 'mateo-1', name: 'Mateo', extraData: const {'username': 'mateo'});
 
-    await tester.pumpWidget(_wrap(StreamUnifiedSearchUserItem(user: user)));
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchUserItem(user: user, query: '')));
 
     expect(find.text('@mateo'), findsOneWidget);
   });
@@ -20,6 +20,7 @@ void main() {
       _wrap(
         StreamUnifiedSearchUserItem(
           user: User(id: 'mateo-1', name: 'Mateo'),
+          query: '',
         ),
       ),
     );
@@ -32,7 +33,7 @@ void main() {
       channel: ChannelModel(type: 'messaging', id: 'general', extraData: const {'name': 'General'}, memberCount: 3),
     );
 
-    await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState)));
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
     expect(find.text('3 Members'), findsOneWidget);
   });
@@ -40,7 +41,7 @@ void main() {
   testWidgets('a channel row names a direct conversation after the other member', (tester) async {
     final channelState = ChannelState(channel: _direct, members: _directMembers);
 
-    await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState)));
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
     expect(find.text('Mateo'), findsOneWidget);
     expect(find.text('Direct message'), findsOneWidget);
@@ -55,6 +56,7 @@ void main() {
             user: User(id: 'mateo', name: 'Mateo'),
           ),
           channel: _general,
+          query: '',
         ),
       ),
     );
@@ -71,6 +73,7 @@ void main() {
             user: User(id: 'me', name: 'Me'),
           ),
           channel: _general,
+          query: '',
         ),
       ),
     );
@@ -87,6 +90,7 @@ void main() {
             user: User(id: 'me', name: 'Me'),
           ),
           channel: _direct,
+          query: '',
         ),
       ),
     );
@@ -100,6 +104,7 @@ void main() {
         StreamUnifiedSearchMessageItem(
           message: Message(text: 'Mateo joined', type: MessageType.system),
           channel: _general,
+          query: '',
         ),
       ),
     );
@@ -184,6 +189,40 @@ void main() {
     expect(_highlights(tester, find.byType(StreamUnifiedSearchMessageItem)), hasLength(1));
   });
 
+  final rows = <String, Widget Function(VoidCallback? onTap)>{
+    'user': (onTap) => StreamUnifiedSearchUserItem(
+      user: User(id: 'mateo', name: 'Mateo'),
+      query: 'mateo',
+      onTap: onTap,
+    ),
+    'channel': (onTap) => StreamUnifiedSearchChannelItem(
+      channelState: ChannelState(channel: _general),
+      query: 'general',
+      onTap: onTap,
+    ),
+    'message': (onTap) => StreamUnifiedSearchMessageItem(
+      message: Message(
+        text: 'The deck',
+        user: User(id: 'mateo', name: 'Mateo'),
+      ),
+      channel: _general,
+      query: 'mateo deck',
+      onTap: onTap,
+    ),
+  };
+
+  for (final MapEntry(key: name, value: row) in rows.entries) {
+    testWidgets('a $name row shows its text as disabled without a callback', (tester) async {
+      await tester.pumpWidget(_wrap(row(() {})));
+      final disabled = tester.element(find.byType(Scaffold)).streamColorScheme.textDisabled;
+      expect(_textColors(tester), isNot(contains(disabled)));
+
+      await tester.pumpWidget(_wrap(row(null)));
+      await tester.pumpAndSettle();
+      expect(_textColors(tester), {disabled});
+    });
+  }
+
   testWidgets('a row highlights nothing without a match', (tester) async {
     final user = User(id: 'mateo-1', name: 'Mateo');
 
@@ -246,4 +285,23 @@ Widget _wrap(Widget child) {
     builder: (context, app) => StreamChat(client: client, child: app),
     home: Scaffold(body: child),
   );
+}
+
+// The colors of the text in the row, leaving out its avatar.
+Set<Color?> _textColors(WidgetTester tester) {
+  final colors = <Color?>{};
+  final texts = find.descendant(of: find.byType(Column), matching: find.byType(RichText));
+  for (final text in tester.widgetList<RichText>(texts)) {
+    void visit(InlineSpan span, Color? inherited) {
+      final color = span.style?.color ?? inherited;
+      if (span is! TextSpan) return;
+      if (span.text?.isNotEmpty ?? false) colors.add(color);
+      for (final child in span.children ?? const <InlineSpan>[]) {
+        visit(child, color);
+      }
+    }
+
+    visit(text.text, null);
+  }
+  return colors;
 }
