@@ -10,11 +10,10 @@ import 'scheduled_message_actions_builder.dart';
 /// returned widgets replace them, so actions can be added, removed, or
 /// reordered. An app's own action is a [StreamScheduledMessageAction] whose
 /// [StreamScheduledMessageAction.onTap] handles it.
-typedef ScheduledMessageActionsBuilder =
-    List<Widget> Function(
-      BuildContext context,
-      List<StreamScheduledMessageAction> defaultActions,
-    );
+typedef ScheduledMessageActionsBuilder = List<Widget> Function(
+  BuildContext context,
+  List<StreamScheduledMessageAction> defaultActions,
+);
 
 /// An action on a scheduled message, chosen from the scheduled message
 /// actions sheet.

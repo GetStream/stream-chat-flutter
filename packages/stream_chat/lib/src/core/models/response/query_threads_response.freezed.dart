@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_threads_response.dart';
@@ -9,48 +9,68 @@ part of 'query_threads_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryThreadsResponse {
-  String get duration;
-  List<Thread> get threads;
-  String? get next;
-  String? get prev;
-
   /// Create a copy of QueryThreadsResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $QueryThreadsResponseCopyWith<QueryThreadsResponse> get copyWith =>
-      _$QueryThreadsResponseCopyWithImpl<QueryThreadsResponse>(this as QueryThreadsResponse, _$identity);
+      _$QueryThreadsResponseCopyWithImpl<QueryThreadsResponse>(
+        this as QueryThreadsResponse,
+        _$identity,
+      );
 
   @override
   bool operator ==(Object other) {
+    final _this = this as QueryThreadsResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryThreadsResponse &&
-            (identical(other.duration, duration) || other.duration == duration) &&
-            const DeepCollectionEquality().equals(other.threads, threads) &&
-            (identical(other.next, next) || other.next == next) &&
-            (identical(other.prev, prev) || other.prev == prev));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            const DeepCollectionEquality().equals(
+              other.threads,
+              _this.threads,
+            ) &&
+            (identical(other.next, _this.next) || other.next == _this.next) &&
+            (identical(other.prev, _this.prev) || other.prev == _this.prev));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, duration, const DeepCollectionEquality().hash(threads), next, prev);
+  int get hashCode {
+    final _this = this as QueryThreadsResponse;
+    return Object.hash(
+      runtimeType,
+      _this.duration,
+      const DeepCollectionEquality().hash(_this.threads),
+      _this.next,
+      _this.prev,
+    );
+  }
 
   @override
   String toString() {
-    return 'QueryThreadsResponse(duration: $duration, threads: $threads, next: $next, prev: $prev)';
+    final _this = this as QueryThreadsResponse;
+    return 'QueryThreadsResponse(duration: ${_this.duration}, threads: ${_this.threads}, next: ${_this.next}, prev: ${_this.prev})';
   }
 }
 
 /// @nodoc
 abstract mixin class $QueryThreadsResponseCopyWith<$Res> {
-  factory $QueryThreadsResponseCopyWith(QueryThreadsResponse value, $Res Function(QueryThreadsResponse) _then) =
-      _$QueryThreadsResponseCopyWithImpl;
+  factory $QueryThreadsResponseCopyWith(
+    QueryThreadsResponse value,
+    $Res Function(QueryThreadsResponse) _then,
+  ) = _$QueryThreadsResponseCopyWithImpl;
   @useResult
-  $Res call({String duration, List<Thread> threads, String? next, String? prev});
+  $Res call({
+    String duration,
+    List<Thread> threads,
+    String? next,
+    String? prev,
+  });
 }
 
 /// @nodoc
@@ -64,7 +84,12 @@ class _$QueryThreadsResponseCopyWithImpl<$Res> implements $QueryThreadsResponseC
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? duration = null, Object? threads = null, Object? next = freezed, Object? prev = freezed}) {
+  $Res call({
+    Object? duration = null,
+    Object? threads = null,
+    Object? next = freezed,
+    Object? prev = freezed,
+  }) {
     return _then(
       QueryThreadsResponse(
         duration: null == duration

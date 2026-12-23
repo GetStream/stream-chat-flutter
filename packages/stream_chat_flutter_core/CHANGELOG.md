@@ -2,6 +2,7 @@
 
 🛑️ Breaking
 
+- Built on [`material_ui`](https://pub.dev/packages/material_ui) instead of Flutter's own `material.dart`. Apps should import `package:material_ui/material_ui.dart` and use its `MaterialApp`.
 - `PagedValue.error` and every `errorBuilder` now carry a `StreamChatException` instead of a `StreamChatError`, following the low-level client's error layer. A generic throwable is reported as a `StreamClientException` naming the load that failed, with the original kept as its `cause` rather than stringified into the message.
 - Each list controller's `filter` is typed for the query it runs — `StreamChannelListController` a `ChannelFilter?`, `StreamUserListController` a `UserFilter?`, and so on — so a field from another model does not compile.
 - `StreamMessageSearchListController.messageFilter` is a `MessageSearchFilter?`, distinct from the `ChannelFilter` its `filter` takes.
@@ -11,6 +12,10 @@
 - `StreamChannelListController.deleteChannel` returns a `Result<DeleteChannelResponse>` instead of throwing.
 - `StreamPollController.addOption` and `updateOption` take the option's custom data as `custom` instead of `extraData`.
 - `StreamThreadListController` lists the reworked `Thread` from `stream_chat`: its custom data is `custom` instead of `extraData`, and it no longer converts to or from JSON.
+
+🔄 Changed
+
+- Raised minimum Flutter to `>=3.47.0` and Dart SDK to `^3.13.0`.
 
 🐞 Fixed
 

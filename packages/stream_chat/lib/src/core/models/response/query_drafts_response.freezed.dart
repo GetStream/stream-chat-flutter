@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_drafts_response.dart';
@@ -9,46 +9,58 @@ part of 'query_drafts_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$QueryDraftsResponse {
-  String get duration;
-  List<Draft> get drafts;
-  String? get next;
-  String? get prev;
-
   /// Create a copy of QueryDraftsResponse
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @pragma('vm:prefer-inline')
   $QueryDraftsResponseCopyWith<QueryDraftsResponse> get copyWith =>
-      _$QueryDraftsResponseCopyWithImpl<QueryDraftsResponse>(this as QueryDraftsResponse, _$identity);
+      _$QueryDraftsResponseCopyWithImpl<QueryDraftsResponse>(
+        this as QueryDraftsResponse,
+        _$identity,
+      );
 
   @override
   bool operator ==(Object other) {
+    final _this = this as QueryDraftsResponse;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is QueryDraftsResponse &&
-            (identical(other.duration, duration) || other.duration == duration) &&
-            const DeepCollectionEquality().equals(other.drafts, drafts) &&
-            (identical(other.next, next) || other.next == next) &&
-            (identical(other.prev, prev) || other.prev == prev));
+            (identical(other.duration, _this.duration) || other.duration == _this.duration) &&
+            const DeepCollectionEquality().equals(other.drafts, _this.drafts) &&
+            (identical(other.next, _this.next) || other.next == _this.next) &&
+            (identical(other.prev, _this.prev) || other.prev == _this.prev));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, duration, const DeepCollectionEquality().hash(drafts), next, prev);
+  int get hashCode {
+    final _this = this as QueryDraftsResponse;
+    return Object.hash(
+      runtimeType,
+      _this.duration,
+      const DeepCollectionEquality().hash(_this.drafts),
+      _this.next,
+      _this.prev,
+    );
+  }
 
   @override
   String toString() {
-    return 'QueryDraftsResponse(duration: $duration, drafts: $drafts, next: $next, prev: $prev)';
+    final _this = this as QueryDraftsResponse;
+    return 'QueryDraftsResponse(duration: ${_this.duration}, drafts: ${_this.drafts}, next: ${_this.next}, prev: ${_this.prev})';
   }
 }
 
 /// @nodoc
 abstract mixin class $QueryDraftsResponseCopyWith<$Res> {
-  factory $QueryDraftsResponseCopyWith(QueryDraftsResponse value, $Res Function(QueryDraftsResponse) _then) =
-      _$QueryDraftsResponseCopyWithImpl;
+  factory $QueryDraftsResponseCopyWith(
+    QueryDraftsResponse value,
+    $Res Function(QueryDraftsResponse) _then,
+  ) = _$QueryDraftsResponseCopyWithImpl;
   @useResult
   $Res call({String duration, List<Draft> drafts, String? next, String? prev});
 }
@@ -64,7 +76,12 @@ class _$QueryDraftsResponseCopyWithImpl<$Res> implements $QueryDraftsResponseCop
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? duration = null, Object? drafts = null, Object? next = freezed, Object? prev = freezed}) {
+  $Res call({
+    Object? duration = null,
+    Object? drafts = null,
+    Object? next = freezed,
+    Object? prev = freezed,
+  }) {
     return _then(
       QueryDraftsResponse(
         duration: null == duration

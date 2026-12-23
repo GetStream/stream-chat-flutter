@@ -53,7 +53,8 @@ void main() {
       (_) async => Result.success(
         api.TranscribeMessageResponse(
           duration: '0.01ms',
-          message: generatedLeafMessage('message-id').copyWith(
+          message: generatedLeafMessage(
+            'message-id',
             attachments: const [
               api.Attachment(
                 custom: {},

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:meta/meta.dart';
+
 import 'paged_value_notifier.dart';
 import 'search_debouncer.dart';
 

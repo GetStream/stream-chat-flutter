@@ -20,24 +20,20 @@ class ThreadOptions with _$ThreadOptions {
   /// Whether the current user starts watching the threads returned.
   ///
   /// A watched thread's updates arrive as events. Defaults to true.
-  @override
   final bool watch;
 
   /// The number of most recent replies to return per thread.
   ///
   /// Defaults to 2.
-  @override
   final int replyLimit;
 
   /// The number of thread participants to return per thread.
   ///
   /// Defaults to 10.
-  @override
   final int participantLimit;
 
   /// The number of members of the thread's channel to return per thread.
   ///
   /// Defaults to 10.
-  @override
   final int memberLimit;
 }
