@@ -55,7 +55,7 @@ void main() {
     expect(attachment.imageUrl, 'https://example.com/image.png');
   });
 
-  test('sending a message whose attachment has no file throws', () async {
+  test('sending a message whose attachment has no file returns a failure', () async {
     final channel = _channel(imageUpload: (_) async => const UploadedFile());
     final message = Message(
       id: 'message',
@@ -63,7 +63,9 @@ void main() {
       attachments: [Attachment(id: 'custom', type: 'custom')],
     );
 
-    await expectLater(channel.sendMessage(message), throwsA(isA<StreamChatException>()));
+    final result = await channel.sendMessage(message);
+
+    expect(result, isA<Failure>());
   });
 
   test('retryAttachmentUpload does not send the message while its other attachments upload', () async {
@@ -108,11 +110,17 @@ void main() {
     expect(cancelTokens.single.isCancelled, isTrue);
   });
 
-  test('deleting a message while its attachment uploads makes its sending throw', () async {
+  test('deleting a message while its attachment uploads makes its sending return a failure', () async {
     final channel = _channel(imageUpload: _uploadUntilCanceled);
     final sending = expectLater(
       channel.sendMessage(_withImage()),
-      throwsA(isA<StreamChatException>().having((it) => it.message, 'message', 'Message deleted')),
+      completion(
+        isA<Failure>().having(
+          (it) => it.error,
+          'error',
+          isA<StreamChatException>().having((it) => it.message, 'message', 'Message deleted'),
+        ),
+      ),
     );
     await pumpEventQueue();
 
@@ -121,11 +129,17 @@ void main() {
     await sending;
   });
 
-  test('sending a message again while its attachment uploads makes the first sending throw', () async {
+  test('sending a message again while its attachment uploads makes the first sending return a failure', () async {
     final channel = _channel(imageUpload: _uploadUntilCanceled);
     final first = expectLater(
       channel.sendMessage(_withImage()),
-      throwsA(isA<StreamChatException>().having((it) => it.message, 'message', 'Message cancelled')),
+      completion(
+        isA<Failure>().having(
+          (it) => it.error,
+          'error',
+          isA<StreamChatException>().having((it) => it.message, 'message', 'Message cancelled'),
+        ),
+      ),
     );
     await pumpEventQueue();
 
@@ -234,12 +248,18 @@ void main() {
     expect(sent.attachments.map((it) => it.id), ['1', '2', '3']);
   });
 
-  test('deleting a message whose attachment finished uploading makes its sending throw', () async {
+  test('deleting a message whose attachment finished uploading makes its sending return a failure', () async {
     final upload = Completer<UploadedFile>();
     final channel = _channel(imageUpload: (_) => upload.future);
     final sending = expectLater(
       channel.sendMessage(_withImage()),
-      throwsA(isA<StreamChatException>().having((it) => it.message, 'message', 'Message deleted')),
+      completion(
+        isA<Failure>().having(
+          (it) => it.error,
+          'error',
+          isA<StreamChatException>().having((it) => it.message, 'message', 'Message deleted'),
+        ),
+      ),
     );
     await pumpEventQueue();
     final message = channel.state!.messages.single;
@@ -338,7 +358,9 @@ Channel _channel({required Future<UploadedFile> Function(Invocation) imageUpload
       skipEnrichUrl: any(named: 'skipEnrichUrl'),
     ),
   ).thenAnswer(
-    (invocation) async => SendMessageResponse()..message = invocation.positionalArguments.first as Message,
+    (invocation) async => Result.success(
+      SendMessageResponse(duration: '0ms', message: invocation.positionalArguments.first as Message),
+    ),
   );
   when(() => client.state).thenReturn(FakeClientState());
   when(() => client.channelDeliveryReporter.submitForDelivery(any())).thenAnswer((_) async {});

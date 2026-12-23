@@ -49,7 +49,7 @@ class _PlayedBySheetState extends State<PlayedBySheet> {
       limit: 100,
     );
 
-    final response = await channel.queryMessageMarks(query);
+    final response = (await channel.queryMessageMarks(query)).getOrThrow();
     return response.marks;
   }
 

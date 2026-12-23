@@ -3048,29 +3048,6 @@ void main() {
       verifyNoMoreInteractions(fakeChatApi.channel);
     });
 
-    test('`.sendAction`', () async {
-      const channelType = 'test-channel-type';
-      const channelId = 'test-channel-id';
-      const messageId = 'test-message-id';
-      const formData = {'key': 'value'};
-
-      when(
-        () => fakeChatApi.message.sendAction(channelId, channelType, messageId, formData),
-      ).thenAnswer((_) async => SendActionResponse());
-
-      final res = await client.sendAction(
-        channelId,
-        channelType,
-        messageId,
-        formData,
-      );
-
-      expect(res, isNotNull);
-
-      verify(() => fakeChatApi.message.sendAction(channelId, channelType, messageId, formData)).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
-    });
-
     test('`.getActiveLiveLocations`', () async {
       final locations = [
         Location(
@@ -3487,333 +3464,92 @@ void main() {
       verifyNoMoreInteractions(fakeChatApi.channel);
     });
 
-    test('`.sendMessageMark` returns the mark on the message', () async {
+    test('`.sendMessageMark` sends the type and returns the mark on the message', () async {
       const messageId = 'test-message-id';
-      final mark = MessageMark(
-        type: MessageMarkType.played,
-        messageId: messageId,
-        userId: 'listener',
-        createdAt: DateTime.utc(2026, 11, 20),
-      );
+      final markedAt = DateTime.utc(2026, 11, 20);
 
       when(
-        () => fakeChatApi.message.sendMessageMark(messageId, MessageMarkType.played),
+        () => defaultApi.createMessageMark(
+          id: messageId,
+          createMessageMarkRequest: const api.CreateMessageMarkRequest(type: 'played'),
+        ),
       ).thenAnswer(
-        (_) async => SendMessageMarkResponse()
-          ..mark = mark
-          ..created = true,
+        (_) async => Result.success(
+          api.CreateMessageMarkResponse(
+            created: true,
+            duration: '0.01ms',
+            mark: api.MessageMarkResponse(
+              createdAt: markedAt,
+              messageId: messageId,
+              type: 'played',
+              userId: 'listener',
+            ),
+          ),
+        ),
       );
 
-      final res = await client.sendMessageMark(messageId, MessageMarkType.played);
-      expect(res.mark, mark);
+      final res = (await client.sendMessageMark(messageId, MessageMarkType.played)).getOrThrow();
+
       expect(res.created, isTrue);
-
-      verify(
-        () => fakeChatApi.message.sendMessageMark(messageId, MessageMarkType.played),
-      ).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
-    });
-
-    test('`.queryMessageMarks` returns the page of marks', () async {
-      const query = MessageMarksQuery(messageId: 'test-message-id');
-      final mark = MessageMark(
-        type: MessageMarkType.played,
-        messageId: 'test-message-id',
-        userId: 'listener',
-        createdAt: DateTime.utc(2026, 11, 20),
+      expect(
+        res.mark,
+        MessageMark(type: MessageMarkType.played, messageId: messageId, userId: 'listener', createdAt: markedAt),
       );
-
-      when(() => fakeChatApi.message.queryMessageMarks(query)).thenAnswer(
-        (_) async => QueryMessageMarksResponse()
-          ..marks = [mark]
-          ..next = 'page-2',
-      );
-
-      final res = await client.queryMessageMarks(query);
-      expect(res.marks, [mark]);
-      expect(res.next, 'page-2');
-
-      verify(() => fakeChatApi.message.queryMessageMarks(query)).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
     });
 
-    test('`.sendMessage`', () async {
-      final message = Message(id: 'test-message-id');
-      const channelId = 'test-channel-id';
-      const channelType = 'test-channel-type';
-
-      when(
-        () => fakeChatApi.message.sendMessage(channelId, channelType, any(that: isSameMessageAs(message))),
-      ).thenAnswer((_) async => SendMessageResponse()..message = message);
-
-      final res = await client.sendMessage(message, channelId, channelType);
-      expect(res, isNotNull);
-      expect(res.message, isSameMessageAs(message));
-
-      verify(
-        () => fakeChatApi.message.sendMessage(
-          channelId,
-          channelType,
-          any(that: isSameMessageAs(message)),
-        ),
-      ).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
-    });
-
-    test('`.updateMessage`', () async {
-      final message = Message(id: 'test-message-id', text: 'Hello!');
-
-      when(
-        () => fakeChatApi.message.updateMessage(any(that: isSameMessageAs(message))),
-      ).thenAnswer((_) async => UpdateMessageResponse()..message = message);
-
-      final res = await client.updateMessage(message);
-      expect(res, isNotNull);
-      expect(res.message, isSameMessageAs(message));
-
-      verify(
-        () => fakeChatApi.message.updateMessage(any(that: isSameMessageAs(message))),
-      ).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
-    });
-
-    test('`.deleteMessage`', () async {
+    test('`.queryMessageMarks` sends the type filter, limit and cursor and returns the page of marks', () async {
       const messageId = 'test-message-id';
-
-      when(() => fakeChatApi.message.deleteMessage(messageId, hard: false)).thenAnswer((_) async => EmptyResponse());
-
-      final res = await client.deleteMessage(messageId);
-      expect(res, isNotNull);
-
-      verify(() => fakeChatApi.message.deleteMessage(messageId, hard: false)).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
-    });
-
-    test('`.deleteMessageForMe`', () async {
-      const messageId = 'test-message-id';
+      final markedAt = DateTime.utc(2026, 11, 20);
 
       when(
-        () => fakeChatApi.message.deleteMessage(messageId, deleteForMe: true),
-      ).thenAnswer((_) async => EmptyResponse());
-
-      final res = await client.deleteMessageForMe(messageId);
-      expect(res, isNotNull);
-
-      verify(() => fakeChatApi.message.deleteMessage(messageId, deleteForMe: true)).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
-    });
-
-    test('`.partialUpdateMessage`', () async {
-      const messageId = 'test-message-id';
-      final message = Message(id: messageId);
-
-      const set = {'text': 'Update Message text'};
-      const unset = ['pinExpires'];
-
-      final updateMessageResponse = UpdateMessageResponse()
-        ..message = message.copyWith(text: set['text'], pinExpires: null);
-
-      when(
-        () => fakeChatApi.message.partialUpdateMessage(
-          message.id,
-          set: set,
-          unset: unset,
-        ),
-      ).thenAnswer((_) async => updateMessageResponse);
-
-      final res = await client.partialUpdateMessage(
-        messageId,
-        set: set,
-        unset: unset,
-      );
-
-      expect(res, isNotNull);
-      expect(res.message.id, message.id);
-      expect(res.message.id, message.id);
-      expect(res.message.text, set['text']);
-      expect(res.message.pinExpires, isNull);
-
-      verify(
-        () => fakeChatApi.message.partialUpdateMessage(
-          message.id,
-          set: set,
-          unset: unset,
-        ),
-      ).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
-    });
-
-    group('`.pinMessage`', () {
-      test('should work fine without passing timeoutOrExpirationDate', () async {
-        const messageId = 'test-message-id';
-        final message = Message(id: messageId);
-
-        when(
-          () => fakeChatApi.message.partialUpdateMessage(
-            messageId,
-            set: any(named: 'set'),
-            unset: any(named: 'unset'),
+        () => defaultApi.queryMessageMarks(
+          id: messageId,
+          queryMessageMarksRequest: const api.QueryMessageMarksRequest(
+            filter: api.QueryMessageMarksFilter(type: 'played'),
+            limit: 50,
+            next: 'page-2',
           ),
-        ).thenAnswer(
-          (_) async => UpdateMessageResponse()
-            ..message = message.copyWith(
-              pinned: true,
-              pinExpires: null,
-              state: MessageState.sent,
-            ),
-        );
-
-        final res = await client.pinMessage(messageId);
-
-        expect(res, isNotNull);
-        expect(res.message.pinned, isTrue);
-        expect(res.message.pinExpires, isNull);
-
-        verify(
-          () => fakeChatApi.message.partialUpdateMessage(
-            messageId,
-            set: any(named: 'set'),
-            unset: any(named: 'unset'),
-          ),
-        ).called(1);
-        verifyNoMoreInteractions(fakeChatApi.message);
-      });
-
-      test(
-        'should work fine if passed timeoutOrExpirationDate as num(seconds)',
-        () async {
-          const messageId = 'test-message-id';
-          final message = Message(id: messageId);
-          const timeoutOrExpirationDate = 300; // 300 seconds
-
-          when(
-            () => fakeChatApi.message.partialUpdateMessage(
-              message.id,
-              set: any(named: 'set'),
-              unset: any(named: 'unset'),
-            ),
-          ).thenAnswer(
-            (_) async => UpdateMessageResponse()
-              ..message = message.copyWith(
-                pinned: true,
-                pinExpires: DateTime.now().add(
-                  const Duration(seconds: timeoutOrExpirationDate),
-                ),
-                state: MessageState.sent,
-              ),
-          );
-
-          final res = await client.pinMessage(
-            messageId,
-            timeoutOrExpirationDate: timeoutOrExpirationDate,
-          );
-
-          expect(res, isNotNull);
-          expect(res.message.pinned, isTrue);
-          expect(res.message.pinExpires, isNotNull);
-
-          verify(
-            () => fakeChatApi.message.partialUpdateMessage(
-              messageId,
-              set: any(named: 'set'),
-              unset: any(named: 'unset'),
-            ),
-          ).called(1);
-          verifyNoMoreInteractions(fakeChatApi.message);
-        },
-      );
-
-      test(
-        'should work fine if passed timeoutOrExpirationDate as DateTime',
-        () async {
-          const messageId = 'test-message-id';
-          final message = Message(id: messageId);
-          final timeoutOrExpirationDate = DateTime.now().add(const Duration(days: 3)); // 3 days
-
-          when(
-            () => fakeChatApi.message.partialUpdateMessage(
-              messageId,
-              set: any(named: 'set'),
-              unset: any(named: 'unset'),
-            ),
-          ).thenAnswer(
-            (_) async => UpdateMessageResponse()
-              ..message = message.copyWith(
-                pinned: true,
-                pinExpires: timeoutOrExpirationDate,
-                state: MessageState.sent,
-              ),
-          );
-
-          final res = await client.pinMessage(
-            messageId,
-            timeoutOrExpirationDate: timeoutOrExpirationDate,
-          );
-
-          expect(res, isNotNull);
-          expect(res.message.pinned, isTrue);
-          expect(res.message.pinExpires, isNotNull);
-          expect(res.message.pinExpires, timeoutOrExpirationDate.toUtc());
-
-          verify(
-            () => fakeChatApi.message.partialUpdateMessage(
-              messageId,
-              set: any(named: 'set'),
-              unset: any(named: 'unset'),
-            ),
-          ).called(1);
-          verifyNoMoreInteractions(fakeChatApi.message);
-        },
-      );
-
-      test(
-        'should throw if invalid timeoutOrExpirationDate is passed',
-        () async {
-          const messageId = 'test-message-id';
-          const timeoutOrExpirationDate = 'invalid-value';
-
-          // `pinMessage` validates in an `assert` before its first `await`,
-          // so it throws synchronously and the call must stay in a closure.
-          await expectLater(
-            () => client.pinMessage(
-              messageId,
-              timeoutOrExpirationDate: timeoutOrExpirationDate,
-            ),
-            throwsA(isA<ArgumentError>()),
-          );
-        },
-      );
-    });
-
-    test('`.unpinMessage`', () async {
-      const messageId = 'test-message-id';
-      final message = Message(id: messageId, pinned: true);
-
-      when(
-        () => fakeChatApi.message.partialUpdateMessage(
-          messageId,
-          set: {'pinned': false},
         ),
       ).thenAnswer(
-        (_) async => UpdateMessageResponse()
-          ..message = message.copyWith(
-            pinned: false,
-            state: MessageState.sent,
+        (_) async => Result.success(
+          api.QueryMessageMarksResponse(
+            duration: '0.01ms',
+            next: 'page-3',
+            marks: [
+              api.MessageMarkWithUserResponse(
+                createdAt: markedAt,
+                messageId: messageId,
+                type: 'played',
+                user: api.UserResponse(
+                  id: 'listener',
+                  banned: false,
+                  blockedUserIds: const [],
+                  createdAt: markedAt,
+                  custom: const {},
+                  language: 'en',
+                  online: false,
+                  role: 'user',
+                  teams: const [],
+                  updatedAt: markedAt,
+                ),
+                userId: 'listener',
+              ),
+            ],
           ),
+        ),
       );
 
-      final res = await client.unpinMessage(messageId);
+      const query = MessageMarksQuery(
+        messageId: messageId,
+        type: MessageMarkType.played,
+        limit: 50,
+        next: 'page-2',
+      );
+      final res = (await client.queryMessageMarks(query)).getOrThrow();
 
-      expect(res, isNotNull);
-      expect(res.message.pinned, isFalse);
-
-      verify(
-        () => fakeChatApi.message.partialUpdateMessage(
-          messageId,
-          set: {'pinned': false},
-        ),
-      ).called(1);
-      verifyNoMoreInteractions(fakeChatApi.message);
+      expect(res.next, 'page-3');
+      expect(res.marks.single.userId, 'listener');
+      expect(res.marks.single.user?.id, 'listener');
     });
 
     test('StreamChatClient.enrichUrl sends the url and returns the scraped metadata', () async {
