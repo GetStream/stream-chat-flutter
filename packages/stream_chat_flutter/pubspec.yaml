@@ -66,7 +66,7 @@ dependencies:
     git:
       url: https://github.com/GetStream/stream-core-flutter.git
       path: packages/stream_core_flutter
-      ref: 46fa59f288d5e55fdfa40350bf721e35b4853d03
+      ref: 34f6bff93f8310f8525dcffeab3ffbb1c94512b4
   stream_thumbnail: ^0.3.0
   svg_icon_widget: ^0.0.1
   synchronized: ^3.4.0

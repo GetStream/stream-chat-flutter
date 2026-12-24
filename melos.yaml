@@ -107,12 +107,12 @@ command:
       stream_chat_persistence: ^10.9.0
       streaming_shared_preferences: ^2.0.0
       svg_icon_widget: ^0.0.1
-      # Pinned to GetStream/stream-core-flutter#310 until it is released.
+      # Pinned to GetStream/stream-core-flutter#313 until it is released.
       stream_core_flutter:
         git:
           url: https://github.com/GetStream/stream-core-flutter.git
           path: packages/stream_core_flutter
-          ref: 46fa59f288d5e55fdfa40350bf721e35b4853d03
+          ref: 34f6bff93f8310f8525dcffeab3ffbb1c94512b4
       stream_thumbnail: ^0.3.0
       synchronized: ^3.4.0
       url_launcher: ^6.3.2
