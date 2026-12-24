@@ -235,6 +235,12 @@ void main() {
     expect(channel.image, 'https://example.com/image.png');
   });
 
+  test('.image should be empty if extraData value is empty', () {
+    final channel = ChannelModel(cid: 'test:cid', extraData: const {'image': ''});
+
+    expect(channel.image, isEmpty);
+  });
+
   test('.image should return null if extraData value is not String', () {
     final channel = ChannelModel(cid: 'test:cid', extraData: const {'image': true});
 

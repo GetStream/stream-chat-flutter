@@ -50,12 +50,12 @@ class UnifiedSearchHighlightedText extends StatelessWidget {
   /// The style of a matched word, on top of the style of the text around it.
   final TextStyle? matchStyle;
 
-  /// The most lines to show, as in [Text.maxLines].
+  /// The most lines to show, or null for no limit.
   ///
   /// Defaults to one.
   final int? maxLines;
 
-  /// How to show a text that does not fit, as in [Text.overflow].
+  /// How a text that does not fit is cut off.
   ///
   /// Defaults to [TextOverflow.ellipsis].
   final TextOverflow? overflow;
@@ -95,7 +95,10 @@ List<String> _wordsOf(String query) {
 }
 
 // Where [text] has a word that starts with one of [queryWords].
-List<TextRange> _matchesIn(String text, List<String> queryWords) {
+List<TextRange> _matchesIn(
+  String text,
+  List<String> queryWords,
+) {
   return [
     for (final match in _word.allMatches(text))
       if (queryWords.any(_fold(match.group(0)!).startsWith)) TextRange(start: match.start, end: match.end),

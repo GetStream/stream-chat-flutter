@@ -10,11 +10,19 @@ import '../view/unified_search_highlighted_text.dart';
 /// [StreamUnifiedSearchChannelItemProps] is registered with
 /// [streamChatComponentBuilders].
 ///
+/// ```dart
+/// StreamUnifiedSearchChannelItem(
+///   channelState: channelState,
+///   query: 'mateo',
+///   onTap: () => openChannel(channelState),
+/// )
+/// ```
+///
 /// See also:
 ///
-///  * [StreamUnifiedSearchChannelItemProps], the data the row draws.
-///  * [DefaultStreamUnifiedSearchChannelItem], the row drawn by default.
-///  * [StreamUnifiedSearchView], which shows it.
+///  * [StreamUnifiedSearchChannelItemProps], which holds the data it draws.
+///  * [DefaultStreamUnifiedSearchChannelItem], which is drawn by default.
+///  * [StreamUnifiedSearchView], which shows this row.
 class StreamUnifiedSearchChannelItem extends StatelessWidget {
   /// Creates a row for [channelState].
   StreamUnifiedSearchChannelItem({
@@ -25,7 +33,10 @@ class StreamUnifiedSearchChannelItem extends StatelessWidget {
   }) : props = .new(channelState: channelState, query: query, onTap: onTap);
 
   /// Creates a row from pre-built [props].
-  const StreamUnifiedSearchChannelItem.fromProps({super.key, required this.props});
+  const StreamUnifiedSearchChannelItem.fromProps({
+    super.key,
+    required this.props,
+  });
 
   /// The properties of the row.
   final StreamUnifiedSearchChannelItemProps props;
@@ -47,7 +58,7 @@ final class StreamUnifiedSearchChannelItemProps {
     this.onTap,
   });
 
-  /// The channel that matched, with up to four of its members.
+  /// The channel that matched, with some or all of its members.
   final ChannelState channelState;
 
   /// The searched text, whose words the default row highlights.
@@ -77,7 +88,10 @@ final class StreamUnifiedSearchChannelItemProps {
 /// [StreamUnifiedSearchChannelItemProps.query] are highlighted.
 class DefaultStreamUnifiedSearchChannelItem extends StatelessWidget {
   /// Creates the default row for [props].
-  const DefaultStreamUnifiedSearchChannelItem({super.key, required this.props});
+  const DefaultStreamUnifiedSearchChannelItem({
+    super.key,
+    required this.props,
+  });
 
   /// The properties of the row.
   final StreamUnifiedSearchChannelItemProps props;
@@ -87,13 +101,12 @@ class DefaultStreamUnifiedSearchChannelItem extends StatelessWidget {
     final translations = context.translations;
     final currentUser = StreamChat.of(context).currentUser;
     final channel = props.channelState.channel;
-    final members = props.channelState.members ?? channel?.members ?? const [];
+    final members = props.channelState.members ?? const [];
 
-    // `formatName` names a channel without members after the current user, and
-    // its "+ N" would count only the members that were loaded.
-    final name = members.isEmpty
-        ? channel?.name
-        : channel?.copyWith(members: members).formatName(currentUser: currentUser, maxMembers: members.length);
+    // Only some members are loaded, so a "+ N" would be the wrong count.
+    final name = channel
+        ?.copyWith(members: props.channelState.members)
+        .formatName(currentUser: currentUser, maxMembers: members.length);
 
     final subtitle = switch (channel?.isOneToOne ?? false) {
       true => translations.directMessageLabel,
@@ -126,7 +139,7 @@ class _ChannelAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final channel = channelState.channel;
-    final members = channelState.members ?? channel?.members ?? const [];
+    final members = channelState.members ?? const [];
     final isGroup = channel?.isGroup ?? false;
     final groupLabel = isGroup ? context.translations.accessibility.channelGroupLabel : null;
 

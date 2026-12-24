@@ -7,19 +7,31 @@ import 'view/unified_search_results.dart';
 
 /// Signature for [StreamUnifiedSearchView.onChannelTap].
 typedef StreamUnifiedSearchChannelTapCallback =
-    void Function(BuildContext context, StreamUnifiedSearchChannelTapDetails details);
+    void Function(
+      BuildContext context,
+      StreamUnifiedSearchChannelTapDetails details,
+    );
 
 /// Signature for [StreamUnifiedSearchView.onMessageTap].
 typedef StreamUnifiedSearchMessageTapCallback =
-    void Function(BuildContext context, StreamUnifiedSearchMessageTapDetails details);
+    void Function(
+      BuildContext context,
+      StreamUnifiedSearchMessageTapDetails details,
+    );
 
 /// Signature for [StreamUnifiedSearchView.onUserTap].
 typedef StreamUnifiedSearchUserTapCallback =
-    void Function(BuildContext context, StreamUnifiedSearchUserTapDetails details);
+    void Function(
+      BuildContext context,
+      StreamUnifiedSearchUserTapDetails details,
+    );
 
 /// Signature for [StreamUnifiedSearchView.onSeeAllTap].
 typedef StreamUnifiedSearchSeeAllTapCallback =
-    void Function(BuildContext context, StreamUnifiedSearchSeeAllTapDetails details);
+    void Function(
+      BuildContext context,
+      StreamUnifiedSearchSeeAllTapDetails details,
+    );
 
 /// The channel tapped in a unified search.
 ///
@@ -33,8 +45,8 @@ final class StreamUnifiedSearchChannelTapDetails {
 
   /// The channel to open.
   ///
-  /// It may not be watched yet; a screen that shows it, such as one under a
-  /// [StreamChannel], watches it when needed.
+  /// It may not be watched yet. A [StreamChannel] given this channel watches
+  /// it when needed.
   final Channel channel;
 }
 
@@ -53,8 +65,8 @@ final class StreamUnifiedSearchMessageTapDetails {
 
   /// The channel the message was sent in.
   ///
-  /// It may not be watched yet; a screen that shows it, such as one under a
-  /// [StreamChannel], watches it when needed.
+  /// It may not be watched yet. A [StreamChannel] given this channel watches
+  /// it when needed.
   final Channel channel;
 
   /// The message that matched the search.
@@ -164,7 +176,7 @@ class StreamUnifiedSearchView extends StatelessWidget {
 
   /// The controller of the search whose results are shown.
   ///
-  /// The view does not dispose it.
+  /// This view does not dispose it.
   final StreamUnifiedSearchController controller;
 
   /// Called when a channel is tapped.

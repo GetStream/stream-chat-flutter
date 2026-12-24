@@ -15,44 +15,6 @@ void main() {
     registerFallbackValue(const SearchAllQuery(text: 'fallback'));
   });
 
-  // Answers every search with [answer], and records each query it was asked.
-  List<SearchAllQuery> stubSearch(
-    MockClient client,
-    Future<SearchAllResponse> Function(SearchAllQuery query, CancelToken? cancelToken) answer,
-  ) {
-    final queries = <SearchAllQuery>[];
-    when(
-      () => client.searchAll(any(), cancelToken: any(named: 'cancelToken')),
-    ).thenAnswer((invocation) {
-      final query = invocation.positionalArguments.single as SearchAllQuery;
-      queries.add(query);
-      return answer(query, invocation.namedArguments[#cancelToken] as CancelToken?);
-    });
-    return queries;
-  }
-
-  SearchAllResponse response({
-    SearchAllSection<GetMessageResponse>? messages,
-    SearchAllSection<User>? users,
-    SearchAllSection<ChannelState>? channels,
-  }) {
-    return SearchAllResponse()
-      ..messages = messages
-      ..users = users
-      ..channels = channels;
-  }
-
-  StreamUnifiedSearchController buildController(
-    MockClient client, {
-    StreamUnifiedSearchOptions options = const StreamUnifiedSearchOptions(
-      sections: {.users, .channels},
-    ),
-  }) {
-    final controller = StreamUnifiedSearchController(client: client, options: options);
-    addTearDown(controller.dispose);
-    return controller;
-  }
-
   test('searches for the text after a 300 ms pause', () {
     fakeAsync((async) {
       final client = MockClient();
@@ -641,4 +603,46 @@ void main() {
 
     expect(value.hasNoResults, isFalse);
   });
+}
+
+// Answers every search with [answer], and records each query it was asked.
+List<SearchAllQuery> stubSearch(
+  MockClient client,
+  Future<SearchAllResponse> Function(
+    SearchAllQuery query,
+    CancelToken? cancelToken,
+  )
+  answer,
+) {
+  final queries = <SearchAllQuery>[];
+  when(
+    () => client.searchAll(any(), cancelToken: any(named: 'cancelToken')),
+  ).thenAnswer((invocation) {
+    final query = invocation.positionalArguments.single as SearchAllQuery;
+    queries.add(query);
+    return answer(query, invocation.namedArguments[#cancelToken] as CancelToken?);
+  });
+  return queries;
+}
+
+SearchAllResponse response({
+  SearchAllSection<GetMessageResponse>? messages,
+  SearchAllSection<User>? users,
+  SearchAllSection<ChannelState>? channels,
+}) {
+  return SearchAllResponse()
+    ..messages = messages
+    ..users = users
+    ..channels = channels;
+}
+
+StreamUnifiedSearchController buildController(
+  MockClient client, {
+  StreamUnifiedSearchOptions options = const StreamUnifiedSearchOptions(
+    sections: {.users, .channels},
+  ),
+}) {
+  final controller = StreamUnifiedSearchController(client: client, options: options);
+  addTearDown(controller.dispose);
+  return controller;
 }

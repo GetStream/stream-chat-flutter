@@ -163,7 +163,7 @@ class ChannelModel {
     return null;
   }
 
-  /// The URL of the channel's image, or null when it isn't set.
+  /// The URL of this channel's image, or null when it isn't set.
   ///
   /// Empty when the image is set to an empty string.
   @JsonKey(includeToJson: false, includeFromJson: false)

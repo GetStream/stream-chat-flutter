@@ -9,11 +9,20 @@ import '../view/unified_search_highlighted_text.dart';
 /// [StreamUnifiedSearchMessageItemProps] is registered with
 /// [streamChatComponentBuilders].
 ///
+/// ```dart
+/// StreamUnifiedSearchMessageItem(
+///   message: message,
+///   channel: channel,
+///   query: 'mateo',
+///   onTap: () => openMessage(message),
+/// )
+/// ```
+///
 /// See also:
 ///
-///  * [StreamUnifiedSearchMessageItemProps], the data the row draws.
-///  * [DefaultStreamUnifiedSearchMessageItem], the row drawn by default.
-///  * [StreamUnifiedSearchView], which shows it.
+///  * [StreamUnifiedSearchMessageItemProps], which holds the data it draws.
+///  * [DefaultStreamUnifiedSearchMessageItem], which is drawn by default.
+///  * [StreamUnifiedSearchView], which shows this row.
 class StreamUnifiedSearchMessageItem extends StatelessWidget {
   /// Creates a row for [message], sent in [channel].
   StreamUnifiedSearchMessageItem({
@@ -25,7 +34,10 @@ class StreamUnifiedSearchMessageItem extends StatelessWidget {
   }) : props = .new(message: message, channel: channel, query: query, onTap: onTap);
 
   /// Creates a row from pre-built [props].
-  const StreamUnifiedSearchMessageItem.fromProps({super.key, required this.props});
+  const StreamUnifiedSearchMessageItem.fromProps({
+    super.key,
+    required this.props,
+  });
 
   /// The properties of the row.
   final StreamUnifiedSearchMessageItemProps props;
@@ -51,10 +63,10 @@ final class StreamUnifiedSearchMessageItemProps {
   /// The message that matched.
   final Message message;
 
-  /// The channel [message] was sent in.
+  /// The channel [message] was sent in, or null if it is unknown.
   ///
-  /// Null when the result came without it. Comes with up to four of its
-  /// members when the search asks for them.
+  /// Its members are included when
+  /// [StreamUnifiedSearchOptions.messagesIncludeMembers] is true.
   final ChannelModel? channel;
 
   /// The searched text, whose words the default row highlights.
@@ -81,15 +93,18 @@ final class StreamUnifiedSearchMessageItemProps {
 
 /// The default row for a message that matched a unified search.
 ///
-/// Shows who sent it, the group channel it was sent in, when, and its text.
-/// Words that match [StreamUnifiedSearchMessageItemProps.query] are
-/// highlighted.
+/// Shows who sent it, when, its text, and the channel it was sent in unless
+/// that is a one-to-one conversation. Words that match
+/// [StreamUnifiedSearchMessageItemProps.query] are highlighted.
 ///
-/// A system message, or one without a sender, shows its channel in place of
-/// the sender. A system message without a channel shows its sender.
+/// A system message, or one without a sender, shows the image of its channel
+/// in place of the sender's avatar.
 class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
   /// Creates the default row for [props].
-  const DefaultStreamUnifiedSearchMessageItem({super.key, required this.props});
+  const DefaultStreamUnifiedSearchMessageItem({
+    super.key,
+    required this.props,
+  });
 
   /// The properties of the row.
   final StreamUnifiedSearchMessageItemProps props;
@@ -105,32 +120,25 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
     final members = channel?.members ?? const <Member>[];
     final enabled = props.onTap != null;
 
-    // `formatName` names a channel without members after the current user, and
-    // its "+ N" would count only the members that were loaded.
-    final channelName = members.isEmpty
-        ? channel?.name
-        : channel?.formatName(currentUser: currentUser, maxMembers: members.length);
+    // Only some members are loaded, so a "+ N" would be the wrong count.
+    final channelName = channel?.formatName(currentUser: currentUser, maxMembers: members.length);
 
-    final showsChannel = message.isSystem && channel != null;
-    final sender = showsChannel ? null : message.user;
-
-    final avatar = switch (sender) {
-      final sender? => StreamUserAvatar(user: sender, size: .xl),
-      null => StreamAvatar(
+    final avatar = switch (message.user) {
+      final user? when !message.isSystem => StreamUserAvatar(user: user, size: .xl),
+      _ => StreamAvatar(
         imageUrl: channel?.image,
         size: .xl,
         placeholder: (context) => Icon(context.streamIcons.users),
       ),
     };
 
-    final name = switch (sender) {
-      final sender? when sender.id == currentUser?.id => translations.youText,
-      final sender? => sender.name,
-      null => channelName ?? translations.noTitleText,
+    final name = switch (message.user) {
+      final user? when user.id == currentUser?.id => translations.youText,
+      final user => user?.name ?? '',
     };
 
     final isOneToOne = channel?.isOneToOne ?? false;
-    final showsChannelSuffix = !isOneToOne && channelName != null && channelName != name;
+    final showsChannelSuffix = !isOneToOne && channelName != null;
     final title = TextSpan(
       text: name,
       children: [
@@ -161,7 +169,7 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
   }
 }
 
-// Lays out a message row, with its text dimmed when it can't be tapped.
+// The layout of a message row, with its text dimmed when it can't be tapped.
 class _MessageTile extends StatelessWidget {
   const _MessageTile({
     required this.avatar,

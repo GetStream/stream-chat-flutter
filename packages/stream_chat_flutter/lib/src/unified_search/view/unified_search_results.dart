@@ -7,8 +7,12 @@ import '../../../stream_chat_flutter.dart';
 import '../../localization/translations.dart';
 import 'unified_search_result_tile.dart';
 
-// The order the sections are shown in.
-const _kSectionOrder = <SearchAllEntity>[.users, .channels, .messages];
+// Builds the row for one result.
+typedef _ResultItemBuilder =
+    Widget Function(
+      BuildContext context,
+      Object? item,
+    );
 
 /// The results of a unified search, or the state it is in.
 @internal
@@ -44,6 +48,9 @@ class UnifiedSearchResults extends StatelessWidget {
   /// When null, the link is disabled.
   final StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap;
 
+  // The order the sections are shown in.
+  static const _sectionOrder = <SearchAllEntity>[.users, .channels, .messages];
+
   @override
   Widget build(BuildContext context) {
     final translations = context.translations;
@@ -59,7 +66,7 @@ class UnifiedSearchResults extends StatelessWidget {
 
         if (search.isLoading) {
           return _LoadingResults(
-            entities: _kSectionOrder.where(controller.options.sections.contains),
+            entities: _sectionOrder.where(controller.options.sections.contains),
             itemCount: previewItemCount,
           );
         }
@@ -85,7 +92,7 @@ class UnifiedSearchResults extends StatelessWidget {
             SliverSafeArea(
               sliver: SliverMainAxisGroup(
                 slivers: [
-                  for (final entity in _kSectionOrder)
+                  for (final entity in _sectionOrder)
                     if (search.section(entity) case final section? when section.isVisible)
                       _SliverSection(
                         entity: entity,
@@ -112,7 +119,7 @@ class UnifiedSearchResults extends StatelessWidget {
 }
 
 extension on StreamUnifiedSearchValue {
-  /// Whether there is nothing to show but errors.
+  // Whether there is nothing to show but errors.
   bool get hasFailed {
     if (error != null) return true;
 
@@ -136,7 +143,7 @@ class _SliverSection extends StatelessWidget {
   final SearchAllEntity entity;
   final StreamUnifiedSearchSection<Object?> section;
   final int itemCount;
-  final Widget Function(BuildContext context, Object? item) itemBuilder;
+  final _ResultItemBuilder itemBuilder;
   final StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap;
   final VoidCallback onRetry;
 
@@ -178,7 +185,7 @@ class _SliverSectionContent extends StatelessWidget {
   final SearchAllEntity entity;
   final StreamUnifiedSearchSection<Object?> section;
   final int itemCount;
-  final Widget Function(BuildContext context, Object? item) itemBuilder;
+  final _ResultItemBuilder itemBuilder;
   final VoidCallback onRetry;
 
   @override
@@ -196,7 +203,10 @@ class _SliverSectionContent extends StatelessWidget {
     }
 
     final count = math.min(section.items.length, itemCount);
-    Widget buildItem(BuildContext context, int index) => itemBuilder(context, section.items[index]);
+    Widget buildItem(
+      BuildContext context,
+      int index,
+    ) => itemBuilder(context, section.items[index]);
 
     return switch (entity.separator) {
       null => SliverList.builder(
@@ -509,7 +519,7 @@ class _TryAgainButton extends StatelessWidget {
   }
 }
 
-/// How a section of a unified search is shown.
+/// The title and separator of a section of a unified search.
 @internal
 extension UnifiedSearchSectionExtension on SearchAllEntity {
   /// The title of this section, such as "People".

@@ -194,7 +194,10 @@ Future<Channel> _watched(Channel channel) async {
 }
 
 // The one-to-one chat with [user], created if needed.
-Future<Channel> _directChat(BuildContext context, User user) async {
+Future<Channel> _directChat(
+  BuildContext context,
+  User user,
+) async {
   final client = StreamChat.of(context).client;
   final members = [client.state.currentUser!.id, user.id];
   final channel = client.channel('messaging', extraData: {'members': members});
@@ -202,15 +205,24 @@ Future<Channel> _directChat(BuildContext context, User user) async {
   return channel;
 }
 
-void _openChannelResult(BuildContext context, StreamUnifiedSearchChannelTapDetails details) {
+void _openChannelResult(
+  BuildContext context,
+  StreamUnifiedSearchChannelTapDetails details,
+) {
   _openChat(context, () => _watched(details.channel));
 }
 
-void _openMessageResult(BuildContext context, StreamUnifiedSearchMessageTapDetails details) {
+void _openMessageResult(
+  BuildContext context,
+  StreamUnifiedSearchMessageTapDetails details,
+) {
   _openChat(context, () => _watched(details.channel), message: details.message);
 }
 
-void _openUserResult(BuildContext context, StreamUnifiedSearchUserTapDetails details) {
+void _openUserResult(
+  BuildContext context,
+  StreamUnifiedSearchUserTapDetails details,
+) {
   _openChat(context, () => _directChat(context, details.user));
 }
 

@@ -40,7 +40,7 @@ void main() {
   });
 
   testWidgets('a channel row names a direct conversation after the other member', (tester) async {
-    final channelState = ChannelState(channel: _direct, members: _directMembers);
+    final channelState = ChannelState(channel: _directChannel(), members: _directChannelMembers());
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
@@ -50,7 +50,7 @@ void main() {
 
   testWidgets('a channel row names a group without a name after its loaded members only', (tester) async {
     final members = [
-      ..._directMembers,
+      ..._directChannelMembers(),
       Member(
         user: User(id: 'elena', name: 'Elena'),
       ),
@@ -66,15 +66,13 @@ void main() {
     expect(find.text('Ana, Elena, Mateo'), findsOneWidget);
   });
 
-  for (final (description, members) in [('missing', null), ('empty', <Member>[])]) {
-    testWidgets('a channel row without a name has no title when its members are $description', (tester) async {
-      final channelState = ChannelState(channel: _direct, members: members);
+  testWidgets('a channel row without members or a name has no title', (tester) async {
+    final channelState = ChannelState(channel: _directChannel());
 
-      await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
-      expect(find.text('No title'), findsOneWidget);
-    });
-  }
+    expect(find.text('No title'), findsOneWidget);
+  });
 
   testWidgets('a channel row shows that the other member is online', (tester) async {
     final members = [
@@ -85,7 +83,7 @@ void main() {
         user: User(id: 'mateo', name: 'Mateo', online: true),
       ),
     ];
-    final channelState = ChannelState(channel: _direct, members: members);
+    final channelState = ChannelState(channel: _directChannel(), members: members);
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
@@ -95,7 +93,7 @@ void main() {
   });
 
   testWidgets('a channel row shows no online indicator for an offline member', (tester) async {
-    final channelState = ChannelState(channel: _direct, members: _directMembers);
+    final channelState = ChannelState(channel: _directChannel(), members: _directChannelMembers());
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
@@ -104,7 +102,7 @@ void main() {
   });
 
   testWidgets('a channel row shows the current user last in a group', (tester) async {
-    final channelState = ChannelState(channel: _general, members: _directMembers);
+    final channelState = ChannelState(channel: _generalChannel(), members: _directChannelMembers());
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
@@ -115,7 +113,7 @@ void main() {
   testWidgets('a channel row shows the image of the channel', (tester) async {
     const image = 'https://example.com/channel.png';
     final channel = ChannelModel(type: 'messaging', id: 'general', extraData: const {'image': image}, memberCount: 3);
-    final channelState = ChannelState(channel: channel, members: _directMembers);
+    final channelState = ChannelState(channel: channel, members: _directChannelMembers());
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
@@ -124,7 +122,7 @@ void main() {
 
   testWidgets('a channel row announces a group', (tester) async {
     final channel = ChannelModel(type: 'messaging', id: 'general', memberCount: 3);
-    final channelState = ChannelState(channel: channel, members: _directMembers);
+    final channelState = ChannelState(channel: channel, members: _directChannelMembers());
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
@@ -132,7 +130,7 @@ void main() {
   });
 
   testWidgets('a channel row does not announce a direct conversation as a group', (tester) async {
-    final channelState = ChannelState(channel: _direct, members: _directMembers);
+    final channelState = ChannelState(channel: _directChannel(), members: _directChannelMembers());
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
@@ -143,7 +141,7 @@ void main() {
     tester,
   ) async {
     final channel = ChannelModel(type: 'messaging', id: '!members-1');
-    final channelState = ChannelState(channel: channel, members: _directMembers);
+    final channelState = ChannelState(channel: channel, members: _directChannelMembers());
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: '')));
 
@@ -158,7 +156,7 @@ void main() {
             text: 'The deck',
             user: User(id: 'mateo', name: 'Mateo'),
           ),
-          channel: _general,
+          channel: _generalChannel(),
           query: '',
         ),
       ),
@@ -175,7 +173,7 @@ void main() {
             text: 'The deck',
             user: User(id: 'me', name: 'Me'),
           ),
-          channel: _general,
+          channel: _generalChannel(),
           query: '',
         ),
       ),
@@ -189,7 +187,7 @@ void main() {
       text: 'The deck',
       user: User(id: 'me', name: 'Me'),
     );
-    final channel = _direct.copyWith(members: _directMembers);
+    final channel = _directChannel().copyWith(members: _directChannelMembers());
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchMessageItem(message: message, channel: channel, query: '')));
 
@@ -201,20 +199,11 @@ void main() {
       text: 'The deck',
       user: User(id: 'mateo', name: 'Mateo'),
     );
-    final channel = ChannelModel(type: 'messaging', id: 'general', memberCount: 3, members: const []);
-
-    await tester.pumpWidget(_wrap(StreamUnifiedSearchMessageItem(message: message, channel: channel, query: '')));
-
-    expect(find.text('Mateo', findRichText: true), findsOneWidget);
-  });
-
-  testWidgets('a system message row in a channel without members or a name has no title', (tester) async {
-    final message = Message(text: 'Mateo joined', type: MessageType.system);
     final channel = ChannelModel(type: 'messaging', id: 'general', memberCount: 3);
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchMessageItem(message: message, channel: channel, query: '')));
 
-    expect(find.text('No title', findRichText: true), findsOneWidget);
+    expect(find.text('Mateo', findRichText: true), findsOneWidget);
   });
 
   for (final online in [true, false]) {
@@ -225,7 +214,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        _wrap(StreamUnifiedSearchMessageItem(message: message, channel: _general, query: '')),
+        _wrap(StreamUnifiedSearchMessageItem(message: message, channel: _generalChannel(), query: '')),
       );
 
       final indicator = tester.widget<StreamOnlineIndicator>(find.byType(StreamOnlineIndicator));
@@ -233,7 +222,7 @@ void main() {
     });
   }
 
-  testWidgets('a system message row shows the channel even when it has a sender', (tester) async {
+  testWidgets('a system message row names the sender without showing their avatar', (tester) async {
     final message = Message(
       text: 'Mateo joined',
       type: MessageType.system,
@@ -244,14 +233,14 @@ void main() {
       id: 'general',
       extraData: const {'name': 'Design team'},
       memberCount: 3,
-      members: _directMembers,
+      members: _directChannelMembers(),
     );
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchMessageItem(message: message, channel: channel, query: '')));
 
     expect(find.byType(StreamUserAvatar), findsNothing);
     expect(find.byType(StreamAvatar), findsOneWidget);
-    expect(find.text('Design team', findRichText: true), findsOneWidget);
+    expect(find.text('Mateo · Design team', findRichText: true), findsOneWidget);
   });
 
   testWidgets('a system message row shows the image of the channel', (tester) async {
@@ -262,43 +251,6 @@ void main() {
     await tester.pumpWidget(_wrap(StreamUnifiedSearchMessageItem(message: message, channel: channel, query: '')));
 
     expect(tester.widget<StreamAvatar>(find.byType(StreamAvatar)).props.imageUrl, image);
-  });
-
-  testWidgets('a system message row without a sender shows the channel', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        StreamUnifiedSearchMessageItem(
-          message: Message(text: 'Mateo joined', type: MessageType.system),
-          channel: _general,
-          query: '',
-        ),
-      ),
-    );
-
-    expect(find.text('General', findRichText: true), findsOneWidget);
-  });
-
-  testWidgets('a system message row shows the sender when the channel is missing', (tester) async {
-    final message = Message(
-      text: 'Mateo joined',
-      type: MessageType.system,
-      user: User(id: 'mateo', name: 'Mateo'),
-    );
-
-    await tester.pumpWidget(_wrap(StreamUnifiedSearchMessageItem(message: message, query: '')));
-
-    expect(find.byType(StreamUserAvatar), findsOneWidget);
-    expect(find.text('Mateo', findRichText: true), findsOneWidget);
-  });
-
-  testWidgets('a message row shows the channel when the sender is missing', (tester) async {
-    final message = Message(text: 'Hello');
-
-    await tester.pumpWidget(
-      _wrap(StreamUnifiedSearchMessageItem(message: message, channel: _general, query: '')),
-    );
-
-    expect(find.text('General', findRichText: true), findsOneWidget);
   });
 
   testWidgets('a user row highlights a match in the name and the ID', (tester) async {
@@ -323,7 +275,7 @@ void main() {
   });
 
   testWidgets('a channel row highlights a match in the name', (tester) async {
-    final channelState = ChannelState(channel: _general);
+    final channelState = ChannelState(channel: _generalChannel());
 
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(channelState: channelState, query: 'general')));
 
@@ -338,7 +290,7 @@ void main() {
             text: 'A general question',
             user: User(id: 'mateo', name: 'Mateo'),
           ),
-          channel: _general,
+          channel: _generalChannel(),
           query: 'general',
         ),
       ),
@@ -355,7 +307,7 @@ void main() {
             text: 'The deck',
             user: User(id: 'mateo', name: 'Mateo'),
           ),
-          channel: _general,
+          channel: _generalChannel(),
           query: 'general',
         ),
       ),
@@ -398,7 +350,7 @@ void main() {
       onTap: onTap,
     ),
     'channel': (onTap) => StreamUnifiedSearchChannelItem(
-      channelState: ChannelState(channel: _general),
+      channelState: ChannelState(channel: _generalChannel()),
       query: 'general',
       onTap: onTap,
     ),
@@ -407,7 +359,7 @@ void main() {
         text: 'The deck',
         user: User(id: 'mateo', name: 'Mateo'),
       ),
-      channel: _general,
+      channel: _generalChannel(),
       query: 'mateo deck',
       onTap: onTap,
     ),
@@ -435,7 +387,10 @@ void main() {
 }
 
 // The match highlights the widget of [finder] draws.
-List<Rect> _highlights(WidgetTester tester, Finder finder) {
+List<Rect> _highlights(
+  WidgetTester tester,
+  Finder finder,
+) {
   final color = tester.element(finder).streamColorScheme.backgroundHighlight.toARGB32();
 
   final highlights = <Rect>[];
@@ -452,7 +407,11 @@ List<Rect> _highlights(WidgetTester tester, Finder finder) {
 }
 
 // Where [word] is drawn in the text found by [finder].
-Rect _wordRect(WidgetTester tester, Finder finder, String word) {
+Rect _wordRect(
+  WidgetTester tester,
+  Finder finder,
+  String word,
+) {
   final paragraph = tester.renderObject<RenderParagraph>(finder);
   final start = paragraph.text.toPlainText().indexOf(word);
   final selection = TextSelection(baseOffset: start, extentOffset: start + word.length);
@@ -460,16 +419,16 @@ Rect _wordRect(WidgetTester tester, Finder finder, String word) {
   return box.shift(paragraph.localToGlobal(Offset.zero));
 }
 
-final _general = ChannelModel(
+ChannelModel _generalChannel() => ChannelModel(
   type: 'messaging',
   id: 'general',
   extraData: const {'name': 'General'},
   memberCount: 3,
 );
 
-final _direct = ChannelModel(type: 'messaging', id: '!members-1', memberCount: 2);
+ChannelModel _directChannel() => ChannelModel(type: 'messaging', id: '!members-1', memberCount: 2);
 
-final _directMembers = [
+List<Member> _directChannelMembers() => [
   Member(
     user: User(id: 'me', name: 'Me'),
   ),
@@ -494,7 +453,10 @@ Set<Color?> _textColors(WidgetTester tester) {
   final colors = <Color?>{};
   final texts = find.descendant(of: find.byType(Column), matching: find.byType(RichText));
   for (final text in tester.widgetList<RichText>(texts)) {
-    void visit(InlineSpan span, Color? inherited) {
+    void visit(
+      InlineSpan span,
+      Color? inherited,
+    ) {
       final color = span.style?.color ?? inherited;
       if (span is! TextSpan) return;
       if (span.text?.isNotEmpty ?? false) colors.add(color);

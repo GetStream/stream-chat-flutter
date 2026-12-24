@@ -10,7 +10,7 @@ void main() {
     registerFallbackValue(const SearchAllQuery(text: 'fallback'));
   });
 
-  testWidgets('names the section and the searched text', (tester) async {
+  testWidgets('names the section', (tester) async {
     final client = _client(
       SearchAllResponse()
         ..users = SearchAllSection(
@@ -22,6 +22,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('People'), findsOneWidget);
+  });
+
+  testWidgets('names the searched text', (tester) async {
+    final client = _client(
+      SearchAllResponse()
+        ..users = SearchAllSection(
+          items: [User(id: 'mateo', name: 'Mateo')],
+        ),
+    );
+    final controller = _usersController(client, 'mateo');
+    await tester.pumpWidget(_wrap(client, StreamUnifiedSearchSectionView(controller: controller)));
+    await tester.pumpAndSettle();
+
     expect(find.text('Results for "mateo"'), findsOneWidget);
   });
 
@@ -196,7 +209,10 @@ MockClient _client(SearchAllResponse response) {
 }
 
 // A controller of every user matching [text], disposed when the test ends.
-StreamUnifiedSearchSectionController<User> _usersController(MockClient client, String text) {
+StreamUnifiedSearchSectionController<User> _usersController(
+  MockClient client,
+  String text,
+) {
   final search = StreamUnifiedSearchController(
     client: client,
     options: const StreamUnifiedSearchOptions(sections: {.users}),
@@ -209,7 +225,10 @@ StreamUnifiedSearchSectionController<User> _usersController(MockClient client, S
 }
 
 // A controller of every channel matching [text], disposed when the test ends.
-StreamUnifiedSearchSectionController<ChannelState> _channelsController(MockClient client, String text) {
+StreamUnifiedSearchSectionController<ChannelState> _channelsController(
+  MockClient client,
+  String text,
+) {
   final search = StreamUnifiedSearchController(client: client, text: text);
   final controller = search.createChannelsController();
   search.dispose();
@@ -235,13 +254,19 @@ Widget _wrap(
   );
 }
 
-void _answerWith(MockClient client, Future<SearchAllResponse> Function(SearchAllQuery query) answer) {
+void _answerWith(
+  MockClient client,
+  Future<SearchAllResponse> Function(SearchAllQuery query) answer,
+) {
   when(() => client.searchAll(any(), cancelToken: any(named: 'cancelToken'))).thenAnswer(
     (invocation) => answer(invocation.positionalArguments.single as SearchAllQuery),
   );
 }
 
-SearchAllResponse _usersPage(List<String> names, {String? next}) {
+SearchAllResponse _usersPage(
+  List<String> names, {
+  String? next,
+}) {
   return SearchAllResponse()
     ..users = SearchAllSection(
       items: [for (final name in names) User(id: name, name: name)],

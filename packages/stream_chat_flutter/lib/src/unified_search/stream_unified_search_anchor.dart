@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import '../../stream_chat_flutter.dart';
 
 /// Signature for [StreamUnifiedSearchAnchor.builder].
-typedef StreamUnifiedSearchAnchorBuilder = Widget Function(BuildContext context, StreamUnifiedSearchAnchorProps props);
+typedef StreamUnifiedSearchAnchorBuilder =
+    Widget Function(
+      BuildContext context,
+      StreamUnifiedSearchAnchorProps props,
+    );
 
 /// The inputs of a [StreamUnifiedSearchAnchorBuilder].
 @immutable
@@ -23,7 +27,7 @@ final class StreamUnifiedSearchAnchorProps {
 ///
 /// {@tool snippet}
 ///
-/// Open the search from the top of a channel list:
+/// A search bar that opens the search, for the top of a channel list:
 ///
 /// ```dart
 /// StreamUnifiedSearchAnchor.bar(
@@ -110,9 +114,9 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
   /// See [StreamUnifiedSearchView.onSeeAllTap].
   final StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap;
 
-  /// The controller of the search the anchor opens.
+  /// The controller of the search this anchor opens.
   ///
-  /// The anchor does not dispose it.
+  /// This anchor does not dispose it.
   final StreamUnifiedSearchController searchController;
 
   /// Called when the search screen opens.
@@ -120,7 +124,7 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
 
   /// Called when the search screen starts to close.
   ///
-  /// Not called if the anchor has left the tree by then.
+  /// Not called if this anchor has left the tree by then.
   final VoidCallback? viewOnClose;
 
   /// The number of results each section shows before its "see all" link.
@@ -280,7 +284,11 @@ class _StreamUnifiedSearchRoute<T> extends PopupRoute<T> {
   Duration get transitionDuration => const Duration(milliseconds: 600);
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
     return Semantics(
       scopesRoute: true,
       namesRoute: true,

@@ -472,7 +472,10 @@ List<SearchAllQuery> recordQueries(
   return queries;
 }
 
-SearchAllSection<User> usersPage(List<String> ids, {String? next}) {
+SearchAllSection<User> usersPage(
+  List<String> ids, {
+  String? next,
+}) {
   return SearchAllSection(
     items: [for (final id in ids) User(id: id)],
     next: next,

@@ -9,11 +9,19 @@ import '../view/unified_search_highlighted_text.dart';
 /// [StreamUnifiedSearchUserItemProps] is registered with
 /// [streamChatComponentBuilders].
 ///
+/// ```dart
+/// StreamUnifiedSearchUserItem(
+///   user: user,
+///   query: 'mateo',
+///   onTap: () => openProfile(user),
+/// )
+/// ```
+///
 /// See also:
 ///
-///  * [StreamUnifiedSearchUserItemProps], the data the row draws.
-///  * [DefaultStreamUnifiedSearchUserItem], the row drawn by default.
-///  * [StreamUnifiedSearchView], which shows it.
+///  * [StreamUnifiedSearchUserItemProps], which holds the data it draws.
+///  * [DefaultStreamUnifiedSearchUserItem], which is drawn by default.
+///  * [StreamUnifiedSearchView], which shows this row.
 class StreamUnifiedSearchUserItem extends StatelessWidget {
   /// Creates a row for [user].
   StreamUnifiedSearchUserItem({
@@ -24,7 +32,10 @@ class StreamUnifiedSearchUserItem extends StatelessWidget {
   }) : props = .new(user: user, query: query, onTap: onTap);
 
   /// Creates a row from pre-built [props].
-  const StreamUnifiedSearchUserItem.fromProps({super.key, required this.props});
+  const StreamUnifiedSearchUserItem.fromProps({
+    super.key,
+    required this.props,
+  });
 
   /// The properties of the row.
   final StreamUnifiedSearchUserItemProps props;
@@ -75,7 +86,10 @@ final class StreamUnifiedSearchUserItemProps {
 /// [StreamUnifiedSearchUserItemProps.query] are highlighted.
 class DefaultStreamUnifiedSearchUserItem extends StatelessWidget {
   /// Creates the default row for [props].
-  const DefaultStreamUnifiedSearchUserItem({super.key, required this.props});
+  const DefaultStreamUnifiedSearchUserItem({
+    super.key,
+    required this.props,
+  });
 
   /// The properties of the row.
   final StreamUnifiedSearchUserItemProps props;

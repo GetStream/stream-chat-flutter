@@ -14,7 +14,7 @@ import 'view/unified_search_results.dart';
 ///
 /// {@tool snippet}
 ///
-/// Show every matching message:
+/// A screen of every matching message:
 ///
 /// ```dart
 /// final messagesController = searchController.createMessagesController();
@@ -47,7 +47,7 @@ class StreamUnifiedSearchSectionView extends StatelessWidget {
 
   /// The controller that loads the results to show.
   ///
-  /// The view does not dispose it.
+  /// This view does not dispose it.
   final StreamUnifiedSearchSectionController<Object?> controller;
 
   /// Called when a channel is tapped.

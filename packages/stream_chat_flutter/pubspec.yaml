@@ -60,9 +60,8 @@ dependencies:
     # is pinned to GetStream/stream-core-flutter#310 until that change is
     # released.
     #
-    # **Note:** Before publishing stream_chat_flutter, this MUST be swapped back
-    # to a pub version constraint — git deps are not allowed on pub.dev and will
-    # block the release.
+    # Swap this back to a pub version constraint before publishing
+    # stream_chat_flutter: pub.dev rejects git dependencies.
     # ignore: invalid_dependency
     git:
       url: https://github.com/GetStream/stream-core-flutter.git

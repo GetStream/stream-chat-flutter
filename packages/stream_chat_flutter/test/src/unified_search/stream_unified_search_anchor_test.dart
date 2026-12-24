@@ -310,7 +310,10 @@ MockClient _client([SearchAllResponse? response]) {
 }
 
 // A search controller that is disposed when the test ends.
-StreamUnifiedSearchController _controller(MockClient client, {String? text}) {
+StreamUnifiedSearchController _controller(
+  MockClient client, {
+  String? text,
+}) {
   final controller = StreamUnifiedSearchController(client: client, text: text);
   addTearDown(controller.dispose);
   return controller;
@@ -328,7 +331,11 @@ StreamUnifiedSearchAnchor _anchor(
   );
 }
 
-Widget _wrap(MockClient client, Widget child, {TextDirection textDirection = .ltr}) {
+Widget _wrap(
+  MockClient client,
+  Widget child, {
+  TextDirection textDirection = .ltr,
+}) {
   return MaterialApp(
     builder: (context, app) => Directionality(
       textDirection: textDirection,

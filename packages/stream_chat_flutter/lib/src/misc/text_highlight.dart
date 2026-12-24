@@ -40,7 +40,7 @@ class TextHighlight extends StatelessWidget {
 
   /// The text to show.
   ///
-  /// If any part of it is styled with [highlightStyle], every
+  /// With a [highlightStyle] and at least one valid range in [ranges], every
   /// [TextSpan.semanticsLabel] and [TextSpan.semanticsIdentifier] is dropped.
   final TextSpan text;
 
@@ -125,7 +125,9 @@ class TextHighlight extends StatelessWidget {
   }
 }
 
-// [span] with its [ranges] in [style]. The text of [span] begins at [start].
+// The [span] with its [ranges] in [style].
+//
+// The text of [span] begins at [start].
 TextSpan _styleRanges(
   TextSpan span,
   List<TextRange> ranges,
@@ -135,19 +137,18 @@ TextSpan _styleRanges(
   final text = span.text ?? '';
   final end = start + text.length;
 
-  // Where the style can change, and the end of the text.
-  final edges = {
+  final styleBoundaries = {
     for (final range in ranges) ...[range.start, range.end],
     end,
   }.where((it) => it > start && it <= end).sorted((a, b) => a.compareTo(b));
 
   final children = <InlineSpan>[];
   var offset = start;
-  for (final edge in edges) {
-    final isHighlighted = ranges.any((it) => it.start <= offset && edge <= it.end);
+  for (final boundary in styleBoundaries) {
+    final isHighlighted = ranges.any((it) => it.start <= offset && boundary <= it.end);
     children.add(
       TextSpan(
-        text: text.substring(offset - start, edge - start),
+        text: text.substring(offset - start, boundary - start),
         style: isHighlighted ? style : null,
         recognizer: span.recognizer,
         mouseCursor: span.mouseCursor,
@@ -155,7 +156,7 @@ TextSpan _styleRanges(
         onExit: span.onExit,
       ),
     );
-    offset = edge;
+    offset = boundary;
   }
 
   for (final child in span.children ?? const <InlineSpan>[]) {
@@ -171,7 +172,7 @@ TextSpan _styleRanges(
   );
 }
 
-// Draws boxes behind the [ranges] of the text in its child.
+// A text with boxes drawn behind its [ranges].
 class _HighlightBoxes extends SingleChildRenderObjectWidget {
   const _HighlightBoxes({
     required this.ranges,
@@ -197,7 +198,10 @@ class _HighlightBoxes extends SingleChildRenderObjectWidget {
   }
 
   @override
-  void updateRenderObject(BuildContext context, _RenderHighlightBoxes renderObject) {
+  void updateRenderObject(
+    BuildContext context,
+    _RenderHighlightBoxes renderObject,
+  ) {
     renderObject
       ..ranges = ranges
       ..color = color
@@ -247,7 +251,10 @@ class _RenderHighlightBoxes extends RenderProxyBox {
   }
 
   @override
-  void paint(PaintingContext context, Offset offset) {
+  void paint(
+    PaintingContext context,
+    Offset offset,
+  ) {
     if (_findParagraph(child) case final paragraph?) {
       final paint = Paint()..color = color;
       final transform = paragraph.getTransformTo(this);
@@ -273,7 +280,10 @@ class _RenderHighlightBoxes extends RenderProxyBox {
   }
 
   // The visible boxes of [range], one for each line it is on.
-  static List<Rect> _boxesOf(TextRange range, RenderParagraph paragraph) {
+  static List<Rect> _boxesOf(
+    TextRange range,
+    RenderParagraph paragraph,
+  ) {
     final selection = TextSelection(baseOffset: range.start, extentOffset: range.end);
     final visible = switch (paragraph.overflow) {
       .visible => Rect.largest,
@@ -296,7 +306,10 @@ class _RenderHighlightBoxes extends RenderProxyBox {
   }
 
   // Whether [a] and [b] touch on the same line, give or take a rounding error.
-  static bool _areJoined(Rect a, Rect b) {
+  static bool _areJoined(
+    Rect a,
+    Rect b,
+  ) {
     const tolerance = 0.5;
     final onSameLine = (a.top - b.top).abs() < tolerance;
     return onSameLine && a.left < b.right + tolerance && b.left < a.right + tolerance;

@@ -23,7 +23,7 @@ class UnifiedSearchHeader extends StatelessWidget implements PreferredSizeWidget
   /// Whether the search field takes the focus when it is first shown.
   final bool autofocus;
 
-  /// Whether to show a button to leave the search when the route can be popped.
+  /// Whether a button to leave the search shows when the route can be popped.
   final bool automaticallyImplyLeading;
 
   /// Called when the button to leave the search is pressed.
@@ -36,39 +36,15 @@ class UnifiedSearchHeader extends StatelessWidget implements PreferredSizeWidget
 
   @override
   Widget build(BuildContext context) {
-    final icons = context.streamIcons;
     final spacing = context.streamSpacing;
 
     final style = context.streamAppBarTheme.style;
 
     final effectivePadding = style?.padding ?? .all(spacing.sm);
     final effectiveSpacing = style?.spacing ?? spacing.sm;
-    final effectiveLeadingStyle = style?.leadingStyle;
 
-    Widget? leading;
-    if (automaticallyImplyLeading) {
-      final parentRoute = ModalRoute.of(context);
-      if (parentRoute != null && parentRoute.impliesAppBarDismissal) {
-        final backIcon = switch (Theme.of(context).platform) {
-          .iOS || .macOS => icons.chevronLeft,
-          _ => icons.arrowLeft,
-        };
-        final useCloseIcon = parentRoute is PageRoute && parentRoute.fullscreenDialog;
-        final localizations = MaterialLocalizations.of(context);
-        leading = StreamToolbarButton.icon(
-          tooltip: useCloseIcon ? localizations.closeButtonTooltip : localizations.backButtonTooltip,
-          icon: Icon(useCloseIcon ? icons.xmark : backIcon),
-          onPressed: onBackPressed ?? Navigator.of(context).maybePop,
-        );
-      }
-    }
-
-    if (leading != null && effectiveLeadingStyle != null) {
-      leading = StreamButtonTheme(
-        data: .all(.all(effectiveLeadingStyle)),
-        child: leading,
-      );
-    }
+    final impliesDismissal = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
+    final showsLeading = automaticallyImplyLeading && impliesDismissal;
 
     // Not a [StreamToolbar], which would center the field between two equal
     // gaps.
@@ -78,7 +54,7 @@ class UnifiedSearchHeader extends StatelessWidget implements PreferredSizeWidget
       child: Row(
         spacing: effectiveSpacing,
         children: [
-          ?leading,
+          if (showsLeading) _LeaveButton(onPressed: onBackPressed),
           Expanded(
             // The largest text that fits the height of the bar.
             child: MediaQuery.withClampedTextScaling(
@@ -104,6 +80,41 @@ class UnifiedSearchHeader extends StatelessWidget implements PreferredSizeWidget
     return StreamToolbarScope(
       surfaceStyle: StreamAppBar.resolveSurfaceStyle(context),
       child: bar,
+    );
+  }
+}
+
+// The button to leave the search, which pops the route unless [onPressed] is
+// set.
+class _LeaveButton extends StatelessWidget {
+  const _LeaveButton({this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final icons = context.streamIcons;
+    final localizations = MaterialLocalizations.of(context);
+
+    final route = ModalRoute.of(context);
+    final useCloseIcon = route is PageRoute && route.fullscreenDialog;
+    final backIcon = switch (Theme.of(context).platform) {
+      .iOS || .macOS => icons.chevronLeft,
+      _ => icons.arrowLeft,
+    };
+
+    final button = StreamToolbarButton.icon(
+      tooltip: useCloseIcon ? localizations.closeButtonTooltip : localizations.backButtonTooltip,
+      icon: Icon(useCloseIcon ? icons.xmark : backIcon),
+      onPressed: onPressed ?? Navigator.of(context).maybePop,
+    );
+
+    final leadingStyle = context.streamAppBarTheme.style?.leadingStyle;
+    if (leadingStyle == null) return button;
+
+    return StreamButtonTheme(
+      data: .all(.all(leadingStyle)),
+      child: button,
     );
   }
 }

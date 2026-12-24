@@ -59,13 +59,19 @@ Widget wrapSearch(
   );
 }
 
-Future<void> search(WidgetTester tester, String text) async {
+Future<void> search(
+  WidgetTester tester,
+  String text,
+) async {
   await tester.enterText(find.byType(TextField), text);
   await tester.pump(const Duration(milliseconds: 500));
   await tester.pump();
 }
 
-ChannelState channelResult(String id, String name) {
+ChannelState channelResult(
+  String id,
+  String name,
+) {
   return ChannelState(
     channel: ChannelModel(type: 'messaging', id: id, extraData: {'name': name}, memberCount: 3),
   );
@@ -83,7 +89,12 @@ GetMessageResponse messageResult(String text) {
 
 // Owns the search controller, like a screen that shows the view does.
 class SearchControllerHost extends StatefulWidget {
-  const SearchControllerHost({super.key, required this.client, required this.options, required this.builder});
+  const SearchControllerHost({
+    super.key,
+    required this.client,
+    required this.options,
+    required this.builder,
+  });
 
   final MockClient client;
   final StreamUnifiedSearchOptions options;
