@@ -19,10 +19,10 @@ extension type const SearchAllEntity(String _) implements String {
   /// Messages whose text contains the search's words.
   static const messages = SearchAllEntity('messages');
 
-  /// Users whose name starts with the search text.
+  /// Users whose name contains the search's words.
   static const users = SearchAllEntity('users');
 
-  /// Joined channels whose name starts with the search text.
+  /// Joined channels whose name contains the search's words.
   static const channels = SearchAllEntity('channels');
 }
 
@@ -61,7 +61,7 @@ final class SearchAllSection<T> extends Equatable {
     return warning?['code'] == 'cursor_rejected';
   }
 
-  /// The results, in the order the search ranked them.
+  /// The results, in the order the search returned them.
   ///
   /// Empty when nothing matched or when [error] is set.
   @JsonKey(readValue: _readItems)
@@ -70,7 +70,8 @@ final class SearchAllSection<T> extends Equatable {
   /// The cursor for the next page, or null when there are no more results.
   ///
   /// The next page comes from passing it in [SearchAllQuery.next] under this
-  /// section's [SearchAllEntity], with the rest of the query unchanged.
+  /// section's [SearchAllEntity]. The query must keep its
+  /// [SearchAllQuery.text] and [SearchAllQuery.channelsMatchMemberNames].
   final String? next;
 
   /// Why this part of the search failed, or null when it succeeded.
@@ -78,7 +79,8 @@ final class SearchAllSection<T> extends Equatable {
 
   /// Whether the cursor passed for this section was rejected.
   ///
-  /// When true, [items] start again from the first page.
+  /// When true, [items] start again from the first page. If every cursor
+  /// passed was rejected, the whole search fails instead.
   @JsonKey(readValue: _readIsCursorRejected)
   final bool isCursorRejected;
 
@@ -105,10 +107,12 @@ final class SearchAllSectionError extends StreamChatError {
   ///
   /// True for [SearchAllErrorCode.backendTimeout] and
   /// [SearchAllErrorCode.backendUnavailable].
-  bool get isRetryable => switch (code) {
-    SearchAllErrorCode.backendTimeout || SearchAllErrorCode.backendUnavailable => true,
-    _ => false,
-  };
+  bool get isRetriable {
+    return switch (code) {
+      SearchAllErrorCode.backendTimeout || SearchAllErrorCode.backendUnavailable => true,
+      _ => false,
+    };
+  }
 
   @override
   List<Object?> get props => [...super.props, code];
