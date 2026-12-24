@@ -171,12 +171,6 @@ SearchMessagesResponse _$SearchMessagesResponseFromJson(
 
 SearchAllResponse _$SearchAllResponseFromJson(Map<String, dynamic> json) => SearchAllResponse()
   ..duration = json['duration'] as String?
-  ..messages = json['messages'] == null
-      ? null
-      : SearchAllSection<GetMessageResponse>.fromJson(
-          json['messages'] as Map<String, dynamic>,
-          (value) => GetMessageResponse.fromJson(value as Map<String, dynamic>),
-        )
   ..users = json['users'] == null
       ? null
       : SearchAllSection<User>.fromJson(
@@ -188,6 +182,14 @@ SearchAllResponse _$SearchAllResponseFromJson(Map<String, dynamic> json) => Sear
       : SearchAllSection<ChannelState>.fromJson(
           json['channels'] as Map<String, dynamic>,
           (value) => ChannelState.fromJson(value as Map<String, dynamic>),
+        )
+  ..messages = json['messages'] == null
+      ? null
+      : SearchAllSection<SearchMessageResult>.fromJson(
+          json['messages'] as Map<String, dynamic>,
+          (value) => SearchMessageResult.fromJson(
+            value as Map<String, dynamic>,
+          ),
         );
 
 GetMessagesByIdResponse _$GetMessagesByIdResponseFromJson(

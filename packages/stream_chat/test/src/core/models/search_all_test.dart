@@ -32,6 +32,40 @@ void main() {
     expect(result.channel?.members?.single.userId, 'mateo');
   });
 
+  test('SearchAllResponse.fromJson keeps the channel out of the extra data of a message', () {
+    final response = SearchAllResponse.fromJson(const {
+      'messages': {
+        'results': [
+          {
+            'message': {
+              'id': 'message-1',
+              'channel': {'id': 'team', 'type': 'messaging', 'cid': 'messaging:team'},
+            },
+          },
+        ],
+      },
+    });
+
+    final result = response.messages!.items.single;
+    expect(result.message.extraData, isNot(contains('channel')));
+  });
+
+  test('SearchAllResponse.fromJson reads a message without its channel', () {
+    final response = SearchAllResponse.fromJson(const {
+      'messages': {
+        'results': [
+          {
+            'message': {'id': 'message-1'},
+          },
+        ],
+      },
+    });
+
+    final result = response.messages!.items.single;
+    expect(result.message.id, 'message-1');
+    expect(result.channel, isNull);
+  });
+
   test('SearchAllResponse.fromJson reads the users that matched', () {
     final response = SearchAllResponse.fromJson(const {
       'users': {
