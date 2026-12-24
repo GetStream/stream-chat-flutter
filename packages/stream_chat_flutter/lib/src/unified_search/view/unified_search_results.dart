@@ -7,10 +7,6 @@ import '../../../stream_chat_flutter.dart';
 import '../../localization/translations.dart';
 import 'unified_search_result_tile.dart';
 
-/// The default number of results a section shows before its "see all" link.
-@internal
-const int kDefaultUnifiedSearchPreviewItemCount = 3;
-
 // The order the sections are shown in.
 const _kSectionOrder = <SearchAllEntity>[.users, .channels, .messages];
 
@@ -34,13 +30,13 @@ class UnifiedSearchResults extends StatelessWidget {
   /// The controller of the search whose results are shown.
   final StreamUnifiedSearchController controller;
 
-  /// Called when a channel result is picked.
+  /// Called when a channel result is tapped.
   final StreamUnifiedSearchChannelTapCallback? onChannelTap;
 
-  /// Called when a message result is picked.
+  /// Called when a message result is tapped.
   final StreamUnifiedSearchMessageTapCallback? onMessageTap;
 
-  /// Called when a user result is picked.
+  /// Called when a user result is tapped.
   final StreamUnifiedSearchUserTapCallback? onUserTap;
 
   /// Called when a section's "see all" link is tapped.
@@ -146,35 +142,8 @@ class _SliverSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final error = section.error;
     final hasMore = section.hasMore || section.items.length > itemCount;
-    final canSeeAll = error == null && hasMore;
-
-    final Widget content;
-    if (section.isReloading) {
-      content = SliverToBoxAdapter(
-        child: _SectionPlaceholder(entity: entity, itemCount: itemCount),
-      );
-    } else if (error != null) {
-      content = SliverToBoxAdapter(
-        child: _SectionError(entity: entity, onRetry: error.isRetryable ? onRetry : null),
-      );
-    } else {
-      final count = math.min(section.items.length, itemCount);
-      Widget buildItem(BuildContext context, int index) => itemBuilder(context, section.items[index]);
-
-      content = switch (entity.separator) {
-        null => SliverList.builder(
-          itemCount: count,
-          itemBuilder: buildItem,
-        ),
-        final separator => SliverList.separated(
-          itemCount: count,
-          itemBuilder: buildItem,
-          separatorBuilder: (context, index) => separator,
-        ),
-      };
-    }
+    final canSeeAll = section.error == null && hasMore;
 
     return SliverMainAxisGroup(
       slivers: [
@@ -184,9 +153,62 @@ class _SliverSection extends StatelessWidget {
             action: canSeeAll ? _SeeAllLink(entity: entity, onTap: onSeeAllTap) : null,
           ),
         ),
-        content,
+        _SliverSectionContent(
+          entity: entity,
+          section: section,
+          itemCount: itemCount,
+          itemBuilder: itemBuilder,
+          onRetry: onRetry,
+        ),
       ],
     );
+  }
+}
+
+// The rows of a section, or its loading or error state.
+class _SliverSectionContent extends StatelessWidget {
+  const _SliverSectionContent({
+    required this.entity,
+    required this.section,
+    required this.itemCount,
+    required this.itemBuilder,
+    required this.onRetry,
+  });
+
+  final SearchAllEntity entity;
+  final StreamUnifiedSearchSection<Object?> section;
+  final int itemCount;
+  final Widget Function(BuildContext context, Object? item) itemBuilder;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (section.isReloading) {
+      return SliverToBoxAdapter(
+        child: _SectionPlaceholder(entity: entity, itemCount: itemCount),
+      );
+    }
+
+    if (section.error case final error?) {
+      return SliverToBoxAdapter(
+        child: _SectionError(entity: entity, onRetry: error.isRetryable ? onRetry : null),
+      );
+    }
+
+    final count = math.min(section.items.length, itemCount);
+    Widget buildItem(BuildContext context, int index) => itemBuilder(context, section.items[index]);
+
+    return switch (entity.separator) {
+      null => SliverList.builder(
+        itemCount: count,
+        itemBuilder: buildItem,
+      ),
+      final separator => SliverList.separated(
+        itemCount: count,
+        itemBuilder: buildItem,
+        separatorBuilder: (context, index) => separator,
+      ),
+    };
   }
 }
 

@@ -6,8 +6,7 @@ import '../../misc/empty_widget.dart';
 
 /// A row for one result of a unified search, whichever kind it is.
 ///
-/// A result whose callback is null cannot be picked, and neither can the
-/// current user.
+/// A result whose callback is null ignores taps, and so does the current user.
 @internal
 class UnifiedSearchResultTile extends StatelessWidget {
   /// Creates a row for [item], a message, user or channel result.
@@ -26,13 +25,13 @@ class UnifiedSearchResultTile extends StatelessWidget {
   /// The searched text, whose words the row highlights.
   final String query;
 
-  /// Called when a channel result is picked.
+  /// Called when a channel result is tapped.
   final StreamUnifiedSearchChannelTapCallback? onChannelTap;
 
-  /// Called when a message result is picked.
+  /// Called when a message result is tapped.
   final StreamUnifiedSearchMessageTapCallback? onMessageTap;
 
-  /// Called when a user result is picked.
+  /// Called when a user result is tapped.
   final StreamUnifiedSearchUserTapCallback? onUserTap;
 
   @override

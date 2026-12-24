@@ -29,20 +29,20 @@ final class StreamUnifiedSearchOptions extends Equatable {
 
   /// The number of results in each page a section controller loads.
   ///
-  /// Must be from 1 to 30. The first results in a [StreamUnifiedSearchValue]
-  /// are at most 10 per section, whatever this is.
+  /// Must be from 1 to 30, and defaults to 30. Does not change the first
+  /// results in a [StreamUnifiedSearchValue], at most 10 per section.
   final int pageSize;
 
   /// Whether channels also match by the names of their members.
   ///
   /// A channel matches when one of its members' names starts with the search
   /// text, the current user's included. This finds channels that have no
-  /// name, such as a direct conversation.
+  /// name, such as a direct conversation. Defaults to false.
   final bool channelsMatchMemberNames;
 
   /// Whether the channel of each matching message comes with its members.
   ///
-  /// At most four members are included per channel.
+  /// At most four members are included per channel. Defaults to true.
   final bool messagesIncludeMembers;
 
   /// Returns a copy with the given fields replaced.
@@ -208,7 +208,9 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
 ///
 /// ValueListenableBuilder(
 ///   valueListenable: controller,
-///   builder: (context, search, _) => …,
+///   builder: (context, search, _) {
+///     return Text('${search.channels?.items.length ?? 0} channels');
+///   },
 /// );
 /// ```
 ///

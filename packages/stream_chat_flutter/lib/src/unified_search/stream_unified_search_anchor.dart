@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../stream_chat_flutter.dart';
-import 'view/unified_search_results.dart';
 
 /// Signature for [StreamUnifiedSearchAnchor.builder].
 typedef StreamUnifiedSearchAnchorBuilder = Widget Function(BuildContext context, StreamUnifiedSearchAnchorProps props);
@@ -56,45 +55,34 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
     this.onSeeAllTap,
     this.viewOnOpen,
     this.viewOnClose,
-    this.viewPreviewItemCount = kDefaultUnifiedSearchPreviewItemCount,
+    this.viewPreviewItemCount = StreamUnifiedSearchView.defaultPreviewItemCount,
     this.viewAutofocus = true,
-  }) : assert(viewPreviewItemCount > 0, 'viewPreviewItemCount must be positive, got $viewPreviewItemCount.');
+  }) : assert(viewPreviewItemCount > 0, 'viewPreviewItemCount must be positive, got $viewPreviewItemCount.'),
+       _semanticsLabel = null;
 
   /// Creates a unified search anchor drawn as a search bar.
   ///
   /// The bar shows [barHintText], or a localized "Search" when it is null, and
-  /// never the searched text.
-  factory StreamUnifiedSearchAnchor.bar({
-    Key? key,
-    required StreamUnifiedSearchController searchController,
+  /// never the searched text. Screen readers announce the same text.
+  StreamUnifiedSearchAnchor.bar({
+    super.key,
+    required this.searchController,
     String? barHintText,
-    StreamUnifiedSearchChannelTapCallback? onChannelTap,
-    StreamUnifiedSearchMessageTapCallback? onMessageTap,
-    StreamUnifiedSearchUserTapCallback? onUserTap,
-    StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap,
-    VoidCallback? viewOnOpen,
-    VoidCallback? viewOnClose,
-    int viewPreviewItemCount = kDefaultUnifiedSearchPreviewItemCount,
-    bool viewAutofocus = true,
-  }) {
-    return StreamUnifiedSearchAnchor(
-      key: key,
-      onChannelTap: onChannelTap,
-      onMessageTap: onMessageTap,
-      onUserTap: onUserTap,
-      onSeeAllTap: onSeeAllTap,
-      searchController: searchController,
-      viewOnOpen: viewOnOpen,
-      viewOnClose: viewOnClose,
-      viewPreviewItemCount: viewPreviewItemCount,
-      viewAutofocus: viewAutofocus,
-      builder: (context, _) => IgnorePointer(
-        child: ExcludeSemantics(
-          child: StreamSearchInput(hintText: barHintText, readOnly: true),
-        ),
-      ),
-    );
-  }
+    this.onChannelTap,
+    this.onMessageTap,
+    this.onUserTap,
+    this.onSeeAllTap,
+    this.viewOnOpen,
+    this.viewOnClose,
+    this.viewPreviewItemCount = StreamUnifiedSearchView.defaultPreviewItemCount,
+    this.viewAutofocus = true,
+  }) : assert(viewPreviewItemCount > 0, 'viewPreviewItemCount must be positive, got $viewPreviewItemCount.'),
+       _semanticsLabel = barHintText,
+       builder = ((context, _) => IgnorePointer(
+         child: ExcludeSemantics(
+           child: StreamSearchInput(hintText: barHintText, readOnly: true),
+         ),
+       ));
 
   /// Builds the widget that opens the search when tapped.
   ///
@@ -102,17 +90,17 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
   /// does not open the search.
   final StreamUnifiedSearchAnchorBuilder builder;
 
-  /// Called when a channel is picked from the search.
+  /// Called when a channel is tapped in the search.
   ///
   /// See [StreamUnifiedSearchView.onChannelTap].
   final StreamUnifiedSearchChannelTapCallback? onChannelTap;
 
-  /// Called when a message is picked from the search.
+  /// Called when a message is tapped in the search.
   ///
   /// See [StreamUnifiedSearchView.onMessageTap].
   final StreamUnifiedSearchMessageTapCallback? onMessageTap;
 
-  /// Called when a user is picked from the search.
+  /// Called when a user is tapped in the search.
   ///
   /// See [StreamUnifiedSearchView.onUserTap].
   final StreamUnifiedSearchUserTapCallback? onUserTap;
@@ -137,13 +125,16 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
 
   /// The number of results each section shows before its "see all" link.
   ///
-  /// See [StreamUnifiedSearchView.previewItemCount].
+  /// Defaults to 3. See [StreamUnifiedSearchView.previewItemCount].
   final int viewPreviewItemCount;
 
   /// Whether the search field takes the focus when the search screen opens.
   ///
-  /// See [StreamUnifiedSearchView.autofocus].
+  /// Defaults to true. See [StreamUnifiedSearchView.autofocus].
   final bool viewAutofocus;
+
+  // What screen readers announce, or null for a localized "Search".
+  final String? _semanticsLabel;
 
   @override
   State<StreamUnifiedSearchAnchor> createState() => _StreamUnifiedSearchAnchorState();
@@ -222,7 +213,7 @@ class _StreamUnifiedSearchAnchorState extends State<StreamUnifiedSearchAnchor> {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: MaterialLocalizations.of(context).searchFieldLabel,
+      label: widget._semanticsLabel ?? MaterialLocalizations.of(context).searchFieldLabel,
       onTap: _openView,
       child: GestureDetector(
         onTap: _openView,

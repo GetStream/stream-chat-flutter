@@ -50,20 +50,20 @@ class StreamUnifiedSearchSectionView extends StatelessWidget {
   /// The view does not dispose it.
   final StreamUnifiedSearchSectionController<Object?> controller;
 
-  /// Called when a channel is picked.
+  /// Called when a channel is tapped.
   ///
-  /// When null, channel results cannot be picked.
+  /// When null, channel results ignore taps and look disabled.
   final StreamUnifiedSearchChannelTapCallback? onChannelTap;
 
-  /// Called when a message is picked.
+  /// Called when a message is tapped.
   ///
-  /// When null, message results cannot be picked.
+  /// When null, message results ignore taps and look disabled.
   final StreamUnifiedSearchMessageTapCallback? onMessageTap;
 
-  /// Called when a user is picked.
+  /// Called when a user is tapped.
   ///
-  /// When null, user results cannot be picked. The current user's own result
-  /// is never pickable.
+  /// When null, user results ignore taps and look disabled. The current user's
+  /// own result always does.
   final StreamUnifiedSearchUserTapCallback? onUserTap;
 
   @override

@@ -183,6 +183,20 @@ void main() {
     expect(find.text('Search chats'), findsOneWidget);
   });
 
+  testWidgets('announces barHintText to screen readers', (tester) async {
+    final client = _client();
+    final semantics = tester.ensureSemantics();
+    final anchor = StreamUnifiedSearchAnchor.bar(
+      searchController: _controller(client),
+      barHintText: 'Search chats',
+    );
+    await tester.pumpWidget(_wrap(client, anchor));
+
+    expect(find.semantics.byLabel('Search chats'), findsOne);
+    expect(find.semantics.byLabel('Search'), findsNothing);
+    semantics.dispose();
+  });
+
   testWidgets('passes a tapped channel to onChannelTap', (tester) async {
     final client = _client(_fourChannels());
     final channel = MockChannel();

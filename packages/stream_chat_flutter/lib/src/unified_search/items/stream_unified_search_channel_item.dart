@@ -53,7 +53,7 @@ final class StreamUnifiedSearchChannelItemProps {
   /// The searched text, whose words the default row highlights.
   final String query;
 
-  /// Called when the row is tapped, or null when it cannot be picked.
+  /// Called when the row is tapped, or null when it is disabled.
   final VoidCallback? onTap;
 
   /// Creates a copy with the given fields replaced.

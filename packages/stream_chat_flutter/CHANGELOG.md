@@ -3,7 +3,7 @@
 ✅ Added
 
 - Added a snackbar when Edit or Delete is tapped on an own message after the channel's edit or delete window, instead of starting it.
-- Added `StreamUnifiedSearchView` to search messages, channels and, optionally, people at once, `StreamUnifiedSearchAnchor` to open it, and `StreamUnifiedSearchSectionView` for all results of one section.
+- Added `StreamUnifiedSearchView`, which searches messages, channels and people on one screen, `StreamUnifiedSearchAnchor` to open it, and `StreamUnifiedSearchSectionView` for all results of a section.
 - Added `unifiedSearchUserItem`, `unifiedSearchChannelItem` and `unifiedSearchMessageItem` to `streamChatComponentBuilders`, for replacing the rows of unified search results.
 - Added `StreamChannelListTile.enabled`, which makes the tile ignore taps and shows its text and icons as disabled when false.
 - Added finger tracking to the slide to cancel hint and the lock control while a voice recording is held.
