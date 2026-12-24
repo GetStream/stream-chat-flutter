@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
+import '../mocks.dart';
 import 'unified_search_view_harness.dart';
 
 void main() {
@@ -322,6 +323,149 @@ void main() {
     final link = tester.widget<StreamInlineLink>(find.widgetWithText(StreamInlineLink, 'See all'));
     expect(link.props.onPressed, isNull);
   });
+
+  testWidgets('keeps a space typed after the query in the search field', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    await tester.pumpWidget(wrapSearch(client, searchView(client)));
+
+    await search(tester, 'mateo ');
+
+    expect(find.widgetWithText(TextField, 'mateo '), findsOneWidget);
+  });
+
+  testWidgets('keeps the typed text when rebuilt with the same controller', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    await tester.pumpWidget(wrapSearch(client, searchView(client)));
+    await search(tester, 'mateo ');
+
+    await tester.pumpWidget(wrapSearch(client, searchView(client)));
+
+    expect(find.widgetWithText(TextField, 'mateo '), findsOneWidget);
+  });
+
+  testWidgets('clears the search when the search field is cleared', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    final controller = _controller(client);
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: controller)));
+    await search(tester, 'mateo');
+
+    await tester.tap(find.byTooltip('Clear text'));
+    await tester.pump();
+
+    expect(controller.value, const StreamUnifiedSearchValue());
+  });
+
+  testWidgets('shows the results of a search its controller runs', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    final controller = _controller(client);
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: controller)));
+
+    controller.search('sofia');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+
+    expect(find.text('No results for "sofia"'), findsOneWidget);
+  });
+
+  testWidgets('keeps the typed text when its controller runs another search', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    final controller = _controller(client);
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: controller)));
+    await search(tester, 'mateo');
+
+    controller.search('sofia');
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.widgetWithText(TextField, 'mateo'), findsOneWidget);
+  });
+
+  testWidgets('keeps the search of its controller when the caret moves', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    final controller = _controller(client);
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: controller)));
+    await search(tester, 'mateo');
+    controller.search('sofia');
+    await tester.pump(const Duration(milliseconds: 500));
+
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(text: 'mateo', selection: .collapsed(offset: 0)),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(controller.value.query, 'sofia');
+  });
+
+  testWidgets('shows the query of a new controller in the search field', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    final first = _controller(client)..search('mateo');
+    final second = _controller(client)..search('sofia');
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: first)));
+
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: second)));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.widgetWithText(TextField, 'sofia'), findsOneWidget);
+  });
+
+  testWidgets('keeps the search of the old controller when given a new one', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    final first = _controller(client)..search('mateo');
+    final second = _controller(client)..search('sofia');
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: first)));
+
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: second)));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(first.value.query, 'mateo');
+  });
+
+  testWidgets('puts the caret after the query of a new controller', (tester) async {
+    const query = 'elena ruiz';
+    final client = searchClient((_) async => SearchAllResponse());
+    final first = _controller(client);
+    final second = _controller(client)..search(query);
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: first)));
+    await search(tester, 'mateo');
+
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: second)));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final field = tester.state<EditableTextState>(find.byType(EditableText));
+    expect(field.textEditingValue.selection, const TextSelection.collapsed(offset: query.length));
+  });
+
+  testWidgets('keeps the focus on the search field when given a new controller', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    final first = _controller(client);
+    final second = _controller(client);
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: first)));
+    await search(tester, 'mateo');
+
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: second)));
+
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasFocus, isTrue);
+  });
+
+  testWidgets('searches with a new controller once it is given one', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    final first = _controller(client);
+    final second = _controller(client);
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: first)));
+    await tester.pumpWidget(wrapSearch(client, StreamUnifiedSearchView(controller: second)));
+
+    await search(tester, 'elena');
+
+    expect(second.value.query, 'elena');
+    expect(first.value.query, isEmpty);
+  });
+}
+
+// A search controller that is disposed when the test ends.
+StreamUnifiedSearchController _controller(MockClient client) {
+  final controller = StreamUnifiedSearchController(client: client);
+  addTearDown(controller.dispose);
+  return controller;
 }
 
 // Four channel results, one more than a section shows before "see all".

@@ -15,7 +15,7 @@ final class StreamUnifiedSearchAnchorProps {
   /// Creates the inputs of an anchor's builder.
   const StreamUnifiedSearchAnchorProps({required this.controller});
 
-  /// The controller of the search, whose text the built widget can show.
+  /// The controller of the search, whose query the built widget can show.
   final StreamUnifiedSearchController controller;
 }
 

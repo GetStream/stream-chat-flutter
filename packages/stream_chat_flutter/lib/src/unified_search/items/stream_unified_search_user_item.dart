@@ -11,8 +11,8 @@ import '../view/unified_search_highlighted_text.dart';
 ///
 /// ```dart
 /// StreamUnifiedSearchUserItem(
-///   user: user,
 ///   query: 'mateo',
+///   user: user,
 ///   onTap: () => openProfile(user),
 /// )
 /// ```
@@ -26,10 +26,10 @@ class StreamUnifiedSearchUserItem extends StatelessWidget {
   /// Creates a row for [user].
   StreamUnifiedSearchUserItem({
     super.key,
-    required User user,
     required String query,
+    required User user,
     VoidCallback? onTap,
-  }) : props = .new(user: user, query: query, onTap: onTap);
+  }) : props = .new(query: query, user: user, onTap: onTap);
 
   /// Creates a row from pre-built [props].
   const StreamUnifiedSearchUserItem.fromProps({
@@ -43,7 +43,8 @@ class StreamUnifiedSearchUserItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final builder = context.chatComponentBuilder<StreamUnifiedSearchUserItemProps>();
-    return builder?.call(context, props) ?? DefaultStreamUnifiedSearchUserItem(props: props);
+    if (builder != null) return builder(context, props);
+    return DefaultStreamUnifiedSearchUserItem(props: props);
   }
 }
 
@@ -52,29 +53,29 @@ class StreamUnifiedSearchUserItem extends StatelessWidget {
 final class StreamUnifiedSearchUserItemProps {
   /// Creates the properties of a user row.
   const StreamUnifiedSearchUserItemProps({
-    required this.user,
     required this.query,
+    required this.user,
     this.onTap,
   });
 
-  /// The user that matched.
-  final User user;
-
   /// The searched text, whose words the default row highlights.
   final String query;
+
+  /// The user that matched.
+  final User user;
 
   /// Called when the row is tapped, or null when it is disabled.
   final VoidCallback? onTap;
 
   /// Creates a copy with the given fields replaced.
   StreamUnifiedSearchUserItemProps copyWith({
-    User? user,
     String? query,
+    User? user,
     VoidCallback? onTap,
   }) {
     return StreamUnifiedSearchUserItemProps(
-      user: user ?? this.user,
       query: query ?? this.query,
+      user: user ?? this.user,
       onTap: onTap ?? this.onTap,
     );
   }
@@ -82,7 +83,7 @@ final class StreamUnifiedSearchUserItemProps {
 
 /// The default row for a user that matched a unified search.
 ///
-/// Shows the user's avatar, name and ID. Words that match
+/// Shows the user's avatar, name and ID. The parts that match
 /// [StreamUnifiedSearchUserItemProps.query] are highlighted.
 class DefaultStreamUnifiedSearchUserItem extends StatelessWidget {
   /// Creates the default row for [props].

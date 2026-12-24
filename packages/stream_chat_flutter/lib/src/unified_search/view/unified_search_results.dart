@@ -5,14 +5,7 @@ import 'package:meta/meta.dart';
 
 import '../../../stream_chat_flutter.dart';
 import '../../localization/translations.dart';
-import 'unified_search_result_tile.dart';
-
-// Builds the row for one result.
-typedef _ResultItemBuilder =
-    Widget Function(
-      BuildContext context,
-      Object? item,
-    );
+import 'unified_search_result_item.dart';
 
 /// The results of a unified search, or the state it is in.
 @internal
@@ -48,9 +41,6 @@ class UnifiedSearchResults extends StatelessWidget {
   /// When null, the link is disabled.
   final StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap;
 
-  // The order the sections are shown in.
-  static const _sectionOrder = <SearchAllEntity>[.users, .channels, .messages];
-
   @override
   Widget build(BuildContext context) {
     final translations = context.translations;
@@ -58,7 +48,7 @@ class UnifiedSearchResults extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: controller,
       builder: (context, search, _) {
-        if (search.text.isEmpty) {
+        if (search.query.isEmpty) {
           return _StatusMessage(
             description: Text(translations.unifiedSearchEmptyQueryText),
           );
@@ -66,7 +56,7 @@ class UnifiedSearchResults extends StatelessWidget {
 
         if (search.isLoading) {
           return _LoadingResults(
-            entities: _sectionOrder.where(controller.options.sections.contains),
+            sections: controller.options.sections,
             itemCount: previewItemCount,
           );
         }
@@ -81,7 +71,7 @@ class UnifiedSearchResults extends StatelessWidget {
 
         if (search.hasNoResults) {
           return _StatusMessage(
-            title: Text(translations.unifiedSearchNoResultsTitle(search.text)),
+            title: Text(translations.unifiedSearchNoResultsTitle(search.query)),
             description: Text(translations.unifiedSearchNoResultsDescription),
           );
         }
@@ -92,22 +82,54 @@ class UnifiedSearchResults extends StatelessWidget {
             SliverSafeArea(
               sliver: SliverMainAxisGroup(
                 slivers: [
-                  for (final entity in _sectionOrder)
-                    if (search.section(entity) case final section? when section.isVisible)
-                      _SliverSection(
-                        entity: entity,
-                        section: section,
-                        itemCount: previewItemCount,
-                        itemBuilder: (context, item) => UnifiedSearchResultTile(
-                          item: item,
-                          query: search.text,
-                          onChannelTap: onChannelTap,
-                          onMessageTap: onMessageTap,
-                          onUserTap: onUserTap,
-                        ),
-                        onSeeAllTap: onSeeAllTap,
-                        onRetry: () => controller.retrySection(entity),
-                      ),
+                  if (search.users case final users? when users.isVisible)
+                    _SliverSection(
+                      entity: .users,
+                      section: users,
+                      previewItemCount: previewItemCount,
+                      onSeeAllTap: onSeeAllTap,
+                      onRetry: () => controller.retrySection(.users),
+                      itemBuilder: (context, index) {
+                        final user = users.items[index];
+                        return UnifiedSearchUserResult(
+                          query: search.query,
+                          user: user,
+                          onTap: onUserTap,
+                        );
+                      },
+                    ),
+                  if (search.channels case final channels? when channels.isVisible)
+                    _SliverSection(
+                      entity: .channels,
+                      section: channels,
+                      previewItemCount: previewItemCount,
+                      onSeeAllTap: onSeeAllTap,
+                      onRetry: () => controller.retrySection(.channels),
+                      itemBuilder: (context, index) {
+                        final channel = channels.items[index];
+                        return UnifiedSearchChannelResult(
+                          query: search.query,
+                          channel: channel,
+                          onTap: onChannelTap,
+                        );
+                      },
+                    ),
+                  if (search.messages case final messages? when messages.isVisible)
+                    _SliverSection(
+                      entity: .messages,
+                      section: messages,
+                      previewItemCount: previewItemCount,
+                      onSeeAllTap: onSeeAllTap,
+                      onRetry: () => controller.retrySection(.messages),
+                      itemBuilder: (context, index) {
+                        final message = messages.items[index];
+                        return UnifiedSearchMessageResult(
+                          query: search.query,
+                          result: message,
+                          onTap: onMessageTap,
+                        );
+                      },
+                    ),
                 ],
               ),
             ),
@@ -134,7 +156,7 @@ class _SliverSection extends StatelessWidget {
   const _SliverSection({
     required this.entity,
     required this.section,
-    required this.itemCount,
+    required this.previewItemCount,
     required this.itemBuilder,
     required this.onSeeAllTap,
     required this.onRetry,
@@ -142,14 +164,14 @@ class _SliverSection extends StatelessWidget {
 
   final SearchAllEntity entity;
   final StreamUnifiedSearchSection<Object?> section;
-  final int itemCount;
-  final _ResultItemBuilder itemBuilder;
+  final int previewItemCount;
+  final IndexedWidgetBuilder itemBuilder;
   final StreamUnifiedSearchSeeAllTapCallback? onSeeAllTap;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final hasMore = section.hasMore || section.items.length > itemCount;
+    final hasMore = section.hasMore || section.items.length > previewItemCount;
     final canSeeAll = section.error == null && hasMore;
 
     return SliverMainAxisGroup(
@@ -157,13 +179,13 @@ class _SliverSection extends StatelessWidget {
         PinnedHeaderSliver(
           child: _SectionHeader(
             entity: entity,
-            action: canSeeAll ? _SeeAllLink(entity: entity, onTap: onSeeAllTap) : null,
+            action: canSeeAll ? _SeeAllAction(entity: entity, onTap: onSeeAllTap) : null,
           ),
         ),
         _SliverSectionContent(
           entity: entity,
           section: section,
-          itemCount: itemCount,
+          previewItemCount: previewItemCount,
           itemBuilder: itemBuilder,
           onRetry: onRetry,
         ),
@@ -177,22 +199,22 @@ class _SliverSectionContent extends StatelessWidget {
   const _SliverSectionContent({
     required this.entity,
     required this.section,
-    required this.itemCount,
+    required this.previewItemCount,
     required this.itemBuilder,
     required this.onRetry,
   });
 
   final SearchAllEntity entity;
   final StreamUnifiedSearchSection<Object?> section;
-  final int itemCount;
-  final _ResultItemBuilder itemBuilder;
+  final int previewItemCount;
+  final IndexedWidgetBuilder itemBuilder;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     if (section.isReloading) {
       return SliverToBoxAdapter(
-        child: _SectionPlaceholder(entity: entity, itemCount: itemCount),
+        child: _SectionPlaceholder(entity: entity, itemCount: previewItemCount),
       );
     }
 
@@ -202,23 +224,20 @@ class _SliverSectionContent extends StatelessWidget {
       );
     }
 
-    final count = math.min(section.items.length, itemCount);
-    Widget buildItem(
-      BuildContext context,
-      int index,
-    ) => itemBuilder(context, section.items[index]);
+    final itemCount = math.min(section.items.length, previewItemCount);
 
-    return switch (entity.separator) {
-      null => SliverList.builder(
-        itemCount: count,
-        itemBuilder: buildItem,
-      ),
-      final separator => SliverList.separated(
-        itemCount: count,
-        itemBuilder: buildItem,
+    if (entity.separator case final separator?) {
+      return SliverList.separated(
+        itemCount: itemCount,
+        itemBuilder: itemBuilder,
         separatorBuilder: (context, index) => separator,
-      ),
-    };
+      );
+    }
+
+    return SliverList.builder(
+      itemCount: itemCount,
+      itemBuilder: itemBuilder,
+    );
   }
 }
 
@@ -240,8 +259,8 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _SeeAllLink extends StatelessWidget {
-  const _SeeAllLink({
+class _SeeAllAction extends StatelessWidget {
+  const _SeeAllAction({
     required this.entity,
     this.onTap,
   });
@@ -312,11 +331,11 @@ class _SectionError extends StatelessWidget {
 // The searched sections while their results load.
 class _LoadingResults extends StatelessWidget {
   const _LoadingResults({
-    required this.entities,
+    required this.sections,
     required this.itemCount,
   });
 
-  final Iterable<SearchAllEntity> entities;
+  final Set<SearchAllEntity> sections;
   final int itemCount;
 
   @override
@@ -324,10 +343,11 @@ class _LoadingResults extends StatelessWidget {
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        for (final entity in entities) ...[
-          _SectionHeader(entity: entity),
-          _SectionPlaceholder(entity: entity, itemCount: itemCount),
-        ],
+        for (final entity in const <SearchAllEntity>[.users, .channels, .messages])
+          if (sections.contains(entity)) ...[
+            _SectionHeader(entity: entity),
+            _SectionPlaceholder(entity: entity, itemCount: itemCount),
+          ],
       ],
     );
   }
@@ -525,8 +545,8 @@ extension UnifiedSearchSectionExtension on SearchAllEntity {
   /// The title of this section, such as "People".
   String title(Translations translations) {
     return switch (this) {
-      .messages => translations.unifiedSearchMessagesLabel,
       .users => translations.unifiedSearchPeopleLabel,
+      .messages => translations.unifiedSearchMessagesLabel,
       _ => translations.unifiedSearchChannelsLabel,
     };
   }
@@ -534,9 +554,9 @@ extension UnifiedSearchSectionExtension on SearchAllEntity {
   /// The line between two rows of this section, or null when it has none.
   Widget? get separator {
     return switch (this) {
-      .users => null,
+      .channels => const StreamChannelListSeparator(),
       .messages => const StreamMessageSearchListSeparator(),
-      _ => const StreamChannelListSeparator(),
+      _ => null,
     };
   }
 }

@@ -51,7 +51,7 @@ void main() {
         options: const StreamUnifiedSearchOptions(sections: {.users}),
       );
       addTearDown(search.dispose);
-      search.text = 'mateo';
+      search.search('mateo');
       final users = search.createUsersController();
       addTearDown(users.dispose);
 
@@ -81,11 +81,13 @@ void main() {
   test('a messages controller starts from the messages the search found', () {
     fakeAsync((async) {
       final client = MockClient();
-      final message = GetMessageResponse()..message = Message(id: 'message-1', text: 'hi mateo');
+      final message = SearchMessageResult(
+        message: Message(id: 'message-1', text: 'hi mateo'),
+      );
       recordQueries(client, (_) async => SearchAllResponse()..messages = SearchAllSection(items: [message]));
       final search = StreamUnifiedSearchController(client: client);
       addTearDown(search.dispose);
-      search.text = 'mateo';
+      search.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
 
       final messages = search.createMessagesController();
@@ -102,7 +104,7 @@ void main() {
       recordQueries(client, (_) async => SearchAllResponse()..channels = SearchAllSection(items: [channel]));
       final search = StreamUnifiedSearchController(client: client);
       addTearDown(search.dispose);
-      search.text = 'mateo';
+      search.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
 
       final channels = search.createChannelsController();
@@ -401,14 +403,14 @@ void main() {
     });
   });
 
-  test('keeps to its text after the search text changes', () {
+  test('keeps to its query after the searched query changes', () {
     fakeAsync((async) {
       final client = MockClient();
       final search = searchFor(client, async, firstPage: usersPage(['mateo'], next: 'page-2'));
       final users = search.createUsersController();
       addTearDown(users.dispose);
 
-      search.text = 'marco';
+      search.search('marco');
       final queries = recordQueries(client, (_) async => response(users: usersPage(['matthew'])));
       unawaited(users.loadMore('page-2'));
       async.flushMicrotasks();
@@ -451,7 +453,7 @@ StreamUnifiedSearchController searchFor(
   final search = StreamUnifiedSearchController(client: client, options: options);
   addTearDown(search.dispose);
 
-  search.text = 'mateo';
+  search.search('mateo');
   async.elapse(const Duration(milliseconds: 300));
   return search;
 }

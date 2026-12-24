@@ -84,9 +84,9 @@ void main() {
     expect(find.byType(StreamUnifiedSearchView), findsNothing);
   });
 
-  testWidgets('opens on the text of its search controller', (tester) async {
+  testWidgets('opens on the query of its search controller', (tester) async {
     final client = _client();
-    final controller = _controller(client, text: 'mateo');
+    final controller = _controller(client, query: 'mateo');
     await tester.pumpWidget(_wrap(client, _anchor(controller)));
 
     await _open(tester);
@@ -100,17 +100,17 @@ void main() {
     await tester.pumpWidget(_wrap(client, _anchor(controller)));
 
     await tester.pumpWidget(const SizedBox());
-    controller.text = 'mateo';
+    controller.search('mateo');
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(controller.value.text, 'mateo');
+    expect(controller.value.query, 'mateo');
   });
 
   testWidgets('passes a tapped see all to onSeeAllTap', (tester) async {
     final client = _client(_fourChannels());
     StreamUnifiedSearchSeeAllTapDetails? tapped;
     final anchor = StreamUnifiedSearchAnchor.bar(
-      searchController: _controller(client, text: 'mateo'),
+      searchController: _controller(client, query: 'mateo'),
       onSeeAllTap: (_, details) => tapped = details,
     );
     await tester.pumpWidget(_wrap(client, anchor));
@@ -125,7 +125,7 @@ void main() {
   testWidgets('shows as many results per section as viewPreviewItemCount', (tester) async {
     final client = _client(_fourChannels());
     final anchor = StreamUnifiedSearchAnchor.bar(
-      searchController: _controller(client, text: 'mateo'),
+      searchController: _controller(client, query: 'mateo'),
       viewPreviewItemCount: 4,
     );
     await tester.pumpWidget(_wrap(client, anchor));
@@ -159,10 +159,10 @@ void main() {
 
   testWidgets('opens the search view from the widget of its builder', (tester) async {
     final client = _client();
-    final controller = _controller(client, text: 'mateo');
+    final controller = _controller(client, query: 'mateo');
     final anchor = StreamUnifiedSearchAnchor(
       searchController: controller,
-      builder: (context, props) => Text('Search for ${props.controller.text}'),
+      builder: (context, props) => Text('Search for ${props.controller.value.query}'),
     );
     await tester.pumpWidget(_wrap(client, anchor));
 
@@ -203,7 +203,7 @@ void main() {
     when(() => client.channel('messaging', id: 'A')).thenReturn(channel);
     StreamUnifiedSearchChannelTapDetails? opened;
     final anchor = StreamUnifiedSearchAnchor.bar(
-      searchController: _controller(client, text: 'mateo'),
+      searchController: _controller(client, query: 'mateo'),
       onChannelTap: (_, details) => opened = details,
     );
     await tester.pumpWidget(_wrap(client, anchor));
@@ -215,19 +215,20 @@ void main() {
   });
 
   testWidgets('passes a tapped message to onMessageTap', (tester) async {
-    final result = GetMessageResponse()
-      ..message = Message(
+    final result = SearchMessageResult(
+      message: Message(
         id: 'deck',
         text: 'The deck',
         user: User(id: 'mateo', name: 'Mateo'),
-      )
-      ..channel = ChannelModel(type: 'messaging', id: 'general');
+      ),
+      channel: ChannelModel(type: 'messaging', id: 'general'),
+    );
     final client = _client(SearchAllResponse()..messages = SearchAllSection(items: [result]));
     final channel = MockChannel();
     when(() => client.channel('messaging', id: 'general')).thenReturn(channel);
     StreamUnifiedSearchMessageTapDetails? opened;
     final anchor = StreamUnifiedSearchAnchor.bar(
-      searchController: _controller(client, text: 'mateo'),
+      searchController: _controller(client, query: 'mateo'),
       onMessageTap: (_, details) => opened = details,
     );
     await tester.pumpWidget(_wrap(client, anchor));
@@ -248,8 +249,7 @@ void main() {
     final controller = StreamUnifiedSearchController(
       client: client,
       options: const StreamUnifiedSearchOptions(sections: {.users}),
-      text: 'mateo',
-    );
+    )..search('mateo');
     addTearDown(controller.dispose);
     StreamUnifiedSearchUserTapDetails? picked;
     final anchor = StreamUnifiedSearchAnchor.bar(
@@ -312,9 +312,10 @@ MockClient _client([SearchAllResponse? response]) {
 // A search controller that is disposed when the test ends.
 StreamUnifiedSearchController _controller(
   MockClient client, {
-  String? text,
+  String? query,
 }) {
-  final controller = StreamUnifiedSearchController(client: client, text: text);
+  final controller = StreamUnifiedSearchController(client: client);
+  if (query != null) controller.search(query);
   addTearDown(controller.dispose);
   return controller;
 }

@@ -22,7 +22,7 @@ class UnifiedSearchQueryLimitNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const maxLength = StreamUnifiedSearchController.maxTextLength;
+    const maxLength = StreamUnifiedSearchController.maxQueryLength;
 
     return ValueListenableBuilder(
       valueListenable: textEditingController,

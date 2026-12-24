@@ -59,32 +59,27 @@ Widget wrapSearch(
   );
 }
 
-Future<void> search(
-  WidgetTester tester,
-  String text,
-) async {
+Future<void> search(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);
   await tester.pump(const Duration(milliseconds: 500));
   await tester.pump();
 }
 
-ChannelState channelResult(
-  String id,
-  String name,
-) {
+ChannelState channelResult(String id, String name) {
   return ChannelState(
     channel: ChannelModel(type: 'messaging', id: id, extraData: {'name': name}, memberCount: 3),
   );
 }
 
-GetMessageResponse messageResult(String text) {
-  return GetMessageResponse()
-    ..message = Message(
+SearchMessageResult messageResult(String text) {
+  return SearchMessageResult(
+    message: Message(
       id: 'message-$text',
       text: text,
       user: User(id: 'mateo', name: 'Mateo'),
-    )
-    ..channel = ChannelModel(type: 'messaging', id: 'general', extraData: const {'name': 'General'});
+    ),
+    channel: ChannelModel(type: 'messaging', id: 'general', extraData: const {'name': 'General'}),
+  );
 }
 
 // Owns the search controller, like a screen that shows the view does.

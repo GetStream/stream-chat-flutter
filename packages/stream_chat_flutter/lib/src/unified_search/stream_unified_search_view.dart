@@ -156,7 +156,7 @@ final class StreamUnifiedSearchSeeAllTapDetails {
 ///  * [StreamUnifiedSearchController], which runs the search.
 ///  * [StreamUnifiedSearchAnchor], which opens this view from a search bar.
 ///  * [StreamUnifiedSearchSectionView], which lists a whole section.
-class StreamUnifiedSearchView extends StatelessWidget {
+class StreamUnifiedSearchView extends StatefulWidget {
   /// Creates a unified search view.
   const StreamUnifiedSearchView({
     super.key,
@@ -175,6 +175,11 @@ class StreamUnifiedSearchView extends StatelessWidget {
   static const int defaultPreviewItemCount = 3;
 
   /// The controller of the search whose results are shown.
+  ///
+  /// The search field starts with the query of this controller and searches as
+  /// the user types. A different controller replaces the text with its own
+  /// query. Calling [StreamUnifiedSearchController.search] while the view is
+  /// shown updates the results, but not the text.
   ///
   /// This view does not dispose it.
   final StreamUnifiedSearchController controller;
@@ -229,31 +234,67 @@ class StreamUnifiedSearchView extends StatelessWidget {
   final bool autofocus;
 
   @override
+  State<StreamUnifiedSearchView> createState() => _StreamUnifiedSearchViewState();
+}
+
+class _StreamUnifiedSearchViewState extends State<StreamUnifiedSearchView> {
+  late TextEditingController _textEditingController;
+
+  @override
+  void initState() {
+    super.initState();
+    _textEditingController = _createTextEditingController();
+  }
+
+  @override
+  void didUpdateWidget(StreamUnifiedSearchView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller == oldWidget.controller) return;
+
+    _textEditingController.dispose();
+    _textEditingController = _createTextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _textEditingController.dispose();
+    super.dispose();
+  }
+
+  TextEditingController _createTextEditingController() {
+    final query = widget.controller.value.query;
+    final selection = TextSelection.collapsed(offset: query.length);
+    final value = TextEditingValue(text: query, selection: selection);
+    return TextEditingController.fromValue(value);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
 
     return StreamScaffold(
       appBarSurfaceStyle: .regular,
       appBar: UnifiedSearchHeader(
-        autofocus: autofocus,
-        onBackPressed: onBackPressed,
-        automaticallyImplyLeading: automaticallyImplyLeading,
-        textEditingController: controller.textEditingController,
+        autofocus: widget.autofocus,
+        onBackPressed: widget.onBackPressed,
+        automaticallyImplyLeading: widget.automaticallyImplyLeading,
+        textEditingController: _textEditingController,
+        onChanged: widget.controller.search,
       ),
       body: Column(
         children: [
           UnifiedSearchQueryLimitNotice(
-            textEditingController: controller.textEditingController,
+            textEditingController: _textEditingController,
             padding: .fromSTEB(spacing.md, 0, spacing.md, spacing.sm),
           ),
           Expanded(
             child: UnifiedSearchResults(
-              controller: controller,
-              previewItemCount: previewItemCount,
-              onChannelTap: onChannelTap,
-              onMessageTap: onMessageTap,
-              onUserTap: onUserTap,
-              onSeeAllTap: onSeeAllTap,
+              controller: widget.controller,
+              previewItemCount: widget.previewItemCount,
+              onChannelTap: widget.onChannelTap,
+              onMessageTap: widget.onMessageTap,
+              onUserTap: widget.onUserTap,
+              onSeeAllTap: widget.onSeeAllTap,
             ),
           ),
         ],

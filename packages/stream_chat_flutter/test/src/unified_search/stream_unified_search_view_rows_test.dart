@@ -23,6 +23,28 @@ void main() {
     expect(_boldSpan('éditer'), findsOneWidget);
   });
 
+  testWidgets('shows only the searched start of an accented word in bold', (tester) async {
+    final client = searchClient(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [messageResult('Je vais éditer')]),
+    );
+    await tester.pumpWidget(wrapSearch(client, searchView(client)));
+
+    await search(tester, '@edit');
+
+    expect(_boldSpan('édit'), findsOneWidget);
+  });
+
+  testWidgets('keeps a combining accent in the bold part of a word', (tester) async {
+    final client = searchClient(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [messageResult('Je vais e\u0301diter')]),
+    );
+    await tester.pumpWidget(wrapSearch(client, searchView(client)));
+
+    await search(tester, 'e');
+
+    expect(_boldSpan('e\u0301'), findsOneWidget);
+  });
+
   testWidgets('shows a matched word in bold when the search has punctuation', (tester) async {
     final client = searchClient(
       (_) async => SearchAllResponse()..messages = SearchAllSection(items: [messageResult('Ask Mateo today')]),
@@ -43,18 +65,7 @@ void main() {
     await search(tester, "don't");
 
     expect(_boldSpan('don'), findsOneWidget);
-    expect(_boldSpan('time'), findsNothing);
-  });
-
-  testWidgets('does not bold a word that only contains the search', (tester) async {
-    final client = searchClient(
-      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [messageResult('An unedited draft')]),
-    );
-    await tester.pumpWidget(wrapSearch(client, searchView(client)));
-
-    await search(tester, 'edit');
-
-    expect(_boldSpan('unedited'), findsNothing);
+    expect(_boldSpan('t'), findsNothing);
   });
 
   testWidgets('passes a tapped channel to onChannelTap', (tester) async {
@@ -199,7 +210,7 @@ void main() {
         client,
         searchView(client),
         builders: streamChatComponentBuilders(
-          unifiedSearchChannelItem: (context, props) => Text('Channel ${props.channelState.channel?.id}'),
+          unifiedSearchChannelItem: (context, props) => Text('Channel ${props.channel.channel?.id}'),
         ),
       ),
     );

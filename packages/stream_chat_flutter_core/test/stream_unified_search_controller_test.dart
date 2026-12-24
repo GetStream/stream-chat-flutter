@@ -3,7 +3,6 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
@@ -15,13 +14,13 @@ void main() {
     registerFallbackValue(const SearchAllQuery(text: 'fallback'));
   });
 
-  test('searches for the text after a 300 ms pause', () {
+  test('searches for the query after a 300 ms pause', () {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 299));
       expect(queries, isEmpty);
 
@@ -30,26 +29,13 @@ void main() {
     });
   });
 
-  test('searches for what is typed into the text editing controller', () {
+  test('waits 500 ms before searching for a query of two characters', () {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.textEditingController.text = 'mateo';
-      async.elapse(const Duration(milliseconds: 300));
-
-      expect(queries.single.text, 'mateo');
-    });
-  });
-
-  test('waits 500 ms before searching for a text of two characters', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      final queries = stubSearch(client, (_, _) async => response());
-      final controller = buildController(client);
-
-      controller.text = 'ma';
+      controller.search('ma');
       async.elapse(const Duration(milliseconds: 499));
       expect(queries, isEmpty);
 
@@ -70,7 +56,7 @@ void main() {
         ),
       );
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
 
       expect(
@@ -85,15 +71,15 @@ void main() {
     });
   });
 
-  test('is loading as soon as the text changes', () {
+  test('is loading as soon as the query changes', () {
     fakeAsync((async) {
       final client = MockClient();
       stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
 
-      expect(controller.value, const StreamUnifiedSearchValue(text: 'mateo', isLoading: true));
+      expect(controller.value, const StreamUnifiedSearchValue(query: 'mateo', isLoading: true));
     });
   });
 
@@ -107,7 +93,7 @@ void main() {
       stubSearch(client, (_, _) async => response(users: users));
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
 
       expect(
@@ -120,13 +106,13 @@ void main() {
     });
   });
 
-  test('searches for the trimmed text', () {
+  test('searches for the trimmed query', () {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = '  mateo  ';
+      controller.search('  mateo  ');
       async.elapse(const Duration(milliseconds: 300));
 
       expect(queries.single.text, 'mateo');
@@ -139,56 +125,56 @@ void main() {
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
-      controller.text = 'mateo ';
+      controller.search('mateo ');
       async.elapse(const Duration(milliseconds: 300));
 
       expect(queries, hasLength(1));
     });
   });
 
-  test('searches for the first 80 characters of a longer text', () {
+  test('searches for the first 80 characters of a longer query', () {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = 'a' * 81;
+      controller.search('a' * 81);
       async.elapse(const Duration(milliseconds: 300));
 
       expect(queries.single.text, 'a' * 80);
     });
   });
 
-  test('clears the results when the text is cleared', () {
+  test('clears the results when the query is cleared', () {
     fakeAsync((async) {
       final client = MockClient();
       stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = 'mateo';
-      controller.text = '';
+      controller.search('mateo');
+      controller.search('');
 
       expect(controller.value, const StreamUnifiedSearchValue());
     });
   });
 
-  test('does not search for a cleared text', () {
+  test('does not search for a cleared query', () {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = 'mateo';
-      controller.text = '';
+      controller.search('mateo');
+      controller.search('');
       async.elapse(const Duration(milliseconds: 500));
 
       expect(queries, isEmpty);
     });
   });
 
-  test('cancels the running search when the text changes', () {
+  test('cancels the running search when the query changes', () {
     fakeAsync((async) {
       final client = MockClient();
       final tokens = <CancelToken?>[];
@@ -198,15 +184,15 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
-      controller.text = 'mat';
+      controller.search('mat');
 
       expect(tokens.single?.isCancelled, isTrue);
     });
   });
 
-  test('ignores the results of a search the text has moved on from', () {
+  test('ignores the results of a search the query has moved on from', () {
     fakeAsync((async) {
       final client = MockClient();
       final first = Completer<SearchAllResponse>();
@@ -220,9 +206,9 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
-      controller.text = 'matt';
+      controller.search('matt');
       async.elapse(const Duration(milliseconds: 300));
       first.complete(
         response(
@@ -242,10 +228,10 @@ void main() {
       stubSearch(client, (_, _) => Future.error(error));
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
 
-      expect(controller.value, StreamUnifiedSearchValue(text: 'mateo', error: error));
+      expect(controller.value, StreamUnifiedSearchValue(query: 'mateo', error: error));
     });
   });
 
@@ -255,7 +241,7 @@ void main() {
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       unawaited(controller.retry());
       async.flushMicrotasks();
@@ -273,7 +259,7 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       unawaited(controller.retrySection(SearchAllEntity.users));
       async.flushMicrotasks();
@@ -303,7 +289,7 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       unawaited(controller.retrySection(SearchAllEntity.users));
       async.flushMicrotasks();
@@ -332,7 +318,7 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       unawaited(controller.retrySection(SearchAllEntity.users));
       async.flushMicrotasks();
@@ -351,7 +337,7 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       unawaited(controller.retrySection(SearchAllEntity.users));
       async.flushMicrotasks();
@@ -370,7 +356,7 @@ void main() {
       });
       final controller = StreamUnifiedSearchController(client: client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       controller.dispose();
 
@@ -402,7 +388,7 @@ void main() {
 
   test('a search without a visible section has no results', () {
     const value = StreamUnifiedSearchValue(
-      text: 'mateo',
+      query: 'mateo',
       users: StreamUnifiedSearchSection(),
       channels: StreamUnifiedSearchSection(
         error: SearchAllSectionError(code: .unsupported),
@@ -413,31 +399,18 @@ void main() {
   });
 
   test('a running search does not count as having no results', () {
-    const value = StreamUnifiedSearchValue(text: 'mateo', isLoading: true);
+    const value = StreamUnifiedSearchValue(query: 'mateo', isLoading: true);
 
     expect(value.hasNoResults, isFalse);
   });
 
-  test('searches for the text it is created with', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      final queries = stubSearch(client, (_, _) async => response());
-      final controller = StreamUnifiedSearchController(client: client, text: 'mateo');
-      addTearDown(controller.dispose);
-
-      async.elapse(const Duration(milliseconds: 300));
-
-      expect(queries.single.text, 'mateo');
-    });
-  });
-
-  test('counts the code points of an emoji towards the longest text', () {
+  test('counts the code points of an emoji towards the longest query', () {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = '👋🏽' * 41;
+      controller.search('👋🏽' * 41);
       async.elapse(const Duration(milliseconds: 300));
 
       expect(queries.single.text, '👋🏽' * 40);
@@ -450,7 +423,7 @@ void main() {
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client);
 
-      controller.text = '${'a' * 79}👋🏽';
+      controller.search('${'a' * 79}👋🏽');
       async.elapse(const Duration(milliseconds: 300));
 
       expect(queries.single.text, 'a' * 79);
@@ -463,7 +436,7 @@ void main() {
       stubSearch(client, (_, _) async => throw const FormatException('unreadable'));
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
 
       expect(controller.value.isLoading, isFalse);
@@ -481,7 +454,7 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       unawaited(controller.retrySection(SearchAllEntity.users));
       async.flushMicrotasks();
@@ -496,19 +469,11 @@ void main() {
       final queries = stubSearch(client, (_, _) async => response());
       final controller = buildController(client, options: const StreamUnifiedSearchOptions());
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
 
       expect(queries.single.entities, {SearchAllEntity.channels, SearchAllEntity.messages});
     });
-  });
-
-  test('puts the caret after a text that is set', () {
-    final controller = buildController(MockClient());
-
-    controller.text = 'mateo';
-
-    expect(controller.textEditingController.selection, const TextSelection.collapsed(offset: 5));
   });
 
   test('cannot page through the results of an empty search', () {
@@ -517,7 +482,7 @@ void main() {
     expect(controller.createUsersController, throwsAssertionError);
   });
 
-  test('retry does nothing while the text is empty', () {
+  test('retry does nothing while the query is empty', () {
     fakeAsync((async) {
       final client = MockClient();
       final queries = stubSearch(client, (_, _) async => response());
@@ -540,7 +505,7 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       unawaited(controller.retrySection(SearchAllEntity.users));
       async.flushMicrotasks();
@@ -559,7 +524,7 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       unawaited(controller.retrySection(SearchAllEntity.users));
       unawaited(controller.retrySection(SearchAllEntity.users));
@@ -569,7 +534,7 @@ void main() {
     });
   });
 
-  test('retrySection drops its results once the text has changed', () {
+  test('retrySection drops its results once the query has changed', () {
     fakeAsync((async) {
       final client = MockClient();
       const timeout = SearchAllSectionError(code: .backendTimeout);
@@ -580,10 +545,10 @@ void main() {
       });
       final controller = buildController(client);
 
-      controller.text = 'mateo';
+      controller.search('mateo');
       async.elapse(const Duration(milliseconds: 300));
       unawaited(controller.retrySection(SearchAllEntity.users));
-      controller.text = 'marco';
+      controller.search('marco');
       retried.complete(
         response(
           users: SearchAllSection(items: [User(id: 'mateo')]),
@@ -597,7 +562,7 @@ void main() {
 
   test('a search that failed as a whole does not count as having no results', () {
     final value = StreamUnifiedSearchValue(
-      text: 'mateo',
+      query: 'mateo',
       error: StreamChatNetworkError(ChatErrorCode.internalSystemError),
     );
 
@@ -608,11 +573,7 @@ void main() {
 // Answers every search with [answer], and records each query it was asked.
 List<SearchAllQuery> stubSearch(
   MockClient client,
-  Future<SearchAllResponse> Function(
-    SearchAllQuery query,
-    CancelToken? cancelToken,
-  )
-  answer,
+  Future<SearchAllResponse> Function(SearchAllQuery query, CancelToken? cancelToken) answer,
 ) {
   final queries = <SearchAllQuery>[];
   when(
@@ -626,7 +587,7 @@ List<SearchAllQuery> stubSearch(
 }
 
 SearchAllResponse response({
-  SearchAllSection<GetMessageResponse>? messages,
+  SearchAllSection<SearchMessageResult>? messages,
   SearchAllSection<User>? users,
   SearchAllSection<ChannelState>? channels,
 }) {

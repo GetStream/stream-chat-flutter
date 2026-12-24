@@ -94,17 +94,18 @@ void main() {
   });
 
   testWidgets('passes a tapped message to onMessageTap', (tester) async {
-    final result = GetMessageResponse()
-      ..message = Message(
+    final result = SearchMessageResult(
+      message: Message(
         id: 'deck',
         text: 'The deck',
         user: User(id: 'mateo', name: 'Mateo'),
-      )
-      ..channel = ChannelModel(type: 'messaging', id: 'general');
+      ),
+      channel: ChannelModel(type: 'messaging', id: 'general'),
+    );
     final client = _client(SearchAllResponse()..messages = SearchAllSection(items: [result]));
     final channel = MockChannel();
     when(() => client.channel('messaging', id: 'general')).thenReturn(channel);
-    final search = StreamUnifiedSearchController(client: client, text: 'deck');
+    final search = StreamUnifiedSearchController(client: client)..search('deck');
     final controller = search.createMessagesController();
     search.dispose();
     addTearDown(controller.dispose);
@@ -131,7 +132,7 @@ void main() {
         client,
         StreamUnifiedSearchSectionView(controller: controller),
         builders: streamChatComponentBuilders(
-          unifiedSearchChannelItem: (context, props) => Text('Channel ${props.channelState.channel?.id}'),
+          unifiedSearchChannelItem: (context, props) => Text('Channel ${props.channel.channel?.id}'),
         ),
       ),
     );
@@ -208,28 +209,27 @@ MockClient _client(SearchAllResponse response) {
   return client;
 }
 
-// A controller of every user matching [text], disposed when the test ends.
+// A controller of every user matching [query], disposed when the test ends.
 StreamUnifiedSearchSectionController<User> _usersController(
   MockClient client,
-  String text,
+  String query,
 ) {
   final search = StreamUnifiedSearchController(
     client: client,
     options: const StreamUnifiedSearchOptions(sections: {.users}),
-    text: text,
-  );
+  )..search(query);
   final controller = search.createUsersController();
   search.dispose();
   addTearDown(controller.dispose);
   return controller;
 }
 
-// A controller of every channel matching [text], disposed when the test ends.
+// A controller of every channel matching [query], disposed when the test ends.
 StreamUnifiedSearchSectionController<ChannelState> _channelsController(
   MockClient client,
-  String text,
+  String query,
 ) {
-  final search = StreamUnifiedSearchController(client: client, text: text);
+  final search = StreamUnifiedSearchController(client: client)..search(query);
   final controller = search.createChannelsController();
   search.dispose();
   addTearDown(controller.dispose);

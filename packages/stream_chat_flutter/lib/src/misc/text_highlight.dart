@@ -198,10 +198,7 @@ class _HighlightBoxes extends SingleChildRenderObjectWidget {
   }
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderHighlightBoxes renderObject,
-  ) {
+  void updateRenderObject(BuildContext context, _RenderHighlightBoxes renderObject) {
     renderObject
       ..ranges = ranges
       ..color = color
@@ -251,10 +248,7 @@ class _RenderHighlightBoxes extends RenderProxyBox {
   }
 
   @override
-  void paint(
-    PaintingContext context,
-    Offset offset,
-  ) {
+  void paint(PaintingContext context, Offset offset) {
     if (_findParagraph(child) case final paragraph?) {
       final paint = Paint()..color = color;
       final transform = paragraph.getTransformTo(this);
@@ -280,10 +274,7 @@ class _RenderHighlightBoxes extends RenderProxyBox {
   }
 
   // The visible boxes of [range], one for each line it is on.
-  static List<Rect> _boxesOf(
-    TextRange range,
-    RenderParagraph paragraph,
-  ) {
+  static List<Rect> _boxesOf(TextRange range, RenderParagraph paragraph) {
     final selection = TextSelection(baseOffset: range.start, extentOffset: range.end);
     final visible = switch (paragraph.overflow) {
       .visible => Rect.largest,
@@ -306,10 +297,7 @@ class _RenderHighlightBoxes extends RenderProxyBox {
   }
 
   // Whether [a] and [b] touch on the same line, give or take a rounding error.
-  static bool _areJoined(
-    Rect a,
-    Rect b,
-  ) {
+  static bool _areJoined(Rect a, Rect b) {
     const tolerance = 0.5;
     final onSameLine = (a.top - b.top).abs() < tolerance;
     return onSameLine && a.left < b.right + tolerance && b.left < a.right + tolerance;

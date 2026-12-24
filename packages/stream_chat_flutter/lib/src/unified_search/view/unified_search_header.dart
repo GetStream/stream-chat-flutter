@@ -12,6 +12,7 @@ class UnifiedSearchHeader extends StatelessWidget implements PreferredSizeWidget
   const UnifiedSearchHeader({
     super.key,
     required this.textEditingController,
+    required this.onChanged,
     required this.autofocus,
     required this.automaticallyImplyLeading,
     this.onBackPressed,
@@ -19,6 +20,9 @@ class UnifiedSearchHeader extends StatelessWidget implements PreferredSizeWidget
 
   /// The controller of the search field's text.
   final TextEditingController textEditingController;
+
+  /// Called with the text of the search field when the user edits or clears it.
+  final ValueChanged<String> onChanged;
 
   /// Whether the search field takes the focus when it is first shown.
   final bool autofocus;
@@ -61,6 +65,7 @@ class UnifiedSearchHeader extends StatelessWidget implements PreferredSizeWidget
               maxScaleFactor: 2,
               child: StreamSearchInput(
                 controller: textEditingController,
+                onChanged: onChanged,
                 autofocus: autofocus,
               ),
             ),

@@ -1,13 +1,14 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:meta/meta.dart';
 
 import '../../../stream_chat_flutter.dart';
 import '../../misc/text_highlight.dart';
 
-/// A text that highlights the words matching a search.
+/// A text that highlights its matches of a search.
 ///
-/// A word matches when it starts with a word of [query], ignoring case,
-/// accents and punctuation, so "@editer" matches "éditer".
+/// Only the start of a word matches, ignoring case, accents and punctuation, so
+/// a [query] of "@edit" highlights "édit" in "éditer".
 @internal
 class UnifiedSearchHighlightedText extends StatelessWidget {
   /// Creates a [text] with its matches of [query] highlighted.
@@ -41,13 +42,13 @@ class UnifiedSearchHighlightedText extends StatelessWidget {
   /// The searched text.
   final String query;
 
-  /// Whether a matched word stands out in the primary text color.
+  /// Whether a match stands out in the primary text color.
   ///
   /// When false, it keeps the color of the text around it, such as the disabled
   /// color of a row.
   final bool enabled;
 
-  /// The style of a matched word, on top of the style of the text around it.
+  /// The style of a match, on top of the style of the text around it.
   final TextStyle? matchStyle;
 
   /// The most lines to show, or null for no limit.
@@ -94,13 +95,28 @@ List<String> _wordsOf(String query) {
   ];
 }
 
-// Where [text] has a word that starts with one of [queryWords].
-List<TextRange> _matchesIn(
-  String text,
-  List<String> queryWords,
-) {
+// Where [text] has a word that starts with one of [queryWords], covering only
+// that start.
+List<TextRange> _matchesIn(String text, List<String> queryWords) {
   return [
     for (final match in _word.allMatches(text))
-      if (queryWords.any(_fold(match.group(0)!).startsWith)) TextRange(start: match.start, end: match.end),
+      if (_matchLength(match.group(0)!, queryWords) case final length?)
+        TextRange(start: match.start, end: match.start + length),
   ];
+}
+
+// How much of the start of [word] the longest matching word of [queryWords]
+// covers, or null when none matches.
+int? _matchLength(String word, List<String> queryWords) {
+  final foldedWord = _fold(word);
+  final foldedLength = queryWords.where(foldedWord.startsWith).map((it) => it.length).maxOrNull;
+  if (foldedLength == null) return null;
+
+  // Folding can change the length of a letter, such as "æ" to "ae".
+  var matched = '';
+  for (final character in word.characters) {
+    if (_fold(matched).length >= foldedLength) break;
+    matched += character;
+  }
+  return matched.length;
 }

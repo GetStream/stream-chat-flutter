@@ -11,9 +11,9 @@ import '../view/unified_search_highlighted_text.dart';
 ///
 /// ```dart
 /// StreamUnifiedSearchMessageItem(
+///   query: 'mateo',
 ///   message: message,
 ///   channel: channel,
-///   query: 'mateo',
 ///   onTap: () => openMessage(message),
 /// )
 /// ```
@@ -27,11 +27,11 @@ class StreamUnifiedSearchMessageItem extends StatelessWidget {
   /// Creates a row for [message], sent in [channel].
   StreamUnifiedSearchMessageItem({
     super.key,
-    required Message message,
     required String query,
+    required Message message,
     ChannelModel? channel,
     VoidCallback? onTap,
-  }) : props = .new(message: message, channel: channel, query: query, onTap: onTap);
+  }) : props = .new(query: query, message: message, channel: channel, onTap: onTap);
 
   /// Creates a row from pre-built [props].
   const StreamUnifiedSearchMessageItem.fromProps({
@@ -45,7 +45,8 @@ class StreamUnifiedSearchMessageItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final builder = context.chatComponentBuilder<StreamUnifiedSearchMessageItemProps>();
-    return builder?.call(context, props) ?? DefaultStreamUnifiedSearchMessageItem(props: props);
+    if (builder != null) return builder(context, props);
+    return DefaultStreamUnifiedSearchMessageItem(props: props);
   }
 }
 
@@ -54,11 +55,14 @@ class StreamUnifiedSearchMessageItem extends StatelessWidget {
 final class StreamUnifiedSearchMessageItemProps {
   /// Creates the properties of a message row.
   const StreamUnifiedSearchMessageItemProps({
-    required this.message,
     required this.query,
+    required this.message,
     this.channel,
     this.onTap,
   });
+
+  /// The searched text, whose words the default row highlights.
+  final String query;
 
   /// The message that matched.
   final Message message;
@@ -69,23 +73,20 @@ final class StreamUnifiedSearchMessageItemProps {
   /// [StreamUnifiedSearchOptions.messagesIncludeMembers] is true.
   final ChannelModel? channel;
 
-  /// The searched text, whose words the default row highlights.
-  final String query;
-
   /// Called when the row is tapped, or null when it is disabled.
   final VoidCallback? onTap;
 
   /// Creates a copy with the given fields replaced.
   StreamUnifiedSearchMessageItemProps copyWith({
+    String? query,
     Message? message,
     ChannelModel? channel,
-    String? query,
     VoidCallback? onTap,
   }) {
     return StreamUnifiedSearchMessageItemProps(
+      query: query ?? this.query,
       message: message ?? this.message,
       channel: channel ?? this.channel,
-      query: query ?? this.query,
       onTap: onTap ?? this.onTap,
     );
   }
@@ -94,7 +95,7 @@ final class StreamUnifiedSearchMessageItemProps {
 /// The default row for a message that matched a unified search.
 ///
 /// Shows who sent it, when, its text, and the channel it was sent in unless
-/// that is a one-to-one conversation. Words that match
+/// that is a one-to-one conversation. The parts that match
 /// [StreamUnifiedSearchMessageItemProps.query] are highlighted.
 ///
 /// A system message, or one without a sender, shows the image of its channel
@@ -111,71 +112,163 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.streamColorScheme;
-    final translations = context.translations;
-    final currentUser = StreamChat.of(context).currentUser;
-
     final message = props.message;
-    final channel = props.channel;
-    final members = channel?.members ?? const <Member>[];
     final enabled = props.onTap != null;
 
-    // Only some members are loaded, so a "+ N" would be the wrong count.
-    final channelName = channel?.formatName(currentUser: currentUser, maxMembers: members.length);
-
-    final avatar = switch (message.user) {
-      final user? when !message.isSystem => StreamUserAvatar(user: user, size: .xl),
-      _ => StreamAvatar(
-        imageUrl: channel?.image,
-        size: .xl,
-        placeholder: (context) => Icon(context.streamIcons.users),
-      ),
-    };
-
-    final name = switch (message.user) {
-      final user? when user.id == currentUser?.id => translations.youText,
-      final user => user?.name ?? '',
-    };
-
-    final isOneToOne = channel?.isOneToOne ?? false;
-    final showsChannelSuffix = !isOneToOne && channelName != null;
-    final title = TextSpan(
-      text: name,
-      children: [
-        if (showsChannelSuffix)
-          TextSpan(
-            text: ' · $channelName',
-            style: TextStyle(color: enabled ? colorScheme.textSecondary : null, fontWeight: .normal),
-          ),
-      ],
-    );
-
     return _MessageTile(
-      avatar: avatar,
-      title: UnifiedSearchHighlightedText.rich(
-        title,
+      avatar: _MessageAvatar(
+        message: message,
+        channel: props.channel,
+      ),
+      title: _MessageTitle(
         query: props.query,
+        message: message,
+        channel: props.channel,
         enabled: enabled,
       ),
-      subtitle: UnifiedSearchHighlightedText(
-        message.text ?? '',
+      subtitle: _MessageText(
         query: props.query,
+        message: message,
         enabled: enabled,
-        matchStyle: const TextStyle(fontWeight: .w600),
       ),
-      timestamp: StreamTimestamp(date: message.createdAt.toLocal()),
+      timestamp: StreamTimestamp(
+        date: message.createdAt.toLocal(),
+      ),
+      enabled: enabled,
       onTap: props.onTap,
     );
   }
 }
 
-// The layout of a message row, with its text dimmed when it can't be tapped.
+// The sender of a message, or the image of its channel for a system message or
+// one without a sender.
+class _MessageAvatar extends StatelessWidget {
+  const _MessageAvatar({
+    required this.message,
+    required this.channel,
+  });
+
+  final Message message;
+  final ChannelModel? channel;
+
+  @override
+  Widget build(BuildContext context) {
+    final sender = message.user;
+    if (sender != null && !message.isSystem) {
+      return StreamUserAvatar(user: sender, size: .xl);
+    }
+
+    return StreamAvatar(
+      imageUrl: channel?.image,
+      size: .xl,
+      placeholder: (context) => Icon(context.streamIcons.users),
+    );
+  }
+}
+
+// The name of the sender, followed by the channel unless it is a one-to-one
+// conversation, or only the channel when there is no sender.
+class _MessageTitle extends StatelessWidget {
+  const _MessageTitle({
+    required this.query,
+    required this.message,
+    required this.channel,
+    required this.enabled,
+  });
+
+  final String query;
+  final Message message;
+  final ChannelModel? channel;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final currentUser = StreamChat.of(context).currentUser;
+    final sender = message.user;
+
+    // Only some members are loaded, so a "+ N" would be the wrong count.
+    final channelName = channel?.formatName(
+      currentUser: currentUser,
+      maxMembers: channel?.members?.length ?? 0,
+    );
+
+    if (sender == null) {
+      return UnifiedSearchHighlightedText(
+        channelName ?? '',
+        query: query,
+        enabled: enabled,
+      );
+    }
+
+    final isCurrentUser = sender.id == currentUser?.id;
+    final senderName = isCurrentUser ? context.translations.youText : sender.name;
+
+    final isOneToOne = channel?.isOneToOne ?? false;
+    if (channelName == null || isOneToOne) {
+      return UnifiedSearchHighlightedText(
+        senderName,
+        query: query,
+        enabled: enabled,
+      );
+    }
+
+    final channelNameStyle = TextStyle(
+      color: enabled ? context.streamColorScheme.textSecondary : null,
+      fontWeight: .normal,
+    );
+
+    return UnifiedSearchHighlightedText.rich(
+      TextSpan(
+        text: senderName,
+        children: [
+          TextSpan(
+            text: ' · $channelName',
+            style: channelNameStyle,
+          ),
+        ],
+      ),
+      query: query,
+      enabled: enabled,
+    );
+  }
+}
+
+// The text of a message, with its line breaks as spaces so that a match on a
+// later line can show.
+class _MessageText extends StatelessWidget {
+  const _MessageText({
+    required this.query,
+    required this.message,
+    required this.enabled,
+  });
+
+  final String query;
+  final Message message;
+  final bool enabled;
+
+  static final _whitespace = RegExp(r'\s+');
+
+  @override
+  Widget build(BuildContext context) {
+    final text = message.text ?? '';
+
+    return UnifiedSearchHighlightedText(
+      text.replaceAll(_whitespace, ' ').trim(),
+      query: query,
+      enabled: enabled,
+      matchStyle: const TextStyle(fontWeight: .w600),
+    );
+  }
+}
+
+// The layout of a message row, with its text dimmed when it is disabled.
 class _MessageTile extends StatelessWidget {
   const _MessageTile({
     required this.avatar,
     required this.title,
     required this.subtitle,
     required this.timestamp,
+    required this.enabled,
     required this.onTap,
   });
 
@@ -183,6 +276,7 @@ class _MessageTile extends StatelessWidget {
   final Widget title;
   final Widget subtitle;
   final Widget timestamp;
+  final bool enabled;
   final VoidCallback? onTap;
 
   @override
@@ -191,19 +285,24 @@ class _MessageTile extends StatelessWidget {
     final textTheme = context.streamTextTheme;
     final colorScheme = context.streamColorScheme;
 
-    final enabled = onTap != null;
     final disabledColor = enabled ? null : colorScheme.textDisabled;
-    final titleStyle = textTheme.headingSm.copyWith(color: disabledColor ?? colorScheme.textPrimary);
-    final subtitleStyle = textTheme.captionDefault.copyWith(color: disabledColor ?? colorScheme.textSecondary);
-    final timestampStyle = textTheme.captionDefault.copyWith(color: disabledColor ?? colorScheme.textTertiary);
+    final effectiveTitleStyle = textTheme.headingSm.copyWith(color: disabledColor ?? colorScheme.textPrimary);
+    final effectiveSubtitleStyle = textTheme.captionDefault.copyWith(color: disabledColor ?? colorScheme.textSecondary);
+    final effectiveTimestampStyle = textTheme.captionDefault.copyWith(color: disabledColor ?? colorScheme.textTertiary);
 
     final titleRow = Row(
       spacing: spacing.md,
       children: [
         Expanded(
-          child: DefaultTextStyle.merge(style: titleStyle, child: title),
+          child: DefaultTextStyle.merge(
+            style: effectiveTitleStyle,
+            child: title,
+          ),
         ),
-        DefaultTextStyle.merge(style: timestampStyle, child: timestamp),
+        DefaultTextStyle.merge(
+          style: effectiveTimestampStyle,
+          child: timestamp,
+        ),
       ],
     );
 
@@ -225,7 +324,10 @@ class _MessageTile extends StatelessWidget {
                   crossAxisAlignment: .start,
                   children: [
                     titleRow,
-                    DefaultTextStyle.merge(style: subtitleStyle, child: subtitle),
+                    DefaultTextStyle.merge(
+                      style: effectiveSubtitleStyle,
+                      child: subtitle,
+                    ),
                   ],
                 ),
               ),
