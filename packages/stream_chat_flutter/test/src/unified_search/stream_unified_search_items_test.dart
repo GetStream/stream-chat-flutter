@@ -20,6 +20,15 @@ void main() {
     expect(find.text('@mateo-1'), findsOneWidget);
   });
 
+  testWidgets('a user row shows that the user is online', (tester) async {
+    final user = User(id: 'mateo', name: 'Mateo', online: true);
+
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchUserItem(user: user, query: '')));
+
+    final indicator = tester.widget<StreamOnlineIndicator>(find.byType(StreamOnlineIndicator));
+    expect(indicator.props.isOnline, isTrue);
+  });
+
   testWidgets('a channel row shows how many members a group has', (tester) async {
     final channelState = ChannelState(
       channel: ChannelModel(type: 'messaging', id: 'general', extraData: const {'name': 'General'}, memberCount: 3),
@@ -39,7 +48,7 @@ void main() {
     expect(find.text('Direct message'), findsOneWidget);
   });
 
-  testWidgets('a channel row names a group without a name after all its other members', (tester) async {
+  testWidgets('a channel row names a group without a name after its loaded members only', (tester) async {
     final members = [
       ..._directMembers,
       Member(
@@ -176,18 +185,13 @@ void main() {
   });
 
   testWidgets('a message row leaves out the name of a direct conversation', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        StreamUnifiedSearchMessageItem(
-          message: Message(
-            text: 'The deck',
-            user: User(id: 'me', name: 'Me'),
-          ),
-          channel: _direct,
-          query: '',
-        ),
-      ),
+    final message = Message(
+      text: 'The deck',
+      user: User(id: 'me', name: 'Me'),
     );
+    final channel = _direct.copyWith(members: _directMembers);
+
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchMessageItem(message: message, channel: channel, query: '')));
 
     expect(find.text('You', findRichText: true), findsOneWidget);
   });

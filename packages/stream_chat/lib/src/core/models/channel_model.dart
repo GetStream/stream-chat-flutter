@@ -163,7 +163,9 @@ class ChannelModel {
     return null;
   }
 
-  /// The URL of the channel's image, or null when it has none.
+  /// The URL of the channel's image, or null when it isn't set.
+  ///
+  /// Empty when the image is set to an empty string.
   @JsonKey(includeToJson: false, includeFromJson: false)
   String? get image => extraData['image'].safeCast<String>();
 

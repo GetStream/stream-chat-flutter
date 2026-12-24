@@ -111,8 +111,6 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
         ? channel?.name
         : channel?.formatName(currentUser: currentUser, maxMembers: members.length);
 
-    // A system message is about its channel, so the row shows the channel even
-    // when the message has a sender.
     final showsChannel = message.isSystem && channel != null;
     final sender = showsChannel ? null : message.user;
 
@@ -131,7 +129,8 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
       null => channelName ?? translations.noTitleText,
     };
 
-    final showsChannelSuffix = channel != null && !channel.isOneToOne && channelName != null && channelName != name;
+    final isOneToOne = channel?.isOneToOne ?? false;
+    final showsChannelSuffix = !isOneToOne && channelName != null && channelName != name;
     final title = TextSpan(
       text: name,
       children: [
