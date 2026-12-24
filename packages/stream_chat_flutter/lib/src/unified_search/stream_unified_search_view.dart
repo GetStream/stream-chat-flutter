@@ -151,6 +151,11 @@ final class StreamUnifiedSearchSeeAllTapDetails {
 /// `unifiedSearchChannelItem` and `unifiedSearchMessageItem` replace the
 /// channel and message rows.
 ///
+/// ## Theming
+///
+/// The header takes its background color from [StreamAppBarTheme]. To keep the
+/// search field readable on it, consider setting [StreamSearchInputTheme] too.
+///
 /// See also:
 ///
 ///  * [StreamUnifiedSearchController], which runs the search.

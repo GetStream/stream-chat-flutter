@@ -60,17 +60,25 @@ void main() {
     expect(find.byTooltip('Back'), findsNothing);
   });
 
-  testWidgets('keeps the length warning below the search field when app bars float', (tester) async {
-    final client = searchClient((_) async => SearchAllResponse());
-    await tester.pumpWidget(
-      wrapSearch(
-        client,
-        StreamAppBarTheme(
-          data: const StreamAppBarThemeData(style: StreamAppBarStyle(surfaceStyle: .floating)),
-          child: searchView(client),
-        ),
-      ),
+  testWidgets('paints the background color of the app bar theme', (tester) async {
+    const color = Color(0xFF123456);
+    await _pumpThemedView(tester, const StreamAppBarStyle(backgroundColor: color));
+
+    expect(find.byType(StreamUnifiedSearchView), paints..rect(color: color));
+  });
+
+  testWidgets('paints no background color when app bars float', (tester) async {
+    const color = Color(0xFF123456);
+    await _pumpThemedView(
+      tester,
+      const StreamAppBarStyle(backgroundColor: color, surfaceStyle: .floating),
     );
+
+    expect(find.byType(StreamUnifiedSearchView), isNot(paints..rect(color: color)));
+  });
+
+  testWidgets('keeps the length warning below the search field when app bars float', (tester) async {
+    await _pumpThemedView(tester, const StreamAppBarStyle(surfaceStyle: .floating));
 
     await search(tester, 'a' * 81);
 
@@ -78,6 +86,20 @@ void main() {
     final warning = tester.getRect(find.text('Searches can be up to 80 characters'));
     expect(warning.top, greaterThanOrEqualTo(field.bottom));
   });
+}
+
+// Shows the view in an app whose app bars have [style].
+Future<void> _pumpThemedView(WidgetTester tester, StreamAppBarStyle style) async {
+  final client = searchClient((_) async => SearchAllResponse());
+  await tester.pumpWidget(
+    wrapSearch(
+      client,
+      StreamAppBarTheme(
+        data: StreamAppBarThemeData(style: style),
+        child: searchView(client),
+      ),
+    ),
+  );
 }
 
 // Opens the view, with a way back, on a route of its own.
