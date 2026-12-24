@@ -33,6 +33,7 @@ mixin _$StreamScheduledMessagesBannerThemeData {
       backgroundColor: Color.lerp(a.backgroundColor, b.backgroundColor, t),
       shape: ShapeBorder.lerp(a.shape, b.shape, t),
       elevation: lerpDouble$(a.elevation, b.elevation, t),
+      shadowColor: Color.lerp(a.shadowColor, b.shadowColor, t),
       padding: EdgeInsetsGeometry.lerp(a.padding, b.padding, t),
       countStyle: TextStyle.lerp(a.countStyle, b.countStyle, t),
       viewAllStyle: TextStyle.lerp(a.viewAllStyle, b.viewAllStyle, t),
@@ -45,6 +46,7 @@ mixin _$StreamScheduledMessagesBannerThemeData {
     Color? backgroundColor,
     ShapeBorder? shape,
     double? elevation,
+    Color? shadowColor,
     EdgeInsetsGeometry? padding,
     TextStyle? countStyle,
     TextStyle? viewAllStyle,
@@ -57,6 +59,7 @@ mixin _$StreamScheduledMessagesBannerThemeData {
       backgroundColor: backgroundColor ?? _this.backgroundColor,
       shape: shape ?? _this.shape,
       elevation: elevation ?? _this.elevation,
+      shadowColor: shadowColor ?? _this.shadowColor,
       padding: padding ?? _this.padding,
       countStyle: countStyle ?? _this.countStyle,
       viewAllStyle: viewAllStyle ?? _this.viewAllStyle,
@@ -82,6 +85,7 @@ mixin _$StreamScheduledMessagesBannerThemeData {
       backgroundColor: other.backgroundColor,
       shape: other.shape,
       elevation: other.elevation,
+      shadowColor: other.shadowColor,
       padding: other.padding,
       countStyle: _this.countStyle?.merge(other.countStyle) ?? other.countStyle,
       viewAllStyle:
@@ -107,6 +111,7 @@ mixin _$StreamScheduledMessagesBannerThemeData {
     return _other.backgroundColor == _this.backgroundColor &&
         _other.shape == _this.shape &&
         _other.elevation == _this.elevation &&
+        _other.shadowColor == _this.shadowColor &&
         _other.padding == _this.padding &&
         _other.countStyle == _this.countStyle &&
         _other.viewAllStyle == _this.viewAllStyle &&
@@ -123,6 +128,7 @@ mixin _$StreamScheduledMessagesBannerThemeData {
       _this.backgroundColor,
       _this.shape,
       _this.elevation,
+      _this.shadowColor,
       _this.padding,
       _this.countStyle,
       _this.viewAllStyle,

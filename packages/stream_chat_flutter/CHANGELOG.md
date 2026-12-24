@@ -4,6 +4,11 @@
 
 - Added a snackbar when Edit or Delete is tapped on an own message after the channel's edit or delete window, instead of starting it.
 - Added finger tracking to the slide to cancel hint and the lock control while a voice recording is held.
+- Added `StreamScheduledMessagesBannerThemeData.shadowColor` for the color of the banner's shadow.
+
+🔄 Changed
+
+- Shadows now use `StreamColorScheme.shadowColor`, black at 45% in light mode, instead of the app's Material shadow color. Set it to keep a custom color.
 
 🐞 Fixed
 

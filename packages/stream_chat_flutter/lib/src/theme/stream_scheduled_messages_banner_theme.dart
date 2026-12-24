@@ -90,6 +90,7 @@ class StreamScheduledMessagesBannerThemeData with _$StreamScheduledMessagesBanne
     this.backgroundColor,
     this.shape,
     this.elevation,
+    this.shadowColor,
     this.padding,
     this.countStyle,
     this.viewAllStyle,
@@ -112,6 +113,11 @@ class StreamScheduledMessagesBannerThemeData with _$StreamScheduledMessagesBanne
   ///
   /// Falls back to [StreamElevation.level3].
   final double? elevation;
+
+  /// The color of the shadow the banner casts at [elevation].
+  ///
+  /// Falls back to [StreamColorScheme.shadowColor].
+  final Color? shadowColor;
 
   /// The padding around the content of the banner.
   ///

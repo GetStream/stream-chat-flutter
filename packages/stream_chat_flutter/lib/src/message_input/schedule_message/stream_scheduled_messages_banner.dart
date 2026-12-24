@@ -264,6 +264,7 @@ class _ScheduledMessagesBanner extends StatelessWidget {
     final effectiveViewAllStyle = theme.viewAllStyle ?? defaults.viewAllStyle;
     final effectiveShape = theme.shape ?? defaults.shape;
     final effectiveElevation = theme.elevation ?? defaults.elevation;
+    final effectiveShadowColor = theme.shadowColor ?? defaults.shadowColor;
     final effectivePadding = theme.padding ?? defaults.padding;
     final effectiveBackgroundColor = theme.backgroundColor ?? defaults.backgroundColor;
 
@@ -272,6 +273,7 @@ class _ScheduledMessagesBanner extends StatelessWidget {
     final banner = Material(
       color: effectiveBackgroundColor,
       elevation: effectiveElevation,
+      shadowColor: effectiveShadowColor,
       shape: effectiveShape,
       child: InkWell(
         customBorder: effectiveShape,
@@ -338,6 +340,9 @@ class _StreamScheduledMessagesBannerThemeDefaults extends StreamScheduledMessage
 
   @override
   double get elevation => _context.streamElevation.level3;
+
+  @override
+  Color get shadowColor => _colorScheme.shadowColor;
 
   @override
   EdgeInsetsGeometry get padding {
