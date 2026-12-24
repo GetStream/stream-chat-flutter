@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../stream_chat_flutter.dart';
+import 'message_input/attachment_picker/composer_staged_file_store.dart';
 
 /// {@template streamChatConfiguration}
 /// Inherited widget providing the [StreamChatConfigurationData]
@@ -160,7 +161,6 @@ class StreamChatConfigurationData {
   factory StreamChatConfigurationData({
     ReactionIconResolver? reactionIconResolver,
     bool? enforceUniqueReactions,
-    bool draftMessagesEnabled = true,
     bool scheduledMessagesEnabled = true,
     MessagePreviewFormatter? messagePreviewFormatter,
     StreamImageCDN imageCDN = const StreamImageCDN(),
@@ -171,11 +171,11 @@ class StreamChatConfigurationData {
     StreamMessageListViewConfiguration messageListViewConfiguration = const StreamMessageListViewConfiguration(),
     StreamMessageTranslationConfiguration messageTranslation = const StreamMessageTranslationConfiguration(),
     StreamVoiceTranscriptConfiguration voiceTranscript = const StreamVoiceTranscriptConfiguration(),
+    StreamMessageComposerConfig messageComposer = const StreamMessageComposerConfig(),
   }) {
     return StreamChatConfigurationData._(
       reactionIconResolver: reactionIconResolver ?? const DefaultReactionIconResolver(),
       enforceUniqueReactions: enforceUniqueReactions ?? false,
-      draftMessagesEnabled: draftMessagesEnabled,
       scheduledMessagesEnabled: scheduledMessagesEnabled,
       messagePreviewFormatter: messagePreviewFormatter ?? MessagePreviewFormatter(),
       imageCDN: imageCDN,
@@ -186,13 +186,15 @@ class StreamChatConfigurationData {
       messageListViewConfiguration: messageListViewConfiguration,
       messageTranslation: messageTranslation,
       voiceTranscript: voiceTranscript,
+      messageComposer: messageComposer.fileStore == null
+          ? messageComposer.copyWith(fileStore: _defaultFileStore)
+          : messageComposer,
     );
   }
 
   const StreamChatConfigurationData._({
     required this.reactionIconResolver,
     required this.enforceUniqueReactions,
-    required this.draftMessagesEnabled,
     required this.scheduledMessagesEnabled,
     required this.messagePreviewFormatter,
     required this.imageCDN,
@@ -201,16 +203,18 @@ class StreamChatConfigurationData {
     required this.messageListViewConfiguration,
     required this.messageTranslation,
     required this.voiceTranscript,
+    required this.messageComposer,
     required this.reactionType,
     required this.reactionPosition,
   });
+
+  static final _defaultFileStore = ComposerStagedFileStore();
 
   /// Copies the configuration options from one [StreamChatConfigurationData] to
   /// another.
   StreamChatConfigurationData copyWith({
     ReactionIconResolver? reactionIconResolver,
     bool? enforceUniqueReactions,
-    bool? draftMessagesEnabled,
     bool? scheduledMessagesEnabled,
     MessagePreviewFormatter? messagePreviewFormatter,
     StreamImageCDN? imageCDN,
@@ -221,11 +225,11 @@ class StreamChatConfigurationData {
     StreamMessageListViewConfiguration? messageListViewConfiguration,
     StreamMessageTranslationConfiguration? messageTranslation,
     StreamVoiceTranscriptConfiguration? voiceTranscript,
+    StreamMessageComposerConfig? messageComposer,
   }) {
     return StreamChatConfigurationData(
       reactionIconResolver: reactionIconResolver ?? this.reactionIconResolver,
       enforceUniqueReactions: enforceUniqueReactions ?? this.enforceUniqueReactions,
-      draftMessagesEnabled: draftMessagesEnabled ?? this.draftMessagesEnabled,
       scheduledMessagesEnabled: scheduledMessagesEnabled ?? this.scheduledMessagesEnabled,
       messagePreviewFormatter: messagePreviewFormatter ?? this.messagePreviewFormatter,
       imageCDN: imageCDN ?? this.imageCDN,
@@ -236,19 +240,18 @@ class StreamChatConfigurationData {
       messageListViewConfiguration: messageListViewConfiguration ?? this.messageListViewConfiguration,
       messageTranslation: messageTranslation ?? this.messageTranslation,
       voiceTranscript: voiceTranscript ?? this.voiceTranscript,
+      messageComposer: messageComposer ?? this.messageComposer,
     );
   }
 
-  /// If True, the user will be able to send draft messages.
+  /// Whether message composers offer scheduling.
   ///
-  /// Defaults to False.
-  final bool draftMessagesEnabled;
-
-  /// Whether [StreamChannelPage] and [StreamThreadPage] offer scheduling.
-  ///
-  /// When true, they show a banner of scheduled messages above the composer
-  /// and schedule the message on a long press of send, where the current user
-  /// can schedule messages. Defaults to true.
+  /// When true, a [StreamMessageComposer] in a channel where the current user
+  /// can schedule messages schedules the message on a long press of its send
+  /// button, and [StreamChannelPage] and [StreamThreadPage] show a banner of
+  /// scheduled messages above the composer.
+  /// [StreamMessageComposerProps.enableScheduling] overrides it for one composer.
+  /// Defaults to true.
   final bool scheduledMessagesEnabled;
 
   /// The resolver used to convert reaction types into [StreamEmojiContent]
@@ -319,4 +322,28 @@ class StreamChatConfigurationData {
   ///
   /// Defaults to [StreamVoiceTranscriptConfiguration]'s own defaults.
   final StreamVoiceTranscriptConfiguration voiceTranscript;
+
+  /// The settings of the app's message composers.
+  ///
+  /// The ready-made composers and pages use them. A
+  /// [StreamMessageComposerController] the app creates itself doesn't read
+  /// them, so consider passing them as its `config`.
+  ///
+  /// To give the composers in one part of the app other settings, wrap that
+  /// part in a [StreamChatConfiguration] with a copy of these settings:
+  ///
+  /// ```dart
+  /// final data = StreamChatConfiguration.of(context);
+  /// const noDrafts = StreamMessageComposerConfig(draftsEnabled: false);
+  ///
+  /// return StreamChatConfiguration(
+  ///   data: data.copyWith(messageComposer: noDrafts),
+  ///   child: const StreamMessageComposer(),
+  /// );
+  /// ```
+  ///
+  /// Without a [StreamMessageComposerConfig.fileStore], one that copies picked
+  /// files into the app's cache is used; [StreamMessageComposerFileStore.none]
+  /// adds files without copying them.
+  final StreamMessageComposerConfig messageComposer;
 }

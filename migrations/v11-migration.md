@@ -49,6 +49,7 @@ onto Stream's OpenAPI-generated API client.
     - [Message States](#message-states)
     - [Localizations](#localizations)
     - [Material and Cupertino](#material-and-cupertino)
+    - [Message Composer](#message-composer)
 - [Migration Checklist](#migration-checklist)
 - [For AI Agents](#for-ai-agents)
 - [Contributing to this guide](#contributing-to-this-guide)
@@ -110,6 +111,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Message States**](#message-states) | `MessageState.sending` and `.updating` are factories carrying the request's options; a partial update has its own `partialUpdating` state |
 | [**Localizations**](#localizations) | Every string has a US English default; `unreadMessagesSeparatorText` is removed; English formats dates as US English |
 | [**Material and Cupertino**](#material-and-cupertino) | The UI package is built on `material_ui` and `cupertino_ui`; apps import `package:material_ui/material_ui.dart` and use its `MaterialApp` |
+| [**Message Composer**](#message-composer) | `StreamMessageComposerController` takes the channel and does the sending, edits, drafts, typing, slow mode and permissions that `StreamMessageComposer` used to do; its value is a `MessageComposerValue`; `sendMessage()` returns a result; locations are staged with the message and polls sent with `sendPoll()`; `capabilities`, `canSend` and `cooldown` replace the cooldown methods |
 | _(filled in per feature as PRs land)_ | |
 
 ---
@@ -136,8 +138,96 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `StreamChannelListController.muteChannel` / `unmuteChannel` → `Future<void>` (`stream_chat_flutter_core`) | `Future<Result<void>>` | `retyped` | Returns a `Result` instead of throwing, so a `try`/`catch` around either no longer catches a failed call. A subclass overriding one needs the new return type |
 | `StreamChannelListController.deleteChannel` → `Future<void>` (`stream_chat_flutter_core`) | `Future<Result<DeleteChannelResponse>>` | `retyped` | Returns a `Result` instead of throwing, so a `try`/`catch` around it no longer catches a failed call. A subclass overriding it needs the new return type |
 | `errorBuilder: Function(BuildContext, StreamChatError)` (scroll views) | `Function(BuildContext, StreamChatException)` | `retyped` | |
-| `StreamAttachmentValidator.validate()` / `.validateCount()` returning `StreamChatError?` | returning `AttachmentValidationError?` | `retyped` | `stream_chat_flutter`. They always returned rather than threw; the return type now says so |
-| `AttachmentLimitReachedError` / `AttachmentTooLargeError` / `AttachmentBlockedError` extending `StreamChatError` | extending `sealed AttachmentValidationError` | `retyped` | A refused attachment is not a failed call, so it is no longer one of the `StreamException` kinds. `switch` over them is exhaustive |
+| `StreamAttachmentValidator.validate(attachment)` / `.validateCount(total)` returning `StreamChatError?` | `.validate(attachments, alreadyAttached: n)` returning `AttachmentsResult` | `retyped` | Now in `stream_chat_flutter_core`. `validate(a)` → `validate([a]).rejected`; `validateCount` → `alreadyAttached`. Override `validateFile` to add per-file rules |
+| `AttachmentLimitReachedError` / `AttachmentTooLargeError` / `AttachmentBlockedError` extending `StreamChatError` | extending `StreamAttachmentValidationError` | `retyped` | A refused attachment is not a failed call, so it is no longer one of the `StreamException` kinds. More kinds may be added, so a `switch` over one needs a default case |
+| `AttachmentLimitReachedError` | `AttachmentLimitExceededError` | `renamed` | It fires when the count goes over the limit, as its message says |
+| `StreamMessageComposerController()` | `StreamMessageComposerController(channel: channel, parentId: threadId)` | `retyped` | The controller is bound to one channel or thread. A `StreamMessageComposer` without a controller takes `parentId` for a thread |
+| `StreamMessageComposerController.fromText` / `.fromAttachments` | `StreamMessageComposerController(channel:, value: MessageComposerValue(...))` | `removed` | |
+| `StreamRestorableMessageComposerController` | — | `removed` | `StreamMessageComposer` saves the draft when it is removed, and the controller restores it |
+| `StreamMessageComposer.messageComposerController` | `StreamMessageComposer.controller` | `renamed` | |
+| `MessageComposerProps` | `StreamMessageComposerProps` | `renamed` | |
+| `StreamMessageComposer.autoCorrect` / `MessageComposerProps.autoCorrect` | `.autocorrect` | `renamed` | |
+| `StreamMessageComposer.preMessageSending` | — | `removed` | |
+| `StreamMessageComposer.pollConfig` | `StreamMessageComposerConfig.pollConfig` | `moved` | |
+| `StreamMessageComposer.restorationId` | — | `removed` | Unsent text is kept as a draft |
+| `StreamMessageComposer.ogPreviewFilter` (`OgPreviewFilter`) | `StreamMessageComposerConfig.linkPreviews: LinkPreviewConfig(filter: …)` (`LinkPreviewFilter`) | `moved` | The filter takes a `LinkPreviewFilterDetails`: its `url` is `https://`-defaulted when written without a scheme, and `value` is the message. Previews also need the channel's URL enrichment on. `linkPreviews: null` turns them off. A failed link preview is no longer reported to `onError`; it is logged and no preview is shown |
+| `StreamMessageComposer.attachmentLimit` | `StreamMessageComposerConfig.attachmentValidator: StreamAttachmentValidator(maxAttachmentCount: …)` | `moved` | Or `StreamAttachmentValidator.fromAppSettings(client.appSettings, maxAttachmentCount: …)` to keep the app's upload rules. Applies to every controller, not only the composer's own |
+| `StreamMessageComposer.shouldKeepFocusAfterMessage` | `StreamMessageComposer.focusAfterSend` (`FocusAfterSend`) | `retyped` | `true` → `FocusAfterSend.keep`, `false` → `FocusAfterSend.release`; the default, `keepUnlessCommand`, keeps focus unless a command ran |
+| `StreamMessageComposer.onAttachmentPickerResult` | — | `removed` | A custom picker option acts on the composer's controller itself |
+| `StreamMessageComposer.onQuotedMessageCleared` | — | `removed` | Listen to `controller.select((value) => value.quotedMessage)` and react when it becomes `null` |
+| `StreamAttachmentPickerController` | `StreamMessageComposerController` | `removed` | Option builders (`AttachmentPickerOptionViewBuilder`, `OnSystemAttachmentPickerOptionTap`) receive the composer's controller |
+| `CustomAttachmentPickerResult` / `StreamAttachmentPickerController.customResults` | — | `removed` | Call `controller.addAttachments`, `sendPoll` or `shareLocation` from the option instead |
+| `tabbedAttachmentPickerBuilder` / `systemAttachmentPickerBuilder` (`onPollCreated: ValueSetter<Poll>?`, `onCommandSelected`, `commandValidator`, `pollConfig`) | `onAddAttachments`, `onPollCreated: ValueSetter<Poll>` and, on the tabbed one, `onCommandSelected`, all required | `retyped` | What is picked goes to the callbacks; `onPollCreated` gets the confirmed poll to send. The poll config and the command validator are read from `controller` |
+| `showInfoBottomSheet` | — | `removed` | The composer explains a blocked link in a snackbar |
+| `StreamMessageComposerController.value` / `.message` (`Message`) | `.value` (`MessageComposerValue`) | `retyped` | `value.toMessage()` builds the message |
+| `StreamMessageComposerController.textFieldController` | `.textEditingController` | `renamed` | |
+| `StreamMessageComposerController.validator` / `MessageValidator` / `defaultValidator` | `StreamMessageComposerConfig.validator` | `retyped` | Passed through `config:`; returns why a message may not be sent (`SendBlockedReason?`, `null` when it may) instead of a `bool`. An empty message is refused without a validator |
+| `StreamMessageComposerController.canSend` | `StreamMessageComposerController.canSend` | `retyped` | Whether the send for the current mode would go ahead now; `sendBlockedReason` says why not, and `capabilities` says what the channel allows |
+| `StreamMessageComposerController.isSlowModeActive` / `startCooldown` / `cancelCooldown` | `.cooldown` (`ValueListenable<Duration>`) | `removed` | The controller follows the channel's slow mode itself |
+| `StreamMessageComposerController.editMessage` / `cancelEditMessage` / `messageBeingEdited` | `.edit` / `.cancelEdit` / `.value.messageBeingEdited` | `renamed` | |
+| `StreamMessageComposerController.quotedMessage =` / `clearQuotedMessage` / `isReplying` | `.quote(message)` / `.clearQuote()` / `.value.quotedMessage != null` | `renamed` | |
+| `StreamMessageComposerController.activeCommand` / `command =` | `.value.command` / `.setCommand(command)` | `renamed` | `setCommand` returns why a command was refused |
+| `CommandUnavailableReason` | `CommandBlockedReason` | `renamed` | |
+| `StreamMessageComposerController.validateCommand(command)` | `.commandBlockedReason(command)` | `renamed` | |
+| `StreamMessageComposerController.showInChannel` | `.alsoSendToChannel` | `renamed` | |
+| `StreamMessageComposerController.attachments =` / `addAttachment` / `addAttachmentAt` / `removeAttachment` / `removeAttachmentById` / `removeAttachmentAt` / `clearAttachments` | `.addAttachment(attachment)` / `.addAttachments(list)` / `.removeAttachment(id)` / `.removeAttachments(ids)` | `retyped` | Adding now validates, and both return an `AttachmentsResult`: what was `accepted` and what was `rejected`, with why. Removal is by id; removing by index is gone |
+| `StreamMessageComposerController.ogAttachment` / `setOGAttachment` / `clearOGAttachment` | `.value.linkPreview` / `.setLinkPreview` / `.dismissLinkPreview` | `renamed` | The controller loads link previews itself. Dismissing sets `value.skipLinkPreview`, so the message is sent without a preview, the server adds none, and no other link in it is previewed |
+| `StreamMessageComposerController.mentionedUsers` / `addMentionedUser` / `addMentionedRole` / `addMentionedUserGroup` / `mentionedChannel =` / `mentionedHere =` | `.addMention(StreamMention)` / `.value.mentions` | `retyped` | One list for every kind: `addMention(StreamUserMention(user: user))`, `StreamRoleMention(role: role.name)`, `StreamGroupMention(userGroup: group)`, `const StreamHereMention()`, `const StreamChannelMention()` |
+| `StreamMessageComposerController.removeMentionedUser` / `removeMentionedUserById` / `clearMentionedUsers` | `.removeMention(StreamMention)` | `retyped` | Rarely needed: a mention whose `@` text is deleted is dropped on send |
+| `StreamMention` (`stream_chat_flutter`) | `StreamMention` (`stream_chat_flutter_core`) | `moved` | Still exported from `stream_chat_flutter`, so imports are unchanged |
+| `StreamMention.type` | — | `removed` | Switch on the subclass instead |
+| `StreamMentionAutocompleteOptions` / `StreamCommandAutocompleteOptions` | `StreamMentionSuggestionList` / `StreamCommandSuggestionList`, or `StreamAutocompleteOptions` in a `case StreamAutocompleteValue<T>` of your `autocompleteBuilder` | `removed` | A picked mention is added to `controller.value.mentions`, which replaces the `onMention…Tap` callbacks. A role arrives as its name, `StreamRoleMention.role`, not a `Role`. `limit` moves to `StreamMentionTrigger(limit:)`. `style:` stays on the new lists. |
+| `StreamMessageTextField` | `TextField(controller: composer.textEditingController)` | `removed` | The composer's controller owns the text; any field bound to it works |
+| `StreamMessageComposer.onSendMessage` (`StreamMessageComposerCallback`) | `onSendPressed` (`VoidCallback`) | `retyped` | Renamed; read the message from the composer's `controller`. It replaces the whole send, including the composer's checks; `controller.sendBlockedReason` says why a message can't be sent |
+| `StreamMessageComposer.onSendLongPress` (`StreamMessageComposerCallback`) | `onSendLongPress` (`VoidCallback`) | `retyped` | Replaces the built-in scheduling; read the message from the composer's `controller` |
+| `StreamMessageComposerCallback` | — | `removed` | Both send callbacks are `VoidCallback`s |
+| `CommandPlaceholder.command` (`String`) | `CommandPlaceholder.command` (`Command`) | `retyped` | Read `command.name` for the name |
+| `StreamAudioRecorderController.cancelRecord(discardTrack:)` | `cancelRecord()` / `finishRecord()` | `retyped` | `cancelRecord` always discards the track; `finishRecord` keeps it |
+| `ActionsLocation` / `SendButtonLocation` / `DefaultAttachmentTypes` | — | `removed` | Unused since the composer redesign |
+| `StreamUserMentionTile` / `MentionTileBuilder` / `MentionTileOverlayBuilder` | `StreamMentionSuggestionList` / `streamChatComponentBuilders(mentionItem:)` | `removed` | |
+| `CommandButtonBuilder` / `EditMessageInputBuilder` | — | `removed` | Unused since the composer redesign; override composer parts through `StreamComponentFactory` |
+| `AttachmentPickerTypeX.fileType` | — | `removed` | |
+| `UserListX.search` / `String.diacriticsInsensitive` / `String.levenshteinDistance` / `levenshtein` | — | `removed` | Mentions are searched by `StreamMentionTrigger` |
+| `StreamAttachmentPickerResult` / `AttachmentsPicked` / `PollCreated` / `AttachmentPickerError` / `OnAttachmentPickerResult` | — | `removed` | Picker options act on the composer's `StreamMessageComposerController` directly |
+| `AttachmentPickerValue` | `MessageComposerValue` | `retyped` | `AttachmentPickerOption.isEnabled` receives an `AttachmentPickerOptionEnabledDetails` with the message being written and the channel's `capabilities`. `filterEnabledTypes` is an extension on `StreamMessageComposerController` |
+| `StreamMessageValueListenableBuilder` | `ValueListenableBuilder<MessageComposerValue>` | `removed` | |
+| `StreamMessageComposerController.reset` | `.cancelEdit()`, then `.clear()` | `removed` | `clear()` alone empties the composer and keeps an edit going; `cancelEdit()` ends the edit and puts back what was written before it, which `reset()` dropped |
+| `StreamMessageComposerController.cooldownTimeOut` | `.cooldown` (`ValueListenable<Duration>`) | `retyped` | |
+| `StreamMessageComposerController.mentionedRoles` / `mentionedUserGroups` | `.value.mentions` | `removed` | Filter by `StreamRoleMention` / `StreamGroupMention` |
+| `StreamMessageComposer.validator` / `MessageComposerProps.validator` | `StreamMessageComposerConfig.validator` | `moved` | |
+| `StreamMessageComposer.disableAttachments` | `StreamMessageComposer.enableAttachments` | `renamed` | Inverted: `disableAttachments: true` → `enableAttachments: false` |
+| `DefaultStreamMessageComposerState.sendMessage()` (via `GlobalKey`) | `controller.sendMessage()`, or `onSendPressed` in a custom send button | `removed` | A send through the controller returns its result to the caller; the composer's own handling (`onMessageSent`, the error snackbar, closing the picker, focus) runs only for sends from its send button |
+| `StreamMessageComposer.canAlsoSendToChannelFromThread` | `StreamMessageComposer.enableAlsoSendToChannel` | `renamed` | |
+| `MessageComposerComponentProps.currentUserId` / `cooldownTimeOut` / `onQuotedMessageCleared` / `isSlowModeActive` | `props.controller` | `removed` | Read the current user, `cooldown` and `content` from the controller |
+| `StreamAttachmentHandlerBase.saveAttachmentFile` / `deleteAttachmentFile` | `StreamMessageComposerConfig.fileStore` | `removed` | |
+| `StreamAutocomplete` | `StreamAutocomplete(suggestions:, focusNode:, onSelect:, onTapOutside:, autocompleteBuilder:, optionsAlignment:, child:)` | `retyped` | **Same name, new shape.** Shows `suggestions` around `child`; triggers move to `StreamMessageComposerConfig.autocompleteTriggers` and `autocompleteBuilder` draws the options. Pass the field's `focusNode` to hide them while it is unfocused |
+| `StreamAutocomplete.messageComposerController` | `StreamAutocomplete.suggestions`, `.onSelect` and `.onTapOutside` | `retyped` | Pass `controller.suggestions`, `controller.selectSuggestion` and `(_) => controller.dismissSuggestions()` |
+| `StreamAutocomplete.fieldViewBuilder` | `StreamAutocomplete.child` | `retyped` | Pass the field itself, bound to `controller.textEditingController` |
+| `StreamAutocomplete.autocompleteTriggers` | `StreamMessageComposerConfig.autocompleteTriggers` | `moved` | The controller runs the triggers; `StreamAutocomplete` shows what they find |
+| `StreamAutocomplete.of(context).closeSuggestions()` | `controller.dismissSuggestions()` | `removed` | |
+| `StreamAutocomplete.of(context).acceptAutocompleteOption(text)` | `controller.selectSuggestion(option)`, or `controller.acceptSuggestion(text)` inside a trigger's `select` | `removed` | |
+| `StreamAutocomplete.of(context).showSuggestions(query, trigger)` | — | `removed` | The controller runs the triggers as the text changes |
+| `StreamAutocompleteTrigger(trigger:, optionsViewBuilder:, …)` (`stream_chat_flutter`) | A subclass of `StreamAutocompleteTrigger<T>` (`stream_chat_flutter_core`) in `StreamMessageComposerConfig.autocompleteTriggers`, plus a `case StreamAutocompleteValue<T>` in `StreamMessageComposer.autocompleteBuilder`, `StreamAutocomplete.autocompleteBuilder` or `streamChatComponentBuilders(autocompleteView:)` | `retyped` | **Same name, new shape.** The trigger searches and picks with `search` and `select`; the case draws the options |
+| `StreamAutocompleteTrigger.trigger` | `StreamAutocompleteTrigger.character` | `renamed` | |
+| `StreamAutocompleteTrigger.triggerOnlyAtStart` / `.triggerOnlyAfterSpace` | `onlyAtStart` / `onlyAfterSpace` | `renamed` | `onlyAtStart` takes precedence when both are set |
+| `StreamAutocompleteTrigger.minimumRequiredCharacters` | `StreamAutocompleteTrigger.minQueryLength` | `renamed` | |
+| `StreamAutocompleteTrigger.invokingTrigger(message, value)` | `StreamAutocompleteTrigger.match(value)` | `retyped` | Override it for stricter rules |
+| `StreamAutocomplete.debounceDuration` | `StreamAutocompleteTrigger.debounce` | `moved` | Set per trigger |
+| `StreamAutocompleteFieldViewBuilder` | `StreamAutocomplete.child` | `removed` | Pass the field itself |
+| `StreamAutocompleteOptionsViewBuilder` | `StreamComponentBuilder<StreamAutocompleteViewProps>` | `removed` | Switch on `props.suggestions` with a `case StreamAutocompleteValue<T>` per trigger, and fall back to `DefaultStreamAutocompleteView(props: props)` |
+| `CommandValidator` | — | `removed` | Each `StreamCommandOption` carries its `blockedReason` |
+| `StreamAutocompleteQuery` (`stream_chat_flutter`), `.query` / `.selection` (`TextSelection`) | `StreamAutocompleteQuery` (`stream_chat_flutter_core`), `.text` / `.range` (`TextRange`) | `retyped` | Both exclude the trigger character |
+| `StreamMessageComposer.customAutocompleteTriggers` | `StreamMessageComposerConfig.autocompleteTriggers` and `StreamMessageComposer.autocompleteBuilder` | `removed` | |
+| `StreamMessageComposer.enableMentionsOverlay` | `StreamMessageComposerConfig.autocompleteTriggers` without `StreamMentionTrigger` | `removed` | |
+| `StreamMessageComposer.mentionAllAppUsers` | `StreamMentionTrigger(includeAllAppUsers: true)` | `removed` | |
+| `@` opening mention suggestions mid-word | `StreamMentionTrigger(onlyAfterSpace: false)` | `retyped` | `@` now opens them only at the start or after whitespace, so an email address doesn't |
+| `StreamMessageComposer.mentionItemBuilder` / `userMentionsTileBuilder`, `StreamMentionItemBuilder` / `UserMentionTileBuilder` | `StreamMentionSuggestionList(itemBuilder:)` in a `case StreamAutocompleteValue<StreamMention>` of `autocompleteBuilder`, or `streamChatComponentBuilders(mentionItem:)` for every composer | `removed` | `itemBuilder` and `mentionItem` both receive a `StreamMentionItemProps`, so read `props.mention` |
+| `StreamMessageComposer.onMessageSent` `(Message)` | `(context, MessageSentDetails details)` | `retyped` | `details.result` is the `SendSucceeded` of the sent message |
+| `StreamPollCreatorSheet.padding` / `showStreamPollCreatorSheet(padding:)` (`EdgeInsets`) | `EdgeInsetsGeometry` | `retyped` | Takes directional padding |
+| `implements` / `extends` `StreamMessageComposerController` | — | `retyped` | It is `final`, so it can be neither implemented nor extended; test with a real controller |
+| `implements` / `extends` `StreamAutocompleteQuery`, `MessageComposerProps`, `MessageComposerComponentProps` and its subclasses | — | `retyped` | These are `final`, so they can be neither implemented nor extended |
+| `implements StreamMention` / `implements StreamAttachmentValidator`, or `extends` a built-in mention | `extends StreamMention` / `extends StreamAttachmentValidator` | `retyped` | Base classes; the built-in mentions are final |
+| `StreamChatConfigurationData.draftMessagesEnabled` | `messageComposer: StreamMessageComposerConfig(draftsEnabled: …)` | `moved` | |
 | `Token` | `UserToken` (`stream_core`) | `renamed` | `Token.fromRawValue(x)` → `UserToken(x)`; parses `exp`, so expiry is known |
 | `TokenProvider` (typedef `Future<String> Function(String)`) | `TokenProvider` (interface, `stream_core`) | `retyped` | A closure no longer satisfies it. Wrap it: `TokenProvider.dynamic(loader)`, where `typedef UserTokenLoader = Future<UserToken> Function(String userId)` — so the loader returns a `UserToken`, not a `String`, and must be async |
 | — | `UserToken(rawJwt)` | `added` | **Throws on a malformed JWT**, where `Token.fromRawValue` accepted anything. It also rejects a token whose `user_id` claim does not match the id it was loaded for. Both present as "cannot log in" rather than as a compile error |
@@ -391,6 +481,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | — | `OutgoingState.partialUpdating` / `MessageState.partialUpdating(...)` | `added` | The state of a partial update, such as a pin, while it runs. An exhaustive `switch` over `OutgoingState` needs the new case |
 | `OutgoingState.when(sending: () => …, updating: () => …)` | `when(sending: (skipPush, skipEnrichUrl) => …, updating: (skipPush, skipEnrichUrl) => …, partialUpdating: (set, unset, skipEnrichUrl) => …)` | `retyped` | Also `whenOrNull` and `maybeWhen`; `map`, `mapOrNull` and `maybeMap` take a `partialUpdating` callback |
 | `Translations.unreadMessagesSeparatorText()` | `unreadMessagesSeparatorLabel({required int count})` | `removed` | Deprecated since 10.5.0; the separator shows the count |
+| `Translations.linkDisabledError` / `okLabel` / `somethingWentWrongError` | — | `removed` | They titled the composer's error sheets, which are now snackbars |
 | _(more added per feature as PRs land)_ | | | |
 
 ---
@@ -1710,6 +1801,188 @@ MaterialApp(
 
 Wrapping only that package's widgets doesn't cover the sheets and dialogs it opens, which then throw
 `No MaterialLocalizations found`.
+
+---
+
+### Message Composer
+
+**The controller takes the channel, and does the work the composer widget used to do.**
+`StreamMessageComposerController` is bound to one channel, or one thread with `parentId`. It sends, edits,
+saves and restores drafts, sends typing events, follows slow mode and permissions, and loads link previews.
+A custom composer gets all of it by binding to the controller. `StreamMessageComposer` creates one when
+none is passed, for the channel in scope or, with `parentId`, its thread. A channel that doesn't exist yet,
+such as a new chat, is created by the first send.
+
+```dart
+// v10
+StreamMessageComposer();
+StreamMessageComposer(
+  messageComposerController: StreamMessageComposerController(message: Message(parentId: parent.id)),
+);
+
+// v11
+StreamMessageComposer();
+StreamMessageComposer(parentId: parent.id);
+```
+
+A controller is needed only where the app uses it too, such as to quote a message from the list. Create it
+with the channel and the app's composer settings:
+
+```dart
+// v11
+final controller = StreamMessageComposerController(
+  channel: channel,
+  config: StreamChatConfiguration.of(context).messageComposer,
+);
+StreamMessageComposer(controller: controller);
+```
+
+**Its value is the whole message being written, a `MessageComposerValue`,** not a `Message`. It holds the
+text, attachments, mentions, quote, command and edit mode; `value.toMessage()` builds the message. Listen
+to `content` instead of the controller to skip rebuilds on every keystroke.
+
+**Sending returns what happened.** `sendMessage()` returns a result and empties the composer at once, as v10
+did; a send that fails does not put the content back. A message that reached the channel and then failed stays
+there, marked failed, and the client may send it again, as for any failed send:
+
+```dart
+// v11
+switch (await controller.sendMessage()) {
+  case SendSucceeded():
+    break;
+  case SendBlocked(:final reason):
+    showBlocked(reason);
+  case SendFailed(:final error):
+    showError(error);
+  default:
+    // More outcomes may be added.
+    break;
+}
+```
+
+**Each kind of send has its own method.** Call the one for what the composer is doing; another is refused
+with `SendBlockedReason.unavailable` and leaves the composer as it is:
+
+| Composer mode | v11 method |
+|---|---|
+| `ComposingMode`, a new message | `sendMessage()`, `scheduleMessage(scheduledAt: …)`, `sendPoll(poll)` |
+| `EditingMode`, after `edit` | `updateMessage()` |
+| `ScheduledEditingMode`, after `editScheduled` | `updateScheduledMessage()` saves the edit at its time; `rescheduleMessage(scheduledAt:)` saves it at a new one |
+
+```dart
+// v11
+final result = switch (controller.value.mode) {
+  EditingMode() => controller.updateMessage(),
+  ScheduledEditingMode() => controller.updateScheduledMessage(),
+  _ => controller.sendMessage(),
+};
+```
+
+**`canSend` says whether a send would go ahead now; `capabilities` says what the channel allows.**
+`capabilities` is what the current user can do in the channel: write at all (`isFrozen`, `isBanned`,
+`canSendMessage`, summed up by `canWrite`), upload files, send links, polls or locations. It changes only with the
+channel. `canSend` and `sendBlockedReason` combine it with slow mode (`cooldown`, `isSlowModeActive`; an edit of a
+sent message is not held back) and the message being written.
+
+```dart
+// v10
+IconButton(onPressed: controller.canSend ? send : null, icon: const Icon(Icons.send));
+
+// v11
+ListenableBuilder(
+  listenable: Listenable.merge([controller, controller.cooldown]),
+  builder: (context, _) => IconButton(
+    onPressed: controller.canSend ? send : null,
+    icon: const Icon(Icons.send),
+  ),
+);
+```
+
+**A poll is created and sent on its own with `sendPoll()`; a location is shared with the message.**
+`shareLocation()` adds it to the message being written, next to its text, quote and attachments. A poll can't go
+to a thread.
+
+**The validator says why a message can't be sent.** It returns a `SendBlockedReason`, or `null` when the
+message may be sent, instead of a `bool`. An app names its own reasons, which reach `sendBlockedReason`
+and `SendBlocked`, so the UI can explain them:
+
+```dart
+// v10
+StreamMessageComposerController(validator: (message) => (message.text?.length ?? 0) <= 500);
+
+// v11
+StreamMessageComposerConfig(
+  validator: (details) => details.value.text.length > 500 ? const SendBlockedReason('tooLong') : null,
+);
+```
+
+**Settings move to `StreamMessageComposerConfig`,** passed to the controller as `config:`; a composer without a
+controller, and the SDK's pages, use the app's `StreamChatConfigurationData.messageComposer`, and `pollConfig` moves
+there too. To give one part of the app other settings, wrap it in a `StreamChatConfiguration` whose data is
+`StreamChatConfiguration.of(context).copyWith(messageComposer: …)`.
+
+A controller the app creates itself starts from the default `StreamMessageComposerConfig`, not from
+`messageComposer`. To follow the app's settings, pass them in:
+
+```dart
+StreamMessageComposerController(
+  channel: channel,
+  config: StreamChatConfiguration.of(context).messageComposer,
+);
+```
+
+**Custom attachment picker options act on the composer's controller.** An option's builder receives the
+`StreamMessageComposerController` instead of a `StreamAttachmentPickerController`, so it adds attachments, a poll or
+a location directly; `Navigator.maybePop(context)` closes the picker. Returning a
+`CustomAttachmentPickerResult` to `onAttachmentPickerResult` is gone.
+
+```dart
+// v10
+StreamMessageComposer(
+  onAttachmentPickerResult: (result) {
+    if (result is LocationPicked) sendLocation(result.location);
+    return true;
+  },
+);
+
+// v11
+TabbedAttachmentPickerOption(
+  key: 'location-picker',
+  icon: Icons.location_on,
+  supportedTypes: [const LocationPickerType()],
+  optionViewBuilder: (context, controller) => LocationPicker(
+    onLocationPicked: (location) {
+      Navigator.maybePop(context);
+      controller.shareLocation(location);
+    },
+  ),
+);
+```
+
+**`onQuotedMessageCleared` is removed.** Select the quote from the controller, which notifies only when the
+quote changes, and react when it becomes `null`:
+
+```dart
+final quote = controller.select((value) => value.quotedMessage);
+quote.addListener(() {
+  if (quote.value == null) onQuoteCleared();
+});
+```
+
+**Own the controller where the page's state lives, and never reuse it across channels.** The composer
+saves the draft when it is removed, and the next controller for that channel restores it. A controller doesn't
+save on `dispose()`; to save at another time, such as when the app goes to the background, call `updateDraft()`.
+In a two-pane layout, key the composer's subtree by channel so switching disposes one controller and builds the
+next:
+
+```dart
+// v11
+StreamChannel(key: ValueKey(selected.cid), channel: selected, child: ChannelPage(channel: selected));
+```
+
+> **Why:** a custom composer previously had to re-implement sending, drafts, typing, slow mode and
+> permissions that lived inside `StreamMessageComposer`. Moving them into the controller gives every
+> composer, built-in or custom, the same behaviour, and makes it testable without widgets.
 
 ---
 

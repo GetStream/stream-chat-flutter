@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
+import '../../composer_controller.dart';
+
 void main() {
   // The tabs that show a prompt and a button until their picker opens.
   const tabs = ['image-picker', 'video-picker', 'file-picker', 'poll-creator'];
@@ -36,8 +38,7 @@ Future<List<FlutterErrorDetails>> _pumpPickerTab(
     ..physicalSize = Size(900, screenHeight);
   addTearDown(tester.view.reset);
 
-  final controller = StreamAttachmentPickerController();
-  addTearDown(controller.dispose);
+  final controller = mockComposerController();
 
   final errors = <FlutterErrorDetails>[];
   final onError = FlutterError.onError;
@@ -52,7 +53,13 @@ Future<List<FlutterErrorDetails>> _pumpPickerTab(
               alignment: Alignment.bottomCenter,
               child: Builder(
                 builder: (context) {
-                  final picker = tabbedAttachmentPickerBuilder(context: context, controller: controller);
+                  final picker = tabbedAttachmentPickerBuilder(
+                    context: context,
+                    controller: controller,
+                    onAddAttachments: (_) async => true,
+                    onPollCreated: (_) {},
+                    onCommandSelected: (_) {},
+                  );
                   final options = (picker as StreamTabbedAttachmentPicker).options;
                   return StreamTabbedAttachmentPicker(
                     controller: controller,

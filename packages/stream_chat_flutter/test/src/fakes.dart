@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:record/record.dart';
+import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 const String kTemporaryPath = 'temporaryPath';
 const String kApplicationSupportPath = 'applicationSupportPath';
@@ -147,4 +148,23 @@ class FakeConnectivityPlatform extends Fake with MockPlatformInterfaceMixin impl
   Stream<List<ConnectivityResult>> get onConnectivityChanged {
     return Stream.value([ConnectivityResult.wifi]);
   }
+}
+
+/// A [StreamMessageComposerFileStore] that copies nothing, and records what
+/// it was asked to stage and release.
+final class FakeFileStore extends StreamMessageComposerFileStore {
+  /// The ids of the attachments staged, in order.
+  final staged = <String>[];
+
+  /// The ids of the attachments deleted, in order.
+  final deleted = <String>[];
+
+  @override
+  Future<AttachmentFile> copy(String attachmentId, AttachmentFile file) async {
+    staged.add(attachmentId);
+    return file;
+  }
+
+  @override
+  Future<void> delete(String attachmentId) async => deleted.add(attachmentId);
 }

@@ -1,19 +1,39 @@
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 
-import 'stream_attachment_picker_controller.dart';
-
-/// Function signature for building the attachment picker option view.
+/// Signature for building the view of a [TabbedAttachmentPickerOption].
+///
+/// The view is given the composer's `controller` to read and change the
+/// message being written.
 typedef AttachmentPickerOptionViewBuilder = Widget Function(
   BuildContext context,
-  StreamAttachmentPickerController controller,
+  StreamMessageComposerController controller,
 );
 
-/// Function signature for system attachment picker option callback.
+/// Signature for the tap handler of a [SystemAttachmentPickerOption].
+///
+/// The handler is given the composer's `controller` to read and change the
+/// message being written.
 typedef OnSystemAttachmentPickerOptionTap = Future<void> Function(
   BuildContext context,
-  StreamAttachmentPickerController controller,
+  StreamMessageComposerController controller,
 );
+
+/// The message and permissions an [AttachmentPickerOption] is enabled for.
+final class AttachmentPickerOptionEnabledDetails {
+  /// Creates the details an [AttachmentPickerOption.isEnabled] check reads.
+  const AttachmentPickerOptionEnabledDetails({
+    required this.value,
+    required this.capabilities,
+  });
+
+  /// The message being written.
+  final MessageComposerValue value;
+
+  /// The current user's permissions in the channel.
+  final MessageComposerCapabilities capabilities;
+}
 
 /// Base class for attachment picker options.
 abstract class AttachmentPickerOption {
@@ -38,11 +58,12 @@ abstract class AttachmentPickerOption {
   /// The supported types of the option.
   final Iterable<AttachmentPickerType> supportedTypes;
 
-  /// Determines if this option is enabled based on the current value.
+  /// Whether this option is enabled for the message being written.
   ///
-  /// If not provided, defaults to always returning true.
-  final bool Function(AttachmentPickerValue value) isEnabled;
-  static bool _defaultIsEnabled(AttachmentPickerValue value) => true;
+  /// It is given the message and the current user's permissions in the
+  /// channel. By default, every option is enabled.
+  final bool Function(AttachmentPickerOptionEnabledDetails details) isEnabled;
+  static bool _defaultIsEnabled(AttachmentPickerOptionEnabledDetails details) => true;
 
   @override
   bool operator ==(Object other) {
@@ -68,12 +89,36 @@ abstract class AttachmentPickerOption {
   }
 }
 
-/// Attachment picker option that shows custom UI inside the attachment picker's
-/// tabbed interface. Use this when you want to display your own custom
-/// interface for selecting attachments.
+/// An attachment picker option that shows its own view in a picker tab.
 ///
-/// This option is used when the attachment picker displays a tabbed interface
-/// (typically on mobile when useSystemAttachmentPicker is false).
+/// The tabbed picker is used on Android and iOS unless
+/// `useSystemAttachmentPicker` is true.
+///
+/// The view works on the composer's controller: it adds attachments with
+/// [StreamMessageComposerController.addAttachments], or stages something of
+/// its own, such as a location with
+/// [StreamMessageComposerController.shareLocation]. To close the picker
+/// afterwards, consider `Navigator.maybePop(context)`; the composer closes
+/// the picker rather than leaving the page.
+///
+/// ```dart
+/// TabbedAttachmentPickerOption(
+///   key: 'location-picker',
+///   icon: Icons.location_on,
+///   supportedTypes: [const LocationPickerType()],
+///   optionViewBuilder: (context, controller) => LocationPicker(
+///     onLocationPicked: (location) {
+///       Navigator.maybePop(context);
+///       controller.shareLocation(location);
+///     },
+///   ),
+/// )
+/// ```
+///
+/// See also:
+///
+///  * [SystemAttachmentPickerOption], which opens one of the platform's own
+///    pickers instead.
 class TabbedAttachmentPickerOption extends AttachmentPickerOption {
   /// Creates a new instance of [TabbedAttachmentPickerOption].
   const TabbedAttachmentPickerOption({
@@ -111,15 +156,19 @@ class SystemAttachmentPickerOption extends AttachmentPickerOption {
   final OnSystemAttachmentPickerOptionTap onTap;
 }
 
-/// Helpful extensions for [StreamAttachmentPickerController].
-extension AttachmentPickerOptionTypeX on AttachmentPickerValue {
-  /// Returns the list of enabled picker types.
+/// The attachment picker types enabled for a composer's message.
+extension AttachmentPickerOptionTypeX on StreamMessageComposerController {
+  /// The picker types that the enabled `options` support.
   Set<AttachmentPickerType> filterEnabledTypes({
     required Iterable<AttachmentPickerOption> options,
   }) {
+    final details = AttachmentPickerOptionEnabledDetails(
+      value: value,
+      capabilities: capabilities.value,
+    );
     final enabledTypes = <AttachmentPickerType>{};
     for (final option in options) {
-      if (option.isEnabled.call(this)) {
+      if (option.isEnabled(details)) {
         enabledTypes.addAll(option.supportedTypes);
       }
     }

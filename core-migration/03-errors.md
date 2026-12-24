@@ -319,7 +319,7 @@ The attachment errors are the one that needed a decision rather than a mechanica
 `StreamAttachmentValidator`'s dartdoc had already noticed the smell — "Both return `null` on
 success and a typed subtype on failure — neither ever throws." They are *returned values* that
 `StreamMessageComposer` pattern-matches to choose localized copy, and they carry data
-(`maxCount`, `maxSize`, `fileExtension`). So they are now a sealed `AttachmentValidationError`
+(`maxCount`, `maxSize`, `fileExtension`). So they are now a sealed `StreamAttachmentValidationError`
 family in `stream_chat_flutter`, deliberately **not** extending one of core's kinds: nothing
 failed, an attachment was refused, and typing a refusal as a transport or client exception invites
 callers to treat it as one.

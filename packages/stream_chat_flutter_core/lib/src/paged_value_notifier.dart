@@ -16,7 +16,7 @@ part 'paged_value_notifier.freezed.dart';
 ///
 /// ```dart
 /// class MyController extends ValueNotifier<MyState>
-///     with DisposeAwareValueNotifier<MyState> { … }
+///     with DisposeAwareValueNotifier { … }
 /// ```
 ///
 /// After the notifier is disposed, any subsequent [value] write is silently
@@ -42,6 +42,36 @@ mixin DisposeAwareValueNotifier<T> on ValueNotifier<T> {
   }
 }
 
+/// A mixin for [ChangeNotifier]s whose async methods may notify after the
+/// notifier has already been disposed.
+///
+/// Without this guard, the inherited [ChangeNotifier.notifyListeners] throws
+/// an assertion error in debug mode when called on a disposed instance.
+///
+/// After the notifier is disposed, [notifyListeners] does nothing. Use the
+/// [disposed] getter to also skip other side effects that follow an async
+/// operation. For a [ValueNotifier], use [DisposeAwareValueNotifier] instead,
+/// which also keeps [ValueNotifier.value] as it was when disposed.
+@internal
+mixin DisposeAwareChangeNotifier on ChangeNotifier {
+  bool _disposed = false;
+
+  /// Whether [dispose] has been called on this notifier.
+  bool get disposed => _disposed;
+
+  @override
+  void notifyListeners() {
+    if (_disposed) return;
+    super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
+
 /// Default initial page size multiplier.
 const defaultInitialPagedLimitMultiplier = 3;
 
@@ -57,7 +87,7 @@ typedef PagedValueListenableBuilder<Key, Value> = ValueListenableBuilder<PagedVa
 /// [PagedValueNotifier] is a [ValueNotifier] that emits a [PagedValue]
 /// whenever the data is loaded or an error occurs.
 abstract class PagedValueNotifier<Key, Value> extends ValueNotifier<PagedValue<Key, Value>>
-    with DisposeAwareValueNotifier<PagedValue<Key, Value>> {
+    with DisposeAwareValueNotifier {
   /// Creates a [PagedValueNotifier]
   PagedValueNotifier(this._initialValue) : super(_initialValue);
 

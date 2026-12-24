@@ -1,14 +1,16 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:clock/clock.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
+import 'package:synchronized/synchronized.dart';
 
 import '../../audio/audio_sampling.dart' as sampling;
 import '../../utils/extensions.dart';
+import '../../utils/temporary_file.dart';
 import 'audio_recorder_state.dart';
 
 /// {@template streamAudioRecorderController}
@@ -19,8 +21,7 @@ import 'audio_recorder_state.dart';
 /// to the recorder state changes and updates the [AudioRecorderState]
 /// accordingly.
 /// {@endtemplate}
-class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
-    with DisposeAwareValueNotifier<AudioRecorderState> {
+class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState> with DisposeAwareValueNotifier {
   /// {@macro streamAudioRecorderController}
   factory StreamAudioRecorderController({
     RecordConfig? config,
@@ -55,114 +56,118 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
 
   final AudioRecorder _recorder;
 
+  // Operations run one after another, so a second tap while the recorder is
+  // still starting or stopping cannot interleave with the first.
+  final _lock = Lock();
+
   /// Starts a new recording session.
-  Future<void> startRecord() async {
-    // Only start the recorder if it is currently idle.
-    if (value case RecordStateIdle()) {
-      // Return if the recorder does not have permission to record audio.
+  ///
+  /// Does nothing unless the recorder is idle.
+  ///
+  /// If the app isn't allowed to record audio yet, the permission is requested
+  /// instead, and the user starts the recording again once it is granted.
+  Future<void> startRecord() {
+    return _lock.synchronized(() async {
+      if (value is! RecordStateIdle) return;
+
       final hasPermission = await _recorder.hasPermission(request: false);
       if (!hasPermission) {
-        /// Request permission to record audio.
-        /// User has to start the recording session again to record audio.
         await _recorder.hasPermission(request: true);
         return;
       }
 
-      // Start the recording session.
       final tempPath = await _getOutputFilePath(config.encoder);
+      if (disposed) return;
       await _recorder.start(config, path: tempPath);
+      if (disposed) return _recorder.cancel();
+
+      _wasLastCancelled = false;
       _startDurationTimer();
       _listenToAmplitude();
-
-      // Reset the per-session flag so a new recording starts in a known state
-      // regardless of how the previous session ended.
-      _wasLastCancelled = false;
-
-      // Update the state to recording hold.
       value = const RecordStateRecordingHold();
-    }
+    });
   }
 
-  /// Stops the current recording session and returns the recorded audio track.
+  /// Stops the current recording session, and keeps the recorded track.
   ///
-  /// Optionally, provide a [name] for the recorded audio attachment.
+  /// The track is kept in [RecordStateStopped], so it can be played back before
+  /// it is sent.
   ///
-  /// Note: [name] only works on web platform.
-  Future<void> stopRecord({String? name}) async {
-    // Only stop the recorder if it is currently recording.
-    if (value case final RecordStateRecording state) {
-      final path = await _recorder.stop();
-
-      // Stop the duration timer.
-      _durationTimer?.cancel();
-      _durationTimer = null;
-      _stopListeningToAmplitude();
-
-      if (path == null) throw Exception('Failed to stop the recorder');
-      final fileName = name ?? 'audio.${config.encoder.extension}';
-      final attachment = await state.toAttachment(path: path, name: fileName);
-
-      // Update the state to stopped.
-      value = RecordStateStopped(audioRecording: attachment);
-    }
+  /// Does nothing unless the recorder is recording.
+  ///
+  /// The `name` of the recorded attachment is only used on the web.
+  ///
+  /// Throws a [StateError] if the recorder produces no file.
+  Future<void> stopRecord({String? name}) {
+    return _lock.synchronized(() async {
+      final attachment = await _stopAndTakeRecording(name: name);
+      if (attachment != null) value = RecordStateStopped(audioRecording: attachment);
+    });
   }
 
-  /// Similar to [stopRecord] but does not update any state. Returns the
-  /// recorded audio track as an attachment.
+  /// Ends the current recording session, and returns the recorded track.
   ///
-  /// Optionally, you can provide a [name] for the attachment.
+  /// Stops the recorder if it is still recording, then goes back to
+  /// [RecordStateIdle] while keeping the track's file.
   ///
-  /// Note: [name] only works on web platform.
-  Future<Attachment?> finishRecord({String? name}) async {
-    // Return the audio recording directly if it is already stopped.
-    if (value case RecordStateStopped(audioRecording: final recording)) {
-      return recording;
-    }
+  /// Returns `null` when there is nothing recorded.
+  ///
+  /// The `name` of the recorded attachment is only used on the web.
+  ///
+  /// Throws a [StateError] if the recorder produces no file.
+  Future<Attachment?> finishRecord({String? name}) {
+    return _lock.synchronized(() async {
+      final attachment = switch (value) {
+        RecordStateStopped(:final audioRecording) => audioRecording,
+        _ => await _stopAndTakeRecording(name: name),
+      };
+      if (attachment == null) return null;
 
-    // Finish the recorder if it is currently recording.
-    if (value case final RecordStateRecording state) {
-      final path = await _recorder.stop();
-
-      // Stop the duration timer.
-      _durationTimer?.cancel();
-      _durationTimer = null;
-      _stopListeningToAmplitude();
-
-      if (path == null) throw Exception('Failed to stop the recorder');
-      final fileName = name ?? 'audio.${config.encoder.extension}';
-      final attachment = await state.toAttachment(path: path, name: fileName);
-
+      _wasLastCancelled = false;
+      value = const RecordStateIdle();
       return attachment;
-    }
+    });
+  }
 
+  // Stops the recorder if it is recording, and returns the recording.
+  Future<Attachment?> _stopAndTakeRecording({String? name}) async {
+    if (value case final RecordStateRecording state) {
+      _stopCapturing();
+      final path = await _recorder.stop();
+      if (path == null) {
+        throw StateError(
+          'Cannot finish the recording: the recorder returned no file.',
+        );
+      }
+
+      final fileName = name ?? 'audio.${config.encoder.extension}';
+      return state.toAttachment(path: path, name: fileName);
+    }
     return null;
   }
 
-  /// Whether the most recent transition to [RecordStateIdle] was a user
-  /// cancellation (the recorded track was discarded) rather than a send /
-  /// finalize that kept the track.
+  /// Whether the most recent return to [RecordStateIdle] was a cancellation.
   ///
-  /// Set by [cancelRecord] from its `discardTrack` argument. Read this from a
-  /// state-transition observer when both cancel and send paths land at
-  /// [RecordStateIdle] and need to be distinguished.
+  /// A cancellation discards the recorded track, while [finishRecord] keeps it.
+  /// Consider reading it from a state-transition observer, where both land at
+  /// [RecordStateIdle].
   bool get wasLastCancelled => _wasLastCancelled;
   bool _wasLastCancelled = false;
 
   /// Cancels the current recording session and discards the recorded track.
   ///
-  /// Pass [discardTrack] as `false` to keep the recorded track, This is useful
-  /// when you want to cancel the recording session without losing the recorded
-  /// track.
-  Future<void> cancelRecord({bool discardTrack = true}) async {
-    // Only cancel the recorder if it is currently recording or stopped.
-    if (value case RecordStateRecording() || RecordStateStopped()) {
-      if (discardTrack) await _recorder.cancel();
-      _wasLastCancelled = discardTrack;
-      _stopListeningToAmplitude();
+  /// Does nothing unless the recorder is recording or stopped.
+  ///
+  /// Consider [finishRecord] to end the session and keep the track instead.
+  Future<void> cancelRecord() {
+    return _lock.synchronized(() async {
+      if (value is! RecordStateRecording && value is! RecordStateStopped) return;
 
-      // Update the state to idle.
+      _stopCapturing();
+      await _recorder.cancel();
+      _wasLastCancelled = true;
       value = const RecordStateIdle();
-    }
+    });
   }
 
   /// Updates the current recording session in the locked state, no longer
@@ -234,9 +239,8 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     if (CurrentPlatform.isWeb) return '';
 
     // Generate a temporary path for the audio recording.
-    final tempDir = await getTemporaryDirectory();
-    final currentTimestamp = DateTime.now().millisecondsSinceEpoch;
-    return '${tempDir.path}/audio_$currentTimestamp.${encoder.extension}';
+    final currentTimestamp = clock.now().millisecondsSinceEpoch;
+    return temporaryFilePath('audio_$currentTimestamp.${encoder.extension}');
   }
 
   // Only listened to while recording: the recorder polls the platform for
@@ -251,6 +255,12 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   void _stopListeningToAmplitude() {
     _recorderAmplitudeSubscription?.cancel();
     _recorderAmplitudeSubscription = null;
+  }
+
+  void _stopCapturing() {
+    _durationTimer?.cancel();
+    _durationTimer = null;
+    _stopListeningToAmplitude();
   }
 
   void _onRecorderAmplitudeChanged(Amplitude amplitude) {
@@ -274,12 +284,11 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
 
   @override
   void dispose() {
-    _durationTimer?.cancel();
-    _durationTimer = null;
+    _stopCapturing();
     _infoTimer?.cancel();
     _infoTimer = null;
-    _stopListeningToAmplitude();
-    _recorder.dispose();
+    // Waits for an operation in progress, which may still use the recorder.
+    unawaited(_lock.synchronized(_recorder.dispose));
     super.dispose();
   }
 }

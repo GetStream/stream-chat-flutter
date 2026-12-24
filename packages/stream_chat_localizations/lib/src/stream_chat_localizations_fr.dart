@@ -204,12 +204,6 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   String get videoFromCameraLabel => 'Vidéo depuis la camera';
 
   @override
-  String get okLabel => 'OK';
-
-  @override
-  String get somethingWentWrongError => 'Quelque chose a mal tourné';
-
-  @override
   String get connectionErrorTitle => 'Pas de connexion Internet';
 
   @override
@@ -459,6 +453,13 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
   }
 
   @override
+  String get attachmentUploadNotAllowedError => "L'envoi de fichiers n'est pas autorisé dans cette conversation.";
+
+  @override
+  String get attachmentNotAllowedWithCommandError =>
+      'Les pièces jointes ne peuvent pas être envoyées avec une commande.';
+
+  @override
   String get viewLibrary => 'Voir la bibliothèque';
 
   @override
@@ -523,9 +524,6 @@ class StreamChatLocalizationsFr extends GlobalStreamChatLocalizations {
 
   @override
   String get linkDisabledDetails => "L'envoi de liens n'est pas autorisé dans cette conversation.";
-
-  @override
-  String get linkDisabledError => 'Les liens sont désactivés';
 
   @override
   String unreadMessagesSeparatorLabel({required int count}) {
