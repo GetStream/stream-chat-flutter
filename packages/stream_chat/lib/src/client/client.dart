@@ -48,6 +48,8 @@ import '../core/models/push_preference.dart';
 import '../core/models/reaction.dart';
 import '../core/models/role.dart';
 import '../core/models/scheduled_message.dart';
+import '../core/models/search_all.dart';
+import '../core/models/search_all_query.dart';
 import '../core/models/thread.dart';
 import '../core/models/user.dart';
 import '../core/util/event_controller.dart';
@@ -1119,6 +1121,34 @@ class StreamChatClient {
     pagination: paginationParams,
     messageFilters: messageFilters,
   );
+
+  /// Searches messages, users and channels for the text of [query] at once.
+  ///
+  /// The response holds a [SearchAllSection] for each kind of result searched.
+  /// A section that fails carries a [SearchAllSectionError] while the others
+  /// still hold their results.
+  ///
+  /// Throws a [StreamChatNetworkError] if the request fails, including when
+  /// the text is blank or longer than 80 characters once trimmed, or when
+  /// every cursor in [SearchAllQuery.next] is rejected. If [cancelToken] is
+  /// canceled, for example because a newer search replaces this one, the
+  /// error's type is [StreamChatNetworkErrorType.cancel].
+  Future<SearchAllResponse> searchAll(
+    SearchAllQuery query, {
+    CancelToken? cancelToken,
+  }) {
+    assert(
+      query.entities?.isNotEmpty ?? true,
+      'SearchAllQuery.entities must not be empty.',
+    );
+    final limit = query.limit;
+    assert(
+      limit == null || (limit >= 1 && limit <= 30),
+      'SearchAllQuery.limit must be between 1 and 30, got $limit.',
+    );
+
+    return _chatApi.general.searchAll(query, cancelToken: cancelToken);
+  }
 
   /// Send a [file] to the [channelId] of type [channelType]
   Future<SendFileResponse> sendFile(
