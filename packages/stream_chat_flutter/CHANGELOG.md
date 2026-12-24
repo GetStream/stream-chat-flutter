@@ -4,10 +4,13 @@
 
 - Added a snackbar when Edit or Delete is tapped on an own message after the channel's edit or delete window, instead of starting it.
 - Added finger tracking to the slide to cancel hint and the lock control while a voice recording is held.
+- Added `enableVoiceRecordingPause` to `StreamMessageComposer`, to let users pause, review and resume a locked voice recording on Android and iOS, saved as `.aac`.
+- Added pausing and resuming a recording to `StreamAudioRecorderController`, turned on with `enablePause`, and the `RecordStatePaused` state.
 
 🐞 Fixed
 
 - Fixed slide to cancel a voice recording in right-to-left layouts, which needed a left drag instead of a right one.
+- Fixed `.aac` voice recordings showing a wrong length while playing on iOS.
 
 ## 10.9.0
 

@@ -34,7 +34,9 @@ String? audioRecorderAnnouncement(
   return switch ((previous, current)) {
     (RecordStateIdle(), RecordStateRecordingHold()) => a11y.recordingStartedAnnouncement,
     (RecordStateRecordingHold(), RecordStateRecordingLocked()) => a11y.recordingLockedAnnouncement,
-    (RecordStateRecording(), RecordStateStopped()) => a11y.recordingStoppedAnnouncement,
+    (RecordStateRecording(), RecordStatePaused()) => a11y.recordingPausedAnnouncement,
+    (RecordStatePaused(), RecordStateRecording()) => a11y.recordingResumedAnnouncement,
+    (RecordStateRecording() || RecordStatePaused(), RecordStateStopped()) => a11y.recordingStoppedAnnouncement,
     (RecordStateRecording(), RecordStateIdle()) when wasLastCancelled => a11y.recordingCancelledAnnouncement,
     (RecordStateRecording(), RecordStateIdle()) => a11y.recordingCompletedAnnouncement,
     (RecordStateStopped(), RecordStateIdle()) when wasLastCancelled => a11y.recordingCancelledAnnouncement,

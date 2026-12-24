@@ -91,6 +91,36 @@ void main() {
         verify(() => mockPlayer.play()).called(1);
       });
 
+      Future<ProgressiveAudioSource> loadedSource(Uri uri) async {
+        when(_setAudioSource).thenAnswer((_) async => null);
+        when(() => mockPlayer.play()).thenAnswer((_) async {});
+        when(() => mockPlayer.stop()).thenAnswer((_) async {});
+        await controller.updatePlaylist([PlaylistTrack(uri: uri)]);
+
+        await controller.skipToItem(0);
+
+        final source = verify(
+          () => mockPlayer.setAudioSource(
+            captureAny(),
+            initialPosition: any(named: 'initialPosition'),
+          ),
+        ).captured.single;
+        return source as ProgressiveAudioSource;
+      }
+
+      test('skipToItem asks iOS for the exact duration of an aac file', () async {
+        final source = await loadedSource(Uri.parse('https://example.com/test.aac?token=1'));
+
+        final options = source.options?.darwinAssetOptions;
+        expect(options?.preferPreciseDurationAndTiming, isTrue);
+      });
+
+      test('skipToItem does not ask for the exact duration of an m4a file', () async {
+        final source = await loadedSource(Uri.parse('https://example.com/test.m4a'));
+
+        expect(source.options, isNull);
+      });
+
       test('skipToItem keeps a playlist update that arrives while the track loads', () async {
         final loading = Completer<Duration?>();
         when(_setAudioSource).thenAnswer((_) => loading.future);

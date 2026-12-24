@@ -1120,6 +1120,12 @@ class _AccessibilityTranslationsJa extends AccessibilityTranslations {
   String get stopRecordingTooltip => '録音を停止';
 
   @override
+  String get pauseRecordingTooltip => '録音を一時停止';
+
+  @override
+  String get resumeRecordingTooltip => '録音を再開';
+
+  @override
   String get sendRecordingTooltip => '録音を送信';
 
   @override
@@ -1319,6 +1325,12 @@ class _AccessibilityTranslationsJa extends AccessibilityTranslations {
 
   @override
   String get recordingStoppedAnnouncement => '録音を停止しました';
+
+  @override
+  String get recordingPausedAnnouncement => '録音を一時停止しました';
+
+  @override
+  String get recordingResumedAnnouncement => '録音を再開しました';
 
   @override
   String get recordingCancelledAnnouncement => '録音をキャンセルしました';

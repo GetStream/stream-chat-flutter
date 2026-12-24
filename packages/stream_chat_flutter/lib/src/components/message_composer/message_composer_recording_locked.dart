@@ -100,7 +100,20 @@ class MessageComposerRecordingLocked extends StatelessWidget {
               tooltip: a11y.cancelRecordingTooltip,
               onPressed: audioRecorderController.cancelRecord,
             ),
-            if (audioRecorderController.value is RecordStateRecording)
+            if (audioRecorderController.canPause)
+              StreamButton.icon(
+                key: const ValueKey('pause-record-button'),
+                style: StreamButtonStyle.destructive,
+                type: StreamButtonType.outline,
+                size: StreamButtonSize.small,
+                icon: Icon(icons.pauseFill),
+                tooltip: a11y.pauseRecordingTooltip,
+                onPressed: () async {
+                  await feedback.onRecordPause(context);
+                  await audioRecorderController.pauseRecord();
+                },
+              )
+            else
               StreamButton.icon(
                 key: const ValueKey('stop-record-button'),
                 style: StreamButtonStyle.destructive,
@@ -322,15 +335,19 @@ class _MessageComposerRecordingStoppedState extends State<MessageComposerRecordi
                   tooltip: a11y.cancelRecordingTooltip,
                   onPressed: widget.audioRecorderController.cancelRecord,
                 ),
-                if (widget.audioRecorderController.value is RecordStateRecording)
+                if (widget.recordingState is RecordStatePaused)
                   StreamButton.icon(
-                    key: const ValueKey('stop-record-button'),
+                    key: const ValueKey('resume-record-button'),
                     style: StreamButtonStyle.destructive,
                     type: StreamButtonType.outline,
                     size: StreamButtonSize.small,
-                    icon: Icon(icons.stopFill),
-                    tooltip: a11y.stopRecordingTooltip,
-                    onPressed: widget.audioRecorderController.stopRecord,
+                    icon: Icon(icons.voiceFill),
+                    tooltip: a11y.resumeRecordingTooltip,
+                    onPressed: () async {
+                      // Silence the preview so it is not recorded.
+                      await _controller.pause();
+                      await widget.audioRecorderController.resumeRecord();
+                    },
                   ),
                 StreamButton.icon(
                   key: const ValueKey('finish-record-button'),

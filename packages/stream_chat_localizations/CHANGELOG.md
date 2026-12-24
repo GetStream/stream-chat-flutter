@@ -3,6 +3,7 @@
 ✅ Added
 
 - Added the strings for editing or deleting a message after its edit or delete window, for all supported locales.
+- Added the strings for pausing and resuming a voice recording, for all supported locales.
 
 ## 10.9.0
 

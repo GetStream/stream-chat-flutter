@@ -72,6 +72,12 @@ abstract class AccessibilityTranslations {
   /// progress.
   String get stopRecordingTooltip;
 
+  /// The tooltip for the pause button of an ongoing voice recording.
+  String get pauseRecordingTooltip;
+
+  /// The tooltip for the resume button while a voice recording is paused.
+  String get resumeRecordingTooltip;
+
   /// The tooltip for the send button on a completed voice recording.
   String get sendRecordingTooltip;
 
@@ -351,6 +357,14 @@ abstract class AccessibilityTranslations {
   /// yet attached to the composer).
   String get recordingStoppedAnnouncement;
 
+  /// The live-region announcement fired when a recording is paused.
+  ///
+  /// Also fired when an interruption, such as a phone call, pauses it.
+  String get recordingPausedAnnouncement;
+
+  /// The live-region announcement fired when a paused recording continues.
+  String get recordingResumedAnnouncement;
+
   /// The live-region announcement fired when a recording is cancelled.
   String get recordingCancelledAnnouncement;
 
@@ -470,6 +484,12 @@ class DefaultAccessibilityTranslations extends AccessibilityTranslations {
 
   @override
   String get stopRecordingTooltip => 'Stop recording';
+
+  @override
+  String get pauseRecordingTooltip => 'Pause recording';
+
+  @override
+  String get resumeRecordingTooltip => 'Resume recording';
 
   @override
   String get sendRecordingTooltip => 'Send recording';
@@ -691,6 +711,12 @@ class DefaultAccessibilityTranslations extends AccessibilityTranslations {
 
   @override
   String get recordingStoppedAnnouncement => 'Recording stopped';
+
+  @override
+  String get recordingPausedAnnouncement => 'Recording paused';
+
+  @override
+  String get recordingResumedAnnouncement => 'Recording resumed';
 
   @override
   String get recordingCancelledAnnouncement => 'Recording cancelled';
