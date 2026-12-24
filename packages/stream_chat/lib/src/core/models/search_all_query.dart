@@ -1,3 +1,7 @@
+/// @docImport '../../client/client.dart';
+/// @docImport '../api/responses.dart';
+library;
+
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
@@ -5,9 +9,9 @@ import 'search_all.dart';
 
 /// A query that searches messages, users and channels for [text] at once.
 ///
-/// Messages match when their text contains the words of [text], users when
-/// their name starts with it, and channels when the current user is a member
-/// and the channel's name starts with it.
+/// Messages match when their text contains the words of [text], and users when
+/// their name does. Channels match when the current user is a member and their
+/// name contains the words. In names, the last word can be incomplete.
 ///
 /// ```dart
 /// const query = SearchAllQuery(text: 'mateo');
@@ -23,6 +27,11 @@ import 'search_all.dart';
 ///   );
 /// }
 /// ```
+///
+/// See also:
+///
+///  * [StreamChatClient.searchAll], which runs this query.
+///  * [SearchAllResponse], which holds the results.
 @immutable
 final class SearchAllQuery extends Equatable {
   /// Creates a query that searches for [text].
@@ -56,9 +65,9 @@ final class SearchAllQuery extends Equatable {
 
   /// Whether channels also match by the names of their members.
   ///
-  /// A channel matches when one of its members' names starts with [text], the
-  /// current user's included. This finds channels that have no name, such as
-  /// a direct conversation.
+  /// A channel matches when one of its members' names contains the words of
+  /// [text], the current user's included. This finds channels that have no
+  /// name, such as a direct conversation.
   final bool channelsMatchMemberNames;
 
   /// Whether the channel of each matching message comes with its members.

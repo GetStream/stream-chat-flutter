@@ -1129,9 +1129,10 @@ class StreamChatClient {
   /// still hold their results.
   ///
   /// Throws a [StreamChatNetworkError] if the request fails, including when
-  /// the text is blank or longer than 80 characters once trimmed. If
-  /// [cancelToken] is cancelled, for example because a newer search replaces
-  /// this one, the error's type is [StreamChatNetworkErrorType.cancel].
+  /// the text is blank or longer than 80 characters once trimmed, or when
+  /// every cursor in [SearchAllQuery.next] is rejected. If [cancelToken] is
+  /// canceled, for example because a newer search replaces this one, the
+  /// error's type is [StreamChatNetworkErrorType.cancel].
   Future<SearchAllResponse> searchAll(
     SearchAllQuery query, {
     CancelToken? cancelToken,

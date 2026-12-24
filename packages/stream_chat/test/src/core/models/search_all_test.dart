@@ -214,33 +214,33 @@ void main() {
     );
   });
 
-  test('SearchAllSectionError.isRetryable is true for a timed out search', () {
+  test('SearchAllSectionError.isRetriable is true for a timed out search', () {
     const error = SearchAllSectionError(code: .backendTimeout);
 
-    expect(error.isRetryable, isTrue);
+    expect(error.isRetriable, isTrue);
   });
 
-  test('SearchAllSectionError.isRetryable is true for a search turned away because of load', () {
+  test('SearchAllSectionError.isRetriable is true for a search turned away because of load', () {
     const error = SearchAllSectionError(code: .backendUnavailable);
 
-    expect(error.isRetryable, isTrue);
+    expect(error.isRetriable, isTrue);
   });
 
-  test('SearchAllSectionError.isRetryable is false for an unsupported search', () {
+  test('SearchAllSectionError.isRetriable is false for an unsupported search', () {
     const error = SearchAllSectionError(code: .unsupported);
 
-    expect(error.isRetryable, isFalse);
+    expect(error.isRetriable, isFalse);
   });
 
-  test('SearchAllSectionError.isRetryable is false for a search that failed for another reason', () {
+  test('SearchAllSectionError.isRetriable is false for a search that failed for another reason', () {
     const error = SearchAllSectionError(code: .internalError);
 
-    expect(error.isRetryable, isFalse);
+    expect(error.isRetriable, isFalse);
   });
 
-  test('SearchAllSectionError.isRetryable is false for an unknown error code', () {
+  test('SearchAllSectionError.isRetriable is false for an unknown error code', () {
     const error = SearchAllSectionError(code: SearchAllErrorCode('shed'));
 
-    expect(error.isRetryable, isFalse);
+    expect(error.isRetriable, isFalse);
   });
 }
