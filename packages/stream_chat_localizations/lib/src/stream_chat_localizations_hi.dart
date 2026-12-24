@@ -859,6 +859,54 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get transcribeVoiceMessageError => 'वॉइस मैसेज ट्रांसक्राइब नहीं हो सका';
 
   @override
+  String get unifiedSearchPeopleLabel => 'लोग';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'चैनल';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'संदेश';
+
+  @override
+  String get unifiedSearchSeeAllLabel => 'सभी देखें';
+
+  @override
+  String get unifiedSearchEmptyQueryText => 'खोजने के लिए टाइप करना शुरू करें';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => '"$query" के लिए कोई परिणाम नहीं';
+
+  @override
+  String get unifiedSearchNoResultsDescription => 'वर्तनी जाँचें या कोई दूसरा नाम आज़माएँ।';
+
+  @override
+  String get unifiedSearchFailedTitle => 'परिणाम लोड नहीं हो सके';
+
+  @override
+  String get unifiedSearchFailedDescription => 'कुछ गलत हो गया। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => 'लोग लोड नहीं हो सके';
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => 'चैनल लोड नहीं हो सके';
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => 'संदेश लोड नहीं हो सके';
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'आपके अन्य परिणाम अब भी उपलब्ध हैं।';
+
+  @override
+  String get directMessageLabel => 'सीधा संदेश';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => 'खोज में अधिकतम $maxLength वर्ण हो सकते हैं';
+
+  @override
+  String unifiedSearchResultsForText(String query) => '"$query" के परिणाम';
+
+  @override
   String get createPollPromptLabel => 'पोल बनाएं और सबको वोट करने दें!';
 
   @override
@@ -1313,6 +1361,9 @@ class _AccessibilityTranslationsHi extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => 'ग्रुप';
+
+  @override
+  String unifiedSearchSeeAllLabel({required String section}) => 'सभी देखें: $section';
 
   @override
   String get systemMessagePreviewLabel => 'सिस्टम';

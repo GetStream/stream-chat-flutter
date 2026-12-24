@@ -130,6 +130,27 @@ class SampleAppConfigScreen extends StatelessWidget {
                       onChanged: (v) => SampleAppConfig.update(context, config.copyWith(enableLocationSharing: v)),
                     ),
                     SettingsSwitchRow(
+                      icon: icons.search,
+                      title: 'Unified Search',
+                      subtitle: 'Search messages, people and channels from the channel list',
+                      value: config.enableUnifiedSearch,
+                      onChanged: (v) => SampleAppConfig.update(context, config.copyWith(enableUnifiedSearch: v)),
+                    ),
+                    SettingsSwitchRow(
+                      icon: icons.users,
+                      title: 'Search People',
+                      subtitle: 'Include people in unified search',
+                      value: config.unifiedSearchPeople,
+                      onChanged: (v) => SampleAppConfig.update(context, config.copyWith(unifiedSearchPeople: v)),
+                    ),
+                    SettingsSwitchRow(
+                      icon: icons.users,
+                      title: 'Member Name Search',
+                      subtitle: 'Find channels by the names of their members',
+                      value: config.unifiedSearchMemberNames,
+                      onChanged: (v) => SampleAppConfig.update(context, config.copyWith(unifiedSearchMemberNames: v)),
+                    ),
+                    SettingsSwitchRow(
                       icon: icons.sparkle,
                       title: 'Transcript Languages',
                       subtitle: 'List the languages detected in voice message transcripts',

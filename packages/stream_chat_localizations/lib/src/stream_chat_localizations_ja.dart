@@ -839,6 +839,54 @@ class StreamChatLocalizationsJa extends GlobalStreamChatLocalizations {
   String get transcribeVoiceMessageError => 'ボイスメッセージを文字起こしできませんでした';
 
   @override
+  String get unifiedSearchPeopleLabel => 'ユーザー';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'チャンネル';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'メッセージ';
+
+  @override
+  String get unifiedSearchSeeAllLabel => 'すべて表示';
+
+  @override
+  String get unifiedSearchEmptyQueryText => '入力して検索';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => '「$query」の検索結果はありません';
+
+  @override
+  String get unifiedSearchNoResultsDescription => 'スペルを確認するか、別の名前でお試しください。';
+
+  @override
+  String get unifiedSearchFailedTitle => '結果を読み込めませんでした';
+
+  @override
+  String get unifiedSearchFailedDescription => '問題が発生しました。もう一度お試しください。';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => 'ユーザーを読み込めませんでした';
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => 'チャンネルを読み込めませんでした';
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => 'メッセージを読み込めませんでした';
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'ほかの結果は引き続き表示できます。';
+
+  @override
+  String get directMessageLabel => 'ダイレクトメッセージ';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => '検索は$maxLength文字までです';
+
+  @override
+  String unifiedSearchResultsForText(String query) => '「$query」の検索結果';
+
+  @override
   String get createPollPromptLabel => '投票を作成してみんなに投票してもらおう！';
 
   @override
@@ -1288,6 +1336,9 @@ class _AccessibilityTranslationsJa extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => 'グループ';
+
+  @override
+  String unifiedSearchSeeAllLabel({required String section}) => 'すべて表示: $section';
 
   @override
   String get systemMessagePreviewLabel => 'システム';

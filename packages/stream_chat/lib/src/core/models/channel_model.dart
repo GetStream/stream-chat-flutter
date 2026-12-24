@@ -163,6 +163,37 @@ class ChannelModel {
     return null;
   }
 
+  /// The URL of this channel's image, or null when it isn't set.
+  ///
+  /// Empty when the image is set to an empty string.
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  String? get image => extraData['image'].safeCast<String>();
+
+  /// Whether this channel is identified by its members instead of a custom ID.
+  ///
+  /// The same members always share one distinct channel. It can lose members,
+  /// but can't gain them.
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  bool get isDistinct => id.startsWith('!members');
+
+  /// Whether this is a group channel.
+  ///
+  /// True when it has more than two members or a custom ID. A channel with a
+  /// custom ID can always gain members, so it is a group whatever its
+  /// [memberCount].
+  ///
+  /// Not the opposite of [isOneToOne]: a distinct channel with fewer than two
+  /// members is neither.
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  bool get isGroup => memberCount > 2 || !isDistinct;
+
+  /// Whether this is a 1-to-1 conversation.
+  ///
+  /// True when it is distinct and has exactly two members, including one that
+  /// had more members before.
+  @JsonKey(includeToJson: false, includeFromJson: false)
+  bool get isOneToOne => isDistinct && memberCount == 2;
+
   /// The total number of messages in the channel.
   ///
   /// Note: This field is only populated if the `count_messages` option is

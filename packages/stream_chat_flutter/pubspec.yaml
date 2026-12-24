@@ -55,7 +55,18 @@ dependencies:
   rxdart: ^0.28.0
   share_plus: ">=12.0.2 <14.0.0"
   stream_chat_flutter_core: ^10.9.0
-  stream_core_flutter: ^0.5.6
+  stream_core_flutter:
+    # The ignore below silences `invalid_dependency` because stream_core_flutter
+    # is pinned to GetStream/stream-core-flutter#313 until that change is
+    # released.
+    #
+    # Swap this back to a pub version constraint before publishing
+    # stream_chat_flutter: pub.dev rejects git dependencies.
+    # ignore: invalid_dependency
+    git:
+      url: https://github.com/GetStream/stream-core-flutter.git
+      path: packages/stream_core_flutter
+      ref: e74716a35f9616919fd120eb69d8018c4a137dfd
   stream_thumbnail: ^0.3.0
   svg_icon_widget: ^0.0.1
   synchronized: ^3.4.0

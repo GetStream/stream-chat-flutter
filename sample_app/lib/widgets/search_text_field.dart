@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
@@ -9,19 +7,17 @@ class SearchTextField extends StatelessWidget {
     required this.controller,
     this.onChanged,
     this.onTap,
-    this.hintText = 'Search',
+    this.hintText,
   });
 
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
-  final String hintText;
+  final String? hintText;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final radius = context.streamRadius;
     final spacing = context.streamSpacing;
-    final colorScheme = context.streamColorScheme;
 
     return Padding(
       padding: .directional(
@@ -30,17 +26,11 @@ class SearchTextField extends StatelessWidget {
         top: spacing.md,
         bottom: spacing.xs,
       ),
-      child: StreamTextInput(
-        hintText: hintText,
-        onTap: onTap,
+      child: StreamSearchInput(
         controller: controller,
+        hintText: hintText,
         onChanged: onChanged,
-        textAlignVertical: .center,
-        leading: Icon(context.streamIcons.search),
-        style: StreamTextInputStyle(
-          borderRadius: .all(radius.max),
-          focusBorder: BorderSide(color: colorScheme.borderDefault),
-        ),
+        onTap: onTap,
       ),
     );
   }

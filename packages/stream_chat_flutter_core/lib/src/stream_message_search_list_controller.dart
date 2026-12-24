@@ -1,3 +1,6 @@
+/// @docImport 'stream_unified_search_controller.dart';
+library;
+
 import 'dart:async';
 import 'dart:math';
 
@@ -18,6 +21,11 @@ const _kDefaultBackendPaginationLimit = 30;
 /// * Load more data using [loadMore].
 /// * Search with a query-length-aware debounce using [search].
 /// * Replace the previously loaded results.
+///
+/// See also:
+///
+///  * [StreamUnifiedSearchController], which searches messages, users and
+///    channels together by text.
 class StreamMessageSearchListController extends PagedValueNotifier<String, GetMessageResponse>
     with SearchDebounceMixin {
   /// Creates a Stream message search list controller.

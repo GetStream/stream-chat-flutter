@@ -23,6 +23,9 @@ const _kEnableDeleteForMe = 'config.enableDeleteForMe';
 const _kEnableMessageInfo = 'config.enableMessageInfo';
 const _kEnableMessageTranslation = 'config.enableMessageTranslation';
 const _kEnableLocationSharing = 'config.enableLocationSharing';
+const _kEnableUnifiedSearch = 'config.enableUnifiedSearch';
+const _kUnifiedSearchPeople = 'config.unifiedSearchPeople';
+const _kUnifiedSearchMemberNames = 'config.unifiedSearchMemberNames';
 const _kShowTranscriptLanguages = 'config.showTranscriptLanguages';
 const _kDraftMessagesEnabled = 'config.draftMessagesEnabled';
 const _kEnforceUniqueReactions = 'config.enforceUniqueReactions';
@@ -64,6 +67,9 @@ class SampleAppConfigData {
     bool enableMessageInfo = false,
     bool enableMessageTranslation = false,
     bool enableLocationSharing = false,
+    bool enableUnifiedSearch = true,
+    bool unifiedSearchPeople = true,
+    bool unifiedSearchMemberNames = false,
     bool showTranscriptLanguages = false,
     bool draftMessagesEnabled = true,
     bool enforceUniqueReactions = false,
@@ -88,6 +94,9 @@ class SampleAppConfigData {
       enableMessageInfo: enableMessageInfo,
       enableMessageTranslation: enableMessageTranslation,
       enableLocationSharing: enableLocationSharing,
+      enableUnifiedSearch: enableUnifiedSearch,
+      unifiedSearchPeople: unifiedSearchPeople,
+      unifiedSearchMemberNames: unifiedSearchMemberNames,
       showTranscriptLanguages: showTranscriptLanguages,
       draftMessagesEnabled: draftMessagesEnabled,
       enforceUniqueReactions: enforceUniqueReactions,
@@ -115,6 +124,9 @@ class SampleAppConfigData {
     required this.enableMessageInfo,
     required this.enableMessageTranslation,
     required this.enableLocationSharing,
+    required this.enableUnifiedSearch,
+    required this.unifiedSearchPeople,
+    required this.unifiedSearchMemberNames,
     required this.showTranscriptLanguages,
     required this.draftMessagesEnabled,
     required this.enforceUniqueReactions,
@@ -152,6 +164,9 @@ class SampleAppConfigData {
       enableMessageInfo: prefs.getBool(_kEnableMessageInfo, defaultValue: false).getValue(),
       enableMessageTranslation: prefs.getBool(_kEnableMessageTranslation, defaultValue: false).getValue(),
       enableLocationSharing: prefs.getBool(_kEnableLocationSharing, defaultValue: false).getValue(),
+      enableUnifiedSearch: prefs.getBool(_kEnableUnifiedSearch, defaultValue: true).getValue(),
+      unifiedSearchPeople: prefs.getBool(_kUnifiedSearchPeople, defaultValue: true).getValue(),
+      unifiedSearchMemberNames: prefs.getBool(_kUnifiedSearchMemberNames, defaultValue: false).getValue(),
       showTranscriptLanguages: prefs.getBool(_kShowTranscriptLanguages, defaultValue: false).getValue(),
       draftMessagesEnabled: prefs.getBool(_kDraftMessagesEnabled, defaultValue: false).getValue(),
       enforceUniqueReactions: prefs.getBool(_kEnforceUniqueReactions, defaultValue: false).getValue(),
@@ -238,6 +253,15 @@ class SampleAppConfigData {
   /// Whether location sharing (attachment builder + picker) is enabled.
   final bool enableLocationSharing;
 
+  /// Whether the channel list opens a unified search.
+  final bool enableUnifiedSearch;
+
+  /// Whether unified search also searches people.
+  final bool unifiedSearchPeople;
+
+  /// Whether unified search also finds channels by the names of their members.
+  final bool unifiedSearchMemberNames;
+
   /// Whether voice message transcripts list the languages detected in them.
   final bool showTranscriptLanguages;
 
@@ -279,6 +303,9 @@ class SampleAppConfigData {
     bool? enableMessageInfo,
     bool? enableMessageTranslation,
     bool? enableLocationSharing,
+    bool? enableUnifiedSearch,
+    bool? unifiedSearchPeople,
+    bool? unifiedSearchMemberNames,
     bool? showTranscriptLanguages,
     bool? draftMessagesEnabled,
     bool? enforceUniqueReactions,
@@ -315,6 +342,9 @@ class SampleAppConfigData {
       enableMessageInfo: enableMessageInfo ?? this.enableMessageInfo,
       enableMessageTranslation: enableMessageTranslation ?? this.enableMessageTranslation,
       enableLocationSharing: enableLocationSharing ?? this.enableLocationSharing,
+      enableUnifiedSearch: enableUnifiedSearch ?? this.enableUnifiedSearch,
+      unifiedSearchPeople: unifiedSearchPeople ?? this.unifiedSearchPeople,
+      unifiedSearchMemberNames: unifiedSearchMemberNames ?? this.unifiedSearchMemberNames,
       showTranscriptLanguages: showTranscriptLanguages ?? this.showTranscriptLanguages,
       draftMessagesEnabled: draftMessagesEnabled ?? this.draftMessagesEnabled,
       enforceUniqueReactions: enforceUniqueReactions ?? this.enforceUniqueReactions,
@@ -346,6 +376,9 @@ class SampleAppConfigData {
     prefs.setBool(_kEnableMessageInfo, enableMessageInfo);
     prefs.setBool(_kEnableMessageTranslation, enableMessageTranslation);
     prefs.setBool(_kEnableLocationSharing, enableLocationSharing);
+    prefs.setBool(_kEnableUnifiedSearch, enableUnifiedSearch);
+    prefs.setBool(_kUnifiedSearchPeople, unifiedSearchPeople);
+    prefs.setBool(_kUnifiedSearchMemberNames, unifiedSearchMemberNames);
     prefs.setBool(_kShowTranscriptLanguages, showTranscriptLanguages);
     prefs.setBool(_kDraftMessagesEnabled, draftMessagesEnabled);
     prefs.setBool(_kEnforceUniqueReactions, enforceUniqueReactions);

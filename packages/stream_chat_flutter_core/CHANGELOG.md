@@ -1,3 +1,9 @@
+## Upcoming
+
+✅ Added
+
+- Added `StreamUnifiedSearchController`, which searches messages, users and channels together, and `StreamUnifiedSearchSectionController`, which pages through one kind of result.
+
 ## 10.9.0
 
 - Updated `stream_chat` dependency to [`10.9.0`](https://pub.dev/packages/stream_chat/changelog).

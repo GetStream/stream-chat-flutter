@@ -397,6 +397,23 @@ void main() {
       expect(localizations.viewFullTranscriptLabel, isNotNull);
       expect(localizations.transcribedInLanguagesText(['es', 'xx']), contains('XX'));
       expect(localizations.transcribeVoiceMessageError, isNotNull);
+      // Unified search
+      expect(localizations.unifiedSearchPeopleLabel, isNotEmpty);
+      expect(localizations.unifiedSearchChannelsLabel, isNotEmpty);
+      expect(localizations.unifiedSearchMessagesLabel, isNotEmpty);
+      expect(localizations.unifiedSearchSeeAllLabel, isNotEmpty);
+      expect(localizations.unifiedSearchEmptyQueryText, isNotEmpty);
+      expect(localizations.unifiedSearchNoResultsDescription, isNotEmpty);
+      expect(localizations.unifiedSearchFailedTitle, isNotEmpty);
+      expect(localizations.unifiedSearchFailedDescription, isNotEmpty);
+      expect(localizations.unifiedSearchPeopleFailedTitle, isNotEmpty);
+      expect(localizations.unifiedSearchChannelsFailedTitle, isNotEmpty);
+      expect(localizations.unifiedSearchMessagesFailedTitle, isNotEmpty);
+      expect(localizations.unifiedSearchSectionFailedDescription, isNotEmpty);
+      expect(localizations.unifiedSearchNoResultsTitle('mateo'), contains('mateo'));
+      expect(localizations.unifiedSearchResultsForText('mateo'), contains('mateo'));
+      expect(localizations.unifiedSearchQueryLimitText(80), contains('80'));
+      expect(localizations.directMessageLabel, isNotEmpty);
       expect(localizations.createPollPromptLabel, isNotNull);
       expect(localizations.takePhotoAndShareLabel, isNotNull);
       expect(localizations.takeVideoAndShareLabel, isNotNull);
@@ -679,6 +696,8 @@ void main() {
       // singular vs. plural — both branches exercised
       expect(a11y.unreadMessagesLabel(count: 1), isNotNull);
       expect(a11y.unreadMessagesLabel(count: 5), isNotNull);
+      // Unified search
+      expect(a11y.unifiedSearchSeeAllLabel(section: 'People'), contains('People'));
     });
   }
 

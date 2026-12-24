@@ -859,6 +859,54 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get transcribeVoiceMessageError => "No s'ha pogut transcriure el missatge de veu";
 
   @override
+  String get unifiedSearchPeopleLabel => 'Persones';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'Canals';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'Missatges';
+
+  @override
+  String get unifiedSearchSeeAllLabel => 'Veure-ho tot';
+
+  @override
+  String get unifiedSearchEmptyQueryText => 'Comença a escriure per cercar';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => 'No hi ha resultats per a "$query"';
+
+  @override
+  String get unifiedSearchNoResultsDescription => "Comprova l'ortografia o prova amb un altre nom.";
+
+  @override
+  String get unifiedSearchFailedTitle => "No s'han pogut carregar els resultats";
+
+  @override
+  String get unifiedSearchFailedDescription => 'Alguna cosa ha anat malament. Torna-ho a provar.';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => "No s'han pogut carregar les persones";
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => "No s'han pogut carregar els canals";
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => "No s'han pogut carregar els missatges";
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'La resta de resultats encara estan disponibles.';
+
+  @override
+  String get directMessageLabel => 'Missatge directe';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => 'Les cerques poden tenir fins a $maxLength caràcters';
+
+  @override
+  String unifiedSearchResultsForText(String query) => 'Resultats per a "$query"';
+
+  @override
   String get createPollPromptLabel => 'Crea una enquesta i deixa que tothom voti!';
 
   @override
@@ -1314,6 +1362,9 @@ class _AccessibilityTranslationsCa extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => 'Grup';
+
+  @override
+  String unifiedSearchSeeAllLabel({required String section}) => 'Veure-ho tot: $section';
 
   @override
   String get systemMessagePreviewLabel => 'Sistema';
