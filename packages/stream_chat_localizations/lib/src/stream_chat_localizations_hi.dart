@@ -1143,6 +1143,12 @@ class _AccessibilityTranslationsHi extends AccessibilityTranslations {
   String get stopRecordingTooltip => 'रिकॉर्डिंग रोकें';
 
   @override
+  String get pauseRecordingTooltip => 'रिकॉर्डिंग पॉज़ करें';
+
+  @override
+  String get resumeRecordingTooltip => 'रिकॉर्डिंग फिर से शुरू करें';
+
+  @override
   String get sendRecordingTooltip => 'रिकॉर्डिंग भेजें';
 
   @override
@@ -1345,6 +1351,12 @@ class _AccessibilityTranslationsHi extends AccessibilityTranslations {
 
   @override
   String get recordingStoppedAnnouncement => 'रिकॉर्डिंग रुक गई';
+
+  @override
+  String get recordingPausedAnnouncement => 'रिकॉर्डिंग पॉज़ हो गई';
+
+  @override
+  String get recordingResumedAnnouncement => 'रिकॉर्डिंग फिर से शुरू हो गई';
 
   @override
   String get recordingCancelledAnnouncement => 'रिकॉर्डिंग रद्द हो गई';

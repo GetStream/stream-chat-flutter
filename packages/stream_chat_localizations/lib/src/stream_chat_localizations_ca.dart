@@ -1144,6 +1144,12 @@ class _AccessibilityTranslationsCa extends AccessibilityTranslations {
   String get stopRecordingTooltip => "Atura l'enregistrament";
 
   @override
+  String get pauseRecordingTooltip => "Pausa l'enregistrament";
+
+  @override
+  String get resumeRecordingTooltip => "Reprèn l'enregistrament";
+
+  @override
   String get sendRecordingTooltip => "Envia l'enregistrament";
 
   @override
@@ -1346,6 +1352,12 @@ class _AccessibilityTranslationsCa extends AccessibilityTranslations {
 
   @override
   String get recordingStoppedAnnouncement => 'Enregistrament aturat';
+
+  @override
+  String get recordingPausedAnnouncement => 'Enregistrament en pausa';
+
+  @override
+  String get recordingResumedAnnouncement => 'Enregistrament reprès';
 
   @override
   String get recordingCancelledAnnouncement => 'Enregistrament cancel·lat';

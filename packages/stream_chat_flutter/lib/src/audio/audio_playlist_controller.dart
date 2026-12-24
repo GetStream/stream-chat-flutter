@@ -173,7 +173,7 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
 
     final track = tracks[index];
     final seekPosition = position ?? track.position;
-    final audioSource = AudioSource.uri(track.uri);
+    final audioSource = _audioSource(track.uri);
 
     final duration = await _player.setAudioSource(
       audioSource,
@@ -196,6 +196,20 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
     );
 
     return play();
+  }
+
+  // iOS only estimates how long an `.aac` file is unless asked to be precise,
+  // and can be off by several seconds. Being precise reads the whole file
+  // first.
+  AudioSource _audioSource(Uri uri) {
+    final isAac = uri.path.toLowerCase().endsWith('.aac');
+    if (!isAac) return AudioSource.uri(uri);
+
+    const assetOptions = DarwinAssetOptions(preferPreciseDurationAndTiming: true);
+    return ProgressiveAudioSource(
+      uri,
+      options: const ProgressiveAudioSourceOptions(darwinAssetOptions: assetOptions),
+    );
   }
 
   /// Replaces the playlist with [tracks].

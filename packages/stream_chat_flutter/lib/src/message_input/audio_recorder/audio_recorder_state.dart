@@ -126,3 +126,28 @@ final class RecordStateStopped extends AudioRecorderState {
   /// The audio recording that was recorded.
   final Attachment audioRecording;
 }
+
+/// {@template recordStatePaused}
+/// The audio recorder has paused and can continue the same recording.
+///
+/// The [audioRecording] holds everything recorded so far. A check for
+/// [RecordStateStopped] also matches this state.
+/// {@endtemplate}
+final class RecordStatePaused extends RecordStateStopped {
+  /// {@macro recordStatePaused}
+  const RecordStatePaused({
+    required super.audioRecording,
+    this.duration = Duration.zero,
+    this.waveform = const [],
+  });
+
+  /// The duration of the audio track recorded so far.
+  ///
+  /// Defaults to [Duration.zero].
+  final Duration duration;
+
+  /// The waveform of the audio track recorded so far.
+  ///
+  /// Defaults to an empty list.
+  final List<double> waveform;
+}

@@ -557,6 +557,8 @@ void main() {
       expect(a11y.scheduleMessageHint, isNotEmpty);
       expect(a11y.cancelRecordingTooltip, isNotNull);
       expect(a11y.stopRecordingTooltip, isNotNull);
+      expect(a11y.pauseRecordingTooltip, isNotEmpty);
+      expect(a11y.resumeRecordingTooltip, isNotEmpty);
       expect(a11y.sendRecordingTooltip, isNotNull);
       expect(a11y.recordingDurationLabel(duration: const Duration(seconds: 83)), isNotNull);
       expect(a11y.voiceRecordingPreviewPlayLabel(duration: const Duration(seconds: 83)), isNotNull);
@@ -607,6 +609,8 @@ void main() {
       expect(a11y.recordingStartedAnnouncement, isNotNull);
       expect(a11y.recordingLockedAnnouncement, isNotNull);
       expect(a11y.recordingStoppedAnnouncement, isNotNull);
+      expect(a11y.recordingPausedAnnouncement, isNotEmpty);
+      expect(a11y.recordingResumedAnnouncement, isNotEmpty);
       expect(a11y.recordingCancelledAnnouncement, isNotNull);
       expect(a11y.recordingCompletedAnnouncement, isNotNull);
       // Attachment change announcements
