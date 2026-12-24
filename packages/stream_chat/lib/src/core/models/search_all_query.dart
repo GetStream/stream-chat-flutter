@@ -76,6 +76,9 @@ final class SearchAllQuery extends Equatable {
   final bool messagesIncludeMembers;
 
   /// Returns a copy with the given fields replaced.
+  ///
+  /// The cursors in [next] belong to the current [text]. To search for another
+  /// text, pass an empty map as [next] to start from the first page.
   SearchAllQuery copyWith({
     String? text,
     Set<SearchAllEntity>? entities,

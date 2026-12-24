@@ -116,6 +116,34 @@ void main() {
     verifyNoMoreInteractions(client);
   });
 
+  test('searchAll sends channelsMatchMemberNames', () async {
+    const path = '/search/all';
+    final data = {'query': 'mateo', 'channels_match_member_names': true};
+
+    when(
+      () => client.post(path, data: data),
+    ).thenAnswer((_) async => successResponse(path, data: <String, Object?>{}));
+
+    await generalApi.searchAll(const SearchAllQuery(text: 'mateo', channelsMatchMemberNames: true));
+
+    verify(() => client.post(path, data: data)).called(1);
+    verifyNoMoreInteractions(client);
+  });
+
+  test('searchAll sends messagesIncludeMembers', () async {
+    const path = '/search/all';
+    final data = {'query': 'mateo', 'messages_include_members': true};
+
+    when(
+      () => client.post(path, data: data),
+    ).thenAnswer((_) async => successResponse(path, data: <String, Object?>{}));
+
+    await generalApi.searchAll(const SearchAllQuery(text: 'mateo', messagesIncludeMembers: true));
+
+    verify(() => client.post(path, data: data)).called(1);
+    verifyNoMoreInteractions(client);
+  });
+
   group('searchMessages', () {
     test(
       'should throw if `query` and `messageFilters` is not provided',

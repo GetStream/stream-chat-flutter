@@ -243,4 +243,13 @@ void main() {
 
     expect(error.isRetriable, isFalse);
   });
+
+  test('SearchAllQuery.copyWith replaces only the given fields', () {
+    const query = SearchAllQuery(text: 'mateo', limit: 5, next: {SearchAllEntity.users: 'page-2'});
+
+    expect(
+      query.copyWith(text: 'ana', next: const {}),
+      const SearchAllQuery(text: 'ana', limit: 5, next: {}),
+    );
+  });
 }
