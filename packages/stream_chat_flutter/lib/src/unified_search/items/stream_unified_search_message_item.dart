@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
-import '../view/unified_search_channel_avatar.dart';
 import '../view/unified_search_highlighted_text.dart';
 
 /// A row for a message that matched a unified search.
@@ -84,7 +83,10 @@ final class StreamUnifiedSearchMessageItemProps {
 ///
 /// Shows who sent it, the group channel it was sent in, when, and its text.
 /// Words that match [StreamUnifiedSearchMessageItemProps.query] are
-/// highlighted. A system message shows its channel in place of a sender.
+/// highlighted.
+///
+/// A system message, or one without a sender, shows its channel in place of
+/// the sender. A system message without a channel shows its sender.
 class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
   /// Creates the default row for [props].
   const DefaultStreamUnifiedSearchMessageItem({super.key, required this.props});
@@ -96,59 +98,134 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.streamColorScheme;
     final translations = context.translations;
-    final currentUserId = StreamChat.of(context).currentUser?.id;
+    final currentUser = StreamChat.of(context).currentUser;
 
     final message = props.message;
     final channel = props.channel;
     final members = channel?.members ?? const <Member>[];
-    final isSystem = message.type == .system;
-    final sender = message.user;
     final enabled = props.onTap != null;
 
-    final channelName = channel.displayName(members: members, currentUserId: currentUserId);
-    final senderName = switch (sender) {
-      final sender? when sender.id == currentUserId => translations.youText,
-      final sender? => sender.name,
-      null => '',
-    };
+    // `formatName` names a channel without members after the current user, and
+    // its "+ N" would count only the members that were loaded.
+    final channelName = members.isEmpty
+        ? channel?.name
+        : channel?.formatName(currentUser: currentUser, maxMembers: members.length);
 
-    final title = switch (isSystem) {
-      true => TextSpan(text: channelName),
-      false => TextSpan(
-        text: senderName,
-        children: [
-          if (!channel.isDirectConversation && channelName.isNotEmpty && channelName != senderName)
-            TextSpan(
-              text: ' · $channelName',
-              style: TextStyle(color: enabled ? colorScheme.textSecondary : null, fontWeight: .normal),
-            ),
-        ],
+    // A system message is about its channel, so the row shows the channel even
+    // when the message has a sender.
+    final showsChannel = message.isSystem && channel != null;
+    final sender = showsChannel ? null : message.user;
+
+    final avatar = switch (sender) {
+      final sender? => StreamUserAvatar(user: sender, size: .xl),
+      null => StreamAvatar(
+        imageUrl: channel?.image,
+        size: .xl,
+        placeholder: (context) => Icon(context.streamIcons.users),
       ),
     };
 
-    final titleStyle = StreamChannelListItemTheme.of(context).titleStyle;
-    final titleColor = titleStyle?.color ?? colorScheme.textPrimary;
-
-    final leading = switch ((isSystem, sender)) {
-      (false, final sender?) => StreamUserAvatar(user: sender, size: .xl, showOnlineIndicator: false),
-      _ => UnifiedSearchChannelAvatar(channel: channel, members: members),
+    final name = switch (sender) {
+      final sender? when sender.id == currentUser?.id => translations.youText,
+      final sender? => sender.name,
+      null => channelName ?? translations.noTitleText,
     };
 
-    return StreamChannelListTile(
-      avatar: leading,
+    final showsChannelSuffix = channel != null && !channel.isOneToOne && channelName != null && channelName != name;
+    final title = TextSpan(
+      text: name,
+      children: [
+        if (showsChannelSuffix)
+          TextSpan(
+            text: ' · $channelName',
+            style: TextStyle(color: enabled ? colorScheme.textSecondary : null, fontWeight: .normal),
+          ),
+      ],
+    );
+
+    return _MessageTile(
+      avatar: avatar,
       title: UnifiedSearchHighlightedText.rich(
         title,
         query: props.query,
-        matchStyle: enabled ? TextStyle(color: titleColor) : null,
+        enabled: enabled,
       ),
       subtitle: UnifiedSearchHighlightedText(
         message.text ?? '',
         query: props.query,
-        matchStyle: TextStyle(color: enabled ? colorScheme.textPrimary : null, fontWeight: .w600),
+        enabled: enabled,
+        matchStyle: const TextStyle(fontWeight: .w600),
       ),
       timestamp: StreamTimestamp(date: message.createdAt.toLocal()),
       onTap: props.onTap,
-      enabled: enabled,
+    );
+  }
+}
+
+// Lays out a message row, with its text dimmed when it can't be tapped.
+class _MessageTile extends StatelessWidget {
+  const _MessageTile({
+    required this.avatar,
+    required this.title,
+    required this.subtitle,
+    required this.timestamp,
+    required this.onTap,
+  });
+
+  final Widget avatar;
+  final Widget title;
+  final Widget subtitle;
+  final Widget timestamp;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.streamSpacing;
+    final textTheme = context.streamTextTheme;
+    final colorScheme = context.streamColorScheme;
+
+    final enabled = onTap != null;
+    final disabledColor = enabled ? null : colorScheme.textDisabled;
+    final titleStyle = textTheme.headingSm.copyWith(color: disabledColor ?? colorScheme.textPrimary);
+    final subtitleStyle = textTheme.captionDefault.copyWith(color: disabledColor ?? colorScheme.textSecondary);
+    final timestampStyle = textTheme.captionDefault.copyWith(color: disabledColor ?? colorScheme.textTertiary);
+
+    final titleRow = Row(
+      spacing: spacing.md,
+      children: [
+        Expanded(
+          child: DefaultTextStyle.merge(style: titleStyle, child: title),
+        ),
+        DefaultTextStyle.merge(style: timestampStyle, child: timestamp),
+      ],
+    );
+
+    return MergeSemantics(
+      child: Padding(
+        padding: .all(spacing.xxs),
+        child: StreamListTileContainer(
+          enabled: enabled,
+          onTap: onTap,
+          contentPadding: .all(spacing.sm),
+          child: Row(
+            spacing: spacing.md,
+            children: [
+              avatar,
+              Expanded(
+                child: Column(
+                  mainAxisSize: .min,
+                  spacing: spacing.xxs,
+                  crossAxisAlignment: .start,
+                  children: [
+                    titleRow,
+                    DefaultTextStyle.merge(style: subtitleStyle, child: subtitle),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

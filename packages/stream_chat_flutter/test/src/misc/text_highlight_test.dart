@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat_flutter/src/misc/text_highlight.dart';
@@ -8,7 +9,7 @@ void main() {
       _wrap(
         width: 100,
         ranges: [const TextRange(start: 0, end: 11)],
-        child: const Text('Hello world'),
+        text: const TextSpan(text: 'Hello world'),
       ),
     );
 
@@ -20,16 +21,14 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         ranges: [const TextRange(start: 0, end: 11)],
-        child: const Text.rich(
-          TextSpan(
-            text: 'Hello ',
-            children: [
-              TextSpan(
-                text: 'world',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
+        text: const TextSpan(
+          text: 'Hello ',
+          children: [
+            TextSpan(
+              text: 'world',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
         ),
       ),
     );
@@ -41,13 +40,11 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         ranges: [const TextRange(start: 1, end: 6)],
-        child: const Text.rich(
-          TextSpan(
-            children: [
-              WidgetSpan(child: SizedBox.square(dimension: 30)),
-              TextSpan(text: 'Hello world'),
-            ],
-          ),
+        text: const TextSpan(
+          children: [
+            WidgetSpan(child: SizedBox.square(dimension: 30)),
+            TextSpan(text: 'Hello world'),
+          ],
         ),
       ),
     );
@@ -56,13 +53,13 @@ void main() {
   });
 
   testWidgets('moves the highlight when only the range changes', (tester) async {
-    const text = Text('Hello world');
-    await tester.pumpWidget(_wrap(ranges: [const TextRange(start: 0, end: 5)], child: text));
+    const text = TextSpan(text: 'Hello world');
+    await tester.pumpWidget(_wrap(ranges: [const TextRange(start: 0, end: 5)], text: text));
     final before = _highlights(tester).single;
 
     final renderObject = tester.renderObject(find.byType(TextHighlight));
     await tester.pumpWidget(
-      _wrap(ranges: [const TextRange(start: 6, end: 11)], child: text),
+      _wrap(ranges: [const TextRange(start: 6, end: 11)], text: text),
       phase: EnginePhase.compositingBits,
     );
 
@@ -71,23 +68,14 @@ void main() {
     expect(_highlights(tester).single.left, greaterThan(before.right));
   });
 
-  testWidgets('follows the text inside its child', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        ranges: [const TextRange(start: 0, end: 5)],
-        child: const Padding(padding: EdgeInsets.only(left: 20), child: Text('Hello')),
-      ),
-    );
-
-    expect(_highlights(tester).single.left, 20);
-  });
-
   testWidgets('stays within a text that is clipped', (tester) async {
     await tester.pumpWidget(
       _wrap(
         width: 100,
         ranges: [const TextRange(start: 0, end: 11)],
-        child: const Text('Hello world', softWrap: false, overflow: TextOverflow.clip),
+        softWrap: false,
+        overflow: TextOverflow.clip,
+        text: const TextSpan(text: 'Hello world'),
       ),
     );
 
@@ -99,29 +87,60 @@ void main() {
       _wrap(
         width: 100,
         ranges: [const TextRange(start: 12, end: 17)],
-        child: const Text('Hello there world', maxLines: 1, overflow: TextOverflow.ellipsis),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        text: const TextSpan(text: 'Hello there world'),
       ),
     );
 
     expect(_highlights(tester), isEmpty);
   });
 
-  testWidgets('draws nothing for an invalid range', (tester) async {
-    await tester.pumpWidget(_wrap(ranges: [TextRange.empty], child: const Text('Hello')));
+  testWidgets('ignores invalid and reversed ranges', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        ranges: const [TextRange.empty, TextRange(start: -1, end: 3), TextRange(start: 5, end: 1)],
+        highlightStyle: _bold,
+        text: const TextSpan(text: 'Hello'),
+      ),
+    );
 
     expect(_highlights(tester), isEmpty);
+    expect(_boldParts(tester), isEmpty);
+  });
+
+  testWidgets('keeps a link tappable where it is highlighted', (tester) async {
+    var taps = 0;
+    final recognizer = TapGestureRecognizer()..onTap = () => taps++;
+    addTearDown(recognizer.dispose);
+
+    await tester.pumpWidget(
+      _wrap(
+        ranges: const [TextRange(start: 0, end: 5)],
+        highlightStyle: _bold,
+        text: TextSpan(text: 'Hello world', recognizer: recognizer),
+      ),
+    );
+
+    await tester.tapAt(_highlights(tester).single.center);
+    expect(taps, 1);
   });
 
   testWidgets('grows a highlight by its padding, and shrinks it by a negative one', (tester) async {
     const ranges = [TextRange(start: 0, end: 5)];
-    await tester.pumpWidget(_wrap(ranges: ranges, child: const Text('Hello')));
+    await tester.pumpWidget(
+      _wrap(
+        ranges: ranges,
+        text: const TextSpan(text: 'Hello'),
+      ),
+    );
     final unpadded = _highlights(tester).single;
 
     await tester.pumpWidget(
       _wrap(
         ranges: ranges,
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: -1),
-        child: const Text('Hello'),
+        text: const TextSpan(text: 'Hello'),
       ),
     );
 
@@ -130,35 +149,115 @@ void main() {
 
   testWidgets('follows the direction of the text for directional padding', (tester) async {
     const ranges = [TextRange(start: 0, end: 5)];
-    const text = Text('Hello', textDirection: TextDirection.rtl);
-    await tester.pumpWidget(_wrap(ranges: ranges, child: text));
+    const text = TextSpan(text: 'Hello');
+    await tester.pumpWidget(_wrap(textDirection: TextDirection.rtl, ranges: ranges, text: text));
     final unpadded = _highlights(tester).single;
 
     await tester.pumpWidget(
-      _wrap(ranges: ranges, padding: const EdgeInsetsDirectional.only(start: 5), child: text),
+      _wrap(
+        textDirection: TextDirection.rtl,
+        ranges: ranges,
+        padding: const EdgeInsetsDirectional.only(start: 5),
+        text: text,
+      ),
     );
 
     final padded = _highlights(tester).single;
     expect(padded.left, unpadded.left);
     expect(padded.right, unpadded.right + 5);
   });
+
+  testWidgets('styles only the highlighted parts', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        ranges: [const TextRange(start: 6, end: 11)],
+        highlightStyle: _bold,
+        text: const TextSpan(text: 'Hello world again'),
+      ),
+    );
+
+    expect(_boldParts(tester), ['world']);
+  });
+
+  testWidgets('styles a range that spans several styles, after a widget', (tester) async {
+    const red = Color(0xFFFF0000);
+    await tester.pumpWidget(
+      _wrap(
+        ranges: [const TextRange(start: 4, end: 9)],
+        highlightStyle: _bold,
+        text: const TextSpan(
+          children: [
+            WidgetSpan(child: SizedBox.square(dimension: 30)),
+            TextSpan(text: 'Hello '),
+            TextSpan(
+              text: 'world',
+              style: TextStyle(color: red),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(_boldParts(tester), ['lo ', 'wo']);
+    expect(_highlights(tester), hasLength(1));
+  });
+
+  testWidgets('styles overlapping and unordered ranges', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        ranges: const [TextRange(start: 6, end: 20), TextRange(start: 2, end: 4), TextRange(start: 0, end: 3)],
+        highlightStyle: _bold,
+        text: const TextSpan(text: 'Hello world'),
+      ),
+    );
+
+    expect(_boldParts(tester).join(), 'Hellworld');
+  });
+}
+
+const _bold = TextStyle(fontWeight: FontWeight.bold);
+
+// The parts of the text shown in bold.
+List<String> _boldParts(WidgetTester tester) {
+  final parts = <String>[];
+  tester.widget<RichText>(find.byType(RichText)).text.visitChildren((span) {
+    if (span case TextSpan(:final text?, style: TextStyle(fontWeight: FontWeight.bold))) parts.add(text);
+    return true;
+  });
+  return parts;
 }
 
 const _color = Color(0xFFFFFF00);
 
 Widget _wrap({
   double? width,
+  TextDirection textDirection = TextDirection.ltr,
   EdgeInsetsGeometry padding = EdgeInsets.zero,
+  TextStyle? highlightStyle,
+  bool softWrap = true,
+  int? maxLines,
+  TextOverflow? overflow,
   required List<TextRange> ranges,
-  required Widget child,
+  required TextSpan text,
 }) {
   return Directionality(
-    textDirection: TextDirection.ltr,
+    textDirection: textDirection,
     child: Align(
       alignment: Alignment.topLeft,
       child: SizedBox(
         width: width,
-        child: TextHighlight(ranges: ranges, color: _color, padding: padding, child: child),
+        child: DefaultTextStyle.merge(
+          softWrap: softWrap,
+          child: TextHighlight(
+            text,
+            ranges: ranges,
+            highlightColor: _color,
+            highlightStyle: highlightStyle,
+            highlightPadding: padding,
+            maxLines: maxLines,
+            overflow: overflow,
+          ),
+        ),
       ),
     ),
   );

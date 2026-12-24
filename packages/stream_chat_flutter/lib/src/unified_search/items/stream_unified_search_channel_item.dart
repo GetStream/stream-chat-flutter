@@ -1,7 +1,7 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
 import '../../../stream_chat_flutter.dart';
-import '../view/unified_search_channel_avatar.dart';
 import '../view/unified_search_highlighted_text.dart';
 
 /// A row for a channel that matched a unified search.
@@ -85,24 +85,76 @@ class DefaultStreamUnifiedSearchChannelItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.translations;
-    final currentUserId = StreamChat.of(context).currentUser?.id;
+    final currentUser = StreamChat.of(context).currentUser;
     final channel = props.channelState.channel;
     final members = props.channelState.members ?? channel?.members ?? const [];
 
-    final subtitle = switch (channel.isDirectConversation) {
+    // `formatName` names a channel without members after the current user, and
+    // its "+ N" would count only the members that were loaded.
+    final name = members.isEmpty
+        ? channel?.name
+        : channel?.copyWith(members: members).formatName(currentUser: currentUser, maxMembers: members.length);
+
+    final subtitle = switch (channel?.isOneToOne ?? false) {
       true => translations.directMessageLabel,
       false => translations.membersCountText(channel?.memberCount ?? members.length),
     };
 
+    final enabled = props.onTap != null;
+
     return StreamChannelListTile(
-      avatar: UnifiedSearchChannelAvatar(channel: channel, members: members),
+      avatar: _ChannelAvatar(channelState: props.channelState),
       title: UnifiedSearchHighlightedText(
-        channel.displayName(members: members, currentUserId: currentUserId),
+        name ?? translations.noTitleText,
         query: props.query,
+        enabled: enabled,
       ),
       subtitle: Text(subtitle),
       onTap: props.onTap,
-      enabled: props.onTap != null,
+      enabled: enabled,
+    );
+  }
+}
+
+// The image of a channel, the other member of a direct conversation, or the
+// members of a group.
+class _ChannelAvatar extends StatelessWidget {
+  const _ChannelAvatar({required this.channelState});
+
+  final ChannelState channelState;
+
+  @override
+  Widget build(BuildContext context) {
+    final channel = channelState.channel;
+    final members = channelState.members ?? channel?.members ?? const [];
+    final isGroup = channel?.isGroup ?? false;
+    final groupLabel = isGroup ? context.translations.accessibility.channelGroupLabel : null;
+
+    if (channel?.image case final imageUrl?) {
+      return StreamAvatar(
+        imageUrl: imageUrl,
+        size: .xl,
+        semanticsLabel: groupLabel,
+        placeholder: (context) => Icon(context.streamIcons.users),
+      );
+    }
+
+    final currentUserId = StreamChat.of(context).currentUser?.id;
+    final users = [for (final member in members) ?member.user];
+    final otherUser = users.firstWhereOrNull((it) => it.id != currentUserId) ?? users.firstOrNull;
+
+    if (channel != null && channel.isOneToOne && otherUser != null) {
+      return StreamUserAvatar(
+        user: otherUser,
+        size: .xl,
+        showOnlineIndicator: otherUser.online,
+      );
+    }
+
+    return StreamUserAvatarGroup(
+      users: users.sortedBy<num>((it) => it.id == currentUserId ? 1 : 0),
+      size: .xl,
+      semanticsLabel: groupLabel,
     );
   }
 }

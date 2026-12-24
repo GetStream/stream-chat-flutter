@@ -406,9 +406,9 @@ void main() {
 
     final row = find.ancestor(
       of: find.textContaining('shared the deck', findRichText: true),
-      matching: find.byType(StreamChannelListTile),
+      matching: find.byType(StreamUnifiedSearchMessageItem),
     );
-    expect(tester.widget<StreamChannelListTile>(row).onTap, isNull);
+    expect(tester.widget<StreamUnifiedSearchMessageItem>(row).props.onTap, isNull);
   });
 
   testWidgets('cannot pick a person without onUserTap', (tester) async {

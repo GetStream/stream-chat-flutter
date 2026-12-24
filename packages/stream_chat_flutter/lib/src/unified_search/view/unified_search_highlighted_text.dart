@@ -4,29 +4,35 @@ import 'package:meta/meta.dart';
 import '../../../stream_chat_flutter.dart';
 import '../../misc/text_highlight.dart';
 
-/// A single line of text that highlights the words matching a search.
+/// A text that highlights the words matching a search.
 ///
 /// A word matches when it starts with a word of [query], ignoring case,
 /// accents and punctuation, so "@editer" matches "éditer".
 @internal
 class UnifiedSearchHighlightedText extends StatelessWidget {
-  /// Creates a line of [text] with its matches of [query] highlighted.
+  /// Creates a [text] with its matches of [query] highlighted.
   UnifiedSearchHighlightedText(
     String text, {
     super.key,
     required this.query,
+    this.enabled = true,
     this.matchStyle,
+    this.maxLines = 1,
+    this.overflow = TextOverflow.ellipsis,
   }) : textSpan = TextSpan(text: text);
 
-  /// Creates a line of styled text with its matches of [query] highlighted.
+  /// Creates a styled text with its matches of [query] highlighted.
   ///
-  /// The children of [textSpan] must be [TextSpan]s too, and no word may be
-  /// split between two of them. Only the text and style of each span are kept.
+  /// If any word matches, every [TextSpan.semanticsLabel] and
+  /// [TextSpan.semanticsIdentifier] is dropped.
   const UnifiedSearchHighlightedText.rich(
     this.textSpan, {
     super.key,
     required this.query,
+    this.enabled = true,
     this.matchStyle,
+    this.maxLines = 1,
+    this.overflow = TextOverflow.ellipsis,
   });
 
   /// The text to show.
@@ -35,23 +41,39 @@ class UnifiedSearchHighlightedText extends StatelessWidget {
   /// The searched text.
   final String query;
 
+  /// Whether a matched word stands out in the primary text color.
+  ///
+  /// When false, it keeps the color of the text around it, such as the disabled
+  /// color of a row.
+  final bool enabled;
+
   /// The style of a matched word, on top of the style of the text around it.
   final TextStyle? matchStyle;
 
+  /// The most lines to show, as in [Text.maxLines].
+  ///
+  /// Defaults to one.
+  final int? maxLines;
+
+  /// How to show a text that does not fit, as in [Text.overflow].
+  ///
+  /// Defaults to [TextOverflow.ellipsis].
+  final TextOverflow? overflow;
+
   @override
   Widget build(BuildContext context) {
-    final queryWords = _wordsOf(query);
+    final colorScheme = context.streamColorScheme;
+    final matchColor = enabled ? colorScheme.textPrimary : null;
 
     return TextHighlight(
-      ranges: _matchesIn(textSpan.toPlainText(includeSemanticsLabels: false), queryWords),
-      color: context.streamColorScheme.backgroundHighlight,
-      borderRadius: .circular(4),
-      padding: const .symmetric(horizontal: 1, vertical: -1),
-      child: Text.rich(
-        _styleMatches(textSpan, queryWords, matchStyle),
-        maxLines: 1,
-        overflow: .ellipsis,
-      ),
+      textSpan,
+      ranges: _matchesIn(textSpan.toPlainText(includeSemanticsLabels: false), _wordsOf(query)),
+      highlightColor: colorScheme.backgroundHighlight,
+      highlightStyle: TextStyle(color: matchColor).merge(matchStyle),
+      highlightBorderRadius: .circular(4),
+      highlightPadding: const .symmetric(horizontal: 1, vertical: -1),
+      maxLines: maxLines,
+      overflow: overflow,
     );
   }
 }
@@ -78,25 +100,4 @@ List<TextRange> _matchesIn(String text, List<String> queryWords) {
     for (final match in _word.allMatches(text))
       if (queryWords.any(_fold(match.group(0)!).startsWith)) TextRange(start: match.start, end: match.end),
   ];
-}
-
-// [span] with its matches of [queryWords] in [matchStyle].
-TextSpan _styleMatches(TextSpan span, List<String> queryWords, TextStyle? matchStyle) {
-  if (queryWords.isEmpty || matchStyle == null) return span;
-
-  final text = span.text ?? '';
-  final children = <TextSpan>[];
-  var start = 0;
-  for (final match in _matchesIn(text, queryWords)) {
-    if (match.start > start) children.add(TextSpan(text: text.substring(start, match.start)));
-    children.add(TextSpan(text: match.textInside(text), style: matchStyle));
-    start = match.end;
-  }
-  if (start < text.length) children.add(TextSpan(text: text.substring(start)));
-
-  for (final child in span.children ?? const <InlineSpan>[]) {
-    children.add(_styleMatches(child as TextSpan, queryWords, matchStyle));
-  }
-
-  return TextSpan(style: span.style, children: children);
 }

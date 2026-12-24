@@ -71,8 +71,7 @@ final class StreamUnifiedSearchUserItemProps {
 
 /// The default row for a user that matched a unified search.
 ///
-/// Shows the user's avatar and name, and their `username` from
-/// [User.extraData], or their ID when they have none. Words that match
+/// Shows the user's avatar, name and ID. Words that match
 /// [StreamUnifiedSearchUserItemProps.query] are highlighted.
 class DefaultStreamUnifiedSearchUserItem extends StatelessWidget {
   /// Creates the default row for [props].
@@ -84,22 +83,16 @@ class DefaultStreamUnifiedSearchUserItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
-    final colorScheme = context.streamColorScheme;
 
     final user = props.user;
-    final username = user.extraData['username'].safeCast<String>() ?? user.id;
     final enabled = props.onTap != null;
 
     return Padding(
       padding: .symmetric(horizontal: spacing.xxs),
       child: StreamListTile(
-        leading: StreamUserAvatar(user: user, size: .md, showOnlineIndicator: false),
-        title: UnifiedSearchHighlightedText(user.name, query: props.query),
-        subtitle: UnifiedSearchHighlightedText(
-          '@$username',
-          query: props.query,
-          matchStyle: enabled ? TextStyle(color: colorScheme.textPrimary) : null,
-        ),
+        leading: StreamUserAvatar(user: user, size: .md),
+        title: UnifiedSearchHighlightedText(user.name, query: props.query, enabled: enabled),
+        subtitle: UnifiedSearchHighlightedText('@${user.id}', query: props.query, enabled: enabled),
         onTap: props.onTap,
         enabled: enabled,
       ),

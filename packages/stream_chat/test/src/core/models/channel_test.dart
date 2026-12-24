@@ -229,6 +229,49 @@ void main() {
     expect(channel.name, isNull);
   });
 
+  test('.image should fetch from extraData if available', () {
+    final channel = ChannelModel(cid: 'test:cid', extraData: const {'image': 'https://example.com/image.png'});
+
+    expect(channel.image, 'https://example.com/image.png');
+  });
+
+  test('.image should return null if extraData value is not String', () {
+    final channel = ChannelModel(cid: 'test:cid', extraData: const {'image': true});
+
+    expect(channel.image, isNull);
+  });
+
+  test('a channel created from two members is a 1-to-1 conversation', () {
+    final channel = ChannelModel(type: 'messaging', id: '!members-1', memberCount: 2);
+
+    expect(channel.isDistinct, isTrue);
+    expect(channel.isOneToOne, isTrue);
+    expect(channel.isGroup, isFalse);
+  });
+
+  test('a channel created from three members is a group', () {
+    final channel = ChannelModel(type: 'messaging', id: '!members-1', memberCount: 3);
+
+    expect(channel.isDistinct, isTrue);
+    expect(channel.isOneToOne, isFalse);
+    expect(channel.isGroup, isTrue);
+  });
+
+  test('a distinct channel with one member is neither a group nor a 1-to-1 conversation', () {
+    final channel = ChannelModel(type: 'messaging', id: '!members-1', memberCount: 1);
+
+    expect(channel.isGroup, isFalse);
+    expect(channel.isOneToOne, isFalse);
+  });
+
+  test('a channel created with an ID is a group even with two members', () {
+    final channel = ChannelModel(type: 'messaging', id: 'general', memberCount: 2);
+
+    expect(channel.isDistinct, isFalse);
+    expect(channel.isOneToOne, isFalse);
+    expect(channel.isGroup, isTrue);
+  });
+
   test('.disabled should fetch from extraData if available', () {
     final channel = ChannelModel(
       cid: 'test:channel',
