@@ -141,7 +141,7 @@ class UnifiedSearchResults extends StatelessWidget {
 }
 
 extension on StreamUnifiedSearchValue {
-  // Whether there is nothing to show but errors.
+  /// Whether there is nothing to show but errors.
   bool get hasFailed {
     if (error != null) return true;
 
@@ -220,7 +220,7 @@ class _SliverSectionContent extends StatelessWidget {
 
     if (section.error case final error?) {
       return SliverToBoxAdapter(
-        child: _SectionError(entity: entity, onRetry: error.isRetryable ? onRetry : null),
+        child: _SectionError(entity: entity, onRetry: error.isRetriable ? onRetry : null),
       );
     }
 
@@ -304,12 +304,6 @@ class _SectionError extends StatelessWidget {
     final spacing = context.streamSpacing;
     final translations = context.translations;
 
-    final title = switch (entity) {
-      .messages => translations.unifiedSearchMessagesFailedTitle,
-      .users => translations.unifiedSearchPeopleFailedTitle,
-      _ => translations.unifiedSearchChannelsFailedTitle,
-    };
-
     return Padding(
       padding: .symmetric(horizontal: spacing.md, vertical: spacing.sm),
       child: Column(
@@ -318,7 +312,7 @@ class _SectionError extends StatelessWidget {
         children: [
           StreamInlineNotification(
             type: .error,
-            title: Text(title),
+            title: Text(entity.failedTitle(translations)),
             description: Text(translations.unifiedSearchSectionFailedDescription),
           ),
           if (onRetry case final onRetry?) _TryAgainButton(onPressed: onRetry),
@@ -539,7 +533,7 @@ class _TryAgainButton extends StatelessWidget {
   }
 }
 
-/// The title and separator of a section of a unified search.
+/// The titles and separator of a section of a unified search.
 @internal
 extension UnifiedSearchSectionExtension on SearchAllEntity {
   /// The title of this section, such as "People".
@@ -548,6 +542,15 @@ extension UnifiedSearchSectionExtension on SearchAllEntity {
       .users => translations.unifiedSearchPeopleLabel,
       .messages => translations.unifiedSearchMessagesLabel,
       _ => translations.unifiedSearchChannelsLabel,
+    };
+  }
+
+  /// The title shown when this section fails, such as "Couldn't load people".
+  String failedTitle(Translations translations) {
+    return switch (this) {
+      .users => translations.unifiedSearchPeopleFailedTitle,
+      .messages => translations.unifiedSearchMessagesFailedTitle,
+      _ => translations.unifiedSearchChannelsFailedTitle,
     };
   }
 

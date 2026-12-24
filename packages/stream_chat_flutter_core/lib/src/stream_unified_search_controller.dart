@@ -39,9 +39,9 @@ final class StreamUnifiedSearchOptions extends Equatable {
 
   /// Whether channels also match by the names of their members.
   ///
-  /// A channel matches when one of its members' names starts with the query,
-  /// the current user's included. This finds channels that have no name, such
-  /// as a direct conversation. Defaults to false.
+  /// A channel matches when one of its members' names contains the words of the
+  /// query, the current user's included. This finds channels that have no name,
+  /// such as a direct conversation. Defaults to false.
   final bool channelsMatchMemberNames;
 
   /// Whether the channel of each matching message comes with its members.
@@ -169,7 +169,7 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
     this.isReloading = false,
   });
 
-  /// The results, in the order the search ranked them.
+  /// The results, in the order the search returned them.
   final List<T> items;
 
   /// The cursor of the next page, or null when every result is here.
@@ -181,7 +181,9 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
   /// Whether this section alone is being searched again.
   final bool isReloading;
 
-  /// Whether there are more results than [items].
+  /// Whether there may be more results than [items].
+  ///
+  /// The next page can still turn out to be empty.
   bool get hasMore => next != null;
 
   /// Whether this section has results or an error worth showing.
@@ -272,7 +274,7 @@ final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSea
     final searchedQuery = _normalize(query);
     if (searchedQuery == value.query) return;
 
-    _restart();
+    _abandonSearches();
 
     if (searchedQuery.isEmpty) {
       _debouncer.cancel();
@@ -292,7 +294,7 @@ final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSea
   Future<void> retry() {
     if (value.query.isEmpty) return Future.value();
 
-    _restart();
+    _abandonSearches();
     _debouncer.cancel();
     return _loadResults();
   }
@@ -392,17 +394,16 @@ final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSea
   ///
   /// Throws an [ArgumentError] if [section] is not messages, users or
   /// channels.
-  StreamUnifiedSearchSectionController<Object?> createSectionController(
-    SearchAllEntity section,
-  ) => switch (section) {
-    .messages => createMessagesController(),
-    .users => createUsersController(),
-    .channels => createChannelsController(),
-    _ => throw ArgumentError.value(section, 'section', 'Must be messages, users or channels'),
-  };
+  StreamUnifiedSearchSectionController<Object?> createSectionController(SearchAllEntity section) {
+    return switch (section) {
+      .messages => createMessagesController(),
+      .users => createUsersController(),
+      .channels => createChannelsController(),
+      _ => throw ArgumentError.value(section, 'section', 'Must be messages, users or channels'),
+    };
+  }
 
-  // Abandons every search started so far.
-  void _restart() {
+  void _abandonSearches() {
     _generation += 1;
     for (final token in _cancelTokens) {
       token.cancel();
@@ -493,7 +494,7 @@ final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSea
   @override
   void dispose() {
     _debouncer.cancel();
-    _restart();
+    _abandonSearches();
     super.dispose();
   }
 }
@@ -503,9 +504,9 @@ final class StreamUnifiedSearchController extends ValueNotifier<StreamUnifiedSea
 /// It starts from the first page its [StreamUnifiedSearchController] already
 /// has. If there is none, or it failed, the first load fetches it.
 ///
-/// [loadMore] adds the next page, or starts over from the first page if the
-/// next one is no longer available. If a page fails, the loaded results are
-/// kept and [retry] loads it again. If the first load fails, [refresh] does.
+/// If a later page fails, the loaded results are kept and [retry] loads it
+/// again. If the first load fails, or [retry] keeps failing, [refresh] starts
+/// over from the first page.
 ///
 /// The caller that creates it is responsible for calling [dispose].
 ///
@@ -548,6 +549,9 @@ final class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<S
   // Bumped on refresh, so a page requested before it is dropped.
   int _generation = 0;
 
+  // The page being loaded, so a second request for it is ignored.
+  String? _loadingPageKey;
+
   /// The query whose results this controller pages through.
   String get query => _searchAllQuery.text;
 
@@ -555,6 +559,7 @@ final class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<S
   Future<void> refresh({bool resetValue = true}) {
     _hasFirstPage = false;
     _generation += 1;
+    _loadingPageKey = null;
     return super.refresh(resetValue: resetValue);
   }
 
@@ -599,7 +604,9 @@ final class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<S
 
   @override
   Future<void> loadMore(String nextPageKey) async {
-    if (value.isNotSuccess) return;
+    if (value.isNotSuccess || nextPageKey == _loadingPageKey) return;
+    _loadingPageKey = nextPageKey;
+
     final previous = value.asSuccess;
     final generation = _generation;
 
@@ -619,11 +626,6 @@ final class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<S
         return;
       }
 
-      if (page.isCursorRejected) {
-        value = PagedValue(items: page.items, nextPageKey: page.next);
-        return;
-      }
-
       final seen = {...previous.items.map(_keyOf)};
       final newItems = page.items.where((it) => seen.add(_keyOf(it)));
       value = PagedValue(items: [...previous.items, ...newItems], nextPageKey: page.next);
@@ -636,6 +638,7 @@ final class StreamUnifiedSearchSectionController<T> extends PagedValueNotifier<S
       value = previous.copyWith(error: chatError);
     } finally {
       _cancelTokens.remove(cancelToken);
+      if (generation == _generation) _loadingPageKey = null;
     }
   }
 
@@ -667,7 +670,7 @@ String _normalize(String query) {
 }
 
 extension on SearchAllResponse {
-  // The section holding the results of [entity], or null if there is none.
+  /// The section holding the results of [entity], or null if there is none.
   SearchAllSection<Object?>? section(SearchAllEntity entity) {
     return switch (entity) {
       .messages => messages,
@@ -679,7 +682,7 @@ extension on SearchAllResponse {
 }
 
 extension<T> on SearchAllSection<T> {
-  // This section as the first results of a unified search.
+  /// This section as the first results of a unified search.
   StreamUnifiedSearchSection<T> toSearchSection() {
     return StreamUnifiedSearchSection(items: items, next: next, error: error);
   }

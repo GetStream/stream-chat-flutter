@@ -22,7 +22,6 @@ void main() {
 
   testWidgets('opens one search view when activated twice', (tester) async {
     final client = _client();
-    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(_wrap(client, _anchor(_controller(client))));
 
     tester.semantics.tap(find.semantics.byLabel('Search'));
@@ -30,7 +29,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(StreamUnifiedSearchView, skipOffstage: false), findsOneWidget);
-    semantics.dispose();
   });
 
   testWidgets('says when the search view opens and closes', (tester) async {
@@ -59,6 +57,17 @@ void main() {
     await _open(tester);
 
     expect(find.descendant(of: _searchView(), matching: find.widgetWithText(TextField, 'mateo')), findsOneWidget);
+  });
+
+  testWidgets('closes without overflowing while the text is over the limit', (tester) async {
+    final client = _client();
+    await tester.pumpWidget(_wrap(client, _anchor(_controller(client))));
+
+    await _open(tester);
+    await tester.enterText(_searchField(), 'a' * 81);
+    await _close(tester);
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('shows only its hint once the search screen closes', (tester) async {
@@ -185,7 +194,6 @@ void main() {
 
   testWidgets('announces barHintText to screen readers', (tester) async {
     final client = _client();
-    final semantics = tester.ensureSemantics();
     final anchor = StreamUnifiedSearchAnchor.bar(
       searchController: _controller(client),
       barHintText: 'Search chats',
@@ -194,7 +202,6 @@ void main() {
 
     expect(find.semantics.byLabel('Search chats'), findsOne);
     expect(find.semantics.byLabel('Search'), findsNothing);
-    semantics.dispose();
   });
 
   testWidgets('passes a tapped channel to onChannelTap', (tester) async {

@@ -116,7 +116,9 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
 
   /// The controller of the search this anchor opens.
   ///
-  /// This anchor does not dispose it.
+  /// This anchor does not dispose it. If it is replaced while the search is
+  /// open, the open search keeps the old one, which must not be disposed until
+  /// the search closes.
   final StreamUnifiedSearchController searchController;
 
   /// Called when the search screen opens.
@@ -332,7 +334,9 @@ class _StreamUnifiedSearchRoute<T> extends PopupRoute<T> {
                     child: OverflowBox(
                       alignment: .topStart,
                       maxWidth: screen.width,
+                      maxHeight: screen.height,
                       minWidth: 0,
+                      minHeight: 0,
                       fit: .deferToChild,
                       child: MediaQuery(
                         data: mediaQuery.copyWith(padding: padding),

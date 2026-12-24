@@ -143,6 +143,26 @@ void main() {
     expect(tester.widget<StreamUnifiedSearchMessageItem>(row).props.onTap, isNull);
   });
 
+  testWidgets('cannot pick a message whose channel is unknown', (tester) async {
+    final result = SearchMessageResult(
+      message: Message(
+        id: 'deck',
+        text: 'The deck',
+        user: User(id: 'mateo', name: 'Mateo'),
+      ),
+    );
+    final client = searchClient(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [result]),
+    );
+    StreamUnifiedSearchMessageTapDetails? opened;
+    await tester.pumpWidget(wrapSearch(client, searchView(client, onMessageTap: (_, details) => opened = details)));
+
+    await search(tester, 'mateo');
+    await tester.tap(find.text('The deck', findRichText: true));
+
+    expect(opened, isNull);
+  });
+
   testWidgets('cannot pick a person without onUserTap', (tester) async {
     final client = searchClient(
       (_) async => SearchAllResponse()

@@ -45,6 +45,13 @@ void main() {
     await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(query: '', channel: channel)));
 
     expect(find.text('Mateo'), findsOneWidget);
+  });
+
+  testWidgets('a channel row says that a one-to-one conversation is a direct message', (tester) async {
+    final channel = ChannelState(channel: _directChannel(), members: _directChannelMembers());
+
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchChannelItem(query: '', channel: channel)));
+
     expect(find.text('Direct message'), findsOneWidget);
   });
 

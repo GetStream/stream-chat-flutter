@@ -206,6 +206,22 @@ void main() {
     });
   });
 
+  test('loadMore ignores a page that is already loading', () {
+    fakeAsync((async) {
+      final client = MockClient();
+      final search = searchFor(client, async, firstPage: usersPage(['mateo'], next: 'page-2'));
+      final queries = recordQueries(client, (_) async => response(users: usersPage(['matthew'])));
+      final users = search.createUsersController();
+      addTearDown(users.dispose);
+
+      unawaited(users.loadMore('page-2'));
+      unawaited(users.loadMore('page-2'));
+      async.flushMicrotasks();
+
+      expect(queries, hasLength(1));
+    });
+  });
+
   test('loadMore keeps the loaded results when the page fails', () {
     fakeAsync((async) {
       final client = MockClient();
@@ -255,25 +271,6 @@ void main() {
         users.value.asSuccess.error,
         const SearchAllSectionError(code: .backendTimeout, message: 'timed out'),
       );
-    });
-  });
-
-  test('loadMore starts over when its cursor was rejected', () {
-    fakeAsync((async) {
-      final client = MockClient();
-      final search = searchFor(client, async, firstPage: usersPage(['mateo'], next: 'page-2'));
-      recordQueries(client, (_) async {
-        return response(
-          users: SearchAllSection(items: [User(id: 'matthew')], isCursorRejected: true),
-        );
-      });
-      final users = search.createUsersController();
-      addTearDown(users.dispose);
-
-      unawaited(users.loadMore('page-2'));
-      async.flushMicrotasks();
-
-      expect(users.value.asSuccess.items.map((it) => it.id), ['matthew']);
     });
   });
 

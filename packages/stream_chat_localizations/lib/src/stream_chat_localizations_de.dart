@@ -870,7 +870,7 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String get unifiedSearchSeeAllLabel => 'Alle anzeigen';
 
   @override
-  String get unifiedSearchEmptyQueryText => 'Tippen Sie, um zu suchen';
+  String get unifiedSearchEmptyQueryText => 'Geben Sie einen Suchbegriff ein';
 
   @override
   String unifiedSearchNoResultsTitle(String query) => 'Keine Ergebnisse für "$query"';

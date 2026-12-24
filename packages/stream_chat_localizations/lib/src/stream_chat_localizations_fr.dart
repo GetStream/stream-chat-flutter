@@ -887,7 +887,7 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get unifiedSearchFailedTitle => 'Impossible de charger les résultats';
 
   @override
-  String get unifiedSearchFailedDescription => 'Une erreur est survenue. Réessayez';
+  String get unifiedSearchFailedDescription => 'Une erreur est survenue. Veuillez réessayer.';
 
   @override
   String get unifiedSearchPeopleFailedTitle => 'Impossible de charger les personnes';

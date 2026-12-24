@@ -44,6 +44,26 @@ void main() {
     });
   });
 
+  test('cannot be created without a section to search', () {
+    expect(
+      () => StreamUnifiedSearchController(
+        client: MockClient(),
+        options: const StreamUnifiedSearchOptions(sections: {}),
+      ),
+      throwsAssertionError,
+    );
+  });
+
+  test('cannot be created with a page size above 30', () {
+    expect(
+      () => StreamUnifiedSearchController(
+        client: MockClient(),
+        options: const StreamUnifiedSearchOptions(pageSize: 31),
+      ),
+      throwsAssertionError,
+    );
+  });
+
   test('searches the sections and settings of its options', () {
     fakeAsync((async) {
       final client = MockClient();
@@ -370,7 +390,7 @@ void main() {
     expect(section.isVisible, isTrue);
   });
 
-  test('a section that failed with a retryable error is visible', () {
+  test('a section that failed with a retriable error is visible', () {
     const section = StreamUnifiedSearchSection<User>(
       error: SearchAllSectionError(code: .backendTimeout),
     );

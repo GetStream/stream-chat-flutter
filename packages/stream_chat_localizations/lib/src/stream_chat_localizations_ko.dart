@@ -842,7 +842,7 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String get transcribeVoiceMessageError => '음성 메시지를 텍스트로 변환할 수 없습니다';
 
   @override
-  String get unifiedSearchPeopleLabel => '사람';
+  String get unifiedSearchPeopleLabel => '사용자';
 
   @override
   String get unifiedSearchChannelsLabel => '채널';
@@ -869,7 +869,7 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String get unifiedSearchFailedDescription => '문제가 발생했습니다. 다시 시도해 주세요.';
 
   @override
-  String get unifiedSearchPeopleFailedTitle => '사람을 불러올 수 없습니다';
+  String get unifiedSearchPeopleFailedTitle => '사용자를 불러올 수 없습니다';
 
   @override
   String get unifiedSearchChannelsFailedTitle => '채널을 불러올 수 없습니다';

@@ -110,12 +110,12 @@ class _ChannelList extends State<ChannelList> {
             SliverSafeArea(
               bottom: false,
               sliver: SliverToBoxAdapter(
-                child: switch (context.sampleAppConfig) {
-                  final config when config.enableUnifiedSearch => _UnifiedSearchBar(
+                child: switch (context.sampleAppConfig.enableUnifiedSearch) {
+                  true => _UnifiedSearchBar(
                     client: _streamChat.client,
-                    config: config,
+                    config: context.sampleAppConfig,
                   ),
-                  _ => SearchTextField(controller: _controller),
+                  false => SearchTextField(controller: _controller),
                 },
               ),
             ),

@@ -72,7 +72,7 @@ class StreamUnifiedSearchSectionView extends StatelessWidget {
     final section = controller.section;
     final query = controller.query;
 
-    final appbar = StreamAppBar(
+    final appBar = StreamAppBar(
       title: Text(section.title(translations)),
       subtitle: Text(
         translations.unifiedSearchResultsForText(query),
@@ -82,7 +82,7 @@ class StreamUnifiedSearchSectionView extends StatelessWidget {
     );
 
     return StreamScaffold(
-      appBar: appbar,
+      appBar: appBar,
       body: PagedValueListView<String, Object?>(
         controller: controller,
         keyboardDismissBehavior: .onDrag,
@@ -143,7 +143,7 @@ class _ResultItem extends StatelessWidget {
   }
 }
 
-// What shows when nothing matched.
+// The message shown when nothing matched.
 class _EmptyResults extends StatelessWidget {
   const _EmptyResults({required this.query});
 
@@ -160,7 +160,7 @@ class _EmptyResults extends StatelessWidget {
   }
 }
 
-// What shows while the first page loads.
+// The placeholder shown while the first page loads.
 class _LoadingResults extends StatelessWidget {
   const _LoadingResults({required this.section});
 
@@ -175,7 +175,7 @@ class _LoadingResults extends StatelessWidget {
   }
 }
 
-// What shows when the first page failed to load.
+// The error shown when the first page failed to load, with a retry button.
 class _ResultsError extends StatelessWidget {
   const _ResultsError({
     required this.error,
@@ -207,7 +207,7 @@ class _ResultsError extends StatelessWidget {
   }
 }
 
-// The end of the list while its next page loads.
+// The spinner at the end of the list while its next page loads.
 class _LoadMoreIndicator extends StatelessWidget {
   const _LoadMoreIndicator();
 
@@ -222,7 +222,7 @@ class _LoadMoreIndicator extends StatelessWidget {
   }
 }
 
-// The end of the list when its next page failed to load.
+// The error at the end of the list when its next page failed to load.
 class _LoadMoreError extends StatelessWidget {
   const _LoadMoreError({
     required this.section,
@@ -234,17 +234,9 @@ class _LoadMoreError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final translations = context.translations;
-
-    final error = switch (section) {
-      .messages => translations.loadingMessagesError,
-      .users => translations.loadingUsersError,
-      _ => translations.loadingChannelsError,
-    };
-
     return StreamScrollViewLoadMoreError.list(
       onTap: onRetry,
-      error: Text(error),
+      error: Text(section.failedTitle(context.translations)),
     );
   }
 }

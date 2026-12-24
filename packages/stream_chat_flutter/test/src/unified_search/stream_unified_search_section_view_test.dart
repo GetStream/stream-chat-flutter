@@ -198,6 +198,34 @@ void main() {
     expect(find.text('Mateo'), findsOneWidget);
     expect(find.byType(StreamScrollViewLoadMoreError), findsOneWidget);
   });
+
+  testWidgets('trying again loads the failed page once and keeps the first page', (tester) async {
+    var firstPageLoads = 0;
+    var nextPageLoads = 0;
+    final client = _client(SearchAllResponse());
+    _answerWith(client, (query) async {
+      if (query.next == null) {
+        firstPageLoads += 1;
+        return _usersPage(['Mateo', 'Mathis', 'Matteo'], next: 'page-2');
+      }
+
+      nextPageLoads += 1;
+      final isRetry = nextPageLoads > 1;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      if (isRetry) return _usersPage(['Matthew']);
+      return SearchAllResponse()..users = const SearchAllSection(error: SearchAllSectionError(code: .backendTimeout));
+    });
+    final controller = _usersController(client, 'mat');
+    await tester.pumpWidget(_wrap(client, StreamUnifiedSearchSectionView(controller: controller)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(StreamScrollViewLoadMoreError));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Matthew'), findsOneWidget);
+    expect(firstPageLoads, 1);
+    expect(nextPageLoads, 2);
+  });
 }
 
 MockClient _client(SearchAllResponse response) {

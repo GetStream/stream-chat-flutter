@@ -202,6 +202,15 @@ void main() {
     expect(find.text('Searches can be up to 80 characters'), findsNothing);
   });
 
+  testWidgets('does not warn when the emoji of the search take fewer than 80 code points', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    await tester.pumpWidget(wrapSearch(client, searchView(client)));
+
+    await search(tester, '😀' * 41);
+
+    expect(find.text('Searches can be up to 80 characters'), findsNothing);
+  });
+
   testWidgets('names its section in the see all link for screen readers', (tester) async {
     final client = searchClient((_) async => SearchAllResponse()..channels = _fourChannels());
     await tester.pumpWidget(wrapSearch(client, searchView(client, onSeeAllTap: (_, _) {})));
