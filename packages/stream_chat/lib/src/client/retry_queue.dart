@@ -62,6 +62,12 @@ class RetryQueue {
     _processQueue();
   }
 
+  /// Removes the failed operation queued for the id of [message].
+  ///
+  /// An attempt already running is not stopped. If it fails, [message] can be
+  /// queued again.
+  void remove(Message message) => _messageQueue.removeMessage(message);
+
   bool _isProcessing = false;
 
   Future<void> _processQueue() async {
@@ -76,7 +82,11 @@ class RetryQueue {
       final retryPolicy = _retryPolicy;
       try {
         await backOff(
-          () => channel.retryMessage(message),
+          () async {
+            // Removed while waiting for this attempt.
+            if (!_isQueued(message)) return null;
+            return channel.retryMessage(message);
+          },
           delayFactor: retryPolicy.delayFactor,
           randomizationFactor: retryPolicy.randomizationFactor,
           maxDelay: retryPolicy.maxDelay,
@@ -89,15 +99,21 @@ class RetryQueue {
       } catch (error) {
         logger?.severe('Error while retrying message ${message.id}', error);
         // If we are unable to successfully retry the message, update the state
-        // with the failed state.
-        channel.state?.updateMessage(message);
+        // with the failed state, unless it was removed in the meantime.
+        if (_isQueued(message)) channel.state?.updateMessage(message);
       } finally {
         // remove the message from the queue after it's handled.
-        _messageQueue.removeMessage(message);
+        if (_isQueued(message)) _messageQueue.removeMessage(message);
       }
     }
 
     _isProcessing = false;
+  }
+
+  // Whether this exact [message] is queued, and not another failed operation
+  // on the same message.
+  bool _isQueued(Message message) {
+    return _messageQueue.unorderedElements.any((it) => identical(it, message));
   }
 
   /// Whether our [_messageQueue] has messages or not.
