@@ -69,7 +69,8 @@ jobs:
     needs: check_entity_modifications
     if: ${{ !cancelled() && needs.check_entity_modifications.outputs.has_comment == 'true' }}
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 5
     permissions:
       issues: write

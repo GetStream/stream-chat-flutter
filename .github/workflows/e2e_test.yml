@@ -28,7 +28,8 @@ jobs:
     name: Select E2E Tests
     # Pull requests run the tests their changes can reach, per the nightly coverage map.
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-2core
     timeout-minutes: 10
     permissions:
       contents: read
@@ -65,7 +66,8 @@ jobs:
     needs: select
     if: (github.event_name != 'workflow_dispatch' || inputs.android) && needs.select.outputs.e2e_batches != '[]'
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 10
     env:
       ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
@@ -89,7 +91,8 @@ jobs:
     needs: select
     if: github.event_name == 'workflow_dispatch' && inputs.ios && needs.select.outputs.e2e_batches != '[]'
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-small
     timeout-minutes: 10
     env:
       ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
