@@ -1,3 +1,9 @@
+## Upcoming
+
+🐞 Fixed
+
+- Fixed connecting with a `Token.development` token, or any token with padded segments, failing with `jose` 0.3.7 and later.
+
 ## 9.32.0
 
 🐞 Fixed
