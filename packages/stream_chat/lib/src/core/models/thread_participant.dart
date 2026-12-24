@@ -1,15 +1,14 @@
-import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'user.dart';
 
-part 'thread_participant.g.dart';
+part 'thread_participant.freezed.dart';
 
 /// {@template streamThreadParticipant}
 /// A model class representing a user that is participating in a thread.
 /// {@endtemplate}
-@JsonSerializable()
-class ThreadParticipant extends Equatable {
+@freezed
+class ThreadParticipant with _$ThreadParticipant {
   /// {@macro streamThreadParticipant}
   const ThreadParticipant({
     required this.channelCid,
@@ -21,9 +20,6 @@ class ThreadParticipant extends Equatable {
     this.userId,
     this.user,
   });
-
-  /// Create a new instance from a json
-  factory ThreadParticipant.fromJson(Map<String, dynamic> json) => _$ThreadParticipantFromJson(json);
 
   /// The channel cid this thread participant belongs to.
   final String channelCid;
@@ -48,41 +44,4 @@ class ThreadParticipant extends Equatable {
 
   /// The user participating in the thread.
   final User? user;
-
-  /// Serialize to json
-  Map<String, dynamic> toJson() => _$ThreadParticipantToJson(this);
-
-  /// Creates a copy of this [ThreadParticipant] with specified attributes
-  /// overridden.
-  ThreadParticipant copyWith({
-    String? channelCid,
-    DateTime? createdAt,
-    DateTime? lastReadAt,
-    DateTime? lastThreadMessageAt,
-    DateTime? leftThreadAt,
-    String? threadId,
-    String? userId,
-    User? user,
-  }) => ThreadParticipant(
-    channelCid: channelCid ?? this.channelCid,
-    createdAt: createdAt ?? this.createdAt,
-    lastReadAt: lastReadAt ?? this.lastReadAt,
-    lastThreadMessageAt: lastThreadMessageAt ?? this.lastThreadMessageAt,
-    leftThreadAt: leftThreadAt ?? this.leftThreadAt,
-    threadId: threadId ?? this.threadId,
-    userId: userId ?? this.userId,
-    user: user ?? this.user,
-  );
-
-  @override
-  List<Object?> get props => [
-    channelCid,
-    createdAt,
-    lastReadAt,
-    lastThreadMessageAt,
-    leftThreadAt,
-    threadId,
-    userId,
-    user,
-  ];
 }
