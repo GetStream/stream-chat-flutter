@@ -83,6 +83,7 @@ export 'src/core/models/role.dart';
 export 'src/core/models/scheduled_message.dart';
 export 'src/core/models/search_all.dart';
 export 'src/core/models/search_all_query.dart';
+export 'src/core/models/search_message_result.dart';
 export 'src/core/models/thread.dart';
 export 'src/core/models/thread_participant.dart';
 export 'src/core/models/unread_counts.dart';

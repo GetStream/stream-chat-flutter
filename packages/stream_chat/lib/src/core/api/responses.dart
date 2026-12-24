@@ -23,6 +23,7 @@ import '../models/read.dart';
 import '../models/role.dart';
 import '../models/scheduled_message.dart';
 import '../models/search_all.dart';
+import '../models/search_message_result.dart';
 import '../models/thread.dart';
 import '../models/unread_counts.dart';
 import '../models/user.dart';
@@ -356,9 +357,6 @@ class SearchMessagesResponse extends _BaseResponse {
 /// for each one that was not.
 @JsonSerializable(createToJson: false)
 final class SearchAllResponse extends _BaseResponse {
-  /// Messages matching the search, each with the channel it was sent in.
-  SearchAllSection<GetMessageResponse>? messages;
-
   /// Users matching the search.
   SearchAllSection<User>? users;
 
@@ -366,6 +364,9 @@ final class SearchAllResponse extends _BaseResponse {
   ///
   /// Each comes without its messages and with at most four of its members.
   SearchAllSection<ChannelState>? channels;
+
+  /// Messages matching the search, each with the channel it was sent in.
+  SearchAllSection<SearchMessageResult>? messages;
 
   /// Creates a new instance from [json].
   static SearchAllResponse fromJson(Map<String, dynamic> json) => _$SearchAllResponseFromJson(json);
