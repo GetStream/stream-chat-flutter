@@ -84,13 +84,16 @@ void main() {
 
   testWidgets('closes the search screen after the anchor is gone', (tester) async {
     final client = _client();
-    await tester.pumpWidget(_wrap(client, _anchor(_controller(client))));
+    var closed = false;
+    final anchor = _anchor(_controller(client), viewOnClose: () => closed = true);
+    await tester.pumpWidget(_wrap(client, anchor));
 
     await _open(tester);
     await tester.pumpWidget(_wrap(client, const SizedBox()));
     await _close(tester);
 
     expect(find.byType(StreamUnifiedSearchView), findsNothing);
+    expect(closed, isFalse);
   });
 
   testWidgets('opens on the query of its search controller', (tester) async {
@@ -171,7 +174,10 @@ void main() {
     final controller = _controller(client, query: 'mateo');
     final anchor = StreamUnifiedSearchAnchor(
       searchController: controller,
-      builder: (context, props) => Text('Search for ${props.controller.value.query}'),
+      builder: (context, props) => TextButton(
+        onPressed: props.openView,
+        child: Text('Search for ${props.controller.value.query}'),
+      ),
     );
     await tester.pumpWidget(_wrap(client, anchor));
 

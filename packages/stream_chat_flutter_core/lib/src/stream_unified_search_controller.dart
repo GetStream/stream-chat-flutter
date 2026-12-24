@@ -202,6 +202,9 @@ final class StreamUnifiedSearchSection<T> extends Equatable {
 
 /// A controller for a unified search over messages, users and channels.
 ///
+/// Users are searched only when [StreamUnifiedSearchOptions.sections] includes
+/// them.
+///
 /// [search] can be called on every keystroke: it runs after a short pause, and
 /// only the latest query counts. A search still running is abandoned, and its
 /// results never replace newer ones.

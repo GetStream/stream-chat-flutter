@@ -13,16 +13,24 @@ typedef StreamUnifiedSearchAnchorBuilder =
 @immutable
 final class StreamUnifiedSearchAnchorProps {
   /// Creates the inputs of an anchor's builder.
-  const StreamUnifiedSearchAnchorProps({required this.controller});
+  const StreamUnifiedSearchAnchorProps({
+    required this.controller,
+    required this.openView,
+  });
 
   /// The controller of the search, whose query the built widget can show.
   final StreamUnifiedSearchController controller;
+
+  /// Opens the search screen.
+  ///
+  /// Does nothing while it is already open.
+  final VoidCallback openView;
 }
 
-/// A widget that opens a [StreamUnifiedSearchView] when tapped.
+/// A widget that opens a [StreamUnifiedSearchView].
 ///
-/// The tapped widget comes from [builder]; [StreamUnifiedSearchAnchor.bar]
-/// draws a search bar. The search runs on [searchController], which is kept
+/// The widget comes from [builder]; [StreamUnifiedSearchAnchor.bar] draws a
+/// search bar. The search runs on [searchController], which is kept
 /// between openings, so the search screen opens again on the last results.
 ///
 /// {@tool snippet}
@@ -39,6 +47,23 @@ final class StreamUnifiedSearchAnchorProps {
 ///     initialMessageId: details.message.id,
 ///   ),
 ///   onSeeAllTap: (context, details) => openSection(context, details.section),
+/// )
+/// ```
+/// {@end-tool}
+///
+/// {@tool snippet}
+///
+/// A button that opens the search, for an app bar:
+///
+/// ```dart
+/// StreamUnifiedSearchAnchor(
+///   searchController: searchController,
+///   builder: (context, props) => IconButton(
+///     icon: const Icon(Icons.search),
+///     tooltip: MaterialLocalizations.of(context).searchFieldLabel,
+///     onPressed: props.openView,
+///   ),
+///   onChannelTap: (context, details) => openChannel(context, details.channel),
 /// )
 /// ```
 /// {@end-tool}
@@ -61,8 +86,7 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
     this.viewOnClose,
     this.viewPreviewItemCount = StreamUnifiedSearchView.defaultPreviewItemCount,
     this.viewAutofocus = true,
-  }) : assert(viewPreviewItemCount > 0, 'viewPreviewItemCount must be positive, got $viewPreviewItemCount.'),
-       _semanticsLabel = null;
+  }) : assert(viewPreviewItemCount > 0, 'viewPreviewItemCount must be positive, got $viewPreviewItemCount.');
 
   /// Creates a unified search anchor drawn as a search bar.
   ///
@@ -81,17 +105,12 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
     this.viewPreviewItemCount = StreamUnifiedSearchView.defaultPreviewItemCount,
     this.viewAutofocus = true,
   }) : assert(viewPreviewItemCount > 0, 'viewPreviewItemCount must be positive, got $viewPreviewItemCount.'),
-       _semanticsLabel = barHintText,
-       builder = ((context, _) => IgnorePointer(
-         child: ExcludeSemantics(
-           child: StreamSearchInput(hintText: barHintText, readOnly: true),
-         ),
-       ));
+       builder = ((_, props) => _SearchBar(hintText: barHintText, onTap: props.openView));
 
-  /// Builds the widget that opens the search when tapped.
+  /// Builds the widget that opens the search.
   ///
-  /// A tap the built widget handles itself, such as on an enabled button,
-  /// does not open the search.
+  /// It must call [StreamUnifiedSearchAnchorProps.openView] when tapped, and
+  /// say what it does to screen readers.
   final StreamUnifiedSearchAnchorBuilder builder;
 
   /// Called when a channel is tapped in the search.
@@ -138,9 +157,6 @@ class StreamUnifiedSearchAnchor extends StatefulWidget {
   ///
   /// Defaults to true. See [StreamUnifiedSearchView.autofocus].
   final bool viewAutofocus;
-
-  // What screen readers announce, or null for a localized "Search".
-  final String? _semanticsLabel;
 
   @override
   State<StreamUnifiedSearchAnchor> createState() => _StreamUnifiedSearchAnchorState();
@@ -217,19 +233,44 @@ class _StreamUnifiedSearchAnchorState extends State<StreamUnifiedSearchAnchor> {
 
   @override
   Widget build(BuildContext context) {
+    final props = StreamUnifiedSearchAnchorProps(
+      controller: widget.searchController,
+      openView: _openView,
+    );
+
+    return AnimatedOpacity(
+      key: _anchorKey,
+      opacity: _isHidden ? 0 : 1,
+      duration: const Duration(milliseconds: 150),
+      child: widget.builder(context, props),
+    );
+  }
+}
+
+// A search field that is tapped as a button instead of typed in.
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({
+    required this.hintText,
+    required this.onTap,
+  });
+
+  final String? hintText;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: widget._semanticsLabel ?? MaterialLocalizations.of(context).searchFieldLabel,
-      onTap: _openView,
+      label: hintText ?? MaterialLocalizations.of(context).searchFieldLabel,
+      onTap: onTap,
       child: GestureDetector(
-        onTap: _openView,
+        onTap: onTap,
         excludeFromSemantics: true,
         behavior: .opaque,
-        child: AnimatedOpacity(
-          key: _anchorKey,
-          opacity: _isHidden ? 0 : 1,
-          duration: const Duration(milliseconds: 150),
-          child: widget.builder(context, StreamUnifiedSearchAnchorProps(controller: widget.searchController)),
+        child: IgnorePointer(
+          child: ExcludeSemantics(
+            child: StreamSearchInput(hintText: hintText, readOnly: true),
+          ),
         ),
       ),
     );

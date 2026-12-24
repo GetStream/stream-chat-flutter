@@ -270,6 +270,14 @@ void main() {
     expect(find.text('General', findRichText: true), findsOneWidget);
   });
 
+  testWidgets('a message row without a sender or a channel name has no title', (tester) async {
+    final message = Message(id: 'm1', text: 'Hello');
+
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchMessageItem(query: '', message: message)));
+
+    expect(find.text('No title'), findsOneWidget);
+  });
+
   testWidgets('a message row shows a text with line breaks on one line', (tester) async {
     final message = Message(
       text: 'Hi all\n\nThe deck is ready',

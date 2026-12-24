@@ -362,8 +362,8 @@ class _SectionPlaceholder extends StatelessWidget {
     final row = StreamSkeletonLoading(
       child: switch (entity) {
         .users => const _UserSkeleton(),
-        .messages => const _MessageSkeleton(),
-        _ => const _ChannelSkeleton(),
+        .channels => const _ChannelSkeleton(),
+        _ => const _MessageSkeleton(),
       },
     );
     final rows = List<Widget>.filled(itemCount, row);
@@ -540,8 +540,8 @@ extension UnifiedSearchSectionExtension on SearchAllEntity {
   String title(Translations translations) {
     return switch (this) {
       .users => translations.unifiedSearchPeopleLabel,
-      .messages => translations.unifiedSearchMessagesLabel,
-      _ => translations.unifiedSearchChannelsLabel,
+      .channels => translations.unifiedSearchChannelsLabel,
+      _ => translations.unifiedSearchMessagesLabel,
     };
   }
 
@@ -549,8 +549,8 @@ extension UnifiedSearchSectionExtension on SearchAllEntity {
   String failedTitle(Translations translations) {
     return switch (this) {
       .users => translations.unifiedSearchPeopleFailedTitle,
-      .messages => translations.unifiedSearchMessagesFailedTitle,
-      _ => translations.unifiedSearchChannelsFailedTitle,
+      .channels => translations.unifiedSearchChannelsFailedTitle,
+      _ => translations.unifiedSearchMessagesFailedTitle,
     };
   }
 

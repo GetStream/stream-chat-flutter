@@ -57,7 +57,7 @@ dependencies:
   stream_chat_flutter_core: ^10.9.0
   stream_core_flutter:
     # The ignore below silences `invalid_dependency` because stream_core_flutter
-    # is pinned to GetStream/stream-core-flutter#310 until that change is
+    # is pinned to GetStream/stream-core-flutter#313 until that change is
     # released.
     #
     # Swap this back to a pub version constraint before publishing

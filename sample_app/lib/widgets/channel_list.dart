@@ -89,8 +89,11 @@ class _ChannelList extends State<ChannelList> {
 
   @override
   Widget build(BuildContext context) {
+    // The unified search shows its results on a screen of its own.
+    final isSearchActive = _isSearchActive && !context.sampleAppConfig.enableUnifiedSearch;
+
     return PopScope(
-      canPop: _isSearchActive == false,
+      canPop: !isSearchActive,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _controller.clear();
@@ -129,7 +132,7 @@ class _ChannelList extends State<ChannelList> {
             // keeps it inside the list instead of behind the search field.
             child: Material(
               type: MaterialType.transparency,
-              child: switch (_isSearchActive) {
+              child: switch (isSearchActive) {
                 true => _ChannelListSearch(_messageSearchListController),
                 false => _ChannelListDefault(_channelListController),
               },
@@ -139,79 +142,6 @@ class _ChannelList extends State<ChannelList> {
       ),
     );
   }
-}
-
-// Loads a chat with [load] and opens it, at [message] if given.
-//
-// Shows "Opening…" while it loads, and "Try again" if it fails.
-Future<void> _openChat(
-  BuildContext context,
-  Future<Channel> Function() load, {
-  Message? message,
-}) async {
-  final messenger = StreamSnackbarMessenger.maybeOf(context);
-  final translations = context.translations;
-
-  final opening = messenger?.show(StreamSnackbar(message: const Text('Opening…'), variant: .loading));
-
-  try {
-    final channel = await load();
-    if (!context.mounted) return;
-
-    // The push completes only when the chat closes, so it is not awaited.
-    unawaited(
-      GoRouter.of(context).pushNamed(
-        Routes.CHANNEL_PAGE.name,
-        pathParameters: Routes.CHANNEL_PAGE.params(channel),
-        queryParameters: {
-          if (message != null) ...Routes.CHANNEL_PAGE.queryParams(message),
-        },
-      ),
-    );
-  } on StreamChatError {
-    if (!context.mounted) return;
-    messenger?.show(
-      StreamSnackbar(
-        message: const Text("Couldn't open"),
-        variant: .error,
-        action: StreamSnackbarAction(
-          label: Text(translations.tryAgainLabel),
-          onPressed: () {
-            if (context.mounted) _openChat(context, load, message: message);
-          },
-        ),
-      ),
-    );
-  } finally {
-    opening?.close();
-  }
-}
-
-// [channel], watched first unless it already is.
-Future<Channel> _watched(Channel channel) async {
-  if (channel.state == null) await channel.watch();
-  return channel;
-}
-
-// The one-to-one chat with [user], created if needed.
-Future<Channel> _directChat(BuildContext context, User user) async {
-  final client = StreamChat.of(context).client;
-  final members = [client.state.currentUser!.id, user.id];
-  final channel = client.channel('messaging', extraData: {'members': members});
-  await channel.watch();
-  return channel;
-}
-
-void _openChannelResult(BuildContext context, StreamUnifiedSearchChannelTapDetails details) {
-  _openChat(context, () => _watched(details.channel));
-}
-
-void _openMessageResult(BuildContext context, StreamUnifiedSearchMessageTapDetails details) {
-  _openChat(context, () => _watched(details.channel), message: details.message);
-}
-
-void _openUserResult(BuildContext context, StreamUnifiedSearchUserTapDetails details) {
-  _openChat(context, () => _directChat(context, details.user));
 }
 
 // A search bar that opens a unified search.
@@ -262,6 +192,95 @@ class _UnifiedSearchBarState extends State<_UnifiedSearchBar> {
     super.dispose();
   }
 
+  void _openChannel(BuildContext context, StreamUnifiedSearchChannelTapDetails details) {
+    _openResult(context, () => _watched(details.channel));
+  }
+
+  void _openMessage(BuildContext context, StreamUnifiedSearchMessageTapDetails details) {
+    _openResult(context, () => _watched(details.channel), message: details.message);
+  }
+
+  void _openUser(BuildContext context, StreamUnifiedSearchUserTapDetails details) {
+    _openResult(context, () => _directChat(details.user));
+  }
+
+  // [channel], watched first unless it already is.
+  Future<Channel> _watched(Channel channel) async {
+    if (channel.state == null) await channel.watch();
+    return channel;
+  }
+
+  // The one-to-one chat with [user], created if needed.
+  Future<Channel> _directChat(User user) async {
+    final client = widget.client;
+    final members = [client.state.currentUser!.id, user.id];
+    final channel = client.channel('messaging', extraData: {'members': members});
+    await channel.watch();
+    return channel;
+  }
+
+  // Opens the chat of the result tapped at [rowContext].
+  void _openResult(BuildContext rowContext, Future<Channel> Function() load, {Message? message}) {
+    // Read now, as the row can scroll away while the chat loads.
+    _openChat(
+      load,
+      message: message,
+      route: ModalRoute.of(rowContext),
+      messenger: StreamSnackbarMessenger.maybeOf(rowContext),
+    );
+  }
+
+  // Loads a chat with [load] and opens it, at [message] if given.
+  //
+  // Shows "Opening…" while it loads, and "Try again" if it fails. Does nothing
+  // more once [route], the screen it was opened from, is closed.
+  Future<void> _openChat(
+    Future<Channel> Function() load, {
+    required ModalRoute<Object?>? route,
+    required StreamSnackbarMessenger? messenger,
+    Message? message,
+  }) async {
+    bool isClosed() => !mounted || route?.isActive == false;
+    if (isClosed()) return;
+
+    final opening = messenger?.show(StreamSnackbar(message: const Text('Opening…'), variant: .loading));
+
+    try {
+      final channel = await load();
+      if (isClosed()) return;
+      _showChat(channel, message);
+    } on StreamChatError {
+      if (isClosed()) return;
+      messenger?.show(
+        StreamSnackbar(
+          message: const Text("Couldn't open"),
+          variant: .error,
+          action: StreamSnackbarAction(
+            label: Text(context.translations.tryAgainLabel),
+            onPressed: () => _openChat(load, message: message, route: route, messenger: messenger),
+          ),
+        ),
+      );
+    } finally {
+      opening?.close();
+    }
+  }
+
+  void _showChat(Channel channel, Message? message) {
+    // The search covers both panes of a split, so it closes to show the chat.
+    if (AdaptiveSplitView.isExpandedOf(context)) {
+      Navigator.of(context).popUntil((route) => route.settings is Page);
+    }
+
+    GoRouter.of(context).goNamed(
+      Routes.CHANNEL_PAGE.name,
+      pathParameters: Routes.CHANNEL_PAGE.params(channel),
+      queryParameters: {
+        if (message != null) ...Routes.CHANNEL_PAGE.queryParams(message),
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
@@ -270,14 +289,17 @@ class _UnifiedSearchBarState extends State<_UnifiedSearchBar> {
       padding: .symmetric(horizontal: spacing.md, vertical: spacing.xs),
       child: StreamUnifiedSearchAnchor.bar(
         searchController: _searchController,
-        onChannelTap: _openChannelResult,
-        onMessageTap: _openMessageResult,
-        onUserTap: _openUserResult,
+        onChannelTap: _openChannel,
+        onMessageTap: _openMessage,
+        onUserTap: _openUser,
         onSeeAllTap: (context, details) => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => _UnifiedSearchSectionPage(
               searchController: _searchController,
               section: details.section,
+              onChannelTap: _openChannel,
+              onMessageTap: _openMessage,
+              onUserTap: _openUser,
             ),
           ),
         ),
@@ -291,10 +313,16 @@ class _UnifiedSearchSectionPage extends StatefulWidget {
   const _UnifiedSearchSectionPage({
     required this.searchController,
     required this.section,
+    required this.onChannelTap,
+    required this.onMessageTap,
+    required this.onUserTap,
   });
 
   final StreamUnifiedSearchController searchController;
   final SearchAllEntity section;
+  final StreamUnifiedSearchChannelTapCallback onChannelTap;
+  final StreamUnifiedSearchMessageTapCallback onMessageTap;
+  final StreamUnifiedSearchUserTapCallback onUserTap;
 
   @override
   State<_UnifiedSearchSectionPage> createState() => _UnifiedSearchSectionPageState();
@@ -319,10 +347,9 @@ class _UnifiedSearchSectionPageState extends State<_UnifiedSearchSectionPage> {
   Widget build(BuildContext context) {
     return StreamUnifiedSearchSectionView(
       controller: _controller,
-      // Opened from the page, as a tapped row can scroll away while it loads.
-      onChannelTap: (_, details) => _openChannelResult(context, details),
-      onMessageTap: (_, details) => _openMessageResult(context, details),
-      onUserTap: (_, details) => _openUserResult(context, details),
+      onChannelTap: widget.onChannelTap,
+      onMessageTap: widget.onMessageTap,
+      onUserTap: widget.onUserTap,
     );
   }
 }

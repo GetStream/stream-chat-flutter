@@ -71,7 +71,7 @@ class UnifiedSearchHighlightedText extends StatelessWidget {
       ranges: _matchesIn(textSpan.toPlainText(includeSemanticsLabels: false), _wordsOf(query)),
       highlightColor: colorScheme.backgroundHighlight,
       highlightStyle: TextStyle(color: matchColor).merge(matchStyle),
-      highlightBorderRadius: .circular(4),
+      highlightBorderRadius: .all(context.streamRadius.xs),
       highlightPadding: const .symmetric(horizontal: 1, vertical: -1),
       maxLines: maxLines,
       overflow: overflow,

@@ -73,7 +73,9 @@ final class StreamUnifiedSearchMessageItemProps {
   /// [StreamUnifiedSearchOptions.messagesIncludeMembers] is true.
   final ChannelModel? channel;
 
-  /// Called when the row is tapped, or null when it is disabled.
+  /// Called when the row is tapped.
+  ///
+  /// If null, the row is disabled.
   final VoidCallback? onTap;
 
   /// Creates a copy with the given fields replaced.
@@ -194,7 +196,7 @@ class _MessageTitle extends StatelessWidget {
 
     if (sender == null) {
       return UnifiedSearchHighlightedText(
-        channelName ?? '',
+        channelName ?? context.translations.noTitleText,
         query: query,
         enabled: enabled,
       );

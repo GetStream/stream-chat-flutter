@@ -65,7 +65,9 @@ final class StreamUnifiedSearchChannelItemProps {
   /// The channel that matched, with some or all of its members.
   final ChannelState channel;
 
-  /// Called when the row is tapped, or null when it is disabled.
+  /// Called when the row is tapped.
+  ///
+  /// If null, the row is disabled.
   final VoidCallback? onTap;
 
   /// Creates a copy with the given fields replaced.
