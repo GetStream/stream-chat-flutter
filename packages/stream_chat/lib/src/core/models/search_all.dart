@@ -100,7 +100,9 @@ final class SearchAllSectionError extends StreamChatError {
   /// Creates a new instance from [json].
   factory SearchAllSectionError.fromJson(Map<String, dynamic> json) => _$SearchAllSectionErrorFromJson(json);
 
-  /// What went wrong, or [SearchAllErrorCode.internalError] when unknown.
+  /// What went wrong.
+  ///
+  /// Defaults to [SearchAllErrorCode.internalError].
   final SearchAllErrorCode code;
 
   /// Whether running the same search again can succeed.
