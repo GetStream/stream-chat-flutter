@@ -16,6 +16,6 @@ MessageUpdate _$MessageUpdateFromJson(Map<String, dynamic> json) => MessageUpdat
 );
 
 Map<String, dynamic> _$MessageUpdateToJson(MessageUpdate instance) => <String, dynamic>{
-  'change_set': instance.changeSet?.toJson(),
-  'old_text': instance.oldText,
+  'change_set': ?instance.changeSet?.toJson(),
+  'old_text': ?instance.oldText,
 };

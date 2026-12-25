@@ -31,25 +31,25 @@ class UpsertActionConfigItem with _$UpsertActionConfigItem {
   @JsonKey(name: 'action')
   final String action;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', includeIfNull: false)
   final String? description;
 
   @JsonKey(name: 'entity_type')
   final String entityType;
 
-  @JsonKey(name: 'icon')
+  @JsonKey(name: 'icon', includeIfNull: false)
   final String? icon;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
   @JsonKey(name: 'order')
   final int order;
 
-  @JsonKey(name: 'queue_type')
+  @JsonKey(name: 'queue_type', includeIfNull: false)
   final String? queueType;
 
   Map<String, dynamic> toJson() => _$UpsertActionConfigItemToJson(this);

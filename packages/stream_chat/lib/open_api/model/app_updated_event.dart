@@ -28,7 +28,7 @@ class AppUpdatedEvent extends core.WsEvent with _$AppUpdatedEvent implements WSC
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

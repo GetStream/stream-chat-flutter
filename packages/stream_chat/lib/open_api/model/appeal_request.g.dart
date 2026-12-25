@@ -17,9 +17,9 @@ AppealRequest _$AppealRequestFromJson(Map<String, dynamic> json) => AppealReques
 
 Map<String, dynamic> _$AppealRequestToJson(AppealRequest instance) => <String, dynamic>{
   'appeal_reason': instance.appealReason,
-  'attachments': instance.attachments,
-  'channel_cid': instance.channelCid,
+  'attachments': ?instance.attachments,
+  'channel_cid': ?instance.channelCid,
   'entity_id': instance.entityId,
   'entity_type': instance.entityType,
-  'review_queue_item_id': instance.reviewQueueItemId,
+  'review_queue_item_id': ?instance.reviewQueueItemId,
 };

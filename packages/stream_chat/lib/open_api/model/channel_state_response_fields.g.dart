@@ -58,26 +58,26 @@ ChannelStateResponseFields _$ChannelStateResponseFieldsFromJson(
 Map<String, dynamic> _$ChannelStateResponseFieldsToJson(
   ChannelStateResponseFields instance,
 ) => <String, dynamic>{
-  'active_live_locations': instance.activeLiveLocations?.map((e) => e.toJson()).toList(),
-  'channel': instance.channel?.toJson(),
-  'cooldown_remaining_ms': instance.cooldownRemainingMs,
-  'draft': instance.draft?.toJson(),
-  'hidden': instance.hidden,
-  'hide_messages_before': _$JsonConverterToJson<Object, DateTime>(
+  'active_live_locations': ?instance.activeLiveLocations?.map((e) => e.toJson()).toList(),
+  'channel': ?instance.channel?.toJson(),
+  'cooldown_remaining_ms': ?instance.cooldownRemainingMs,
+  'draft': ?instance.draft?.toJson(),
+  'hidden': ?instance.hidden,
+  'hide_messages_before': ?_$JsonConverterToJson<Object, DateTime>(
     instance.hideMessagesBefore,
     const StreamDateTimeConverter().toJson,
   ),
   'members': instance.members.map((e) => e.toJson()).toList(),
-  'membership': instance.membership?.toJson(),
+  'membership': ?instance.membership?.toJson(),
   'messages': instance.messages.map((e) => e.toJson()).toList(),
-  'pending_messages': instance.pendingMessages?.map((e) => e.toJson()).toList(),
+  'pending_messages': ?instance.pendingMessages?.map((e) => e.toJson()).toList(),
   'pinned_messages': instance.pinnedMessages.map((e) => e.toJson()).toList(),
-  'push_preferences': instance.pushPreferences?.toJson(),
-  'read': instance.read?.map((e) => e.toJson()).toList(),
-  'scheduled_messages': instance.scheduledMessages?.map((e) => e.toJson()).toList(),
+  'push_preferences': ?instance.pushPreferences?.toJson(),
+  'read': ?instance.read?.map((e) => e.toJson()).toList(),
+  'scheduled_messages': ?instance.scheduledMessages?.map((e) => e.toJson()).toList(),
   'threads': instance.threads.map((e) => e.toJson()).toList(),
-  'watcher_count': instance.watcherCount,
-  'watchers': instance.watchers?.map((e) => e.toJson()).toList(),
+  'watcher_count': ?instance.watcherCount,
+  'watchers': ?instance.watchers?.map((e) => e.toJson()).toList(),
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

@@ -27,25 +27,25 @@ class UpdateBlockListRequest with _$UpdateBlockListRequest {
     this.words,
   });
 
-  @JsonKey(name: 'is_confusable_folding_enabled')
+  @JsonKey(name: 'is_confusable_folding_enabled', includeIfNull: false)
   final bool? isConfusableFoldingEnabled;
 
-  @JsonKey(name: 'is_leet_check_enabled')
+  @JsonKey(name: 'is_leet_check_enabled', includeIfNull: false)
   final bool? isLeetCheckEnabled;
 
-  @JsonKey(name: 'is_plural_check_enabled')
+  @JsonKey(name: 'is_plural_check_enabled', includeIfNull: false)
   final bool? isPluralCheckEnabled;
 
-  @JsonKey(name: 'is_substring_matching_enabled')
+  @JsonKey(name: 'is_substring_matching_enabled', includeIfNull: false)
   final bool? isSubstringMatchingEnabled;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
-  @JsonKey(name: 'validate')
+  @JsonKey(name: 'validate', includeIfNull: false)
   final bool? validate;
 
-  @JsonKey(name: 'words')
+  @JsonKey(name: 'words', includeIfNull: false)
   final List<String>? words;
 
   Map<String, dynamic> toJson() => _$UpdateBlockListRequestToJson(this);

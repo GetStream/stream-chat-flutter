@@ -21,7 +21,7 @@ CallRuleActionSequence _$CallRuleActionSequenceFromJson(
 Map<String, dynamic> _$CallRuleActionSequenceToJson(
   CallRuleActionSequence instance,
 ) => <String, dynamic>{
-  'actions': instance.actions,
-  'call_options': instance.callOptions?.toJson(),
-  'violation_number': instance.violationNumber,
+  'actions': ?instance.actions,
+  'call_options': ?instance.callOptions?.toJson(),
+  'violation_number': ?instance.violationNumber,
 };

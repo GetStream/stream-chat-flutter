@@ -23,11 +23,11 @@ Map<String, dynamic> _$UpsertActionConfigRequestToJson(
   UpsertActionConfigRequest instance,
 ) => <String, dynamic>{
   'action': instance.action,
-  'custom': instance.custom,
-  'description': instance.description,
+  'custom': ?instance.custom,
+  'description': ?instance.description,
   'entity_type': instance.entityType,
-  'icon': instance.icon,
-  'id': instance.id,
+  'icon': ?instance.icon,
+  'id': ?instance.id,
   'order': instance.order,
-  'queue_type': instance.queueType,
+  'queue_type': ?instance.queueType,
 };

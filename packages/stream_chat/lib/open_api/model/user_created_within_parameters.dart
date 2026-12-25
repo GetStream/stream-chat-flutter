@@ -21,7 +21,7 @@ class UserCreatedWithinParameters with _$UserCreatedWithinParameters {
     this.maxAge,
   });
 
-  @JsonKey(name: 'max_age')
+  @JsonKey(name: 'max_age', includeIfNull: false)
   final String? maxAge;
 
   Map<String, dynamic> toJson() => _$UserCreatedWithinParametersToJson(this);

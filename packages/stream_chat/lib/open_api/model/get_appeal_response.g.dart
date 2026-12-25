@@ -13,5 +13,5 @@ GetAppealResponse _$GetAppealResponseFromJson(Map<String, dynamic> json) => GetA
 
 Map<String, dynamic> _$GetAppealResponseToJson(GetAppealResponse instance) => <String, dynamic>{
   'duration': instance.duration,
-  'item': instance.item?.toJson(),
+  'item': ?instance.item?.toJson(),
 };

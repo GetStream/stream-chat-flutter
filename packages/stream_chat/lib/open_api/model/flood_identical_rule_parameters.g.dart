@@ -19,9 +19,9 @@ FloodIdenticalRuleParameters _$FloodIdenticalRuleParametersFromJson(
 Map<String, dynamic> _$FloodIdenticalRuleParametersToJson(
   FloodIdenticalRuleParameters instance,
 ) => <String, dynamic>{
-  'allowlist': instance.allowlist,
-  'min_text_length': instance.minTextLength,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
-  'track_across_users': instance.trackAcrossUsers,
+  'allowlist': ?instance.allowlist,
+  'min_text_length': ?instance.minTextLength,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
+  'track_across_users': ?instance.trackAcrossUsers,
 };

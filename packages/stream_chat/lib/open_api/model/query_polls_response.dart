@@ -27,13 +27,13 @@ class QueryPollsResponse with _$QueryPollsResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
   @JsonKey(name: 'polls')
   final List<PollResponseData> polls;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
   Map<String, dynamic> toJson() => _$QueryPollsResponseToJson(this);

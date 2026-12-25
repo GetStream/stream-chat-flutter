@@ -26,10 +26,10 @@ class FlagRequest with _$FlagRequest {
     this.reason,
   });
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'entity_creator_id')
+  @JsonKey(name: 'entity_creator_id', includeIfNull: false)
   final String? entityCreatorId;
 
   @JsonKey(name: 'entity_id')
@@ -38,10 +38,10 @@ class FlagRequest with _$FlagRequest {
   @JsonKey(name: 'entity_type')
   final String entityType;
 
-  @JsonKey(name: 'moderation_payload')
+  @JsonKey(name: 'moderation_payload', includeIfNull: false)
   final ModerationPayload? moderationPayload;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   Map<String, dynamic> toJson() => _$FlagRequestToJson(this);

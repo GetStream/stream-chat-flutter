@@ -23,14 +23,14 @@ Command _$CommandFromJson(Map<String, dynamic> json) => Command(
 
 Map<String, dynamic> _$CommandToJson(Command instance) => <String, dynamic>{
   'args': instance.args,
-  'created_at': _$JsonConverterToJson<Object, DateTime>(
+  'created_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAt,
     const StreamDateTimeConverter().toJson,
   ),
   'description': instance.description,
   'name': instance.name,
   'set': instance.set,
-  'updated_at': _$JsonConverterToJson<Object, DateTime>(
+  'updated_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.updatedAt,
     const StreamDateTimeConverter().toJson,
   ),

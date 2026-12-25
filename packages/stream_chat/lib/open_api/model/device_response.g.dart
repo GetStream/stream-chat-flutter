@@ -22,12 +22,12 @@ DeviceResponse _$DeviceResponseFromJson(Map<String, dynamic> json) => DeviceResp
 
 Map<String, dynamic> _$DeviceResponseToJson(DeviceResponse instance) => <String, dynamic>{
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'disabled': instance.disabled,
-  'disabled_reason': instance.disabledReason,
-  'hardware_id': instance.hardwareId,
+  'disabled': ?instance.disabled,
+  'disabled_reason': ?instance.disabledReason,
+  'hardware_id': ?instance.hardwareId,
   'id': instance.id,
   'push_provider': instance.pushProvider,
-  'push_provider_name': instance.pushProviderName,
+  'push_provider_name': ?instance.pushProviderName,
   'user_id': instance.userId,
-  'voip': instance.voip,
+  'voip': ?instance.voip,
 };

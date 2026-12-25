@@ -16,6 +16,6 @@ DeleteChannelResponse _$DeleteChannelResponseFromJson(
 Map<String, dynamic> _$DeleteChannelResponseToJson(
   DeleteChannelResponse instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'duration': instance.duration,
 };

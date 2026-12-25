@@ -16,6 +16,6 @@ UpsertConfigResponse _$UpsertConfigResponseFromJson(
 Map<String, dynamic> _$UpsertConfigResponseToJson(
   UpsertConfigResponse instance,
 ) => <String, dynamic>{
-  'config': instance.config?.toJson(),
+  'config': ?instance.config?.toJson(),
   'duration': instance.duration,
 };

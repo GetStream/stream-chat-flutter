@@ -30,14 +30,14 @@ PollVoteResponseData _$PollVoteResponseDataFromJson(
 Map<String, dynamic> _$PollVoteResponseDataToJson(
   PollVoteResponseData instance,
 ) => <String, dynamic>{
-  'answer_text': instance.answerText,
-  'answer_text_i18n': instance.answerTextI18n,
+  'answer_text': ?instance.answerText,
+  'answer_text_i18n': ?instance.answerTextI18n,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'id': instance.id,
-  'is_answer': instance.isAnswer,
+  'is_answer': ?instance.isAnswer,
   'option_id': instance.optionId,
   'poll_id': instance.pollId,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'user': instance.user?.toJson(),
-  'user_id': instance.userId,
+  'user': ?instance.user?.toJson(),
+  'user_id': ?instance.userId,
 };

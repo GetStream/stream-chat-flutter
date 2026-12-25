@@ -20,6 +20,6 @@ Map<String, dynamic> _$ListConfigVersionsResponseToJson(
   ListConfigVersionsResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'published_version': instance.publishedVersion,
+  'published_version': ?instance.publishedVersion,
   'versions': instance.versions.map((e) => e.toJson()).toList(),
 };

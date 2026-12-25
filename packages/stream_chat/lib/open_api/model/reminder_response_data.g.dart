@@ -34,21 +34,21 @@ ReminderResponseData _$ReminderResponseDataFromJson(
 Map<String, dynamic> _$ReminderResponseDataToJson(
   ReminderResponseData instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'channel_cid': instance.channelCid,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'expires_at': _$JsonConverterToJson<Object, DateTime>(
+  'expires_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.expiresAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'message': instance.message?.toJson(),
+  'message': ?instance.message?.toJson(),
   'message_id': instance.messageId,
-  'remind_at': _$JsonConverterToJson<Object, DateTime>(
+  'remind_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.remindAt,
     const StreamDateTimeConverter().toJson,
   ),
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
   'user_id': instance.userId,
 };
 

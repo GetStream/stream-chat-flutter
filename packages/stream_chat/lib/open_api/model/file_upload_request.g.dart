@@ -12,6 +12,6 @@ FileUploadRequest _$FileUploadRequestFromJson(Map<String, dynamic> json) => File
 );
 
 Map<String, dynamic> _$FileUploadRequestToJson(FileUploadRequest instance) => <String, dynamic>{
-  'file': instance.file,
-  'user': instance.user?.toJson(),
+  'file': ?instance.file,
+  'user': ?instance.user?.toJson(),
 };

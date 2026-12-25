@@ -51,29 +51,29 @@ MessageFlagResponse _$MessageFlagResponseFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$MessageFlagResponseToJson(
   MessageFlagResponse instance,
 ) => <String, dynamic>{
-  'approved_at': _$JsonConverterToJson<Object, DateTime>(
+  'approved_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.approvedAt,
     const StreamDateTimeConverter().toJson,
   ),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'created_by_automod': instance.createdByAutomod,
-  'custom': instance.custom,
-  'details': instance.details?.toJson(),
-  'message': instance.message?.toJson(),
-  'moderation_feedback': instance.moderationFeedback?.toJson(),
-  'moderation_result': instance.moderationResult?.toJson(),
-  'reason': instance.reason,
-  'rejected_at': _$JsonConverterToJson<Object, DateTime>(
+  'custom': ?instance.custom,
+  'details': ?instance.details?.toJson(),
+  'message': ?instance.message?.toJson(),
+  'moderation_feedback': ?instance.moderationFeedback?.toJson(),
+  'moderation_result': ?instance.moderationResult?.toJson(),
+  'reason': ?instance.reason,
+  'rejected_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.rejectedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'reviewed_at': _$JsonConverterToJson<Object, DateTime>(
+  'reviewed_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.reviewedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'reviewed_by': instance.reviewedBy?.toJson(),
+  'reviewed_by': ?instance.reviewedBy?.toJson(),
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

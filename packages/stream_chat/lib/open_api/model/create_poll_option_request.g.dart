@@ -15,4 +15,4 @@ CreatePollOptionRequest _$CreatePollOptionRequestFromJson(
 
 Map<String, dynamic> _$CreatePollOptionRequestToJson(
   CreatePollOptionRequest instance,
-) => <String, dynamic>{'custom': instance.custom, 'text': instance.text};
+) => <String, dynamic>{'custom': ?instance.custom, 'text': instance.text};

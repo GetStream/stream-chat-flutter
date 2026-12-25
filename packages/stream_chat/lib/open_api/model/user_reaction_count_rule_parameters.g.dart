@@ -17,7 +17,7 @@ UserReactionCountRuleParameters _$UserReactionCountRuleParametersFromJson(
 Map<String, dynamic> _$UserReactionCountRuleParametersToJson(
   UserReactionCountRuleParameters instance,
 ) => <String, dynamic>{
-  'count': instance.count,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'count': ?instance.count,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

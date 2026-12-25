@@ -13,7 +13,7 @@ PollOptionRequest _$PollOptionRequestFromJson(Map<String, dynamic> json) => Poll
 );
 
 Map<String, dynamic> _$PollOptionRequestToJson(PollOptionRequest instance) => <String, dynamic>{
-  'custom': instance.custom,
+  'custom': ?instance.custom,
   'id': instance.id,
-  'text': instance.text,
+  'text': ?instance.text,
 };

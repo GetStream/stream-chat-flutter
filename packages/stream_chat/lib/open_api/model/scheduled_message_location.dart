@@ -28,13 +28,13 @@ class ScheduledMessageLocation with _$ScheduledMessageLocation {
   final String createdByDeviceId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'end_at')
+  @JsonKey(name: 'end_at', includeIfNull: false)
   final DateTime? endAt;
 
-  @JsonKey(name: 'latitude')
+  @JsonKey(name: 'latitude', includeIfNull: false)
   final double? latitude;
 
-  @JsonKey(name: 'longitude')
+  @JsonKey(name: 'longitude', includeIfNull: false)
   final double? longitude;
 
   Map<String, dynamic> toJson() => _$ScheduledMessageLocationToJson(this);

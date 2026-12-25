@@ -24,11 +24,11 @@ class SharedLocation with _$SharedLocation {
     required this.longitude,
   });
 
-  @JsonKey(name: 'created_by_device_id')
+  @JsonKey(name: 'created_by_device_id', includeIfNull: false)
   final String? createdByDeviceId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'end_at')
+  @JsonKey(name: 'end_at', includeIfNull: false)
   final DateTime? endAt;
 
   @JsonKey(name: 'latitude')

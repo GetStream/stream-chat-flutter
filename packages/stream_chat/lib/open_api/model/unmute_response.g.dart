@@ -13,5 +13,5 @@ UnmuteResponse _$UnmuteResponseFromJson(Map<String, dynamic> json) => UnmuteResp
 
 Map<String, dynamic> _$UnmuteResponseToJson(UnmuteResponse instance) => <String, dynamic>{
   'duration': instance.duration,
-  'non_existing_users': instance.nonExistingUsers,
+  'non_existing_users': ?instance.nonExistingUsers,
 };

@@ -30,22 +30,22 @@ class ChannelUpdatedEvent extends core.WsEvent with _$ChannelUpdatedEvent implem
   @JsonKey(name: 'channel')
   final ChannelResponse channel;
 
-  @JsonKey(name: 'channel_custom')
+  @JsonKey(name: 'channel_custom', includeIfNull: false)
   final Map<String, Object?>? channelCustom;
 
-  @JsonKey(name: 'channel_id')
+  @JsonKey(name: 'channel_id', includeIfNull: false)
   final String? channelId;
 
-  @JsonKey(name: 'channel_member_count')
+  @JsonKey(name: 'channel_member_count', includeIfNull: false)
   final int? channelMemberCount;
 
-  @JsonKey(name: 'channel_message_count')
+  @JsonKey(name: 'channel_message_count', includeIfNull: false)
   final int? channelMessageCount;
 
-  @JsonKey(name: 'channel_type')
+  @JsonKey(name: 'channel_type', includeIfNull: false)
   final String? channelType;
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -55,24 +55,24 @@ class ChannelUpdatedEvent extends core.WsEvent with _$ChannelUpdatedEvent implem
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
-  @JsonKey(name: 'message_id')
+  @JsonKey(name: 'message_id', includeIfNull: false)
   final String? messageId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   @override
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponseCommonFields? user;
 
   @override

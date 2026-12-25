@@ -22,11 +22,11 @@ UpdateReminderRequest _$UpdateReminderRequestFromJson(
 Map<String, dynamic> _$UpdateReminderRequestToJson(
   UpdateReminderRequest instance,
 ) => <String, dynamic>{
-  'expires_at': _$JsonConverterToJson<Object, DateTime>(
+  'expires_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.expiresAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'remind_at': _$JsonConverterToJson<Object, DateTime>(
+  'remind_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.remindAt,
     const StreamDateTimeConverter().toJson,
   ),

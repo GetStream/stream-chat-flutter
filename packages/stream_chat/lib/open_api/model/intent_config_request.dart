@@ -21,7 +21,7 @@ class IntentConfigRequest with _$IntentConfigRequest {
     this.topics,
   });
 
-  @JsonKey(name: 'topics')
+  @JsonKey(name: 'topics', includeIfNull: false)
   final List<IntentTopicRequest>? topics;
 
   Map<String, dynamic> toJson() => _$IntentConfigRequestToJson(this);

@@ -42,7 +42,7 @@ class WrappedUnreadCountsResponse with _$WrappedUnreadCountsResponse {
   @JsonKey(name: 'total_unread_count')
   final int totalUnreadCount;
 
-  @JsonKey(name: 'total_unread_count_by_team')
+  @JsonKey(name: 'total_unread_count_by_team', includeIfNull: false)
   final Map<String, int>? totalUnreadCountByTeam;
 
   @JsonKey(name: 'total_unread_threads_count')

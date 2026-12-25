@@ -17,7 +17,7 @@ ImageContentParameters _$ImageContentParametersFromJson(
 Map<String, dynamic> _$ImageContentParametersToJson(
   ImageContentParameters instance,
 ) => <String, dynamic>{
-  'harm_labels': instance.harmLabels,
-  'label_operator': instance.labelOperator,
-  'min_confidence': instance.minConfidence,
+  'harm_labels': ?instance.harmLabels,
+  'label_operator': ?instance.labelOperator,
+  'min_confidence': ?instance.minConfidence,
 };

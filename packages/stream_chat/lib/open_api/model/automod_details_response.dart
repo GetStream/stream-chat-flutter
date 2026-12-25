@@ -25,19 +25,19 @@ class AutomodDetailsResponse with _$AutomodDetailsResponse {
     this.result,
   });
 
-  @JsonKey(name: 'action')
+  @JsonKey(name: 'action', includeIfNull: false)
   final String? action;
 
-  @JsonKey(name: 'image_labels')
+  @JsonKey(name: 'image_labels', includeIfNull: false)
   final List<String>? imageLabels;
 
-  @JsonKey(name: 'message_details')
+  @JsonKey(name: 'message_details', includeIfNull: false)
   final FlagMessageDetailsResponse? messageDetails;
 
-  @JsonKey(name: 'original_message_type')
+  @JsonKey(name: 'original_message_type', includeIfNull: false)
   final String? originalMessageType;
 
-  @JsonKey(name: 'result')
+  @JsonKey(name: 'result', includeIfNull: false)
   final MessageModerationResult? result;
 
   Map<String, dynamic> toJson() => _$AutomodDetailsResponseToJson(this);

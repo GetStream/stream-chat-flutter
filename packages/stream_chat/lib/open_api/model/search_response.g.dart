@@ -20,8 +20,8 @@ SearchResponse _$SearchResponseFromJson(Map<String, dynamic> json) => SearchResp
 
 Map<String, dynamic> _$SearchResponseToJson(SearchResponse instance) => <String, dynamic>{
   'duration': instance.duration,
-  'next': instance.next,
-  'previous': instance.previous,
+  'next': ?instance.next,
+  'previous': ?instance.previous,
   'results': instance.results.map((e) => e.toJson()).toList(),
-  'results_warning': instance.resultsWarning?.toJson(),
+  'results_warning': ?instance.resultsWarning?.toJson(),
 };

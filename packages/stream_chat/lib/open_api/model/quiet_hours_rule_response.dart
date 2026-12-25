@@ -23,7 +23,7 @@ class QuietHoursRuleResponse with _$QuietHoursRuleResponse {
     required this.start,
   });
 
-  @JsonKey(name: 'days')
+  @JsonKey(name: 'days', includeIfNull: false)
   final List<String>? days;
 
   @JsonKey(name: 'end')

@@ -25,9 +25,9 @@ FeedsBookmarkResponse _$FeedsBookmarkResponseFromJson(
 Map<String, dynamic> _$FeedsBookmarkResponseToJson(
   FeedsBookmarkResponse instance,
 ) => <String, dynamic>{
-  'activity_id': instance.activityId,
+  'activity_id': ?instance.activityId,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'custom': instance.custom,
+  'custom': ?instance.custom,
   'object_id': instance.objectId,
   'object_type': instance.objectType,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),

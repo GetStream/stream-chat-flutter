@@ -89,22 +89,22 @@ class FeedsV3ActivityResponse with _$FeedsV3ActivityResponse {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'current_feed')
+  @JsonKey(name: 'current_feed', includeIfNull: false)
   final FeedsFeedResponse? currentFeed;
 
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'edited_at')
+  @JsonKey(name: 'edited_at', includeIfNull: false)
   final DateTime? editedAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'expires_at')
+  @JsonKey(name: 'expires_at', includeIfNull: false)
   final DateTime? expiresAt;
 
   @JsonKey(name: 'feeds')
@@ -113,16 +113,16 @@ class FeedsV3ActivityResponse with _$FeedsV3ActivityResponse {
   @JsonKey(name: 'filter_tags')
   final List<String> filterTags;
 
-  @JsonKey(name: 'friend_reaction_count')
+  @JsonKey(name: 'friend_reaction_count', includeIfNull: false)
   final int? friendReactionCount;
 
-  @JsonKey(name: 'friend_reactions')
+  @JsonKey(name: 'friend_reactions', includeIfNull: false)
   final List<FeedsReactionResponse>? friendReactions;
 
   @JsonKey(name: 'hidden')
   final bool hidden;
 
-  @JsonKey(name: 'i18n')
+  @JsonKey(name: 'i18n', includeIfNull: false)
   final Map<String, String>? i18n;
 
   @JsonKey(name: 'id')
@@ -131,37 +131,37 @@ class FeedsV3ActivityResponse with _$FeedsV3ActivityResponse {
   @JsonKey(name: 'interest_tags')
   final List<String> interestTags;
 
-  @JsonKey(name: 'is_read')
+  @JsonKey(name: 'is_read', includeIfNull: false)
   final bool? isRead;
 
-  @JsonKey(name: 'is_seen')
+  @JsonKey(name: 'is_seen', includeIfNull: false)
   final bool? isSeen;
 
-  @JsonKey(name: 'is_watched')
+  @JsonKey(name: 'is_watched', includeIfNull: false)
   final bool? isWatched;
 
   @JsonKey(name: 'latest_reactions')
   final List<FeedsReactionResponse> latestReactions;
 
-  @JsonKey(name: 'latest_shares')
+  @JsonKey(name: 'latest_shares', includeIfNull: false)
   final List<FeedsShareResponse>? latestShares;
 
-  @JsonKey(name: 'location')
+  @JsonKey(name: 'location', includeIfNull: false)
   final FeedsActivityLocation? location;
 
   @JsonKey(name: 'mentioned_users')
   final List<UserResponse> mentionedUsers;
 
-  @JsonKey(name: 'metrics')
+  @JsonKey(name: 'metrics', includeIfNull: false)
   final Map<String, int>? metrics;
 
-  @JsonKey(name: 'moderation')
+  @JsonKey(name: 'moderation', includeIfNull: false)
   final ModerationV2Response? moderation;
 
-  @JsonKey(name: 'moderation_action')
+  @JsonKey(name: 'moderation_action', includeIfNull: false)
   final String? moderationAction;
 
-  @JsonKey(name: 'notification_context')
+  @JsonKey(name: 'notification_context', includeIfNull: false)
   final FeedsNotificationContext? notificationContext;
 
   @JsonKey(name: 'own_bookmarks')
@@ -170,10 +170,10 @@ class FeedsV3ActivityResponse with _$FeedsV3ActivityResponse {
   @JsonKey(name: 'own_reactions')
   final List<FeedsReactionResponse> ownReactions;
 
-  @JsonKey(name: 'parent')
+  @JsonKey(name: 'parent', includeIfNull: false)
   final FeedsV3ActivityResponse? parent;
 
-  @JsonKey(name: 'poll')
+  @JsonKey(name: 'poll', includeIfNull: false)
   final PollResponseData? poll;
 
   @JsonKey(name: 'popularity')
@@ -194,19 +194,19 @@ class FeedsV3ActivityResponse with _$FeedsV3ActivityResponse {
   @JsonKey(name: 'score')
   final double score;
 
-  @JsonKey(name: 'score_vars')
+  @JsonKey(name: 'score_vars', includeIfNull: false)
   final Map<String, Object?>? scoreVars;
 
   @JsonKey(name: 'search_data')
   final Map<String, Object?> searchData;
 
-  @JsonKey(name: 'selector_source')
+  @JsonKey(name: 'selector_source', includeIfNull: false)
   final String? selectorSource;
 
   @JsonKey(name: 'share_count')
   final int shareCount;
 
-  @JsonKey(name: 'text')
+  @JsonKey(name: 'text', includeIfNull: false)
   final String? text;
 
   @JsonKey(name: 'type')
@@ -222,7 +222,7 @@ class FeedsV3ActivityResponse with _$FeedsV3ActivityResponse {
   @JsonKey(name: 'visibility')
   final ActivityVisibility visibility;
 
-  @JsonKey(name: 'visibility_tag')
+  @JsonKey(name: 'visibility_tag', includeIfNull: false)
   final String? visibilityTag;
 
   Map<String, dynamic> toJson() => _$FeedsV3ActivityResponseToJson(this);

@@ -39,28 +39,28 @@ class CreateBlockListRequest with _$CreateBlockListRequest {
     required this.words,
   });
 
-  @JsonKey(name: 'is_confusable_folding_enabled')
+  @JsonKey(name: 'is_confusable_folding_enabled', includeIfNull: false)
   final bool? isConfusableFoldingEnabled;
 
-  @JsonKey(name: 'is_leet_check_enabled')
+  @JsonKey(name: 'is_leet_check_enabled', includeIfNull: false)
   final bool? isLeetCheckEnabled;
 
-  @JsonKey(name: 'is_plural_check_enabled')
+  @JsonKey(name: 'is_plural_check_enabled', includeIfNull: false)
   final bool? isPluralCheckEnabled;
 
-  @JsonKey(name: 'is_substring_matching_enabled')
+  @JsonKey(name: 'is_substring_matching_enabled', includeIfNull: false)
   final bool? isSubstringMatchingEnabled;
 
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final CreateBlockListRequestType? type;
 
-  @JsonKey(name: 'validate')
+  @JsonKey(name: 'validate', includeIfNull: false)
   final bool? validate;
 
   @JsonKey(name: 'words')

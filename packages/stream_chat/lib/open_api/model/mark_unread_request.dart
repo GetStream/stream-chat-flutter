@@ -23,14 +23,14 @@ class MarkUnreadRequest with _$MarkUnreadRequest {
     this.threadId,
   });
 
-  @JsonKey(name: 'message_id')
+  @JsonKey(name: 'message_id', includeIfNull: false)
   final String? messageId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'message_timestamp')
+  @JsonKey(name: 'message_timestamp', includeIfNull: false)
   final DateTime? messageTimestamp;
 
-  @JsonKey(name: 'thread_id')
+  @JsonKey(name: 'thread_id', includeIfNull: false)
   final String? threadId;
 
   Map<String, dynamic> toJson() => _$MarkUnreadRequestToJson(this);

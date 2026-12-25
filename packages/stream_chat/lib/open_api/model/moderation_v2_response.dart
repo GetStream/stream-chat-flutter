@@ -31,25 +31,25 @@ class ModerationV2Response with _$ModerationV2Response {
   @JsonKey(name: 'action')
   final String action;
 
-  @JsonKey(name: 'blocklist_matched')
+  @JsonKey(name: 'blocklist_matched', includeIfNull: false)
   final String? blocklistMatched;
 
-  @JsonKey(name: 'blocklists_matched')
+  @JsonKey(name: 'blocklists_matched', includeIfNull: false)
   final List<String>? blocklistsMatched;
 
-  @JsonKey(name: 'image_harms')
+  @JsonKey(name: 'image_harms', includeIfNull: false)
   final List<String>? imageHarms;
 
   @JsonKey(name: 'original_text')
   final String originalText;
 
-  @JsonKey(name: 'platform_circumvented')
+  @JsonKey(name: 'platform_circumvented', includeIfNull: false)
   final bool? platformCircumvented;
 
-  @JsonKey(name: 'semantic_filter_matched')
+  @JsonKey(name: 'semantic_filter_matched', includeIfNull: false)
   final String? semanticFilterMatched;
 
-  @JsonKey(name: 'text_harms')
+  @JsonKey(name: 'text_harms', includeIfNull: false)
   final List<String>? textHarms;
 
   Map<String, dynamic> toJson() => _$ModerationV2ResponseToJson(this);

@@ -33,13 +33,13 @@ class DeviceResponse with _$DeviceResponse {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'disabled')
+  @JsonKey(name: 'disabled', includeIfNull: false)
   final bool? disabled;
 
-  @JsonKey(name: 'disabled_reason')
+  @JsonKey(name: 'disabled_reason', includeIfNull: false)
   final String? disabledReason;
 
-  @JsonKey(name: 'hardware_id')
+  @JsonKey(name: 'hardware_id', includeIfNull: false)
   final String? hardwareId;
 
   @JsonKey(name: 'id')
@@ -48,13 +48,13 @@ class DeviceResponse with _$DeviceResponse {
   @JsonKey(name: 'push_provider')
   final PushProviderName pushProvider;
 
-  @JsonKey(name: 'push_provider_name')
+  @JsonKey(name: 'push_provider_name', includeIfNull: false)
   final String? pushProviderName;
 
   @JsonKey(name: 'user_id')
   final String userId;
 
-  @JsonKey(name: 'voip')
+  @JsonKey(name: 'voip', includeIfNull: false)
   final bool? voip;
 
   Map<String, dynamic> toJson() => _$DeviceResponseToJson(this);

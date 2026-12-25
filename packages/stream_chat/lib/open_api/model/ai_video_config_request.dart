@@ -27,25 +27,25 @@ class AIVideoConfigRequest with _$AIVideoConfigRequest {
     this.rules,
   });
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
-  @JsonKey(name: 'audio_config')
+  @JsonKey(name: 'audio_config', includeIfNull: false)
   final AIAudioConfigRequest? audioConfig;
 
-  @JsonKey(name: 'enabled')
+  @JsonKey(name: 'enabled', includeIfNull: false)
   final bool? enabled;
 
-  @JsonKey(name: 'keyframe_config')
+  @JsonKey(name: 'keyframe_config', includeIfNull: false)
   final KeyframeConfigRequest? keyframeConfig;
 
-  @JsonKey(name: 'ocr_rules')
+  @JsonKey(name: 'ocr_rules', includeIfNull: false)
   final List<OCRRule>? ocrRules;
 
-  @JsonKey(name: 'ocr_severity_rules')
+  @JsonKey(name: 'ocr_severity_rules', includeIfNull: false)
   final List<BodyguardRule>? ocrSeverityRules;
 
-  @JsonKey(name: 'rules')
+  @JsonKey(name: 'rules', includeIfNull: false)
   final List<AWSRekognitionRule>? rules;
 
   Map<String, dynamic> toJson() => _$AIVideoConfigRequestToJson(this);

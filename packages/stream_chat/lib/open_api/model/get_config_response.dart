@@ -22,7 +22,7 @@ class GetConfigResponse with _$GetConfigResponse {
     required this.duration,
   });
 
-  @JsonKey(name: 'config')
+  @JsonKey(name: 'config', includeIfNull: false)
   final ConfigResponse? config;
 
   @JsonKey(name: 'duration')

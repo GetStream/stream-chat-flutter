@@ -27,13 +27,13 @@ class GroupedChannelsBucket with _$GroupedChannelsBucket {
   @JsonKey(name: 'channels')
   final List<ChannelStateResponseFields> channels;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
-  @JsonKey(name: 'unread_channels')
+  @JsonKey(name: 'unread_channels', includeIfNull: false)
   final int? unreadChannels;
 
   Map<String, dynamic> toJson() => _$GroupedChannelsBucketToJson(this);

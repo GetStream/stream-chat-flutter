@@ -25,9 +25,9 @@ Map<String, dynamic> _$ScheduledMessageChannelResponseToJson(
 ) => <String, dynamic>{
   'cid': instance.cid,
   'id': instance.id,
-  'image': instance.image,
+  'image': ?instance.image,
   'member_count': instance.memberCount,
   'members': instance.members.map((e) => e.toJson()).toList(),
-  'name': instance.name,
+  'name': ?instance.name,
   'type': instance.type,
 };

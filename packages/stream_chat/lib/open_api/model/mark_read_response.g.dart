@@ -17,5 +17,5 @@ MarkReadResponse _$MarkReadResponseFromJson(Map<String, dynamic> json) => MarkRe
 
 Map<String, dynamic> _$MarkReadResponseToJson(MarkReadResponse instance) => <String, dynamic>{
   'duration': instance.duration,
-  'event': instance.event?.toJson(),
+  'event': ?instance.event?.toJson(),
 };

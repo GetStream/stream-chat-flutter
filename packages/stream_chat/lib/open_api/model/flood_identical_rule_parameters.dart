@@ -25,19 +25,19 @@ class FloodIdenticalRuleParameters with _$FloodIdenticalRuleParameters {
     this.trackAcrossUsers,
   });
 
-  @JsonKey(name: 'allowlist')
+  @JsonKey(name: 'allowlist', includeIfNull: false)
   final List<String>? allowlist;
 
-  @JsonKey(name: 'min_text_length')
+  @JsonKey(name: 'min_text_length', includeIfNull: false)
   final int? minTextLength;
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
-  @JsonKey(name: 'time_window')
+  @JsonKey(name: 'time_window', includeIfNull: false)
   final String? timeWindow;
 
-  @JsonKey(name: 'track_across_users')
+  @JsonKey(name: 'track_across_users', includeIfNull: false)
   final bool? trackAcrossUsers;
 
   Map<String, dynamic> toJson() => _$FloodIdenticalRuleParametersToJson(this);

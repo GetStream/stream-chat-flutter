@@ -26,9 +26,9 @@ Map<String, dynamic> _$FeedsReactionResponseToJson(
   FeedsReactionResponse instance,
 ) => <String, dynamic>{
   'activity_id': instance.activityId,
-  'comment_id': instance.commentId,
+  'comment_id': ?instance.commentId,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'custom': instance.custom,
+  'custom': ?instance.custom,
   'type': instance.type,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
   'user': instance.user.toJson(),

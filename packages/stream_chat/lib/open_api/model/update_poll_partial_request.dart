@@ -22,10 +22,10 @@ class UpdatePollPartialRequest with _$UpdatePollPartialRequest {
     this.unset,
   });
 
-  @JsonKey(name: 'set')
+  @JsonKey(name: 'set', includeIfNull: false)
   final Map<String, Object?>? set;
 
-  @JsonKey(name: 'unset')
+  @JsonKey(name: 'unset', includeIfNull: false)
   final List<String>? unset;
 
   Map<String, dynamic> toJson() => _$UpdatePollPartialRequestToJson(this);

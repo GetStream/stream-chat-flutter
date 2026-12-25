@@ -24,16 +24,16 @@ class SearchAllResponse with _$SearchAllResponse {
     this.users,
   });
 
-  @JsonKey(name: 'channels')
+  @JsonKey(name: 'channels', includeIfNull: false)
   final SearchAllChannelsSection? channels;
 
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'messages')
+  @JsonKey(name: 'messages', includeIfNull: false)
   final SearchAllMessagesSection? messages;
 
-  @JsonKey(name: 'users')
+  @JsonKey(name: 'users', includeIfNull: false)
   final SearchAllUsersSection? users;
 
   Map<String, dynamic> toJson() => _$SearchAllResponseToJson(this);

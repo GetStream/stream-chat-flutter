@@ -17,7 +17,7 @@ FloodConfig _$FloodConfigFromJson(Map<String, dynamic> json) => FloodConfig(
 );
 
 Map<String, dynamic> _$FloodConfigToJson(FloodConfig instance) => <String, dynamic>{
-  'allowlist': instance.allowlist,
-  'identical': instance.identical_?.toJson(),
-  'similar': instance.similar?.toJson(),
+  'allowlist': ?instance.allowlist,
+  'identical': ?instance.identical_?.toJson(),
+  'similar': ?instance.similar?.toJson(),
 };

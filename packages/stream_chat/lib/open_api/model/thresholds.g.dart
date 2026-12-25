@@ -13,7 +13,7 @@ Thresholds _$ThresholdsFromJson(Map<String, dynamic> json) => Thresholds(
 );
 
 Map<String, dynamic> _$ThresholdsToJson(Thresholds instance) => <String, dynamic>{
-  'explicit': instance.explicit?.toJson(),
-  'spam': instance.spam?.toJson(),
-  'toxic': instance.toxic?.toJson(),
+  'explicit': ?instance.explicit?.toJson(),
+  'spam': ?instance.spam?.toJson(),
+  'toxic': ?instance.toxic?.toJson(),
 };

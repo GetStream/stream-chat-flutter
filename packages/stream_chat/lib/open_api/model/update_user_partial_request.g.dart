@@ -18,6 +18,6 @@ Map<String, dynamic> _$UpdateUserPartialRequestToJson(
   UpdateUserPartialRequest instance,
 ) => <String, dynamic>{
   'id': instance.id,
-  'set': instance.set,
-  'unset': instance.unset,
+  'set': ?instance.set,
+  'unset': ?instance.unset,
 };

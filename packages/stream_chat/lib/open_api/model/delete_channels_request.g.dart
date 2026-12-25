@@ -17,5 +17,5 @@ Map<String, dynamic> _$DeleteChannelsRequestToJson(
   DeleteChannelsRequest instance,
 ) => <String, dynamic>{
   'cids': instance.cids,
-  'hard_delete': instance.hardDelete,
+  'hard_delete': ?instance.hardDelete,
 };

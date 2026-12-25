@@ -20,8 +20,8 @@ UpdateChannelResponse _$UpdateChannelResponseFromJson(
 Map<String, dynamic> _$UpdateChannelResponseToJson(
   UpdateChannelResponse instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'duration': instance.duration,
   'members': instance.members.map((e) => e.toJson()).toList(),
-  'message': instance.message?.toJson(),
+  'message': ?instance.message?.toJson(),
 };

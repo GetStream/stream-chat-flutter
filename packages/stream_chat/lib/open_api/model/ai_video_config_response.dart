@@ -27,22 +27,22 @@ class AIVideoConfigResponse with _$AIVideoConfigResponse {
     required this.rules,
   });
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
-  @JsonKey(name: 'audio_config')
+  @JsonKey(name: 'audio_config', includeIfNull: false)
   final AIAudioConfigResponse? audioConfig;
 
   @JsonKey(name: 'enabled')
   final bool enabled;
 
-  @JsonKey(name: 'keyframe_config')
+  @JsonKey(name: 'keyframe_config', includeIfNull: false)
   final KeyframeConfigResponse? keyframeConfig;
 
-  @JsonKey(name: 'ocr_rules')
+  @JsonKey(name: 'ocr_rules', includeIfNull: false)
   final List<OCRRule>? ocrRules;
 
-  @JsonKey(name: 'ocr_severity_rules')
+  @JsonKey(name: 'ocr_severity_rules', includeIfNull: false)
   final List<BodyguardRule>? ocrSeverityRules;
 
   @JsonKey(name: 'rules')

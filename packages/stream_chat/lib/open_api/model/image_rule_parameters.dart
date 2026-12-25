@@ -24,16 +24,16 @@ class ImageRuleParameters with _$ImageRuleParameters {
     this.timeWindow,
   });
 
-  @JsonKey(name: 'harm_labels')
+  @JsonKey(name: 'harm_labels', includeIfNull: false)
   final List<String>? harmLabels;
 
-  @JsonKey(name: 'min_confidence')
+  @JsonKey(name: 'min_confidence', includeIfNull: false)
   final double? minConfidence;
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
-  @JsonKey(name: 'time_window')
+  @JsonKey(name: 'time_window', includeIfNull: false)
   final String? timeWindow;
 
   Map<String, dynamic> toJson() => _$ImageRuleParametersToJson(this);

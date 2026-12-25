@@ -27,10 +27,10 @@ class AgentReviewSummaryResponse with _$AgentReviewSummaryResponse {
   @JsonKey(name: 'confidence')
   final double confidence;
 
-  @JsonKey(name: 'flag_assessment')
+  @JsonKey(name: 'flag_assessment', includeIfNull: false)
   final String? flagAssessment;
 
-  @JsonKey(name: 'recommended_action')
+  @JsonKey(name: 'recommended_action', includeIfNull: false)
   final String? recommendedAction;
 
   @JsonKey(name: 'status')

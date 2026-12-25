@@ -21,7 +21,7 @@ class SearchResult with _$SearchResult {
     this.message,
   });
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final SearchResultMessage? message;
 
   Map<String, dynamic> toJson() => _$SearchResultToJson(this);

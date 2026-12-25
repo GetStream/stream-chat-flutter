@@ -30,7 +30,7 @@ class ReminderResponseData with _$ReminderResponseData {
     required this.userId,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @JsonKey(name: 'channel_cid')
@@ -41,24 +41,24 @@ class ReminderResponseData with _$ReminderResponseData {
   final DateTime createdAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'expires_at')
+  @JsonKey(name: 'expires_at', includeIfNull: false)
   final DateTime? expiresAt;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
   @JsonKey(name: 'message_id')
   final String messageId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'remind_at')
+  @JsonKey(name: 'remind_at', includeIfNull: false)
   final DateTime? remindAt;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   @JsonKey(name: 'user_id')

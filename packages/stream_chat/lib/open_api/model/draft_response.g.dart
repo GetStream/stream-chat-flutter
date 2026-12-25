@@ -29,11 +29,11 @@ DraftResponse _$DraftResponseFromJson(Map<String, dynamic> json) => DraftRespons
 );
 
 Map<String, dynamic> _$DraftResponseToJson(DraftResponse instance) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'channel_cid': instance.channelCid,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'message': instance.message.toJson(),
-  'parent_id': instance.parentId,
-  'parent_message': instance.parentMessage?.toJson(),
-  'quoted_message': instance.quotedMessage?.toJson(),
+  'parent_id': ?instance.parentId,
+  'parent_message': ?instance.parentMessage?.toJson(),
+  'quoted_message': ?instance.quotedMessage?.toJson(),
 };

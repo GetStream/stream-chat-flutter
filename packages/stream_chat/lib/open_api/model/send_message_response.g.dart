@@ -27,9 +27,9 @@ SendMessageResponse _$SendMessageResponseFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$SendMessageResponseToJson(
   SendMessageResponse instance,
 ) => <String, dynamic>{
-  'channel_context': instance.channelContext?.toJson(),
+  'channel_context': ?instance.channelContext?.toJson(),
   'duration': instance.duration,
-  'mentioned_members': instance.mentionedMembers,
+  'mentioned_members': ?instance.mentionedMembers,
   'message': instance.message.toJson(),
-  'scheduled_message': instance.scheduledMessage?.toJson(),
+  'scheduled_message': ?instance.scheduledMessage?.toJson(),
 };

@@ -23,7 +23,7 @@ Map<String, dynamic> _$GroupedChannelsBucketToJson(
   GroupedChannelsBucket instance,
 ) => <String, dynamic>{
   'channels': instance.channels.map((e) => e.toJson()).toList(),
-  'next': instance.next,
-  'prev': instance.prev,
-  'unread_channels': instance.unreadChannels,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
+  'unread_channels': ?instance.unreadChannels,
 };

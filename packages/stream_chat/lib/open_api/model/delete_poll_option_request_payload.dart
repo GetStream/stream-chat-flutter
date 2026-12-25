@@ -22,10 +22,10 @@ class DeletePollOptionRequestPayload with _$DeletePollOptionRequestPayload {
     this.reason,
   });
 
-  @JsonKey(name: 'option_id')
+  @JsonKey(name: 'option_id', includeIfNull: false)
   final String? optionId;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   Map<String, dynamic> toJson() => _$DeletePollOptionRequestPayloadToJson(this);

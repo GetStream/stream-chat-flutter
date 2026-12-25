@@ -19,9 +19,9 @@ UnbanActionRequestPayload _$UnbanActionRequestPayloadFromJson(
 Map<String, dynamic> _$UnbanActionRequestPayloadToJson(
   UnbanActionRequestPayload instance,
 ) => <String, dynamic>{
-  'channel_cid': instance.channelCid,
-  'decision_reason': instance.decisionReason,
-  'remove_future_channels_ban': instance.removeFutureChannelsBan,
-  'restore_shadowed_messages': instance.restoreShadowedMessages,
-  'target_user_id': instance.targetUserId,
+  'channel_cid': ?instance.channelCid,
+  'decision_reason': ?instance.decisionReason,
+  'remove_future_channels_ban': ?instance.removeFutureChannelsBan,
+  'restore_shadowed_messages': ?instance.restoreShadowedMessages,
+  'target_user_id': ?instance.targetUserId,
 };

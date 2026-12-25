@@ -17,7 +17,7 @@ SendReactionRequest _$SendReactionRequestFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$SendReactionRequestToJson(
   SendReactionRequest instance,
 ) => <String, dynamic>{
-  'enforce_unique': instance.enforceUnique,
+  'enforce_unique': ?instance.enforceUnique,
   'reaction': instance.reaction.toJson(),
-  'skip_push': instance.skipPush,
+  'skip_push': ?instance.skipPush,
 };

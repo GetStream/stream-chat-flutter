@@ -30,7 +30,7 @@ class NotificationMutesUpdatedEvent extends core.WsEvent
   final OwnUserResponse me;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

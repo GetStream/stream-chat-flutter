@@ -11,5 +11,5 @@ SearchResult _$SearchResultFromJson(Map<String, dynamic> json) => SearchResult(
 );
 
 Map<String, dynamic> _$SearchResultToJson(SearchResult instance) => <String, dynamic>{
-  'message': instance.message?.toJson(),
+  'message': ?instance.message?.toJson(),
 };

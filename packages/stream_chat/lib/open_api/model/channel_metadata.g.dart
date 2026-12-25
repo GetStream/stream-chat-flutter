@@ -25,14 +25,14 @@ Map<String, dynamic> _$ChannelMetadataToJson(ChannelMetadata instance) => <Strin
   'cid': instance.cid,
   'custom': instance.custom,
   'id': instance.id,
-  'last_message_at': _$JsonConverterToJson<Object, DateTime>(
+  'last_message_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.lastMessageAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'member_count': instance.memberCount,
-  'message_count': instance.messageCount,
-  'push_level': instance.pushLevel,
-  'team': instance.team,
+  'member_count': ?instance.memberCount,
+  'message_count': ?instance.messageCount,
+  'push_level': ?instance.pushLevel,
+  'team': ?instance.team,
   'type': instance.type,
 };
 

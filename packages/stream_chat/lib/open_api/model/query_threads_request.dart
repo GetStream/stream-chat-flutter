@@ -29,31 +29,31 @@ class QueryThreadsRequest with _$QueryThreadsRequest {
     this.watch,
   });
 
-  @JsonKey(name: 'filter')
+  @JsonKey(name: 'filter', includeIfNull: false)
   final Map<String, Object?>? filter;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'member_limit')
+  @JsonKey(name: 'member_limit', includeIfNull: false)
   final int? memberLimit;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'participant_limit')
+  @JsonKey(name: 'participant_limit', includeIfNull: false)
   final int? participantLimit;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
-  @JsonKey(name: 'reply_limit')
+  @JsonKey(name: 'reply_limit', includeIfNull: false)
   final int? replyLimit;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
-  @JsonKey(name: 'watch')
+  @JsonKey(name: 'watch', includeIfNull: false)
   final bool? watch;
 
   Map<String, dynamic> toJson() => _$QueryThreadsRequestToJson(this);

@@ -22,10 +22,10 @@ class RuleBuilderConditionGroup with _$RuleBuilderConditionGroup {
     this.logic,
   });
 
-  @JsonKey(name: 'conditions')
+  @JsonKey(name: 'conditions', includeIfNull: false)
   final List<RuleBuilderCondition>? conditions;
 
-  @JsonKey(name: 'logic')
+  @JsonKey(name: 'logic', includeIfNull: false)
   final String? logic;
 
   Map<String, dynamic> toJson() => _$RuleBuilderConditionGroupToJson(this);

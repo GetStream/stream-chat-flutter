@@ -16,10 +16,10 @@ PaginationParams _$PaginationParamsFromJson(Map<String, dynamic> json) => Pagina
 );
 
 Map<String, dynamic> _$PaginationParamsToJson(PaginationParams instance) => <String, dynamic>{
-  'id_gt': instance.idGt,
-  'id_gte': instance.idGte,
-  'id_lt': instance.idLt,
-  'id_lte': instance.idLte,
-  'limit': instance.limit,
-  'offset': instance.offset,
+  'id_gt': ?instance.idGt,
+  'id_gte': ?instance.idGte,
+  'id_lt': ?instance.idLt,
+  'id_lte': ?instance.idLte,
+  'limit': ?instance.limit,
+  'offset': ?instance.offset,
 };

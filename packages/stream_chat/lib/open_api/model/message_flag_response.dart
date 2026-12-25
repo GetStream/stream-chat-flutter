@@ -35,7 +35,7 @@ class MessageFlagResponse with _$MessageFlagResponse {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'approved_at')
+  @JsonKey(name: 'approved_at', includeIfNull: false)
   final DateTime? approvedAt;
 
   @StreamDateTimeConverter()
@@ -45,40 +45,40 @@ class MessageFlagResponse with _$MessageFlagResponse {
   @JsonKey(name: 'created_by_automod')
   final bool createdByAutomod;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'details')
+  @JsonKey(name: 'details', includeIfNull: false)
   final FlagDetailsResponse? details;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
-  @JsonKey(name: 'moderation_feedback')
+  @JsonKey(name: 'moderation_feedback', includeIfNull: false)
   final FlagFeedbackResponse? moderationFeedback;
 
-  @JsonKey(name: 'moderation_result')
+  @JsonKey(name: 'moderation_result', includeIfNull: false)
   final MessageModerationResult? moderationResult;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'rejected_at')
+  @JsonKey(name: 'rejected_at', includeIfNull: false)
   final DateTime? rejectedAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'reviewed_at')
+  @JsonKey(name: 'reviewed_at', includeIfNull: false)
   final DateTime? reviewedAt;
 
-  @JsonKey(name: 'reviewed_by')
+  @JsonKey(name: 'reviewed_by', includeIfNull: false)
   final UserResponse? reviewedBy;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   Map<String, dynamic> toJson() => _$MessageFlagResponseToJson(this);

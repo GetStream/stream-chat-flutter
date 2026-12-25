@@ -21,11 +21,11 @@ DeleteUserRequestPayload _$DeleteUserRequestPayloadFromJson(
 Map<String, dynamic> _$DeleteUserRequestPayloadToJson(
   DeleteUserRequestPayload instance,
 ) => <String, dynamic>{
-  'delete_conversation_channels': instance.deleteConversationChannels,
-  'delete_feeds_content': instance.deleteFeedsContent,
-  'entity_id': instance.entityId,
-  'entity_type': instance.entityType,
-  'hard_delete': instance.hardDelete,
-  'mark_messages_deleted': instance.markMessagesDeleted,
-  'reason': instance.reason,
+  'delete_conversation_channels': ?instance.deleteConversationChannels,
+  'delete_feeds_content': ?instance.deleteFeedsContent,
+  'entity_id': ?instance.entityId,
+  'entity_type': ?instance.entityType,
+  'hard_delete': ?instance.hardDelete,
+  'mark_messages_deleted': ?instance.markMessagesDeleted,
+  'reason': ?instance.reason,
 };

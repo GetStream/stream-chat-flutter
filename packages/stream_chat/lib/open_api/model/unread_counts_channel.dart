@@ -35,7 +35,7 @@ class UnreadCountsChannel with _$UnreadCountsChannel {
   @JsonKey(name: 'last_read')
   final DateTime lastRead;
 
-  @JsonKey(name: 'soft_unread')
+  @JsonKey(name: 'soft_unread', includeIfNull: false)
   final bool? softUnread;
 
   @JsonKey(name: 'unread_count')

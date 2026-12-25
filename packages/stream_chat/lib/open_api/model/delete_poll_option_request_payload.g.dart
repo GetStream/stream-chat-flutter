@@ -16,6 +16,6 @@ DeletePollOptionRequestPayload _$DeletePollOptionRequestPayloadFromJson(
 Map<String, dynamic> _$DeletePollOptionRequestPayloadToJson(
   DeletePollOptionRequestPayload instance,
 ) => <String, dynamic>{
-  'option_id': instance.optionId,
-  'reason': instance.reason,
+  'option_id': ?instance.optionId,
+  'reason': ?instance.reason,
 };

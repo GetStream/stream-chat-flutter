@@ -25,7 +25,7 @@ class FeedsNotificationComment with _$FeedsNotificationComment {
     required this.userId,
   });
 
-  @JsonKey(name: 'attachments')
+  @JsonKey(name: 'attachments', includeIfNull: false)
   final List<Attachment>? attachments;
 
   @JsonKey(name: 'comment')
@@ -34,7 +34,7 @@ class FeedsNotificationComment with _$FeedsNotificationComment {
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
   @JsonKey(name: 'user_id')

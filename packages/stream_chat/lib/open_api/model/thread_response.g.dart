@@ -43,25 +43,25 @@ ThreadResponse _$ThreadResponseFromJson(Map<String, dynamic> json) => ThreadResp
 
 Map<String, dynamic> _$ThreadResponseToJson(ThreadResponse instance) => <String, dynamic>{
   'active_participant_count': instance.activeParticipantCount,
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'channel_cid': instance.channelCid,
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'created_by': instance.createdBy?.toJson(),
+  'created_by': ?instance.createdBy?.toJson(),
   'created_by_user_id': instance.createdByUserId,
   'custom': instance.custom,
-  'deleted_at': _$JsonConverterToJson<Object, DateTime>(
+  'deleted_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.deletedAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'last_message_at': _$JsonConverterToJson<Object, DateTime>(
+  'last_message_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.lastMessageAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'parent_message': instance.parentMessage?.toJson(),
+  'parent_message': ?instance.parentMessage?.toJson(),
   'parent_message_id': instance.parentMessageId,
   'participant_count': instance.participantCount,
   'reply_count': instance.replyCount,
-  'thread_participants': instance.threadParticipants?.map((e) => e.toJson()).toList(),
+  'thread_participants': ?instance.threadParticipants?.map((e) => e.toJson()).toList(),
   'title': instance.title,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
 };

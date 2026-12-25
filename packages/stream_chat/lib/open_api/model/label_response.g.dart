@@ -13,7 +13,7 @@ LabelResponse _$LabelResponseFromJson(Map<String, dynamic> json) => LabelRespons
 );
 
 Map<String, dynamic> _$LabelResponseToJson(LabelResponse instance) => <String, dynamic>{
-  'harm_labels': instance.harmLabels,
+  'harm_labels': ?instance.harmLabels,
   'name': instance.name,
-  'phrase_list_ids': instance.phraseListIds,
+  'phrase_list_ids': ?instance.phraseListIds,
 };

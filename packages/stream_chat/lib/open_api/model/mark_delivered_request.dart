@@ -21,7 +21,7 @@ class MarkDeliveredRequest with _$MarkDeliveredRequest {
     this.latestDeliveredMessages,
   });
 
-  @JsonKey(name: 'latest_delivered_messages')
+  @JsonKey(name: 'latest_delivered_messages', includeIfNull: false)
   final List<DeliveredMessagePayload>? latestDeliveredMessages;
 
   Map<String, dynamic> toJson() => _$MarkDeliveredRequestToJson(this);

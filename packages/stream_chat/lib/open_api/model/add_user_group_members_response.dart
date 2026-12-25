@@ -25,7 +25,7 @@ class AddUserGroupMembersResponse with _$AddUserGroupMembersResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'user_group')
+  @JsonKey(name: 'user_group', includeIfNull: false)
   final UserGroupResponse? userGroup;
 
   Map<String, dynamic> toJson() => _$AddUserGroupMembersResponseToJson(this);

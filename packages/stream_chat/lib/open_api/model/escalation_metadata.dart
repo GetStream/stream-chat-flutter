@@ -23,13 +23,13 @@ class EscalationMetadata with _$EscalationMetadata {
     this.reason,
   });
 
-  @JsonKey(name: 'notes')
+  @JsonKey(name: 'notes', includeIfNull: false)
   final String? notes;
 
-  @JsonKey(name: 'priority')
+  @JsonKey(name: 'priority', includeIfNull: false)
   final String? priority;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   Map<String, dynamic> toJson() => _$EscalationMetadataToJson(this);

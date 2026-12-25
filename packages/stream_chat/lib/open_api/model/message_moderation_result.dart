@@ -34,13 +34,13 @@ class MessageModerationResult with _$MessageModerationResult {
   @JsonKey(name: 'action')
   final String action;
 
-  @JsonKey(name: 'ai_moderation_response')
+  @JsonKey(name: 'ai_moderation_response', includeIfNull: false)
   final ModerationResponse? aiModerationResponse;
 
-  @JsonKey(name: 'blocked_word')
+  @JsonKey(name: 'blocked_word', includeIfNull: false)
   final String? blockedWord;
 
-  @JsonKey(name: 'blocklist_name')
+  @JsonKey(name: 'blocklist_name', includeIfNull: false)
   final String? blocklistName;
 
   @StreamDateTimeConverter()
@@ -50,10 +50,10 @@ class MessageModerationResult with _$MessageModerationResult {
   @JsonKey(name: 'message_id')
   final String messageId;
 
-  @JsonKey(name: 'moderated_by')
+  @JsonKey(name: 'moderated_by', includeIfNull: false)
   final String? moderatedBy;
 
-  @JsonKey(name: 'moderation_thresholds')
+  @JsonKey(name: 'moderation_thresholds', includeIfNull: false)
   final Thresholds? moderationThresholds;
 
   @StreamDateTimeConverter()

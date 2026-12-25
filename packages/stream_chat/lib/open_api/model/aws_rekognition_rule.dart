@@ -33,7 +33,7 @@ class AWSRekognitionRule with _$AWSRekognitionRule {
   @JsonKey(name: 'min_confidence')
   final double minConfidence;
 
-  @JsonKey(name: 'subclassifications')
+  @JsonKey(name: 'subclassifications', includeIfNull: false)
   final Map<String, Object?>? subclassifications;
 
   Map<String, dynamic> toJson() => _$AWSRekognitionRuleToJson(this);

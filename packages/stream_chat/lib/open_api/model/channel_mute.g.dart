@@ -22,14 +22,14 @@ ChannelMute _$ChannelMuteFromJson(Map<String, dynamic> json) => ChannelMute(
 );
 
 Map<String, dynamic> _$ChannelMuteToJson(ChannelMute instance) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'expires': _$JsonConverterToJson<Object, DateTime>(
+  'expires': ?_$JsonConverterToJson<Object, DateTime>(
     instance.expires,
     const StreamDateTimeConverter().toJson,
   ),
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

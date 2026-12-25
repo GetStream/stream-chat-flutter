@@ -23,6 +23,6 @@ Map<String, dynamic> _$DeleteChannelsResponseToJson(
   DeleteChannelsResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'result': instance.result?.map((k, e) => MapEntry(k, e.toJson())),
-  'task_id': instance.taskId,
+  'result': ?instance.result?.map((k, e) => MapEntry(k, e.toJson())),
+  'task_id': ?instance.taskId,
 };

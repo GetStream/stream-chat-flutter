@@ -25,19 +25,19 @@ class UnbanActionRequestPayload with _$UnbanActionRequestPayload {
     this.targetUserId,
   });
 
-  @JsonKey(name: 'channel_cid')
+  @JsonKey(name: 'channel_cid', includeIfNull: false)
   final String? channelCid;
 
-  @JsonKey(name: 'decision_reason')
+  @JsonKey(name: 'decision_reason', includeIfNull: false)
   final String? decisionReason;
 
-  @JsonKey(name: 'remove_future_channels_ban')
+  @JsonKey(name: 'remove_future_channels_ban', includeIfNull: false)
   final bool? removeFutureChannelsBan;
 
-  @JsonKey(name: 'restore_shadowed_messages')
+  @JsonKey(name: 'restore_shadowed_messages', includeIfNull: false)
   final bool? restoreShadowedMessages;
 
-  @JsonKey(name: 'target_user_id')
+  @JsonKey(name: 'target_user_id', includeIfNull: false)
   final String? targetUserId;
 
   Map<String, dynamic> toJson() => _$UnbanActionRequestPayloadToJson(this);

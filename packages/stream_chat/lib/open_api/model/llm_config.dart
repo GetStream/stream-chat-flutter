@@ -27,16 +27,16 @@ class LLMConfig with _$LLMConfig {
     this.severityDescriptions,
   });
 
-  @JsonKey(name: 'app_context')
+  @JsonKey(name: 'app_context', includeIfNull: false)
   final String? appContext;
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
-  @JsonKey(name: 'context_custom_keys')
+  @JsonKey(name: 'context_custom_keys', includeIfNull: false)
   final List<String>? contextCustomKeys;
 
-  @JsonKey(name: 'custom_keys_context_description')
+  @JsonKey(name: 'custom_keys_context_description', includeIfNull: false)
   final String? customKeysContextDescription;
 
   @JsonKey(name: 'enabled')
@@ -45,7 +45,7 @@ class LLMConfig with _$LLMConfig {
   @JsonKey(name: 'rules')
   final List<LLMRule> rules;
 
-  @JsonKey(name: 'severity_descriptions')
+  @JsonKey(name: 'severity_descriptions', includeIfNull: false)
   final Map<String, String>? severityDescriptions;
 
   Map<String, dynamic> toJson() => _$LLMConfigToJson(this);

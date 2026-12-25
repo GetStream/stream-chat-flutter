@@ -22,7 +22,7 @@ class UpdateMemberPartialResponse with _$UpdateMemberPartialResponse {
     required this.duration,
   });
 
-  @JsonKey(name: 'channel_member')
+  @JsonKey(name: 'channel_member', includeIfNull: false)
   final ChannelMemberResponse? channelMember;
 
   @JsonKey(name: 'duration')

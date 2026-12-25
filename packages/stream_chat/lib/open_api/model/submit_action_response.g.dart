@@ -23,9 +23,9 @@ SubmitActionResponse _$SubmitActionResponseFromJson(
 Map<String, dynamic> _$SubmitActionResponseToJson(
   SubmitActionResponse instance,
 ) => <String, dynamic>{
-  'appeal_item': instance.appealItem?.toJson(),
-  'auto_restore_warning': instance.autoRestoreWarning,
+  'appeal_item': ?instance.appealItem?.toJson(),
+  'auto_restore_warning': ?instance.autoRestoreWarning,
   'duration': instance.duration,
-  'item': instance.item?.toJson(),
-  'item_id': instance.itemId,
+  'item': ?instance.item?.toJson(),
+  'item_id': ?instance.itemId,
 };

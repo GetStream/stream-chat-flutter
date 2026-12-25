@@ -12,4 +12,4 @@ QueryMessageMarksFilter _$QueryMessageMarksFilterFromJson(
 
 Map<String, dynamic> _$QueryMessageMarksFilterToJson(
   QueryMessageMarksFilter instance,
-) => <String, dynamic>{'type': instance.type};
+) => <String, dynamic>{'type': ?instance.type};

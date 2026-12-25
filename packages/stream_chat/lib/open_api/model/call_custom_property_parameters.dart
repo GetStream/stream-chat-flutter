@@ -23,13 +23,13 @@ class CallCustomPropertyParameters with _$CallCustomPropertyParameters {
     this.propertyKey,
   });
 
-  @JsonKey(name: 'expected_value')
+  @JsonKey(name: 'expected_value', includeIfNull: false)
   final Object? expectedValue;
 
-  @JsonKey(name: 'operator')
+  @JsonKey(name: 'operator', includeIfNull: false)
   final String? operator;
 
-  @JsonKey(name: 'property_key')
+  @JsonKey(name: 'property_key', includeIfNull: false)
   final String? propertyKey;
 
   Map<String, dynamic> toJson() => _$CallCustomPropertyParametersToJson(this);

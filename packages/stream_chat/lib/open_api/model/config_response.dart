@@ -44,65 +44,65 @@ class ConfigResponse with _$ConfigResponse {
     this.videoCallRuleConfig,
   });
 
-  @JsonKey(name: 'ai_audio_config')
+  @JsonKey(name: 'ai_audio_config', includeIfNull: false)
   final AIAudioConfigResponse? aiAudioConfig;
 
-  @JsonKey(name: 'ai_image_config')
+  @JsonKey(name: 'ai_image_config', includeIfNull: false)
   final AIImageConfig? aiImageConfig;
 
-  @JsonKey(name: 'ai_image_label_definitions')
+  @JsonKey(name: 'ai_image_label_definitions', includeIfNull: false)
   final List<AIImageLabelDefinition>? aiImageLabelDefinitions;
 
-  @JsonKey(name: 'ai_image_subclassifications')
+  @JsonKey(name: 'ai_image_subclassifications', includeIfNull: false)
   final Map<String, List<String>>? aiImageSubclassifications;
 
-  @JsonKey(name: 'ai_text_config')
+  @JsonKey(name: 'ai_text_config', includeIfNull: false)
   final AITextConfig? aiTextConfig;
 
-  @JsonKey(name: 'ai_video_config')
+  @JsonKey(name: 'ai_video_config', includeIfNull: false)
   final AIVideoConfigResponse? aiVideoConfig;
 
   @JsonKey(name: 'async')
   final bool async;
 
   @Deprecated('Always null: the engine behind this config is removed.')
-  @JsonKey(name: 'automod_platform_circumvention_config')
+  @JsonKey(name: 'automod_platform_circumvention_config', includeIfNull: false)
   final AutomodPlatformCircumventionConfig? automodPlatformCircumventionConfig;
 
   @Deprecated('Always null: the engine behind this config is removed.')
-  @JsonKey(name: 'automod_semantic_filters_config')
+  @JsonKey(name: 'automod_semantic_filters_config', includeIfNull: false)
   final AutomodSemanticFiltersConfig? automodSemanticFiltersConfig;
 
   @Deprecated('Always null: the engine behind this config is removed.')
-  @JsonKey(name: 'automod_toxicity_config')
+  @JsonKey(name: 'automod_toxicity_config', includeIfNull: false)
   final AutomodToxicityConfig? automodToxicityConfig;
 
-  @JsonKey(name: 'available_bodyguard_profiles')
+  @JsonKey(name: 'available_bodyguard_profiles', includeIfNull: false)
   final List<BodyguardProfileSummary>? availableBodyguardProfiles;
 
-  @JsonKey(name: 'block_list_config')
+  @JsonKey(name: 'block_list_config', includeIfNull: false)
   final BlockListConfig? blockListConfig;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'engine')
+  @JsonKey(name: 'engine', includeIfNull: false)
   final ModerationEngineConfigResponse? engine;
 
-  @JsonKey(name: 'flood_config')
+  @JsonKey(name: 'flood_config', includeIfNull: false)
   final FloodConfig? floodConfig;
 
-  @JsonKey(name: 'intent_config')
+  @JsonKey(name: 'intent_config', includeIfNull: false)
   final IntentConfigResponse? intentConfig;
 
   @JsonKey(name: 'key')
   final String key;
 
-  @JsonKey(name: 'llm_config')
+  @JsonKey(name: 'llm_config', includeIfNull: false)
   final LLMConfig? llmConfig;
 
-  @JsonKey(name: 'published_version')
+  @JsonKey(name: 'published_version', includeIfNull: false)
   final int? publishedVersion;
 
   @JsonKey(name: 'supported_video_call_harm_types')
@@ -115,10 +115,10 @@ class ConfigResponse with _$ConfigResponse {
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'velocity_filter_config')
+  @JsonKey(name: 'velocity_filter_config', includeIfNull: false)
   final VelocityFilterConfig? velocityFilterConfig;
 
-  @JsonKey(name: 'video_call_rule_config')
+  @JsonKey(name: 'video_call_rule_config', includeIfNull: false)
   final VideoCallRuleConfig? videoCallRuleConfig;
 
   Map<String, dynamic> toJson() => _$ConfigResponseToJson(this);

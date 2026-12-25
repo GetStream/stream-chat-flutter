@@ -27,5 +27,5 @@ Map<String, dynamic> _$QueryChannelsResponseToJson(
 ) => <String, dynamic>{
   'channels': instance.channels.map((e) => e.toJson()).toList(),
   'duration': instance.duration,
-  'predefined_filter': instance.predefinedFilter?.toJson(),
+  'predefined_filter': ?instance.predefinedFilter?.toJson(),
 };

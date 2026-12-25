@@ -21,11 +21,11 @@ MemberUserRequest _$MemberUserRequestFromJson(Map<String, dynamic> json) => Memb
 );
 
 Map<String, dynamic> _$MemberUserRequestToJson(MemberUserRequest instance) => <String, dynamic>{
-  'custom': instance.custom,
+  'custom': ?instance.custom,
   'id': instance.id,
-  'image': instance.image,
-  'invisible': instance.invisible,
-  'language': instance.language,
-  'name': instance.name,
-  'privacy_settings': instance.privacySettings?.toJson(),
+  'image': ?instance.image,
+  'invisible': ?instance.invisible,
+  'language': ?instance.language,
+  'name': ?instance.name,
+  'privacy_settings': ?instance.privacySettings?.toJson(),
 };

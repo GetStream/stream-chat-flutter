@@ -24,7 +24,7 @@ Map<String, dynamic> _$VelocityFilterConfigToJson(
   VelocityFilterConfig instance,
 ) => <String, dynamic>{
   'advanced_filters': instance.advancedFilters,
-  'async': instance.async,
+  'async': ?instance.async,
   'cascading_actions': instance.cascadingActions,
   'cids_per_user': instance.cidsPerUser,
   'enabled': instance.enabled,

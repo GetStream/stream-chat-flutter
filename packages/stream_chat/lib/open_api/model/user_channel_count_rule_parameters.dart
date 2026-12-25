@@ -22,10 +22,10 @@ class UserChannelCountRuleParameters with _$UserChannelCountRuleParameters {
     this.timeWindow,
   });
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
-  @JsonKey(name: 'time_window')
+  @JsonKey(name: 'time_window', includeIfNull: false)
   final String? timeWindow;
 
   Map<String, dynamic> toJson() => _$UserChannelCountRuleParametersToJson(this);

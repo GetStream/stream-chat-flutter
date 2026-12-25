@@ -10,5 +10,5 @@ UserRuleParameters _$UserRuleParametersFromJson(Map<String, dynamic> json) =>
     UserRuleParameters(maxAge: json['max_age'] as String?);
 
 Map<String, dynamic> _$UserRuleParametersToJson(UserRuleParameters instance) => <String, dynamic>{
-  'max_age': instance.maxAge,
+  'max_age': ?instance.maxAge,
 };

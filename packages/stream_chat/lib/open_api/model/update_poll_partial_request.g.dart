@@ -15,4 +15,4 @@ UpdatePollPartialRequest _$UpdatePollPartialRequestFromJson(
 
 Map<String, dynamic> _$UpdatePollPartialRequestToJson(
   UpdatePollPartialRequest instance,
-) => <String, dynamic>{'set': instance.set, 'unset': instance.unset};
+) => <String, dynamic>{'set': ?instance.set, 'unset': ?instance.unset};

@@ -29,31 +29,31 @@ class TextContentParameters with _$TextContentParameters {
     this.textLengthOperator,
   });
 
-  @JsonKey(name: 'blocklist_match')
+  @JsonKey(name: 'blocklist_match', includeIfNull: false)
   final List<String>? blocklistMatch;
 
-  @JsonKey(name: 'contains_url')
+  @JsonKey(name: 'contains_url', includeIfNull: false)
   final bool? containsUrl;
 
-  @JsonKey(name: 'harm_labels')
+  @JsonKey(name: 'harm_labels', includeIfNull: false)
   final List<String>? harmLabels;
 
-  @JsonKey(name: 'label_operator')
+  @JsonKey(name: 'label_operator', includeIfNull: false)
   final String? labelOperator;
 
-  @JsonKey(name: 'llm_harm_labels')
+  @JsonKey(name: 'llm_harm_labels', includeIfNull: false)
   final Map<String, String>? llmHarmLabels;
 
-  @JsonKey(name: 'severities')
+  @JsonKey(name: 'severities', includeIfNull: false)
   final List<String>? severities;
 
-  @JsonKey(name: 'severity')
+  @JsonKey(name: 'severity', includeIfNull: false)
   final String? severity;
 
-  @JsonKey(name: 'text_length')
+  @JsonKey(name: 'text_length', includeIfNull: false)
   final int? textLength;
 
-  @JsonKey(name: 'text_length_operator')
+  @JsonKey(name: 'text_length_operator', includeIfNull: false)
   final String? textLengthOperator;
 
   Map<String, dynamic> toJson() => _$TextContentParametersToJson(this);

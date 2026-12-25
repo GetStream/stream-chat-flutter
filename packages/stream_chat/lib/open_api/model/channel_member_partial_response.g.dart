@@ -18,6 +18,6 @@ Map<String, dynamic> _$ChannelMemberPartialResponseToJson(
   ChannelMemberPartialResponse instance,
 ) => <String, dynamic>{
   'channel_role': instance.channelRole,
-  'custom': instance.custom,
+  'custom': ?instance.custom,
   'notifications_muted': instance.notificationsMuted,
 };

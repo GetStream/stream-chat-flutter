@@ -48,11 +48,11 @@ class FeedsFeedResponse with _$FeedsFeedResponse {
   @JsonKey(name: 'created_by')
   final UserResponse createdBy;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
   @JsonKey(name: 'description')
@@ -61,7 +61,7 @@ class FeedsFeedResponse with _$FeedsFeedResponse {
   @JsonKey(name: 'feed')
   final String feed;
 
-  @JsonKey(name: 'filter_tags')
+  @JsonKey(name: 'filter_tags', includeIfNull: false)
   final List<String>? filterTags;
 
   @JsonKey(name: 'follower_count')
@@ -76,7 +76,7 @@ class FeedsFeedResponse with _$FeedsFeedResponse {
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'location')
+  @JsonKey(name: 'location', includeIfNull: false)
   final FeedsActivityLocation? location;
 
   @JsonKey(name: 'member_count')
@@ -92,7 +92,7 @@ class FeedsFeedResponse with _$FeedsFeedResponse {
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'visibility')
+  @JsonKey(name: 'visibility', includeIfNull: false)
   final FeedVisibility? visibility;
 
   Map<String, dynamic> toJson() => _$FeedsFeedResponseToJson(this);

@@ -28,20 +28,20 @@ BlockListResponse _$BlockListResponseFromJson(Map<String, dynamic> json) => Bloc
 );
 
 Map<String, dynamic> _$BlockListResponseToJson(BlockListResponse instance) => <String, dynamic>{
-  'created_at': _$JsonConverterToJson<Object, DateTime>(
+  'created_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.createdAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'id': instance.id,
+  'id': ?instance.id,
   'is_confusable_folding_enabled': instance.isConfusableFoldingEnabled,
   'is_leet_check_enabled': instance.isLeetCheckEnabled,
   'is_plural_check_enabled': instance.isPluralCheckEnabled,
   'is_substring_matching_enabled': instance.isSubstringMatchingEnabled,
   'name': instance.name,
-  'owner_user_id': instance.ownerUserId,
-  'team': instance.team,
+  'owner_user_id': ?instance.ownerUserId,
+  'team': ?instance.team,
   'type': instance.type,
-  'updated_at': _$JsonConverterToJson<Object, DateTime>(
+  'updated_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.updatedAt,
     const StreamDateTimeConverter().toJson,
   ),

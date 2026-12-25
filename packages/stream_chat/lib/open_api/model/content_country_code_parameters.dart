@@ -22,10 +22,10 @@ class ContentCountryCodeParameters with _$ContentCountryCodeParameters {
     this.operator,
   });
 
-  @JsonKey(name: 'country_codes')
+  @JsonKey(name: 'country_codes', includeIfNull: false)
   final List<String>? countryCodes;
 
-  @JsonKey(name: 'operator')
+  @JsonKey(name: 'operator', includeIfNull: false)
   final String? operator;
 
   Map<String, dynamic> toJson() => _$ContentCountryCodeParametersToJson(this);

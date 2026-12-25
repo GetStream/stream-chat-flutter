@@ -19,5 +19,5 @@ AutoTranslationConfig _$AutoTranslationConfigFromJson(
 Map<String, dynamic> _$AutoTranslationConfigToJson(
   AutoTranslationConfig instance,
 ) => <String, dynamic>{
-  'detect_member_languages': instance.detectMemberLanguages?.toJson(),
+  'detect_member_languages': ?instance.detectMemberLanguages?.toJson(),
 };

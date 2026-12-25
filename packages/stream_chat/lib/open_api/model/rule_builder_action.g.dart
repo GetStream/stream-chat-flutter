@@ -24,10 +24,10 @@ RuleBuilderAction _$RuleBuilderActionFromJson(Map<String, dynamic> json) => Rule
 );
 
 Map<String, dynamic> _$RuleBuilderActionToJson(RuleBuilderAction instance) => <String, dynamic>{
-  'ban_options': instance.banOptions?.toJson(),
-  'call_options': instance.callOptions?.toJson(),
-  'flag_user_options': instance.flagUserOptions?.toJson(),
-  'reason': instance.reason,
-  'skip_inbox': instance.skipInbox,
-  'type': instance.type,
+  'ban_options': ?instance.banOptions?.toJson(),
+  'call_options': ?instance.callOptions?.toJson(),
+  'flag_user_options': ?instance.flagUserOptions?.toJson(),
+  'reason': ?instance.reason,
+  'skip_inbox': ?instance.skipInbox,
+  'type': ?instance.type,
 };

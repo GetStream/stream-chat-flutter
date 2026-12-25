@@ -25,7 +25,7 @@ class GetAppealResponse with _$GetAppealResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'item')
+  @JsonKey(name: 'item', includeIfNull: false)
   final AppealItemResponse? item;
 
   Map<String, dynamic> toJson() => _$GetAppealResponseToJson(this);

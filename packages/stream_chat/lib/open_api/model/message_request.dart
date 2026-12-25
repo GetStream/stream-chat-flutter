@@ -46,69 +46,69 @@ class MessageRequest with _$MessageRequest {
     this.type,
   });
 
-  @JsonKey(name: 'attachments')
+  @JsonKey(name: 'attachments', includeIfNull: false)
   final List<Attachment>? attachments;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
-  @JsonKey(name: 'mentioned_channel')
+  @JsonKey(name: 'mentioned_channel', includeIfNull: false)
   final bool? mentionedChannel;
 
-  @JsonKey(name: 'mentioned_group_ids')
+  @JsonKey(name: 'mentioned_group_ids', includeIfNull: false)
   final List<String>? mentionedGroupIds;
 
-  @JsonKey(name: 'mentioned_here')
+  @JsonKey(name: 'mentioned_here', includeIfNull: false)
   final bool? mentionedHere;
 
-  @JsonKey(name: 'mentioned_roles')
+  @JsonKey(name: 'mentioned_roles', includeIfNull: false)
   final List<String>? mentionedRoles;
 
-  @JsonKey(name: 'mentioned_users')
+  @JsonKey(name: 'mentioned_users', includeIfNull: false)
   final List<String>? mentionedUsers;
 
-  @JsonKey(name: 'mml')
+  @JsonKey(name: 'mml', includeIfNull: false)
   final String? mml;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'pin_expires')
   final DateTime? pinExpires;
 
-  @JsonKey(name: 'pinned')
+  @JsonKey(name: 'pinned', includeIfNull: false)
   final bool? pinned;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'pinned_at')
   final DateTime? pinnedAt;
 
-  @JsonKey(name: 'poll_id')
+  @JsonKey(name: 'poll_id', includeIfNull: false)
   final String? pollId;
 
-  @JsonKey(name: 'quoted_message_id')
+  @JsonKey(name: 'quoted_message_id', includeIfNull: false)
   final String? quotedMessageId;
 
-  @JsonKey(name: 'restricted_visibility')
+  @JsonKey(name: 'restricted_visibility', includeIfNull: false)
   final List<String>? restrictedVisibility;
 
-  @JsonKey(name: 'shared_location')
+  @JsonKey(name: 'shared_location', includeIfNull: false)
   final SharedLocation? sharedLocation;
 
-  @JsonKey(name: 'show_in_channel')
+  @JsonKey(name: 'show_in_channel', includeIfNull: false)
   final bool? showInChannel;
 
-  @JsonKey(name: 'silent')
+  @JsonKey(name: 'silent', includeIfNull: false)
   final bool? silent;
 
-  @JsonKey(name: 'text')
+  @JsonKey(name: 'text', includeIfNull: false)
   final String? text;
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final MessageRequestType? type;
 
   Map<String, dynamic> toJson() => _$MessageRequestToJson(this);

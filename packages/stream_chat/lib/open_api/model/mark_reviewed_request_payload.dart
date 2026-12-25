@@ -24,16 +24,16 @@ class MarkReviewedRequestPayload with _$MarkReviewedRequestPayload {
     this.reason,
   });
 
-  @JsonKey(name: 'content_to_mark_as_reviewed_limit')
+  @JsonKey(name: 'content_to_mark_as_reviewed_limit', includeIfNull: false)
   final int? contentToMarkAsReviewedLimit;
 
-  @JsonKey(name: 'decision_reason')
+  @JsonKey(name: 'decision_reason', includeIfNull: false)
   final String? decisionReason;
 
-  @JsonKey(name: 'disable_marking_content_as_reviewed')
+  @JsonKey(name: 'disable_marking_content_as_reviewed', includeIfNull: false)
   final bool? disableMarkingContentAsReviewed;
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   Map<String, dynamic> toJson() => _$MarkReviewedRequestPayloadToJson(this);

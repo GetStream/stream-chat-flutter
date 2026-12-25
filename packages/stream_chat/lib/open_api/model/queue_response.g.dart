@@ -17,5 +17,5 @@ QueueResponse _$QueueResponseFromJson(Map<String, dynamic> json) => QueueRespons
 
 Map<String, dynamic> _$QueueResponseToJson(QueueResponse instance) => <String, dynamic>{
   'duration': instance.duration,
-  'queue': instance.queue?.toJson(),
+  'queue': ?instance.queue?.toJson(),
 };

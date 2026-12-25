@@ -21,5 +21,5 @@ Map<String, dynamic> _$GetBlockedUsersResponseToJson(
 ) => <String, dynamic>{
   'blocks': instance.blocks.map((e) => e.toJson()).toList(),
   'duration': instance.duration,
-  'next': instance.next,
+  'next': ?instance.next,
 };

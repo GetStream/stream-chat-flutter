@@ -30,7 +30,7 @@ class Command with _$Command {
   final String args;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at')
+  @JsonKey(name: 'created_at', includeIfNull: false)
   final DateTime? createdAt;
 
   @JsonKey(name: 'description')
@@ -43,7 +43,7 @@ class Command with _$Command {
   final String set;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'updated_at')
+  @JsonKey(name: 'updated_at', includeIfNull: false)
   final DateTime? updatedAt;
 
   Map<String, dynamic> toJson() => _$CommandToJson(this);

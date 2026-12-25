@@ -26,7 +26,7 @@ class QueryScheduledMessagesResponse with _$QueryScheduledMessagesResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
   @JsonKey(name: 'scheduled_messages')

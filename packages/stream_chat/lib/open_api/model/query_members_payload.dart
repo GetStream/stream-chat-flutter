@@ -36,52 +36,52 @@ class QueryMembersPayload with _$QueryMembersPayload {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_after')
+  @JsonKey(name: 'created_at_after', includeIfNull: false)
   final DateTime? createdAtAfter;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_after_or_equal')
+  @JsonKey(name: 'created_at_after_or_equal', includeIfNull: false)
   final DateTime? createdAtAfterOrEqual;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_before')
+  @JsonKey(name: 'created_at_before', includeIfNull: false)
   final DateTime? createdAtBefore;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at_before_or_equal')
+  @JsonKey(name: 'created_at_before_or_equal', includeIfNull: false)
   final DateTime? createdAtBeforeOrEqual;
 
-  @JsonKey(name: 'filter_conditions')
+  @JsonKey(name: 'filter_conditions', includeIfNull: false)
   final Map<String, Object?>? filterConditions;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'members')
+  @JsonKey(name: 'members', includeIfNull: false)
   final List<ChannelMemberRequest>? members;
 
-  @JsonKey(name: 'offset')
+  @JsonKey(name: 'offset', includeIfNull: false)
   final int? offset;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'user_id_gt')
+  @JsonKey(name: 'user_id_gt', includeIfNull: false)
   final String? userIdGt;
 
-  @JsonKey(name: 'user_id_gte')
+  @JsonKey(name: 'user_id_gte', includeIfNull: false)
   final String? userIdGte;
 
-  @JsonKey(name: 'user_id_lt')
+  @JsonKey(name: 'user_id_lt', includeIfNull: false)
   final String? userIdLt;
 
-  @JsonKey(name: 'user_id_lte')
+  @JsonKey(name: 'user_id_lte', includeIfNull: false)
   final String? userIdLte;
 
   Map<String, dynamic> toJson() => _$QueryMembersPayloadToJson(this);

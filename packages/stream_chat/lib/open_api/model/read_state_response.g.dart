@@ -22,14 +22,14 @@ ReadStateResponse _$ReadStateResponseFromJson(Map<String, dynamic> json) => Read
 );
 
 Map<String, dynamic> _$ReadStateResponseToJson(ReadStateResponse instance) => <String, dynamic>{
-  'last_delivered_at': _$JsonConverterToJson<Object, DateTime>(
+  'last_delivered_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.lastDeliveredAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'last_delivered_message_id': instance.lastDeliveredMessageId,
+  'last_delivered_message_id': ?instance.lastDeliveredMessageId,
   'last_read': const StreamDateTimeConverter().toJson(instance.lastRead),
-  'last_read_message_id': instance.lastReadMessageId,
-  'soft_unread': instance.softUnread,
+  'last_read_message_id': ?instance.lastReadMessageId,
+  'soft_unread': ?instance.softUnread,
   'unread_messages': instance.unreadMessages,
   'user': instance.user.toJson(),
 };

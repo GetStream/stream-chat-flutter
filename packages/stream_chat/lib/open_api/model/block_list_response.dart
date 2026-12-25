@@ -33,10 +33,10 @@ class BlockListResponse with _$BlockListResponse {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at')
+  @JsonKey(name: 'created_at', includeIfNull: false)
   final DateTime? createdAt;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
   @JsonKey(name: 'is_confusable_folding_enabled')
@@ -54,17 +54,17 @@ class BlockListResponse with _$BlockListResponse {
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'owner_user_id')
+  @JsonKey(name: 'owner_user_id', includeIfNull: false)
   final String? ownerUserId;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   @JsonKey(name: 'type')
   final String type;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'updated_at')
+  @JsonKey(name: 'updated_at', includeIfNull: false)
   final DateTime? updatedAt;
 
   @JsonKey(name: 'words')

@@ -22,7 +22,7 @@ class IntentRuleParameters with _$IntentRuleParameters {
     required this.topic,
   });
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
   @JsonKey(name: 'topic')

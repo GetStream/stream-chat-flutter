@@ -24,16 +24,16 @@ class ChannelMemberRequest with _$ChannelMemberRequest {
     this.userId,
   });
 
-  @JsonKey(name: 'channel_role')
+  @JsonKey(name: 'channel_role', includeIfNull: false)
   final String? channelRole;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final MemberUserRequest? user;
 
-  @JsonKey(name: 'user_id')
+  @JsonKey(name: 'user_id', includeIfNull: false)
   final String? userId;
 
   Map<String, dynamic> toJson() => _$ChannelMemberRequestToJson(this);

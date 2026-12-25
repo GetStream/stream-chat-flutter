@@ -19,9 +19,9 @@ QueryMessageFlagsPayload _$QueryMessageFlagsPayloadFromJson(
 Map<String, dynamic> _$QueryMessageFlagsPayloadToJson(
   QueryMessageFlagsPayload instance,
 ) => <String, dynamic>{
-  'filter_conditions': instance.filterConditions,
-  'limit': instance.limit,
-  'offset': instance.offset,
-  'show_deleted_messages': instance.showDeletedMessages,
-  'sort': instance.sort?.map((e) => e.toJson()).toList(),
+  'filter_conditions': ?instance.filterConditions,
+  'limit': ?instance.limit,
+  'offset': ?instance.offset,
+  'show_deleted_messages': ?instance.showDeletedMessages,
+  'sort': ?instance.sort?.map((e) => e.toJson()).toList(),
 };

@@ -19,7 +19,7 @@ RewindChannelResponse _$RewindChannelResponseFromJson(
 Map<String, dynamic> _$RewindChannelResponseToJson(
   RewindChannelResponse instance,
 ) => <String, dynamic>{
-  'channel': instance.channel?.toJson(),
+  'channel': ?instance.channel?.toJson(),
   'duration': instance.duration,
   'rewind': instance.rewind.toJson(),
 };

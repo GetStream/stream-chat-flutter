@@ -16,6 +16,6 @@ ChannelMessageCountRuleParameters _$ChannelMessageCountRuleParametersFromJson(
 Map<String, dynamic> _$ChannelMessageCountRuleParametersToJson(
   ChannelMessageCountRuleParameters instance,
 ) => <String, dynamic>{
-  'operator': instance.operator,
-  'threshold': instance.threshold,
+  'operator': ?instance.operator,
+  'threshold': ?instance.threshold,
 };

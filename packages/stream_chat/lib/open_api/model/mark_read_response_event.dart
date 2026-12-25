@@ -31,14 +31,14 @@ class MarkReadResponseEvent with _$MarkReadResponseEvent {
     this.user,
   });
 
-  @JsonKey(name: 'channel')
+  @JsonKey(name: 'channel', includeIfNull: false)
   final ChannelResponse? channel;
 
   @JsonKey(name: 'channel_id')
   final String channelId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'channel_last_message_at')
+  @JsonKey(name: 'channel_last_message_at', includeIfNull: false)
   final DateTime? channelLastMessageAt;
 
   @JsonKey(name: 'channel_type')
@@ -51,19 +51,19 @@ class MarkReadResponseEvent with _$MarkReadResponseEvent {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'last_read_message_id')
+  @JsonKey(name: 'last_read_message_id', includeIfNull: false)
   final String? lastReadMessageId;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
-  @JsonKey(name: 'thread')
+  @JsonKey(name: 'thread', includeIfNull: false)
   final ThreadResponse? thread;
 
   @JsonKey(name: 'type')
   final String type;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponseCommonFields? user;
 
   Map<String, dynamic> toJson() => _$MarkReadResponseEventToJson(this);

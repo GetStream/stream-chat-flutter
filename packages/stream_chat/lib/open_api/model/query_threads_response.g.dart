@@ -21,7 +21,7 @@ Map<String, dynamic> _$QueryThreadsResponseToJson(
   QueryThreadsResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'next': instance.next,
-  'prev': instance.prev,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
   'threads': instance.threads.map((e) => e.toJson()).toList(),
 };

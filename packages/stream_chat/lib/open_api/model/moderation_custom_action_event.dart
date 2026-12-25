@@ -25,7 +25,7 @@ class ModerationCustomActionEvent extends core.WsEvent
   @JsonKey(name: 'action_id')
   final String actionId;
 
-  @JsonKey(name: 'action_options')
+  @JsonKey(name: 'action_options', includeIfNull: false)
   final Map<String, Object?>? actionOptions;
 
   @StreamDateTimeConverter()
@@ -35,11 +35,11 @@ class ModerationCustomActionEvent extends core.WsEvent
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @JsonKey(name: 'review_queue_item')

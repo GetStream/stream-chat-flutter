@@ -21,7 +21,7 @@ class CastPollVoteRequest with _$CastPollVoteRequest {
     this.vote,
   });
 
-  @JsonKey(name: 'vote')
+  @JsonKey(name: 'vote', includeIfNull: false)
   final VoteData? vote;
 
   Map<String, dynamic> toJson() => _$CastPollVoteRequestToJson(this);

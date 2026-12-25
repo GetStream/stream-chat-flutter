@@ -17,5 +17,5 @@ Map<String, dynamic> _$CreateUserGroupResponseToJson(
   CreateUserGroupResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'user_group': instance.userGroup?.toJson(),
+  'user_group': ?instance.userGroup?.toJson(),
 };

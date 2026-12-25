@@ -24,16 +24,16 @@ class AttachmentTranscriptResponse with _$AttachmentTranscriptResponse {
     this.text,
   });
 
-  @JsonKey(name: 'error')
+  @JsonKey(name: 'error', includeIfNull: false)
   final String? error;
 
-  @JsonKey(name: 'languages')
+  @JsonKey(name: 'languages', includeIfNull: false)
   final List<TranscriptLanguageResponse>? languages;
 
-  @JsonKey(name: 'status')
+  @JsonKey(name: 'status', includeIfNull: false)
   final String? status;
 
-  @JsonKey(name: 'text')
+  @JsonKey(name: 'text', includeIfNull: false)
   final String? text;
 
   Map<String, dynamic> toJson() => _$AttachmentTranscriptResponseToJson(this);

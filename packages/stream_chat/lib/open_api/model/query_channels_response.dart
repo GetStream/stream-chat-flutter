@@ -29,7 +29,7 @@ class QueryChannelsResponse with _$QueryChannelsResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'predefined_filter')
+  @JsonKey(name: 'predefined_filter', includeIfNull: false)
   final ParsedPredefinedFilterResponse? predefinedFilter;
 
   Map<String, dynamic> toJson() => _$QueryChannelsResponseToJson(this);

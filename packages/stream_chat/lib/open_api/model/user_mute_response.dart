@@ -30,17 +30,17 @@ class UserMuteResponse with _$UserMuteResponse {
   final DateTime createdAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'expires')
+  @JsonKey(name: 'expires', includeIfNull: false)
   final DateTime? expires;
 
-  @JsonKey(name: 'target')
+  @JsonKey(name: 'target', includeIfNull: false)
   final UserResponse? target;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   Map<String, dynamic> toJson() => _$UserMuteResponseToJson(this);

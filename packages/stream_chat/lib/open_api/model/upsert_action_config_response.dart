@@ -22,7 +22,7 @@ class UpsertActionConfigResponse with _$UpsertActionConfigResponse {
     required this.duration,
   });
 
-  @JsonKey(name: 'action_config')
+  @JsonKey(name: 'action_config', includeIfNull: false)
   final ModerationActionConfigResponse? actionConfig;
 
   @JsonKey(name: 'duration')

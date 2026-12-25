@@ -29,7 +29,7 @@ class GetBlockedUsersResponse with _$GetBlockedUsersResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
   Map<String, dynamic> toJson() => _$GetBlockedUsersResponseToJson(this);

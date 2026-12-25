@@ -48,7 +48,7 @@ class FeedsV3CommentResponse with _$FeedsV3CommentResponse {
     required this.user,
   });
 
-  @JsonKey(name: 'attachments')
+  @JsonKey(name: 'attachments', includeIfNull: false)
   final List<Attachment>? attachments;
 
   @JsonKey(name: 'bookmark_count')
@@ -57,43 +57,43 @@ class FeedsV3CommentResponse with _$FeedsV3CommentResponse {
   @JsonKey(name: 'confidence_score')
   final double confidenceScore;
 
-  @JsonKey(name: 'controversy_score')
+  @JsonKey(name: 'controversy_score', includeIfNull: false)
   final double? controversyScore;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
   @JsonKey(name: 'downvote_count')
   final int downvoteCount;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'edited_at')
+  @JsonKey(name: 'edited_at', includeIfNull: false)
   final DateTime? editedAt;
 
   @JsonKey(name: 'hidden')
   final bool hidden;
 
-  @JsonKey(name: 'i18n')
+  @JsonKey(name: 'i18n', includeIfNull: false)
   final Map<String, String>? i18n;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'latest_reactions')
+  @JsonKey(name: 'latest_reactions', includeIfNull: false)
   final List<FeedsReactionResponse>? latestReactions;
 
   @JsonKey(name: 'mentioned_users')
   final List<UserResponse> mentionedUsers;
 
-  @JsonKey(name: 'moderation')
+  @JsonKey(name: 'moderation', includeIfNull: false)
   final ModerationV2Response? moderation;
 
   @JsonKey(name: 'object_id')
@@ -105,13 +105,13 @@ class FeedsV3CommentResponse with _$FeedsV3CommentResponse {
   @JsonKey(name: 'own_reactions')
   final List<FeedsReactionResponse> ownReactions;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
   @JsonKey(name: 'reaction_count')
   final int reactionCount;
 
-  @JsonKey(name: 'reaction_groups')
+  @JsonKey(name: 'reaction_groups', includeIfNull: false)
   final Map<String, FeedsReactionGroupResponse>? reactionGroups;
 
   @JsonKey(name: 'reply_count')
@@ -123,7 +123,7 @@ class FeedsV3CommentResponse with _$FeedsV3CommentResponse {
   @JsonKey(name: 'status')
   final CommentStatus status;
 
-  @JsonKey(name: 'text')
+  @JsonKey(name: 'text', includeIfNull: false)
   final String? text;
 
   @StreamDateTimeConverter()

@@ -19,7 +19,7 @@ Map<String, dynamic> _$UploadChannelFileResponseToJson(
   UploadChannelFileResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'file': instance.file,
-  'moderation_action': instance.moderationAction,
-  'thumb_url': instance.thumbUrl,
+  'file': ?instance.file,
+  'moderation_action': ?instance.moderationAction,
+  'thumb_url': ?instance.thumbUrl,
 };

@@ -12,6 +12,6 @@ LabelThresholds _$LabelThresholdsFromJson(Map<String, dynamic> json) => LabelThr
 );
 
 Map<String, dynamic> _$LabelThresholdsToJson(LabelThresholds instance) => <String, dynamic>{
-  'block': instance.block,
-  'flag': instance.flag,
+  'block': ?instance.block,
+  'flag': ?instance.flag,
 };

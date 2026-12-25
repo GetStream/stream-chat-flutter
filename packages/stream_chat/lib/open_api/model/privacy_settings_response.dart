@@ -23,13 +23,13 @@ class PrivacySettingsResponse with _$PrivacySettingsResponse {
     this.typingIndicators,
   });
 
-  @JsonKey(name: 'delivery_receipts')
+  @JsonKey(name: 'delivery_receipts', includeIfNull: false)
   final DeliveryReceiptsResponse? deliveryReceipts;
 
-  @JsonKey(name: 'read_receipts')
+  @JsonKey(name: 'read_receipts', includeIfNull: false)
   final ReadReceiptsResponse? readReceipts;
 
-  @JsonKey(name: 'typing_indicators')
+  @JsonKey(name: 'typing_indicators', includeIfNull: false)
   final TypingIndicatorsResponse? typingIndicators;
 
   Map<String, dynamic> toJson() => _$PrivacySettingsResponseToJson(this);

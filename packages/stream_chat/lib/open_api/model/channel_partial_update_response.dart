@@ -50,10 +50,10 @@ class ChannelPartialUpdateResponse with _$ChannelPartialUpdateResponse {
   final String id;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'last_message_at')
+  @JsonKey(name: 'last_message_at', includeIfNull: false)
   final DateTime? lastMessageAt;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   @JsonKey(name: 'type')

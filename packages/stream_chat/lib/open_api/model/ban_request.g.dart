@@ -21,15 +21,15 @@ BanRequest _$BanRequestFromJson(Map<String, dynamic> json) => BanRequest(
 );
 
 Map<String, dynamic> _$BanRequestToJson(BanRequest instance) => <String, dynamic>{
-  'ban_from_future_channels': instance.banFromFutureChannels,
-  'channel_cid': instance.channelCid,
-  'channel_type': instance.channelType,
-  'delete_messages': instance.deleteMessages,
-  'delete_reactions': instance.deleteReactions,
-  'feed_fid': instance.feedFid,
-  'ip_ban': instance.ipBan,
-  'reason': instance.reason,
-  'shadow': instance.shadow,
+  'ban_from_future_channels': ?instance.banFromFutureChannels,
+  'channel_cid': ?instance.channelCid,
+  'channel_type': ?instance.channelType,
+  'delete_messages': ?instance.deleteMessages,
+  'delete_reactions': ?instance.deleteReactions,
+  'feed_fid': ?instance.feedFid,
+  'ip_ban': ?instance.ipBan,
+  'reason': ?instance.reason,
+  'shadow': ?instance.shadow,
   'target_user_id': instance.targetUserId,
-  'timeout': instance.timeout,
+  'timeout': ?instance.timeout,
 };

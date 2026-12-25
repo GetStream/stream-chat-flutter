@@ -27,25 +27,25 @@ class ChatPreferencesResponse with _$ChatPreferencesResponse {
     this.threadReplies,
   });
 
-  @JsonKey(name: 'channel_mentions')
+  @JsonKey(name: 'channel_mentions', includeIfNull: false)
   final String? channelMentions;
 
-  @JsonKey(name: 'default_preference')
+  @JsonKey(name: 'default_preference', includeIfNull: false)
   final String? defaultPreference;
 
-  @JsonKey(name: 'direct_mentions')
+  @JsonKey(name: 'direct_mentions', includeIfNull: false)
   final String? directMentions;
 
-  @JsonKey(name: 'group_mentions')
+  @JsonKey(name: 'group_mentions', includeIfNull: false)
   final String? groupMentions;
 
-  @JsonKey(name: 'here_mentions')
+  @JsonKey(name: 'here_mentions', includeIfNull: false)
   final String? hereMentions;
 
-  @JsonKey(name: 'role_mentions')
+  @JsonKey(name: 'role_mentions', includeIfNull: false)
   final String? roleMentions;
 
-  @JsonKey(name: 'thread_replies')
+  @JsonKey(name: 'thread_replies', includeIfNull: false)
   final String? threadReplies;
 
   Map<String, dynamic> toJson() => _$ChatPreferencesResponseToJson(this);

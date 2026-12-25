@@ -31,37 +31,37 @@ class UpdatePollRequest with _$UpdatePollRequest {
     this.votingVisibility,
   });
 
-  @JsonKey(name: 'allow_answers')
+  @JsonKey(name: 'allow_answers', includeIfNull: false)
   final bool? allowAnswers;
 
-  @JsonKey(name: 'allow_user_suggested_options')
+  @JsonKey(name: 'allow_user_suggested_options', includeIfNull: false)
   final bool? allowUserSuggestedOptions;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', includeIfNull: false)
   final String? description;
 
-  @JsonKey(name: 'enforce_unique_vote')
+  @JsonKey(name: 'enforce_unique_vote', includeIfNull: false)
   final bool? enforceUniqueVote;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'is_closed')
+  @JsonKey(name: 'is_closed', includeIfNull: false)
   final bool? isClosed;
 
-  @JsonKey(name: 'max_votes_allowed')
+  @JsonKey(name: 'max_votes_allowed', includeIfNull: false)
   final int? maxVotesAllowed;
 
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'options')
+  @JsonKey(name: 'options', includeIfNull: false)
   final List<PollOptionRequest>? options;
 
-  @JsonKey(name: 'voting_visibility')
+  @JsonKey(name: 'voting_visibility', includeIfNull: false)
   final VotingVisibility? votingVisibility;
 
   Map<String, dynamic> toJson() => _$UpdatePollRequestToJson(this);

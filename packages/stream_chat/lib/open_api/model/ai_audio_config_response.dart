@@ -25,13 +25,13 @@ class AIAudioConfigResponse with _$AIAudioConfigResponse {
     required this.rules,
   });
 
-  @JsonKey(name: 'ai_text_config')
+  @JsonKey(name: 'ai_text_config', includeIfNull: false)
   final AITextConfig? aiTextConfig;
 
   @JsonKey(name: 'enabled')
   final bool enabled;
 
-  @JsonKey(name: 'llm_config')
+  @JsonKey(name: 'llm_config', includeIfNull: false)
   final LLMConfig? llmConfig;
 
   @JsonKey(name: 'profile')

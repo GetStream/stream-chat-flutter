@@ -15,4 +15,4 @@ DeliveredMessagePayload _$DeliveredMessagePayloadFromJson(
 
 Map<String, dynamic> _$DeliveredMessagePayloadToJson(
   DeliveredMessagePayload instance,
-) => <String, dynamic>{'cid': instance.cid, 'id': instance.id};
+) => <String, dynamic>{'cid': ?instance.cid, 'id': ?instance.id};

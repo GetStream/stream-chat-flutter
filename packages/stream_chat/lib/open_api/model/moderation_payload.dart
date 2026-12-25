@@ -32,40 +32,40 @@ class ModerationPayload with _$ModerationPayload {
     this.videos,
   });
 
-  @JsonKey(name: 'audios')
+  @JsonKey(name: 'audios', includeIfNull: false)
   final List<String>? audios;
 
-  @JsonKey(name: 'country_code')
+  @JsonKey(name: 'country_code', includeIfNull: false)
   final String? countryCode;
 
-  @JsonKey(name: 'country_codes')
+  @JsonKey(name: 'country_codes', includeIfNull: false)
   final List<String>? countryCodes;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'image_ids')
+  @JsonKey(name: 'image_ids', includeIfNull: false)
   final Map<String, String>? imageIds;
 
-  @JsonKey(name: 'image_ordered_keys')
+  @JsonKey(name: 'image_ordered_keys', includeIfNull: false)
   final List<String>? imageOrderedKeys;
 
-  @JsonKey(name: 'images')
+  @JsonKey(name: 'images', includeIfNull: false)
   final List<String>? images;
 
-  @JsonKey(name: 'other_media')
+  @JsonKey(name: 'other_media', includeIfNull: false)
   final List<String>? otherMedia;
 
-  @JsonKey(name: 'text_ids')
+  @JsonKey(name: 'text_ids', includeIfNull: false)
   final Map<String, String>? textIds;
 
-  @JsonKey(name: 'text_ordered_keys')
+  @JsonKey(name: 'text_ordered_keys', includeIfNull: false)
   final List<String>? textOrderedKeys;
 
-  @JsonKey(name: 'texts')
+  @JsonKey(name: 'texts', includeIfNull: false)
   final List<String>? texts;
 
-  @JsonKey(name: 'videos')
+  @JsonKey(name: 'videos', includeIfNull: false)
   final List<String>? videos;
 
   Map<String, dynamic> toJson() => _$ModerationPayloadToJson(this);

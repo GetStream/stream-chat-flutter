@@ -19,7 +19,7 @@ GetConfigVersionResponse _$GetConfigVersionResponseFromJson(
 Map<String, dynamic> _$GetConfigVersionResponseToJson(
   GetConfigVersionResponse instance,
 ) => <String, dynamic>{
-  'config': instance.config?.toJson(),
+  'config': ?instance.config?.toJson(),
   'duration': instance.duration,
   'version': instance.version.toJson(),
 };

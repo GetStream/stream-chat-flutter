@@ -35,49 +35,49 @@ class QueryChannelsRequest with _$QueryChannelsRequest {
     this.watch,
   });
 
-  @JsonKey(name: 'filter_conditions')
+  @JsonKey(name: 'filter_conditions', includeIfNull: false)
   final Map<String, Object?>? filterConditions;
 
-  @JsonKey(name: 'filter_values')
+  @JsonKey(name: 'filter_values', includeIfNull: false)
   final Map<String, Object?>? filterValues;
 
-  @JsonKey(name: 'include_active_member_count')
+  @JsonKey(name: 'include_active_member_count', includeIfNull: false)
   final bool? includeActiveMemberCount;
 
-  @JsonKey(name: 'include_scheduled_messages')
+  @JsonKey(name: 'include_scheduled_messages', includeIfNull: false)
   final bool? includeScheduledMessages;
 
-  @JsonKey(name: 'limit')
+  @JsonKey(name: 'limit', includeIfNull: false)
   final int? limit;
 
-  @JsonKey(name: 'member_custom_include')
+  @JsonKey(name: 'member_custom_include', includeIfNull: false)
   final List<String>? memberCustomInclude;
 
-  @JsonKey(name: 'member_limit')
+  @JsonKey(name: 'member_limit', includeIfNull: false)
   final int? memberLimit;
 
-  @JsonKey(name: 'message_limit')
+  @JsonKey(name: 'message_limit', includeIfNull: false)
   final int? messageLimit;
 
-  @JsonKey(name: 'offset')
+  @JsonKey(name: 'offset', includeIfNull: false)
   final int? offset;
 
-  @JsonKey(name: 'predefined_filter')
+  @JsonKey(name: 'predefined_filter', includeIfNull: false)
   final String? predefinedFilter;
 
-  @JsonKey(name: 'presence')
+  @JsonKey(name: 'presence', includeIfNull: false)
   final bool? presence;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<SortParamRequest>? sort;
 
-  @JsonKey(name: 'sort_values')
+  @JsonKey(name: 'sort_values', includeIfNull: false)
   final Map<String, Object?>? sortValues;
 
-  @JsonKey(name: 'state')
+  @JsonKey(name: 'state', includeIfNull: false)
   final bool? state;
 
-  @JsonKey(name: 'watch')
+  @JsonKey(name: 'watch', includeIfNull: false)
   final bool? watch;
 
   Map<String, dynamic> toJson() => _$QueryChannelsRequestToJson(this);

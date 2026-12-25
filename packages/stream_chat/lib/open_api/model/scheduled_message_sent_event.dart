@@ -22,7 +22,7 @@ class ScheduledMessageSentEvent extends core.WsEvent
     required this.user,
   });
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -36,10 +36,10 @@ class ScheduledMessageSentEvent extends core.WsEvent
   final String messageId;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
-  @JsonKey(name: 'scheduled_message')
+  @JsonKey(name: 'scheduled_message', includeIfNull: false)
   final ScheduledMessageResponse? scheduledMessage;
 
   @override

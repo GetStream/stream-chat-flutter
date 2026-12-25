@@ -40,10 +40,10 @@ class ChannelForkSummary with _$ChannelForkSummary {
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
 
-  @JsonKey(name: 'failed_reason')
+  @JsonKey(name: 'failed_reason', includeIfNull: false)
   final String? failedReason;
 
-  @JsonKey(name: 'oldest_source_message_id')
+  @JsonKey(name: 'oldest_source_message_id', includeIfNull: false)
   final String? oldestSourceMessageId;
 
   @JsonKey(name: 'source_channel_cid')
@@ -55,10 +55,10 @@ class ChannelForkSummary with _$ChannelForkSummary {
   @JsonKey(name: 'status')
   final String status;
 
-  @JsonKey(name: 'task_id')
+  @JsonKey(name: 'task_id', includeIfNull: false)
   final String? taskId;
 
-  @JsonKey(name: 'truncated')
+  @JsonKey(name: 'truncated', includeIfNull: false)
   final bool? truncated;
 
   Map<String, dynamic> toJson() => _$ChannelForkSummaryToJson(this);

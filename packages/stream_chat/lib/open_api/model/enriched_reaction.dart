@@ -36,37 +36,37 @@ class EnrichedReaction with _$EnrichedReaction {
   @JsonKey(name: 'activity_id')
   final String activityId;
 
-  @JsonKey(name: 'children_counts')
+  @JsonKey(name: 'children_counts', includeIfNull: false)
   final Map<String, int>? childrenCounts;
 
-  @JsonKey(name: 'created_at')
+  @JsonKey(name: 'created_at', includeIfNull: false)
   final String? createdAt;
 
-  @JsonKey(name: 'data')
+  @JsonKey(name: 'data', includeIfNull: false)
   final Map<String, Object?>? data;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
   @JsonKey(name: 'kind')
   final String kind;
 
-  @JsonKey(name: 'latest_children')
+  @JsonKey(name: 'latest_children', includeIfNull: false)
   final Map<String, List<EnrichedReaction>>? latestChildren;
 
-  @JsonKey(name: 'own_children')
+  @JsonKey(name: 'own_children', includeIfNull: false)
   final Map<String, List<EnrichedReaction>>? ownChildren;
 
-  @JsonKey(name: 'parent')
+  @JsonKey(name: 'parent', includeIfNull: false)
   final String? parent;
 
-  @JsonKey(name: 'target_feeds')
+  @JsonKey(name: 'target_feeds', includeIfNull: false)
   final List<String>? targetFeeds;
 
-  @JsonKey(name: 'updated_at')
+  @JsonKey(name: 'updated_at', includeIfNull: false)
   final String? updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final Data? user;
 
   @JsonKey(name: 'user_id')

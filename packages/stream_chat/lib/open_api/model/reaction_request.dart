@@ -26,20 +26,20 @@ class ReactionRequest with _$ReactionRequest {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'created_at')
+  @JsonKey(name: 'created_at', includeIfNull: false)
   final DateTime? createdAt;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'score')
+  @JsonKey(name: 'score', includeIfNull: false)
   final int? score;
 
   @JsonKey(name: 'type')
   final String type;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'updated_at')
+  @JsonKey(name: 'updated_at', includeIfNull: false)
   final DateTime? updatedAt;
 
   Map<String, dynamic> toJson() => _$ReactionRequestToJson(this);

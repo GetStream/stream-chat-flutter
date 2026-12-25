@@ -21,7 +21,7 @@ class FlagCountRuleParameters with _$FlagCountRuleParameters {
     this.threshold,
   });
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
   Map<String, dynamic> toJson() => _$FlagCountRuleParametersToJson(this);

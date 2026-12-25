@@ -22,10 +22,10 @@ class FeedsNotificationContext with _$FeedsNotificationContext {
     this.trigger,
   });
 
-  @JsonKey(name: 'target')
+  @JsonKey(name: 'target', includeIfNull: false)
   final FeedsNotificationTarget? target;
 
-  @JsonKey(name: 'trigger')
+  @JsonKey(name: 'trigger', includeIfNull: false)
   final FeedsNotificationTrigger? trigger;
 
   Map<String, dynamic> toJson() => _$FeedsNotificationContextToJson(this);

@@ -25,19 +25,19 @@ class SubmitActionResponse with _$SubmitActionResponse {
     this.itemId,
   });
 
-  @JsonKey(name: 'appeal_item')
+  @JsonKey(name: 'appeal_item', includeIfNull: false)
   final AppealItemResponse? appealItem;
 
-  @JsonKey(name: 'auto_restore_warning')
+  @JsonKey(name: 'auto_restore_warning', includeIfNull: false)
   final String? autoRestoreWarning;
 
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'item')
+  @JsonKey(name: 'item', includeIfNull: false)
   final ReviewQueueItemResponse? item;
 
-  @JsonKey(name: 'item_id')
+  @JsonKey(name: 'item_id', includeIfNull: false)
   final String? itemId;
 
   Map<String, dynamic> toJson() => _$SubmitActionResponseToJson(this);

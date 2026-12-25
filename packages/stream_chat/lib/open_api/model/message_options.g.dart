@@ -12,6 +12,6 @@ MessageOptions _$MessageOptionsFromJson(Map<String, dynamic> json) => MessageOpt
 );
 
 Map<String, dynamic> _$MessageOptionsToJson(MessageOptions instance) => <String, dynamic>{
-  'include_thread_participants': instance.includeThreadParticipants,
-  'member_custom_include': instance.memberCustomInclude,
+  'include_thread_participants': ?instance.includeThreadParticipants,
+  'member_custom_include': ?instance.memberCustomInclude,
 };

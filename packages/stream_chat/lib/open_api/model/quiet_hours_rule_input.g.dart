@@ -15,7 +15,7 @@ QuietHoursRuleInput _$QuietHoursRuleInputFromJson(Map<String, dynamic> json) => 
 Map<String, dynamic> _$QuietHoursRuleInputToJson(
   QuietHoursRuleInput instance,
 ) => <String, dynamic>{
-  'days': instance.days,
+  'days': ?instance.days,
   'end': instance.end,
   'start': instance.start,
 };

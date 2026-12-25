@@ -33,43 +33,43 @@ class EnrichedActivity with _$EnrichedActivity {
     this.verb,
   });
 
-  @JsonKey(name: 'actor')
+  @JsonKey(name: 'actor', includeIfNull: false)
   final Data? actor;
 
-  @JsonKey(name: 'foreign_id')
+  @JsonKey(name: 'foreign_id', includeIfNull: false)
   final String? foreignId;
 
-  @JsonKey(name: 'id')
+  @JsonKey(name: 'id', includeIfNull: false)
   final String? id;
 
-  @JsonKey(name: 'latest_reactions')
+  @JsonKey(name: 'latest_reactions', includeIfNull: false)
   final Map<String, List<EnrichedReaction>>? latestReactions;
 
-  @JsonKey(name: 'object')
+  @JsonKey(name: 'object', includeIfNull: false)
   final Data? object;
 
-  @JsonKey(name: 'origin')
+  @JsonKey(name: 'origin', includeIfNull: false)
   final Data? origin;
 
-  @JsonKey(name: 'own_reactions')
+  @JsonKey(name: 'own_reactions', includeIfNull: false)
   final Map<String, List<EnrichedReaction>>? ownReactions;
 
-  @JsonKey(name: 'reaction_counts')
+  @JsonKey(name: 'reaction_counts', includeIfNull: false)
   final Map<String, int>? reactionCounts;
 
-  @JsonKey(name: 'score')
+  @JsonKey(name: 'score', includeIfNull: false)
   final double? score;
 
-  @JsonKey(name: 'target')
+  @JsonKey(name: 'target', includeIfNull: false)
   final Data? target;
 
-  @JsonKey(name: 'time')
+  @JsonKey(name: 'time', includeIfNull: false)
   final String? time;
 
-  @JsonKey(name: 'to')
+  @JsonKey(name: 'to', includeIfNull: false)
   final List<String>? to;
 
-  @JsonKey(name: 'verb')
+  @JsonKey(name: 'verb', includeIfNull: false)
   final String? verb;
 
   Map<String, dynamic> toJson() => _$EnrichedActivityToJson(this);

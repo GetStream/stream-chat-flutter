@@ -16,6 +16,6 @@ UserChannelCountRuleParameters _$UserChannelCountRuleParametersFromJson(
 Map<String, dynamic> _$UserChannelCountRuleParametersToJson(
   UserChannelCountRuleParameters instance,
 ) => <String, dynamic>{
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

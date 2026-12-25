@@ -22,8 +22,8 @@ FeedsNotificationTrigger _$FeedsNotificationTriggerFromJson(
 Map<String, dynamic> _$FeedsNotificationTriggerToJson(
   FeedsNotificationTrigger instance,
 ) => <String, dynamic>{
-  'comment': instance.comment?.toJson(),
-  'custom': instance.custom,
+  'comment': ?instance.comment?.toJson(),
+  'custom': ?instance.custom,
   'text': instance.text,
   'type': instance.type,
 };

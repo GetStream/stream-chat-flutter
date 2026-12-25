@@ -26,8 +26,8 @@ Map<String, dynamic> _$QueryChannelBansResponseToJson(
 ) => <String, dynamic>{
   'bans': instance.bans.map((e) => e.toJson()).toList(),
   'duration': instance.duration,
-  'next': instance.next,
-  'prev': instance.prev,
-  'total': instance.total,
-  'total_by_scope': instance.totalByScope?.toJson(),
+  'next': ?instance.next,
+  'prev': ?instance.prev,
+  'total': ?instance.total,
+  'total_by_scope': ?instance.totalByScope?.toJson(),
 };

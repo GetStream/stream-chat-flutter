@@ -35,17 +35,17 @@ Map<String, dynamic> _$ThreadParticipantToJson(
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
   'custom': instance.custom,
   'last_read_at': const StreamDateTimeConverter().toJson(instance.lastReadAt),
-  'last_thread_message_at': _$JsonConverterToJson<Object, DateTime>(
+  'last_thread_message_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.lastThreadMessageAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'left_thread_at': _$JsonConverterToJson<Object, DateTime>(
+  'left_thread_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.leftThreadAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'thread_id': instance.threadId,
-  'user': instance.user?.toJson(),
-  'user_id': instance.userId,
+  'thread_id': ?instance.threadId,
+  'user': ?instance.user?.toJson(),
+  'user_id': ?instance.userId,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

@@ -25,7 +25,7 @@ class MuteRequest with _$MuteRequest {
   @JsonKey(name: 'target_ids')
   final List<String> targetIds;
 
-  @JsonKey(name: 'timeout')
+  @JsonKey(name: 'timeout', includeIfNull: false)
   final int? timeout;
 
   Map<String, dynamic> toJson() => _$MuteRequestToJson(this);

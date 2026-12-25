@@ -17,5 +17,5 @@ Map<String, dynamic> _$AWSRekognitionRuleToJson(AWSRekognitionRule instance) => 
   'action': instance.action,
   'label': instance.label,
   'min_confidence': instance.minConfidence,
-  'subclassifications': instance.subclassifications,
+  'subclassifications': ?instance.subclassifications,
 };

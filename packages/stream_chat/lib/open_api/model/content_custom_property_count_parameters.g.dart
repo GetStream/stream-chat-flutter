@@ -18,9 +18,9 @@ ContentCustomPropertyCountParameters _$ContentCustomPropertyCountParametersFromJ
 Map<String, dynamic> _$ContentCustomPropertyCountParametersToJson(
   ContentCustomPropertyCountParameters instance,
 ) => <String, dynamic>{
-  'expected_value': instance.expectedValue,
-  'operator': instance.operator,
-  'property_key': instance.propertyKey,
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'expected_value': ?instance.expectedValue,
+  'operator': ?instance.operator,
+  'property_key': ?instance.propertyKey,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

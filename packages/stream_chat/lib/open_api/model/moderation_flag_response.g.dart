@@ -46,25 +46,25 @@ ModerationFlagResponse _$ModerationFlagResponseFromJson(
 Map<String, dynamic> _$ModerationFlagResponseToJson(
   ModerationFlagResponse instance,
 ) => <String, dynamic>{
-  'content_published_at': _$JsonConverterToJson<Object, DateTime>(
+  'content_published_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.contentPublishedAt,
     const StreamDateTimeConverter().toJson,
   ),
   'created_at': const StreamDateTimeConverter().toJson(instance.createdAt),
-  'custom': instance.custom,
-  'entity_creator_id': instance.entityCreatorId,
+  'custom': ?instance.custom,
+  'entity_creator_id': ?instance.entityCreatorId,
   'entity_id': instance.entityId,
   'entity_type': instance.entityType,
-  'id': instance.id,
-  'labels': instance.labels,
-  'moderation_payload': instance.moderationPayload?.toJson(),
-  'reason': instance.reason,
+  'id': ?instance.id,
+  'labels': ?instance.labels,
+  'moderation_payload': ?instance.moderationPayload?.toJson(),
+  'reason': ?instance.reason,
   'result': instance.result,
-  'review_queue_item': instance.reviewQueueItem?.toJson(),
-  'review_queue_item_id': instance.reviewQueueItemId,
+  'review_queue_item': ?instance.reviewQueueItem?.toJson(),
+  'review_queue_item_id': ?instance.reviewQueueItemId,
   'type': instance.type,
   'updated_at': const StreamDateTimeConverter().toJson(instance.updatedAt),
-  'user': instance.user?.toJson(),
+  'user': ?instance.user?.toJson(),
   'user_id': instance.userId,
 };
 

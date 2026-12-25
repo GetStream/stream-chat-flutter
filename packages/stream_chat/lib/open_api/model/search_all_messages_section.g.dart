@@ -21,9 +21,9 @@ SearchAllMessagesSection _$SearchAllMessagesSectionFromJson(
 Map<String, dynamic> _$SearchAllMessagesSectionToJson(
   SearchAllMessagesSection instance,
 ) => <String, dynamic>{
-  'error': instance.error?.toJson(),
-  'next': instance.next,
-  'results': instance.results?.map((e) => e.toJson()).toList(),
-  'results_warning': instance.resultsWarning?.toJson(),
-  'warning': instance.warning?.toJson(),
+  'error': ?instance.error?.toJson(),
+  'next': ?instance.next,
+  'results': ?instance.results?.map((e) => e.toJson()).toList(),
+  'results_warning': ?instance.resultsWarning?.toJson(),
+  'warning': ?instance.warning?.toJson(),
 };

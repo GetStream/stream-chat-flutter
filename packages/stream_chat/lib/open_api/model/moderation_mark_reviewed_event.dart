@@ -30,11 +30,11 @@ class ModerationMarkReviewedEvent extends core.WsEvent
   @JsonKey(name: 'item')
   final ReviewQueueItemResponse item;
 
-  @JsonKey(name: 'message')
+  @JsonKey(name: 'message', includeIfNull: false)
   final MessageResponse? message;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
   @override

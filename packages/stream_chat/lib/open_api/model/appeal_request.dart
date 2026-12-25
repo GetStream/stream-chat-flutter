@@ -29,10 +29,10 @@ class AppealRequest with _$AppealRequest {
   @JsonKey(name: 'appeal_reason')
   final String appealReason;
 
-  @JsonKey(name: 'attachments')
+  @JsonKey(name: 'attachments', includeIfNull: false)
   final List<String>? attachments;
 
-  @JsonKey(name: 'channel_cid')
+  @JsonKey(name: 'channel_cid', includeIfNull: false)
   final String? channelCid;
 
   @JsonKey(name: 'entity_id')
@@ -41,7 +41,7 @@ class AppealRequest with _$AppealRequest {
   @JsonKey(name: 'entity_type')
   final String entityType;
 
-  @JsonKey(name: 'review_queue_item_id')
+  @JsonKey(name: 'review_queue_item_id', includeIfNull: false)
   final String? reviewQueueItemId;
 
   Map<String, dynamic> toJson() => _$AppealRequestToJson(this);

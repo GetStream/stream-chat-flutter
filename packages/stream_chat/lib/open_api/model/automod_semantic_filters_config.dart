@@ -23,7 +23,7 @@ class AutomodSemanticFiltersConfig with _$AutomodSemanticFiltersConfig {
     required this.rules,
   });
 
-  @JsonKey(name: 'async')
+  @JsonKey(name: 'async', includeIfNull: false)
   final bool? async;
 
   @JsonKey(name: 'enabled')

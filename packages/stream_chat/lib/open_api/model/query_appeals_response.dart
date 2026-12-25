@@ -26,7 +26,7 @@ class QueryAppealsResponse with _$QueryAppealsResponse {
     this.total,
   });
 
-  @JsonKey(name: 'capped')
+  @JsonKey(name: 'capped', includeIfNull: false)
   final bool? capped;
 
   @JsonKey(name: 'duration')
@@ -35,13 +35,13 @@ class QueryAppealsResponse with _$QueryAppealsResponse {
   @JsonKey(name: 'items')
   final List<AppealItemResponse> items;
 
-  @JsonKey(name: 'next')
+  @JsonKey(name: 'next', includeIfNull: false)
   final String? next;
 
-  @JsonKey(name: 'prev')
+  @JsonKey(name: 'prev', includeIfNull: false)
   final String? prev;
 
-  @JsonKey(name: 'total')
+  @JsonKey(name: 'total', includeIfNull: false)
   final int? total;
 
   Map<String, dynamic> toJson() => _$QueryAppealsResponseToJson(this);

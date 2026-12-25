@@ -25,19 +25,19 @@ class SendMessageResponse with _$SendMessageResponse {
     this.scheduledMessage,
   });
 
-  @JsonKey(name: 'channel_context')
+  @JsonKey(name: 'channel_context', includeIfNull: false)
   final ChannelContextResponse? channelContext;
 
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'mentioned_members')
+  @JsonKey(name: 'mentioned_members', includeIfNull: false)
   final Map<String, bool>? mentionedMembers;
 
   @JsonKey(name: 'message')
   final MessageResponse message;
 
-  @JsonKey(name: 'scheduled_message')
+  @JsonKey(name: 'scheduled_message', includeIfNull: false)
   final ScheduledMessageResponse? scheduledMessage;
 
   Map<String, dynamic> toJson() => _$SendMessageResponseToJson(this);

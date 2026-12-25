@@ -22,10 +22,10 @@ class UserRoleParameters with _$UserRoleParameters {
     this.role,
   });
 
-  @JsonKey(name: 'operator')
+  @JsonKey(name: 'operator', includeIfNull: false)
   final String? operator;
 
-  @JsonKey(name: 'role')
+  @JsonKey(name: 'role', includeIfNull: false)
   final String? role;
 
   Map<String, dynamic> toJson() => _$UserRoleParametersToJson(this);

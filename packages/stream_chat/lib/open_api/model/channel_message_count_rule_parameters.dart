@@ -22,10 +22,10 @@ class ChannelMessageCountRuleParameters with _$ChannelMessageCountRuleParameters
     this.threshold,
   });
 
-  @JsonKey(name: 'operator')
+  @JsonKey(name: 'operator', includeIfNull: false)
   final String? operator;
 
-  @JsonKey(name: 'threshold')
+  @JsonKey(name: 'threshold', includeIfNull: false)
   final int? threshold;
 
   Map<String, dynamic> toJson() => _$ChannelMessageCountRuleParametersToJson(this);

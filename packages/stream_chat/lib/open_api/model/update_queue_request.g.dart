@@ -14,8 +14,8 @@ UpdateQueueRequest _$UpdateQueueRequestFromJson(Map<String, dynamic> json) => Up
 );
 
 Map<String, dynamic> _$UpdateQueueRequestToJson(UpdateQueueRequest instance) => <String, dynamic>{
-  'description': instance.description,
-  'filters': instance.filters,
-  'name': instance.name,
-  'sort': instance.sort,
+  'description': ?instance.description,
+  'filters': ?instance.filters,
+  'name': ?instance.name,
+  'sort': ?instance.sort,
 };

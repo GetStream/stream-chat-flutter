@@ -22,12 +22,12 @@ Map<String, dynamic> _$ScheduledMessageLocationToJson(
   ScheduledMessageLocation instance,
 ) => <String, dynamic>{
   'created_by_device_id': instance.createdByDeviceId,
-  'end_at': _$JsonConverterToJson<Object, DateTime>(
+  'end_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.endAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'latitude': instance.latitude,
-  'longitude': instance.longitude,
+  'latitude': ?instance.latitude,
+  'longitude': ?instance.longitude,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

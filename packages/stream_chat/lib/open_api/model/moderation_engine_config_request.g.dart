@@ -18,8 +18,8 @@ ModerationEngineConfigRequest _$ModerationEngineConfigRequestFromJson(
 Map<String, dynamic> _$ModerationEngineConfigRequestToJson(
   ModerationEngineConfigRequest instance,
 ) => <String, dynamic>{
-  'model': instance.model,
-  'provider': instance.provider,
-  'reasoning_effort': instance.reasoningEffort,
-  'strictness': instance.strictness,
+  'model': ?instance.model,
+  'provider': ?instance.provider,
+  'reasoning_effort': ?instance.reasoningEffort,
+  'strictness': ?instance.strictness,
 };

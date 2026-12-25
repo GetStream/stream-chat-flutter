@@ -17,7 +17,7 @@ KeyframeConfigResponse _$KeyframeConfigResponseFromJson(
 Map<String, dynamic> _$KeyframeConfigResponseToJson(
   KeyframeConfigResponse instance,
 ) => <String, dynamic>{
-  'early_stop': instance.earlyStop,
-  'frames_per_second': instance.framesPerSecond,
-  'strategy': instance.strategy,
+  'early_stop': ?instance.earlyStop,
+  'frames_per_second': ?instance.framesPerSecond,
+  'strategy': ?instance.strategy,
 };

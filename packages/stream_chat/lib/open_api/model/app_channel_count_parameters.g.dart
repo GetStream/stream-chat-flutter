@@ -16,6 +16,6 @@ AppChannelCountParameters _$AppChannelCountParametersFromJson(
 Map<String, dynamic> _$AppChannelCountParametersToJson(
   AppChannelCountParameters instance,
 ) => <String, dynamic>{
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

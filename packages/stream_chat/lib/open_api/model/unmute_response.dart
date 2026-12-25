@@ -25,7 +25,7 @@ class UnmuteResponse with _$UnmuteResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'non_existing_users')
+  @JsonKey(name: 'non_existing_users', includeIfNull: false)
   final List<String>? nonExistingUsers;
 
   Map<String, dynamic> toJson() => _$UnmuteResponseToJson(this);

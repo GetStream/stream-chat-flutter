@@ -28,28 +28,28 @@ class FilterConfigResponse with _$FilterConfigResponse {
     this.ruleNames,
   });
 
-  @JsonKey(name: 'ai_image_labels')
+  @JsonKey(name: 'ai_image_labels', includeIfNull: false)
   final List<String>? aiImageLabels;
 
-  @JsonKey(name: 'ai_image_ocr_labels')
+  @JsonKey(name: 'ai_image_ocr_labels', includeIfNull: false)
   final List<String>? aiImageOcrLabels;
 
-  @JsonKey(name: 'ai_image_taxonomy')
+  @JsonKey(name: 'ai_image_taxonomy', includeIfNull: false)
   final Map<String, List<String>>? aiImageTaxonomy;
 
-  @JsonKey(name: 'ai_text_labels')
+  @JsonKey(name: 'ai_text_labels', includeIfNull: false)
   final List<String>? aiTextLabels;
 
-  @JsonKey(name: 'config_keys')
+  @JsonKey(name: 'config_keys', includeIfNull: false)
   final List<String>? configKeys;
 
-  @JsonKey(name: 'filterable_custom_keys')
+  @JsonKey(name: 'filterable_custom_keys', includeIfNull: false)
   final List<String>? filterableCustomKeys;
 
   @JsonKey(name: 'llm_labels')
   final List<String> llmLabels;
 
-  @JsonKey(name: 'rule_names')
+  @JsonKey(name: 'rule_names', includeIfNull: false)
   final List<String>? ruleNames;
 
   Map<String, dynamic> toJson() => _$FilterConfigResponseToJson(this);

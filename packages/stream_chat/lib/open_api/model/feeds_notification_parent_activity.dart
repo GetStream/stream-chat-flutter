@@ -25,19 +25,19 @@ class FeedsNotificationParentActivity with _$FeedsNotificationParentActivity {
     this.userId,
   });
 
-  @JsonKey(name: 'attachments')
+  @JsonKey(name: 'attachments', includeIfNull: false)
   final List<Attachment>? attachments;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'text')
+  @JsonKey(name: 'text', includeIfNull: false)
   final String? text;
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final String? type;
 
-  @JsonKey(name: 'user_id')
+  @JsonKey(name: 'user_id', includeIfNull: false)
   final String? userId;
 
   Map<String, dynamic> toJson() => _$FeedsNotificationParentActivityToJson(this);

@@ -31,11 +31,11 @@ AIVideoConfigRequest _$AIVideoConfigRequestFromJson(
 Map<String, dynamic> _$AIVideoConfigRequestToJson(
   AIVideoConfigRequest instance,
 ) => <String, dynamic>{
-  'async': instance.async,
-  'audio_config': instance.audioConfig?.toJson(),
-  'enabled': instance.enabled,
-  'keyframe_config': instance.keyframeConfig?.toJson(),
-  'ocr_rules': instance.ocrRules?.map((e) => e.toJson()).toList(),
-  'ocr_severity_rules': instance.ocrSeverityRules?.map((e) => e.toJson()).toList(),
-  'rules': instance.rules?.map((e) => e.toJson()).toList(),
+  'async': ?instance.async,
+  'audio_config': ?instance.audioConfig?.toJson(),
+  'enabled': ?instance.enabled,
+  'keyframe_config': ?instance.keyframeConfig?.toJson(),
+  'ocr_rules': ?instance.ocrRules?.map((e) => e.toJson()).toList(),
+  'ocr_severity_rules': ?instance.ocrSeverityRules?.map((e) => e.toJson()).toList(),
+  'rules': ?instance.rules?.map((e) => e.toJson()).toList(),
 };

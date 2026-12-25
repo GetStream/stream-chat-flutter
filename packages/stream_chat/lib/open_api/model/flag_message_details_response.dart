@@ -24,16 +24,16 @@ class FlagMessageDetailsResponse with _$FlagMessageDetailsResponse {
     this.updatedById,
   });
 
-  @JsonKey(name: 'pin_changed')
+  @JsonKey(name: 'pin_changed', includeIfNull: false)
   final bool? pinChanged;
 
-  @JsonKey(name: 'should_enrich')
+  @JsonKey(name: 'should_enrich', includeIfNull: false)
   final bool? shouldEnrich;
 
-  @JsonKey(name: 'skip_push')
+  @JsonKey(name: 'skip_push', includeIfNull: false)
   final bool? skipPush;
 
-  @JsonKey(name: 'updated_by_id')
+  @JsonKey(name: 'updated_by_id', includeIfNull: false)
   final String? updatedById;
 
   Map<String, dynamic> toJson() => _$FlagMessageDetailsResponseToJson(this);

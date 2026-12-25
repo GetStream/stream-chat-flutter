@@ -17,7 +17,7 @@ BodyguardProfileSummary _$BodyguardProfileSummaryFromJson(
 Map<String, dynamic> _$BodyguardProfileSummaryToJson(
   BodyguardProfileSummary instance,
 ) => <String, dynamic>{
-  'display_name': instance.displayName,
+  'display_name': ?instance.displayName,
   'name': instance.name,
-  'text_type': instance.textType,
+  'text_type': ?instance.textType,
 };

@@ -36,20 +36,20 @@ EnrichedReaction _$EnrichedReactionFromJson(Map<String, dynamic> json) => Enrich
 
 Map<String, dynamic> _$EnrichedReactionToJson(EnrichedReaction instance) => <String, dynamic>{
   'activity_id': instance.activityId,
-  'children_counts': instance.childrenCounts,
-  'created_at': instance.createdAt,
-  'data': instance.data,
-  'id': instance.id,
+  'children_counts': ?instance.childrenCounts,
+  'created_at': ?instance.createdAt,
+  'data': ?instance.data,
+  'id': ?instance.id,
   'kind': instance.kind,
-  'latest_children': instance.latestChildren?.map(
+  'latest_children': ?instance.latestChildren?.map(
     (k, e) => MapEntry(k, e.map((e) => e.toJson()).toList()),
   ),
-  'own_children': instance.ownChildren?.map(
+  'own_children': ?instance.ownChildren?.map(
     (k, e) => MapEntry(k, e.map((e) => e.toJson()).toList()),
   ),
-  'parent': instance.parent,
-  'target_feeds': instance.targetFeeds,
-  'updated_at': instance.updatedAt,
-  'user': instance.user?.toJson(),
+  'parent': ?instance.parent,
+  'target_feeds': ?instance.targetFeeds,
+  'updated_at': ?instance.updatedAt,
+  'user': ?instance.user?.toJson(),
   'user_id': instance.userId,
 };

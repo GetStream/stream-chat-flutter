@@ -26,10 +26,10 @@ class DeleteChannelsResponse with _$DeleteChannelsResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'result')
+  @JsonKey(name: 'result', includeIfNull: false)
   final Map<String, DeleteChannelsResultResponse>? result;
 
-  @JsonKey(name: 'task_id')
+  @JsonKey(name: 'task_id', includeIfNull: false)
   final String? taskId;
 
   Map<String, dynamic> toJson() => _$DeleteChannelsResponseToJson(this);

@@ -19,7 +19,7 @@ Map<String, dynamic> _$ImageUploadResponseToJson(
   ImageUploadResponse instance,
 ) => <String, dynamic>{
   'duration': instance.duration,
-  'file': instance.file,
-  'thumb_url': instance.thumbUrl,
-  'upload_sizes': instance.uploadSizes?.map((e) => e.toJson()).toList(),
+  'file': ?instance.file,
+  'thumb_url': ?instance.thumbUrl,
+  'upload_sizes': ?instance.uploadSizes?.map((e) => e.toJson()).toList(),
 };

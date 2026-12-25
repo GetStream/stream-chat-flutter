@@ -20,10 +20,10 @@ QueryAppealsResponse _$QueryAppealsResponseFromJson(
 Map<String, dynamic> _$QueryAppealsResponseToJson(
   QueryAppealsResponse instance,
 ) => <String, dynamic>{
-  'capped': instance.capped,
+  'capped': ?instance.capped,
   'duration': instance.duration,
   'items': instance.items.map((e) => e.toJson()).toList(),
-  'next': instance.next,
-  'prev': instance.prev,
-  'total': instance.total,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
+  'total': ?instance.total,
 };

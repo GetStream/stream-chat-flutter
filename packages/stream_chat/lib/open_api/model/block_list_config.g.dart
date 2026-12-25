@@ -15,9 +15,9 @@ BlockListConfig _$BlockListConfigFromJson(Map<String, dynamic> json) => BlockLis
 );
 
 Map<String, dynamic> _$BlockListConfigToJson(BlockListConfig instance) => <String, dynamic>{
-  'async': instance.async,
+  'async': ?instance.async,
   'enabled': instance.enabled,
-  'explicit_urls_only': instance.explicitUrlsOnly,
-  'match_substring': instance.matchSubstring,
+  'explicit_urls_only': ?instance.explicitUrlsOnly,
+  'match_substring': ?instance.matchSubstring,
   'rules': instance.rules.map((e) => e.toJson()).toList(),
 };

@@ -21,11 +21,11 @@ ChatPreferencesResponse _$ChatPreferencesResponseFromJson(
 Map<String, dynamic> _$ChatPreferencesResponseToJson(
   ChatPreferencesResponse instance,
 ) => <String, dynamic>{
-  'channel_mentions': instance.channelMentions,
-  'default_preference': instance.defaultPreference,
-  'direct_mentions': instance.directMentions,
-  'group_mentions': instance.groupMentions,
-  'here_mentions': instance.hereMentions,
-  'role_mentions': instance.roleMentions,
-  'thread_replies': instance.threadReplies,
+  'channel_mentions': ?instance.channelMentions,
+  'default_preference': ?instance.defaultPreference,
+  'direct_mentions': ?instance.directMentions,
+  'group_mentions': ?instance.groupMentions,
+  'here_mentions': ?instance.hereMentions,
+  'role_mentions': ?instance.roleMentions,
+  'thread_replies': ?instance.threadReplies,
 };

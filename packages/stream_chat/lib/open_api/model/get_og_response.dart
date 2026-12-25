@@ -44,22 +44,22 @@ class GetOGResponse with _$GetOGResponse {
     this.voiceTranscript,
   });
 
-  @JsonKey(name: 'actions')
+  @JsonKey(name: 'actions', includeIfNull: false)
   final List<Action>? actions;
 
-  @JsonKey(name: 'asset_url')
+  @JsonKey(name: 'asset_url', includeIfNull: false)
   final String? assetUrl;
 
-  @JsonKey(name: 'author_icon')
+  @JsonKey(name: 'author_icon', includeIfNull: false)
   final String? authorIcon;
 
-  @JsonKey(name: 'author_link')
+  @JsonKey(name: 'author_link', includeIfNull: false)
   final String? authorLink;
 
-  @JsonKey(name: 'author_name')
+  @JsonKey(name: 'author_name', includeIfNull: false)
   final String? authorName;
 
-  @JsonKey(name: 'color')
+  @JsonKey(name: 'color', includeIfNull: false)
   final String? color;
 
   @JsonKey(name: 'custom')
@@ -68,52 +68,52 @@ class GetOGResponse with _$GetOGResponse {
   @JsonKey(name: 'duration')
   final String duration;
 
-  @JsonKey(name: 'fallback')
+  @JsonKey(name: 'fallback', includeIfNull: false)
   final String? fallback;
 
-  @JsonKey(name: 'fields')
+  @JsonKey(name: 'fields', includeIfNull: false)
   final List<Field>? fields;
 
-  @JsonKey(name: 'footer')
+  @JsonKey(name: 'footer', includeIfNull: false)
   final String? footer;
 
-  @JsonKey(name: 'footer_icon')
+  @JsonKey(name: 'footer_icon', includeIfNull: false)
   final String? footerIcon;
 
-  @JsonKey(name: 'giphy')
+  @JsonKey(name: 'giphy', includeIfNull: false)
   final Images? giphy;
 
-  @JsonKey(name: 'image_url')
+  @JsonKey(name: 'image_url', includeIfNull: false)
   final String? imageUrl;
 
-  @JsonKey(name: 'og_scrape_url')
+  @JsonKey(name: 'og_scrape_url', includeIfNull: false)
   final String? ogScrapeUrl;
 
-  @JsonKey(name: 'original_height')
+  @JsonKey(name: 'original_height', includeIfNull: false)
   final int? originalHeight;
 
-  @JsonKey(name: 'original_width')
+  @JsonKey(name: 'original_width', includeIfNull: false)
   final int? originalWidth;
 
-  @JsonKey(name: 'pretext')
+  @JsonKey(name: 'pretext', includeIfNull: false)
   final String? pretext;
 
-  @JsonKey(name: 'text')
+  @JsonKey(name: 'text', includeIfNull: false)
   final String? text;
 
-  @JsonKey(name: 'thumb_url')
+  @JsonKey(name: 'thumb_url', includeIfNull: false)
   final String? thumbUrl;
 
-  @JsonKey(name: 'title')
+  @JsonKey(name: 'title', includeIfNull: false)
   final String? title;
 
-  @JsonKey(name: 'title_link')
+  @JsonKey(name: 'title_link', includeIfNull: false)
   final String? titleLink;
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final String? type;
 
-  @JsonKey(name: 'voice_transcript')
+  @JsonKey(name: 'voice_transcript', includeIfNull: false)
   final AttachmentTranscriptResponse? voiceTranscript;
 
   Map<String, dynamic> toJson() => _$GetOGResponseToJson(this);

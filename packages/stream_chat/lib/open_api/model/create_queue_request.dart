@@ -30,16 +30,16 @@ class CreateQueueRequest with _$CreateQueueRequest {
     required this.type,
   });
 
-  @JsonKey(name: 'description')
+  @JsonKey(name: 'description', includeIfNull: false)
   final String? description;
 
-  @JsonKey(name: 'filters')
+  @JsonKey(name: 'filters', includeIfNull: false)
   final Map<String, Object?>? filters;
 
   @JsonKey(name: 'name')
   final String name;
 
-  @JsonKey(name: 'sort')
+  @JsonKey(name: 'sort', includeIfNull: false)
   final List<Map<String, Object?>>? sort;
 
   @JsonKey(name: 'type')

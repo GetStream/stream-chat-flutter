@@ -33,43 +33,43 @@ class DraftPayloadResponse with _$DraftPayloadResponse {
     this.type,
   });
 
-  @JsonKey(name: 'attachments')
+  @JsonKey(name: 'attachments', includeIfNull: false)
   final List<Attachment>? attachments;
 
   @JsonKey(name: 'custom')
   final Map<String, Object?> custom;
 
-  @JsonKey(name: 'html')
+  @JsonKey(name: 'html', includeIfNull: false)
   final String? html;
 
   @JsonKey(name: 'id')
   final String id;
 
-  @JsonKey(name: 'mentioned_users')
+  @JsonKey(name: 'mentioned_users', includeIfNull: false)
   final List<UserResponse>? mentionedUsers;
 
-  @JsonKey(name: 'mml')
+  @JsonKey(name: 'mml', includeIfNull: false)
   final String? mml;
 
-  @JsonKey(name: 'parent_id')
+  @JsonKey(name: 'parent_id', includeIfNull: false)
   final String? parentId;
 
-  @JsonKey(name: 'poll_id')
+  @JsonKey(name: 'poll_id', includeIfNull: false)
   final String? pollId;
 
-  @JsonKey(name: 'quoted_message_id')
+  @JsonKey(name: 'quoted_message_id', includeIfNull: false)
   final String? quotedMessageId;
 
-  @JsonKey(name: 'show_in_channel')
+  @JsonKey(name: 'show_in_channel', includeIfNull: false)
   final bool? showInChannel;
 
-  @JsonKey(name: 'silent')
+  @JsonKey(name: 'silent', includeIfNull: false)
   final bool? silent;
 
   @JsonKey(name: 'text')
   final String text;
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final String? type;
 
   Map<String, dynamic> toJson() => _$DraftPayloadResponseToJson(this);

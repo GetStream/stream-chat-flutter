@@ -43,14 +43,14 @@ class ChannelMemberResponse with _$ChannelMemberResponse {
   });
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'archived_at')
+  @JsonKey(name: 'archived_at', includeIfNull: false)
   final DateTime? archivedAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'ban_expires')
+  @JsonKey(name: 'ban_expires', includeIfNull: false)
   final DateTime? banExpires;
 
-  @JsonKey(name: 'ban_from_future_channels')
+  @JsonKey(name: 'ban_from_future_channels', includeIfNull: false)
   final bool? banFromFutureChannels;
 
   @JsonKey(name: 'banned')
@@ -67,51 +67,51 @@ class ChannelMemberResponse with _$ChannelMemberResponse {
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'deleted_at')
+  @JsonKey(name: 'deleted_at', includeIfNull: false)
   final DateTime? deletedAt;
 
-  @JsonKey(name: 'deleted_messages')
+  @JsonKey(name: 'deleted_messages', includeIfNull: false)
   final List<String>? deletedMessages;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'future_channel_ban_expires')
+  @JsonKey(name: 'future_channel_ban_expires', includeIfNull: false)
   final DateTime? futureChannelBanExpires;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'invite_accepted_at')
+  @JsonKey(name: 'invite_accepted_at', includeIfNull: false)
   final DateTime? inviteAcceptedAt;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'invite_rejected_at')
+  @JsonKey(name: 'invite_rejected_at', includeIfNull: false)
   final DateTime? inviteRejectedAt;
 
-  @JsonKey(name: 'invited')
+  @JsonKey(name: 'invited', includeIfNull: false)
   final bool? invited;
 
-  @JsonKey(name: 'is_moderator')
+  @JsonKey(name: 'is_moderator', includeIfNull: false)
   final bool? isModerator;
 
   @JsonKey(name: 'notifications_muted')
   final bool notificationsMuted;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'pinned_at')
+  @JsonKey(name: 'pinned_at', includeIfNull: false)
   final DateTime? pinnedAt;
 
-  @JsonKey(name: 'role')
+  @JsonKey(name: 'role', includeIfNull: false)
   final String? role;
 
   @JsonKey(name: 'shadow_banned')
   final bool shadowBanned;
 
-  @JsonKey(name: 'status')
+  @JsonKey(name: 'status', includeIfNull: false)
   final String? status;
 
   @StreamDateTimeConverter()
   @JsonKey(name: 'updated_at')
   final DateTime updatedAt;
 
-  @JsonKey(name: 'user')
+  @JsonKey(name: 'user', includeIfNull: false)
   final UserResponse? user;
 
   @JsonKey(name: 'user_id')

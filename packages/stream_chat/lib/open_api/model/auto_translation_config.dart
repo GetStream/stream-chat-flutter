@@ -21,7 +21,7 @@ class AutoTranslationConfig with _$AutoTranslationConfig {
     this.detectMemberLanguages,
   });
 
-  @JsonKey(name: 'detect_member_languages')
+  @JsonKey(name: 'detect_member_languages', includeIfNull: false)
   final DetectMemberLanguagesConfig? detectMemberLanguages;
 
   Map<String, dynamic> toJson() => _$AutoTranslationConfigToJson(this);

@@ -30,13 +30,13 @@ class WSAuthMessage with _$WSAuthMessage {
     required this.token,
   });
 
-  @JsonKey(name: 'event_protocol')
+  @JsonKey(name: 'event_protocol', includeIfNull: false)
   final int? eventProtocol;
 
-  @JsonKey(name: 'member_custom_include')
+  @JsonKey(name: 'member_custom_include', includeIfNull: false)
   final List<String>? memberCustomInclude;
 
-  @JsonKey(name: 'products')
+  @JsonKey(name: 'products', includeIfNull: false)
   final List<WSAuthMessageProducts>? products;
 
   @JsonKey(name: 'token')

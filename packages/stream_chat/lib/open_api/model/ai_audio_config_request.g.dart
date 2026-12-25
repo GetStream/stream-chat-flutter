@@ -20,8 +20,8 @@ AIAudioConfigRequest _$AIAudioConfigRequestFromJson(
 Map<String, dynamic> _$AIAudioConfigRequestToJson(
   AIAudioConfigRequest instance,
 ) => <String, dynamic>{
-  'ai_text_config': instance.aiTextConfig?.toJson(),
-  'llm_config': instance.llmConfig?.toJson(),
-  'profile': instance.profile,
-  'rules': instance.rules?.map((e) => e.toJson()).toList(),
+  'ai_text_config': ?instance.aiTextConfig?.toJson(),
+  'llm_config': ?instance.llmConfig?.toJson(),
+  'profile': ?instance.profile,
+  'rules': ?instance.rules?.map((e) => e.toJson()).toList(),
 };

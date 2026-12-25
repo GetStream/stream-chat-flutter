@@ -20,13 +20,13 @@ class ThreadUpdatedEvent extends core.WsEvent with _$ThreadUpdatedEvent implemen
     required this.type,
   });
 
-  @JsonKey(name: 'channel_id')
+  @JsonKey(name: 'channel_id', includeIfNull: false)
   final String? channelId;
 
-  @JsonKey(name: 'channel_type')
+  @JsonKey(name: 'channel_type', includeIfNull: false)
   final String? channelType;
 
-  @JsonKey(name: 'cid')
+  @JsonKey(name: 'cid', includeIfNull: false)
   final String? cid;
 
   @StreamDateTimeConverter()
@@ -37,10 +37,10 @@ class ThreadUpdatedEvent extends core.WsEvent with _$ThreadUpdatedEvent implemen
   final Map<String, Object?> custom;
 
   @StreamDateTimeConverter()
-  @JsonKey(name: 'received_at')
+  @JsonKey(name: 'received_at', includeIfNull: false)
   final DateTime? receivedAt;
 
-  @JsonKey(name: 'thread')
+  @JsonKey(name: 'thread', includeIfNull: false)
   final ThreadResponse? thread;
 
   @override

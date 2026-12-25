@@ -17,5 +17,5 @@ Map<String, dynamic> _$RemoveUserGroupMembersRequestToJson(
   RemoveUserGroupMembersRequest instance,
 ) => <String, dynamic>{
   'member_ids': instance.memberIds,
-  'team_id': instance.teamId,
+  'team_id': ?instance.teamId,
 };

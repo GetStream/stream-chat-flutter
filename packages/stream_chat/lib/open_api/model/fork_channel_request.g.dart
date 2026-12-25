@@ -16,6 +16,6 @@ ForkChannelRequest _$ForkChannelRequestFromJson(Map<String, dynamic> json) => Fo
 
 Map<String, dynamic> _$ForkChannelRequestToJson(ForkChannelRequest instance) => <String, dynamic>{
   'channel': instance.channel.toJson(),
-  'exclude_attachments': instance.excludeAttachments,
+  'exclude_attachments': ?instance.excludeAttachments,
   'message_id': instance.messageId,
 };

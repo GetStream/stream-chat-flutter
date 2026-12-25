@@ -18,6 +18,6 @@ Map<String, dynamic> _$QueryDraftsResponseToJson(
 ) => <String, dynamic>{
   'drafts': instance.drafts.map((e) => e.toJson()).toList(),
   'duration': instance.duration,
-  'next': instance.next,
-  'prev': instance.prev,
+  'next': ?instance.next,
+  'prev': ?instance.prev,
 };

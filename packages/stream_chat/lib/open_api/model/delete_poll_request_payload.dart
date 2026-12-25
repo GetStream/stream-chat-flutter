@@ -21,7 +21,7 @@ class DeletePollRequestPayload with _$DeletePollRequestPayload {
     this.reason,
   });
 
-  @JsonKey(name: 'reason')
+  @JsonKey(name: 'reason', includeIfNull: false)
   final String? reason;
 
   Map<String, dynamic> toJson() => _$DeletePollRequestPayloadToJson(this);

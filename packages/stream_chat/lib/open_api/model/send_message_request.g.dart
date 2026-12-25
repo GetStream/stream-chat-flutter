@@ -20,16 +20,16 @@ SendMessageRequest _$SendMessageRequestFromJson(Map<String, dynamic> json) => Se
 );
 
 Map<String, dynamic> _$SendMessageRequestToJson(SendMessageRequest instance) => <String, dynamic>{
-  'include_channel_context': instance.includeChannelContext,
-  'include_mentioned_members': instance.includeMentionedMembers,
-  'keep_channel_hidden': instance.keepChannelHidden,
+  'include_channel_context': ?instance.includeChannelContext,
+  'include_mentioned_members': ?instance.includeMentionedMembers,
+  'keep_channel_hidden': ?instance.keepChannelHidden,
   'message': instance.message.toJson(),
-  'scheduled_at': _$JsonConverterToJson<Object, DateTime>(
+  'scheduled_at': ?_$JsonConverterToJson<Object, DateTime>(
     instance.scheduledAt,
     const StreamDateTimeConverter().toJson,
   ),
-  'skip_enrich_url': instance.skipEnrichUrl,
-  'skip_push': instance.skipPush,
+  'skip_enrich_url': ?instance.skipEnrichUrl,
+  'skip_push': ?instance.skipPush,
 };
 
 Value? _$JsonConverterFromJson<Json, Value>(

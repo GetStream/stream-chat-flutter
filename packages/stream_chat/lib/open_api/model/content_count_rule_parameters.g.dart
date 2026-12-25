@@ -16,6 +16,6 @@ ContentCountRuleParameters _$ContentCountRuleParametersFromJson(
 Map<String, dynamic> _$ContentCountRuleParametersToJson(
   ContentCountRuleParameters instance,
 ) => <String, dynamic>{
-  'threshold': instance.threshold,
-  'time_window': instance.timeWindow,
+  'threshold': ?instance.threshold,
+  'time_window': ?instance.timeWindow,
 };

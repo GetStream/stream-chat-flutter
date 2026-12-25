@@ -30,34 +30,34 @@ class ChannelInputRequest with _$ChannelInputRequest {
     this.team,
   });
 
-  @JsonKey(name: 'auto_translation_enabled')
+  @JsonKey(name: 'auto_translation_enabled', includeIfNull: false)
   final bool? autoTranslationEnabled;
 
-  @JsonKey(name: 'auto_translation_language')
+  @JsonKey(name: 'auto_translation_language', includeIfNull: false)
   final String? autoTranslationLanguage;
 
-  @JsonKey(name: 'config_overrides')
+  @JsonKey(name: 'config_overrides', includeIfNull: false)
   final ConfigOverridesRequest? configOverrides;
 
-  @JsonKey(name: 'created_by')
+  @JsonKey(name: 'created_by', includeIfNull: false)
   final UserRequest? createdBy;
 
-  @JsonKey(name: 'custom')
+  @JsonKey(name: 'custom', includeIfNull: false)
   final Map<String, Object?>? custom;
 
-  @JsonKey(name: 'disabled')
+  @JsonKey(name: 'disabled', includeIfNull: false)
   final bool? disabled;
 
-  @JsonKey(name: 'frozen')
+  @JsonKey(name: 'frozen', includeIfNull: false)
   final bool? frozen;
 
-  @JsonKey(name: 'invites')
+  @JsonKey(name: 'invites', includeIfNull: false)
   final List<ChannelMemberRequest>? invites;
 
-  @JsonKey(name: 'members')
+  @JsonKey(name: 'members', includeIfNull: false)
   final List<ChannelMemberRequest>? members;
 
-  @JsonKey(name: 'team')
+  @JsonKey(name: 'team', includeIfNull: false)
   final String? team;
 
   Map<String, dynamic> toJson() => _$ChannelInputRequestToJson(this);

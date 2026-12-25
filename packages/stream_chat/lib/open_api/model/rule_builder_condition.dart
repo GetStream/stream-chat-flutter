@@ -58,118 +58,118 @@ class RuleBuilderCondition with _$RuleBuilderCondition {
     this.videoRuleParams,
   });
 
-  @JsonKey(name: 'app_channel_count_params')
+  @JsonKey(name: 'app_channel_count_params', includeIfNull: false)
   final AppChannelCountParameters? appChannelCountParams;
 
-  @JsonKey(name: 'app_message_count_params')
+  @JsonKey(name: 'app_message_count_params', includeIfNull: false)
   final AppMessageCountParameters? appMessageCountParams;
 
-  @JsonKey(name: 'call_custom_property_params')
+  @JsonKey(name: 'call_custom_property_params', includeIfNull: false)
   final CallCustomPropertyParameters? callCustomPropertyParams;
 
-  @JsonKey(name: 'call_type_rule_params')
+  @JsonKey(name: 'call_type_rule_params', includeIfNull: false)
   final CallTypeRuleParameters? callTypeRuleParams;
 
-  @JsonKey(name: 'call_violation_count_params')
+  @JsonKey(name: 'call_violation_count_params', includeIfNull: false)
   final CallViolationCountParameters? callViolationCountParams;
 
-  @JsonKey(name: 'channel_message_count_rule_params')
+  @JsonKey(name: 'channel_message_count_rule_params', includeIfNull: false)
   final ChannelMessageCountRuleParameters? channelMessageCountRuleParams;
 
-  @JsonKey(name: 'closed_caption_rule_params')
+  @JsonKey(name: 'closed_caption_rule_params', includeIfNull: false)
   final ClosedCaptionRuleParameters? closedCaptionRuleParams;
 
-  @JsonKey(name: 'confidence')
+  @JsonKey(name: 'confidence', includeIfNull: false)
   final double? confidence;
 
-  @JsonKey(name: 'content_count_rule_params')
+  @JsonKey(name: 'content_count_rule_params', includeIfNull: false)
   final ContentCountRuleParameters? contentCountRuleParams;
 
-  @JsonKey(name: 'content_country_code_params')
+  @JsonKey(name: 'content_country_code_params', includeIfNull: false)
   final ContentCountryCodeParameters? contentCountryCodeParams;
 
-  @JsonKey(name: 'content_custom_property_count_params')
+  @JsonKey(name: 'content_custom_property_count_params', includeIfNull: false)
   final ContentCustomPropertyCountParameters? contentCustomPropertyCountParams;
 
-  @JsonKey(name: 'content_custom_property_params')
+  @JsonKey(name: 'content_custom_property_params', includeIfNull: false)
   final ContentCustomPropertyParameters? contentCustomPropertyParams;
 
-  @JsonKey(name: 'content_flag_count_rule_params')
+  @JsonKey(name: 'content_flag_count_rule_params', includeIfNull: false)
   final FlagCountRuleParameters? contentFlagCountRuleParams;
 
-  @JsonKey(name: 'flood_identical_params')
+  @JsonKey(name: 'flood_identical_params', includeIfNull: false)
   final FloodIdenticalRuleParameters? floodIdenticalParams;
 
-  @JsonKey(name: 'flood_similar_params')
+  @JsonKey(name: 'flood_similar_params', includeIfNull: false)
   final FloodSimilarRuleParameters? floodSimilarParams;
 
-  @JsonKey(name: 'image_content_params')
+  @JsonKey(name: 'image_content_params', includeIfNull: false)
   final ImageContentParameters? imageContentParams;
 
-  @JsonKey(name: 'image_rule_params')
+  @JsonKey(name: 'image_rule_params', includeIfNull: false)
   final ImageRuleParameters? imageRuleParams;
 
-  @JsonKey(name: 'intent_rule_params')
+  @JsonKey(name: 'intent_rule_params', includeIfNull: false)
   final IntentRuleParameters? intentRuleParams;
 
-  @JsonKey(name: 'ip_content_count_rule_params')
+  @JsonKey(name: 'ip_content_count_rule_params', includeIfNull: false)
   final IPContentCountRuleParameters? ipContentCountRuleParams;
 
-  @JsonKey(name: 'ip_flag_count_rule_params')
+  @JsonKey(name: 'ip_flag_count_rule_params', includeIfNull: false)
   final IPFlagCountRuleParameters? ipFlagCountRuleParams;
 
-  @JsonKey(name: 'keyframe_ocr_rule_params')
+  @JsonKey(name: 'keyframe_ocr_rule_params', includeIfNull: false)
   final KeyframeOCRRuleParameters? keyframeOcrRuleParams;
 
-  @JsonKey(name: 'keyframe_rule_params')
+  @JsonKey(name: 'keyframe_rule_params', includeIfNull: false)
   final KeyframeRuleParameters? keyframeRuleParams;
 
-  @JsonKey(name: 'ocr_content_params')
+  @JsonKey(name: 'ocr_content_params', includeIfNull: false)
   final OCRContentParameters? ocrContentParams;
 
-  @JsonKey(name: 'text_content_params')
+  @JsonKey(name: 'text_content_params', includeIfNull: false)
   final TextContentParameters? textContentParams;
 
-  @JsonKey(name: 'text_rule_params')
+  @JsonKey(name: 'text_rule_params', includeIfNull: false)
   final TextRuleParameters? textRuleParams;
 
-  @JsonKey(name: 'type')
+  @JsonKey(name: 'type', includeIfNull: false)
   final String? type;
 
-  @JsonKey(name: 'user_channel_ban_count_params')
+  @JsonKey(name: 'user_channel_ban_count_params', includeIfNull: false)
   final UserChannelBanCountRuleParameters? userChannelBanCountParams;
 
-  @JsonKey(name: 'user_channel_count_params')
+  @JsonKey(name: 'user_channel_count_params', includeIfNull: false)
   final UserChannelCountRuleParameters? userChannelCountParams;
 
-  @JsonKey(name: 'user_created_within_params')
+  @JsonKey(name: 'user_created_within_params', includeIfNull: false)
   final UserCreatedWithinParameters? userCreatedWithinParams;
 
-  @JsonKey(name: 'user_custom_property_params')
+  @JsonKey(name: 'user_custom_property_params', includeIfNull: false)
   final UserCustomPropertyParameters? userCustomPropertyParams;
 
-  @JsonKey(name: 'user_flag_count_rule_params')
+  @JsonKey(name: 'user_flag_count_rule_params', includeIfNull: false)
   final FlagCountRuleParameters? userFlagCountRuleParams;
 
-  @JsonKey(name: 'user_identical_content_count_params')
+  @JsonKey(name: 'user_identical_content_count_params', includeIfNull: false)
   final UserIdenticalContentCountParameters? userIdenticalContentCountParams;
 
-  @JsonKey(name: 'user_identical_image_count_params')
+  @JsonKey(name: 'user_identical_image_count_params', includeIfNull: false)
   final UserIdenticalImageCountParameters? userIdenticalImageCountParams;
 
-  @JsonKey(name: 'user_reaction_count_params')
+  @JsonKey(name: 'user_reaction_count_params', includeIfNull: false)
   final UserReactionCountRuleParameters? userReactionCountParams;
 
-  @JsonKey(name: 'user_role_params')
+  @JsonKey(name: 'user_role_params', includeIfNull: false)
   final UserRoleParameters? userRoleParams;
 
-  @JsonKey(name: 'user_rule_params')
+  @JsonKey(name: 'user_rule_params', includeIfNull: false)
   final UserRuleParameters? userRuleParams;
 
-  @JsonKey(name: 'video_content_params')
+  @JsonKey(name: 'video_content_params', includeIfNull: false)
   final VideoContentParameters? videoContentParams;
 
-  @JsonKey(name: 'video_rule_params')
+  @JsonKey(name: 'video_rule_params', includeIfNull: false)
   final VideoRuleParameters? videoRuleParams;
 
   Map<String, dynamic> toJson() => _$RuleBuilderConditionToJson(this);
