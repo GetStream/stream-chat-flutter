@@ -229,7 +229,7 @@ void main() {
     });
   }
 
-  testWidgets('a system message row names the sender without showing their avatar', (tester) async {
+  testWidgets('a system message row names only its channel', (tester) async {
     final message = Message(
       text: 'Mateo joined',
       type: MessageType.system,
@@ -247,7 +247,20 @@ void main() {
 
     expect(find.byType(StreamUserAvatar), findsNothing);
     expect(find.byType(StreamAvatar), findsOneWidget);
-    expect(find.text('Mateo · Design team', findRichText: true), findsOneWidget);
+    expect(find.text('Design team', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('a system message row names the sender when its channel has no name or members', (tester) async {
+    final message = Message(
+      text: 'Mateo joined',
+      type: MessageType.system,
+      user: User(id: 'mateo', name: 'Mateo'),
+    );
+    final channel = ChannelModel(type: 'messaging', id: 'general', memberCount: 3);
+
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchMessageItem(query: '', message: message, channel: channel)));
+
+    expect(find.text('Mateo', findRichText: true), findsOneWidget);
   });
 
   testWidgets('a system message row shows the image of the channel', (tester) async {

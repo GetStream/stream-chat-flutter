@@ -100,8 +100,9 @@ final class StreamUnifiedSearchMessageItemProps {
 /// that is a one-to-one conversation. The parts that match
 /// [StreamUnifiedSearchMessageItemProps.query] are highlighted.
 ///
-/// A system message, or one without a sender, shows the image of its channel
-/// in place of the sender's avatar.
+/// A system message, or one without a sender, shows the image and name of its
+/// channel in place of the sender's. If the channel has no name, a system
+/// message still shows the name of its sender.
 class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
   /// Creates the default row for [props].
   const DefaultStreamUnifiedSearchMessageItem({
@@ -169,7 +170,10 @@ class _MessageAvatar extends StatelessWidget {
 }
 
 // The name of the sender, followed by the channel unless it is a one-to-one
-// conversation, or only the channel when there is no sender.
+// conversation.
+//
+// Only the channel for a message without a sender, or for a system message
+// whose channel has a name.
 class _MessageTitle extends StatelessWidget {
   const _MessageTitle({
     required this.query,
@@ -194,7 +198,8 @@ class _MessageTitle extends StatelessWidget {
       maxMembers: channel?.members?.length ?? 0,
     );
 
-    if (sender == null) {
+    final showsChannelOnly = message.isSystem && channelName != null;
+    if (sender == null || showsChannelOnly) {
       return UnifiedSearchHighlightedText(
         channelName ?? context.translations.noTitleText,
         query: query,
