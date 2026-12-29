@@ -384,6 +384,12 @@ void main() {
       expect(await shownText(tester, text: short, width: 540, letterSpacing: 4), startsWith('… '));
     });
 
+    testWidgets('leaves room for the ellipsis after its match', (tester) async {
+      const text = 'Please ask Mateo for the new link';
+
+      expect(await shownText(tester, text: text, width: 330), startsWith('… '));
+    });
+
     testWidgets('keeps two words before its match', (tester) async {
       expect(await shownText(tester), '… please ask Mateo for the new link to the notes');
     });

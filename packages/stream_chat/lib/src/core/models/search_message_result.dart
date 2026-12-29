@@ -44,7 +44,7 @@ final class SearchMessageResult extends Equatable {
   /// The words of the message text that matched the search, in lowercase.
   ///
   /// They can differ from the searched words, such as "party" for a search of
-  /// "parties". Empty when the API doesn't say which words matched.
+  /// "parties". Empty when the matching words are not known.
   final List<String> matchedTerms;
 
   @override

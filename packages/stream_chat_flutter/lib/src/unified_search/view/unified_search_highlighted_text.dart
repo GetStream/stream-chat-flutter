@@ -7,10 +7,9 @@ import '../../misc/text_highlight.dart';
 
 /// A text that highlights its matches of a search.
 ///
-/// Only the start of a word matches, ignoring case, accents and punctuation, so
-/// a [query] of "@edit" highlights "édit" in "éditer".
-///
-/// With [matchedTerms], only those words match.
+/// Highlights the start of each word that matches [query], ignoring case,
+/// accents and punctuation, so "@edit" highlights "édit" in "éditer". With
+/// [matchedTerms], highlights only those words.
 @internal
 class UnifiedSearchHighlightedText extends StatelessWidget {
   /// Creates a [text] with its matches of [query] highlighted.
@@ -100,7 +99,7 @@ class UnifiedSearchHighlightedText extends StatelessWidget {
 /// the full [text].
 @internal
 class UnifiedSearchExcerpt extends StatelessWidget {
-  /// Creates a one-line [text] that shows its first match of [query].
+  /// Creates a one-line [text] that shows its first match.
   const UnifiedSearchExcerpt(
     this.text, {
     super.key,
@@ -155,11 +154,12 @@ class UnifiedSearchExcerpt extends StatelessWidget {
     final after = text.substring(match.end);
 
     final style = _matchStyleOf(context);
+    final ellipsis = after.isEmpty ? '' : '…';
 
-    // Whether the match shows with [before] in front of it.
-    bool fitsAfter(String before) {
+    // Whether the match shows with [prefix] in front of it.
+    bool fitsAfter(String prefix) {
       final width = TextPainter.computeMaxIntrinsicWidth(
-        text: TextSpan(text: '$before$matched', style: style),
+        text: TextSpan(text: '$prefix$matched$ellipsis', style: style),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
         locale: Localizations.maybeLocaleOf(context),
@@ -177,11 +177,9 @@ class UnifiedSearchExcerpt extends StatelessWidget {
 
   // The style a [Text] draws a match in, with the accessibility settings.
   TextStyle _matchStyleOf(BuildContext context) {
-    var style = DefaultTextStyle.of(context).style.merge(matchStyle);
-    if (MediaQuery.boldTextOf(context)) {
-      style = style.merge(const TextStyle(fontWeight: .bold));
-    }
+    final style = DefaultTextStyle.of(context).style.merge(matchStyle);
     return style.copyWith(
+      fontWeight: MediaQuery.boldTextOf(context) ? .bold : null,
       letterSpacing: MediaQuery.maybeLetterSpacingOverrideOf(context),
       wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(context),
     );
@@ -196,7 +194,7 @@ String _lastWordsOf(String text) {
 
 final _whitespace = RegExp(r'\s+');
 
-// Starts with a letter or digit, as an emoji such as "❤️" ends with an accent.
+// Can't start with a combining mark, as an emoji such as "❤️" ends with one.
 final _word = RegExp(r'[\p{L}\p{N}][\p{L}\p{M}\p{N}]*', unicode: true);
 
 // A letter of Chinese, Japanese or Thai, written without spaces between words.
