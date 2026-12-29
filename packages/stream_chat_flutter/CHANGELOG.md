@@ -7,20 +7,20 @@
 - Added `unifiedSearchUserItem`, `unifiedSearchChannelItem` and `unifiedSearchMessageItem` to `streamChatComponentBuilders`, for replacing the rows of unified search results.
 - Added `StreamChannelListTile.enabled`, which makes the tile ignore taps and shows its text and icons as disabled when false.
 - Added finger tracking to the slide to cancel hint and the lock control while a voice recording is held.
-- Added `enableVoiceRecordingPause` to `StreamMessageComposer`, so users can pause, review and resume a locked recording on Android, iOS and macOS, saved as `.aac` instead of `.m4a`.
-- Added `enablePause` to `StreamAudioRecorderController`, for pausing and resuming a recording, with a `RecordStatePaused` state.
+- Added `StreamMessageComposer.enableVoiceRecordingPause` to pause and resume voice recordings, saved as `.aac`, on Android, iOS and macOS.
+- Added `StreamAudioRecorderController.enablePause` and `RecordStatePaused`.
 - Added `StreamScheduledMessagesBannerThemeData.shadowColor` for the color of the banner's shadow.
 
 🔄 Changed
 
-- Voice recordings on Android, iOS and macOS are now recorded at 32 kbps instead of 128 kbps, and at 16 kHz instead of 44.1 kHz on Android and macOS, for smaller files. A `config` passed to `StreamAudioRecorderController` still applies as is.
-- A class that implements or directly extends `AccessibilityTranslations` must add the voice recording pause and resume strings; extending `DefaultAccessibilityTranslations` provides them.
+- Voice recordings now default to 32 kbps on Android, iOS and macOS, and to 16 kHz on Android and macOS.
+- Classes that implement `AccessibilityTranslations` directly must add the voice recording pause and resume strings.
 - Shadows now use `StreamColorScheme.shadowColor`, black at 45% in light mode, instead of the app's Material shadow color. Set it to keep a custom color.
 
 🐞 Fixed
 
 - Fixed slide to cancel a voice recording in right-to-left layouts, which needed a left drag instead of a right one.
-- Fixed `.aac` voice recordings showing a wrong length while playing on iOS.
+- Fixed the length shown for `.aac` voice recordings on iOS.
 
 ## 10.9.0
 
