@@ -104,7 +104,7 @@ class UnifiedSearchMessageResult extends StatelessWidget {
     this.onTap,
   });
 
-  /// The searched text.
+  /// The searched text, whose words the row highlights.
   final String query;
 
   /// The message and its channel, as the search returned them.

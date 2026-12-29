@@ -7,9 +7,10 @@ import '../../misc/text_highlight.dart';
 
 /// A text that highlights its matches of a search.
 ///
-/// Highlights the start of each word that matches [query], ignoring case,
-/// accents and punctuation, so "@edit" highlights "édit" in "éditer". With
-/// [matchedTerms], highlights only those words.
+/// Only the start of a word matches, ignoring case, accents and punctuation, so
+/// a [query] of "@edit" highlights "édit" in "éditer".
+///
+/// With [matchedTerms], highlights those words instead.
 @internal
 class UnifiedSearchHighlightedText extends StatelessWidget {
   /// Creates a [text] with its matches of [query] highlighted.
@@ -77,7 +78,7 @@ class UnifiedSearchHighlightedText extends StatelessWidget {
 
     return TextHighlight(
       textSpan,
-      ranges: _matchesIn(
+      ranges: searchMatchesIn(
         textSpan.toPlainText(includeSemanticsLabels: false),
         query: query,
         matchedTerms: matchedTerms,
@@ -92,142 +93,18 @@ class UnifiedSearchHighlightedText extends StatelessWidget {
   }
 }
 
-/// A text on one line that shows its first match of a search.
+/// The parts of [text] to highlight for a search of [query].
 ///
-/// A [text] whose first match does not fit in the available width is cut at the
-/// start, with an ellipsis in place of the words left out. Screen readers read
-/// the full [text].
+/// These are the [matchedTerms], or the words of [query] if there are none. A
+/// word that starts with a searched one is covered only up to there.
 @internal
-class UnifiedSearchExcerpt extends StatelessWidget {
-  /// Creates a one-line [text] that shows its first match.
-  const UnifiedSearchExcerpt(
-    this.text, {
-    super.key,
-    required this.query,
-    this.matchedTerms = const [],
-    this.enabled = true,
-    this.matchStyle,
-  });
-
-  /// The full text, without line breaks.
-  final String text;
-
-  /// The searched text.
-  final String query;
-
-  /// The words of the text that matched, in lowercase.
-  ///
-  /// If a word starts with a searched one, only that start is highlighted. If
-  /// empty, the words of [query] are highlighted instead.
-  final List<String> matchedTerms;
-
-  /// Whether a match stands out in the primary text color.
-  final bool enabled;
-
-  /// The style of a match, on top of the style of the text around it.
-  final TextStyle? matchStyle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: text,
-      excludeSemantics: true,
-      child: LayoutBuilder(
-        builder: (context, constraints) => UnifiedSearchHighlightedText(
-          _excerptFor(context, constraints.maxWidth),
-          query: query,
-          matchedTerms: matchedTerms,
-          enabled: enabled,
-          matchStyle: matchStyle,
-        ),
-      ),
-    );
-  }
-
-  String _excerptFor(BuildContext context, double maxWidth) {
-    final matches = _matchesIn(text, query: query, matchedTerms: matchedTerms);
-    final match = matches.firstOrNull;
-    if (match == null || match.start == 0) return text;
-
-    final before = text.substring(0, match.start);
-    final matched = text.substring(match.start, match.end);
-    final after = text.substring(match.end);
-
-    final style = _matchStyleOf(context);
-    final ellipsis = after.isEmpty ? '' : '…';
-
-    // Whether the match shows with [prefix] in front of it.
-    bool fitsAfter(String prefix) {
-      final width = TextPainter.computeMaxIntrinsicWidth(
-        text: TextSpan(text: '$prefix$matched$ellipsis', style: style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        locale: Localizations.maybeLocaleOf(context),
-      );
-      return width <= maxWidth;
-    }
-
-    if (fitsAfter(before)) return text;
-
-    final shortBefore = '… ${_lastWordsOf(before)}';
-    if (fitsAfter(shortBefore)) return '$shortBefore$matched$after';
-
-    return '… $matched$after';
-  }
-
-  // The style a [Text] draws a match in, with the accessibility settings.
-  TextStyle _matchStyleOf(BuildContext context) {
-    final style = DefaultTextStyle.of(context).style.merge(matchStyle);
-    return style.copyWith(
-      fontWeight: MediaQuery.boldTextOf(context) ? .bold : null,
-      letterSpacing: MediaQuery.maybeLetterSpacingOverrideOf(context),
-      wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(context),
-    );
-  }
-}
-
-// The last two whole words of [text], and the start of the next one, such as
-// the "@" of a mention.
-String _lastWordsOf(String text) {
-  return text.split(' ').reversed.take(3).toList().reversed.join(' ');
-}
-
-final _whitespace = RegExp(r'\s+');
-
-// Can't start with a combining mark, as an emoji such as "❤️" ends with one.
-final _word = RegExp(r'[\p{L}\p{N}][\p{L}\p{M}\p{N}]*', unicode: true);
-
-// A letter of Chinese, Japanese or Thai, written without spaces between words.
-const _unspacedLetter = r'[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}]';
-final _unspacedScript = RegExp(_unspacedLetter, unicode: true);
-
-// [text] in lowercase without accents, so "Éditer" and "editer" compare equal.
-String _fold(String text) {
-  return text.toLowerCase().diacriticsInsensitive.replaceAll('’', "'");
-}
-
-// The words of [query] to look for, as typed and without punctuation.
-List<String> _wordsOf(String query) {
-  return [
-    for (final part in _fold(query).split(_whitespace))
-      if (part.isNotEmpty) ...[
-        part,
-        for (final match in _word.allMatches(part))
-          // Leaves out a single letter, such as the "t" of "don't".
-          if (match.group(0) case final word? when word.length > 1) word,
-      ],
-  ];
-}
-
-// Where [text] has one of [matchedTerms], or a word of [query] if there are
-// none.
-List<TextRange> _matchesIn(
+List<TextRange> searchMatchesIn(
   String text, {
   required String query,
   required List<String> matchedTerms,
 }) {
   final queryWords = _wordsOf(query);
-  if (matchedTerms.isEmpty) return _queryWordsIn(text, queryWords);
+  if (matchedTerms.isEmpty) return _matchesIn(text, queryWords);
 
   final longestFirst = matchedTerms.sortedBy<num>((it) => -it.length);
   final anyTerm = RegExp(
@@ -246,6 +123,10 @@ List<TextRange> _matchesIn(
   ];
 }
 
+// A letter of Chinese, Japanese or Thai, written without spaces between words.
+const _unspacedLetter = r'[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}]';
+final _unspacedScript = RegExp(_unspacedLetter, unicode: true);
+
 // Matches [term] as a whole word, or anywhere if it is an emoji or a word
 // written without spaces around it.
 String _patternOf(String term) {
@@ -259,9 +140,29 @@ String _patternOf(String term) {
   return "(?<!$letter)$escaped(?!\\p{M}|['’]?$letter)";
 }
 
+final _whitespace = RegExp(r'\s+');
+
+// Can't start with a combining mark, as an emoji such as "❤️" ends with one.
+final _word = RegExp(r'[\p{L}\p{N}][\p{L}\p{M}\p{N}]*', unicode: true);
+
+// [text] in lowercase without accents, so "Éditer" and "editer" compare equal.
+String _fold(String text) => text.toLowerCase().diacriticsInsensitive.replaceAll('’', "'");
+
+// The words of [query] to look for.
+List<String> _wordsOf(String query) {
+  return [
+    // As typed, so that all of "can't" matches.
+    ..._fold(query).split(_whitespace).where((it) => it.isNotEmpty),
+    for (final part in _fold(query).split(_whitespace))
+      for (final match in _word.allMatches(part))
+        // A single letter counts only on its own, not as the "t" of "don't".
+        if (match.group(0) case final word? when word.length > 1 || word == part) word,
+  ];
+}
+
 // Where [text] has a word that starts with one of [queryWords], covering only
 // that start.
-List<TextRange> _queryWordsIn(String text, List<String> queryWords) {
+List<TextRange> _matchesIn(String text, List<String> queryWords) {
   return [
     for (final match in _word.allMatches(text))
       if (_matchLength(match.group(0)!, queryWords) case final length?)

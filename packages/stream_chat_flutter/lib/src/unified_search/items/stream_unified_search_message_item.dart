@@ -32,13 +32,7 @@ class StreamUnifiedSearchMessageItem extends StatelessWidget {
     ChannelModel? channel,
     List<String> matchedTerms = const [],
     VoidCallback? onTap,
-  }) : props = .new(
-         query: query,
-         message: message,
-         channel: channel,
-         matchedTerms: matchedTerms,
-         onTap: onTap,
-       );
+  }) : props = .new(query: query, message: message, channel: channel, matchedTerms: matchedTerms, onTap: onTap);
 
   /// Creates a row from pre-built [props].
   const StreamUnifiedSearchMessageItem.fromProps({
@@ -69,7 +63,7 @@ final class StreamUnifiedSearchMessageItemProps {
     this.onTap,
   });
 
-  /// The searched text.
+  /// The searched text, whose words the default row highlights.
   final String query;
 
   /// The message that matched.
@@ -113,12 +107,12 @@ final class StreamUnifiedSearchMessageItemProps {
 /// The default row for a message that matched a unified search.
 ///
 /// Shows who sent it, when, its text, and the channel it was sent in unless
-/// that is a one-to-one conversation. A long text is cut so that its first
-/// match shows.
+/// that is a one-to-one conversation. The parts that match
+/// [StreamUnifiedSearchMessageItemProps.query] are highlighted.
 ///
-/// Highlights the words of [StreamUnifiedSearchMessageItemProps.query] in the
-/// names, and [StreamUnifiedSearchMessageItemProps.matchedTerms] in the text.
-/// If there are none, the text highlights the words of the query too.
+/// The text highlights [StreamUnifiedSearchMessageItemProps.matchedTerms]
+/// instead, if there are any. A long text is cut at the start so that its first
+/// match shows.
 ///
 /// A system message, or one without a sender, shows the image and name of its
 /// channel in place of the sender's. If the channel has no name, a system
@@ -261,7 +255,8 @@ class _MessageTitle extends StatelessWidget {
   }
 }
 
-// The text of a message on one line, cut so that its first match shows.
+// The text of a message, with its line breaks as spaces so that a match on a
+// later line can show, and cut at the start if its first match does not fit.
 class _MessageText extends StatelessWidget {
   const _MessageText({
     required this.query,
@@ -276,18 +271,67 @@ class _MessageText extends StatelessWidget {
   final bool enabled;
 
   static final _whitespace = RegExp(r'\s+');
+  static const _matchStyle = TextStyle(fontWeight: .w600);
 
   @override
   Widget build(BuildContext context) {
-    final text = message.text ?? '';
+    final text = (message.text ?? '').replaceAll(_whitespace, ' ').trim();
 
-    return UnifiedSearchExcerpt(
-      text.replaceAll(_whitespace, ' ').trim(),
-      query: query,
-      matchedTerms: matchedTerms,
-      enabled: enabled,
-      matchStyle: const TextStyle(fontWeight: .w600),
+    return Semantics(
+      label: text,
+      excludeSemantics: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) => UnifiedSearchHighlightedText(
+          _excerptOf(context, text, constraints.maxWidth),
+          query: query,
+          matchedTerms: matchedTerms,
+          enabled: enabled,
+          matchStyle: _matchStyle,
+        ),
+      ),
     );
+  }
+
+  // [text] from at most two words before its first match, or all of it if that
+  // match fits in [maxWidth].
+  String _excerptOf(BuildContext context, String text, double maxWidth) {
+    final matches = searchMatchesIn(text, query: query, matchedTerms: matchedTerms);
+    final match = matches.firstOrNull;
+    if (match == null || match.start == 0) return text;
+
+    final before = text.substring(0, match.start);
+    final matched = text.substring(match.start, match.end);
+    final after = text.substring(match.end);
+
+    // The style a [Text] draws a match in, with the accessibility settings.
+    final style = DefaultTextStyle.of(context).style
+        .merge(_matchStyle)
+        .copyWith(
+          fontWeight: MediaQuery.boldTextOf(context) ? .bold : null,
+          letterSpacing: MediaQuery.maybeLetterSpacingOverrideOf(context),
+          wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(context),
+        );
+    final ellipsis = after.isEmpty ? '' : '…';
+
+    // Whether the match shows with [prefix] in front of it.
+    bool fitsAfter(String prefix) {
+      final width = TextPainter.computeMaxIntrinsicWidth(
+        text: TextSpan(text: '$prefix$matched$ellipsis', style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      );
+      return width <= maxWidth;
+    }
+
+    if (fitsAfter(before)) return text;
+
+    // The third part is the start of the matched word, such as the "@" of a
+    // mention.
+    final lastWords = before.split(' ').reversed.take(3).toList().reversed.join(' ');
+    if (fitsAfter('… $lastWords')) return '… $lastWords$matched$after';
+
+    return '… $matched$after';
   }
 }
 

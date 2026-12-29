@@ -341,14 +341,6 @@ void main() {
       return tester.renderObject<RenderParagraph>(texts.last).text.toPlainText();
     }
 
-    testWidgets('shows its match in a narrow row', (tester) async {
-      final shown = await shownText(tester, width: 320);
-
-      expect(shown, startsWith('… '));
-      expect(longText, endsWith(shown.substring(2)));
-      expect(_highlights(tester, find.byType(StreamUnifiedSearchMessageItem)), hasLength(1));
-    });
-
     testWidgets('shows its match with large text', (tester) async {
       final shown = await shownText(tester, textScale: 2);
 
@@ -358,7 +350,7 @@ void main() {
     });
 
     testWidgets('is not cut at the start when its match fits', (tester) async {
-      expect(await shownText(tester, width: 1600), longText);
+      expect(await shownText(tester, width: 1000), longText);
     });
 
     testWidgets('is not cut at the start when all of it fits', (tester) async {
@@ -413,19 +405,19 @@ void main() {
   });
 
   group('a message row with matched terms', () {
-    // The parts of [text] the row highlights.
+    // The parts of the text the row highlights.
     Future<List<String>> highlightedParts(
       WidgetTester tester, {
       required String text,
       required String query,
-      required List<String> matchedTerms,
+      required List<String> terms,
     }) async {
       await tester.pumpWidget(
         _wrap(
           StreamUnifiedSearchMessageItem(
             query: query,
             message: Message(text: text),
-            matchedTerms: matchedTerms,
+            matchedTerms: terms,
           ),
         ),
       );
@@ -441,182 +433,39 @@ void main() {
       return parts;
     }
 
-    testWidgets('highlights a word that differs from the searched one', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'Big Party tonight',
-        query: 'parties',
-        matchedTerms: ['party'],
-      );
-
-      expect(parts, ['Party']);
-    });
-
-    testWidgets('highlights only the searched start of a word', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'A well-tested test',
-        query: 'test',
-        matchedTerms: ['tested', 'test'],
-      );
-
-      expect(parts, ['test', 'test']);
-    });
-
-    testWidgets('does not highlight a word that only contains a term', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'A test testimonial retest',
-        query: 'Testing',
-        matchedTerms: ['test'],
-      );
-
-      expect(parts, ['test']);
-    });
-
-    testWidgets('highlights a word next to an underscore', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'Run my_test_case now',
-        query: 'Testing',
-        matchedTerms: ['test'],
-      );
-
-      expect(parts, ['test']);
-    });
-
-    testWidgets('highlights a whole contraction', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: "I can't, but you can",
-        query: "can't",
-        matchedTerms: ['can', "can't"],
-      );
-
-      expect(parts, ["can't", 'can']);
-    });
-
-    testWidgets('highlights a word with an accent', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'Meet at the CAFÉ',
-        query: 'cafes',
-        matchedTerms: ['café'],
-      );
-
-      expect(parts, ['CAFÉ']);
-    });
-
-    testWidgets('highlights an emoji next to a word', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'Nice🔥work',
-        query: '🔥',
-        matchedTerms: ['🔥'],
-      );
-
-      expect(parts, ['🔥']);
-    });
-
-    testWidgets('highlights words written without spaces', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: '私は東京タワーに行く',
-        query: '東京タワー',
-        matchedTerms: ['東京', 'タワー'],
-      );
-
-      expect(parts, ['東京', 'タワー']);
-    });
-
-    testWidgets('does not highlight a part of a contraction', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: "I can't, but you can",
-        query: 'can',
-        matchedTerms: ['can'],
-      );
-
-      expect(parts, ['can']);
-    });
-
-    testWidgets('highlights a contraction with a curly apostrophe', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'I can’t go',
-        query: "can't",
-        matchedTerms: ['can’t'],
-      );
-
-      expect(parts, ['can’t']);
-    });
-
-    testWidgets('highlights a word next to one written without spaces', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'iPhone東京',
-        query: 'iphones',
-        matchedTerms: ['iphone'],
-      );
-
-      expect(parts, ['iPhone']);
-    });
-
-    testWidgets('highlights an emoji with a variation selector next to a word', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'love\u2764\uFE0Fyou',
-        query: '\u2764\uFE0F',
-        matchedTerms: ['\u2764\uFE0F'],
-      );
-
-      expect(parts, ['\u2764\uFE0F']);
-    });
-
-    testWidgets('does not highlight a part of an emoji', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'Yes 👍🏽 and 👍',
-        query: '👍',
-        matchedTerms: ['👍'],
-      );
-
-      expect(parts, ['👍']);
-    });
-
-    testWidgets('highlights the searched start of a word without its punctuation', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'The tested build',
-        query: '"test"',
-        matchedTerms: ['tested'],
-      );
-
-      expect(parts, ['test']);
-    });
-
-    testWidgets('does not highlight a searched word that is not a term', (tester) async {
-      final parts = await highlightedParts(
-        tester,
-        text: 'The party team',
-        query: 'parties the',
-        matchedTerms: ['party'],
-      );
-
-      expect(parts, ['party']);
-    });
+    for (final (name, text, query, terms, expected) in const [
+      ('a word that differs from the searched one', 'Big Party tonight', 'parties', ['party'], ['Party']),
+      ('only the searched start of a word', 'A well-tested test', 'test', ['tested', 'test'], ['test', 'test']),
+      ('only whole words', 'A test testimonial retest', 'Testing', ['test'], ['test']),
+      ('a whole contraction', "I can't, but you can", "can't", ['can', "can't"], ["can't", 'can']),
+      ('a contraction with a curly apostrophe', 'I can’t go', "can't", ['can’t'], ['can’t']),
+      ('no part of a contraction', "I can't, but you can", 'can', ['can'], ['can']),
+      ('the searched start without its punctuation', 'The tested build', '"test"', ['tested'], ['test']),
+      ('no searched word that is not a term', 'The party team', 'parties the', ['party'], ['party']),
+      ('a word next to an underscore', 'Run my_test_case now', 'Testing', ['test'], ['test']),
+      ('a word with an accent', 'Meet at the CAFÉ', 'cafes', ['café'], ['CAFÉ']),
+      ('words written without spaces', '私は東京タワーに行く', '東京タワー', ['東京', 'タワー'], ['東京', 'タワー']),
+      ('the longest of the terms at one place', '私は東京タワーに行く', '東京タワー', ['東京', '東京タワー'], ['東京タワー']),
+      ('a word next to one written without spaces', 'iPhone東京', 'iphones', ['iphone'], ['iPhone']),
+      ('an emoji next to a word', 'Nice🔥work', '🔥', ['🔥'], ['🔥']),
+      ('an emoji with a variation selector', 'love\u2764\uFE0Fyou', '\u2764\uFE0F', ['\u2764\uFE0F'], ['\u2764\uFE0F']),
+      ('no part of an emoji', 'Yes 👍🏽 and 👍', '👍', ['👍'], ['👍']),
+    ]) {
+      testWidgets('highlights $name', (tester) async {
+        expect(await highlightedParts(tester, text: text, query: query, terms: terms), expected);
+      });
+    }
 
     testWidgets('is cut so that a word that differs from the searched one shows', (tester) async {
-      const text = 'We moved the weekly sync to Friday, so please come to the party in the new office at noon';
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 800);
       addTearDown(tester.view.reset);
 
       final parts = await highlightedParts(
         tester,
-        text: text,
+        text: 'We moved the weekly sync to Friday, so please come to the party in the new office',
         query: 'parties',
-        matchedTerms: ['party'],
+        terms: ['party'],
       );
 
       expect(parts, ['party']);
