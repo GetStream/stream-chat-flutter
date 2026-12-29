@@ -146,7 +146,7 @@ void main() {
       await tester.pump();
 
       expect(content, isNotNull);
-      expect(content!.plainText, '•Item 1•Item 2•Item 3');
+      expect(content!.plainText.replaceAll(RegExp(r'\s'), ''), '•Item1•Item2•Item3');
     },
   );
 

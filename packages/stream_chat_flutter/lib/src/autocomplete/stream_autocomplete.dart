@@ -685,6 +685,7 @@ class StreamAutocompleteOptions<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.streamColorScheme;
     final height = MediaQuery.sizeOf(context).height;
     final content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -708,7 +709,8 @@ class StreamAutocompleteOptions<T extends Object> extends StatelessWidget {
     return Card(
       margin: margin,
       elevation: elevation,
-      color: color ?? context.streamColorScheme.backgroundElevation1,
+      shadowColor: colorScheme.shadowColor,
+      color: color ?? colorScheme.backgroundElevation1,
       shape: shape,
       clipBehavior: clipBehavior,
       child: StreamSafeArea(top: false, bottom: false, child: content),
