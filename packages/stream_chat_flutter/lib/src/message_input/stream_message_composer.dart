@@ -301,14 +301,14 @@ class MessageComposerProps {
 
   /// Whether the user can pause a locked voice recording and resume it.
   ///
-  /// On Android and iOS, a pause button replaces the stop button, and an
-  /// interruption, such as a phone call, pauses the recording instead of
-  /// stopping it. While paused, the user can play, resume, delete or finish it.
+  /// A pause button replaces the stop button, and an interruption, such as a
+  /// phone call, pauses the recording instead of stopping it. While paused, the
+  /// user can play, resume, delete or finish it.
   ///
-  /// Recordings are `.aac` files (`audio/aac`) there instead of `.m4a`, so an
-  /// app that restricts upload file types needs to allow them.
+  /// Recordings are `.aac` files (`audio/aac`) instead of `.m4a`, so an app that
+  /// restricts upload file types needs to allow them.
   ///
-  /// Has no effect on other platforms, or if [enableVoiceRecording] is false.
+  /// Only has an effect on Android and iOS, when [enableVoiceRecording] is true.
   ///
   /// Defaults to false.
   final bool enableVoiceRecordingPause;

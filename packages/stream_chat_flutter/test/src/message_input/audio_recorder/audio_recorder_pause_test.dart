@@ -84,6 +84,13 @@ void main() {
     await pumpEventQueue();
   }
 
+  // Deleting is not awaited by the controller, so wait for it here.
+  Future<void> untilDeleted(String path) async {
+    while (File(path).existsSync()) {
+      await pumpEventQueue();
+    }
+  }
+
   test('pauseRecord makes what was recorded so far available', () async {
     await controller.startRecord();
     await record([1, 2]);
@@ -93,10 +100,18 @@ void main() {
 
     final state = controller.value as RecordStatePaused;
     expect(state.audioRecording.file?.bytes, [1, 2, 3]);
+  });
+
+  test('pauseRecord pauses the recorder without stopping it', () async {
+    await controller.startRecord();
+
+    await controller.pauseRecord();
+
+    verify(() => recorder.pause()).called(1);
     verifyNever(() => recorder.stop());
   });
 
-  test('pauseRecord works before any audio was recorded', () async {
+  test('pauseRecord pauses a recording that has no audio yet', () async {
     await controller.startRecord();
 
     await controller.pauseRecord();
@@ -124,6 +139,15 @@ void main() {
     await controller.pauseRecord();
 
     expect(amplitude.hasListener, isFalse);
+  });
+
+  test('turning off enablePause does not affect a recording in progress', () async {
+    await controller.startRecord();
+
+    controller.enablePause = false;
+    await controller.pauseRecord();
+
+    expect(controller.value, isA<RecordStatePaused>());
   });
 
   test('resumeRecord continues the same recording', () async {
@@ -205,6 +229,14 @@ void main() {
     final recording = await controller.finishRecord();
 
     expect(recording?.file?.bytes, [1, 2, 3]);
+  });
+
+  test('a recording that can be paused is an AAC file', () async {
+    await controller.startRecord();
+    await record([1]);
+
+    final recording = await controller.finishRecord();
+
     expect(recording?.mimeType, 'audio/aac');
   });
 
@@ -229,7 +261,7 @@ void main() {
     expect(recording?.extraData['duration'], 4);
   });
 
-  test('finishRecord reports audio that could not be saved', () async {
+  test('finishRecord throws when the audio could not be saved', () async {
     await controller.startRecord();
     tempDir.deleteSync(recursive: true);
     addTearDown(tempDir.createSync);
@@ -244,6 +276,7 @@ void main() {
     await record([1]);
 
     final finishing = controller.finishRecord();
+    // Long enough for the file to be read too early, if nothing waits for it.
     await pumpEventQueue(times: 500);
     await record([9]);
     await audio.close();
@@ -291,7 +324,21 @@ void main() {
     verifyNever(() => recorder.stop());
   });
 
-  test('cancelRecord stops the recorder when the recording is paused', () async {
+  test('an interruption cancels a recording that cannot be read', () async {
+    await controller.startRecord();
+    tempDir.deleteSync(recursive: true);
+    addTearDown(tempDir.createSync);
+
+    final canceled = Completer<void>();
+    controller.addListener(() {
+      if (controller.value is RecordStateIdle) canceled.complete();
+    });
+    recorderState.add(RecordState.pause);
+
+    await expectLater(canceled.future, completes);
+  });
+
+  test('cancelRecord cancels the recorder when the recording is paused', () async {
     await controller.startRecord();
     await controller.pauseRecord();
 
@@ -334,9 +381,7 @@ void main() {
     expect(File(path).existsSync(), isTrue);
 
     await controller.cancelRecord();
-    while (File(path).existsSync()) {
-      await pumpEventQueue();
-    }
+    await untilDeleted(path);
   });
 
   test('disposing the controller deletes an unfinished recording', () async {
@@ -350,9 +395,7 @@ void main() {
     final path = (controller.value as RecordStatePaused).audioRecording.file!.path!;
 
     controller.dispose();
-    while (File(path).existsSync()) {
-      await pumpEventQueue();
-    }
+    await untilDeleted(path);
   });
 
   test('a recording canceled while it pauses does not come back', () async {

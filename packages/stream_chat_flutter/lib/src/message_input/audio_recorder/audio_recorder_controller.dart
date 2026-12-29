@@ -15,8 +15,6 @@ import 'audio_recorder_state.dart';
 /// {@template streamAudioRecorderController}
 /// A controller for recording audio tracks.
 ///
-/// Starts, pauses, resumes, stops, cancels and finishes a recording session.
-///
 /// See also:
 ///
 ///  * [AudioRecorderState], which describes the current recording.
@@ -56,11 +54,17 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   /// The configuration for the recording session.
   final RecordConfig config;
 
+  final Duration _amplitudeInterval;
+
+  final AudioRecorder _recorder;
+
   /// Whether new recordings can be paused and resumed.
   ///
-  /// When true, recordings are `.aac` files instead of `.m4a`. An interruption
-  /// that would end the recording, such as a phone call, pauses it instead. A
-  /// recording that has already started is not affected by a change.
+  /// If true, recordings are `.aac` files instead of `.m4a`, and an
+  /// interruption that would end the recording, such as a phone call, pauses it
+  /// instead.
+  ///
+  /// Changing this does not affect a recording that has already started.
   ///
   /// Has no effect on platforms other than Android and iOS, with an encoder
   /// other than [AudioEncoder.aacLc], or when [config] uses
@@ -84,10 +88,6 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   /// Always false when there is no recording in progress.
   bool get canPause => _track != null;
   _StreamedTrack? _track;
-
-  final Duration _amplitudeInterval;
-
-  final AudioRecorder _recorder;
 
   /// Starts a new recording session.
   Future<void> startRecord() async {
@@ -128,7 +128,8 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   /// Pauses the current recording session, keeping what was recorded so far.
   ///
   /// The recording can be reviewed while the value is [RecordStatePaused], and
-  /// continued with [resumeRecord]. Does nothing unless [canPause] is true.
+  /// continued with [resumeRecord]. Does nothing if [canPause] is false or the
+  /// recording is already paused.
   Future<void> pauseRecord() async {
     if (!canPause || value is! RecordStateRecording) return;
 
@@ -165,11 +166,10 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     );
   }
 
-  /// Continues a paused recording in the locked state.
+  /// Continues a paused recording as [RecordStateRecordingLocked].
   ///
-  /// The recording may have been paused by [pauseRecord] or by an interruption,
-  /// such as a phone call. The value becomes [RecordStateRecordingLocked]. Does
-  /// nothing unless the recording is paused.
+  /// Works whether [pauseRecord] or an interruption, such as a phone call,
+  /// paused it. Does nothing unless the value is [RecordStatePaused].
   Future<void> resumeRecord() async {
     final state = value;
     if (!canPause || state is! RecordStatePaused) return;
@@ -232,13 +232,11 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   /// Note: [name] only works on web platform.
   Future<Attachment?> finishRecord({String? name}) async {
     switch (value) {
-      // Finish the recorder if it is currently recording or paused.
       case RecordStateRecording(:final duration, :final waveform) ||
           RecordStatePaused(:final duration, :final waveform):
         final stopping = _stopping ??= _stopRecorder(duration, waveform, name: name);
         return stopping.whenComplete(() => _stopping = null);
 
-      // Return the audio recording directly if it is already stopped.
       case RecordStateStopped(:final audioRecording):
         return audioRecording;
 
@@ -492,14 +490,17 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
 // A recording written to a file while it is being recorded, so the part
 // recorded so far can be played before the recording ends.
 class _StreamedTrack {
-  _StreamedTrack(this.file, Stream<Uint8List> audio) {
-    written = audio.forEach((bytes) => file.writeAsBytesSync(bytes, mode: .append))..ignore();
+  _StreamedTrack(this.file, Stream<Uint8List> audio)
+    : written = audio.forEach((bytes) {
+        file.writeAsBytesSync(bytes, mode: .append);
+      }) {
+    written.ignore();
   }
 
   final File file;
 
   // Completes when the recorder has ended and all its audio is in the file.
-  late final Future<void> written;
+  final Future<void> written;
 
   Future<void> discard() => written.whenComplete(file.delete);
 }

@@ -12,13 +12,14 @@ void main() {
     WidgetTester tester, {
     required AudioRecorderState from,
     required AudioRecorderState to,
+    bool wasLastCancelled = false,
   }) async {
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     return audioRecorderAnnouncement(
       tester.element(find.byType(SizedBox)),
       previous: from,
       current: to,
-      wasLastCancelled: false,
+      wasLastCancelled: wasLastCancelled,
     );
   }
 
@@ -41,5 +42,15 @@ void main() {
   testWidgets('announces that a paused recording was completed', (tester) async {
     final message = await announcement(tester, from: paused, to: const RecordStateIdle());
     expect(message, 'Recording complete');
+  });
+
+  testWidgets('announces that a paused recording was canceled', (tester) async {
+    final message = await announcement(
+      tester,
+      from: paused,
+      to: const RecordStateIdle(),
+      wasLastCancelled: true,
+    );
+    expect(message, 'Recording cancelled');
   });
 }

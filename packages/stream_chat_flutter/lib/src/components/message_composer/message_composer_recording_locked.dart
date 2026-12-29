@@ -103,9 +103,9 @@ class MessageComposerRecordingLocked extends StatelessWidget {
             if (audioRecorderController.canPause)
               StreamButton.icon(
                 key: const ValueKey('pause-record-button'),
-                style: StreamButtonStyle.destructive,
-                type: StreamButtonType.outline,
-                size: StreamButtonSize.small,
+                style: .destructive,
+                type: .outline,
+                size: .small,
                 icon: Icon(icons.pauseFill),
                 tooltip: a11y.pauseRecordingTooltip,
                 onPressed: () async {

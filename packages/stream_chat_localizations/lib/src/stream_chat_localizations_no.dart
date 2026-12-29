@@ -1130,7 +1130,7 @@ class _AccessibilityTranslationsNo extends AccessibilityTranslations {
   String get pauseRecordingTooltip => 'Sett opptak på pause';
 
   @override
-  String get resumeRecordingTooltip => 'Fortsett opptak';
+  String get resumeRecordingTooltip => 'Gjenoppta opptak';
 
   @override
   String get sendRecordingTooltip => 'Send opptak';

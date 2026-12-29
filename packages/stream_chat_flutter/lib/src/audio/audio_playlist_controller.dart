@@ -198,9 +198,8 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
     return play();
   }
 
-  // iOS only estimates how long an `.aac` file is unless asked to be precise,
-  // and can be off by several seconds. Being precise reads the whole file
-  // first.
+  // iOS only estimates the length of an `.aac` file, which can be seconds off,
+  // unless told to read the whole file first.
   AudioSource _audioSource(Uri uri) {
     final isAac = uri.path.toLowerCase().endsWith('.aac');
     if (!isAac) return AudioSource.uri(uri);

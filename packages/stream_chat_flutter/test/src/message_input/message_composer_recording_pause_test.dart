@@ -185,7 +185,16 @@ void main() {
     expect(find.byKey(resumeButton), findsNothing);
   });
 
-  testWidgets('enableVoiceRecordingPause lets new recordings be paused', (tester) async {
+  testWidgets('recordings cannot be paused by default', (tester) async {
+    useFakeRecordPlatform();
+
+    await pumpComposer(tester, composer: StreamMessageComposer());
+
+    final input = tester.widget<StreamChatMessageInput>(find.byType(StreamChatMessageInput));
+    expect(input.audioRecorderController?.enablePause, isFalse);
+  });
+
+  testWidgets('enableVoiceRecordingPause turns on pausing for the recorder', (tester) async {
     useFakeRecordPlatform();
 
     await pumpComposer(tester, composer: StreamMessageComposer(enableVoiceRecordingPause: true));
