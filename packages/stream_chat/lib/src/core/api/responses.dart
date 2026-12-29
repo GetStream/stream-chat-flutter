@@ -22,6 +22,8 @@ import '../models/reaction.dart';
 import '../models/read.dart';
 import '../models/role.dart';
 import '../models/scheduled_message.dart';
+import '../models/search_all.dart';
+import '../models/search_message_result.dart';
 import '../models/thread.dart';
 import '../models/unread_counts.dart';
 import '../models/user.dart';
@@ -347,6 +349,27 @@ class SearchMessagesResponse extends _BaseResponse {
 
   /// Create a new instance from a json
   static SearchMessagesResponse fromJson(Map<String, dynamic> json) => _$SearchMessagesResponseFromJson(json);
+}
+
+/// Model response for the [StreamChatClient.searchAll] API call.
+///
+/// Holds one section for each [SearchAllEntity] that was searched, and null
+/// for each one that was not.
+@JsonSerializable(createToJson: false)
+final class SearchAllResponse extends _BaseResponse {
+  /// Users matching the search.
+  SearchAllSection<User>? users;
+
+  /// Channels matching the search.
+  ///
+  /// Each comes without its messages and with at most four of its members.
+  SearchAllSection<ChannelState>? channels;
+
+  /// Messages matching the search, each with the channel it was sent in.
+  SearchAllSection<SearchMessageResult>? messages;
+
+  /// Creates a new instance from [json].
+  static SearchAllResponse fromJson(Map<String, dynamic> json) => _$SearchAllResponseFromJson(json);
 }
 
 /// Model response for [Channel.getMessagesById] api call

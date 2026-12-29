@@ -1864,6 +1864,41 @@ void main() {
       verifyNoMoreInteractions(api.general);
     });
 
+    test('searchAll forwards the query to the API', () async {
+      final cancelToken = CancelToken();
+      const query = SearchAllQuery(text: 'mateo', limit: 30);
+      final users = SearchAllSection(items: [User(id: 'mateo')]);
+
+      when(
+        () => api.general.searchAll(query, cancelToken: cancelToken),
+      ).thenAnswer((_) async => SearchAllResponse()..users = users);
+
+      final res = await client.searchAll(query, cancelToken: cancelToken);
+
+      expect(res.users, users);
+      verify(
+        () => api.general.searchAll(query, cancelToken: cancelToken),
+      ).called(1);
+    });
+
+    test('searchAll asserts when entities is empty', () {
+      const query = SearchAllQuery(text: 'mateo', entities: {});
+
+      expect(() => client.searchAll(query), throwsA(isA<AssertionError>()));
+    });
+
+    test('searchAll asserts when limit is above 30', () {
+      const query = SearchAllQuery(text: 'mateo', limit: 31);
+
+      expect(() => client.searchAll(query), throwsA(isA<AssertionError>()));
+    });
+
+    test('searchAll asserts when limit is below 1', () {
+      const query = SearchAllQuery(text: 'mateo', limit: 0);
+
+      expect(() => client.searchAll(query), throwsA(isA<AssertionError>()));
+    });
+
     test('`.sendFile`', () async {
       const channelId = 'test-channel-id';
       const channelType = 'test-channel-type';
