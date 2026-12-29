@@ -28,7 +28,7 @@ jobs:
   # gate run everything; drafts run nothing.
   gate:
     name: Check Changes
-    uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
+    uses: GetStream/stream-actions-flutter/.github/workflows/detect_changes.yml@2b4719d98cd358edb8832df0c03420dc4a038a1e # main
     with:
       paths: |
         docs/**
