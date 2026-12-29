@@ -305,11 +305,11 @@ class MessageComposerProps {
   /// phone call, pauses the recording instead of stopping it. While paused, the
   /// user can play, resume, delete or finish it.
   ///
-  /// Recordings are `.aac` files (`audio/aac`) instead of `.m4a`, so an app that
-  /// restricts upload file types needs to allow them.
+  /// Recordings are `.aac` files (`audio/aac`) instead of `.m4a`, so an app
+  /// that restricts upload file types needs to allow them.
   ///
-  /// Only has an effect on Android, iOS and macOS, when [enableVoiceRecording] is
-  /// true.
+  /// Only has an effect on Android, iOS and macOS, when
+  /// [enableVoiceRecording] is true.
   ///
   /// Defaults to false.
   final bool enableVoiceRecordingPause;

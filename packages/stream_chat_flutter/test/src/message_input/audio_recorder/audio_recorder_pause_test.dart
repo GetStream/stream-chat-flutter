@@ -56,6 +56,7 @@ void main() {
     when(() => recorder.onStateChanged()).thenAnswer((_) => recorderState.stream);
     when(() => recorder.pause()).thenAnswer((_) async {});
     when(() => recorder.resume()).thenAnswer((_) async {});
+    when(() => recorder.isRecording()).thenAnswer((_) async => true);
     when(() => recorder.dispose()).thenAnswer((_) async => audio.close().ignore());
     when(() => recorder.cancel()).thenAnswer((_) async => audio.close().ignore());
     when(() => recorder.stop()).thenAnswer((_) async {
@@ -433,6 +434,30 @@ void main() {
     expect(controller.value, isNot(isA<RecordStateRecording>()));
   });
 
+  test('resuming keeps the recording when the recorder has already ended', () async {
+    await controller.startRecord();
+    await record([1, 2]);
+    await controller.pauseRecord();
+    when(() => recorder.isRecording()).thenAnswer((_) async => false);
+
+    await controller.resumeRecord();
+
+    expect(controller.value, isNot(isA<RecordStatePaused>()));
+    final state = controller.value as RecordStateStopped;
+    expect(state.audioRecording.file?.bytes, [1, 2]);
+  });
+
+  test('the duration includes time during which the app was busy', () async {
+    await controller.startRecord();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+
+    sleep(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+
+    final state = controller.value as RecordStateRecording;
+    expect(state.duration, greaterThanOrEqualTo(const Duration(milliseconds: 700)));
+  });
+
   test('the duration includes time between whole seconds', () {
     fakeAsync((async) {
       controller.startRecord();
@@ -473,28 +498,38 @@ void main() {
   }
 
   for (final platform in [PlatformType.android, PlatformType.ios, PlatformType.macOS]) {
-    test('records at a bit rate for voice on ${platform.name}', () {
+    test('records at 32 kbps by default on ${platform.name}', () {
       expect(defaultConfig(platform).bitRate, 32000);
+    });
+
+    test('records in mono by default on ${platform.name}', () {
+      expect(defaultConfig(platform).numChannels, 1);
+    });
+  }
+
+  for (final platform in [PlatformType.android, PlatformType.macOS]) {
+    test('records at 16 kHz by default on ${platform.name}', () {
+      expect(defaultConfig(platform).sampleRate, 16000);
     });
   }
 
   for (final platform in [PlatformType.windows, PlatformType.linux]) {
-    test('records at the default rates of the recorder on ${platform.name}', () {
+    test("records at the recorder's default rates on ${platform.name}", () {
       final config = defaultConfig(platform);
       expect(config.bitRate, const RecordConfig().bitRate);
       expect(config.sampleRate, const RecordConfig().sampleRate);
     });
   }
 
-  test('keeps the sample rate of the iOS audio session', () {
+  test("records at the recorder's default sample rate on iOS", () {
     expect(defaultConfig(PlatformType.ios).sampleRate, const RecordConfig().sampleRate);
   });
 
-  test('records uncompressed audio on web', () {
+  test('records uncompressed audio by default on web', () {
     expect(defaultConfig(PlatformType.web).encoder, AudioEncoder.wav);
   });
 
-  for (final platform in [PlatformType.android, PlatformType.ios, PlatformType.macOS]) {
+  for (final platform in [PlatformType.ios, PlatformType.macOS]) {
     test('a recording can be paused on ${platform.name}', () async {
       CurrentPlatform.debugCurrentPlatformOverride = platform;
       await controller.startRecord();
@@ -537,6 +572,12 @@ void main() {
 
     test('when the encoder is not AAC-LC', () {
       return expectCannotPause(config: const RecordConfig(encoder: .wav));
+    });
+
+    test('when Android uses the legacy recorder', () {
+      return expectCannotPause(
+        config: const RecordConfig(androidConfig: AndroidRecordConfig(useLegacy: true)),
+      );
     });
 
     test('when the recorder resumes by itself after an interruption', () {

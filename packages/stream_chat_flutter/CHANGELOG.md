@@ -13,7 +13,7 @@
 
 🔄 Changed
 
-- Voice recordings on Android, iOS and macOS are now recorded at 32 kbps instead of 128 kbps, for smaller files. A `config` passed to `StreamAudioRecorderController` still applies as is.
+- Voice recordings on Android, iOS and macOS are now recorded at 32 kbps instead of 128 kbps, and at 16 kHz instead of 44.1 kHz on Android and macOS, for smaller files. A `config` passed to `StreamAudioRecorderController` still applies as is.
 - A class that implements or directly extends `AccessibilityTranslations` must add the voice recording pause and resume strings; extending `DefaultAccessibilityTranslations` provides them.
 - Shadows now use `StreamColorScheme.shadowColor`, black at 45% in light mode, instead of the app's Material shadow color. Set it to keep a custom color.
 

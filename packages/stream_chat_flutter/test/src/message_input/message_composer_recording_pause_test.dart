@@ -53,6 +53,7 @@ void main() {
     when(() => recorder.onStateChanged()).thenAnswer((_) => const Stream.empty());
     when(() => recorder.pause()).thenAnswer((_) async {});
     when(() => recorder.resume()).thenAnswer((_) async {});
+    when(() => recorder.isRecording()).thenAnswer((_) async => true);
     when(() => recorder.dispose()).thenAnswer((_) async {});
   });
 
