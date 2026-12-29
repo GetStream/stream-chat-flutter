@@ -863,6 +863,54 @@ Limite de pièces jointes dépassée : il n'est pas possible d'ajouter plus de $
   String get transcribeVoiceMessageError => 'Impossible de transcrire le message vocal';
 
   @override
+  String get unifiedSearchPeopleLabel => 'Personnes';
+
+  @override
+  String get unifiedSearchChannelsLabel => 'Canaux';
+
+  @override
+  String get unifiedSearchMessagesLabel => 'Messages';
+
+  @override
+  String get unifiedSearchSeeAllLabel => 'Voir tout';
+
+  @override
+  String get unifiedSearchEmptyQueryText => 'Commencez à taper pour rechercher';
+
+  @override
+  String unifiedSearchNoResultsTitle(String query) => 'Aucun résultat pour «\u00A0$query\u00A0»';
+
+  @override
+  String get unifiedSearchNoResultsDescription => "Vérifiez l'orthographe ou essayez un autre nom.";
+
+  @override
+  String get unifiedSearchFailedTitle => 'Impossible de charger les résultats';
+
+  @override
+  String get unifiedSearchFailedDescription => 'Une erreur est survenue. Veuillez réessayer.';
+
+  @override
+  String get unifiedSearchPeopleFailedTitle => 'Impossible de charger les personnes';
+
+  @override
+  String get unifiedSearchChannelsFailedTitle => 'Impossible de charger les canaux';
+
+  @override
+  String get unifiedSearchMessagesFailedTitle => 'Impossible de charger les messages';
+
+  @override
+  String get unifiedSearchSectionFailedDescription => 'Vos autres résultats sont toujours disponibles.';
+
+  @override
+  String get directMessageLabel => 'Message direct';
+
+  @override
+  String unifiedSearchQueryLimitText(int maxLength) => "Les recherches peuvent contenir jusqu'à $maxLength caractères";
+
+  @override
+  String unifiedSearchResultsForText(String query) => 'Résultats pour «\u00A0$query\u00A0»';
+
+  @override
   String get createPollPromptLabel => 'Créez un sondage et laissez tout le monde voter !';
 
   @override
@@ -1321,6 +1369,9 @@ class _AccessibilityTranslationsFr extends AccessibilityTranslations {
 
   @override
   String get channelGroupLabel => 'Groupe';
+
+  @override
+  String unifiedSearchSeeAllLabel({required String section}) => 'Voir tout : $section';
 
   @override
   String get systemMessagePreviewLabel => 'Système';

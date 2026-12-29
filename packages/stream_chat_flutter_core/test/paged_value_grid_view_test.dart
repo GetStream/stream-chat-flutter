@@ -5,11 +5,13 @@ import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 class _TestController extends PagedValueNotifier<int, String> {
   _TestController(List<String> items, {int? nextPageKey}) : super(PagedValue(items: items, nextPageKey: nextPageKey));
 
+  final requestedPages = <int>[];
+
   @override
   Future<void> doInitialLoad() async {}
 
   @override
-  Future<void> loadMore(int nextPageKey) async {}
+  Future<void> loadMore(int nextPageKey) async => requestedPages.add(nextPageKey);
 }
 
 Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
@@ -59,6 +61,15 @@ void main() {
 
       expect(find.text('leading'), findsNothing);
       expect(builtIndices, [0]);
+    });
+
+    testWidgets('loads the next page when only one item is loaded', (tester) async {
+      final controller = _TestController(['a'], nextPageKey: 1);
+
+      await tester.pumpWidget(_wrap(_buildGrid(controller, builtIndices: [])));
+      await tester.pump();
+
+      expect(controller.requestedPages, [1]);
     });
   });
 

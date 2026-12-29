@@ -965,6 +965,53 @@ void main() {
     expect(_previewIcon(tester).color, Colors.green);
     expect(_deletedMessageColor(tester), colorScheme.textTertiary);
   });
+
+  testWidgets('StreamChannelListTile ignores taps and long presses when disabled', (tester) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StreamChannelListTile(
+            avatar: const _SilentAvatar(),
+            title: const Text('General'),
+            onTap: () => calls += 1,
+            onLongPress: () => calls += 1,
+            enabled: false,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('General'));
+    await tester.longPress(find.text('General'));
+
+    expect(calls, 0);
+  });
+
+  testWidgets('StreamChannelListTile shows a deleted message in the disabled color when disabled', (tester) async {
+    await _pumpTile(tester, message: _deletedMessage(), enabled: false);
+
+    final colorScheme = tester.element(find.byType(StreamChannelListTile)).streamColorScheme;
+    expect(_deletedMessageColor(tester), colorScheme.textDisabled);
+  });
+
+  testWidgets('StreamChannelListTile shows the mute icon in the disabled color when disabled', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: StreamChannelListTile(
+            avatar: _SilentAvatar(),
+            title: Text('General'),
+            isMuted: true,
+            enabled: false,
+          ),
+        ),
+      ),
+    );
+
+    final icon = tester.element(find.byType(Icon));
+    expect(IconTheme.of(icon).color, icon.streamColorScheme.textDisabled);
+  });
 }
 
 // Pumps a list item for a read channel with no messages, whose soft unread
@@ -1025,6 +1072,7 @@ Future<void> _pumpTile(
   StreamMessagePreviewTextThemeData? previewTextTheme,
   StreamChatThemeData? chatTheme,
   ChannelModel? channel,
+  bool enabled = true,
 }) {
   final client = MockClient();
   final clientState = MockClientState();
@@ -1047,6 +1095,7 @@ Future<void> _pumpTile(
               data: theme ?? const StreamChannelListItemThemeData(),
               child: StreamChannelListTile(
                 avatar: const _SilentAvatar(),
+                enabled: enabled,
                 title: const Text('General'),
                 subtitle: StreamMessagePreviewText(message: message, channel: channel),
               ),

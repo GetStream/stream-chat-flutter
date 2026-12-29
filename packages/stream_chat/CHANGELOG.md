@@ -4,6 +4,7 @@
 
 - Added `ChannelConfig.messageEditWindow` and `messageDeleteWindow`, and `Channel.isMessageEditWindowExpired` and `isMessageDeleteWindowExpired` to check them.
 - Added `StreamChatClient.searchAll`, which takes a `SearchAllQuery` and searches messages, users and channels together, with per-section paging and errors.
+- Added `image`, `isDistinct`, `isGroup` and `isOneToOne` to `ChannelModel`.
 - Added `ChannelCapability.markDelivered` and `Channel.canMarkDelivered`, which say whether the current user has the capability to mark messages in the channel delivered.
 
 🐞 Fixed
