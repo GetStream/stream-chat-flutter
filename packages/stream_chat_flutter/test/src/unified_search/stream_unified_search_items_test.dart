@@ -304,6 +304,329 @@ void main() {
     expect(find.text('Hi all The deck is ready', findRichText: true), findsOneWidget);
   });
 
+  group('a message row with a long text', () {
+    const longText = 'We moved the weekly sync to Friday, so please ask Mateo for the new link to the notes';
+
+    // The text the row shows for a search of [query].
+    Future<String> shownText(
+      WidgetTester tester, {
+      String text = longText,
+      String query = 'mateo',
+      double width = 390,
+      double textScale = 1,
+      double? letterSpacing,
+    }) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 800);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _wrap(
+          MediaQuery(
+            data: MediaQueryData(
+              size: tester.view.physicalSize,
+              textScaler: .linear(textScale),
+              letterSpacingOverride: letterSpacing,
+            ),
+            child: StreamUnifiedSearchMessageItem(
+              query: query,
+              message: Message(text: text),
+            ),
+          ),
+        ),
+      );
+
+      final row = find.byType(StreamUnifiedSearchMessageItem);
+      final texts = find.descendant(of: row, matching: find.byType(RichText));
+      return tester.renderObject<RenderParagraph>(texts.last).text.toPlainText();
+    }
+
+    testWidgets('shows its match in a narrow row', (tester) async {
+      final shown = await shownText(tester, width: 320);
+
+      expect(shown, startsWith('… '));
+      expect(longText, endsWith(shown.substring(2)));
+      expect(_highlights(tester, find.byType(StreamUnifiedSearchMessageItem)), hasLength(1));
+    });
+
+    testWidgets('shows its match with large text', (tester) async {
+      final shown = await shownText(tester, textScale: 2);
+
+      expect(shown, startsWith('… '));
+      expect(longText, endsWith(shown.substring(2)));
+      expect(_highlights(tester, find.byType(StreamUnifiedSearchMessageItem)), hasLength(1));
+    });
+
+    testWidgets('is not cut at the start when its match fits', (tester) async {
+      expect(await shownText(tester, width: 1600), longText);
+    });
+
+    testWidgets('is not cut at the start when all of it fits', (tester) async {
+      const short = 'Please ask the team lead Mateo';
+
+      expect(await shownText(tester, text: short, width: 530), short);
+    });
+
+    testWidgets('is not cut at the start when it begins with its match', (tester) async {
+      const first = 'Accessibility report';
+
+      expect(await shownText(tester, text: first, query: 'accessibility', textScale: 2), first);
+    });
+
+    testWidgets('is not cut inside a word', (tester) async {
+      const contraction = "We were told I really don't want to ask Mateo about the new link";
+
+      expect(await shownText(tester, text: contraction, width: 600), startsWith('… want'));
+    });
+
+    testWidgets('is not cut at the start without a match', (tester) async {
+      expect(await shownText(tester, query: 'elena'), longText);
+    });
+
+    testWidgets('is cut at the start when letter spacing makes its match too wide', (tester) async {
+      const short = 'Please ask the team lead Mateo';
+
+      expect(await shownText(tester, text: short, width: 540), short);
+      expect(await shownText(tester, text: short, width: 540, letterSpacing: 4), startsWith('… '));
+    });
+
+    testWidgets('leaves out the words before a long match that would cut it off', (tester) async {
+      const long = 'Please send the whole accessibility report';
+
+      expect(await shownText(tester, text: long, query: 'accessibility'), '… accessibility report');
+    });
+
+    testWidgets('is read in full by screen readers', (tester) async {
+      expect(await shownText(tester), startsWith('… '));
+      expect(find.bySemanticsLabel(RegExp(RegExp.escape(longText))), findsOneWidget);
+    });
+
+    testWidgets('keeps more words before a match at its end', (tester) async {
+      const end = 'We moved the weekly sync to Friday, so ask Mateo';
+
+      final beforeEnd = (await shownText(tester, text: end, width: 480)).split('Mateo').first;
+      final beforeRest = (await shownText(
+        tester,
+        text: '$end for the new link to the notes',
+        width: 480,
+      )).split('Mateo').first;
+
+      expect(beforeEnd.length, greaterThan(beforeRest.length));
+    });
+  });
+
+  group('a message row with matched terms', () {
+    // The parts of [text] the row highlights.
+    Future<List<String>> highlightedParts(
+      WidgetTester tester, {
+      required String text,
+      required String query,
+      required List<String> matchedTerms,
+    }) async {
+      await tester.pumpWidget(
+        _wrap(
+          StreamUnifiedSearchMessageItem(
+            query: query,
+            message: Message(text: text),
+            matchedTerms: matchedTerms,
+          ),
+        ),
+      );
+
+      final row = find.byType(StreamUnifiedSearchMessageItem);
+      final texts = find.descendant(of: row, matching: find.byType(RichText));
+
+      final parts = <String>[];
+      tester.widget<RichText>(texts.last).text.visitChildren((span) {
+        if (span case TextSpan(:final text?, :final style?) when style.fontWeight == .w600) parts.add(text);
+        return true;
+      });
+      return parts;
+    }
+
+    testWidgets('highlights a word that differs from the searched one', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'Big Party tonight',
+        query: 'parties',
+        matchedTerms: ['party'],
+      );
+
+      expect(parts, ['Party']);
+    });
+
+    testWidgets('highlights only the searched start of a word', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'A well-tested test',
+        query: 'test',
+        matchedTerms: ['tested', 'test'],
+      );
+
+      expect(parts, ['test', 'test']);
+    });
+
+    testWidgets('does not highlight a word that only contains a term', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'A test testimonial retest',
+        query: 'Testing',
+        matchedTerms: ['test'],
+      );
+
+      expect(parts, ['test']);
+    });
+
+    testWidgets('highlights a word next to an underscore', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'Run my_test_case now',
+        query: 'Testing',
+        matchedTerms: ['test'],
+      );
+
+      expect(parts, ['test']);
+    });
+
+    testWidgets('highlights a whole contraction', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: "I can't, but you can",
+        query: "can't",
+        matchedTerms: ['can', "can't"],
+      );
+
+      expect(parts, ["can't", 'can']);
+    });
+
+    testWidgets('highlights a word with an accent', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'Meet at the CAFÉ',
+        query: 'cafes',
+        matchedTerms: ['café'],
+      );
+
+      expect(parts, ['CAFÉ']);
+    });
+
+    testWidgets('highlights an emoji next to a word', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'Nice🔥work',
+        query: '🔥',
+        matchedTerms: ['🔥'],
+      );
+
+      expect(parts, ['🔥']);
+    });
+
+    testWidgets('highlights words written without spaces', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: '私は東京タワーに行く',
+        query: '東京タワー',
+        matchedTerms: ['東京', 'タワー'],
+      );
+
+      expect(parts, ['東京', 'タワー']);
+    });
+
+    testWidgets('does not highlight a part of a contraction', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: "I can't, but you can",
+        query: 'can',
+        matchedTerms: ['can'],
+      );
+
+      expect(parts, ['can']);
+    });
+
+    testWidgets('highlights a contraction with a curly apostrophe', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'I can’t go',
+        query: "can't",
+        matchedTerms: ["can't"],
+      );
+
+      expect(parts, ['can’t']);
+    });
+
+    testWidgets('highlights a word next to one written without spaces', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'iPhone東京',
+        query: 'iphones',
+        matchedTerms: ['iphone'],
+      );
+
+      expect(parts, ['iPhone']);
+    });
+
+    testWidgets('highlights an emoji with a variation selector next to a word', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'love\u2764\uFE0Fyou',
+        query: '\u2764\uFE0F',
+        matchedTerms: ['\u2764\uFE0F'],
+      );
+
+      expect(parts, ['\u2764\uFE0F']);
+    });
+
+    testWidgets('does not highlight a part of an emoji', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'Yes 👍🏽 and 👍',
+        query: '👍',
+        matchedTerms: ['👍'],
+      );
+
+      expect(parts, ['👍']);
+    });
+
+    testWidgets('highlights the searched start of a word without its punctuation', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'The tested build',
+        query: '"test"',
+        matchedTerms: ['tested'],
+      );
+
+      expect(parts, ['test']);
+    });
+
+    testWidgets('does not highlight a searched word that is not a term', (tester) async {
+      final parts = await highlightedParts(
+        tester,
+        text: 'The party team',
+        query: 'parties the',
+        matchedTerms: ['party'],
+      );
+
+      expect(parts, ['party']);
+    });
+
+    testWidgets('is cut so that a word that differs from the searched one shows', (tester) async {
+      const text = 'We moved the weekly sync to Friday, so please come to the party in the new office at noon';
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 800);
+      addTearDown(tester.view.reset);
+
+      final parts = await highlightedParts(
+        tester,
+        text: text,
+        query: 'parties',
+        matchedTerms: ['party'],
+      );
+
+      expect(parts, ['party']);
+      expect(find.textContaining(RegExp('^… .*party'), findRichText: true), findsOneWidget);
+    });
+  });
+
   testWidgets('a user row highlights a match in the name and the ID', (tester) async {
     final user = User(id: 'mateo-ruiz', name: 'Mateo Ruiz');
 
@@ -348,6 +671,32 @@ void main() {
     );
 
     expect(_highlights(tester, find.byType(StreamUnifiedSearchMessageItem)), hasLength(2));
+  });
+
+  testWidgets('a message row highlights a match of the query in the names when it has matched terms', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        StreamUnifiedSearchMessageItem(
+          query: 'general',
+          message: Message(
+            text: 'The deck',
+            user: User(id: 'mateo', name: 'Mateo'),
+          ),
+          channel: _generalChannel(),
+          matchedTerms: const ['generals'],
+        ),
+      ),
+    );
+
+    expect(_highlights(tester, find.byType(StreamUnifiedSearchMessageItem)), hasLength(1));
+  });
+
+  testWidgets('a highlight covers a word right after an emoji', (tester) async {
+    final user = User(id: '1', name: '\u2764\uFE0FMateo');
+
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchUserItem(query: 'mateo', user: user)));
+
+    expect(_highlights(tester, find.byType(StreamUnifiedSearchUserItem)), hasLength(1));
   });
 
   testWidgets('a highlight sits behind the matched word', (tester) async {

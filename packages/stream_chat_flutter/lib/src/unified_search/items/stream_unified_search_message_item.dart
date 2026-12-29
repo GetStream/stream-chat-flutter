@@ -30,8 +30,15 @@ class StreamUnifiedSearchMessageItem extends StatelessWidget {
     required String query,
     required Message message,
     ChannelModel? channel,
+    List<String> matchedTerms = const [],
     VoidCallback? onTap,
-  }) : props = .new(query: query, message: message, channel: channel, onTap: onTap);
+  }) : props = .new(
+         query: query,
+         message: message,
+         channel: channel,
+         matchedTerms: matchedTerms,
+         onTap: onTap,
+       );
 
   /// Creates a row from pre-built [props].
   const StreamUnifiedSearchMessageItem.fromProps({
@@ -58,10 +65,11 @@ final class StreamUnifiedSearchMessageItemProps {
     required this.query,
     required this.message,
     this.channel,
+    this.matchedTerms = const [],
     this.onTap,
   });
 
-  /// The searched text, whose words the default row highlights.
+  /// The searched text.
   final String query;
 
   /// The message that matched.
@@ -73,6 +81,12 @@ final class StreamUnifiedSearchMessageItemProps {
   /// [StreamUnifiedSearchOptions.messagesIncludeMembers] is true.
   final ChannelModel? channel;
 
+  /// The words of the message text that matched, in lowercase.
+  ///
+  /// The default row highlights these in the text. If empty, it highlights the
+  /// words of [query] instead.
+  final List<String> matchedTerms;
+
   /// Called when the row is tapped.
   ///
   /// If null, the row is disabled.
@@ -83,12 +97,14 @@ final class StreamUnifiedSearchMessageItemProps {
     String? query,
     Message? message,
     ChannelModel? channel,
+    List<String>? matchedTerms,
     VoidCallback? onTap,
   }) {
     return StreamUnifiedSearchMessageItemProps(
       query: query ?? this.query,
       message: message ?? this.message,
       channel: channel ?? this.channel,
+      matchedTerms: matchedTerms ?? this.matchedTerms,
       onTap: onTap ?? this.onTap,
     );
   }
@@ -97,8 +113,12 @@ final class StreamUnifiedSearchMessageItemProps {
 /// The default row for a message that matched a unified search.
 ///
 /// Shows who sent it, when, its text, and the channel it was sent in unless
-/// that is a one-to-one conversation. The parts that match
-/// [StreamUnifiedSearchMessageItemProps.query] are highlighted.
+/// that is a one-to-one conversation. A long text is cut so that its first
+/// match shows.
+///
+/// Highlights the words of [StreamUnifiedSearchMessageItemProps.query] in the
+/// names, and [StreamUnifiedSearchMessageItemProps.matchedTerms] in the text.
+/// If there are none, the text highlights the words of the query too.
 ///
 /// A system message, or one without a sender, shows the image and name of its
 /// channel in place of the sender's. If the channel has no name, a system
@@ -132,6 +152,7 @@ class DefaultStreamUnifiedSearchMessageItem extends StatelessWidget {
       subtitle: _MessageText(
         query: props.query,
         message: message,
+        matchedTerms: props.matchedTerms,
         enabled: enabled,
       ),
       timestamp: StreamTimestamp(
@@ -240,17 +261,18 @@ class _MessageTitle extends StatelessWidget {
   }
 }
 
-// The text of a message, with its line breaks as spaces so that a match on a
-// later line can show.
+// The text of a message on one line, cut so that its first match shows.
 class _MessageText extends StatelessWidget {
   const _MessageText({
     required this.query,
     required this.message,
+    required this.matchedTerms,
     required this.enabled,
   });
 
   final String query;
   final Message message;
+  final List<String> matchedTerms;
   final bool enabled;
 
   static final _whitespace = RegExp(r'\s+');
@@ -259,9 +281,10 @@ class _MessageText extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = message.text ?? '';
 
-    return UnifiedSearchHighlightedText(
+    return UnifiedSearchExcerpt(
       text.replaceAll(_whitespace, ' ').trim(),
       query: query,
+      matchedTerms: matchedTerms,
       enabled: enabled,
       matchStyle: const TextStyle(fontWeight: .w600),
     );

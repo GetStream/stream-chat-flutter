@@ -133,6 +133,7 @@ class UnifiedSearchMessageResult extends StatelessWidget {
         query: query,
         message: message,
         channel: channelModel,
+        matchedTerms: result.matchedTerms,
         onTap: onItemTap,
       ),
     );
