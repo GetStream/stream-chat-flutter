@@ -35,6 +35,7 @@ extension type const SearchAllEntity(String _) implements String {
 ///
 ///  * [StreamChatClient.searchAll], which returns a section per entity.
 ///  * [SearchAllSectionError], which says why a section failed.
+///  * [SearchWarning], which says why a section may be incomplete.
 @JsonSerializable(genericArgumentFactories: true, createToJson: false)
 final class SearchAllSection<T> extends Equatable {
   /// Creates a new search section.
@@ -87,10 +88,10 @@ final class SearchAllSection<T> extends Equatable {
   @JsonKey(readValue: _readIsCursorRejected)
   final bool isCursorRejected;
 
-  /// Why [items] may be incomplete, or null when everything was searched.
+  /// Why [items] may be incomplete, or null when there is no warning.
   ///
   /// Only set for [SearchAllEntity.messages], when the current user is in more
-  /// channels than one search covers.
+  /// channels than one search covers. Also null when [error] is set.
   final SearchWarning? resultsWarning;
 
   @override
@@ -115,16 +116,18 @@ final class SearchWarning extends Equatable {
   /// Creates a new instance from [json].
   factory SearchWarning.fromJson(Map<String, dynamic> json) => _$SearchWarningFromJson(json);
 
-  /// The code of the warning.
+  /// The number that identifies the reason for this warning.
+  ///
+  /// It is 1 when the current user is in more channels than one search covers.
   final int warningCode;
 
-  /// The description of the warning.
+  /// A readable explanation of this warning, in English.
   final String warningDescription;
 
-  /// The number of channels searched.
+  /// The number of channels searched, or null when not reported.
   final int? channelSearchCount;
 
-  /// The cids of the channels searched.
+  /// The cids of the channels searched, or null when not reported.
   final List<String>? channelSearchCids;
 
   @override

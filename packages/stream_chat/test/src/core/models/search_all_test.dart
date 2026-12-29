@@ -219,7 +219,7 @@ void main() {
     });
 
     expect(
-      response.messages?.resultsWarning,
+      response.messages!.resultsWarning,
       const SearchWarning(
         warningCode: 1,
         warningDescription: 'Limited search to 2 channels',
@@ -234,7 +234,7 @@ void main() {
       'messages': {'results': <Object?>[]},
     });
 
-    expect(response.messages?.resultsWarning, isNull);
+    expect(response.messages!.resultsWarning, isNull);
   });
 
   test('SearchAllSectionError can be handled as a StreamChatError', () {
