@@ -21,8 +21,8 @@ class ComposerLinkPreviewTracker extends ChangeNotifier with DisposeAwareChangeN
   ComposerLinkPreviewTracker(
     this.channel,
     this.capabilities, {
-    this.config,
-  }) {
+    LinkPreviewConfig? config,
+  }) : config = config ?? const LinkPreviewConfig() {
     capabilities.addListener(_armCheck);
   }
 
@@ -35,9 +35,7 @@ class ComposerLinkPreviewTracker extends ChangeNotifier with DisposeAwareChangeN
   final ComposerCapabilitiesTracker capabilities;
 
   /// Which links are previewed, and when.
-  ///
-  /// Previews are turned off when `null`.
-  final LinkPreviewConfig? config;
+  final LinkPreviewConfig config;
 
   /// The current link preview, or `null` when there is none.
   Attachment? get preview => _preview;
@@ -50,7 +48,7 @@ class ComposerLinkPreviewTracker extends ChangeNotifier with DisposeAwareChangeN
 
   late final _debouncedCheck = debounce(
     () => _checkContainsUrl().ignore(),
-    config?.debounce ?? Duration.zero,
+    config.debounce,
   );
 
   // The message being written, as of the last [update].
@@ -74,8 +72,7 @@ class ComposerLinkPreviewTracker extends ChangeNotifier with DisposeAwareChangeN
   // The link to preview: the first one the filter accepts, unless previews
   // are turned off, or its preview is already shown.
   Uri? _linkToPreview() {
-    final config = this.config;
-    if (config == null) return null;
+    if (!config.enabled) return null;
     if (!capabilities.value.canPreviewLinks) return null;
 
     final value = _value;
@@ -83,7 +80,7 @@ class ComposerLinkPreviewTracker extends ChangeNotifier with DisposeAwareChangeN
     if (value.command != null) return null;
     if (value.skipLinkPreview) return null;
 
-    final link = _firstAcceptedLink(value, config);
+    final link = _firstAcceptedLink(value);
     if (link == null) return null;
 
     final shown = value.linkPreview?.ogScrapeUrl?.let(Uri.tryParse);
@@ -92,7 +89,7 @@ class ComposerLinkPreviewTracker extends ChangeNotifier with DisposeAwareChangeN
   }
 
   // The first link in [value]'s text that [config] accepts, as written.
-  Uri? _firstAcceptedLink(MessageComposerValue value, LinkPreviewConfig config) {
+  Uri? _firstAcceptedLink(MessageComposerValue value) {
     for (final found in findLinks(value.text)) {
       final url = Uri.tryParse(found.url);
       if (url == null) continue;

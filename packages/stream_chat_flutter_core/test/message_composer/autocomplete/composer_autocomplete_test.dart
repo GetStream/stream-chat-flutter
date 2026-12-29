@@ -281,6 +281,18 @@ void main() {
     expect(composer.suggestions.value, isNull);
   });
 
+  test('a trigger sharing its character with an earlier one is used when that one does not match', () {
+    fakeAsync((async) {
+      final tags = TagTrigger(character: '/');
+      final composer = suggestionsComposer(triggers: [const StreamCommandTrigger(), tags]);
+
+      typeText(composer, 'see /ro');
+      async.flushMicrotasks();
+
+      expect(composer.suggestions.value?.trigger, same(tags));
+    });
+  });
+
   test('the first matching trigger in the list wins', () {
     fakeAsync((async) {
       final tags = TagTrigger();
@@ -303,12 +315,5 @@ void main() {
     typeText(composer, '@sa');
 
     expect(composer.suggestions.value, isNull);
-  });
-
-  test('triggers sharing a character are refused', () {
-    expect(
-      () => suggestionsComposer(triggers: [TagTrigger(), TagTrigger()]),
-      throwsA(isA<AssertionError>()),
-    );
   });
 }

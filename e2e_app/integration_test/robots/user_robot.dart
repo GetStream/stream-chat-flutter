@@ -654,8 +654,15 @@ class UserRobot {
   /// Taps the [link] inside a message's text, rather than the middle of the
   /// whole text, which may not be part of the link.
   Future<UserRobot> tapOnLinkText(String link) async {
-    await tester.waitUntilVisible(find.textContaining(link));
-    await tester.tapOnText(find.textRange.ofSubstring(link));
+    // The link's preview may also contain the link.
+    final messageText = find.byType(StreamMessageText);
+    final linkText = find.descendant(
+      of: messageText,
+      matching: find.textContaining(link),
+    );
+
+    await tester.waitUntilVisible(linkText);
+    await tester.tapOnText(find.textRange.ofSubstring(link, descendentOf: messageText));
     await tester.settle();
     return this;
   }

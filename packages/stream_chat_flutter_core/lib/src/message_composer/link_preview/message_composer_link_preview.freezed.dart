@@ -113,6 +113,7 @@ mixin _$LinkPreviewConfig {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is LinkPreviewConfig &&
+            (identical(other.enabled, _this.enabled) || other.enabled == _this.enabled) &&
             (identical(other.debounce, _this.debounce) || other.debounce == _this.debounce) &&
             (identical(other.filter, _this.filter) || other.filter == _this.filter));
   }
@@ -120,13 +121,18 @@ mixin _$LinkPreviewConfig {
   @override
   int get hashCode {
     final _this = this as LinkPreviewConfig;
-    return Object.hash(runtimeType, _this.debounce, _this.filter);
+    return Object.hash(
+      runtimeType,
+      _this.enabled,
+      _this.debounce,
+      _this.filter,
+    );
   }
 
   @override
   String toString() {
     final _this = this as LinkPreviewConfig;
-    return 'LinkPreviewConfig(debounce: ${_this.debounce}, filter: ${_this.filter})';
+    return 'LinkPreviewConfig(enabled: ${_this.enabled}, debounce: ${_this.debounce}, filter: ${_this.filter})';
   }
 }
 
@@ -137,7 +143,7 @@ abstract mixin class $LinkPreviewConfigCopyWith<$Res> {
     $Res Function(LinkPreviewConfig) _then,
   ) = _$LinkPreviewConfigCopyWithImpl;
   @useResult
-  $Res call({Duration debounce, LinkPreviewFilter? filter});
+  $Res call({bool enabled, Duration debounce, LinkPreviewFilter? filter});
 }
 
 /// @nodoc
@@ -151,9 +157,17 @@ class _$LinkPreviewConfigCopyWithImpl<$Res> implements $LinkPreviewConfigCopyWit
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? debounce = null, Object? filter = freezed}) {
+  $Res call({
+    Object? enabled = null,
+    Object? debounce = null,
+    Object? filter = freezed,
+  }) {
     return _then(
       LinkPreviewConfig(
+        enabled: null == enabled
+            ? _self.enabled
+            : enabled // ignore: cast_nullable_to_non_nullable
+                  as bool,
         debounce: null == debounce
             ? _self.debounce
             : debounce // ignore: cast_nullable_to_non_nullable

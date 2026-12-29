@@ -53,43 +53,43 @@ import 'stream_message_composer_config.dart';
 final class StreamMessageComposerController extends ValueNotifier<MessageComposerValue> with DisposeAwareValueNotifier {
   /// Creates a controller for [channel], or for the thread of [parentId].
   ///
-  /// It starts with [value], such as the value of another controller.
-  /// Without a [config], it uses the default [StreamMessageComposerConfig],
-  /// not the settings the app shares across its composers.
+  /// It starts with [value], such as the value of another controller, or empty
+  /// when that is `null`.
+  ///
+  /// A setting left out of [config] uses its default, not the one the app
+  /// shares across its composers.
   ///
   /// Text in [textEditingController] that matches a pattern in
   /// [textPatternStyle] gets that pattern's style.
   factory StreamMessageComposerController({
     required Channel channel,
     String? parentId,
-    StreamMessageComposerConfig config = const StreamMessageComposerConfig(),
-    MessageComposerValue value = const MessageComposerValue(),
+    MessageComposerValue? value,
+    StreamMessageComposerConfig? config,
     Map<RegExp, TextStyleBuilder>? textPatternStyle,
   }) {
-    assert(
-      config.autocompleteTriggers.map((it) => it.character).toSet().length == config.autocompleteTriggers.length,
-      'Each of StreamMessageComposerConfig.autocompleteTriggers needs its own character.',
-    );
+    final initialValue = value ?? const MessageComposerValue();
+    final composerConfig = config ?? const StreamMessageComposerConfig();
     final capabilities = ComposerCapabilitiesTracker(channel, parentId: parentId);
     final cooldown = ComposerCooldown(channel, capabilities);
     final rules = ComposerSendRules(
       channel: channel,
       capabilities: capabilities,
       cooldown: cooldown,
-      config: config,
+      config: composerConfig,
       parentId: parentId,
     );
 
     return StreamMessageComposerController._(
       channel: channel,
       parentId: parentId,
-      config: config,
-      value: value.copyWith(id: value.id ?? _newMessageId()),
-      textEditingController: .fromValue(_textEditingValueOf(value), textPatternStyle: textPatternStyle),
+      config: composerConfig,
+      value: initialValue.copyWith(id: initialValue.id ?? _newMessageId()),
+      textEditingController: .fromValue(_textEditingValueOf(initialValue), textPatternStyle: textPatternStyle),
       capabilities: capabilities,
       cooldown: cooldown,
-      linkPreviewTracker: .new(channel, capabilities, config: config.linkPreviews),
-      draftTracker: .new(channel, config, parentId: parentId),
+      linkPreviewTracker: .new(channel, capabilities, config: composerConfig.linkPreviews),
+      draftTracker: .new(channel, composerConfig, parentId: parentId),
       rules: rules,
       sender: .new(channel, parentId: parentId),
     );
@@ -208,7 +208,7 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
 
   void _applyLinkPreview() {
     final preview = _linkPreviewTracker.preview;
-    final validator = resolveAttachmentValidator();
+    final validator = attachmentValidator;
     value = value.withLinkPreview(preview, validator: validator);
   }
 
@@ -217,7 +217,8 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
   var _typing = false;
 
   void _sendTypingEvent(String text) {
-    if (!config.typingEventsEnabled || channel.state == null) return;
+    final typingEventsEnabled = config.typingEventsEnabled ?? true;
+    if (!typingEventsEnabled || channel.state == null) return;
     // No typing events while editing a scheduled message, which isn't in the
     // channel yet.
     if (value.mode is ScheduledEditingMode) return;
@@ -463,7 +464,7 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
   /// [Attachment.ogScrapeUrl]. It isn't shown when the message has no room
   /// for another attachment.
   bool setLinkPreview(Attachment preview) {
-    final validator = resolveAttachmentValidator();
+    final validator = attachmentValidator;
     value = value.withLinkPreview(preview, validator: validator);
     return value.linkPreview != null;
   }
@@ -499,7 +500,7 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
   /// were added.
   ///
   /// All are rejected while a command is set, or when the current user can't
-  /// upload files. Otherwise they are checked by [resolveAttachmentValidator],
+  /// upload files. Otherwise they are checked by [attachmentValidator],
   /// skipping ids already in the message. With a
   /// [StreamMessageComposerConfig.fileStore], each file is copied first so it
   /// stays readable until it is uploaded.
@@ -517,7 +518,7 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
     }
 
     // Checked before copying, so a file the upload rules reject is never copied.
-    final validator = resolveAttachmentValidator();
+    final validator = attachmentValidator;
     final checked = validator.validate(fresh, alreadyAttached: value.attachmentCount);
     final allowed = checked.accepted;
     final copies = await _copyAttachmentFiles(allowed);
@@ -547,11 +548,11 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
     );
   }
 
-  /// Returns the validator that [addAttachments] checks against.
+  /// The validator that [addAttachments] checks against.
   ///
   /// This is [StreamMessageComposerConfig.attachmentValidator] when it is
   /// set, or else a validator with the app's current upload rules.
-  StreamAttachmentValidator resolveAttachmentValidator() {
+  StreamAttachmentValidator get attachmentValidator {
     final custom = config.attachmentValidator;
     if (custom != null) return custom;
 

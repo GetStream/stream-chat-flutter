@@ -48,13 +48,16 @@ typedef MessageComposerValidator = SendBlockedReason? Function(MessageComposerVa
 
 /// The settings and services a composer controller uses.
 ///
-/// An app usually sets them once and shares them across its composers,
-/// changing one for a single controller with `copyWith`:
+/// A setting that is `null` uses its default. An app usually shares one config
+/// across its composers, and [merge] changes some settings for a single
+/// controller:
 ///
 /// ```dart
 /// StreamMessageComposerController(
 ///   channel: channel,
-///   config: appConfig.copyWith(draftsEnabled: false),
+///   config: appConfig.merge(
+///     const StreamMessageComposerConfig(draftsEnabled: false),
+///   ),
 /// );
 /// ```
 ///
@@ -66,13 +69,13 @@ final class StreamMessageComposerConfig with _$StreamMessageComposerConfig {
   /// Creates composer settings.
   const StreamMessageComposerConfig({
     this.validator,
-    this.draftsEnabled = true,
-    this.typingEventsEnabled = true,
-    this.linkPreviews = const LinkPreviewConfig(),
+    this.draftsEnabled,
+    this.typingEventsEnabled,
+    this.linkPreviews,
     this.attachmentValidator,
     this.fileStore,
-    this.pollConfig = const PollConfig(),
-    this.autocompleteTriggers = defaultAutocompleteTriggers,
+    this.pollConfig,
+    this.autocompleteTriggers,
   });
 
   /// The triggers used by default.
@@ -86,24 +89,25 @@ final class StreamMessageComposerConfig with _$StreamMessageComposerConfig {
   /// The app's own check on the message being written.
   ///
   /// It runs after the channel, emptiness and location checks, and isn't
-  /// called for polls.
+  /// called for polls. There is no such check when `null`.
   final MessageComposerValidator? validator;
 
   /// Whether unsent messages are saved as drafts and restored.
   ///
   /// A draft is restored only into an empty composer, and is deleted when a
-  /// message is sent.
-  final bool draftsEnabled;
+  /// message is sent. Defaults to true.
+  final bool? draftsEnabled;
 
-  /// Whether typing sends typing events, so the channel shows the current
-  /// user as typing.
+  /// Whether typing sends typing events to the channel.
   ///
-  /// The channel's config also has to allow typing events.
-  final bool typingEventsEnabled;
+  /// They show the current user as typing. The channel's config also has to
+  /// allow typing events. Defaults to true.
+  final bool? typingEventsEnabled;
 
   /// How links in the message are previewed.
   ///
-  /// Links aren't previewed when `null`.
+  /// Any link is previewed when `null`. Set [LinkPreviewConfig.enabled] to
+  /// false to turn previews off.
   final LinkPreviewConfig? linkPreviews;
 
   /// The validator that checks attachments.
@@ -115,21 +119,44 @@ final class StreamMessageComposerConfig with _$StreamMessageComposerConfig {
 
   /// The store that keeps picked files readable until they are uploaded.
   ///
-  /// Files are added without being copied when `null`, the same as with
-  /// [StreamMessageComposerFileStore.none].
+  /// Use [StreamMessageComposerFileStore.none] to add files without copying
+  /// them, which is also what a controller does when this is `null`.
   final StreamMessageComposerFileStore? fileStore;
 
   /// The options offered when a poll is created.
   ///
   /// They limit, for example, how many answers a poll can have.
   /// [StreamMessageComposerController.sendPoll] doesn't check a poll against
-  /// them.
-  final PollConfig pollConfig;
+  /// them. The default [PollConfig] is used when `null`.
+  final PollConfig? pollConfig;
 
   /// The triggers that open suggestions, such as `@` for mentions.
   ///
-  /// Each one needs its own [StreamAutocompleteTrigger.character]. When
-  /// several match at the cursor, the first in this list is used. Nothing is
-  /// suggested when the list is empty.
-  final List<StreamAutocompleteTrigger> autocompleteTriggers;
+  /// They are tried in order, and the first one that matches the text at the
+  /// cursor is used, even if it finds no options. Several can share a
+  /// character: a trigger for `@` placed before [StreamMentionTrigger] replaces
+  /// it wherever its [StreamAutocompleteTrigger.match] finds a query. Nothing
+  /// is suggested when the list is empty.
+  ///
+  /// Defaults to [defaultAutocompleteTriggers].
+  final List<StreamAutocompleteTrigger>? autocompleteTriggers;
+
+  /// Returns these settings, with the ones set in [other] taking precedence.
+  ///
+  /// A setting that is `null` in [other] keeps its value here; use `copyWith`
+  /// to clear one. Each setting is replaced as a whole: a [linkPreviews] set in
+  /// [other] also replaces the filter of this one.
+  StreamMessageComposerConfig merge(StreamMessageComposerConfig? other) {
+    if (other == null) return this;
+    return StreamMessageComposerConfig(
+      validator: other.validator ?? validator,
+      draftsEnabled: other.draftsEnabled ?? draftsEnabled,
+      typingEventsEnabled: other.typingEventsEnabled ?? typingEventsEnabled,
+      linkPreviews: other.linkPreviews ?? linkPreviews,
+      attachmentValidator: other.attachmentValidator ?? attachmentValidator,
+      fileStore: other.fileStore ?? fileStore,
+      pollConfig: other.pollConfig ?? pollConfig,
+      autocompleteTriggers: other.autocompleteTriggers ?? autocompleteTriggers,
+    );
+  }
 }

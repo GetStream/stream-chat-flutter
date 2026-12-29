@@ -56,6 +56,9 @@ abstract class AttachmentPickerOption {
   final String? title;
 
   /// The supported types of the option.
+  ///
+  /// An option with no supported types is always enabled, whatever [isEnabled]
+  /// returns.
   final Iterable<AttachmentPickerType> supportedTypes;
 
   /// Whether this option is enabled for the message being written.

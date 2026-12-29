@@ -48,9 +48,13 @@ class StreamSystemAttachmentPicker extends StatelessWidget {
         final spacing = context.streamSpacing;
         final enabledTypes = controller.filterEnabledTypes(options: options);
 
-        final firstEnabledOption = options.firstWhereOrNull(
-          (option) => enabledTypes.any(option.supportedTypes.contains),
-        );
+        bool isOptionEnabled(SystemAttachmentPickerOption option) {
+          final supported = option.supportedTypes;
+          if (supported.isEmpty) return true;
+          return enabledTypes.any(supported.contains);
+        }
+
+        final firstEnabledOption = options.firstWhereOrNull(isOptionEnabled);
 
         return ListView(
           shrinkWrap: true,
@@ -58,11 +62,8 @@ class StreamSystemAttachmentPicker extends StatelessWidget {
           children: [
             ...options.map(
               (option) {
-                final supported = option.supportedTypes;
-                final isEnabled = enabledTypes.any(supported.contains);
-
                 return StreamListTile(
-                  enabled: isEnabled,
+                  enabled: isOptionEnabled(option),
                   autofocus: option == firstEnabledOption,
                   leading: Icon(option.icon),
                   title: Text(option.title),
@@ -462,7 +463,7 @@ Widget tabbedAttachmentPickerBuilder({
       title: context.translations.uploadAFileLabel,
       supportedTypes: [AttachmentPickerType.files],
       optionViewBuilder: (context, controller) {
-        final validator = controller.resolveAttachmentValidator();
+        final validator = controller.attachmentValidator;
         final fileConfig = validator.fileUploadConfig;
         final extensions = _filePickerExtensions(fileConfig);
         final type = extensions == null ? FileType.any : FileType.custom;
@@ -584,7 +585,7 @@ Widget systemAttachmentPickerBuilder({
       icon: context.streamIcons.file,
       title: context.translations.uploadAFileLabel,
       onTap: (context, controller) async {
-        final validator = controller.resolveAttachmentValidator();
+        final validator = controller.attachmentValidator;
         final fileConfig = validator.fileUploadConfig;
         final extensions = _filePickerExtensions(fileConfig);
         final type = extensions == null ? FileType.any : FileType.custom;

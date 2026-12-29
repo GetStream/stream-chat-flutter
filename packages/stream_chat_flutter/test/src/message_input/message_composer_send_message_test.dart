@@ -251,7 +251,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('send_key')));
     await tester.pump();
 
-    expect(sent?.result, isA<SendSucceeded>());
+    expect(sent?.result.message.text, 'Hello');
   });
 
   testWidgets("doesn't report a failed send to onMessageSent", (tester) async {

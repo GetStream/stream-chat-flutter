@@ -80,10 +80,10 @@ void main() {
     });
   });
 
-  test('an edit with linkPreviews null removes the preview when its link is deleted', () {
+  test('an edit with previews turned off removes the preview when its link is deleted', () {
     fakeAsync((async) {
       final channel = FakeChannel();
-      const config = StreamMessageComposerConfig(linkPreviews: null);
+      const config = StreamMessageComposerConfig(linkPreviews: LinkPreviewConfig(enabled: false));
       final composer = linkPreviewComposer(channel, config: config)
         ..edit(withPreview('see https://getstream.io', 'https://getstream.io'));
 

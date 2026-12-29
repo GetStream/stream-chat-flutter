@@ -22,6 +22,7 @@
 - `StreamMessageComposerCallback` is removed.
 - `CommandPlaceholder.command` is the `Command` instead of its name.
 - `StreamMessageTextField` is removed; bind a `TextField` to `StreamMessageComposerController.textEditingController`.
+- `TextInputType`, `TextInputAction`, `TextCapitalization`, `SmartQuotesType` and `SmartDashesType` are no longer exported; import them from `package:flutter/services.dart`.
 - `MessageComposerComponentProps` no longer has `currentUserId`, `cooldownTimeOut`, `onQuotedMessageCleared` and `isSlowModeActive`; read them from `props.controller`.
 - `ActionsLocation`, `DefaultAttachmentTypes`, `SendButtonLocation`, `StreamUserMentionTile`, `CommandButtonBuilder`, `EditMessageInputBuilder`, `MentionTileBuilder`, `MentionTileOverlayBuilder`, `AttachmentPickerTypeX.fileType`, `UserListX.search`, `String.diacriticsInsensitive`, `String.levenshteinDistance` and `levenshtein` are removed; the SDK no longer uses them. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
 - `DefaultStreamMessageComposerState` is private; send with `StreamMessageComposerController.sendMessage()`, or from a custom send button through `onSendPressed`.
@@ -40,7 +41,7 @@
 - `StreamMention.type` is removed; switch on the mention's subclass instead.
 - The mention picker opens only at the start of the text or after whitespace, unless `StreamMentionTrigger.onlyAfterSpace` is false.
 - The mention picker no longer suggests the current user.
-- `StreamMessageComposer.onMessageSent` takes the context and a `MessageSentDetails` instead of the message.
+- `StreamMessageComposer.onMessageSent` takes the context and a `MessageSentDetails` instead of the message, and is also called for a sent poll.
 - `AttachmentPickerOption.isEnabled` takes an `AttachmentPickerOptionEnabledDetails` instead of an `AttachmentPickerValue`.
 - `StreamMessageComposer.shouldKeepFocusAfterMessage` is replaced by `focusAfterSend`, a `FocusAfterSend`.
 - `StreamAutocompleteQuery`, `StreamMessageComposerProps`, the composer component props and the built-in mentions can no longer be implemented or extended; `StreamMention` and `StreamAttachmentValidator` can only be extended.
@@ -82,6 +83,7 @@
 - The composer now says why a file was rejected, such as too large or an unsupported type, instead of always "Something went wrong".
 - Fixed `StreamAudioRecorderController` counting the duration after a recording was canceled, starting twice when tapped again while starting, and recording after it was disposed.
 - Fixed the composer keeping focus after sending a command.
+- Fixed `StreamSystemAttachmentPicker` disabling an option with no `supportedTypes`.
 
 ## Upcoming
 

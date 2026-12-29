@@ -59,7 +59,7 @@ class ComposerDraftTracker extends ChangeNotifier with DisposeAwareChangeNotifie
   void start() {
     final state = channel.state;
     if (_started || state == null) return;
-    if (!config.draftsEnabled) return;
+    if (!_draftsEnabled) return;
     _started = true;
     if (_discardedEarly) return _deleteDiscarded();
 
@@ -189,7 +189,7 @@ class ComposerDraftTracker extends ChangeNotifier with DisposeAwareChangeNotifie
   // so its own copy doesn't come back to be restored.
   void _stopDraftUpdates() => unawaited(_draftStreamSubscription?.cancel());
 
-  bool get _draftsEnabled => config.draftsEnabled && channel.state != null;
+  bool get _draftsEnabled => (config.draftsEnabled ?? true) && channel.state != null;
 
   // The saved draft, as stored in the channel's state.
   Draft? get _currentDraft {

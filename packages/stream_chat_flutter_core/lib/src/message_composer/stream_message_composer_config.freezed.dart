@@ -156,13 +156,13 @@ abstract mixin class $StreamMessageComposerConfigCopyWith<$Res> {
   @useResult
   $Res call({
     MessageComposerValidator? validator,
-    bool draftsEnabled,
-    bool typingEventsEnabled,
+    bool? draftsEnabled,
+    bool? typingEventsEnabled,
     LinkPreviewConfig? linkPreviews,
     StreamAttachmentValidator? attachmentValidator,
     StreamMessageComposerFileStore? fileStore,
-    PollConfig pollConfig,
-    List<StreamAutocompleteTrigger<Object>> autocompleteTriggers,
+    PollConfig? pollConfig,
+    List<StreamAutocompleteTrigger<Object>>? autocompleteTriggers,
   });
 
   $LinkPreviewConfigCopyWith<$Res>? get linkPreviews;
@@ -181,13 +181,13 @@ class _$StreamMessageComposerConfigCopyWithImpl<$Res> implements $StreamMessageC
   @override
   $Res call({
     Object? validator = freezed,
-    Object? draftsEnabled = null,
-    Object? typingEventsEnabled = null,
+    Object? draftsEnabled = freezed,
+    Object? typingEventsEnabled = freezed,
     Object? linkPreviews = freezed,
     Object? attachmentValidator = freezed,
     Object? fileStore = freezed,
-    Object? pollConfig = null,
-    Object? autocompleteTriggers = null,
+    Object? pollConfig = freezed,
+    Object? autocompleteTriggers = freezed,
   }) {
     return _then(
       StreamMessageComposerConfig(
@@ -195,14 +195,14 @@ class _$StreamMessageComposerConfigCopyWithImpl<$Res> implements $StreamMessageC
             ? _self.validator
             : validator // ignore: cast_nullable_to_non_nullable
                   as MessageComposerValidator?,
-        draftsEnabled: null == draftsEnabled
+        draftsEnabled: freezed == draftsEnabled
             ? _self.draftsEnabled
             : draftsEnabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        typingEventsEnabled: null == typingEventsEnabled
+                  as bool?,
+        typingEventsEnabled: freezed == typingEventsEnabled
             ? _self.typingEventsEnabled
             : typingEventsEnabled // ignore: cast_nullable_to_non_nullable
-                  as bool,
+                  as bool?,
         linkPreviews: freezed == linkPreviews
             ? _self.linkPreviews
             : linkPreviews // ignore: cast_nullable_to_non_nullable
@@ -215,14 +215,14 @@ class _$StreamMessageComposerConfigCopyWithImpl<$Res> implements $StreamMessageC
             ? _self.fileStore
             : fileStore // ignore: cast_nullable_to_non_nullable
                   as StreamMessageComposerFileStore?,
-        pollConfig: null == pollConfig
+        pollConfig: freezed == pollConfig
             ? _self.pollConfig
             : pollConfig // ignore: cast_nullable_to_non_nullable
-                  as PollConfig,
-        autocompleteTriggers: null == autocompleteTriggers
+                  as PollConfig?,
+        autocompleteTriggers: freezed == autocompleteTriggers
             ? _self.autocompleteTriggers
             : autocompleteTriggers // ignore: cast_nullable_to_non_nullable
-                  as List<StreamAutocompleteTrigger<Object>>,
+                  as List<StreamAutocompleteTrigger<Object>>?,
       ),
     );
   }

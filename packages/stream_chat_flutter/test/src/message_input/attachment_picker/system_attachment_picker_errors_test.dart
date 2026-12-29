@@ -42,6 +42,30 @@ void main() {
     expect(reported, same(thrown));
   });
 
+  testWidgets('StreamSystemAttachmentPicker enables an option with no supportedTypes', (tester) async {
+    var tapped = false;
+    final option = SystemAttachmentPickerOption(
+      supportedTypes: const [],
+      icon: Icons.star,
+      title: 'Custom',
+      onTap: (context, controller) async => tapped = true,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StreamChatTheme(
+          data: StreamChatThemeData(),
+          child: Scaffold(
+            body: StreamSystemAttachmentPicker(controller: mockComposerController(), options: {option}),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Custom'));
+
+    expect(tapped, isTrue);
+  });
+
   testWidgets('StreamMessageComposer reports a file picked in the system picker that the upload rules refuse', (
     tester,
   ) async {

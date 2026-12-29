@@ -23,7 +23,7 @@ void main() {
     expect((message as Message).parentId, 'parent-id');
   });
 
-  testWidgets("sets up its own controller with config, in place of the app's", (tester) async {
+  testWidgets('sets up its own controller with config', (tester) async {
     useFakeRecordPlatform();
     final channel = composerChannel();
     final refusing = StreamMessageComposerConfig(validator: (_) => SendBlockedReason.invalid);
@@ -32,6 +32,26 @@ void main() {
       tester,
       channel: channel,
       composer: StreamMessageComposer(config: refusing, enableVoiceRecording: false),
+    );
+    await _send(tester, 'Hello');
+
+    expect(find.text(DefaultTranslations.instance.genericErrorText), findsOneWidget);
+    verifyNever(() => channel.sendMessage(any()));
+  });
+
+  testWidgets("takes the settings config leaves out from the app's", (tester) async {
+    useFakeRecordPlatform();
+    final channel = composerChannel();
+    final refusing = StreamMessageComposerConfig(validator: (_) => SendBlockedReason.invalid);
+
+    await pumpComposer(
+      tester,
+      channel: channel,
+      configData: StreamChatConfigurationData(messageComposer: refusing),
+      composer: StreamMessageComposer(
+        config: const StreamMessageComposerConfig(draftsEnabled: false),
+        enableVoiceRecording: false,
+      ),
     );
     await _send(tester, 'Hello');
 

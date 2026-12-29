@@ -334,6 +334,15 @@ void main() {
       verify(() => controller.channel.sendPoll(poll)).called(1);
     });
 
+    testWidgets('a sent poll is reported to onMessageSent', (tester) async {
+      MessageSentDetails? sent;
+      await _pumpPollCreator(tester, onMessageSent: (context, details) => sent = details);
+
+      await _confirmPoll(tester, poll);
+
+      expect(sent?.result.message.poll, poll);
+    });
+
     testWidgets('a poll that could not be sent closes the creator and shows an error', (tester) async {
       final controller = await _pumpPollCreator(tester);
       when(
@@ -427,6 +436,7 @@ Future<StreamMessageComposerController> _pumpPollCreator(
   WidgetTester tester, {
   Stream<List<ChannelCapability>>? ownCapabilitiesStream,
   ErrorListener? onError,
+  MessageSentCallback? onMessageSent,
 }) async {
   CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
   addTearDown(() => CurrentPlatform.debugCurrentPlatformOverride = null);
@@ -438,6 +448,7 @@ Future<StreamMessageComposerController> _pumpPollCreator(
     ownCapabilitiesStream: ownCapabilitiesStream,
     useSystemAttachmentPicker: false,
     onError: onError,
+    onMessageSent: onMessageSent,
   );
   when(() => controller.channel.sendPoll(any())).thenAnswer(
     (it) async => Result.success(SendMessageResponse()..message = Message(poll: it.positionalArguments.first as Poll)),
@@ -473,6 +484,7 @@ Future<StreamMessageComposerController> _pumpComposer(
   bool initialized = true,
   StreamMessageComposerFileStore? fileStore,
   ErrorListener? onError,
+  MessageSentCallback? onMessageSent,
 }) async {
   final client = MockClient();
   final clientState = MockClientState();
@@ -541,6 +553,7 @@ Future<StreamMessageComposerController> _pumpComposer(
               useSystemAttachmentPicker: useSystemAttachmentPicker,
               attachmentPickerOptionsBuilder: attachmentPickerOptionsBuilder,
               onError: onError,
+              onMessageSent: onMessageSent,
             ),
           ),
         ),

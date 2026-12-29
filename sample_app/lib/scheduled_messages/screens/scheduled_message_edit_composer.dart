@@ -44,8 +44,7 @@ class _ScheduledMessageEditComposerState extends State<ScheduledMessageEditCompo
     _composer ??= widget.scheduleAgain ? _createScheduleAgainComposer() : _createEditComposer();
   }
 
-  // This composer only edits, so it neither restores nor saves the channel's
-  // draft.
+  // This composer only edits, so it neither restores nor saves the channel's draft.
   StreamMessageComposerController _createController({MessageComposerValue? value}) {
     final config = StreamChatConfiguration.of(context).messageComposer;
     return StreamMessageComposerController(

@@ -234,7 +234,11 @@ void main() {
 
     // Pumps the channel list subtitle with [message] as the last message,
     // drawing its delivery status as "sent".
-    Future<void> pumpSubtitle(WidgetTester tester, Message message) async {
+    Future<void> pumpSubtitle(
+      WidgetTester tester,
+      Message message, {
+      StreamChatConfigurationData? configData,
+    }) async {
       when(() => channelState.messages).thenReturn([message]);
       when(() => channelState.messagesStream).thenAnswer((_) => Stream.value([message]));
       when(() => channelState.draftStream).thenAnswer((_) => const Stream.empty());
@@ -245,6 +249,7 @@ void main() {
         MaterialApp(
           home: StreamChat(
             client: client,
+            configData: configData,
             child: Scaffold(
               body: ChannelListTileSubtitle(
                 channel: channel,
@@ -267,6 +272,48 @@ void main() {
       await pumpSubtitle(tester, message);
 
       expect(find.text('sent'), findsOneWidget);
+    });
+
+    testWidgets('shows a draft when the app does not set draftsEnabled', (tester) async {
+      final draft = Draft(
+        channelCid: 'messaging:test',
+        createdAt: DateTime(2024, 1, 1),
+        message: DraftMessage(text: 'not sent yet'),
+      );
+      when(() => channelState.draft).thenReturn(draft);
+
+      await pumpSubtitle(
+        tester,
+        Message(
+          text: 'hello world',
+          user: User(id: 'other'),
+        ),
+      );
+
+      expect(find.textContaining('not sent yet', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('hides a draft when the app turns drafts off', (tester) async {
+      final draft = Draft(
+        channelCid: 'messaging:test',
+        createdAt: DateTime(2024, 1, 1),
+        message: DraftMessage(text: 'not sent yet'),
+      );
+      when(() => channelState.draft).thenReturn(draft);
+
+      await pumpSubtitle(
+        tester,
+        Message(
+          text: 'hello world',
+          user: User(id: 'other'),
+        ),
+        configData: StreamChatConfigurationData(
+          messageComposer: const StreamMessageComposerConfig(draftsEnabled: false),
+        ),
+      );
+
+      expect(find.textContaining('not sent yet', findRichText: true), findsNothing);
+      expect(find.textContaining('hello world', findRichText: true), findsOneWidget);
     });
 
     testWidgets('hides the delivery status of a system message from the current user', (tester) async {

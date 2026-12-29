@@ -127,10 +127,10 @@ void main() {
     });
   });
 
-  test('a link is not previewed with linkPreviews null', () {
+  test('a link is not previewed with previews turned off', () {
     fakeAsync((async) {
       final channel = FakeChannel();
-      const config = StreamMessageComposerConfig(linkPreviews: null);
+      const config = StreamMessageComposerConfig(linkPreviews: LinkPreviewConfig(enabled: false));
       final composer = linkPreviewComposer(channel, config: config);
 
       composer.textEditingController.text = 'see https://getstream.io';

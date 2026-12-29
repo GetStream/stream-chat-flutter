@@ -150,8 +150,8 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `StreamMessageComposer.preMessageSending` | — | `removed` | |
 | `StreamMessageComposer.pollConfig` | `StreamMessageComposerConfig.pollConfig` | `moved` | |
 | `StreamMessageComposer.restorationId` | — | `removed` | Unsent text is kept as a draft |
-| `StreamMessageComposer.ogPreviewFilter` (`OgPreviewFilter`) | `StreamMessageComposerConfig.linkPreviews: LinkPreviewConfig(filter: …)` (`LinkPreviewFilter`) | `moved` | The filter takes a `LinkPreviewFilterDetails`: its `url` is `https://`-defaulted when written without a scheme, and `value` is the message. Previews also need the channel's URL enrichment on. `linkPreviews: null` turns them off. A failed link preview is no longer reported to `onError`; it is logged and no preview is shown |
-| `StreamMessageComposer.attachmentLimit` | `StreamMessageComposerConfig.attachmentValidator: StreamAttachmentValidator(maxAttachmentCount: …)` | `moved` | Or `StreamAttachmentValidator.fromAppSettings(client.appSettings, maxAttachmentCount: …)` to keep the app's upload rules. Applies to every controller, not only the composer's own |
+| `StreamMessageComposer.ogPreviewFilter` (`OgPreviewFilter`) | `StreamMessageComposerConfig.linkPreviews: LinkPreviewConfig(filter: …)` (`LinkPreviewFilter`) | `moved` | The filter takes a `LinkPreviewFilterDetails`: its `url` is `https://`-defaulted when written without a scheme, and `value` is the message. Previews also need the channel's URL enrichment on. `LinkPreviewConfig(enabled: false)` turns them off. A failed link preview is no longer reported to `onError`; it is logged and no preview is shown |
+| `StreamMessageComposer.attachmentLimit` | `StreamMessageComposerConfig.attachmentValidator: StreamAttachmentValidator(maxAttachmentCount: …)` | `moved` | Or `StreamAttachmentValidator.fromAppSettings(client.appSettings, maxAttachmentCount: …)` to keep the app's upload rules. Create it once they are loaded: `connectUser` loads them in the background, and `await client.getAppSettings()` waits for them. Applies to every controller, not only the composer's own |
 | `StreamMessageComposer.shouldKeepFocusAfterMessage` | `StreamMessageComposer.focusAfterSend` (`FocusAfterSend`) | `retyped` | `true` → `FocusAfterSend.keep`, `false` → `FocusAfterSend.release`; the default, `keepUnlessCommand`, keeps focus unless a command ran |
 | `StreamMessageComposer.onAttachmentPickerResult` | — | `removed` | A custom picker option acts on the composer's controller itself |
 | `StreamMessageComposer.onQuotedMessageCleared` | — | `removed` | Listen to `controller.select((value) => value.quotedMessage)` and react when it becomes `null` |
@@ -177,7 +177,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `StreamMention` (`stream_chat_flutter`) | `StreamMention` (`stream_chat_flutter_core`) | `moved` | Still exported from `stream_chat_flutter`, so imports are unchanged |
 | `StreamMention.type` | — | `removed` | Switch on the subclass instead |
 | `StreamMentionAutocompleteOptions` / `StreamCommandAutocompleteOptions` | `StreamMentionSuggestionList` / `StreamCommandSuggestionList`, or `StreamAutocompleteOptions` in a `case StreamAutocompleteValue<T>` of your `autocompleteBuilder` | `removed` | A picked mention is added to `controller.value.mentions`, which replaces the `onMention…Tap` callbacks. A role arrives as its name, `StreamRoleMention.role`, not a `Role`. `limit` moves to `StreamMentionTrigger(limit:)`. `style:` stays on the new lists. |
-| `StreamMessageTextField` | `TextField(controller: composer.textEditingController)` | `removed` | The composer's controller owns the text; any field bound to it works |
+| `StreamMessageTextField` | `TextField(controller: composer.textEditingController)` | `removed` | The composer's controller owns the text; any field bound to it works. `TextInputType`, `TextInputAction`, `TextCapitalization`, `SmartQuotesType` and `SmartDashesType`, exported with it, now come from `package:flutter/services.dart` |
 | `StreamMessageComposer.onSendMessage` (`StreamMessageComposerCallback`) | `onSendPressed` (`VoidCallback`) | `retyped` | Renamed; read the message from the composer's `controller`. It replaces the whole send, including the composer's checks; `controller.sendBlockedReason` says why a message can't be sent |
 | `StreamMessageComposer.onSendLongPress` (`StreamMessageComposerCallback`) | `onSendLongPress` (`VoidCallback`) | `retyped` | Replaces the built-in scheduling; read the message from the composer's `controller` |
 | `StreamMessageComposerCallback` | — | `removed` | Both send callbacks are `VoidCallback`s |
@@ -223,7 +223,7 @@ search-and-replace you can apply directly. `Kind` is one of `renamed`, `removed`
 | `StreamMessageComposer.mentionAllAppUsers` | `StreamMentionTrigger(includeAllAppUsers: true)` | `removed` | |
 | `@` opening mention suggestions mid-word | `StreamMentionTrigger(onlyAfterSpace: false)` | `retyped` | `@` now opens them only at the start or after whitespace, so an email address doesn't |
 | `StreamMessageComposer.mentionItemBuilder` / `userMentionsTileBuilder`, `StreamMentionItemBuilder` / `UserMentionTileBuilder` | `StreamMentionSuggestionList(itemBuilder:)` in a `case StreamAutocompleteValue<StreamMention>` of `autocompleteBuilder`, or `streamChatComponentBuilders(mentionItem:)` for every composer | `removed` | `itemBuilder` and `mentionItem` both receive a `StreamMentionItemProps`, so read `props.mention` |
-| `StreamMessageComposer.onMessageSent` `(Message)` | `(context, MessageSentDetails details)` | `retyped` | `details.result` is the `SendSucceeded` of the sent message |
+| `StreamMessageComposer.onMessageSent` `(Message)` | `(context, MessageSentDetails details)` | `retyped` | `details.result` is the `SendSucceeded` of the sent message. Also called for a sent poll |
 | `StreamPollCreatorSheet.padding` / `showStreamPollCreatorSheet(padding:)` (`EdgeInsets`) | `EdgeInsetsGeometry` | `retyped` | Takes directional padding |
 | `implements` / `extends` `StreamMessageComposerController` | — | `retyped` | It is `final`, so it can be neither implemented nor extended; test with a real controller |
 | `implements` / `extends` `StreamAutocompleteQuery`, `MessageComposerProps`, `MessageComposerComponentProps` and its subclasses | — | `retyped` | These are `final`, so they can be neither implemented nor extended |
@@ -1919,10 +1919,18 @@ StreamMessageComposerConfig(
 
 **Settings move to `StreamMessageComposerConfig`,** passed to the controller as `config:`; a composer without a
 controller, and the SDK's pages, use the app's `StreamChatConfigurationData.messageComposer`, and `pollConfig` moves
-there too. To give one part of the app other settings, wrap it in a `StreamChatConfiguration` whose data is
+there too. A composer's own `config` only has to name what it changes, and takes the rest from the app's:
+
+```dart
+StreamMessageComposer(
+  config: const StreamMessageComposerConfig(draftsEnabled: false),
+);
+```
+
+To give one part of the app other settings, wrap it in a `StreamChatConfiguration` whose data is
 `StreamChatConfiguration.of(context).copyWith(messageComposer: …)`.
 
-A controller the app creates itself starts from the default `StreamMessageComposerConfig`, not from
+A controller the app creates itself starts from the default settings, not from
 `messageComposer`. To follow the app's settings, pass them in:
 
 ```dart

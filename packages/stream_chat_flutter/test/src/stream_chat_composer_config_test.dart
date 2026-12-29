@@ -9,7 +9,6 @@ void main() {
   testWidgets('StreamChat provides the messageComposer it is given to the tree', (tester) async {
     final messageComposer = StreamMessageComposerConfig(
       draftsEnabled: false,
-      linkPreviews: null,
       fileStore: FakeFileStore(),
     );
     StreamMessageComposerConfig? provided;

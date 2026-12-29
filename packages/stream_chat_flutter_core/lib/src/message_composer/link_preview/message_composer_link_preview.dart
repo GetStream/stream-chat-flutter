@@ -19,7 +19,10 @@ typedef LinkPreviewFilter = bool Function(LinkPreviewFilterDetails details);
 @freezed
 final class LinkPreviewFilterDetails with _$LinkPreviewFilterDetails {
   /// Creates the details for [url], found in [value].
-  const LinkPreviewFilterDetails({required this.url, required this.value});
+  const LinkPreviewFilterDetails({
+    required this.url,
+    required this.value,
+  });
 
   /// The link, with `https` added when it has no scheme.
   final Uri url;
@@ -32,8 +35,8 @@ final class LinkPreviewFilterDetails with _$LinkPreviewFilterDetails {
 ///
 /// The first link that [filter] accepts is previewed once typing has
 /// settled for [debounce]. To use its own source of previews, an app can set
-/// [StreamMessageComposerConfig.linkPreviews] to `null` and show the previews
-/// with [StreamMessageComposerController.setLinkPreview].
+/// [enabled] to false and show the previews with
+/// [StreamMessageComposerController.setLinkPreview].
 ///
 /// See also:
 ///
@@ -42,9 +45,15 @@ final class LinkPreviewFilterDetails with _$LinkPreviewFilterDetails {
 final class LinkPreviewConfig with _$LinkPreviewConfig {
   /// Creates the settings for link previews.
   const LinkPreviewConfig({
+    this.enabled = true,
     this.debounce = const Duration(milliseconds: 350),
     this.filter,
   });
+
+  /// Whether the composer previews links while the message is being written.
+  ///
+  /// A sent message can still show a preview of its link. Defaults to true.
+  final bool enabled;
 
   /// How long the text has to stay unchanged before its link is previewed.
   final Duration debounce;

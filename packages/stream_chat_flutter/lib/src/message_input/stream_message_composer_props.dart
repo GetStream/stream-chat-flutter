@@ -29,13 +29,11 @@ typedef MessageSentCallback = void Function(
 
 /// The details of a message the composer sent.
 final class MessageSentDetails {
-  /// Creates the details of a send with the outcome [result].
+  /// Creates the details of a send that succeeded with [result].
   const MessageSentDetails({required this.result});
 
-  /// The outcome of the send.
-  ///
-  /// It is the [SendSucceeded] for the sent message.
-  final MessageComposerSendResult result;
+  /// The outcome of the send, which has the sent message.
+  final SendSucceeded result;
 }
 
 /// Properties for [StreamMessageComposer] and [DefaultStreamMessageComposer].
@@ -96,7 +94,9 @@ final class StreamMessageComposerProps {
   /// composer a new [Key] to write in another thread.
   final String? parentId;
 
-  /// The settings of the composer's own controller, in place of
+  /// The settings of the composer's own controller.
+  ///
+  /// A setting left out here is taken from
   /// [StreamChatConfigurationData.messageComposer].
   ///
   /// Only for a composer without a [controller]. It is read when the composer
@@ -287,6 +287,10 @@ final class StreamMessageComposerProps {
   final VoidCallback? onSendLongPress;
 
   /// Called after a message sent by the composer is added to the channel.
+  ///
+  /// This includes polls and saved edits. A scheduled message, or an edit of
+  /// one, isn't reported, unless its time had passed and it was sent right
+  /// away.
   ///
   /// A send that fails, even one the channel queues for retry, isn't reported
   /// here; it goes to [onError].

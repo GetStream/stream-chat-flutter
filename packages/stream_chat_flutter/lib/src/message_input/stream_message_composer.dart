@@ -233,10 +233,13 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
 
   // Listens to the channel, so a change of channel replaces the controller.
   StreamMessageComposerController _createLocalController() {
+    final channel = StreamChannel.of(context, listen: true).channel;
+    final appConfig = StreamChatConfiguration.of(context).messageComposer;
+
     return StreamMessageComposerController(
+      channel: channel,
       parentId: props.parentId,
-      channel: StreamChannel.of(context, listen: true).channel,
-      config: props.config ?? StreamChatConfiguration.of(context).messageComposer,
+      config: appConfig.merge(props.config),
     );
   }
 
@@ -593,9 +596,7 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
     _closeAttachmentPicker();
 
     final result = await _effectiveController.sendPoll(poll);
-
-    if (result case SendBlocked()) _reportError(SendBlockedError(result.reason));
-    if (result case SendFailed()) return _reportError(result.error, result.stackTrace);
+    _showSendResult(result);
   }
 
   // Reports an error from a send or from one of the composer's own actions.

@@ -6,6 +6,7 @@ import 'package:meta/meta.dart';
 import 'package:rate_limiter/rate_limiter.dart';
 
 import '../../paged_value_notifier.dart' show DisposeAwareValueNotifier;
+import '../stream_message_composer_config.dart';
 import '../stream_message_composer_controller.dart';
 import 'stream_autocomplete_query.dart';
 import 'stream_autocomplete_trigger.dart';
@@ -21,11 +22,12 @@ class ComposerAutocompleteTracker extends ValueNotifier<StreamAutocompleteValue<
     with DisposeAwareValueNotifier {
   /// Creates a tracker that searches [triggers] through [controller].
   ///
-  /// Keeps a fixed snapshot of the triggers for its lifetime.
+  /// It uses [StreamMessageComposerConfig.defaultAutocompleteTriggers] when
+  /// [triggers] is `null`, and keeps a fixed snapshot of them for its lifetime.
   ComposerAutocompleteTracker({
     required this.controller,
-    required List<StreamAutocompleteTrigger> triggers,
-  }) : _triggers = List.unmodifiable(triggers),
+    List<StreamAutocompleteTrigger>? triggers,
+  }) : _triggers = List.unmodifiable(triggers ?? StreamMessageComposerConfig.defaultAutocompleteTriggers),
        _lastText = controller.textEditingController.text,
        super(null) {
     controller.textEditingController.addListener(_update);
