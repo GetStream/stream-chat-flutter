@@ -35,6 +35,7 @@ extension type const SearchAllEntity(String _) implements String {
 ///
 ///  * [StreamChatClient.searchAll], which returns a section per entity.
 ///  * [SearchAllSectionError], which says why a section failed.
+///  * [SearchWarning], which says why a section may be incomplete.
 @JsonSerializable(genericArgumentFactories: true, createToJson: false)
 final class SearchAllSection<T> extends Equatable {
   /// Creates a new search section.
@@ -43,6 +44,7 @@ final class SearchAllSection<T> extends Equatable {
     this.next,
     this.error,
     this.isCursorRejected = false,
+    this.resultsWarning,
   });
 
   /// Creates a new instance from [json], reading each result with [fromJsonT].
@@ -69,6 +71,8 @@ final class SearchAllSection<T> extends Equatable {
 
   /// The cursor for the next page, or null when there are no more results.
   ///
+  /// Also null when [error] is set.
+  ///
   /// The next page comes from passing it in [SearchAllQuery.next] under this
   /// section's [SearchAllEntity]. The query must keep its
   /// [SearchAllQuery.text] and [SearchAllQuery.channelsMatchMemberNames].
@@ -84,8 +88,55 @@ final class SearchAllSection<T> extends Equatable {
   @JsonKey(readValue: _readIsCursorRejected)
   final bool isCursorRejected;
 
+  /// Why [items] may be incomplete, or null when there is no warning.
+  ///
+  /// Only set for [SearchAllEntity.messages], when the current user is in more
+  /// channels than one search covers. Also null when [error] is set.
+  final SearchWarning? resultsWarning;
+
   @override
-  List<Object?> get props => [items, next, error, isCursorRejected];
+  List<Object?> get props => [items, next, error, isCursorRejected, resultsWarning];
+}
+
+/// A warning that a message search covered only some of the user's channels.
+///
+/// See also:
+///
+///  * [SearchAllSection.resultsWarning], which holds this warning.
+@JsonSerializable(createToJson: false)
+final class SearchWarning extends Equatable {
+  /// Creates a new search warning.
+  const SearchWarning({
+    required this.warningCode,
+    required this.warningDescription,
+    this.channelSearchCount,
+    this.channelSearchCids,
+  });
+
+  /// Creates a new instance from [json].
+  factory SearchWarning.fromJson(Map<String, dynamic> json) => _$SearchWarningFromJson(json);
+
+  /// The number that identifies the reason for this warning.
+  ///
+  /// It is 1 when the current user is in more channels than one search covers.
+  final int warningCode;
+
+  /// A readable explanation of this warning, in English.
+  final String warningDescription;
+
+  /// The number of channels searched, or null when not reported.
+  final int? channelSearchCount;
+
+  /// The cids of the channels searched, or null when not reported.
+  final List<String>? channelSearchCids;
+
+  @override
+  List<Object?> get props => [
+    warningCode,
+    warningDescription,
+    channelSearchCount,
+    channelSearchCids,
+  ];
 }
 
 /// The failure of one section in a [SearchAllResponse].

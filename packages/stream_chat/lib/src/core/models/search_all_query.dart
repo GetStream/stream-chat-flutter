@@ -44,7 +44,7 @@ final class SearchAllQuery extends Equatable {
     this.messagesIncludeMembers = false,
   });
 
-  /// The text to search for, between 1 and 80 characters once trimmed.
+  /// The text to search for, between 1 and 80 Unicode code points once trimmed.
   final String text;
 
   /// The kinds of result to search for, or null for all of them.
