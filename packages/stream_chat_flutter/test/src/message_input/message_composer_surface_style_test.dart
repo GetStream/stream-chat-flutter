@@ -53,6 +53,16 @@ void main() {
     expect(_resolvedSurfaceStyle(tester), StreamSurfaceStyle.regular);
   });
 
+  testWidgets('the floating composer casts its shadow in StreamColorScheme.shadowColor', (tester) async {
+    await _pumpComposer(tester, surfaceStyle: StreamSurfaceStyle.floating);
+
+    final surface = tester.widget<Material>(
+      find.descendant(of: find.byType(DefaultStreamMessageComposerInput), matching: find.byType(Material)).first,
+    );
+    expect(surface.elevation, greaterThan(0));
+    expect(surface.shadowColor, StreamColorScheme.light().shadowColor);
+  });
+
   testWidgets('the regular composer fills its background with the elevation-1 color', (tester) async {
     await _pumpComposer(tester, surfaceStyle: StreamSurfaceStyle.regular);
 

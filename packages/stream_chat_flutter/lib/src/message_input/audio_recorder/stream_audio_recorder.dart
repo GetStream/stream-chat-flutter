@@ -450,36 +450,34 @@ class SwipeToLockButton extends StatelessWidget {
     final streamIcons = context.streamIcons;
     final colorScheme = context.streamColorScheme;
 
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
+    return Material(
+      color: colorScheme.backgroundElevation1,
+      elevation: context.streamElevation.level1,
+      shadowColor: colorScheme.shadowColor,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        color: colorScheme.backgroundElevation1,
-        boxShadow: context.streamBoxShadow.elevation1,
+        side: BorderSide(color: colorScheme.borderDefault),
       ),
-      // Drawn in the foreground so the border sits inside the padding instead
-      // of adding to the button's size.
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colorScheme.borderDefault),
-      ),
-      child: Column(
-        spacing: context.streamSpacing.xxs,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(
-            isLocked ? streamIcons.lock : streamIcons.unlock,
-            size: 20,
-            color: colorScheme.textPrimary,
-          ),
-          if (!isLocked) ...[
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          spacing: context.streamSpacing.xxs,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
             Icon(
-              streamIcons.chevronUp,
+              isLocked ? streamIcons.lock : streamIcons.unlock,
               size: 20,
               color: colorScheme.textPrimary,
             ),
+            if (!isLocked) ...[
+              Icon(
+                streamIcons.chevronUp,
+                size: 20,
+                color: colorScheme.textPrimary,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

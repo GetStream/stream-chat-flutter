@@ -328,6 +328,7 @@ class _PollOptionReorderableListViewState extends State<PollOptionReorderableLis
           color: colorScheme.backgroundElevation3,
           borderRadius: BorderRadius.all(radius.lg),
           elevation: 3,
+          shadowColor: colorScheme.shadowColor,
           child: child,
         );
       },

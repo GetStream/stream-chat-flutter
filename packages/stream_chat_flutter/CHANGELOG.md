@@ -6,6 +6,11 @@
 - Added finger tracking to the slide to cancel hint and the lock control while a voice recording is held.
 - Added `enableVoiceRecordingPause` to `StreamMessageComposer`, to let users pause, review and resume a locked voice recording on Android and iOS, saved as `.aac`.
 - Added pausing and resuming a recording to `StreamAudioRecorderController`, turned on with `enablePause`, and the `RecordStatePaused` state.
+- Added `StreamScheduledMessagesBannerThemeData.shadowColor` for the color of the banner's shadow.
+
+🔄 Changed
+
+- Shadows now use `StreamColorScheme.shadowColor`, black at 45% in light mode, instead of the app's Material shadow color. Set it to keep a custom color.
 
 🐞 Fixed
 
