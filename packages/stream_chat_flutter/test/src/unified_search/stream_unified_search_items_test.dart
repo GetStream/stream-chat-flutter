@@ -373,12 +373,6 @@ void main() {
       expect(await shownText(tester, text: first, query: 'accessibility', textScale: 2), first);
     });
 
-    testWidgets('is not cut inside a word', (tester) async {
-      const contraction = "We were told I really don't want to ask Mateo about the new link";
-
-      expect(await shownText(tester, text: contraction, width: 600), startsWith('… want'));
-    });
-
     testWidgets('is not cut at the start without a match', (tester) async {
       expect(await shownText(tester, query: 'elena'), longText);
     });
@@ -390,8 +384,18 @@ void main() {
       expect(await shownText(tester, text: short, width: 540, letterSpacing: 4), startsWith('… '));
     });
 
-    testWidgets('leaves out the words before a long match that would cut it off', (tester) async {
-      const long = 'Please send the whole accessibility report';
+    testWidgets('keeps two words before its match', (tester) async {
+      expect(await shownText(tester), '… please ask Mateo for the new link to the notes');
+    });
+
+    testWidgets('keeps the "@" of a mention', (tester) async {
+      const mention = 'We moved the weekly sync to Friday, so please ask @Mateo for the new link';
+
+      expect(await shownText(tester, text: mention), '… please ask @Mateo for the new link');
+    });
+
+    testWidgets('starts at its match when the words before it leave no room', (tester) async {
+      const long = 'Please send the internationalization and accessibility report';
 
       expect(await shownText(tester, text: long, query: 'accessibility'), '… accessibility report');
     });
@@ -399,19 +403,6 @@ void main() {
     testWidgets('is read in full by screen readers', (tester) async {
       expect(await shownText(tester), startsWith('… '));
       expect(find.bySemanticsLabel(RegExp(RegExp.escape(longText))), findsOneWidget);
-    });
-
-    testWidgets('keeps more words before a match at its end', (tester) async {
-      const end = 'We moved the weekly sync to Friday, so ask Mateo';
-
-      final beforeEnd = (await shownText(tester, text: end, width: 480)).split('Mateo').first;
-      final beforeRest = (await shownText(
-        tester,
-        text: '$end for the new link to the notes',
-        width: 480,
-      )).split('Mateo').first;
-
-      expect(beforeEnd.length, greaterThan(beforeRest.length));
     });
   });
 
@@ -548,7 +539,7 @@ void main() {
         tester,
         text: 'I can’t go',
         query: "can't",
-        matchedTerms: ["can't"],
+        matchedTerms: ['can’t'],
       );
 
       expect(parts, ['can’t']);

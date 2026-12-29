@@ -150,49 +150,50 @@ class UnifiedSearchExcerpt extends StatelessWidget {
     final match = matches.firstOrNull;
     if (match == null || match.start == 0) return text;
 
-    // Measures all of the text in the style of a match, the widest it can be.
-    var style = DefaultTextStyle.of(context).style.merge(matchStyle);
-    if (MediaQuery.boldTextOf(context)) {
-      style = style.merge(const TextStyle(fontWeight: .bold));
-    }
-    style = style.copyWith(
-      letterSpacing: MediaQuery.maybeLetterSpacingOverrideOf(context),
-      wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(context),
-    );
+    final before = text.substring(0, match.start);
+    final matched = text.substring(match.start, match.end);
+    final after = text.substring(match.end);
 
-    double widthOf(String part) {
-      return TextPainter.computeMaxIntrinsicWidth(
-        text: TextSpan(text: part, style: style),
+    final style = _matchStyleOf(context);
+
+    // Whether the match shows with [before] in front of it.
+    bool fitsAfter(String before) {
+      final width = TextPainter.computeMaxIntrinsicWidth(
+        text: TextSpan(text: '$before$matched', style: style),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
         locale: Localizations.maybeLocaleOf(context),
       );
+      return width <= maxWidth;
     }
 
-    bool fits(String part) => widthOf(part) <= maxWidth;
+    if (fitsAfter(before)) return text;
 
-    if (fits('${text.substring(0, match.end)}…')) return text;
-    if (fits(text)) return text;
+    final shortBefore = '… ${_lastWordsOf(before)}';
+    if (fitsAfter(shortBefore)) return '$shortBefore$matched$after';
 
-    // Whether the text can start at [start], with an ellipsis before it.
-    bool fitsFrom(int start) {
-      final before = '… ${text.substring(start, match.start)}';
-      final matched = text.substring(match.start, match.end);
+    return '… $matched$after';
+  }
 
-      // Leaves half of the width for the match and the text after it.
-      final fitsHalf = widthOf(before) <= maxWidth / 2;
-      if (fitsHalf && fits('$before$matched…')) return true;
-      return fits('… ${text.substring(start)}');
+  // The style a [Text] draws a match in, with the accessibility settings.
+  TextStyle _matchStyleOf(BuildContext context) {
+    var style = DefaultTextStyle.of(context).style.merge(matchStyle);
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: .bold));
     }
-
-    final wordsBefore = _nonSpaces.allMatches(text.substring(0, match.start));
-    final starts = wordsBefore.map((it) => it.start).toList().reversed;
-    final start = starts.takeWhile(fitsFrom).lastOrNull ?? match.start;
-    return '… ${text.substring(start)}';
+    return style.copyWith(
+      letterSpacing: MediaQuery.maybeLetterSpacingOverrideOf(context),
+      wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(context),
+    );
   }
 }
 
-final _nonSpaces = RegExp(r'\S+');
+// The last two whole words of [text], and the start of the next one, such as
+// the "@" of a mention.
+String _lastWordsOf(String text) {
+  return text.split(' ').reversed.take(3).toList().reversed.join(' ');
+}
+
 final _whitespace = RegExp(r'\s+');
 
 // Starts with a letter or digit, as an emoji such as "❤️" ends with an accent.
@@ -202,26 +203,21 @@ final _word = RegExp(r'[\p{L}\p{N}][\p{L}\p{M}\p{N}]*', unicode: true);
 const _unspacedLetter = r'[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}]';
 final _unspacedScript = RegExp(_unspacedLetter, unicode: true);
 
-// A word of any other script, with the apostrophes inside it, such as "can't".
-const _spacedWordPattern =
-    '(?!$_unspacedLetter)'
-    r'[\p{L}\p{N}]'
-    "(?:['’]?(?!$_unspacedLetter)"
-    r'[\p{L}\p{M}\p{N}])*';
-final _spacedWord = RegExp(_spacedWordPattern, unicode: true);
-
 // [text] in lowercase without accents, so "Éditer" and "editer" compare equal.
 String _fold(String text) {
   return text.toLowerCase().diacriticsInsensitive.replaceAll('’', "'");
 }
 
-// The words of [query] to look for.
+// The words of [query] to look for, as typed and without punctuation.
 List<String> _wordsOf(String query) {
   return [
     for (final part in _fold(query).split(_whitespace))
-      for (final match in _word.allMatches(part))
-        // A single letter counts only on its own, not as the "t" of "don't".
-        if (match.group(0) case final word? when word.length > 1 || word == part) word,
+      if (part.isNotEmpty) ...[
+        part,
+        for (final match in _word.allMatches(part))
+          // Leaves out a single letter, such as the "t" of "don't".
+          if (match.group(0) case final word? when word.length > 1) word,
+      ],
   ];
 }
 
@@ -232,49 +228,37 @@ List<TextRange> _matchesIn(
   required String query,
   required List<String> matchedTerms,
 }) {
-  if (matchedTerms.isEmpty) return _queryWordsIn(text, _wordsOf(query));
-  return _termsIn(text, matchedTerms, query: query);
-}
+  final queryWords = _wordsOf(query);
+  if (matchedTerms.isEmpty) return _queryWordsIn(text, queryWords);
 
-// Where [text] has one of [terms], or only its start if that was searched.
-List<TextRange> _termsIn(
-  String text,
-  List<String> terms, {
-  required String query,
-}) {
-  final foldedTerms = terms.map(_fold).toSet();
-  final searchedWords = [
-    for (final match in _spacedWord.allMatches(_fold(query))) match.group(0)!,
-  ];
+  final longestFirst = matchedTerms.sortedBy<num>((it) => -it.length);
+  final anyTerm = RegExp(
+    longestFirst.map(_patternOf).join('|'),
+    caseSensitive: false,
+    unicode: true,
+  );
 
   return [
-    for (final match in _candidatesFor(terms).allMatches(text))
-      if (match.group(0) case final term? when foldedTerms.contains(_fold(term)))
+    for (final match in anyTerm.allMatches(text))
+      if (match.group(0) case final term?)
         TextRange(
           start: match.start,
-          end: match.start + (_matchLength(term, searchedWords) ?? term.length),
+          end: match.start + (_matchLength(term, queryWords) ?? term.length),
         ),
   ];
 }
 
-// Matches every word written with spaces, and the emoji and other words of
-// [terms] wherever they are.
-RegExp _candidatesFor(List<String> terms) {
-  final unspacedTerms = terms.where((it) => !_word.hasMatch(it) || _unspacedScript.hasMatch(it));
-  final longestFirst = unspacedTerms.sortedBy<num>((it) => -it.length);
+// Matches [term] as a whole word, or anywhere if it is an emoji or a word
+// written without spaces around it.
+String _patternOf(String term) {
+  final escaped = RegExp.escape(term);
+  if (!_word.hasMatch(term) || _unspacedScript.hasMatch(term)) {
+    // Not a part of a character, such as an emoji with a skin tone.
+    return '(?<!\\u200D)$escaped(?![\\p{M}\\p{Emoji_Modifier}\\u200D])';
+  }
 
-  return RegExp(
-    [...longestFirst.map(_wholeCharacters), _spacedWordPattern].join('|'),
-    caseSensitive: false,
-    unicode: true,
-  );
-}
-
-// Matches [term] unless it is a part of a character, such as an emoji with a
-// skin tone.
-String _wholeCharacters(String term) {
-  const joiner = r'\u200D';
-  return '(?<!$joiner)${RegExp.escape(term)}(?![\\p{M}\\p{Emoji_Modifier}$joiner])';
+  const letter = '(?!$_unspacedLetter)[\\p{L}\\p{N}]';
+  return "(?<!$letter)$escaped(?!\\p{M}|['’]?$letter)";
 }
 
 // Where [text] has a word that starts with one of [queryWords], covering only
