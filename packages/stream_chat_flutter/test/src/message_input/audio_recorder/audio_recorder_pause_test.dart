@@ -301,6 +301,31 @@ void main() {
     verify(() => recorder.cancel()).called(1);
   });
 
+  test('cancelRecord stops the recorder when it keeps a paused recording', () async {
+    await controller.startRecord();
+    await record([1]);
+    await controller.pauseRecord();
+    final path = (controller.value as RecordStatePaused).audioRecording.file!.path!;
+
+    await controller.cancelRecord(discardTrack: false);
+
+    expect(controller.value, isA<RecordStateIdle>());
+    expect(File(path).readAsBytesSync(), [1]);
+    verify(() => recorder.stop()).called(1);
+    verifyNever(() => recorder.cancel());
+  });
+
+  test('cancelRecord does not stop a finished recording again', () async {
+    await controller.startRecord();
+    await controller.pauseRecord();
+    await controller.finishRecord();
+
+    await controller.cancelRecord(discardTrack: false);
+
+    expect(controller.value, isA<RecordStateIdle>());
+    verify(() => recorder.stop()).called(1);
+  });
+
   test('cancelRecord deletes the recording when it is paused', () async {
     await controller.startRecord();
     await record([1]);

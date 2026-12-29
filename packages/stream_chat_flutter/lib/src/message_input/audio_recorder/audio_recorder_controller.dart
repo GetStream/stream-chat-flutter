@@ -308,7 +308,12 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     // Only cancel the recorder if it is currently recording or stopped.
     if (value case RecordStateRecording() || RecordStateStopped()) {
       try {
-        if (discardTrack) await _recorder.cancel();
+        if (discardTrack) {
+          await _recorder.cancel();
+        } else if (_track != null) {
+          // Kept without being finished first, so the recorder is still open.
+          await _recorder.stop();
+        }
       } finally {
         _wasLastCancelled = discardTrack;
         _stopTracking();
