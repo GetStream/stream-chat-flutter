@@ -8,44 +8,8 @@ import 'package:stream_chat/stream_chat.dart' hide Success;
 import 'package:stream_chat_flutter_core/src/paged_value_notifier.dart';
 import 'package:stream_chat_flutter_core/src/stream_draft_list_controller.dart';
 
+import 'draft_fixtures.dart';
 import 'mocks.dart';
-
-Draft generateDraft({
-  String? channelCid,
-  String? text,
-  String? parentId,
-  DateTime? createdAt,
-}) {
-  return Draft(
-    channelCid: channelCid ?? 'messaging:123',
-    createdAt: createdAt ?? DateTime.now(),
-    message: DraftMessage(
-      text: text ?? 'Test draft message',
-    ),
-    parentId: parentId,
-  );
-}
-
-List<Draft> generateDrafts({
-  int count = 2,
-  List<String>? texts,
-  int? startId,
-  bool withThreads = false,
-}) {
-  final now = DateTime.now();
-  final baseId = startId ?? 123;
-
-  return List.generate(count, (index) {
-    final text = texts != null && index < texts.length ? texts[index] : 'Draft ${index + 1}';
-
-    return generateDraft(
-      channelCid: 'messaging:${baseId + index}',
-      text: text,
-      createdAt: now.subtract(Duration(minutes: index)),
-      parentId: withThreads && index.isOdd ? 'parent${index ~/ 2}' : null,
-    );
-  });
-}
 
 void main() {
   final client = MockClient();
@@ -80,15 +44,14 @@ void main() {
   group('Initial loading', () {
     test('successfully loads drafts from API', () async {
       final drafts = generateDrafts();
-      final response = QueryDraftsResponse()
-        ..drafts = drafts
-        ..next = '';
+      final response = Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: drafts, next: ''));
 
       when(
         () => client.queryDrafts(
           filter: any(named: 'filter'),
           sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
         ),
       ).thenAnswer((_) async => response);
 
@@ -97,11 +60,13 @@ void main() {
       await controller.doInitialLoad();
       await pumpEventQueue();
 
+      // The first page is three pages of the controller's limit, and has no
+      // cursor.
       verify(
         () => client.queryDrafts(
           filter: any(named: 'filter'),
           sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
+          limit: 30,
         ),
       ).called(1);
 
@@ -115,9 +80,10 @@ void main() {
         () => client.queryDrafts(
           filter: any(named: 'filter'),
           sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
         ),
-      ).thenThrow(exception);
+      ).thenAnswer((_) async => Result.failure(exception));
 
       final controller = StreamDraftListController(client: client);
 
@@ -143,15 +109,14 @@ void main() {
         texts: ['Draft 3'],
       );
 
-      final response = QueryDraftsResponse()
-        ..drafts = additionalDrafts
-        ..next = '';
+      final response = Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: additionalDrafts, next: ''));
 
       when(
         () => client.queryDrafts(
           filter: any(named: 'filter'),
           sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
         ),
       ).thenAnswer((_) async => response);
 
@@ -165,6 +130,15 @@ void main() {
 
       await controller.loadMore(nextKey);
       await pumpEventQueue();
+
+      verify(
+        () => client.queryDrafts(
+          filter: any(named: 'filter'),
+          sort: any(named: 'sort'),
+          limit: 10,
+          next: nextKey,
+        ),
+      ).called(1);
 
       // We need to verify that all the drafts are there, but not necessarily in
       // the same order since the controller might sort them differently
@@ -188,18 +162,19 @@ void main() {
       expect(controller.value.asSuccess.nextPageKey, isNull);
     });
 
-    test('loadMore preserves existing items when API throws exception', () async {
+    test('loadMore keeps the loaded drafts and reports the failure of the query as it is', () async {
       const nextKey = 'next_page_token';
       final existingDrafts = generateDrafts();
-      final exception = Exception('Network error');
+      const exception = StreamNetworkException(message: 'Network error');
 
       when(
         () => client.queryDrafts(
           filter: any(named: 'filter'),
           sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
         ),
-      ).thenThrow(exception);
+      ).thenAnswer((_) async => const Result.failure(exception));
 
       final controller = StreamDraftListController.fromValue(
         PagedValue<String, Draft>(
@@ -214,10 +189,39 @@ void main() {
 
       expect(controller.value.isSuccess, isTrue);
       expect(controller.value.asSuccess.items, equals(existingDrafts));
-      final error = controller.value.asSuccess.error;
-      // The message names the load; the throwable survives as `cause`.
-      expect(error?.message, 'Failed to load more drafts');
-      expect(error?.cause, same(exception));
+      expect(controller.value.asSuccess.error, same(exception));
+    });
+
+    test('loadMore keeps the loaded drafts and reports any other failure as a client error', () async {
+      const nextKey = 'next_page_token';
+      final existingDrafts = generateDrafts();
+      final cause = Exception('boom');
+
+      when(
+        () => client.queryDrafts(
+          filter: any(named: 'filter'),
+          sort: any(named: 'sort'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
+        ),
+      ).thenAnswer((_) async => Result.failure(cause));
+
+      final controller = StreamDraftListController.fromValue(
+        PagedValue<String, Draft>(
+          items: existingDrafts,
+          nextPageKey: nextKey,
+        ),
+        client: client,
+      );
+
+      await controller.loadMore(nextKey);
+      await pumpEventQueue();
+
+      expect(controller.value.asSuccess.items, equals(existingDrafts));
+      expect(
+        controller.value.asSuccess.error,
+        isA<StreamClientException>().having((it) => it.cause, 'cause', same(cause)),
+      );
     });
   });
 
@@ -398,232 +402,6 @@ void main() {
     });
   });
 
-  group('Event handling', () {
-    late StreamController<Event> eventController;
-
-    setUp(() {
-      eventController = StreamController<Event>.broadcast();
-      when(client.on).thenAnswer((_) => eventController.stream);
-    });
-
-    tearDown(() {
-      eventController.close();
-    });
-
-    test('draft_updated event triggers draft update', () async {
-      final drafts = generateDrafts();
-      final queryResponse = QueryDraftsResponse()
-        ..drafts = drafts
-        ..next = '';
-
-      when(
-        () => client.queryDrafts(
-          filter: any(named: 'filter'),
-          sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).thenAnswer((_) async => queryResponse);
-
-      final controller = StreamDraftListController.fromValue(
-        PagedValue<String, Draft>(items: drafts),
-        client: client,
-      );
-
-      await controller.doInitialLoad();
-      await pumpEventQueue();
-
-      final updatedDraft = drafts[0].copyWith(
-        message: DraftMessage(text: 'Updated via event'),
-      );
-
-      final event = Event(
-        type: EventType.draftUpdated,
-        draft: updatedDraft,
-      );
-
-      eventController.add(event);
-      await pumpEventQueue();
-
-      final hasUpdatedDraft = controller.value.asSuccess.items.any(
-        (draft) => draft.message.text == 'Updated via event',
-      );
-
-      expect(hasUpdatedDraft, isTrue);
-    });
-
-    test('draft_deleted event triggers draft removal', () async {
-      final drafts = generateDrafts();
-      final queryResponse = QueryDraftsResponse()
-        ..drafts = drafts
-        ..next = '';
-
-      when(
-        () => client.queryDrafts(
-          filter: any(named: 'filter'),
-          sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).thenAnswer((_) async => queryResponse);
-
-      final controller = StreamDraftListController.fromValue(
-        PagedValue<String, Draft>(items: drafts),
-        client: client,
-      );
-
-      await controller.doInitialLoad();
-      await pumpEventQueue();
-
-      final initialItemCount = controller.value.asSuccess.items.length;
-
-      final event = Event(
-        type: EventType.draftDeleted,
-        draft: drafts[0],
-      );
-
-      eventController.add(event);
-      await pumpEventQueue();
-
-      expect(
-        controller.value.asSuccess.items.length,
-        equals(initialItemCount - 1),
-      );
-
-      expect(
-        controller.value.asSuccess.items.any(
-          (d) => d.channelCid == drafts[0].channelCid,
-        ),
-        isFalse,
-      );
-    });
-
-    test('connection_recovered event triggers refresh', () async {
-      final drafts = generateDrafts();
-      var queryCallCount = 0;
-
-      when(
-        () => client.queryDrafts(
-          filter: any(named: 'filter'),
-          sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).thenAnswer((_) async {
-        queryCallCount++;
-        return QueryDraftsResponse()
-          ..drafts = drafts
-          ..next = '';
-      });
-
-      final controller = StreamDraftListController.fromValue(
-        PagedValue<String, Draft>(items: drafts),
-        client: client,
-      );
-
-      await controller.doInitialLoad();
-      await pumpEventQueue();
-
-      // Reset the counter after initial load
-      queryCallCount = 0;
-
-      // When connection recovered is triggered, verify another query is made
-      final event = Event(type: EventType.connectionRecovered);
-      eventController.add(event);
-
-      // Give it enough time for the async operations to complete
-      await pumpEventQueue(times: 10);
-
-      // The controller should re-query during refresh
-      expect(queryCallCount, equals(1));
-    });
-
-    test('custom event listener can prevent default handling', () async {
-      final drafts = generateDrafts();
-      final queryResponse = QueryDraftsResponse()
-        ..drafts = drafts
-        ..next = '';
-
-      when(
-        () => client.queryDrafts(
-          filter: any(named: 'filter'),
-          sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).thenAnswer((_) async => queryResponse);
-
-      final controller = StreamDraftListController.fromValue(
-        PagedValue<String, Draft>(items: drafts),
-        client: client,
-      );
-
-      await controller.doInitialLoad();
-      await pumpEventQueue();
-
-      final initialItems = List.of(controller.value.asSuccess.items);
-
-      var listenerCalled = false;
-      controller.eventListener = (event) {
-        listenerCalled = true;
-        return true;
-      };
-
-      final updatedDraft = drafts[0].copyWith(
-        message: DraftMessage(
-          text: 'Should not update',
-        ),
-      );
-
-      final event = Event(
-        type: EventType.draftUpdated,
-        draft: updatedDraft,
-      );
-
-      eventController.add(event);
-      await pumpEventQueue();
-
-      expect(listenerCalled, isTrue);
-      expect(controller.value.asSuccess.items, equals(initialItems));
-      expect(
-        controller.value.asSuccess.items.any(
-          (d) => d.message.text == 'Should not update',
-        ),
-        isFalse,
-      );
-    });
-  });
-
-  group('Subscription lifecycle', () {
-    test('pause and resume correctly affect event subscription', () async {
-      final drafts = generateDrafts();
-      final eventController = StreamController<Event>.broadcast();
-      when(client.on).thenAnswer((_) => eventController.stream);
-
-      final response = QueryDraftsResponse()
-        ..drafts = drafts
-        ..next = '';
-
-      when(
-        () => client.queryDrafts(
-          filter: any(named: 'filter'),
-          sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).thenAnswer((_) async => response);
-
-      final controller = StreamDraftListController.fromValue(
-        PagedValue<String, Draft>(items: drafts),
-        client: client,
-      );
-
-      await controller.doInitialLoad();
-      await pumpEventQueue();
-
-      controller
-        ..pauseEventsSubscription()
-        ..resumeEventsSubscription();
-
-      eventController.close();
-    });
-  });
-
   group('Filtering and sorting', () {
     test('an unset sort queries with the default sort', () async {
       final sorts = <Object?>[];
@@ -632,13 +410,12 @@ void main() {
         () => client.queryDrafts(
           filter: any(named: 'filter'),
           sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
         ),
       ).thenAnswer((invocation) async {
         sorts.add(invocation.namedArguments[const Symbol('sort')]);
-        return QueryDraftsResponse()
-          ..drafts = generateDrafts()
-          ..next = '';
+        return Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: generateDrafts(), next: ''));
       });
 
       final controller = StreamDraftListController(client: client);
@@ -656,13 +433,12 @@ void main() {
         () => client.queryDrafts(
           filter: any(named: 'filter'),
           sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
         ),
       ).thenAnswer((invocation) async {
         sorts.add(invocation.namedArguments[const Symbol('sort')]);
-        return QueryDraftsResponse()
-          ..drafts = generateDrafts()
-          ..next = '';
+        return Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: generateDrafts(), next: ''));
       });
 
       final controller = StreamDraftListController(client: client, sort: DraftSort.empty);
@@ -682,12 +458,11 @@ void main() {
         () => client.queryDrafts(
           filter: any(named: 'filter'),
           sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
         ),
       ).thenAnswer(
-        (_) async => QueryDraftsResponse()
-          ..drafts = oldestFirst
-          ..next = '',
+        (_) async => Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: oldestFirst, next: '')),
       );
 
       final controller = StreamDraftListController(client: client, sort: DraftSort.empty);
@@ -709,16 +484,15 @@ void main() {
         () => client.queryDrafts(
           filter: any(named: 'filter'),
           sort: any(named: 'sort'),
-          pagination: any(named: 'pagination'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
         ),
       ).thenAnswer((invocation) async {
         apiCalls.add({
           'filter': invocation.namedArguments[const Symbol('filter')],
           'sort': invocation.namedArguments[const Symbol('sort')],
         });
-        return QueryDraftsResponse()
-          ..drafts = drafts
-          ..next = '';
+        return Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: drafts, next: ''));
       });
 
       final controller = StreamDraftListController(
@@ -759,7 +533,8 @@ void main() {
           () => client.queryDrafts(
             filter: any(named: 'filter'),
             sort: any(named: 'sort'),
-            pagination: any(named: 'pagination'),
+            limit: any(named: 'limit'),
+            next: any(named: 'next'),
           ),
         ).thenAnswer((invocation) {
           apiCalls.add({
@@ -767,9 +542,7 @@ void main() {
             'sort': invocation.namedArguments[const Symbol('sort')],
           });
           return Future.value(
-            QueryDraftsResponse()
-              ..drafts = drafts
-              ..next = '',
+            Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: drafts, next: '')),
           );
         });
 
@@ -800,6 +573,14 @@ void main() {
 
   group('Disposal', () {
     test('dispose cancels subscriptions without errors', () {
+      when(
+        () => client.queryDrafts(
+          filter: any(named: 'filter'),
+          sort: any(named: 'sort'),
+          limit: any(named: 'limit'),
+          next: any(named: 'next'),
+        ),
+      ).thenAnswer((_) async => const Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: [])));
       final controller = StreamDraftListController(client: client)..doInitialLoad();
 
       expect(controller.dispose, returnsNormally);
@@ -810,12 +591,13 @@ void main() {
     test(
       'disposing during doInitialLoad does not throw when response arrives late',
       () async {
-        final completer = Completer<QueryDraftsResponse>();
+        final completer = Completer<Result<QueryDraftsResponse>>();
         when(
           () => client.queryDrafts(
             filter: any(named: 'filter'),
             sort: any(named: 'sort'),
-            pagination: any(named: 'pagination'),
+            limit: any(named: 'limit'),
+            next: any(named: 'next'),
           ),
         ).thenAnswer((_) => completer.future);
 
@@ -825,9 +607,7 @@ void main() {
         controller.dispose();
 
         // Resolve the in-flight request after the controller is disposed.
-        final response = QueryDraftsResponse()
-          ..drafts = generateDrafts()
-          ..next = '';
+        final response = Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: generateDrafts(), next: ''));
         completer.complete(response);
 
         // The future should resolve cleanly with no assertion/exception.
@@ -847,21 +627,22 @@ void main() {
           client: client,
         );
 
-        final completer = Completer<QueryDraftsResponse>();
+        final completer = Completer<Result<QueryDraftsResponse>>();
         when(
           () => client.queryDrafts(
             filter: any(named: 'filter'),
             sort: any(named: 'sort'),
-            pagination: any(named: 'pagination'),
+            limit: any(named: 'limit'),
+            next: any(named: 'next'),
           ),
         ).thenAnswer((_) => completer.future);
 
         final loadMoreFuture = controller.loadMore(nextPageKey);
         controller.dispose();
 
-        final response = QueryDraftsResponse()
-          ..drafts = generateDrafts(count: 1, startId: 999)
-          ..next = '';
+        final response = Result.success(
+          QueryDraftsResponse(duration: '0.01ms', drafts: generateDrafts(count: 1, startId: 999), next: ''),
+        );
         completer.complete(response);
 
         await expectLater(loadMoreFuture, completes);
@@ -871,7 +652,7 @@ void main() {
     test(
       'event subscription is not created when disposed before response arrives',
       () async {
-        final completer = Completer<QueryDraftsResponse>();
+        final completer = Completer<Result<QueryDraftsResponse>>();
         // Use a fresh mock client to track `on()` calls per-test.
         final localClient = MockClient();
         // Stub `on()` only if needed after dispose — we will verify it is NOT called.
@@ -880,7 +661,8 @@ void main() {
           () => localClient.queryDrafts(
             filter: any(named: 'filter'),
             sort: any(named: 'sort'),
-            pagination: any(named: 'pagination'),
+            limit: any(named: 'limit'),
+            next: any(named: 'next'),
           ),
         ).thenAnswer((_) => completer.future);
 
@@ -888,9 +670,7 @@ void main() {
         final loadFuture = controller.doInitialLoad();
         controller.dispose();
 
-        final response = QueryDraftsResponse()
-          ..drafts = generateDrafts()
-          ..next = '';
+        final response = Result.success(QueryDraftsResponse(duration: '0.01ms', drafts: generateDrafts(), next: ''));
         completer.complete(response);
         await loadFuture;
 

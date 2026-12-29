@@ -386,4 +386,69 @@ void main() {
 
     expect(Attachment.fromData(attachment.toData()), attachment);
   });
+
+  test('Attachment.toJson writes the Giphy renditions, so an edited message keeps them', () {
+    final attachment = Attachment(
+      type: 'giphy',
+      giphy: const {
+        'original': {'url': 'https://example.com/original.gif'},
+      },
+    );
+
+    expect(attachment.toJson()['giphy'], {
+      'original': {'url': 'https://example.com/original.gif'},
+    });
+  });
+
+  test('Attachment.toJson leaves out custom data named like a field', () {
+    final attachment = Attachment(
+      title: 'Cat',
+      giphy: const {
+        'original': {'url': 'https://example.com/original.gif'},
+      },
+      custom: const {'title': 'custom', 'giphy': 'custom', 'caption': 'A cat'},
+    );
+
+    final json = attachment.toJson();
+
+    expect(json['title'], 'Cat');
+    expect(json['giphy'], {
+      'original': {'url': 'https://example.com/original.gif'},
+    });
+    expect(json['caption'], 'A cat');
+  });
+
+  test('Attachment.fromData reads back the upload state written by toData, whatever the custom data holds', () {
+    final attachment = Attachment(
+      type: 'file',
+      uploadState: const UploadState.success(),
+      custom: const {'upload_state': 'custom', 'caption': 'A file'},
+    );
+
+    final stored = Attachment.fromData(attachment.toData());
+
+    expect(stored.uploadState, const UploadState.success());
+    expect(stored.custom['caption'], 'A file');
+  });
+
+  test('Attachment.copyWith keeps the Giphy renditions', () {
+    final attachment = Attachment(
+      giphy: const {
+        'original': {'url': 'https://example.com/original.gif'},
+      },
+    );
+
+    expect(attachment.copyWith(title: 'Cat').giphy, attachment.giphy);
+  });
+
+  test('Attachment.fromData reads back the Giphy renditions written by toData', () {
+    final attachment = Attachment(
+      type: 'giphy',
+      giphy: const {
+        'original': {'url': 'https://example.com/original.gif'},
+      },
+    );
+
+    expect(Attachment.fromData(attachment.toData()), attachment);
+  });
 }
