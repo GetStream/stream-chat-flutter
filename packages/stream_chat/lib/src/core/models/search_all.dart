@@ -43,6 +43,7 @@ final class SearchAllSection<T> extends Equatable {
     this.next,
     this.error,
     this.isCursorRejected = false,
+    this.resultsWarning,
   });
 
   /// Creates a new instance from [json], reading each result with [fromJsonT].
@@ -69,6 +70,8 @@ final class SearchAllSection<T> extends Equatable {
 
   /// The cursor for the next page, or null when there are no more results.
   ///
+  /// Also null when [error] is set.
+  ///
   /// The next page comes from passing it in [SearchAllQuery.next] under this
   /// section's [SearchAllEntity]. The query must keep its
   /// [SearchAllQuery.text] and [SearchAllQuery.channelsMatchMemberNames].
@@ -84,8 +87,53 @@ final class SearchAllSection<T> extends Equatable {
   @JsonKey(readValue: _readIsCursorRejected)
   final bool isCursorRejected;
 
+  /// Why [items] may be incomplete, or null when everything was searched.
+  ///
+  /// Only set for [SearchAllEntity.messages], when the current user is in more
+  /// channels than one search covers.
+  final SearchWarning? resultsWarning;
+
   @override
-  List<Object?> get props => [items, next, error, isCursorRejected];
+  List<Object?> get props => [items, next, error, isCursorRejected, resultsWarning];
+}
+
+/// A warning that a message search covered only some of the user's channels.
+///
+/// See also:
+///
+///  * [SearchAllSection.resultsWarning], which holds this warning.
+@JsonSerializable(createToJson: false)
+final class SearchWarning extends Equatable {
+  /// Creates a new search warning.
+  const SearchWarning({
+    required this.warningCode,
+    required this.warningDescription,
+    this.channelSearchCount,
+    this.channelSearchCids,
+  });
+
+  /// Creates a new instance from [json].
+  factory SearchWarning.fromJson(Map<String, dynamic> json) => _$SearchWarningFromJson(json);
+
+  /// The code of the warning.
+  final int warningCode;
+
+  /// The description of the warning.
+  final String warningDescription;
+
+  /// The number of channels searched.
+  final int? channelSearchCount;
+
+  /// The cids of the channels searched.
+  final List<String>? channelSearchCids;
+
+  @override
+  List<Object?> get props => [
+    warningCode,
+    warningDescription,
+    channelSearchCount,
+    channelSearchCids,
+  ];
 }
 
 /// The failure of one section in a [SearchAllResponse].

@@ -205,6 +205,38 @@ void main() {
     expect(response.users!.isCursorRejected, isFalse);
   });
 
+  test('SearchAllResponse.fromJson reads the warning of a search that covered only some channels', () {
+    final response = SearchAllResponse.fromJson(const {
+      'messages': {
+        'results': <Object?>[],
+        'results_warning': {
+          'warning_code': 1,
+          'warning_description': 'Limited search to 2 channels',
+          'channel_search_count': 2,
+          'channel_search_cids': ['messaging:a', 'messaging:b'],
+        },
+      },
+    });
+
+    expect(
+      response.messages?.resultsWarning,
+      const SearchWarning(
+        warningCode: 1,
+        warningDescription: 'Limited search to 2 channels',
+        channelSearchCount: 2,
+        channelSearchCids: ['messaging:a', 'messaging:b'],
+      ),
+    );
+  });
+
+  test('SearchAllResponse.fromJson has no results warning when every channel was searched', () {
+    final response = SearchAllResponse.fromJson(const {
+      'messages': {'results': <Object?>[]},
+    });
+
+    expect(response.messages?.resultsWarning, isNull);
+  });
+
   test('SearchAllSectionError can be handled as a StreamChatError', () {
     const error = SearchAllSectionError(code: .backendTimeout, message: 'timed out');
 
