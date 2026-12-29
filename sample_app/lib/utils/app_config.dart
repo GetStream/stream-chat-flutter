@@ -3,7 +3,7 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 const kDefaultStreamApiKey = 'kv7mcsxr24p8';
 
 final defaultUsers = <String, User>{
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoic2FsdmF0b3JlIn0.pgiJz7sIc7iP29BHKFwe3nLm5-OaR_1l2P-SlgiC9a8':
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoic2FsdmF0b3JlIn0.4gNDKfYlp-WBeml4mEv43_qWdR-4gw7B9F5_GkATmPg':
       User(
     id: 'salvatore',
     extraData: const {
@@ -12,7 +12,7 @@ final defaultUsers = <String, User>{
           'https://avatars.githubusercontent.com/u/20601437?s=460&u=3f66c22a7483980624804054ae7f357cf102c784&v=4',
     },
   ),
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoic2FoaWwifQ.WnIUoB5gR2kcAsFhiDvkiD6zdHXZ-VSU2aQWWkhsvfo':
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoic2FoaWwifQ.-X7EU5MIkOF1Qm44bFuBOQ8UF0LwzV412s1m7GHzdRE':
       User(
     id: 'sahil',
     extraData: const {
@@ -21,7 +21,7 @@ final defaultUsers = <String, User>{
           'https://avatars.githubusercontent.com/u/25670178?s=400&u=30ded3784d8d2310c5748f263fd5e6433c119aa1&v=4',
     },
   ),
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYmVuIn0.nAz2sNFGQwY7rl2Og2z3TGHUsdpnN53tOsUglJFvLmg':
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYmVuIn0.H06gNIvxmiWespVs7eO3mv3kbhO6ILf5vrQ52uWKiWM':
       User(
     id: 'ben',
     extraData: const {
@@ -29,7 +29,7 @@ final defaultUsers = <String, User>{
       'image': 'https://avatars.githubusercontent.com/u/1581974?s=400&v=4',
     },
   ),
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidGhpZXJyeSJ9.lEq6TrZtHzjoNtf7HHRufUPyGo_pa8vg4_XhEBp4ckY':
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidGhpZXJyeSJ9.zCbb4Q-CRE3uPWEbugcx6AwkVn51go-cbgwQ0Li5oX8':
       User(
     id: 'thierry',
     extraData: const {
@@ -38,7 +38,7 @@ final defaultUsers = <String, User>{
           'https://avatars.githubusercontent.com/u/265409?s=400&u=2d0e3bb1820db992066196bff7b004f0eee8e28d&v=4',
     },
   ),
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidG9tbWFzbyJ9.GLSI0ESshERMo2WjUpysD709NEtn1zmGimUN2an7g9o':
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidG9tbWFzbyJ9.ldvVZIRpRGWusjFa61Hv5SddExUii-otJHXUzq9oNQ0':
       User(
     id: 'tommaso',
     extraData: const {
@@ -46,7 +46,7 @@ final defaultUsers = <String, User>{
       'image': 'https://avatars.githubusercontent.com/u/88735?s=400&v=4',
     },
   ),
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiZGV2ZW4ifQ.z3zI4PqJnNhc-1o-VKcmb6BnnQ0oxFNCRHwEulHqcWc':
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiZGV2ZW4ifQ.wncdvP0bPfi11USP8Fe6OK2_US33qXL6ScUIX4ADSoE':
       User(
     id: 'deven',
     extraData: const {
@@ -55,7 +55,7 @@ final defaultUsers = <String, User>{
           'https://avatars.githubusercontent.com/u/26357843?s=400&u=0c61d890866e67bf69f58878be58915e9bfd39ee&v=4',
     },
   ),
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoibmVldmFzaCJ9.3EdHegTxibrz3A9cTiKmpEyawwcCVB8FXnoFzr4eKvw':
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoibmVldmFzaCJ9.LZzSVe2GW0ZfvuvM0PdZfFxnaZEx_klbM8KQweShYrU':
       User(
     id: 'neevash',
     extraData: const {
@@ -64,14 +64,14 @@ final defaultUsers = <String, User>{
           'https://avatars.githubusercontent.com/u/25674767?s=400&u=1d7333baf7dd9d143db8bfcdb31a838b89cfff9c&v=4',
     },
   ),
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoicWF0ZXN0MSJ9.fnelU7HcP7QoEEsCGteNlF1fppofzNlrnpDQuIgeKCU':
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoicWF0ZXN0MSJ9.0j9KFdbYvaLBe2dtRcONQQkoAtgrQVUHraFWqPCeKLY':
       User(
     id: 'qatest1',
     extraData: const {
       'name': 'QA test 1',
     },
   ),
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoicWF0ZXN0MiJ9.vSCqAEbs2WVmMWsOsa7065Fsjq-rsTih6qsHPynl7XM':
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoicWF0ZXN0MiJ9.iaguLgF83fKmArHLidiN_FaEWJtW1-xUDXonBStaipI':
       User(
     id: 'qatest2',
     extraData: const {
