@@ -221,7 +221,8 @@ jobs:
     # Coverage is only collected against the main mock server.
     if: ${{ !cancelled() && (inputs.mock_server_branch || 'main') == 'main' }}
     runs-on:
-      group: github-public-amd64
+      group: stream-public-amd64
+      labels: public-amd64-2core
     timeout-minutes: 15
     permissions:
       contents: read
