@@ -59,12 +59,12 @@ void main() {
     expect(find.descendant(of: _searchView(), matching: find.widgetWithText(TextField, 'mateo')), findsOneWidget);
   });
 
-  testWidgets('closes without overflowing while the text is over the limit', (tester) async {
+  testWidgets('closes without overflowing while the text is at the limit', (tester) async {
     final client = _client();
     await tester.pumpWidget(_wrap(client, _anchor(_controller(client))));
 
     await _open(tester);
-    await tester.enterText(_searchField(), 'a' * 81);
+    await tester.enterText(_searchField(), 'a' * 80);
     await _close(tester);
 
     expect(tester.takeException(), isNull);

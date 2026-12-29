@@ -186,6 +186,9 @@ class StreamUnifiedSearchView extends StatefulWidget {
   /// query. Calling [StreamUnifiedSearchController.search] while the view is
   /// shown updates the results, but not the text.
   ///
+  /// The field takes at most [StreamUnifiedSearchController.maxQueryLength]
+  /// characters, and a notice shows once the text reaches that limit.
+  ///
   /// This view does not dispose it.
   final StreamUnifiedSearchController controller;
 

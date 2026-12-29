@@ -868,7 +868,7 @@ abstract class Translations {
   /// The label of a one-to-one conversation, such as "Direct message".
   String get directMessageLabel;
 
-  /// The notice shown when a search is longer than [maxLength] characters.
+  /// The notice shown when a search reaches its limit of [maxLength] characters.
   String unifiedSearchQueryLimitText(int maxLength);
 
   /// The subtitle of a section's full list of results for [query].

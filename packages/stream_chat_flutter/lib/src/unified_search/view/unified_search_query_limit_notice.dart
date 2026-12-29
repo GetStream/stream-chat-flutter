@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 import '../../../stream_chat_flutter.dart';
 import '../../misc/empty_widget.dart';
 
-/// A notice shown while the text is longer than the part that is searched for.
+/// A notice shown once the text reaches the longest length a search can have.
 @internal
 class UnifiedSearchQueryLimitNotice extends StatelessWidget {
   /// Creates a notice about the text of [textEditingController].
@@ -27,7 +27,7 @@ class UnifiedSearchQueryLimitNotice extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: textEditingController,
       builder: (context, value, _) {
-        if (value.text.trim().runes.length <= maxLength) return const Empty();
+        if (value.text.runes.length < maxLength) return const Empty();
 
         return Padding(
           padding: padding,

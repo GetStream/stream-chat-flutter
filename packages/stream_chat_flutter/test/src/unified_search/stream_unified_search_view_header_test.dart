@@ -80,7 +80,7 @@ void main() {
   testWidgets('keeps the length warning below the search field when app bars float', (tester) async {
     await _pumpThemedView(tester, const StreamAppBarStyle(surfaceStyle: .floating));
 
-    await search(tester, 'a' * 81);
+    await search(tester, 'a' * 80);
 
     final field = tester.getRect(find.byType(StreamSearchInput));
     final warning = tester.getRect(find.text('Searches can be up to 80 characters'));

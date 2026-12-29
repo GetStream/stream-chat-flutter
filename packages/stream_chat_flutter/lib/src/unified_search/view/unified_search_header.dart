@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:meta/meta.dart';
 
 import '../../../stream_chat_flutter.dart';
@@ -92,6 +93,9 @@ class UnifiedSearchHeader extends StatelessWidget implements PreferredSizeWidget
               maxScaleFactor: 2,
               child: StreamSearchInput(
                 controller: textEditingController,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(StreamUnifiedSearchController.maxQueryLength),
+                ],
                 onChanged: onChanged,
                 autofocus: autofocus,
               ),

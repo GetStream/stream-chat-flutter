@@ -175,13 +175,13 @@ void main() {
     expect(find.text("Couldn't load results"), findsOneWidget);
   });
 
-  testWidgets('warns when the search is longer than 80 characters', (tester) async {
+  testWidgets('stops the text at 80 characters', (tester) async {
     final client = searchClient((_) async => SearchAllResponse());
     await tester.pumpWidget(wrapSearch(client, searchView(client)));
 
     await search(tester, 'a' * 81);
 
-    expect(find.text('Searches can be up to 80 characters'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'a' * 80), findsOneWidget);
   });
 
   testWidgets('warns when the emoji of the search take more than 80 code points', (tester) async {
@@ -193,11 +193,29 @@ void main() {
     expect(find.text('Searches can be up to 80 characters'), findsOneWidget);
   });
 
-  testWidgets('does not warn when the search is exactly 80 characters', (tester) async {
+  testWidgets('warns when the search reaches 80 characters', (tester) async {
     final client = searchClient((_) async => SearchAllResponse());
     await tester.pumpWidget(wrapSearch(client, searchView(client)));
 
     await search(tester, 'a' * 80);
+
+    expect(find.text('Searches can be up to 80 characters'), findsOneWidget);
+  });
+
+  testWidgets('warns when the search reaches 80 characters with a trailing space', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    await tester.pumpWidget(wrapSearch(client, searchView(client)));
+
+    await search(tester, '${'a' * 79} ');
+
+    expect(find.text('Searches can be up to 80 characters'), findsOneWidget);
+  });
+
+  testWidgets('does not warn when the search is shorter than 80 characters', (tester) async {
+    final client = searchClient((_) async => SearchAllResponse());
+    await tester.pumpWidget(wrapSearch(client, searchView(client)));
+
+    await search(tester, 'a' * 79);
 
     expect(find.text('Searches can be up to 80 characters'), findsNothing);
   });
