@@ -11,15 +11,19 @@
 - `StreamChannelListController.muteChannel` and `unmuteChannel` return a `Result` instead of throwing.
 - `StreamChannelListController.deleteChannel` returns a `Result<DeleteChannelResponse>` instead of throwing.
 - `StreamPollController.addOption` and `updateOption` take the option's custom data as `custom` instead of `extraData`.
-- `StreamMessageComposerController` takes the channel it writes to and sends, edits, saves drafts and follows slow mode itself; its value is a `MessageComposerValue`. `sendMessage`, `updateMessage`, `sendPoll`, `scheduleMessage`, `updateScheduledMessage` and `rescheduleMessage` each do one kind of send, and `updateDraft` saves the draft. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `StreamMessageComposerController` takes the channel it writes to, and sends, edits, saves drafts and follows slow mode itself. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `StreamMessageComposerController.value` is a `MessageComposerValue` instead of a `Message`.
 - `StreamMessageComposerController.validateCommand` is renamed `commandBlockedReason`, and returns a `CommandBlockedReason`, which replaces `CommandUnavailableReason`.
 - `StreamMessageComposerController` is a `final class`: it can be neither extended nor implemented, so test with a real controller instead of a mock or subclass.
 - The composer validator moves to `StreamMessageComposerConfig.validator` and returns why a message can't be sent, a `SendBlockedReason`, or `null` when it can, instead of a `bool`.
-- Mentions are added with `addMention` and removed with `removeMention`, taking a `StreamMention`, which moves to this package; `StreamRoleMention` holds the role's name.
+- `StreamMessageComposerController` adds mentions with `addMention` and removes them with `removeMention`, which take a `StreamMention`.
 
 ✅ Added
 
-- Added `StreamMessageComposerConfig`, the composer controller's settings, including `typingEventsEnabled`, and `StreamAttachmentValidator` with its errors, including `AttachmentUploadNotAllowedError` and `AttachmentNotAllowedWithCommandError`.
+- Added `StreamMessageComposerConfig`, the composer controller's settings, including `typingEventsEnabled`.
+- Added `StreamAttachmentValidator` and its errors, including `AttachmentUploadNotAllowedError` and `AttachmentNotAllowedWithCommandError`.
+- Added `StreamMessageComposerController.sendMessage`, `updateMessage` and `sendPoll`, which send what is written and return a `MessageComposerSendResult`.
+- Added `StreamMessageComposerController.updateDraft`, which saves the draft.
 - Added `CommandBlockedError`, reported when a picked command can't run with the message being written.
 - Added `SendBlockedError`, reported when a send is blocked before it is sent.
 - Added `SendBlockedReason.commandNotSchedulable`, the reason a command can't be scheduled.
@@ -31,7 +35,6 @@
 - Added `skipPush` to the `StreamMessageComposerController` sends, which sends the message without a push notification.
 - Added `StreamMessageComposerController.isHeldBySlowMode`, which tells whether slow mode holds back what is being written.
 - Added `ValueListenable.select`, which listens to one part of a value and notifies only when that part changes, as an optional `equals` tells.
-- Mention suggestions now open only at the start of the text or after whitespace, so an email address doesn't open them.
 - Added `listen` to `StreamChannel.of`/`maybeOf` and `StreamStateScope.of`/`maybeOf`, and `StreamStateScope.dependency`, to rebuild the caller when given a different channel or dependency.
 
 🔄 Changed

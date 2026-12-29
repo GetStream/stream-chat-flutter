@@ -46,7 +46,7 @@ void main() {
   });
 
   for (final allUsers in [false, true]) {
-    test("search fails with the client's error when people cannot be looked up (all users: $allUsers)", () {
+    test('search finds nobody when people cannot be looked up (all users: $allUsers)', () async {
       final error = StateError('offline');
       final channel = FakeChannel(
         client: FakeClient(users: [sam])..userQueryError = error,
@@ -54,11 +54,67 @@ void main() {
         memberCount: 500,
       )..memberQueryError = error;
 
-      final mentions = _search(StreamMentionTrigger(includeAllAppUsers: allUsers), channel, 'sa');
+      final mentions = await _search(StreamMentionTrigger(includeAllAppUsers: allUsers), channel, 'sa');
 
-      expect(mentions, throwsA(same(error)));
+      expect(mentions, isEmpty);
     });
   }
+
+  group('when people cannot be looked up', () {
+    final error = StateError('offline');
+    final sales = _role('sales');
+    final salesTeam = UserGroup(
+      id: 'sales-team',
+      name: 'sales team',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    // A channel whose members are looked up on the server, which fails.
+    FakeChannel offlineChannel({FakeClient? client}) {
+      return FakeChannel(
+        client: client,
+        members: [Member(user: sam)],
+        memberCount: 500,
+      )..memberQueryError = error;
+    }
+
+    for (final (matched, query, client, mention) in [
+      ('@channel', 'ch', FakeClient(), const StreamChannelMention()),
+      ('a role', 'sa', FakeClient(roles: [sales]), StreamRoleMention(role: sales.name)),
+      ('a group', 'sa', FakeClient(groups: [salesTeam]), StreamGroupMention(userGroup: salesTeam)),
+    ]) {
+      test('still offers $matched that matches', () {
+        fakeAsync((async) {
+          final composer = _composer(offlineChannel(client: client));
+          _type(composer, '@$query');
+          async.elapse(pastDebounce);
+
+          final suggestions = composer.suggestions.value!;
+          expect(suggestions.options, [mention]);
+          expect(suggestions.error, isNull);
+        });
+      });
+    }
+
+    test('a refresh adds the people once their lookup works', () {
+      fakeAsync((async) {
+        final channel = offlineChannel(client: FakeClient(roles: [sales]));
+        final composer = _composer(channel);
+        _type(composer, '@sa');
+        async.elapse(pastDebounce);
+
+        channel.memberQueryError = null;
+        composer.refreshSuggestions();
+        async.flushMicrotasks();
+
+        expect(composer.suggestions.value!.options, [
+          StreamRoleMention(role: sales.name),
+          StreamUserMention(user: sam),
+        ]);
+      });
+    });
+  });
 
   test('select writes the name after the @', () {
     fakeAsync((async) {

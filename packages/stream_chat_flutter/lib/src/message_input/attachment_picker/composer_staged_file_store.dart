@@ -55,7 +55,8 @@ final class ComposerStagedFileStore extends StreamMessageComposerFileStore {
 
   /// Copies `file` into a folder for `attachmentId`, and returns the copy.
   ///
-  /// The copy has a path and no bytes, so the file isn't held in memory.
+  /// The copy has a path and no bytes, so the file isn't held in memory. On
+  /// the web, `file` is returned unchanged.
   @override
   Future<AttachmentFile> copy(String attachmentId, AttachmentFile file) async {
     if (CurrentPlatform.isWeb) return file;
@@ -66,6 +67,9 @@ final class ComposerStagedFileStore extends StreamMessageComposerFileStore {
     });
   }
 
+  /// Deletes the copy made for `attachmentId`, if there is one.
+  ///
+  /// On the web, it does nothing.
   @override
   Future<void> delete(String attachmentId) async {
     if (CurrentPlatform.isWeb) return;

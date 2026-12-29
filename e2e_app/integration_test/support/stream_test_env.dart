@@ -86,31 +86,6 @@ class StreamTestEnv {
     );
   }
 
-  /// Waits for, and clears, the framework error a test expected to provoke.
-  ///
-  /// `streamTest` fails a test that leaves one behind, so a test asserting a
-  /// failure path has to take it. Times out rather than passing when nothing was
-  /// reported, so it can't silently outlive the behaviour it covers.
-  Future<void> takeExpectedError({
-    Duration timeout = const Duration(seconds: 10),
-  }) async {
-    final end = DateTime.now().add(timeout);
-    while (DateTime.now().isBefore(end)) {
-      if (_tester.binding.takeException() != null) {
-        // The same failure can be reported more than once (e.g. by the composer
-        // and by the send itself); drain the repeats so none outlives the test.
-        final drainEnd = DateTime.now().add(const Duration(seconds: 2));
-        while (DateTime.now().isBefore(drainEnd)) {
-          await _tester.pump(const Duration(milliseconds: 100));
-          _tester.binding.takeException();
-        }
-        return;
-      }
-      await _tester.pump(const Duration(milliseconds: 100));
-    }
-    throw TestFailure('Timed out waiting for a framework error to be reported');
-  }
-
   var _tokenRequests = 0;
 
   StreamSubscription<ConnectionStatus>? _connectionStatusSubscription;

@@ -306,6 +306,8 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
 
   Future<void> _handleSendPressed() async {
     final controller = _effectiveController;
+    // Closed first, because the suggestions are drawn above the snackbar.
+    controller.dismissSuggestions();
     // A blocked message says why, and the picker stays open.
     final reason = controller.sendBlockedReason;
     if (reason != null) return _showSendResult(SendBlocked(reason));
@@ -386,6 +388,8 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
   // Schedules the message for a time picked from the schedule sheet.
   Future<void> _handleSendLongPress() async {
     final controller = _effectiveController;
+    // Closed first, because the suggestions are drawn above the snackbar.
+    controller.dismissSuggestions();
     // A message that can't be scheduled says why before a time is picked.
     final reason = controller.scheduleBlockedReason();
     if (reason != null) return _reportScheduleError(SendBlockedError(reason));

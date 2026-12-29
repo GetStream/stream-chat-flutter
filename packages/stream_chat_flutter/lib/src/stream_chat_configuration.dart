@@ -334,7 +334,7 @@ class StreamChatConfigurationData {
   ///
   /// ```dart
   /// final data = StreamChatConfiguration.of(context);
-  /// const noDrafts = StreamMessageComposerConfig(draftsEnabled: false);
+  /// final noDrafts = data.messageComposer.copyWith(draftsEnabled: false);
   ///
   /// return StreamChatConfiguration(
   ///   data: data.copyWith(messageComposer: noDrafts),

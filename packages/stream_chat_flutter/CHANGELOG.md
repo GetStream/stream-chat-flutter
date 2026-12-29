@@ -5,11 +5,18 @@
 - Built on [`material_ui`](https://pub.dev/packages/material_ui) and [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) instead of Flutter's `material.dart` and `cupertino.dart`. Import `package:material_ui/material_ui.dart` and use its `MaterialApp`; Stream theme extensions and localizations set through Flutter's own `MaterialApp` are no longer read.
 - `errorBuilder` on the paged scroll views (`StreamChannelListView`, `StreamUserListView`, `StreamMemberListView`, `StreamThreadListView`, `StreamPollVoteListView`, `StreamReactionListView`, `StreamMessageSearchListView`, `StreamScheduledMessageListView`, `StreamPhotoGallery` and the grid variants) now receives a `StreamChatException` instead of a `StreamChatError`.
 - Removed the deprecated `Translations.unreadMessagesSeparatorText`; override `unreadMessagesSeparatorLabel` to translate the unread separator.
-- `AttachmentLimitReachedError` is renamed `AttachmentLimitExceededError`; it, `AttachmentTooLargeError` and `AttachmentBlockedError` extend `StreamAttachmentValidationError` instead of `StreamChatError`, and `StreamAttachmentValidator.validate` returns an `AttachmentsResult`. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `AttachmentLimitReachedError` is renamed `AttachmentLimitExceededError`.
+- `AttachmentLimitExceededError`, `AttachmentTooLargeError` and `AttachmentBlockedError` extend `StreamAttachmentValidationError` instead of `StreamChatError`.
+- `StreamAttachmentValidator.validate` takes a list of attachments and returns an `AttachmentsResult`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
 - `StreamChatConfigurationData.draftMessagesEnabled` is removed. Drafts are switched with `messageComposer: StreamMessageComposerConfig(draftsEnabled: …)`, which also decides whether the channel list shows draft previews.
-- `StreamAudioRecorderController.finishRecord` now ends the session and goes back to `RecordStateIdle`, keeping the track, and `cancelRecord` always discards it: its `discardTrack` parameter is removed.
-- `StreamMessageComposer` takes its controller as `controller`, `preMessageSending` is removed, and its poll config, link preview filter and attachment limit move to `StreamMessageComposerConfig`. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
-- `StreamMessageComposer.onSendMessage` is renamed `onSendPressed` and is a `VoidCallback` that reads the message from the composer's controller. It replaces the whole send, including the composer's checks, which `onSendMessage` ran after; `onSendLongPress` is a `VoidCallback` too, and replaces the built-in scheduling; `StreamMessageComposerCallback` is removed.
+- `StreamAudioRecorderController.finishRecord` now ends the session and goes back to `RecordStateIdle`, keeping the track.
+- `StreamAudioRecorderController.cancelRecord` always discards the track; its `discardTrack` parameter is removed.
+- `StreamMessageComposer.messageComposerController` is renamed `controller`.
+- `StreamMessageComposer.preMessageSending` is removed.
+- `StreamMessageComposer`'s `pollConfig`, `ogPreviewFilter` and `attachmentLimit` move to `StreamMessageComposerConfig`. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `StreamMessageComposer.onSendMessage` is renamed `onSendPressed`, a `VoidCallback` that replaces the whole send, including the composer's checks.
+- `StreamMessageComposer.onSendLongPress` is a `VoidCallback` that replaces the built-in scheduling.
+- `StreamMessageComposerCallback` is removed.
 - `CommandPlaceholder.command` is the `Command` instead of its name.
 - `StreamMessageTextField` is removed; bind a `TextField` to `StreamMessageComposerController.textEditingController`.
 - `MessageComposerComponentProps` no longer has `currentUserId`, `cooldownTimeOut`, `onQuotedMessageCleared` and `isSlowModeActive`; read them from `props.controller`.
@@ -17,19 +24,27 @@
 - `DefaultStreamMessageComposerState` is private; send with `StreamMessageComposerController.sendMessage()`, or from a custom send button through `onSendPressed`.
 - `StreamMessageComposerProps.enableVoiceRecording` now defaults to true, like `StreamMessageComposer`.
 - `tabbedAttachmentPickerBuilder` and `systemAttachmentPickerBuilder` require `onAddAttachments` and `onPollCreated`; the tabbed one also requires `onCommandSelected`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
-- `showInfoBottomSheet` and the translations `linkDisabledError`, `okLabel` and `somethingWentWrongError` are removed.
+- `showInfoBottomSheet` is removed.
+- The translations `linkDisabledError`, `okLabel` and `somethingWentWrongError` are removed.
 - `MessageComposerInputProps` and `MessageComposerInputCenterProps` (and `.from`) require `onAddAttachments`, which completes with whether the attachments were added.
 - `StreamAttachmentPickerController` and `CustomAttachmentPickerResult` are removed. Attachment picker options receive the composer's `StreamMessageComposerController` and add attachments, or stage a location or poll, through it.
-- Autocomplete triggers are now `StreamAutocompleteTrigger<T>` subclasses set in `StreamMessageComposerConfig.autocompleteTriggers`, and `StreamAutocompleteQuery` exposes `text` and `range`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
+- Autocomplete triggers are now `StreamAutocompleteTrigger<T>` subclasses set in `StreamMessageComposerConfig.autocompleteTriggers`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
+- `StreamAutocompleteQuery.query` and `selection` are renamed `text` and `range`, which is a `TextRange`.
 - `CommandValidator`, `StreamMentionAutocompleteOptions` and `StreamCommandAutocompleteOptions` are removed; `StreamMentionSuggestionList` and `StreamCommandSuggestionList` draw the suggestions.
 - `StreamAutocompleteFieldViewBuilder`, `StreamAutocompleteOptionsViewBuilder`, `StreamMentionItemBuilder` and `UserMentionTileBuilder` are removed. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
 - `StreamAutocomplete` now shows a `suggestions` listenable around the field passed as `child`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
 - `StreamMessageComposer`'s `customAutocompleteTriggers`, `enableMentionsOverlay`, `mentionAllAppUsers`, `mentionItemBuilder` and `userMentionsTileBuilder` are removed; the [v11 migration guide](../../migrations/v11-migration.md#symbol-map) lists each replacement.
 - `StreamMention.type` is removed; switch on the mention's subclass instead.
-- The composer's builders and callbacks that changed take a details object: `onMessageSent` takes a `MessageSentDetails`, and `isEnabled` an `AttachmentPickerOptionEnabledDetails`; `shouldKeepFocusAfterMessage` becomes `focusAfterSend`. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- The mention picker opens only at the start of the text or after whitespace, unless `StreamMentionTrigger.onlyAfterSpace` is false.
+- The mention picker no longer suggests the current user.
+- `StreamMessageComposer.onMessageSent` takes the context and a `MessageSentDetails` instead of the message.
+- `AttachmentPickerOption.isEnabled` takes an `AttachmentPickerOptionEnabledDetails` instead of an `AttachmentPickerValue`.
+- `StreamMessageComposer.shouldKeepFocusAfterMessage` is replaced by `focusAfterSend`, a `FocusAfterSend`.
 - `StreamAutocompleteQuery`, `StreamMessageComposerProps`, the composer component props and the built-in mentions can no longer be implemented or extended; `StreamMention` and `StreamAttachmentValidator` can only be extended.
 - `StreamPollCreatorSheet` and `showStreamPollCreatorSheet` take their `padding` as an `EdgeInsetsGeometry`.
-- `MessageComposerProps` is renamed `StreamMessageComposerProps`, and its `autoCorrect`, like `StreamMessageComposer`'s, is renamed `autocorrect`.
+- `MessageComposerProps` is renamed `StreamMessageComposerProps`.
+- `StreamMessageComposer.autoCorrect` is renamed `autocorrect`.
+- Files picked on a device have a `path` but no `bytes`; `XFile.toAttachmentFile` reads the bytes only on the web.
 
 ✅ Added
 
@@ -38,6 +53,7 @@
 - Added `StreamCommandItem`, the command suggestion row, which `streamChatComponentBuilders(commandItem:)` replaces app-wide.
 - Added `StreamMessageComposerProps.defaultPlaceholderBuilder`, `defaultSendMessageKeyPredicate` and `defaultClearQuotedMessageKeyPredicate`.
 - Added `StreamMessageComposer.parentId` and `config`, which set up the composer's own controller for a thread and with its own settings.
+- Added `StreamMessageComposer.enableScheduling`, which overrides `StreamChatConfigurationData.scheduledMessagesEnabled` for one composer.
 
 🔄 Changed
 
@@ -51,9 +67,9 @@
 - A `StreamChatLocalizations` or `AccessibilityTranslations` subclass now shows US English for any string it does not override.
 - The default English channel list title is now "Chats".
 - The default English photo and file access messages no longer break onto a second line.
-- The mention picker no longer suggests the current user.
 - Refocusing the composer no longer reopens suggestions dismissed by a tap outside; the next keystroke does.
-- `StreamMessageComposer` schedules on a long press of send, following `StreamChatConfigurationData.scheduledMessagesEnabled`; `enableScheduling` overrides it.
+- `StreamMessageComposer` schedules on a long press of send, following `StreamChatConfigurationData.scheduledMessagesEnabled`.
+- `StreamMessageComposer.onError` no longer reports failed link previews or typing events.
 
 🐞 Fixed
 

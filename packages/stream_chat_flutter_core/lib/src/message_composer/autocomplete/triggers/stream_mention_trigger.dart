@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:stream_chat/stream_chat.dart';
-import 'package:stream_core/stream_core.dart' show normalizeStringForSort;
+import 'package:stream_core/stream_core.dart' show normalizeStringForSort, runSafely;
 
 import '../../stream_mention.dart';
 import '../../stream_message_composer_controller.dart';
@@ -22,8 +22,7 @@ import '../stream_autocomplete_trigger.dart';
 /// exists, the members it will be created with. Roles, groups, `@here` and
 /// `@channel` are offered when the current user is allowed to notify them.
 ///
-/// A failed user lookup fails the search; a failed role or group lookup only
-/// leaves those options out.
+/// A failed lookup only leaves its options out.
 ///
 /// See also:
 ///
@@ -102,7 +101,8 @@ base class StreamMentionTrigger extends StreamAutocompleteTrigger<StreamMention>
 
   Future<List<User>> _searchUsers(Channel channel, String text) async {
     final currentUserId = channel.client.state.currentUser?.id;
-    final users = await _findCandidates(channel, text);
+    final result = await runSafely(() => _findCandidates(channel, text));
+    final users = result.getOrDefault(const []);
     return users.where((it) => it.id != currentUserId).take(limit).toList();
   }
 

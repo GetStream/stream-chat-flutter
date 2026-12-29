@@ -52,6 +52,32 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('the link preview of an edited message is shown once, apart from its attachments', (tester) async {
+    useFakeRecordPlatform();
+    final channel = composerChannel();
+    final controller = composerController(channel: channel);
+    final sent = Message(
+      id: 'sent',
+      text: 'see $link',
+      user: User(id: 'user-id'),
+      createdAt: DateTime(2026),
+      attachments: [Attachment(type: AttachmentType.image, ogScrapeUrl: link, imageUrl: link)],
+    );
+    await pumpComposer(
+      tester,
+      channel: channel,
+      composer: StreamMessageComposer(controller: controller, enableVoiceRecording: false),
+    );
+
+    controller.edit(sent);
+    await tester.pump();
+
+    expect(find.byType(core.StreamMessageComposerLinkPreviewAttachment), findsOneWidget);
+    expect(find.byType(StreamMessageComposerAttachmentList), findsNothing);
+    // Lets the link preview check waiting on the link run out.
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('the also-send-to-channel checkbox is disabled while slow mode holds the reply', (tester) async {
     useFakeRecordPlatform();
     final channel = composerChannel(

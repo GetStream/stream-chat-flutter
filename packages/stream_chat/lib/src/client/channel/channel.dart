@@ -738,7 +738,7 @@ class Channel {
       localCreatedAt: DateTime.now(),
       user: _client.state.currentUser,
       quotedMessage: quotedMessage,
-      sharedLocation: _locationOf(message),
+      sharedLocation: _enrichedLocationOf(message),
       state: .sending(skipPush: skipPush, skipEnrichUrl: skipEnrichUrl),
       attachments: message.attachments.map(
         (it) {
@@ -869,7 +869,7 @@ class Channel {
 
     // ignore: parameter_assignments
     message = message.copyWith(
-      sharedLocation: _locationOf(message),
+      sharedLocation: _enrichedLocationOf(message),
     );
 
     return _client.scheduleMessage(
@@ -921,7 +921,7 @@ class Channel {
     message = message.copyWith(
       state: .updating(skipPush: skipPush, skipEnrichUrl: skipEnrichUrl),
       localUpdatedAt: DateTime.now(),
-      sharedLocation: _locationOf(message),
+      sharedLocation: _enrichedLocationOf(message),
       attachments: message.attachments.map(
         (it) {
           if (it.uploadState.isSuccess) return it;
@@ -1355,7 +1355,7 @@ class Channel {
     return _client.deleteDraft(id!, type, parentId: parentId);
   }
 
-  Location? _locationOf(Message message) {
+  Location? _enrichedLocationOf(Message message) {
     final location = message.sharedLocation;
     if (location == null) return null;
 

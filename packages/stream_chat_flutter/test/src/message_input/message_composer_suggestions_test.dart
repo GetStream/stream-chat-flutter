@@ -91,7 +91,7 @@ void main() {
 
       await _type(tester, '@sa');
 
-      expect(controller.suggestions.value?.error, isNotNull);
+      expect(controller.suggestions.value?.options, isEmpty);
       expect(find.byType(StreamAutocompleteOptions<StreamMention>), findsNothing);
     });
 

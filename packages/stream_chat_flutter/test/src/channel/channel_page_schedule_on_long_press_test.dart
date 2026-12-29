@@ -173,6 +173,22 @@ void main() {
     expect(find.text(DefaultTranslations.instance.scheduleTooFarError), findsOneWidget);
   });
 
+  testWidgets("says the channel's limit when the server refuses the message for reaching it", (tester) async {
+    final channel = await pumpChannelPage(tester);
+    when(() => channel.config).thenReturn(ChannelConfig(scheduledMessagesMaxPerChannel: 25));
+    const limitReached = StreamApiException(
+      message: 'Too many scheduled messages',
+      statusCode: 400,
+      code: StreamErrorCode(117),
+    );
+    stubSchedule(channel, () async => throw limitReached);
+    await _type(tester, 'Hello');
+
+    await _scheduleWithPreset(tester);
+
+    expect(find.text(DefaultTranslations.instance.scheduleLimitReachedLabel(limit: 25)), findsOneWidget);
+  });
+
   testWidgets('keeps text typed while the message is scheduled, as a new message', (tester) async {
     final channel = await pumpChannelPage(tester);
     final answer = Completer<ScheduleMessageResponse>();

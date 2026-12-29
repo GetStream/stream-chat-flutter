@@ -31,6 +31,21 @@ void main() {
     expect(find.text(translations.commandUnavailableWhileQuotingError).hitTestable(), findsOneWidget);
   });
 
+  testWidgets('shows why a typed command cannot be sent while quoting, over the commands still open', (tester) async {
+    final controller = await _pumpApp(tester, commands: [ban]);
+    controller.quote(Message(id: 'quoted', text: 'hi'));
+    await _type(tester, '/ban');
+    expect(_commands, findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('send_key')));
+    await tester.pumpAndSettle();
+
+    final translations = tester.element(find.byType(StreamMessageComposer)).translations;
+    expect(_commands, findsNothing);
+    expect(find.text(translations.commandUnavailableWhileQuotingError).hitTestable(), findsOneWidget);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isTrue);
+  });
+
   testWidgets('offers the commands again, still dimmed, on the next keystroke after a refused tap', (tester) async {
     final controller = await _pumpApp(tester, commands: [ban]);
     controller.quote(Message(id: 'quoted', text: 'hi'));

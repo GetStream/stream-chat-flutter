@@ -282,6 +282,42 @@ void main() {
     verifyNever(() => channel.scheduleMessage(any(), scheduledAt: any(named: 'scheduledAt')));
   });
 
+  testWidgets('a blocked schedule closes the open suggestions and keeps the focus', (tester) async {
+    useFakeRecordPlatform();
+    final channel = schedulingChannel();
+    final config = ChannelConfig(commands: [Command(name: 'giphy')]);
+    final channelState = channel.state! as MockChannelState;
+    when(() => channel.config).thenReturn(config);
+    when(() => channelState.channelState).thenReturn(
+      ChannelState(
+        channel: ChannelModel(cid: 'test-channel-type:test-channel-id', config: config),
+      ),
+    );
+
+    await pumpComposer(
+      tester,
+      channel: channel,
+      composer: Align(
+        alignment: .bottomCenter,
+        child: StreamMessageComposer(
+          controller: composerController(channel: channel),
+          enableVoiceRecording: false,
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), '/giphy');
+    await tester.pumpAndSettle();
+    final commands = find.byType(StreamAutocompleteOptions<StreamCommandOption>);
+    expect(commands, findsOneWidget);
+
+    await tester.longPress(find.byKey(const ValueKey('send_key')));
+    await tester.pumpAndSettle();
+
+    expect(commands, findsNothing);
+    expect(find.text(DefaultTranslations.instance.scheduleCommandRefusedError).hitTestable(), findsOneWidget);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isTrue);
+  });
+
   testWidgets('a blocked schedule goes to onError instead of a snackbar', (tester) async {
     final channel = schedulingChannel();
     final channelState = channel.state! as MockChannelState;

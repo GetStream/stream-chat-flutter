@@ -154,8 +154,7 @@ void main() {
 
       step('WHEN the user sends an image while offline');
       await env.userRobot.attachFile(AttachmentType.image).tapOnSendButton();
-      // The composer reports the failed send through FlutterError.
-      await env.takeExpectedError();
+      await env.userRobot.assertMessageFailedToBeSent();
 
       step('AND the user comes back online');
       await env.goOnline();
