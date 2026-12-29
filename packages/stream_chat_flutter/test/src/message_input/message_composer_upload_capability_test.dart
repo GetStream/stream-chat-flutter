@@ -355,6 +355,21 @@ void main() {
       expect(find.text('Something went wrong'), findsOneWidget);
     });
 
+    testWidgets('a poll that fails after the composer is gone is reported to onError', (tester) async {
+      final errors = <Object>[];
+      final controller = await _pumpPollCreator(tester, onError: (error, _) => errors.add(error));
+      final response = Completer<Result<SendMessageResponse>>();
+      when(() => controller.channel.sendPoll(any())).thenAnswer((_) => response.future);
+      await _confirmPoll(tester, poll);
+
+      await tester.pumpWidget(const SizedBox());
+      const error = StreamNetworkException(message: 'offline');
+      response.complete(const Result.failure(error));
+      await tester.pump();
+
+      expect(errors, [error]);
+    });
+
     testWidgets('a poll held back by slow mode closes the creator and says why', (tester) async {
       final capabilities = StreamController<List<ChannelCapability>>.broadcast();
       addTearDown(capabilities.close);

@@ -304,6 +304,9 @@ final class StreamMessageComposerProps {
   ///
   /// When set, the composer shows nothing for them; when `null`, it explains
   /// each one in a snackbar.
+  ///
+  /// A send can fail after the composer is removed, so check that a
+  /// [BuildContext] is still mounted before using it here.
   final ErrorListener? onError;
 
   /// The default [sendMessageKeyPredicate].

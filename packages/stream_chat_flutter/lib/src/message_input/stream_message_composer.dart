@@ -309,7 +309,6 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
 
   Future<void> _handleSendPressed() async {
     final controller = _effectiveController;
-    // Closed first, because the suggestions are drawn above the snackbar.
     controller.dismissSuggestions();
     // A blocked message says why, and the picker stays open.
     final reason = controller.sendBlockedReason;
@@ -339,10 +338,8 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
   }
 
   void _showSendResult(MessageComposerSendResult result) {
-    // The send goes ahead regardless; a composer that was removed shows
-    // nothing.
-    if (!mounted) return;
     if (result case final SendSucceeded sent) {
+      if (!mounted) return;
       return props.onMessageSent?.call(context, MessageSentDetails(result: sent));
     }
     if (result case SendFailed(:final error, :final stackTrace)) {
@@ -391,7 +388,6 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
   // Schedules the message for a time picked from the schedule sheet.
   Future<void> _handleSendLongPress() async {
     final controller = _effectiveController;
-    // Closed first, because the suggestions are drawn above the snackbar.
     controller.dismissSuggestions();
     // A message that can't be scheduled says why before a time is picked.
     final reason = controller.scheduleBlockedReason();
@@ -574,7 +570,6 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
 
   void _handleSuggestionSelected(Object option) {
     if (option case StreamCommandOption(:final command)) {
-      // Closed first, because the suggestions are drawn above the snackbar.
       _effectiveController.dismissSuggestions();
       return _handleCommandSelected(command);
     }

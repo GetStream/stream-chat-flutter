@@ -207,7 +207,7 @@ void main() {
     );
   }
 
-  testWidgets("doesn't report a send that ends after the composer is gone", (tester) async {
+  testWidgets("doesn't report a sent message after the composer is gone", (tester) async {
     useFakeRecordPlatform();
     final channel = composerChannel();
     final response = Completer<SendMessageResponse>();
@@ -231,6 +231,33 @@ void main() {
     await tester.pump();
 
     expect(sent, isNull);
+  });
+
+  testWidgets('reports a send that fails after the composer is gone to onError', (tester) async {
+    useFakeRecordPlatform();
+    final channel = composerChannel();
+    final response = Completer<SendMessageResponse>();
+    when(() => channel.sendMessage(any())).thenAnswer((_) => response.future);
+    final controller = composerController(channel: channel)..text = 'Hello';
+    final errors = <Object>[];
+    await pumpComposer(
+      tester,
+      channel: channel,
+      composer: StreamMessageComposer(
+        controller: controller,
+        enableVoiceRecording: false,
+        onError: (error, _) => errors.add(error),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('send_key')));
+    await tester.pump();
+
+    await tester.pumpWidget(const SizedBox());
+    const error = StreamNetworkException(message: 'offline');
+    response.completeError(error);
+    await tester.pump();
+
+    expect(errors, [error]);
   });
 
   testWidgets('reports a sent message to onMessageSent', (tester) async {

@@ -329,16 +329,12 @@ class StreamChatConfigurationData {
   /// [StreamMessageComposerController] the app creates itself doesn't read
   /// them, so consider passing them as its `config`.
   ///
-  /// To give the composers in one part of the app other settings, wrap that
-  /// part in a [StreamChatConfiguration] with a copy of these settings:
+  /// To change some of them for one composer, pass only those as its
+  /// [StreamMessageComposer.config]:
   ///
   /// ```dart
-  /// final data = StreamChatConfiguration.of(context);
-  /// final noDrafts = data.messageComposer.copyWith(draftsEnabled: false);
-  ///
-  /// return StreamChatConfiguration(
-  ///   data: data.copyWith(messageComposer: noDrafts),
-  ///   child: StreamMessageComposer(),
+  /// StreamMessageComposer(
+  ///   config: const StreamMessageComposerConfig(draftsEnabled: false),
   /// );
   /// ```
   ///
