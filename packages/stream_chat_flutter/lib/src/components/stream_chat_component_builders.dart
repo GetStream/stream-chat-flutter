@@ -8,6 +8,11 @@ Iterable<StreamComponentBuilderExtension<Object>> streamChatComponentBuilders({
   StreamComponentBuilder<StreamThreadListTileProps>? threadListItem,
   StreamComponentBuilder<StreamScheduledMessageListItemProps>? scheduledMessageListItem,
 
+  // ── Unified search ───────────────────────────────────────────────────────
+  StreamComponentBuilder<StreamUnifiedSearchUserItemProps>? unifiedSearchUserItem,
+  StreamComponentBuilder<StreamUnifiedSearchChannelItemProps>? unifiedSearchChannelItem,
+  StreamComponentBuilder<StreamUnifiedSearchMessageItemProps>? unifiedSearchMessageItem,
+
   // ── Message composer ─────────────────────────────────────────────────────
   StreamComponentBuilder<MessageComposerProps>? messageComposer,
   StreamComponentBuilder<MessageComposerLeadingProps>? messageComposerLeading,
@@ -45,6 +50,9 @@ Iterable<StreamComponentBuilderExtension<Object>> streamChatComponentBuilders({
     if (channelListItem != null) StreamComponentBuilderExtension(builder: channelListItem),
     if (threadListItem != null) StreamComponentBuilderExtension(builder: threadListItem),
     if (scheduledMessageListItem != null) StreamComponentBuilderExtension(builder: scheduledMessageListItem),
+    if (unifiedSearchUserItem != null) StreamComponentBuilderExtension(builder: unifiedSearchUserItem),
+    if (unifiedSearchChannelItem != null) StreamComponentBuilderExtension(builder: unifiedSearchChannelItem),
+    if (unifiedSearchMessageItem != null) StreamComponentBuilderExtension(builder: unifiedSearchMessageItem),
     if (messageComposer != null) StreamComponentBuilderExtension(builder: messageComposer),
     if (messageComposerLeading != null) StreamComponentBuilderExtension(builder: messageComposerLeading),
     if (messageComposerTrailing != null) StreamComponentBuilderExtension(builder: messageComposerTrailing),

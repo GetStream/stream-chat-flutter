@@ -204,6 +204,7 @@ class StreamChannelListTile extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.selected = false,
+    this.enabled = true,
   });
 
   /// The avatar widget displayed at the leading edge.
@@ -260,6 +261,14 @@ class StreamChannelListTile extends StatelessWidget {
   /// Whether the list item is in a selected state.
   final bool selected;
 
+  /// Whether the tile is interactive.
+  ///
+  /// When false, the tile ignores taps and long presses, and shows its text and
+  /// icons in the disabled color.
+  ///
+  /// Defaults to `true`.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final icons = context.streamIcons;
@@ -269,11 +278,26 @@ class StreamChannelListTile extends StatelessWidget {
     final channelListItemTheme = StreamChannelListItemTheme.of(context);
     final defaults = _StreamChannelListItemThemeDefaults(context);
 
-    final effectiveTitleStyle = channelListItemTheme.titleStyle ?? defaults.titleStyle;
-    final effectiveSubtitleStyle = channelListItemTheme.subtitleStyle ?? defaults.subtitleStyle;
+    final disabledColor = enabled ? null : context.streamColorScheme.textDisabled;
+
+    final titleStyle = channelListItemTheme.titleStyle ?? defaults.titleStyle;
+    final effectiveTitleStyle = titleStyle.copyWith(color: disabledColor);
+    final subtitleStyle = channelListItemTheme.subtitleStyle ?? defaults.subtitleStyle;
+    final effectiveSubtitleStyle = subtitleStyle.copyWith(color: disabledColor);
     final basePreviewTextTheme = defaults.messagePreviewTextTheme.merge(StreamMessagePreviewTextTheme.of(context));
-    final effectiveMessagePreviewTextTheme = basePreviewTextTheme.merge(channelListItemTheme.messagePreviewTextTheme);
-    final effectiveTimestampStyle = channelListItemTheme.timestampStyle ?? defaults.timestampStyle;
+    final previewTextTheme = basePreviewTextTheme.merge(channelListItemTheme.messagePreviewTextTheme);
+    final disabledPreviewTextTheme = StreamMessagePreviewTextThemeData(
+      draftPrefixStyle: TextStyle(color: disabledColor),
+      senderPrefixStyle: TextStyle(color: disabledColor),
+      deletedContentStyle: TextStyle(color: disabledColor),
+      iconColor: disabledColor,
+    );
+    final effectiveMessagePreviewTextTheme = switch (enabled) {
+      true => previewTextTheme,
+      false => previewTextTheme.merge(disabledPreviewTextTheme),
+    };
+    final timestampStyle = channelListItemTheme.timestampStyle ?? defaults.timestampStyle;
+    final effectiveTimestampStyle = timestampStyle.copyWith(color: disabledColor);
     final effectiveAttributePosition = channelListItemTheme.attributePosition ?? defaults.attributePosition;
 
     final channelAttributes = [
@@ -283,10 +307,13 @@ class StreamChannelListTile extends StatelessWidget {
 
     Widget? attributesRow;
     if (channelAttributes.isNotEmpty) {
-      attributesRow = Row(
-        mainAxisSize: .min,
-        spacing: spacing.xxs,
-        children: channelAttributes,
+      attributesRow = IconTheme.merge(
+        data: .new(size: 20, color: disabledColor ?? context.streamColorScheme.textTertiary),
+        child: Row(
+          mainAxisSize: .min,
+          spacing: spacing.xxs,
+          children: channelAttributes,
+        ),
       );
     }
 
@@ -304,6 +331,7 @@ class StreamChannelListTile extends StatelessWidget {
           onTap: onTap,
           onLongPress: onLongPress,
           selected: selected,
+          enabled: enabled,
           child: Row(
             mainAxisSize: .min,
             spacing: spacing.md,
@@ -366,7 +394,6 @@ class _TitleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
-    final colorScheme = context.streamColorScheme;
     final a11y = context.translations.accessibility;
 
     return Row(
@@ -386,11 +413,7 @@ class _TitleRow extends StatelessWidget {
                   child: title,
                 ),
               ),
-              if (titleTrailing case final trailing?)
-                IconTheme.merge(
-                  data: .new(size: 20, color: colorScheme.textTertiary),
-                  child: trailing,
-                ),
+              ?titleTrailing,
             ],
           ),
         ),
@@ -432,7 +455,6 @@ class _SubtitleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
-    final colorScheme = context.streamColorScheme;
 
     return Row(
       mainAxisSize: .min,
@@ -449,11 +471,7 @@ class _SubtitleRow extends StatelessWidget {
             ),
           ),
         ),
-        if (subtitleTrailing case final trailing?)
-          IconTheme.merge(
-            data: .new(size: 20, color: colorScheme.textTertiary),
-            child: trailing,
-          ),
+        ?subtitleTrailing,
       ],
     );
   }

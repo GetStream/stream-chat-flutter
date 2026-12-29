@@ -1,8 +1,11 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
+
 import '../http/stream_http_client.dart';
 import '../models/filter.dart';
 import '../models/member.dart';
+import '../models/search_all_query.dart';
 import 'requests.dart';
 import 'responses.dart';
 import 'sort_order.dart';
@@ -67,6 +70,27 @@ class GeneralApi {
     );
 
     return SearchMessagesResponse.fromJson(response.data);
+  }
+
+  /// Searches messages, users and channels for the text of [query] at once.
+  Future<SearchAllResponse> searchAll(
+    SearchAllQuery query, {
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _client.post(
+      '/search/all',
+      data: {
+        'query': query.text,
+        'entities': ?query.entities?.toList(),
+        'limit': ?query.limit,
+        'next': ?query.next,
+        if (query.channelsMatchMemberNames) 'channels_match_member_names': true,
+        if (query.messagesIncludeMembers) 'messages_include_members': true,
+      },
+      cancelToken: cancelToken,
+    );
+
+    return SearchAllResponse.fromJson(response.data);
   }
 
   /// Query channel members

@@ -169,6 +169,29 @@ SearchMessagesResponse _$SearchMessagesResponseFromJson(
   ..next = json['next'] as String?
   ..previous = json['previous'] as String?;
 
+SearchAllResponse _$SearchAllResponseFromJson(Map<String, dynamic> json) => SearchAllResponse()
+  ..duration = json['duration'] as String?
+  ..users = json['users'] == null
+      ? null
+      : SearchAllSection<User>.fromJson(
+          json['users'] as Map<String, dynamic>,
+          (value) => User.fromJson(value as Map<String, dynamic>),
+        )
+  ..channels = json['channels'] == null
+      ? null
+      : SearchAllSection<ChannelState>.fromJson(
+          json['channels'] as Map<String, dynamic>,
+          (value) => ChannelState.fromJson(value as Map<String, dynamic>),
+        )
+  ..messages = json['messages'] == null
+      ? null
+      : SearchAllSection<SearchMessageResult>.fromJson(
+          json['messages'] as Map<String, dynamic>,
+          (value) => SearchMessageResult.fromJson(
+            value as Map<String, dynamic>,
+          ),
+        );
+
 GetMessagesByIdResponse _$GetMessagesByIdResponseFromJson(
   Map<String, dynamic> json,
 ) => GetMessagesByIdResponse()

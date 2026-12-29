@@ -4,6 +4,7 @@
 
 - Added the strings for editing or deleting a message after its edit or delete window, for all supported locales.
 - Added the strings for pausing and resuming a voice recording, for all supported locales.
+- Added the unified search strings, for all supported locales.
 
 🔄 Changed
 

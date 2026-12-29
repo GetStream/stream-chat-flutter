@@ -110,7 +110,7 @@ command:
       stream_core_flutter:
         git:
           url: https://github.com/GetStream/stream-core-flutter.git
-          ref: 342a7908666f8ff34aaadbea0cbfa9e4b122b505
+          ref: b52a22ae58f0147b1c326fd12f57e3389d19aa2d
           path: packages/stream_core_flutter
       stream_thumbnail: ^0.3.0
       synchronized: ^3.4.0
