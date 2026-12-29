@@ -13,7 +13,10 @@
 - `StreamAudioRecorderController.cancelRecord` always discards the track; its `discardTrack` parameter is removed.
 - `StreamMessageComposer.messageComposerController` is renamed `controller`.
 - `StreamMessageComposer.preMessageSending` is removed.
-- `StreamMessageComposer`'s `pollConfig`, `ogPreviewFilter` and `attachmentLimit` move to `StreamMessageComposerConfig`. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `StreamMessageComposer`'s `pollConfig`, `ogPreviewFilter`, `attachmentLimit` and `validator` are replaced by `pollConfig`, `linkPreviews`, `attachmentValidator` and `validator` on `StreamMessageComposerConfig`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
+- `StreamMessageComposer.disableAttachments` is replaced by `enableAttachments`, with the opposite meaning.
+- `StreamMessageComposer.canAlsoSendToChannelFromThread` is renamed `enableAlsoSendToChannel`.
+- `StreamMessageComposer`'s `onAttachmentPickerResult`, `onQuotedMessageCleared` and `restorationId` are removed. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
 - `StreamMessageComposer.onSendMessage` is renamed `onSendPressed`, a `VoidCallback` that replaces the whole send, including the composer's checks.
 - `StreamMessageComposer.onSendLongPress` is a `VoidCallback` that replaces the built-in scheduling.
 - `StreamMessageComposerCallback` is removed.
@@ -29,7 +32,7 @@
 - `MessageComposerInputProps` and `MessageComposerInputCenterProps` (and `.from`) require `onAddAttachments`, which completes with whether the attachments were added.
 - `StreamAttachmentPickerController` and `CustomAttachmentPickerResult` are removed. Attachment picker options receive the composer's `StreamMessageComposerController` and add attachments, or stage a location or poll, through it.
 - Autocomplete triggers are now `StreamAutocompleteTrigger<T>` subclasses set in `StreamMessageComposerConfig.autocompleteTriggers`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
-- `StreamAutocompleteQuery.query` and `selection` are renamed `text` and `range`, which is a `TextRange`.
+- `StreamAutocompleteQuery.query` is renamed `text`, and `selection` is replaced by `range`, a `TextRange`.
 - `CommandValidator`, `StreamMentionAutocompleteOptions` and `StreamCommandAutocompleteOptions` are removed; `StreamMentionSuggestionList` and `StreamCommandSuggestionList` draw the suggestions.
 - `StreamAutocompleteFieldViewBuilder`, `StreamAutocompleteOptionsViewBuilder`, `StreamMentionItemBuilder` and `UserMentionTileBuilder` are removed. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
 - `StreamAutocomplete` now shows a `suggestions` listenable around the field passed as `child`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
@@ -43,8 +46,9 @@
 - `StreamAutocompleteQuery`, `StreamMessageComposerProps`, the composer component props and the built-in mentions can no longer be implemented or extended; `StreamMention` and `StreamAttachmentValidator` can only be extended.
 - `StreamPollCreatorSheet` and `showStreamPollCreatorSheet` take their `padding` as an `EdgeInsetsGeometry`.
 - `MessageComposerProps` is renamed `StreamMessageComposerProps`.
-- `StreamMessageComposer.autoCorrect` is renamed `autocorrect`.
-- Files picked on a device have a `path` but no `bytes`; `XFile.toAttachmentFile` reads the bytes only on the web.
+- `autoCorrect` is renamed `autocorrect` on `StreamMessageComposer` and `StreamMessageComposerProps`.
+- `XFile.toAttachmentFile`, and most files picked outside the web, now give an `AttachmentFile` with a `path` and no `bytes`; read the file from its `path`.
+- `StreamAttachmentHandlerBase.saveAttachmentFile` and `deleteAttachmentFile` are removed; `StreamMessageComposerConfig.fileStore` keeps picked files.
 
 ✅ Added
 

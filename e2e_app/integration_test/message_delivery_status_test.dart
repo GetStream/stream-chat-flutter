@@ -514,7 +514,7 @@ void main() {
 
       step('WHEN the user sends a new message that is going to fail');
       await env.backendRobot.failNewMessages();
-      await env.userRobot.sendMessage(sampleText);
+      await env.userRobot.sendMessage(sampleText).assertMessageFailedToBeSent();
 
       step('AND the user returns to the channel list');
       await env.userRobot.tapBackButton();

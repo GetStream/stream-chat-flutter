@@ -96,24 +96,6 @@ void main() {
         });
       });
     }
-
-    test('a refresh adds the people once their lookup works', () {
-      fakeAsync((async) {
-        final channel = offlineChannel(client: FakeClient(roles: [sales]));
-        final composer = _composer(channel);
-        _type(composer, '@sa');
-        async.elapse(pastDebounce);
-
-        channel.memberQueryError = null;
-        composer.refreshSuggestions();
-        async.flushMicrotasks();
-
-        expect(composer.suggestions.value!.options, [
-          StreamRoleMention(role: sales.name),
-          StreamUserMention(user: sam),
-        ]);
-      });
-    });
   });
 
   test('select writes the name after the @', () {

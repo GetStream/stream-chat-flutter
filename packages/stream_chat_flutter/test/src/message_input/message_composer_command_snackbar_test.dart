@@ -31,7 +31,7 @@ void main() {
     expect(find.text(translations.commandUnavailableWhileQuotingError).hitTestable(), findsOneWidget);
   });
 
-  testWidgets('shows why a typed command cannot be sent while quoting, over the commands still open', (tester) async {
+  testWidgets('closes the commands and shows why a typed command cannot be sent while quoting', (tester) async {
     final controller = await _pumpApp(tester, commands: [ban]);
     controller.quote(Message(id: 'quoted', text: 'hi'));
     await _type(tester, '/ban');

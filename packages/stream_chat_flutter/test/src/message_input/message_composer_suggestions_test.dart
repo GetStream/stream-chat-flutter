@@ -78,23 +78,23 @@ void main() {
     });
   });
 
+  testWidgets('draws nothing, without an error, when people cannot be looked up', (tester) async {
+    final channel = _channel(members: [Member(user: sam)], memberCount: 50);
+    when(
+      () => channel.queryMembers(
+        filter: any(named: 'filter'),
+        pagination: any(named: 'pagination'),
+      ),
+    ).thenThrow(StateError('offline'));
+    final controller = await _pumpComposer(tester, channel: channel);
+
+    await _type(tester, '@sa');
+
+    expect(controller.suggestions.value!.error, isNull);
+    expect(find.byType(StreamAutocompleteOptions<StreamMention>), findsNothing);
+  });
+
   group('when the search failed', () {
-    testWidgets('draws nothing for a failed mention search', (tester) async {
-      final channel = _channel(members: [Member(user: sam)], memberCount: 50);
-      when(
-        () => channel.queryMembers(
-          filter: any(named: 'filter'),
-          pagination: any(named: 'pagination'),
-        ),
-      ).thenThrow(StateError('offline'));
-      final controller = await _pumpComposer(tester, channel: channel);
-
-      await _type(tester, '@sa');
-
-      expect(controller.suggestions.value?.options, isEmpty);
-      expect(find.byType(StreamAutocompleteOptions<StreamMention>), findsNothing);
-    });
-
     testWidgets('does not assert for a custom trigger whose search failed', (tester) async {
       final tags = _TagTrigger()..error = StateError('offline');
       await _pumpComposer(tester, triggers: [tags]);

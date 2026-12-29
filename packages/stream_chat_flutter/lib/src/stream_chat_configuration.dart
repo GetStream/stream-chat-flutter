@@ -338,7 +338,7 @@ class StreamChatConfigurationData {
   ///
   /// return StreamChatConfiguration(
   ///   data: data.copyWith(messageComposer: noDrafts),
-  ///   child: const StreamMessageComposer(),
+  ///   child: StreamMessageComposer(),
   /// );
   /// ```
   ///

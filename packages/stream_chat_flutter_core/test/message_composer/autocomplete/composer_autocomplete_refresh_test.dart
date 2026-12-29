@@ -78,7 +78,9 @@ void main() {
         expect(suggestions?.error, isNull);
       });
     });
+  });
 
+  group('when people could not be looked up', () {
     test('a refresh offers channel members once their lookup works', () {
       fakeAsync((async) {
         final channel = FakeChannel(

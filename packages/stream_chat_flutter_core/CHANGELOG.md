@@ -16,13 +16,14 @@
 - `StreamMessageComposerController.validateCommand` is renamed `commandBlockedReason`, and returns a `CommandBlockedReason`, which replaces `CommandUnavailableReason`.
 - `StreamMessageComposerController` is a `final class`: it can be neither extended nor implemented, so test with a real controller instead of a mock or subclass.
 - The composer validator moves to `StreamMessageComposerConfig.validator` and returns why a message can't be sent, a `SendBlockedReason`, or `null` when it can, instead of a `bool`.
-- `StreamMessageComposerController` adds mentions with `addMention` and removes them with `removeMention`, which take a `StreamMention`.
+- `StreamMessageComposerController.addMentionedUser`, `addMentionedRole` and `addMentionedUserGroup` are replaced by `addMention`, and `removeMentionedUser` by `removeMention`, which take a `StreamMention`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
+- `StreamRestorableMessageComposerController` is removed; unsent text is kept as a draft.
 
 ✅ Added
 
 - Added `StreamMessageComposerConfig`, the composer controller's settings, including `typingEventsEnabled`.
 - Added `StreamAttachmentValidator` and its errors, including `AttachmentUploadNotAllowedError` and `AttachmentNotAllowedWithCommandError`.
-- Added `StreamMessageComposerController.sendMessage`, `updateMessage` and `sendPoll`, which send what is written and return a `MessageComposerSendResult`.
+- Added `StreamMessageComposerController.sendMessage`, `updateMessage` and `sendPoll`, which send the message, save an edit or send a poll, and return a `MessageComposerSendResult`.
 - Added `StreamMessageComposerController.updateDraft`, which saves the draft.
 - Added `CommandBlockedError`, reported when a picked command can't run with the message being written.
 - Added `SendBlockedError`, reported when a send is blocked before it is sent.
