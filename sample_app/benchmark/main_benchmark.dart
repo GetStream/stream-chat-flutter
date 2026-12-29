@@ -13,7 +13,7 @@ import 'benchmark_page.dart';
 const _apiKey = 'kv7mcsxr24p8';
 const _userId = 'sahil';
 const _userToken =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoic2FoaWwifQ.WnIUoB5gR2kcAsFhiDvkiD6zdHXZ-VSU2aQWWkhsvfo';
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoic2FoaWwifQ.-X7EU5MIkOF1Qm44bFuBOQ8UF0LwzV412s1m7GHzdRE';
 
 const _benchmarkChannelType = 'messaging';
 const _benchmarkChannelId = 'perf-test-5k';

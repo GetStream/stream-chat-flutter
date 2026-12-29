@@ -80,6 +80,10 @@ void main() {
     expect(_fullTheme(), isNot(_fullTheme().copyWith(elevation: 6)));
   });
 
+  test('StreamScheduledMessagesBannerThemeData with a different shadow color are not equal', () {
+    expect(_fullTheme(), isNot(_fullTheme().copyWith(shadowColor: Colors.blue)));
+  });
+
   test('StreamScheduledMessagesBannerThemeData.copyWith replaces the given values', () {
     final copied = _fullTheme().copyWith(backgroundColor: Colors.blue, padding: const EdgeInsets.all(16));
 
@@ -154,6 +158,7 @@ StreamScheduledMessagesBannerThemeData _fullTheme() {
     backgroundColor: Colors.red,
     shape: const RoundedRectangleBorder(side: BorderSide(color: Colors.grey)),
     elevation: 3,
+    shadowColor: Colors.black,
     padding: const EdgeInsets.all(8),
     countStyle: const TextStyle(fontSize: 14),
     viewAllStyle: const TextStyle(fontSize: 12),

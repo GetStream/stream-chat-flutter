@@ -7,6 +7,11 @@
 - Added `unifiedSearchUserItem`, `unifiedSearchChannelItem` and `unifiedSearchMessageItem` to `streamChatComponentBuilders`, for replacing the rows of unified search results.
 - Added `StreamChannelListTile.enabled`, which makes the tile ignore taps and shows its text and icons as disabled when false.
 - Added finger tracking to the slide to cancel hint and the lock control while a voice recording is held.
+- Added `StreamScheduledMessagesBannerThemeData.shadowColor` for the color of the banner's shadow.
+
+🔄 Changed
+
+- Shadows now use `StreamColorScheme.shadowColor`, black at 45% in light mode, instead of the app's Material shadow color. Set it to keep a custom color.
 
 🐞 Fixed
 
