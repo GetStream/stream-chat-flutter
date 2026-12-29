@@ -47,44 +47,38 @@ class DefaultStreamMessageComposerInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFloating = props.isFloating;
-    final borderColor = props.isSlowModeActive
-        ? context.streamColorScheme.borderDisabled
-        : context.streamColorScheme.borderDefault;
+    final colorScheme = context.streamColorScheme;
+    final borderColor = props.isSlowModeActive ? colorScheme.borderDisabled : colorScheme.borderDefault;
 
     final borderRadius = BorderRadius.all(context.streamRadius.xxxl);
     final elevation = context.streamElevation;
 
-    // Material clips its children via PhysicalShape, so the border is drawn
-    // outside the Material to keep it from being clipped away.
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
+    return Material(
+      color: colorScheme.backgroundElevation1,
+      elevation: isFloating ? elevation.level3 : elevation.none,
+      shadowColor: colorScheme.shadowColor,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: borderRadius,
-        border: Border.all(color: borderColor),
+        side: BorderSide(color: borderColor),
       ),
-      child: Material(
-        borderRadius: borderRadius,
-        clipBehavior: Clip.antiAlias,
-        color: context.streamColorScheme.backgroundElevation1,
-        elevation: isFloating ? elevation.level3 : elevation.none,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            StreamMessageComposerInputHeader(props: props),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                StreamMessageComposerInputLeading(props: props),
-                Expanded(
-                  child: StreamMessageComposerInputCenter(
-                    props: MessageComposerInputCenterProps.from(props),
-                  ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StreamMessageComposerInputHeader(props: props),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              StreamMessageComposerInputLeading(props: props),
+              Expanded(
+                child: StreamMessageComposerInputCenter(
+                  props: MessageComposerInputCenterProps.from(props),
                 ),
-                StreamMessageComposerInputTrailing(props: props),
-              ],
-            ),
-          ],
-        ),
+              ),
+              StreamMessageComposerInputTrailing(props: props),
+            ],
+          ),
+        ],
       ),
     );
   }
