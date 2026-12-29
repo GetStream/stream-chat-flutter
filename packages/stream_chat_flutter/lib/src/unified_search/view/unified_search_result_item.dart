@@ -117,6 +117,7 @@ class UnifiedSearchMessageResult extends StatelessWidget {
   Widget build(BuildContext context) {
     final message = result.message;
     final channelModel = result.channel;
+    final matchedTerms = result.matchedTerms;
 
     VoidCallback? onItemTap;
     if (onTap case final onTap? when channelModel != null) {
@@ -133,7 +134,7 @@ class UnifiedSearchMessageResult extends StatelessWidget {
         query: query,
         message: message,
         channel: channelModel,
-        matchedTerms: result.matchedTerms,
+        matchedTerms: matchedTerms,
         onTap: onItemTap,
       ),
     );
