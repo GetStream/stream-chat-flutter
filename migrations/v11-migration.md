@@ -1881,7 +1881,7 @@ final result = switch (controller.value.mode) {
 **`canSend` says whether a send would go ahead now; `capabilities` says what the channel allows.**
 `capabilities` is what the current user can do in the channel: write at all (`isFrozen`, `isBanned`,
 `canSendMessage`, summed up by `canWrite`), upload files, send links, polls or locations. It changes only with the
-channel. `canSend` and `sendBlockedReason` combine it with slow mode (`cooldown`, `isSlowModeActive`; an edit of a
+channel. `canSend` and `sendBlockedReason` combine it with slow mode (`cooldown`; an edit of a
 sent message is not held back) and the message being written.
 
 ```dart

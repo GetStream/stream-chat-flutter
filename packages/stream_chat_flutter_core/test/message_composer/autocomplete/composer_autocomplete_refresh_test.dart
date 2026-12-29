@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 
 import '../fake_chat.dart';
+import 'autocomplete_helpers.dart';
 
 void main() {
   final sam = User(id: 'sam', name: 'Sam');
@@ -193,7 +194,7 @@ void main() {
         _type(composer, '#ro');
 
         composer.refreshSuggestions();
-        async.elapse(_pastDebounce);
+        async.elapse(pastDebounce);
 
         expect(tags.searched, ['r', 'ro']);
         expect(composer.suggestions.value!.options, ['rocket']);
@@ -207,10 +208,10 @@ void main() {
         _type(composer, '#r');
         _type(composer, '#ro');
         composer.refreshSuggestions();
-        async.elapse(_pastDebounce);
+        async.elapse(pastDebounce);
 
         _type(composer, '#roc');
-        async.elapse(_pastDebounce);
+        async.elapse(pastDebounce);
 
         expect(tags.searched, ['r', 'ro', 'roc']);
         expect(composer.suggestions.value!.isLoading, isFalse);
@@ -272,7 +273,7 @@ void main() {
       composer.dismissSuggestions();
 
       composer.refreshSuggestions();
-      async.elapse(_pastDebounce);
+      async.elapse(pastDebounce);
 
       expect(tags.searched, ['r']);
       expect(composer.suggestions.value, isNull);
@@ -290,7 +291,7 @@ void main() {
       });
 
       composer.refreshSuggestions();
-      async.elapse(_pastDebounce);
+      async.elapse(pastDebounce);
 
       expect(tags.searched, ['r']);
       expect(composer.suggestions.value, isNull);
@@ -307,16 +308,13 @@ void main() {
       composer.dispose();
 
       composer.refreshSuggestions();
-      async.elapse(_pastDebounce);
+      async.elapse(pastDebounce);
 
       expect(tags.searched, ['r']);
       expect(composer.suggestions.value, same(before));
     });
   });
 }
-
-// Past the default debounce of 300 milliseconds.
-const _pastDebounce = Duration(milliseconds: 301);
 
 StreamMessageComposerController _composer({
   FakeChannel? channel,

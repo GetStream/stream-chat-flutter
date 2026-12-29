@@ -78,9 +78,7 @@ class _CustomComposerState extends State<CustomComposer> {
         final capabilities = _controller.capabilities.value;
         // Shown in place of the composer; slow mode shows on the send button.
         if (!capabilities.canWrite) return _CannotSendBanner(capabilities: capabilities);
-        // An edit does not wait for slow mode.
-        final slowMode =
-            _controller.isSlowModeActive && (_controller.value.messageBeingEdited?.isBouncedWithError ?? true);
+        final slowMode = _controller.isHeldBySlowMode;
 
         return SafeArea(
           top: false,

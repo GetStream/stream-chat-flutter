@@ -274,19 +274,15 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
   /// when [cooldown] ends, without this controller notifying.
   bool get canSend => sendBlockedReason == null;
 
-  /// Whether slow mode is making the current user wait to send the next
-  /// message.
-  bool get isSlowModeActive => _cooldown.value > Duration.zero;
-
   /// Whether slow mode is blocking the message being written.
   ///
-  /// True while [isSlowModeActive] for a new message, or for an edit of a
+  /// True while [cooldown] is running for a new message, or for an edit of a
   /// message that was never stored (such as a bounced message, or one that
   /// failed to send). Unlike [sendBlockedReason], it ignores every other
   /// reason a send can be blocked. It can become false when [cooldown] ends,
   /// without this controller notifying.
   bool get isHeldBySlowMode {
-    if (!isSlowModeActive) return false;
+    if (_cooldown.value <= Duration.zero) return false;
     return switch (value.mode) {
       ComposingMode() => true,
       EditingMode() => value.editTarget == null,

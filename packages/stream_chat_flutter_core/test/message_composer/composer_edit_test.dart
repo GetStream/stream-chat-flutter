@@ -223,7 +223,7 @@ void main() {
 
     final result = await composer.updateMessage();
 
-    expect(composer.isSlowModeActive, isTrue);
+    expect(composer.cooldown.value, greaterThan(Duration.zero));
     expect(result, isA<SendSucceeded>());
   });
 

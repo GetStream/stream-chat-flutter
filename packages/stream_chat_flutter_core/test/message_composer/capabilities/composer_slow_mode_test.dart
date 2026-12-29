@@ -239,13 +239,13 @@ void main() {
     });
   });
 
-  test('isSlowModeActive is true for a new message during the cooldown', () {
+  test('starts the cooldown once a message is sent', () {
     fakeAsync((async) {
       final composer = _composer(FakeChannel(cooldown: 10), text: 'first');
       composer.sendMessage();
       async.flushMicrotasks();
 
-      expect(composer.isSlowModeActive, isTrue);
+      expect(composer.cooldown.value, greaterThan(Duration.zero));
     });
   });
 
@@ -282,7 +282,7 @@ void main() {
       fakeAsync((async) {
         final composer = composerAfterSend(async)..edit(sentMessage());
 
-        expect(composer.isSlowModeActive, isTrue);
+        expect(composer.cooldown.value, greaterThan(Duration.zero));
         expect(composer.isHeldBySlowMode, isFalse);
       });
     });
@@ -329,7 +329,7 @@ void main() {
 
         composer.editScheduled(scheduled);
 
-        expect(composer.isSlowModeActive, isTrue);
+        expect(composer.cooldown.value, greaterThan(Duration.zero));
         expect(composer.isHeldBySlowMode, isFalse);
       });
     });

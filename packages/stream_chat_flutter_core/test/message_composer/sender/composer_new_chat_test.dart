@@ -50,7 +50,7 @@ void main() {
     await composer.sendMessage();
     await pumpEventQueue();
 
-    expect(composer.isSlowModeActive, isTrue);
+    expect(composer.cooldown.value, greaterThan(Duration.zero));
   });
 
   test('a channel created by a send after a failed creation is followed for its capabilities', () async {

@@ -91,7 +91,7 @@ void main() {
 
     final result = await composer.scheduleMessage(scheduledAt: later);
 
-    expect(composer.isSlowModeActive, isTrue);
+    expect(composer.cooldown.value, greaterThan(Duration.zero));
     expect(result, isA<SendScheduled>());
   });
 

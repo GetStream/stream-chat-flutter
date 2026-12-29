@@ -40,7 +40,7 @@ void main() {
       _composerApp(client, channel, StreamMessageComposer(controller: controller)),
     );
     await tester.pump();
-    expect(controller.isSlowModeActive, isTrue);
+    expect(controller.cooldown.value, greaterThan(Duration.zero));
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
 
     controller.edit(
@@ -54,7 +54,7 @@ void main() {
     await tester.pump();
 
     expect(controller.cooldown.value, greaterThan(Duration.zero));
-    expect((controller.isSlowModeActive, controller.canSend), (true, true));
+    expect(controller.canSend, isTrue);
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
     expect(find.byType(SlowModePlaceholder), findsNothing);
 
