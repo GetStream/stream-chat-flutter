@@ -4,6 +4,10 @@
 
 - Added `StreamUnifiedSearchController`, which searches messages, users and channels together, and `StreamUnifiedSearchSectionController`, which pages through one kind of result.
 
+🐞 Fixed
+
+- Fixed `PagedValueListView` and `PagedValueGridView` never loading the next page when fewer items than `loadMoreTriggerIndex` were loaded.
+
 ## 10.9.0
 
 - Updated `stream_chat` dependency to [`10.9.0`](https://pub.dev/packages/stream_chat/changelog).

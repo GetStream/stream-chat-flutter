@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:stream_chat/stream_chat.dart';
@@ -23,8 +25,8 @@ typedef PagedValueScrollViewLoadMoreErrorBuilder =
 /// A [ListView] that loads more pages when the user scrolls to the end of the
 /// list.
 ///
-/// Use [loadMoreTriggerIndex] to set the index of the item that triggers the
-/// loading of the next page.
+/// Use [loadMoreTriggerIndex] to set how many items before the end the next
+/// page is requested.
 class PagedValueListView<K, V> extends StatefulWidget {
   /// Creates a new instance of [PagedValueListView] widget.
   const PagedValueListView({
@@ -81,7 +83,10 @@ class PagedValueListView<K, V> extends StatefulWidget {
   /// A builder that is called to build the error state of the list.
   final Widget Function(BuildContext, StreamChatError) errorBuilder;
 
-  /// The index to take into account when triggering [controller.loadMore].
+  /// How many items before the end of the list the next page is requested.
+  ///
+  /// When fewer items than this are loaded, the first item requests it.
+  /// Defaults to 3.
   final int loadMoreTriggerIndex;
 
   /// {@template flutter.widgets.scroll_view.scrollDirection}
@@ -317,7 +322,7 @@ class _PagedValueListViewState<K, V> extends State<PagedValueListView<K, V>> {
           separatorBuilder: (context, index) => widget.separatorBuilder(context, items, index),
           itemBuilder: (context, index) {
             if (!_hasRequestedNextPage) {
-              final newPageRequestTriggerIndex = items.length - widget.loadMoreTriggerIndex;
+              final newPageRequestTriggerIndex = math.max(0, items.length - widget.loadMoreTriggerIndex);
               final isBuildingTriggerIndexItem = index == newPageRequestTriggerIndex;
               if (nextPageKey != null && isBuildingTriggerIndexItem) {
                 // Schedules the request for the end of this frame.
@@ -351,8 +356,8 @@ class _PagedValueListViewState<K, V> extends State<PagedValueListView<K, V>> {
 /// A [GridView] that loads more pages when the user scrolls to the end of the
 /// grid.
 ///
-/// Use [loadMoreTriggerIndex] to set the index of the item that triggers the
-/// loading of the next page.
+/// Use [loadMoreTriggerIndex] to set how many items before the end the next
+/// page is requested.
 class PagedValueGridView<K, V> extends StatefulWidget {
   /// Creates a new instance of [PagedValueGridView] widget.
   const PagedValueGridView({
@@ -412,7 +417,10 @@ class PagedValueGridView<K, V> extends StatefulWidget {
   /// A builder that is called to build the error state of the list.
   final Widget Function(BuildContext, StreamChatError) errorBuilder;
 
-  /// The index to take into account when triggering [controller.loadMore].
+  /// How many items before the end of the grid the next page is requested.
+  ///
+  /// When fewer items than this are loaded, the first item requests it.
+  /// Defaults to 3.
   final int loadMoreTriggerIndex;
 
   /// An optional builder for a single item prepended before the paged items.
@@ -685,7 +693,7 @@ class _PagedValueGridViewState<K, V> extends State<PagedValueGridView<K, V>> {
             }
 
             if (!_hasRequestedNextPage) {
-              final newPageRequestTriggerIndex = items.length - widget.loadMoreTriggerIndex;
+              final newPageRequestTriggerIndex = math.max(0, items.length - widget.loadMoreTriggerIndex);
               if (nextPageKey != null && adjustedIndex == newPageRequestTriggerIndex) {
                 // Schedules the request for the end of this frame.
                 WidgetsBinding.instance.addPostFrameCallback((_) async {
