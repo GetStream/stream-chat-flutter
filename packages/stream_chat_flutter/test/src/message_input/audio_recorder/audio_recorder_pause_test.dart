@@ -43,6 +43,7 @@ void main() {
     CurrentPlatform.debugCurrentPlatformOverride = PlatformType.android;
     tempDir = Directory.systemTemp.createTempSync('audio_recorder_pause_test');
     PathProviderPlatform.instance = _TempPathProvider(tempDir.path);
+    RecordPlatform.instance = FakeRecordPlatform();
 
     audio = StreamController<Uint8List>();
     recorderState = StreamController<RecordState>.broadcast();
@@ -117,6 +118,14 @@ void main() {
     await controller.pauseRecord();
 
     expect(controller.value, isA<RecordStatePaused>());
+  });
+
+  test('startRecord creates the folder for the recording when it is missing', () async {
+    PathProviderPlatform.instance = _TempPathProvider('${tempDir.path}/missing');
+
+    await controller.startRecord();
+
+    expect(controller.value, isA<RecordStateRecording>());
   });
 
   test('a paused recording has the duration and waveform recorded so far', () async {
@@ -456,6 +465,46 @@ void main() {
     ]);
   });
 
+  RecordConfig defaultConfig(PlatformType platform) {
+    CurrentPlatform.debugCurrentPlatformOverride = platform;
+    final controller = StreamAudioRecorderController();
+    addTearDown(controller.dispose);
+    return controller.config;
+  }
+
+  for (final platform in [PlatformType.android, PlatformType.ios, PlatformType.macOS]) {
+    test('records at a bit rate for voice on ${platform.name}', () {
+      expect(defaultConfig(platform).bitRate, 32000);
+    });
+  }
+
+  for (final platform in [PlatformType.windows, PlatformType.linux]) {
+    test('records at the default rates of the recorder on ${platform.name}', () {
+      final config = defaultConfig(platform);
+      expect(config.bitRate, const RecordConfig().bitRate);
+      expect(config.sampleRate, const RecordConfig().sampleRate);
+    });
+  }
+
+  test('keeps the sample rate of the iOS audio session', () {
+    expect(defaultConfig(PlatformType.ios).sampleRate, const RecordConfig().sampleRate);
+  });
+
+  test('records uncompressed audio on web', () {
+    expect(defaultConfig(PlatformType.web).encoder, AudioEncoder.wav);
+  });
+
+  for (final platform in [PlatformType.android, PlatformType.ios, PlatformType.macOS]) {
+    test('a recording can be paused on ${platform.name}', () async {
+      CurrentPlatform.debugCurrentPlatformOverride = platform;
+      await controller.startRecord();
+
+      await controller.pauseRecord();
+
+      expect(controller.value, isA<RecordStatePaused>());
+    });
+  }
+
   group('records without pausing', () {
     Future<void> expectCannotPause({
       RecordConfig config = config,
@@ -479,7 +528,7 @@ void main() {
 
     test('when it is not enabled', () => expectCannotPause(enablePause: false));
 
-    for (final platform in [PlatformType.web, PlatformType.macOS, PlatformType.windows, PlatformType.linux]) {
+    for (final platform in [PlatformType.web, PlatformType.windows, PlatformType.linux]) {
       test('on ${platform.name}', () {
         CurrentPlatform.debugCurrentPlatformOverride = platform;
         return expectCannotPause();

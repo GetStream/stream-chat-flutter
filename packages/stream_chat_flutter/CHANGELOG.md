@@ -4,12 +4,14 @@
 
 - Added a snackbar when Edit or Delete is tapped on an own message after the channel's edit or delete window, instead of starting it.
 - Added finger tracking to the slide to cancel hint and the lock control while a voice recording is held.
-- Added `enableVoiceRecordingPause` to `StreamMessageComposer`, so users can pause, review and resume a locked recording on Android and iOS, saved as `.aac` instead of `.m4a`.
+- Added `enableVoiceRecordingPause` to `StreamMessageComposer`, so users can pause, review and resume a locked recording on Android, iOS and macOS, saved as `.aac` instead of `.m4a`.
 - Added `enablePause` to `StreamAudioRecorderController`, for pausing and resuming a recording, with a `RecordStatePaused` state.
 - Added `StreamScheduledMessagesBannerThemeData.shadowColor` for the color of the banner's shadow.
 
 🔄 Changed
 
+- Voice recordings on Android, iOS and macOS are now recorded at 32 kbps instead of 128 kbps, for smaller files. A `config` passed to `StreamAudioRecorderController` still applies as is.
+- A class that implements or directly extends `AccessibilityTranslations` must add the voice recording pause and resume strings; extending `DefaultAccessibilityTranslations` provides them.
 - Shadows now use `StreamColorScheme.shadowColor`, black at 45% in light mode, instead of the app's Material shadow color. Set it to keep a custom color.
 
 🐞 Fixed

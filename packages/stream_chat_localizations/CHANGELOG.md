@@ -5,6 +5,10 @@
 - Added the strings for editing or deleting a message after its edit or delete window, for all supported locales.
 - Added the strings for pausing and resuming a voice recording, for all supported locales.
 
+🔄 Changed
+
+- A language added by subclassing `GlobalStreamChatLocalizations` must add the voice recording pause and resume strings.
+
 ## 10.9.0
 
 ✅ Added

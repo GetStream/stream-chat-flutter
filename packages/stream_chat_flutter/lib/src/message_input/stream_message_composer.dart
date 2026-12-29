@@ -308,7 +308,8 @@ class MessageComposerProps {
   /// Recordings are `.aac` files (`audio/aac`) instead of `.m4a`, so an app that
   /// restricts upload file types needs to allow them.
   ///
-  /// Only has an effect on Android and iOS, when [enableVoiceRecording] is true.
+  /// Only has an effect on Android, iOS and macOS, when [enableVoiceRecording] is
+  /// true.
   ///
   /// Defaults to false.
   final bool enableVoiceRecordingPause;

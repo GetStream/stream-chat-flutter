@@ -31,13 +31,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
       recorder: AudioRecorder(),
       amplitudeInterval: amplitudeInterval,
       enablePause: enablePause,
-      config: switch (config) {
-        final config? => config,
-        _ => const RecordConfig(
-          numChannels: 1,
-          encoder: kIsWeb ? AudioEncoder.wav : AudioEncoder.aacLc,
-        ),
-      },
+      config: config ?? _defaultConfig,
     );
   }
 
@@ -50,6 +44,25 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     this._amplitudeInterval = const Duration(milliseconds: 100),
     this.enablePause = false,
   }) : super(initialState);
+
+  static RecordConfig get _defaultConfig {
+    if (CurrentPlatform.isWeb) {
+      return const RecordConfig(numChannels: 1, encoder: .wav);
+    }
+
+    // The recorder leaves the iOS audio session at this sample rate, which
+    // could make everything the app plays afterwards sound worse.
+    if (CurrentPlatform.isIos) {
+      return const RecordConfig(numChannels: 1, bitRate: 32000);
+    }
+
+    if (CurrentPlatform.isAndroid || CurrentPlatform.isMacOS) {
+      return const RecordConfig(numChannels: 1, bitRate: 32000, sampleRate: 16000);
+    }
+
+    // Not every AAC encoder on the other platforms supports lower rates.
+    return const RecordConfig(numChannels: 1);
+  }
 
   /// The configuration for the recording session.
   final RecordConfig config;
@@ -66,8 +79,8 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   ///
   /// Changing this does not affect a recording that has already started.
   ///
-  /// Has no effect on platforms other than Android and iOS, with an encoder
-  /// other than [AudioEncoder.aacLc], or when [config] uses
+  /// Has no effect on platforms other than Android, iOS and macOS, with an
+  /// encoder other than [AudioEncoder.aacLc], or when [config] uses
   /// [AudioInterruptionMode.pauseResume].
   ///
   /// Defaults to false.
@@ -78,9 +91,9 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   bool enablePause;
 
   bool get _supportsPause {
-    if (!CurrentPlatform.isAndroid && !CurrentPlatform.isIos) return false;
     if (config.audioInterruption == .pauseResume) return false;
-    return config.encoder == .aacLc;
+    if (config.encoder != .aacLc) return false;
+    return CurrentPlatform.isAndroid || CurrentPlatform.isIos || CurrentPlatform.isMacOS;
   }
 
   /// Whether the current recording can be paused and resumed.
@@ -105,7 +118,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
       // Start the recording session.
       if (enablePause && _supportsPause) {
         final path = await _getOutputFilePath('aac');
-        final file = File(path)..createSync();
+        final file = File(path)..createSync(recursive: true);
         final audio = await _recorder.startStream(config);
         _track = _StreamedTrack(file, audio);
       } else {
