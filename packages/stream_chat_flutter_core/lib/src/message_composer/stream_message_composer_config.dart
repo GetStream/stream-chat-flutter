@@ -34,12 +34,12 @@ final class MessageComposerValidationDetails with _$MessageComposerValidationDet
 /// Signature for deciding whether a message can be sent.
 ///
 /// Returns the reason it can't, or `null` if it can. An app can return a
-/// reason of its own, and explain it to the user:
+/// reason of its own, which the message composer shows to the user:
 ///
 /// ```dart
 /// validator: (details) {
 ///   if (details.value.text.length > 500) {
-///     return const SendBlockedReason('tooLong');
+///     return const SendBlockedReason('Use 500 characters or fewer');
 ///   }
 ///   return null;
 /// },

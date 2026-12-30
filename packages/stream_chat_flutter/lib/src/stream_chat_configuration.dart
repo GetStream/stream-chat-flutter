@@ -327,7 +327,8 @@ class StreamChatConfigurationData {
   ///
   /// The ready-made composers and pages use them. A
   /// [StreamMessageComposerController] the app creates itself doesn't read
-  /// them, so consider passing them as its `config`.
+  /// them, so consider passing them as its `config`. A composer that is already
+  /// open keeps its settings when these change.
   ///
   /// To change some of them for one composer, pass only those as its
   /// [StreamMessageComposerProps.config]:

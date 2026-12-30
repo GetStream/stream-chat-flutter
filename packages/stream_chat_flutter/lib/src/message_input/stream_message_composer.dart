@@ -607,22 +607,36 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
     final controller = _effectiveController;
 
     final errorMessage = switch (error) {
-      CommandBlockedError(reason: .editing) => translations.commandUnavailableWhileEditingError,
-      CommandBlockedError(reason: .quoting) => translations.commandUnavailableWhileQuotingError,
-      CommandBlockedError() => translations.commandUnavailableError,
-      SendBlockedError(reason: .linksNotAllowed) => translations.linkDisabledDetails,
-      SendBlockedError(reason: .commandNotAllowed) => translations.commandUnavailableWhileQuotingError,
-      SendBlockedError(reason: .commandNotSchedulable) => translations.scheduleCommandRefusedError,
-      SendBlockedError(reason: .filesNotAllowed) => translations.attachmentUploadNotAllowedError,
-      SendBlockedError(reason: .banned || .noPermission) => translations.sendMessagePermissionError,
-      SendBlockedError(reason: .quotedMessageDeleted) => translations.scheduleQuotedMessageDeletedError,
-      SendBlockedError(reason: .slowModeActive) => translations.slowModeOnLabel(controller.cooldown.value.inSeconds),
-      AttachmentBlockedError(:final fileExtension) => translations.fileTypeNotSupportedError(fileExtension),
-      AttachmentTooLargeError(:final maxSize) => translations.fileTooLargeError(maxSize / (1024 * 1024)),
-      AttachmentLimitExceededError(:final maxCount) => translations.attachmentLimitExceedError(maxCount),
-      AttachmentUploadNotAllowedError() => translations.attachmentUploadNotAllowedError,
-      AttachmentNotAllowedWithCommandError() => translations.attachmentNotAllowedWithCommandError,
-      StreamAttachmentValidationError(:final message) => message,
+      CommandBlockedError(:final reason) => switch (reason) {
+        .editing => translations.commandUnavailableWhileEditingError,
+        .quoting => translations.commandUnavailableWhileQuotingError,
+        // The app's own reason, worded for the user.
+        _ => reason,
+      },
+
+      SendBlockedError(:final reason) => switch (reason) {
+        .banned || .noPermission => translations.sendMessagePermissionError,
+        .linksNotAllowed => translations.linkDisabledDetails,
+        .filesNotAllowed => translations.attachmentUploadNotAllowedError,
+        .commandNotAllowed => translations.commandUnavailableWhileQuotingError,
+        .commandNotSchedulable => translations.scheduleCommandRefusedError,
+        .quotedMessageDeleted => translations.scheduleQuotedMessageDeletedError,
+        .slowModeActive => translations.slowModeOnLabel(controller.cooldown.value.inSeconds),
+        .empty || .invalid || .frozen || .unavailable => translations.genericErrorText,
+        // The app's own reason, worded for the user.
+        _ => reason,
+      },
+
+      StreamAttachmentValidationError() => switch (error) {
+        AttachmentBlockedError(:final fileExtension) => translations.fileTypeNotSupportedError(fileExtension),
+        AttachmentTooLargeError(:final maxSize) => translations.fileTooLargeError(maxSize / (1024 * 1024)),
+        AttachmentLimitExceededError(:final maxCount) => translations.attachmentLimitExceedError(maxCount),
+        AttachmentUploadNotAllowedError() => translations.attachmentUploadNotAllowedError,
+        AttachmentNotAllowedWithCommandError() => translations.attachmentNotAllowedWithCommandError,
+        // The app's own error, worded for the user.
+        _ => error.message,
+      },
+
       _ => translations.genericErrorText,
     };
 
@@ -643,19 +657,21 @@ class _DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompo
 
     final translations = context.translations;
     final config = _effectiveController.channel.config;
-    final maxPerChannel = config?.scheduledMessagesMaxPerChannel;
-    final maxPerUser = config?.scheduledMessagesMaxPerUser;
+    final channelLimit = config?.scheduledMessagesMaxPerChannel;
+    final userLimit = config?.scheduledMessagesMaxPerUser;
 
     final errorMessage = switch (error) {
-      ScheduledMessageRefusedError(reason: .scheduledMessageIsCommand) => translations.scheduleCommandRefusedError,
-      ScheduledMessageRefusedError(reason: .scheduledMessageQuoteDeleted) =>
-        translations.scheduleQuotedMessageDeletedError,
-      ScheduledMessageRefusedError(reason: .scheduledAtTooFar) => translations.scheduleTooFarError,
-      ScheduledMessageRefusedError(reason: .scheduledLimitChannel) when maxPerChannel != null =>
-        translations.scheduleLimitReachedLabel(limit: maxPerChannel),
-      ScheduledMessageRefusedError(reason: .scheduledLimitUser) when maxPerUser != null =>
-        translations.scheduleUserLimitReachedError(limit: maxPerUser),
-      ScheduledMessageRefusedError() => translations.scheduleMessageRefusedError,
+      ScheduledMessageRefusedError(:final reason) => switch (reason) {
+        .scheduledMessageIsCommand => translations.scheduleCommandRefusedError,
+        .scheduledMessageQuoteDeleted => translations.scheduleQuotedMessageDeletedError,
+        .scheduledAtTooSoon => translations.rescheduleTooSoonError,
+        .scheduledAtTooFar => translations.scheduleTooFarError,
+        .scheduledLimitChannel when channelLimit != null => translations.scheduleLimitReachedLabel(limit: channelLimit),
+        .scheduledLimitUser when userLimit != null => translations.scheduleUserLimitReachedError(limit: userLimit),
+        // Not the app's own: a reason from the SDK or the server without its own text.
+        _ => translations.scheduleMessageRefusedError,
+      },
+
       _ => translations.scheduleMessageError,
     };
 

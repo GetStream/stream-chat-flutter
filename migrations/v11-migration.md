@@ -1904,8 +1904,8 @@ ListenableBuilder(
 to a thread.
 
 **The validator says why a message can't be sent.** It returns a `SendBlockedReason`, or `null` when the
-message may be sent, instead of a `bool`. An app names its own reasons, which reach `sendBlockedReason`
-and `SendBlocked`, so the UI can explain them:
+message may be sent, instead of a `bool`. An app can return a reason of its own, which the composer shows to the
+user when they try to send:
 
 ```dart
 // v10
@@ -1913,7 +1913,10 @@ StreamMessageComposerController(validator: (message) => (message.text?.length ??
 
 // v11
 StreamMessageComposerConfig(
-  validator: (details) => details.value.text.length > 500 ? const SendBlockedReason('tooLong') : null,
+  validator: (details) {
+    if (details.value.text.length <= 500) return null;
+    return const SendBlockedReason('Use 500 characters or fewer');
+  },
 );
 ```
 

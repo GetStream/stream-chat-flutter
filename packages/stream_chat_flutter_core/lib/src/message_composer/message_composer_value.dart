@@ -294,6 +294,9 @@ extension ComposerScheduledMessage on ScheduledMessage {
 
 /// The reason a slash command can't be used right now.
 ///
+/// The message composer shows the text of an app's own reason to the user, so
+/// write it as a sentence in their language.
+///
 /// See also:
 ///
 ///  * [StreamMessageComposerController.commandBlockedReason], which returns it.
