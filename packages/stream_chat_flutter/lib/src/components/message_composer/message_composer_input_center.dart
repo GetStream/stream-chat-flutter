@@ -50,6 +50,7 @@ class DefaultStreamMessageComposerInputCenter extends StatelessWidget {
           feedback: props.feedback,
           messageComposerController: props.controller,
           sendMessageCallback: sendMessageCallback,
+          enablePause: props.enableVoiceRecordingPause,
           state: audioState,
         ),
         RecordStateStopped() => MessageComposerRecordingStopped(
@@ -57,6 +58,7 @@ class DefaultStreamMessageComposerInputCenter extends StatelessWidget {
           feedback: props.feedback,
           messageComposerController: props.controller,
           sendMessageCallback: sendMessageCallback,
+          enablePause: props.enableVoiceRecordingPause,
           recordingState: audioState,
         ),
         RecordStateRecording() => StreamMessageComposerRecordingOngoing(

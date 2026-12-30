@@ -1,5 +1,9 @@
 ## Upcoming Beta
 
+✅ Added
+
+- Added the voice recording pause and resume strings for all supported locales.
+
 🛑️ Breaking
 
 - Removed the `unreadMessagesSeparatorText` translations; a language translates the unread separator through `unreadMessagesSeparatorLabel`.

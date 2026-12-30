@@ -1194,10 +1194,11 @@ void main() {
       // of pending timers.
       when(() => mockRecorder.onAmplitudeChanged(any())).thenAnswer((_) => const Stream.empty());
       when(() => mockRecorder.dispose()).thenAnswer((_) async {});
+      when(() => mockRecorder.onStateChanged()).thenAnswer((_) => const Stream.empty());
 
       audioRecorderController = StreamAudioRecorderController.raw(
         recorder: mockRecorder,
-        config: const RecordConfig(numChannels: 1),
+        config: const RecordConfig(encoder: .wav, numChannels: 1),
       );
     });
 
@@ -1281,7 +1282,7 @@ void main() {
       'starting a hold clears the in-flight hold-to-record snackbar',
       (WidgetTester tester) async {
         // Mock the recorder so startRecord can transition to RecordStateRecordingHold.
-        const config = RecordConfig(numChannels: 1);
+        const config = RecordConfig(encoder: .wav, numChannels: 1);
         when(() => mockRecorder.hasPermission(request: false)).thenAnswer((_) async => true);
         when(() => mockRecorder.start(config, path: any(named: 'path'))).thenAnswer((_) async {});
 

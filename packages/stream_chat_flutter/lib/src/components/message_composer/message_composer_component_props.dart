@@ -208,6 +208,7 @@ class MessageComposerInputProps extends MessageComposerComponentProps {
     this.canAlsoSendToChannel = false,
     this.audioRecorderController,
     this.feedback = const AudioRecorderFeedback(),
+    this.enableVoiceRecordingPause = false,
     this.sendVoiceRecordingAutomatically = false,
     this.contentInsertionConfiguration,
   }) : super();
@@ -225,6 +226,7 @@ class MessageComposerInputProps extends MessageComposerComponentProps {
     bool canAlsoSendToChannel = false,
     StreamAudioRecorderController? audioRecorderController,
     AudioRecorderFeedback feedback = const AudioRecorderFeedback(),
+    bool enableVoiceRecordingPause = false,
     bool sendVoiceRecordingAutomatically = false,
     ContentInsertionConfiguration? contentInsertionConfiguration,
   }) {
@@ -250,6 +252,7 @@ class MessageComposerInputProps extends MessageComposerComponentProps {
       canAlsoSendToChannel: canAlsoSendToChannel,
       audioRecorderController: audioRecorderController,
       feedback: feedback,
+      enableVoiceRecordingPause: enableVoiceRecordingPause,
       sendVoiceRecordingAutomatically: sendVoiceRecordingAutomatically,
       contentInsertionConfiguration: contentInsertionConfiguration,
     );
@@ -282,6 +285,11 @@ class MessageComposerInputProps extends MessageComposerComponentProps {
   /// The feedback handler for voice recording interactions.
   final AudioRecorderFeedback feedback;
 
+  /// Whether the user can pause a locked voice recording and resume it.
+  ///
+  /// Defaults to false.
+  final bool enableVoiceRecordingPause;
+
   /// Whether to send the voice recording automatically when recording stops.
   final bool sendVoiceRecordingAutomatically;
 
@@ -313,6 +321,7 @@ class MessageComposerInputCenterProps extends MessageComposerComponentProps {
     this.canAlsoSendToChannel = false,
     this.audioRecorderController,
     this.feedback = const AudioRecorderFeedback(),
+    this.enableVoiceRecordingPause = false,
     this.sendVoiceRecordingAutomatically = false,
     this.contentInsertionConfiguration,
   }) : super();
@@ -342,6 +351,7 @@ class MessageComposerInputCenterProps extends MessageComposerComponentProps {
       canAlsoSendToChannel: inputProps.canAlsoSendToChannel,
       audioRecorderController: inputProps.audioRecorderController,
       feedback: inputProps.feedback,
+      enableVoiceRecordingPause: inputProps.enableVoiceRecordingPause,
       sendVoiceRecordingAutomatically: inputProps.sendVoiceRecordingAutomatically,
       contentInsertionConfiguration: inputProps.contentInsertionConfiguration,
     );
@@ -373,6 +383,11 @@ class MessageComposerInputCenterProps extends MessageComposerComponentProps {
 
   /// The feedback handler for voice recording interactions.
   final AudioRecorderFeedback feedback;
+
+  /// Whether the user can pause a locked voice recording and resume it.
+  ///
+  /// Defaults to false.
+  final bool enableVoiceRecordingPause;
 
   /// Whether to send the voice recording automatically when recording stops.
   final bool sendVoiceRecordingAutomatically;
