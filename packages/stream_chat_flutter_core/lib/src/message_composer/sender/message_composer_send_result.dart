@@ -1,3 +1,4 @@
+/// @docImport '../stream_message_composer_config.dart';
 /// @docImport '../stream_message_composer_controller.dart';
 library;
 
@@ -9,8 +10,8 @@ part 'message_composer_send_result.freezed.dart';
 /// The reason a message can't be sent.
 ///
 /// A [MessageComposerValidator] can return a reason of its own. The message
-/// composer shows its text to the user, so write it as a sentence in their
-/// language:
+/// composer shows that reason to the user as written, so consider wording it
+/// as a sentence in their language:
 ///
 /// ```dart
 /// const SendBlockedReason('Use 500 characters or fewer');

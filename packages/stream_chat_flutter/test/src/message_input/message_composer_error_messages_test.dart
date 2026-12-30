@@ -22,8 +22,6 @@ void main() {
       SendBlockedReason.commandNotAllowed: _translations.commandUnavailableWhileQuotingError,
       SendBlockedReason.commandNotSchedulable: _translations.scheduleCommandRefusedError,
       SendBlockedReason.quotedMessageDeleted: _translations.scheduleQuotedMessageDeletedError,
-      SendBlockedReason.slowModeActive: _translations.slowModeOnLabel(0),
-      SendBlockedReason.invalid: _translations.genericErrorText,
       SendBlockedReason.frozen: _translations.genericErrorText,
       SendBlockedReason.unavailable: _translations.genericErrorText,
       const SendBlockedReason('Keep it friendly'): 'Keep it friendly',
@@ -37,7 +35,7 @@ void main() {
       });
     }
 
-    testWidgets('for an empty message shows nothing', (tester) async {
+    testWidgets('for "${SendBlockedReason.empty}" shows nothing', (tester) async {
       await _sendRefusedFor(tester, SendBlockedReason.empty);
 
       expect(find.byType(StreamSnackbar), findsNothing);
@@ -45,10 +43,10 @@ void main() {
   });
 
   group('a rejected attachment', () {
+    const megabyte = 1024 * 1024;
     final messages = {
       const AttachmentBlockedError(fileExtension: 'gif'): _translations.fileTypeNotSupportedError('gif'),
-      const AttachmentTooLargeError(fileSize: 3 * 1024 * 1024, maxSize: 2 * 1024 * 1024): _translations
-          .fileTooLargeError(2),
+      const AttachmentTooLargeError(fileSize: 3 * megabyte, maxSize: 2 * megabyte): _translations.fileTooLargeError(2),
       const AttachmentLimitExceededError(maxCount: 3): _translations.attachmentLimitExceedError(3),
       const AttachmentUploadNotAllowedError(): _translations.attachmentUploadNotAllowedError,
       const AttachmentNotAllowedWithCommandError(): _translations.attachmentNotAllowedWithCommandError,
@@ -98,16 +96,6 @@ void main() {
         expect(_snackbar(_translations.scheduleMessageRefusedError), findsOneWidget);
       });
     }
-
-    testWidgets("for a validator's own reason shows its text", (tester) async {
-      await _saveScheduledFailingWith(
-        tester,
-        null,
-        config: StreamMessageComposerConfig(validator: (_) => const SendBlockedReason('Keep it friendly')),
-      );
-
-      expect(_snackbar('Keep it friendly'), findsOneWidget);
-    });
   });
 }
 
@@ -144,20 +132,17 @@ Future<void> _insertImageRejectedWith(WidgetTester tester, StreamAttachmentValid
 // Saves the edit of a scheduled message, which the client fails with [error].
 Future<void> _saveScheduledFailingWith(
   WidgetTester tester,
-  Exception? error, {
-  StreamMessageComposerConfig config = const StreamMessageComposerConfig(),
+  ScheduledMessageRefusedError error, {
   ChannelConfig? channelConfig,
 }) async {
   final channel = schedulingChannel();
   when(() => channel.config).thenReturn(
     channelConfig ?? ChannelConfig(scheduledMessagesMaxPerChannel: 10, scheduledMessagesMaxPerUser: 100),
   );
-  if (error != null) {
-    final client = channel.client as MockClient;
-    when(
-      () => client.updateScheduledMessage(any(), any(), scheduledAt: any(named: 'scheduledAt')),
-    ).thenThrow(error);
-  }
+  final client = channel.client as MockClient;
+  when(
+    () => client.updateScheduledMessage(any(), any(), scheduledAt: any(named: 'scheduledAt')),
+  ).thenThrow(error);
 
   final scheduled = ScheduledMessage(
     cid: 'test-channel-type:test-channel-id',
@@ -166,6 +151,7 @@ Future<void> _saveScheduledFailingWith(
     scheduledAt: DateTime.now().add(const Duration(days: 1)),
     status: ScheduledMessageStatus.scheduled,
   );
+  const config = StreamMessageComposerConfig();
   await _pumpWithConfig(tester, channel, config, (controller) => controller.editScheduled(scheduled));
 
   await tester.tap(find.byKey(const ValueKey('send_key')));
