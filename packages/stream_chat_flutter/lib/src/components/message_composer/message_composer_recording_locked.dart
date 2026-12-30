@@ -23,6 +23,7 @@ class MessageComposerRecordingLocked extends StatelessWidget {
     required this.messageComposerController,
     required this.sendMessageCallback,
     required this.state,
+    this.enablePause = false,
   });
 
   /// The controller for the audio recorder.
@@ -40,6 +41,13 @@ class MessageComposerRecordingLocked extends StatelessWidget {
 
   /// The state of the recording.
   final RecordStateRecording state;
+
+  /// Whether to show a pause button instead of the stop button.
+  ///
+  /// A recording that can't be paused still shows the stop button.
+  ///
+  /// Defaults to false.
+  final bool enablePause;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +108,20 @@ class MessageComposerRecordingLocked extends StatelessWidget {
               tooltip: a11y.cancelRecordingTooltip,
               onPressed: audioRecorderController.cancelRecord,
             ),
-            if (audioRecorderController.value is RecordStateRecording)
+            if (enablePause && audioRecorderController.canPause)
+              StreamButton.icon(
+                key: const ValueKey('pause-record-button'),
+                style: .destructive,
+                type: .outline,
+                size: .small,
+                icon: Icon(icons.pauseFill),
+                tooltip: a11y.pauseRecordingTooltip,
+                onPressed: () async {
+                  await feedback.onRecordPause(context);
+                  await audioRecorderController.pauseRecord();
+                },
+              )
+            else
               StreamButton.icon(
                 key: const ValueKey('stop-record-button'),
                 style: StreamButtonStyle.destructive,
@@ -155,6 +176,7 @@ class MessageComposerRecordingStopped extends StatefulWidget {
     required this.messageComposerController,
     required this.sendMessageCallback,
     required this.recordingState,
+    this.enablePause = false,
   });
 
   /// The controller for the audio recorder.
@@ -172,6 +194,11 @@ class MessageComposerRecordingStopped extends StatefulWidget {
 
   /// The state of the recording.
   final RecordStateStopped recordingState;
+
+  /// Whether to show a resume button, if the recording is paused.
+  ///
+  /// Defaults to false.
+  final bool enablePause;
 
   Attachment get _audioRecording => recordingState.audioRecording;
 
@@ -322,15 +349,19 @@ class _MessageComposerRecordingStoppedState extends State<MessageComposerRecordi
                   tooltip: a11y.cancelRecordingTooltip,
                   onPressed: widget.audioRecorderController.cancelRecord,
                 ),
-                if (widget.audioRecorderController.value is RecordStateRecording)
+                if (widget.enablePause && widget.recordingState is RecordStatePaused)
                   StreamButton.icon(
-                    key: const ValueKey('stop-record-button'),
+                    key: const ValueKey('resume-record-button'),
                     style: StreamButtonStyle.destructive,
                     type: StreamButtonType.outline,
                     size: StreamButtonSize.small,
-                    icon: Icon(icons.stopFill),
-                    tooltip: a11y.stopRecordingTooltip,
-                    onPressed: widget.audioRecorderController.stopRecord,
+                    icon: Icon(icons.voiceFill),
+                    tooltip: a11y.resumeRecordingTooltip,
+                    onPressed: () async {
+                      // Silence the preview so it is not recorded.
+                      await _controller.pause();
+                      await widget.audioRecorderController.resumeRecord();
+                    },
                   ),
                 StreamButton.icon(
                   key: const ValueKey('finish-record-button'),

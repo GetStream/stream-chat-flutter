@@ -89,6 +89,7 @@ class StreamMessageComposer extends StatelessWidget {
     bool disableAttachments = false,
     bool canAlsoSendToChannelFromThread = true,
     bool enableVoiceRecording = true,
+    bool enableVoiceRecordingPause = false,
     bool sendVoiceRecordingAutomatically = false,
     AudioRecorderFeedback voiceRecordingFeedback = const AudioRecorderFeedback(),
     @Deprecated('Use mentionItemBuilder instead') UserMentionTileBuilder? userMentionsTileBuilder,
@@ -129,6 +130,7 @@ class StreamMessageComposer extends StatelessWidget {
          disableAttachments: disableAttachments,
          canAlsoSendToChannelFromThread: canAlsoSendToChannelFromThread,
          enableVoiceRecording: enableVoiceRecording,
+         enableVoiceRecordingPause: enableVoiceRecordingPause,
          sendVoiceRecordingAutomatically: sendVoiceRecordingAutomatically,
          voiceRecordingFeedback: voiceRecordingFeedback,
          // ignore: deprecated_member_use_from_same_package
@@ -207,6 +209,7 @@ class MessageComposerProps {
     this.disableAttachments = false,
     this.canAlsoSendToChannelFromThread = true,
     this.enableVoiceRecording = false,
+    this.enableVoiceRecordingPause = false,
     this.sendVoiceRecordingAutomatically = false,
     this.voiceRecordingFeedback = const AudioRecorderFeedback(),
     @Deprecated('Use mentionItemBuilder instead') this.userMentionsTileBuilder,
@@ -290,10 +293,24 @@ class MessageComposerProps {
 
   /// Whether the voice recording button is shown.
   ///
-  /// The button is only shown when the channel allows uploads.
+  /// The button is only shown when the channel allows uploads. Recordings are
+  /// `.aac` files (`audio/aac`) on Android, iOS and macOS, so an app that
+  /// restricts upload file types needs to allow them.
   ///
   /// Defaults to false.
   final bool enableVoiceRecording;
+
+  /// Whether the user can pause a locked voice recording and resume it.
+  ///
+  /// A pause button replaces the stop button. While the recording is paused,
+  /// the user can play, resume, delete or finish it. An interruption, such as
+  /// a phone call, also pauses it.
+  ///
+  /// Only has an effect on Android, iOS and macOS, when
+  /// [enableVoiceRecording] is true.
+  ///
+  /// Defaults to false.
+  final bool enableVoiceRecordingPause;
 
   /// If True, the voice recording will be sent automatically after the user
   /// releases the microphone button.
@@ -504,6 +521,7 @@ class MessageComposerProps {
     bool? disableAttachments,
     bool? canAlsoSendToChannelFromThread,
     bool? enableVoiceRecording,
+    bool? enableVoiceRecordingPause,
     bool? sendVoiceRecordingAutomatically,
     AudioRecorderFeedback? voiceRecordingFeedback,
     UserMentionTileBuilder? userMentionsTileBuilder,
@@ -544,6 +562,7 @@ class MessageComposerProps {
       disableAttachments: disableAttachments ?? this.disableAttachments,
       canAlsoSendToChannelFromThread: canAlsoSendToChannelFromThread ?? this.canAlsoSendToChannelFromThread,
       enableVoiceRecording: enableVoiceRecording ?? this.enableVoiceRecording,
+      enableVoiceRecordingPause: enableVoiceRecordingPause ?? this.enableVoiceRecordingPause,
       sendVoiceRecordingAutomatically: sendVoiceRecordingAutomatically ?? this.sendVoiceRecordingAutomatically,
       voiceRecordingFeedback: voiceRecordingFeedback ?? this.voiceRecordingFeedback,
       userMentionsTileBuilder: userMentionsTileBuilder ?? this.userMentionsTileBuilder,
@@ -1132,6 +1151,7 @@ class DefaultStreamMessageComposerState extends State<DefaultStreamMessageCompos
               },
               canAlsoSendToChannel: _shouldShowSendToChannelCheckbox(),
               audioRecorderController: canRecordVoice ? _audioRecorderController : null,
+              enableVoiceRecordingPause: widget.props.enableVoiceRecordingPause,
               sendVoiceRecordingAutomatically: widget.props.sendVoiceRecordingAutomatically,
               feedback: widget.props.voiceRecordingFeedback,
               onQuotedMessageCleared: () {

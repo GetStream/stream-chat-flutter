@@ -27,6 +27,7 @@ class StreamChatMessageInput extends StatefulWidget {
     this.currentUserId,
     this.placeholder,
     this.audioRecorderController,
+    this.enableVoiceRecordingPause = false,
     this.sendVoiceRecordingAutomatically = false,
     this.feedback = const AudioRecorderFeedback(),
     this.canAlsoSendToChannel = false,
@@ -74,6 +75,11 @@ class StreamChatMessageInput extends StatefulWidget {
 
   /// The audio recorder controller.
   final StreamAudioRecorderController? audioRecorderController;
+
+  /// Whether the user can pause a locked voice recording and resume it.
+  ///
+  /// Defaults to false.
+  final bool enableVoiceRecordingPause;
 
   /// Whether the voice recording should be sent automatically when recording stops.
   final bool sendVoiceRecordingAutomatically;
@@ -276,6 +282,7 @@ class _StreamChatMessageInputContent extends StatelessWidget {
           canAlsoSendToChannel: widget.canAlsoSendToChannel,
           audioRecorderController: widget.audioRecorderController,
           feedback: widget.feedback,
+          enableVoiceRecordingPause: widget.enableVoiceRecordingPause,
           sendVoiceRecordingAutomatically: widget.sendVoiceRecordingAutomatically,
           contentInsertionConfiguration: widget.contentInsertionConfiguration,
         );

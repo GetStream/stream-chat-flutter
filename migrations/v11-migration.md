@@ -49,6 +49,7 @@ onto Stream's OpenAPI-generated API client.
     - [Message States](#message-states)
     - [Localizations](#localizations)
     - [Material and Cupertino](#material-and-cupertino)
+    - [Voice Recordings](#voice-recordings)
 - [Migration Checklist](#migration-checklist)
 - [For AI Agents](#for-ai-agents)
 - [Contributing to this guide](#contributing-to-this-guide)
@@ -110,6 +111,7 @@ from the spec, so don't subclass them or depend on their private constructors.
 | [**Message States**](#message-states) | `MessageState.sending` and `.updating` are factories carrying the request's options; a partial update has its own `partialUpdating` state |
 | [**Localizations**](#localizations) | Every string has a US English default; `unreadMessagesSeparatorText` is removed; English formats dates as US English |
 | [**Material and Cupertino**](#material-and-cupertino) | The UI package is built on `material_ui` and `cupertino_ui`; apps import `package:material_ui/material_ui.dart` and use its `MaterialApp` |
+| [**Voice Recordings**](#voice-recordings) | Recordings on Android, iOS and macOS are `.aac` files instead of `.m4a`; upload file type restrictions must allow them |
 | _(filled in per feature as PRs land)_ | |
 
 ---
@@ -1711,6 +1713,15 @@ MaterialApp(
 Wrapping only that package's widgets doesn't cover the sheets and dialogs it opens, which then throw
 `No MaterialLocalizations found`.
 
+### Voice Recordings
+
+**Voice recordings on Android, iOS and macOS are `.aac` files instead of `.m4a`.** If your app restricts upload file
+types, allow the `.aac` extension and the `audio/aac` MIME type, or the composer refuses the recording. Keep `.m4a`
+allowed as well: earlier versions of your app still send it, and so do Windows and Linux.
+
+> **Why:** an `.aac` file can be played before the recording ends, so the user can pause a recording, listen to it and
+> continue.
+
 ---
 
 ## Migration Checklist
@@ -1743,6 +1754,8 @@ Work top to bottom; each item is independently verifiable.
       [Localizations](#localizations)
 - [ ] Replace `package:flutter/material.dart` and `package:flutter/cupertino.dart` with `material_ui` and `cupertino_ui`,
       and use `material_ui`'s `MaterialApp` — see [Material and Cupertino](#material-and-cupertino)
+- [ ] If you restrict upload file types, allow `.aac` and `audio/aac` for voice recordings — see
+      [Voice Recordings](#voice-recordings)
 - [ ] Run `dart analyze` and your test suite; the analyzer finds most of the mechanical work for you
 
 ---

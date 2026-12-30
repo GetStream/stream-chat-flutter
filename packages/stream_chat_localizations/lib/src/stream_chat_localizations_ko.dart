@@ -1114,6 +1114,12 @@ class _AccessibilityTranslationsKo extends AccessibilityTranslations {
   String get stopRecordingTooltip => '녹음 중지';
 
   @override
+  String get pauseRecordingTooltip => '녹음 일시정지';
+
+  @override
+  String get resumeRecordingTooltip => '녹음 재개';
+
+  @override
   String get sendRecordingTooltip => '녹음 전송';
 
   @override
@@ -1310,6 +1316,12 @@ class _AccessibilityTranslationsKo extends AccessibilityTranslations {
 
   @override
   String get recordingStoppedAnnouncement => '녹음이 중지되었습니다';
+
+  @override
+  String get recordingPausedAnnouncement => '녹음이 일시정지되었습니다';
+
+  @override
+  String get recordingResumedAnnouncement => '녹음이 재개되었습니다';
 
   @override
   String get recordingCancelledAnnouncement => '녹음이 취소되었습니다';

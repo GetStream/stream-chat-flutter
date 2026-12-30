@@ -1245,6 +1245,12 @@ class _AccessibilityTranslationsPt extends AccessibilityTranslations {
   String get stopRecordingTooltip => 'Parar gravação';
 
   @override
+  String get pauseRecordingTooltip => 'Pausar gravação';
+
+  @override
+  String get resumeRecordingTooltip => 'Retomar gravação';
+
+  @override
   String get sendRecordingTooltip => 'Enviar gravação';
 
   @override
@@ -1444,6 +1450,12 @@ class _AccessibilityTranslationsPt extends AccessibilityTranslations {
 
   @override
   String get recordingStoppedAnnouncement => 'Gravação parada';
+
+  @override
+  String get recordingPausedAnnouncement => 'Gravação pausada';
+
+  @override
+  String get recordingResumedAnnouncement => 'Gravação retomada';
 
   @override
   String get recordingCancelledAnnouncement => 'Gravação cancelada';
