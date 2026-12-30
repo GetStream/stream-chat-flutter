@@ -46,11 +46,11 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
     return switch (CurrentPlatform.type) {
       .web => const RecordConfig(numChannels: 1, encoder: .wav),
       .android || .macOS => const RecordConfig(numChannels: 1, bitRate: 32000, sampleRate: 16000),
-      // A lower sample rate would stay on the iOS audio session after recording,
-      // which could make everything the app plays afterwards sound worse.
+      // A lower sample rate would stay on the iOS audio session after
+      // recording, which could make everything the app plays later sound worse.
       .ios => const RecordConfig(numChannels: 1, bitRate: 32000),
       // Not every AAC encoder on the other platforms supports lower rates.
-      _ => const RecordConfig(numChannels: 1),
+      .windows || .linux || .fuchsia => const RecordConfig(numChannels: 1),
     };
   }
 
@@ -61,7 +61,10 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
 
   final AudioRecorder _recorder;
 
-  bool get _supportsPause {
+  // Whether the recording can be written to a file as it comes in, which is
+  // what makes it playable while paused. Otherwise the recorder writes the file.
+  bool get _canStream {
+    // The recorder could resume on its own while the recording shows as paused.
     if (config.audioInterruption == .pauseResume) return false;
     if (config.encoder != .aacLc) return false;
     if (CurrentPlatform.isAndroid && config.androidConfig.useLegacy) return false;
@@ -89,7 +92,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
       }
 
       // Start the recording session.
-      if (_supportsPause) {
+      if (_canStream) {
         final path = await _getOutputFilePath('aac');
         final file = File(path)..createSync(recursive: true);
         final audio = await _recorder.startStream(config);
@@ -159,9 +162,10 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
       // keep what was recorded until then.
       if (!isRecording) return stopRecord();
 
+      _startTracking();
+
       // Update the state to recording locked.
       value = state.toRecording();
-      _startTracking();
     }
   }
 

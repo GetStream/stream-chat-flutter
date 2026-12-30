@@ -205,10 +205,9 @@ class StreamAudioPlaylistController extends ValueNotifier<AudioPlaylistState>
     if (!isAac) return AudioSource.uri(uri);
 
     const assetOptions = DarwinAssetOptions(preferPreciseDurationAndTiming: true);
-    return ProgressiveAudioSource(
-      uri,
-      options: const ProgressiveAudioSourceOptions(darwinAssetOptions: assetOptions),
-    );
+    const options = ProgressiveAudioSourceOptions(darwinAssetOptions: assetOptions);
+
+    return ProgressiveAudioSource(uri, options: options);
   }
 
   /// Replaces the playlist with [tracks].

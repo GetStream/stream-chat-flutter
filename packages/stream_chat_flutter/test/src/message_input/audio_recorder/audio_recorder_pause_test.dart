@@ -177,18 +177,20 @@ void main() {
     expect(state.waveform, [0.1, 0.2]);
   });
 
-  test('a resumed recording keeps counting its duration', () async {
+  test('a resumed recording counts on from the duration it was paused at', () async {
+    const recorded = Duration(seconds: 4);
     await controller.startRecord();
+    controller.value = const RecordStateRecordingLocked(duration: recorded);
     await controller.pauseRecord();
     await controller.resumeRecord();
 
-    final counted = Completer<void>();
+    final counted = Completer<Duration>();
     controller.addListener(() {
-      final state = controller.value as RecordStateRecording;
-      if (state.duration > Duration.zero && !counted.isCompleted) counted.complete();
+      final duration = (controller.value as RecordStateRecording).duration;
+      if (duration != recorded && !counted.isCompleted) counted.complete(duration);
     });
 
-    await expectLater(counted.future, completes);
+    expect(await counted.future, greaterThan(recorded));
   });
 
   test('a resumed recording keeps adding to its waveform', () async {
@@ -324,6 +326,21 @@ void main() {
 
     expect(controller.value, isA<RecordStateRecordingLocked>());
     verifyNever(() => recorder.stop());
+  });
+
+  test('an interruption pauses a recording that was resumed', () async {
+    await controller.startRecord();
+    await record([1]);
+    await controller.pauseRecord();
+    await controller.resumeRecord();
+
+    final paused = Completer<void>();
+    controller.addListener(() {
+      if (controller.value is RecordStatePaused) paused.complete();
+    });
+    recorderState.add(RecordState.pause);
+
+    await expectLater(paused.future, completes);
   });
 
   test('an interruption cancels a recording that cannot be read', () async {
