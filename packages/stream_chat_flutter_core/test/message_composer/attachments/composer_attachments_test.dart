@@ -86,23 +86,23 @@ void main() {
     expect(result.rejected.single.reason, isA<AttachmentBlockedError>());
   });
 
-  test("attachmentValidator returns the config's validator when given", () {
+  test("resolveAttachmentValidator returns the config's validator when given", () {
     const validator = StreamAttachmentValidator(
       fileUploadConfig: UploadConfig(blockedFileExtensions: ['.txt']),
     );
     const config = StreamMessageComposerConfig(attachmentValidator: validator);
     final composer = _composer(FakeChannel(), config: config);
 
-    expect(composer.attachmentValidator, same(validator));
+    expect(composer.resolveAttachmentValidator(), same(validator));
   });
 
-  test("attachmentValidator builds one from the app's upload rules", () {
+  test("resolveAttachmentValidator builds one from the app's upload rules", () {
     const pdfOnly = UploadConfig(allowedFileExtensions: ['.pdf']);
     final channel = FakeChannel();
     channel.client.appSettings = const AppSettings(fileUploadConfig: pdfOnly);
     final composer = _composer(channel);
 
-    final current = composer.attachmentValidator;
+    final current = composer.resolveAttachmentValidator();
 
     expect(current.fileUploadConfig, pdfOnly);
   });

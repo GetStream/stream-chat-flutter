@@ -463,7 +463,7 @@ Widget tabbedAttachmentPickerBuilder({
       title: context.translations.uploadAFileLabel,
       supportedTypes: [AttachmentPickerType.files],
       optionViewBuilder: (context, controller) {
-        final validator = controller.attachmentValidator;
+        final validator = controller.resolveAttachmentValidator();
         final fileConfig = validator.fileUploadConfig;
         final extensions = _filePickerExtensions(fileConfig);
         final type = extensions == null ? FileType.any : FileType.custom;
@@ -585,7 +585,7 @@ Widget systemAttachmentPickerBuilder({
       icon: context.streamIcons.file,
       title: context.translations.uploadAFileLabel,
       onTap: (context, controller) async {
-        final validator = controller.attachmentValidator;
+        final validator = controller.resolveAttachmentValidator();
         final fileConfig = validator.fileUploadConfig;
         final extensions = _filePickerExtensions(fileConfig);
         final type = extensions == null ? FileType.any : FileType.custom;

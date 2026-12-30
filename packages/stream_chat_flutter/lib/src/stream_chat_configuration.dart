@@ -330,7 +330,7 @@ class StreamChatConfigurationData {
   /// them, so consider passing them as its `config`.
   ///
   /// To change some of them for one composer, pass only those as its
-  /// [StreamMessageComposer.config]:
+  /// [StreamMessageComposerProps.config]:
   ///
   /// ```dart
   /// StreamMessageComposer(

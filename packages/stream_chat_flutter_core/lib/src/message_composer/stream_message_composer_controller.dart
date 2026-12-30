@@ -208,7 +208,7 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
 
   void _applyLinkPreview() {
     final preview = _linkPreviewTracker.preview;
-    final validator = attachmentValidator;
+    final validator = resolveAttachmentValidator();
     value = value.withLinkPreview(preview, validator: validator);
   }
 
@@ -464,7 +464,7 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
   /// [Attachment.ogScrapeUrl]. It isn't shown when the message has no room
   /// for another attachment.
   bool setLinkPreview(Attachment preview) {
-    final validator = attachmentValidator;
+    final validator = resolveAttachmentValidator();
     value = value.withLinkPreview(preview, validator: validator);
     return value.linkPreview != null;
   }
@@ -500,7 +500,7 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
   /// were added.
   ///
   /// All are rejected while a command is set, or when the current user can't
-  /// upload files. Otherwise they are checked by [attachmentValidator],
+  /// upload files. Otherwise they are checked by [resolveAttachmentValidator],
   /// skipping ids already in the message. With a
   /// [StreamMessageComposerConfig.fileStore], each file is copied first so it
   /// stays readable until it is uploaded.
@@ -518,7 +518,7 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
     }
 
     // Checked before copying, so a file the upload rules reject is never copied.
-    final validator = attachmentValidator;
+    final validator = resolveAttachmentValidator();
     final checked = validator.validate(fresh, alreadyAttached: value.attachmentCount);
     final allowed = checked.accepted;
     final copies = await _copyAttachmentFiles(allowed);
@@ -548,15 +548,16 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
     );
   }
 
-  /// The validator that [addAttachments] checks against.
+  /// Returns the validator that [addAttachments] checks against.
   ///
   /// This is [StreamMessageComposerConfig.attachmentValidator] when it is
   /// set, or else a validator with the app's current upload rules.
-  StreamAttachmentValidator get attachmentValidator {
+  StreamAttachmentValidator resolveAttachmentValidator() {
     final custom = config.attachmentValidator;
     if (custom != null) return custom;
 
-    return StreamAttachmentValidator.fromAppSettings(channel.client.appSettings);
+    final appSettings = channel.client.appSettings;
+    return StreamAttachmentValidator.fromAppSettings(appSettings);
   }
 
   /// Removes the attachments with [ids], and the copies of their files.

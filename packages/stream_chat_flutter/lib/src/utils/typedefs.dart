@@ -79,7 +79,7 @@ typedef ChannelInfoCallback = void Function(Channel);
 typedef ViewInfoCallback = void Function(Channel);
 
 /// {@template errorListener}
-/// A callback that can be passed to [StreamMessageComposer.onError].
+/// A callback that can be passed to [StreamMessageComposerProps.onError].
 ///
 /// This callback should not throw.
 ///

@@ -66,7 +66,7 @@ class StreamChatMessageInput extends StatefulWidget {
   /// May be `null` to render the input with no placeholder. The wrapping
   /// [StreamMessageComposer] resolves this string reactively from its
   /// [StreamMessageComposerController] via [MessageInputPlaceholder.resolve] and
-  /// [StreamMessageComposer.placeholderBuilder]; when using
+  /// [StreamMessageComposerProps.placeholderBuilder]; when using
   /// [StreamChatMessageInput] directly, supply the string yourself.
   final String? placeholder;
 
