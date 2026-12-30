@@ -435,13 +435,19 @@ void main() {
 
     for (final (name, text, query, terms, expected) in const [
       ('a word that differs from the searched one', 'Big Party tonight', 'parties', ['party'], ['Party']),
-      ('only the searched start of a word', 'A well-tested test', 'test', ['tested', 'test'], ['test', 'test']),
+      (
+        'all of a word that starts with the searched one',
+        'A well-tested test',
+        'test',
+        ['tested', 'test'],
+        ['tested', 'test'],
+      ),
       ('only whole words', 'A test testimonial retest', 'Testing', ['test'], ['test']),
       ('a whole contraction', "I can't, but you can", "can't", ['can', "can't"], ["can't", 'can']),
-      ('a contraction with a curly apostrophe', 'I can’t go', "can't", ['can’t'], ['can’t']),
       ('no part of a contraction', "I can't, but you can", 'can', ['can'], ['can']),
-      ('the searched start without its punctuation', 'The tested build', '"test"', ['tested'], ['test']),
+      ('no part of a contraction with a curly apostrophe', 'I can’t, but you can', 'can', ['can'], ['can']),
       ('no searched word that is not a term', 'The party team', 'parties the', ['party'], ['party']),
+      ('the searched word when the text has no term', 'Güzel İstanbul', 'istanbul', ['istanbul'], ['İstanbul']),
       ('a word next to an underscore', 'Run my_test_case now', 'Testing', ['test'], ['test']),
       ('a word with an accent', 'Meet at the CAFÉ', 'cafes', ['café'], ['CAFÉ']),
       ('words written without spaces', '私は東京タワーに行く', '東京タワー', ['東京', 'タワー'], ['東京', 'タワー']),
@@ -529,7 +535,7 @@ void main() {
             user: User(id: 'mateo', name: 'Mateo'),
           ),
           channel: _generalChannel(),
-          matchedTerms: const ['generals'],
+          matchedTerms: const ['general', 'mateo'],
         ),
       ),
     );

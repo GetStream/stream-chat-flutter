@@ -7,10 +7,8 @@ import '../../misc/text_highlight.dart';
 
 /// A text that highlights its matches of a search.
 ///
-/// Only the start of a word matches, ignoring case, accents and punctuation, so
-/// a [query] of "@edit" highlights "édit" in "éditer".
-///
-/// With [matchedTerms], highlights those words instead.
+/// A [query] matches only the start of a word, ignoring case, accents and
+/// punctuation, so "@edit" highlights "édit" in "éditer".
 @internal
 class UnifiedSearchHighlightedText extends StatelessWidget {
   /// Creates a [text] with its matches of [query] highlighted.
@@ -48,8 +46,8 @@ class UnifiedSearchHighlightedText extends StatelessWidget {
 
   /// The words of the text that matched, in lowercase.
   ///
-  /// If a word starts with a searched one, only that start is highlighted. If
-  /// empty, the words of [query] are highlighted instead.
+  /// If the text has none of them, the words of [query] are highlighted
+  /// instead.
   final List<String> matchedTerms;
 
   /// Whether a match stands out in the primary text color.
@@ -95,18 +93,25 @@ class UnifiedSearchHighlightedText extends StatelessWidget {
 
 /// The parts of [text] to highlight for a search of [query].
 ///
-/// These are the [matchedTerms], or the words of [query] if there are none. A
-/// word that starts with a searched one is covered only up to there.
+/// These are the [matchedTerms], or the words of [query] if [text] has none of
+/// them.
 @internal
 List<TextRange> searchMatchesIn(
   String text, {
   required String query,
   required List<String> matchedTerms,
 }) {
-  final queryWords = _wordsOf(query);
-  if (matchedTerms.isEmpty) return _matchesIn(text, queryWords);
+  final matches = _termsIn(text, matchedTerms);
+  if (matches.isNotEmpty) return matches;
 
-  final longestFirst = matchedTerms.sortedBy<num>((it) => -it.length);
+  return _matchesIn(text, _wordsOf(query));
+}
+
+// Where [text] has one of [terms].
+List<TextRange> _termsIn(String text, List<String> terms) {
+  if (terms.isEmpty) return const [];
+
+  final longestFirst = terms.sortedBy<num>((it) => -it.length);
   final anyTerm = RegExp(
     longestFirst.map(_patternOf).join('|'),
     caseSensitive: false,
@@ -114,12 +119,7 @@ List<TextRange> searchMatchesIn(
   );
 
   return [
-    for (final match in anyTerm.allMatches(text))
-      if (match.group(0) case final term?)
-        TextRange(
-          start: match.start,
-          end: match.start + (_matchLength(term, queryWords) ?? term.length),
-        ),
+    for (final match in anyTerm.allMatches(text)) TextRange(start: match.start, end: match.end),
   ];
 }
 
@@ -146,13 +146,11 @@ final _whitespace = RegExp(r'\s+');
 final _word = RegExp(r'[\p{L}\p{N}][\p{L}\p{M}\p{N}]*', unicode: true);
 
 // [text] in lowercase without accents, so "Éditer" and "editer" compare equal.
-String _fold(String text) => text.toLowerCase().diacriticsInsensitive.replaceAll('’', "'");
+String _fold(String text) => text.toLowerCase().diacriticsInsensitive;
 
 // The words of [query] to look for.
 List<String> _wordsOf(String query) {
   return [
-    // As typed, so that all of "can't" matches.
-    ..._fold(query).split(_whitespace).where((it) => it.isNotEmpty),
     for (final part in _fold(query).split(_whitespace))
       for (final match in _word.allMatches(part))
         // A single letter counts only on its own, not as the "t" of "don't".

@@ -77,8 +77,8 @@ final class StreamUnifiedSearchMessageItemProps {
 
   /// The words of the message text that matched, in lowercase.
   ///
-  /// The default row highlights these in the text. If empty, it highlights the
-  /// words of [query] instead.
+  /// The default row highlights these in the text. If the text has none of
+  /// them, it highlights the words of [query] instead.
   final List<String> matchedTerms;
 
   /// Called when the row is tapped.
@@ -111,8 +111,8 @@ final class StreamUnifiedSearchMessageItemProps {
 /// [StreamUnifiedSearchMessageItemProps.query] are highlighted.
 ///
 /// The text highlights [StreamUnifiedSearchMessageItemProps.matchedTerms]
-/// instead, if there are any. A long text is cut at the start so that its first
-/// match shows.
+/// instead, if it has any of them. A long text is cut at the start so that its
+/// first match shows.
 ///
 /// A system message, or one without a sender, shows the image and name of its
 /// channel in place of the sender's. If the channel has no name, a system
