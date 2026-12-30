@@ -43,22 +43,15 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   }) : super(initialState);
 
   static RecordConfig get _defaultConfig {
-    if (CurrentPlatform.isWeb) {
-      return const RecordConfig(numChannels: 1, encoder: .wav);
-    }
-
-    // A lower sample rate would stay on the iOS audio session after recording,
-    // which could make everything the app plays afterwards sound worse.
-    if (CurrentPlatform.isIos) {
-      return const RecordConfig(numChannels: 1, bitRate: 32000);
-    }
-
-    if (CurrentPlatform.isAndroid || CurrentPlatform.isMacOS) {
-      return const RecordConfig(numChannels: 1, bitRate: 32000, sampleRate: 16000);
-    }
-
-    // Not every AAC encoder on the other platforms supports lower rates.
-    return const RecordConfig(numChannels: 1);
+    return switch (CurrentPlatform.type) {
+      .web => const RecordConfig(numChannels: 1, encoder: .wav),
+      .android || .macOS => const RecordConfig(numChannels: 1, bitRate: 32000, sampleRate: 16000),
+      // A lower sample rate would stay on the iOS audio session after recording,
+      // which could make everything the app plays afterwards sound worse.
+      .ios => const RecordConfig(numChannels: 1, bitRate: 32000),
+      // Not every AAC encoder on the other platforms supports lower rates.
+      _ => const RecordConfig(numChannels: 1),
+    };
   }
 
   /// The configuration for the recording session.
@@ -105,9 +98,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
         final path = await _getOutputFilePath(config.encoder.extension);
         await _recorder.start(config, path: path);
       }
-      _startDurationTimer();
-      _listenToAmplitude();
-      _listenToRecorderState();
+      _startTracking();
 
       // Reset the per-session flag so a new recording starts in a known state
       // regardless of how the previous session ended.
@@ -129,28 +120,17 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
   /// [AudioInterruptionMode.pauseResume] or [AndroidRecordConfig.useLegacy].
   Future<void> pauseRecord() async {
     // Only pause the recorder if it is currently recording and can be paused.
-    if (value case RecordStateRecording() when canPause) {
+    if (value case final RecordStateRecording state when canPause) {
+      // Stop tracking first so the duration and waveform stop advancing while
+      // the recorder pauses.
+      _stopTracking();
+
+      final path = _track!.file.path;
       await _recorder.pause();
-      await _showPaused();
-    }
-  }
+      final attachment = await state.toAttachment(path: path);
 
-  // Shared by the user pausing and the recorder reporting that it paused.
-  Future<void>? _pausing;
-  Future<void> _showPaused() {
-    return _pausing ??= _buildPausedState().whenComplete(() => _pausing = null);
-  }
-
-  Future<void> _buildPausedState() async {
-    _stopDurationTimer();
-    _stopListeningToAmplitude();
-
-    final track = _track;
-    if (value case final RecordStateRecording state when track != null) {
-      final attachment = await state.toAttachment(path: track.file.path);
-
-      // The recording may have been sent or canceled in the meantime.
-      if (_track != track) return;
+      // The recording may have been sent or canceled while it was pausing.
+      if (!canPause) return;
 
       // Update the state to paused.
       value = RecordStatePaused(
@@ -179,11 +159,9 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
       // keep what was recorded until then.
       if (!isRecording) return stopRecord();
 
-      _startDurationTimer();
-      _listenToAmplitude();
-
       // Update the state to recording locked.
       value = state.toRecording();
+      _startTracking();
     }
   }
 
@@ -434,7 +412,7 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
       _stopDurationTimer();
       _stopListeningToAmplitude();
     } else if (state == RecordState.pause) {
-      final reviewing = canPause ? _showPaused() : stopRecord();
+      final reviewing = canPause ? pauseRecord() : stopRecord();
       // Without a recording to review, at least stop showing it as recording.
       reviewing.catchError((_) => cancelRecord()).ignore();
     }
@@ -442,23 +420,24 @@ class StreamAudioRecorderController extends ValueNotifier<AudioRecorderState>
 
   Timer? _durationTimer;
   void _startDurationTimer() {
-    // Every pause drops the time since the last tick, so tick more often when
-    // the recording can be paused.
-    final interval = canPause ? const Duration(milliseconds: 100) : const Duration(seconds: 1);
-    var lastTick = 0;
+    const interval = Duration(milliseconds: 100);
+    final recorded = _currentRecording?.duration ?? Duration.zero;
     _durationTimer ??= Timer.periodic(interval, (timer) {
       if (value case final RecordStateRecording state) {
-        // Ticks are skipped while the app is busy, so count those as well.
-        final elapsed = interval * (timer.tick - lastTick);
-        value = state.copyWith(duration: state.duration + elapsed);
+        value = state.copyWith(duration: recorded + interval * timer.tick);
       }
-      lastTick = timer.tick;
     });
   }
 
   void _stopDurationTimer() {
     _durationTimer?.cancel();
     _durationTimer = null;
+  }
+
+  void _startTracking() {
+    _startDurationTimer();
+    _listenToAmplitude();
+    _listenToRecorderState();
   }
 
   void _stopTracking() {

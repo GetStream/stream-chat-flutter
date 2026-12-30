@@ -232,7 +232,7 @@ void main() {
         async.elapse(const Duration(milliseconds: 600));
 
         final state = controller.value as RecordStateRecording;
-        expect(state.duration, Duration.zero);
+        expect(state.duration, const Duration(milliseconds: 600));
       });
     });
   });
