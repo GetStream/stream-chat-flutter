@@ -304,6 +304,181 @@ void main() {
     expect(find.text('Hi all The deck is ready', findRichText: true), findsOneWidget);
   });
 
+  group('a message row with a long text', () {
+    const longText = 'We moved the weekly sync to Friday, so please ask Mateo for the new link to the notes';
+
+    // The text the row shows for a search of [query].
+    Future<String> shownText(
+      WidgetTester tester, {
+      String text = longText,
+      String query = 'mateo',
+      double width = 390,
+      double textScale = 1,
+      double? letterSpacing,
+    }) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 800);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _wrap(
+          MediaQuery(
+            data: MediaQueryData(
+              size: tester.view.physicalSize,
+              textScaler: .linear(textScale),
+              letterSpacingOverride: letterSpacing,
+            ),
+            child: StreamUnifiedSearchMessageItem(
+              query: query,
+              message: Message(text: text),
+            ),
+          ),
+        ),
+      );
+
+      final row = find.byType(StreamUnifiedSearchMessageItem);
+      final texts = find.descendant(of: row, matching: find.byType(RichText));
+      return tester.renderObject<RenderParagraph>(texts.last).text.toPlainText();
+    }
+
+    testWidgets('shows its match with large text', (tester) async {
+      final shown = await shownText(tester, textScale: 2);
+
+      expect(shown, startsWith('… '));
+      expect(longText, endsWith(shown.substring(2)));
+      expect(_highlights(tester, find.byType(StreamUnifiedSearchMessageItem)), hasLength(1));
+    });
+
+    testWidgets('is not cut at the start when its match fits', (tester) async {
+      expect(await shownText(tester, width: 1000), longText);
+    });
+
+    testWidgets('is not cut at the start when all of it fits', (tester) async {
+      const short = 'Please ask the team lead Mateo';
+
+      expect(await shownText(tester, text: short, width: 530), short);
+    });
+
+    testWidgets('is not cut at the start when it begins with its match', (tester) async {
+      const first = 'Accessibility report';
+
+      expect(await shownText(tester, text: first, query: 'accessibility', textScale: 2), first);
+    });
+
+    testWidgets('is not cut at the start without a match', (tester) async {
+      expect(await shownText(tester, query: 'elena'), longText);
+    });
+
+    testWidgets('is cut at the start when letter spacing makes its match too wide', (tester) async {
+      const short = 'Please ask the team lead Mateo';
+
+      expect(await shownText(tester, text: short, width: 540), short);
+      expect(await shownText(tester, text: short, width: 540, letterSpacing: 4), startsWith('… '));
+    });
+
+    testWidgets('leaves room for the ellipsis after its match', (tester) async {
+      const text = 'Please ask Mateo for the new link';
+
+      expect(await shownText(tester, text: text, width: 330), startsWith('… '));
+    });
+
+    testWidgets('keeps two words before its match', (tester) async {
+      expect(await shownText(tester), '… please ask Mateo for the new link to the notes');
+    });
+
+    testWidgets('keeps the "@" of a mention', (tester) async {
+      const mention = 'We moved the weekly sync to Friday, so please ask @Mateo for the new link';
+
+      expect(await shownText(tester, text: mention), '… please ask @Mateo for the new link');
+    });
+
+    testWidgets('starts at its match when the words before it leave no room', (tester) async {
+      const long = 'Please send the internationalization and accessibility report';
+
+      expect(await shownText(tester, text: long, query: 'accessibility'), '… accessibility report');
+    });
+
+    testWidgets('is read in full by screen readers', (tester) async {
+      expect(await shownText(tester), startsWith('… '));
+      expect(find.bySemanticsLabel(RegExp(RegExp.escape(longText))), findsOneWidget);
+    });
+  });
+
+  group('a message row with matched terms', () {
+    // The parts of the text the row highlights.
+    Future<List<String>> highlightedParts(
+      WidgetTester tester, {
+      required String text,
+      required String query,
+      required List<String> terms,
+    }) async {
+      await tester.pumpWidget(
+        _wrap(
+          StreamUnifiedSearchMessageItem(
+            query: query,
+            message: Message(text: text),
+            matchedTerms: terms,
+          ),
+        ),
+      );
+
+      final row = find.byType(StreamUnifiedSearchMessageItem);
+      final texts = find.descendant(of: row, matching: find.byType(RichText));
+
+      final parts = <String>[];
+      tester.widget<RichText>(texts.last).text.visitChildren((span) {
+        if (span case TextSpan(:final text?, :final style?) when style.fontWeight == .w600) parts.add(text);
+        return true;
+      });
+      return parts;
+    }
+
+    for (final (name, text, query, terms, expected) in const [
+      ('a word that differs from the searched one', 'Big Party tonight', 'parties', ['party'], ['Party']),
+      (
+        'all of a word that starts with the searched one',
+        'A well-tested test',
+        'test',
+        ['tested', 'test'],
+        ['tested', 'test'],
+      ),
+      ('only whole words', 'A test testimonial retest', 'Testing', ['test'], ['test']),
+      ('a whole contraction', "I can't, but you can", "can't", ['can', "can't"], ["can't", 'can']),
+      ('no part of a contraction', "I can't, but you can", 'can', ['can'], ['can']),
+      ('no part of a contraction with a curly apostrophe', 'I can’t, but you can', 'can', ['can'], ['can']),
+      ('no searched word that is not a term', 'The party team', 'parties the', ['party'], ['party']),
+      ('the searched word when the text has no term', 'Güzel İstanbul', 'istanbul', ['istanbul'], ['İstanbul']),
+      ('a word next to an underscore', 'Run my_test_case now', 'Testing', ['test'], ['test']),
+      ('a word with an accent', 'Meet at the CAFÉ', 'cafes', ['café'], ['CAFÉ']),
+      ('words written without spaces', '私は東京タワーに行く', '東京タワー', ['東京', 'タワー'], ['東京', 'タワー']),
+      ('the longest of the terms at one place', '私は東京タワーに行く', '東京タワー', ['東京', '東京タワー'], ['東京タワー']),
+      ('a word next to one written without spaces', 'iPhone東京', 'iphones', ['iphone'], ['iPhone']),
+      ('an emoji next to a word', 'Nice🔥work', '🔥', ['🔥'], ['🔥']),
+      ('an emoji with a variation selector', 'love\u2764\uFE0Fyou', '\u2764\uFE0F', ['\u2764\uFE0F'], ['\u2764\uFE0F']),
+      ('no part of an emoji', 'Yes 👍🏽 and 👍', '👍', ['👍'], ['👍']),
+    ]) {
+      testWidgets('highlights $name', (tester) async {
+        expect(await highlightedParts(tester, text: text, query: query, terms: terms), expected);
+      });
+    }
+
+    testWidgets('is cut so that a word that differs from the searched one shows', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 800);
+      addTearDown(tester.view.reset);
+
+      final parts = await highlightedParts(
+        tester,
+        text: 'We moved the weekly sync to Friday, so please come to the party in the new office',
+        query: 'parties',
+        terms: ['party'],
+      );
+
+      expect(parts, ['party']);
+      expect(find.textContaining(RegExp('^… .*party'), findRichText: true), findsOneWidget);
+    });
+  });
+
   testWidgets('a user row highlights a match in the name and the ID', (tester) async {
     final user = User(id: 'mateo-ruiz', name: 'Mateo Ruiz');
 
@@ -348,6 +523,32 @@ void main() {
     );
 
     expect(_highlights(tester, find.byType(StreamUnifiedSearchMessageItem)), hasLength(2));
+  });
+
+  testWidgets('a message row highlights a match of the query in the names when it has matched terms', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        StreamUnifiedSearchMessageItem(
+          query: 'general',
+          message: Message(
+            text: 'The deck',
+            user: User(id: 'mateo', name: 'Mateo'),
+          ),
+          channel: _generalChannel(),
+          matchedTerms: const ['general', 'mateo'],
+        ),
+      ),
+    );
+
+    expect(_highlights(tester, find.byType(StreamUnifiedSearchMessageItem)), hasLength(1));
+  });
+
+  testWidgets('a highlight covers a word right after an emoji', (tester) async {
+    final user = User(id: '1', name: '\u2764\uFE0FMateo');
+
+    await tester.pumpWidget(_wrap(StreamUnifiedSearchUserItem(query: 'mateo', user: user)));
+
+    expect(_highlights(tester, find.byType(StreamUnifiedSearchUserItem)), hasLength(1));
   });
 
   testWidgets('a highlight sits behind the matched word', (tester) async {

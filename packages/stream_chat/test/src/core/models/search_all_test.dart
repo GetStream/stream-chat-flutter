@@ -66,6 +66,35 @@ void main() {
     expect(result.channel, isNull);
   });
 
+  test('SearchAllResponse.fromJson reads the words of a message that matched', () {
+    final response = SearchAllResponse.fromJson(const {
+      'messages': {
+        'results': [
+          {
+            'message': {'id': 'message-1', 'text': 'Big party tonight'},
+            'matched_terms': ['party'],
+          },
+        ],
+      },
+    });
+
+    expect(response.messages!.items.single.matchedTerms, ['party']);
+  });
+
+  test('SearchAllResponse.fromJson has no matched words for a message that comes without them', () {
+    final response = SearchAllResponse.fromJson(const {
+      'messages': {
+        'results': [
+          {
+            'message': {'id': 'message-1'},
+          },
+        ],
+      },
+    });
+
+    expect(response.messages!.items.single.matchedTerms, isEmpty);
+  });
+
   test('SearchAllResponse.fromJson reads the users that matched', () {
     final response = SearchAllResponse.fromJson(const {
       'users': {

@@ -143,6 +143,22 @@ void main() {
     expect(tester.widget<StreamUnifiedSearchMessageItem>(row).props.onTap, isNull);
   });
 
+  testWidgets('gives a message row the words that matched', (tester) async {
+    final result = SearchMessageResult(
+      message: Message(id: 'party', text: 'Big party tonight'),
+      matchedTerms: const ['party'],
+    );
+    final client = searchClient(
+      (_) async => SearchAllResponse()..messages = SearchAllSection(items: [result]),
+    );
+    await tester.pumpWidget(wrapSearch(client, searchView(client)));
+
+    await search(tester, 'parties');
+
+    final row = tester.widget<StreamUnifiedSearchMessageItem>(find.byType(StreamUnifiedSearchMessageItem));
+    expect(row.props.matchedTerms, ['party']);
+  });
+
   testWidgets('cannot pick a message whose channel is unknown', (tester) async {
     final result = SearchMessageResult(
       message: Message(
