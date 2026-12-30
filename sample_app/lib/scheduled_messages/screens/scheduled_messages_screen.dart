@@ -84,11 +84,12 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
           // Shows the composer's notices above it, also once it has closed.
           StreamSnackbarPopup(
             child: switch (editing) {
-              (:final scheduledMessage, :final channel) => StreamChannel(
+              (:final scheduledMessage, :final channel, :final scheduleAgain) => StreamChannel(
                 key: ValueKey(scheduledMessage.id),
                 channel: channel,
                 child: ScheduledMessageEditComposer(
                   scheduledMessage: scheduledMessage,
+                  scheduleAgain: scheduleAgain,
                   onClose: _closeEdit,
                 ),
               ),
@@ -101,8 +102,9 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
   }
 }
 
-// A scheduled message being edited, in the channel it is sent to.
-typedef _Edit = ({ScheduledMessage scheduledMessage, Channel channel});
+// A scheduled message being edited, in the channel it is sent to, or one
+// whose send failed, scheduled again as a new message.
+typedef _Edit = ({ScheduledMessage scheduledMessage, Channel channel, bool scheduleAgain});
 
 // Reloads the scheduled messages, showing why when it fails.
 Future<void> _refresh(BuildContext context) async {
@@ -152,7 +154,7 @@ Future<void> _onScheduledMessageAction(
 ) async {
   return switch (action) {
     EditScheduledMessage() => _edit(context, action.scheduledMessage, startEdit),
-    EditAndRescheduleMessage() => _edit(context, action.scheduledMessage, startEdit),
+    EditAndRescheduleMessage() => _edit(context, action.scheduledMessage, startEdit, scheduleAgain: true),
     RescheduleMessage() => _reschedule(context, action.scheduledMessage),
     SendScheduledMessageNow() => _sendNow(context, action.scheduledMessage),
     CopyScheduledMessageText() => _copyText(context, action.scheduledMessage),
@@ -174,12 +176,14 @@ Future<void> _run(BuildContext context, Future<String> Function() call) async {
   }
 }
 
-// Starts editing [scheduledMessage] once its channel is loaded.
+// Starts editing [scheduledMessage] once its channel is loaded, or, when
+// [scheduleAgain], writing a new message with its content.
 Future<void> _edit(
   BuildContext context,
   ScheduledMessage scheduledMessage,
-  ValueSetter<_Edit> startEdit,
-) async {
+  ValueSetter<_Edit> startEdit, {
+  bool scheduleAgain = false,
+}) async {
   final client = StreamChat.of(context).client;
   final messenger = StreamSnackbarMessenger.of(context);
   final texts = scheduleErrorTexts(context);
@@ -191,7 +195,7 @@ Future<void> _edit(
     final withMentionedUsers = await _withMentionedUsers(client, scheduledMessage);
     if (!context.mounted) return;
 
-    startEdit((scheduledMessage: withMentionedUsers, channel: channel));
+    startEdit((scheduledMessage: withMentionedUsers, channel: channel, scheduleAgain: scheduleAgain));
   } catch (error) {
     showScheduleError(messenger, error, texts);
   }

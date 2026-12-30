@@ -15,10 +15,13 @@ typedef ScheduleErrorTexts = ({
 });
 
 /// The [ScheduleErrorTexts] of [context].
-ScheduleErrorTexts scheduleErrorTexts(BuildContext context) {
+///
+/// With [scheduling], an error with nothing more specific to say is told as
+/// the message not being scheduled.
+ScheduleErrorTexts scheduleErrorTexts(BuildContext context, {bool scheduling = false}) {
   final translations = context.translations;
   return (
-    generic: translations.genericErrorText,
+    generic: scheduling ? translations.scheduleMessageError : translations.genericErrorText,
     commandRefused: translations.scheduleCommandRefusedError,
     quotedMessageDeleted: translations.scheduleQuotedMessageDeletedError,
     refused: translations.scheduleMessageRefusedError,

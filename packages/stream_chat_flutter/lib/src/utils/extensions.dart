@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:collection/collection.dart';
-import 'package:diacritic/diacritic.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
@@ -96,12 +95,6 @@ extension StringExtension on String {
     );
     return emojiRegex.hasMatch(trimmedString);
   }
-
-  /// Removes accents and diacritics from the given String.
-  String get diacriticsInsensitive => removeDiacritics(this);
-
-  /// Levenshtein distance between this and [t].
-  int levenshteinDistance(String t) => levenshtein(this, t);
 }
 
 /// List extension
@@ -124,16 +117,15 @@ extension PlatformFileX on PlatformFile {
 
 /// Useful extension for [XFile]
 extension XFileX on XFile {
-  /// Converts the [PlatformFile] into [AttachmentFile]
+  /// Converts the [XFile] into an [AttachmentFile].
   Future<AttachmentFile> get toAttachmentFile async {
+    // A file on disk is read when it uploads, rather than held in memory now.
+    if (!CurrentPlatform.isWeb && path.isNotEmpty) {
+      return AttachmentFile(path: path, name: name, size: await length());
+    }
+
     final bytes = await readAsBytes();
-    return AttachmentFile(
-      // Path is not supported on web.
-      path: CurrentPlatform.isWeb ? null : path,
-      name: name,
-      size: bytes.length,
-      bytes: bytes,
-    );
+    return AttachmentFile(name: name, size: bytes.length, bytes: bytes);
   }
 
   /// Converts the [XFile] to a [Attachment].
@@ -283,55 +275,6 @@ extension IconButtonX on IconButton {
       constraints: constraints ?? this.constraints,
       icon: icon ?? this.icon,
     );
-  }
-}
-
-/// Extensions on List<User>
-extension UserListX on List<User> {
-  /// It does an search on a list of [User] and returns users with
-  /// `id` or `name` containing the [query].
-  ///
-  /// Results are returned sorted by their edit distance from the
-  /// searched string, distance is calculated using the [levenshtein] algorithm.
-  @Deprecated(
-    'This extension is no longer used by the SDK and will be removed in a '
-    'future major release.',
-  )
-  List<User> search(String query) {
-    String normalize(String input) => input.toLowerCase().diacriticsInsensitive;
-
-    final normalizedQuery = normalize(query);
-
-    final matchingUsers = <User, int>{}; // User:lDistance
-
-    for (final user in this) {
-      final normalizedId = normalize(user.id);
-      final normalizedUserName = normalize(user.nameOrId);
-      final lDistance = normalizedUserName.levenshteinDistance(normalizedQuery);
-      final containsId = normalizedId.contains(normalizedQuery);
-      final containsName = normalizedUserName.contains(normalizedQuery);
-      if (lDistance < 3 || containsId || containsName) {
-        matchingUsers[user] = lDistance;
-      }
-    }
-
-    final entries = matchingUsers.entries.toList(growable: false)
-      ..sort((prev, curr) {
-        bool containsQuery(User user) =>
-            normalize(user.id).contains(normalizedQuery) || normalize(user.nameOrId).contains(normalizedQuery);
-
-        final containsInPrev = containsQuery(prev.key);
-        final containsInCurr = containsQuery(curr.key);
-
-        if (containsInPrev && !containsInCurr) {
-          return -1;
-        } else if (!containsInPrev && containsInCurr) {
-          return 1;
-        }
-        return prev.value.compareTo(curr.value);
-      });
-
-    return entries.map((e) => e.key).toList(growable: false);
   }
 }
 
@@ -593,23 +536,6 @@ extension FileTypeX on FileType {
       FileType.video => AttachmentType.video,
       FileType.audio => AttachmentType.audio,
       FileType.any || FileType.media || FileType.custom => AttachmentType.file,
-    };
-  }
-}
-
-/// Useful extensions on [AttachmentPickerType]
-extension AttachmentPickerTypeX on AttachmentPickerType {
-  /// Converts the [AttachmentPickerType] to a [FileType].
-  FileType get fileType {
-    return switch (this) {
-      ImagesPickerType() => FileType.image,
-      VideosPickerType() => FileType.video,
-      AudiosPickerType() => FileType.audio,
-      FilesPickerType() => FileType.any,
-      _ => throw Exception(
-        'Unsupported AttachmentPickerType: $this. '
-        'Only Images, Videos, Audios and Files are supported.',
-      ),
     };
   }
 }

@@ -62,9 +62,16 @@ StreamMessageComposer(
 
 > **Note:** `canAlsoSendToChannelFromThread` defaults to `true`, matching the old default of showing the checkbox when inside a thread.
 
-### Breaking Change: `attachmentLimit` default is the backend cap
+### Breaking Change: `MessageComposerProps` renamed to `StreamMessageComposerProps`
 
-`attachmentLimit` is a non-nullable `int` defaulting to `StreamAttachmentValidator.defaultMaxAttachmentCount` (`30`) — the backend's `MaxNumberOfMessageAttachments` cap. Previously it defaulted to `10` (`StreamMessageInput`), and during the v10 beta it was briefly `int?` defaulting to `null` ("no limit"). The new default is now both lower-friction (matches the server cap) and safer (prevents silent backend rejections when a higher value is set client-side).
+| Old                                                         | New                          |
+| ----------------------------------------------------------- | ---------------------------- |
+| `MessageComposerProps`                                      | `StreamMessageComposerProps` |
+| `autoCorrect` (on `StreamMessageComposer` and its props)    | `autocorrect`                |
+
+### Breaking Change: the attachment limit defaults to the backend cap
+
+The attachment count limit defaults to `StreamAttachmentValidator.defaultMaxAttachmentCount` (`30`) — the backend's `MaxNumberOfMessageAttachments` cap. Previously it defaulted to `10` (`StreamMessageInput`). A lower limit is set with `StreamMessageComposerConfig.attachmentValidator`; the `attachmentLimit` parameter is removed.
 
 **Before:**
 ```dart
@@ -76,27 +83,31 @@ StreamMessageInput(
 **After (custom limit):**
 ```dart
 StreamMessageComposer(
-  attachmentLimit: 5,
+  config: StreamMessageComposerConfig(
+    // Keeps the app's upload rules, with a lower count limit.
+    attachmentValidator: StreamAttachmentValidator.fromAppSettings(
+      client.appSettings,
+      maxAttachmentCount: 5,
+    ),
+  ),
 )
 ```
 
 **After (default — matches the backend cap of 30):**
 ```dart
-StreamMessageComposer(
-  // attachmentLimit defaults to StreamAttachmentValidator.defaultMaxAttachmentCount
-)
+StreamMessageComposer()
 ```
 
 ### AppSettings-driven attachment validation
 
-`StreamMessageComposer` now validates every picked, pasted, and dropped attachment against `StreamChatClient.appSettings` — enforcing per-type size limits, allowed/blocked extensions, allowed/blocked MIME types, and the total attachment count. The validator runs synchronously off the cached `AppSettings` (auto-loaded on connect, refreshed via `client.getAppSettings()`); validation failures surface as a localized error sheet.
+`StreamMessageComposer` now validates every picked, pasted, and dropped attachment against `StreamChatClient.appSettings` — enforcing per-type size limits, allowed/blocked extensions, allowed/blocked MIME types, and the total attachment count. The validator runs synchronously off the cached `AppSettings` (auto-loaded on connect, refreshed via `client.getAppSettings()`); validation failures are explained in a localized snackbar.
 
 The previous `maxAttachmentSize` (UI-side fallback) and `onAttachmentLimitExceed` (custom error callback) parameters have been **removed**.
 
 | Removed                                          | Replacement                                                                                                                                                                                                            |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `StreamMessageComposer.maxAttachmentSize` (`int?`) and the `kDefaultMaxAttachmentSize` constant | Size limits are read from `StreamChatClient.appSettings.fileUploadConfig.sizeLimit` / `imageUploadConfig.sizeLimit` (configured in the Stream Dashboard). When the app-configured value is `0`, the SDK falls back to `UploadConfig.defaultSizeLimit` (100 MB).    |
-| `StreamMessageComposer.onAttachmentLimitExceed` and the `AttachmentLimitExceedListener` typedef | The default error sheet handles all validator failures. To surface a custom UI, pass `onError` to `StreamMessageComposer` — when set, it short-circuits the default sheet and receives the typed `AttachmentLimitReachedError` / `AttachmentTooLargeError` / `AttachmentBlockedError`. |
+| `StreamMessageComposer.onAttachmentLimitExceed` and the `AttachmentLimitExceedListener` typedef | The composer explains every validator failure in a snackbar. To surface a custom UI, pass `onError` to `StreamMessageComposer` — when set, it replaces the snackbar and receives the typed `AttachmentLimitExceededError` / `AttachmentTooLargeError` / `AttachmentBlockedError`. |
 
 **Before:**
 ```dart
@@ -112,17 +123,17 @@ StreamMessageInput(
 ```dart
 // No UI-side knobs. Size + extension + MIME rules come from the app's
 // AppSettings (configured in the Stream Dashboard); the count limit comes
-// from `attachmentLimit` (defaulting to 30).
+// from `StreamMessageComposerConfig.attachmentValidator` (defaulting to 30).
 StreamMessageComposer()
 ```
 
-For a custom error UI, supply an `onError` callback to `StreamMessageComposer`. When provided, it short-circuits the default error sheet and receives the typed validator errors:
+For a custom error UI, supply an `onError` callback to `StreamMessageComposer`. When provided, it replaces the error snackbar and receives the typed validator errors:
 
 ```dart
 StreamMessageComposer(
   onError: (error, stackTrace) {
     final message = switch (error) {
-      AttachmentLimitReachedError(:final maxCount) =>
+      AttachmentLimitExceededError(:final maxCount) =>
         'Too many attachments ($maxCount max)',
       AttachmentTooLargeError(:final maxSize) =>
         'Attachment exceeds $maxSize bytes',
@@ -211,13 +222,11 @@ Use this when you want the new design system visuals with custom business logic.
 | `onAttachmentButtonPressed`       | `VoidCallback?`                    | `null`                          | Called when the attachment button is pressed. When `null`, the attachment button is hidden.                                                                                                                                                                                                                                                                                                                                          |
 | `isPickerOpen`                    | `bool`                             | `false`                         | Whether the inline attachment picker is currently open                                                                                                                                                                                                                                                                                                                                                                               |
 | `focusNode`                       | `FocusNode?`                       | `null`                          | Focus node for the text field                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `currentUserId`                   | `String?`                          | `null`                          | Current user's ID                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `placeholder`                     | `String?`                          | `null`                          | Placeholder text for the input field. `StreamChatMessageInput` is a pure UI component — when wiring it up directly, compute this string yourself (use `MessageInputPlaceholder.resolve(controller)` from the [Message Input Placeholder API](#message-input-placeholder-api) if you want the built-in state machine), or pass `null` for no placeholder. `StreamMessageComposer` resolves it for you reactively from its controller. |
 | `audioRecorderController`         | `StreamAudioRecorderController?`   | `null`                          | Enables the voice recording UI when provided                                                                                                                                                                                                                                                                                                                                                                                         |
 | `sendVoiceRecordingAutomatically` | `bool`                             | `false`                         | Sends the voice recording immediately on finish                                                                                                                                                                                                                                                                                                                                                                                      |
 | `feedback`                        | `AudioRecorderFeedback`            | `const AudioRecorderFeedback()` | Haptic/audio feedback callbacks for the recording flow                                                                                                                                                                                                                                                                                                                                                                               |
 | `canAlsoSendToChannel`            | `bool`                             | `false`                         | Shows the "also send to channel" checkbox (used in threads)                                                                                                                                                                                                                                                                                                                                                                          |
-| `onQuotedMessageCleared`          | `VoidCallback?`                    | `null`                          | Called when the user removes the quoted message in the input header                                                                                                                                                                                                                                                                                                                                                                  |
 | `textInputAction`                 | `TextInputAction?`                 | `null`                          | The keyboard action button type                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `keyboardType`                    | `TextInputType?`                   | `null`                          | The keyboard type for the text field                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `textCapitalization`              | `TextCapitalization`               | `sentences`                     | Text capitalization behaviour for the text field                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -241,7 +250,7 @@ The layout is composed of named default sub-widgets that can be replaced via the
 
 ### Customization via Component Factory
 
-To replace the entire composer UI, provide a builder for `MessageComposerProps` in your `StreamComponentFactory`:
+To replace the entire composer UI, provide a builder for `StreamMessageComposerProps` in your `StreamComponentFactory`:
 
 ```dart
 StreamComponentFactory(
@@ -265,7 +274,7 @@ The composer controller has been renamed from `StreamMessageInputController` to 
 | Old                                                            | New                                                  |
 | -------------------------------------------------------------- | ---------------------------------------------------- |
 | `StreamMessageInputController`                                 | `StreamMessageComposerController`                    |
-| `StreamRestorableMessageInputController`                       | `StreamRestorableMessageComposerController`          |
+| `StreamRestorableMessageInputController`                       | — (removed; the controller keeps a draft)            |
 | `StreamMessageInputController.editingOriginalMessage`          | `StreamMessageComposerController.messageBeingEdited` |
 | `StreamMessageComposer.messageInputController` constructor arg | `messageComposerController`                          |
 
@@ -371,7 +380,7 @@ The default builder now renders dedicated placeholders for Stream's built-in use
 
 `commandUsernameLabel` is a new translation key — see the [Localizations migration guide](localizations.md) if you have a custom `Translations` subclass.
 
-> **Note:** The previous default fell back to `Command.args` (the server-provided argument template, e.g. `[@username] [text]`) for unknown commands. The new default uses `writeAMessageLabel`. If you want command-aware placeholders for backend-defined custom commands, override `placeholderBuilder` and pattern-match on `CommandPlaceholder.command`.
+> **Note:** The previous default fell back to `Command.args` (the server-provided argument template, e.g. `[@username] [text]`) for unknown commands. The new default uses `writeAMessageLabel`. If you want command-aware placeholders for backend-defined custom commands, override `placeholderBuilder` and pattern-match on `CommandPlaceholder.command`, which also carries `Command.args`.
 
 ### Behavior change: default placeholder for pending attachments
 
@@ -394,9 +403,9 @@ Each case carries the contextual data relevant to that input state. Pattern-matc
 | Case                      | Field             | Type               | Description                                                                                                                                        |
 | ------------------------- | ----------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `WriteMessagePlaceholder` | `isEditing`       | `bool`             | `true` when the input is editing an existing message instead of composing a new one. Useful for swapping the placeholder while editing.            |
-| `SlowModePlaceholder`     | `cooldownTimeOut` | `int`              | Remaining slow-mode cooldown in seconds. Mirrors `StreamMessageComposerController.cooldownTimeOut`.                                                |
+| `SlowModePlaceholder`     | `cooldownTimeOut` | `int`              | Remaining slow-mode cooldown in seconds. Mirrors `StreamMessageComposerController.cooldown`.                                                |
 | `SlowModePlaceholder`     | `cooldown`        | `Duration`         | Convenience getter wrapping `cooldownTimeOut` for formatting timer strings.                                                                        |
-| `CommandPlaceholder`      | `command`         | `String`           | Active command name (e.g. `'giphy'`, `'mute'`, `'ban'`, or any backend-defined command).                                                           |
+| `CommandPlaceholder`      | `command`         | `Command`          | The active command, with its `name`, `args` and `set` (e.g. `/giphy`, `/mute`, or any backend-defined command).                                   |
 | `AttachmentsPlaceholder`  | `attachments`     | `List<Attachment>` | Pending attachments held by the input. OG link previews are still included — filter via `Attachment.ogScrapeUrl` if you only want user-added ones. |
 
 Example using the new fields (note that the sealed type forces an exhaustive switch — every case must be handled):
@@ -408,8 +417,8 @@ StreamMessageComposer(
     return switch (placeholder) {
       SlowModePlaceholder(:final cooldownTimeOut) =>
         translations.slowModeOnLabel(cooldownTimeOut),
-      CommandPlaceholder(command: 'giphy') => translations.searchGifLabel,
-      CommandPlaceholder(command: 'mute' || 'unmute' || 'ban' || 'unban') =>
+      CommandPlaceholder(command: Command(name: 'giphy')) => translations.searchGifLabel,
+      CommandPlaceholder(command: Command(name: 'mute' || 'unmute' || 'ban' || 'unban')) =>
         translations.commandUsernameLabel,
       CommandPlaceholder() => translations.writeAMessageLabel,
       AttachmentsPlaceholder(:final attachments)
@@ -451,9 +460,9 @@ StreamMessageComposer(
   placeholderBuilder: (context, placeholder) {
     return switch (placeholder) {
       SlowModePlaceholder() => 'Slow mode is on',
-      CommandPlaceholder(command: 'giphy') => 'Search a GIF',
-      CommandPlaceholder(command: 'mute' || 'ban') => '@username',
-      CommandPlaceholder() => 'Type a message',
+      CommandPlaceholder(command: Command(name: 'giphy')) => 'Search a GIF',
+      CommandPlaceholder(command: Command(name: 'mute' || 'ban')) => '@username',
+      CommandPlaceholder(:final command) => command.args,
       AttachmentsPlaceholder() => 'Add a comment...',
       WriteMessagePlaceholder() => 'Write a message',
     };
@@ -470,11 +479,11 @@ StreamMessageComposer(
     return switch (placeholder) {
       SlowModePlaceholder(:final cooldownTimeOut) =>
         translations.slowModeOnLabel(cooldownTimeOut),
-      CommandPlaceholder(command: 'weather') => 'Type a city name',
-      CommandPlaceholder(command: 'tip') => 'Type @user amount',
-      CommandPlaceholder(command: 'poll') => 'Type your question',
-      CommandPlaceholder(command: 'giphy') => translations.searchGifLabel,
-      CommandPlaceholder(command: 'mute' || 'unmute' || 'ban' || 'unban') =>
+      CommandPlaceholder(command: Command(name: 'weather')) => 'Type a city name',
+      CommandPlaceholder(command: Command(name: 'tip')) => 'Type @user amount',
+      CommandPlaceholder(command: Command(name: 'poll')) => 'Type your question',
+      CommandPlaceholder(command: Command(name: 'giphy')) => translations.searchGifLabel,
+      CommandPlaceholder(command: Command(name: 'mute' || 'unmute' || 'ban' || 'unban')) =>
         translations.commandUsernameLabel,
       CommandPlaceholder() => translations.writeAMessageLabel,
       AttachmentsPlaceholder() => translations.addACommentOrSendLabel,
@@ -623,7 +632,7 @@ The following composer-adjacent widgets have been removed. Replace any direct re
 | `StreamQuotedMessageWidget` | Use `StreamQuotedMessage`                                                                                                                                                                                       |
 | `EditMessageSheet`          | Editing is handled inline by the composer via `controller.editMessage(message)` — see [StreamMessageComposerController Rename](#streammessagecomposercontroller-rename)                                         |
 | `StreamMessageSendButton`   | Part of the composer internals; override `messageComposerInputTrailing` via `StreamComponentFactory` to customize the send button                                                                               |
-| `ErrorAlertSheet`           | No longer publicly exported (still used internally by `StreamMessageComposer`) — surface attachment/composer errors via your own UI (e.g. a `SnackBar` or `AlertDialog`) using the typed errors documented in [v10-migration.md](../v10-migration.md#streamattachmentpickercontroller) |
+| `ErrorAlertSheet`           | Removed; `StreamMessageComposer` explains errors in a snackbar — surface attachment/composer errors via your own UI (e.g. a `SnackBar` or `AlertDialog`) using the typed errors documented in [v10-migration.md](../v10-migration.md#streamattachmentpickercontroller) |
 
 `AttachmentButton` example:
 
@@ -679,7 +688,7 @@ There is no one-to-one replacement — most fields on the old `StreamMessageInpu
 ## Migration Checklist
 
 - [ ] Rename `StreamMessageInput` to `StreamMessageComposer` in all usages
-- [ ] Rename `StreamMessageInputController` to `StreamMessageComposerController` (and `StreamRestorableMessageInputController` to `StreamRestorableMessageComposerController`)
+- [ ] Rename `StreamMessageInputController` to `StreamMessageComposerController` (`StreamRestorableMessageInputController` is removed; the controller keeps a draft)
 - [ ] Rename `StreamMessageComposer.messageInputController` constructor argument to `messageComposerController`
 - [ ] Replace `StreamMessageComposerController(message: existingMessage)` with `controller.editMessage(existingMessage)` to enter edit mode
 - [ ] Replace `controller.clear()` (used to exit edit mode) with `controller.cancelEditMessage()` — `clear()` no longer exits edit mode
@@ -687,9 +696,9 @@ There is no one-to-one replacement — most fields on the old `StreamMessageInpu
 - [ ] Replace the old `StreamMessageComposerInput` text-field widget with `StreamMessageComposerInputCenter` (and `DefaultStreamMessageComposerInput` → `DefaultStreamMessageComposerInputCenter`); note that `MessageComposerInputProps` and `MessageComposerInputCenterProps` are now distinct classes — update props usage to the center variant for text-field customization
 - [ ] Switch any factory override that previously used the `messageComposerInput` key to render a custom text field over to `messageComposerInputCenter` — the old key now overrides the outer input container
 - [ ] Rename `hideSendAsDm` to `canAlsoSendToChannelFromThread` in all `StreamMessageComposer` usages and invert the value
-- [ ] Review usages of `attachmentLimit` — it is now a non-nullable `int` defaulting to `StreamAttachmentValidator.defaultMaxAttachmentCount` (`30`, the backend cap); set an explicit smaller value to tighten the limit
+- [ ] Replace `attachmentLimit` with `config: StreamMessageComposerConfig(attachmentValidator: …)` — the limit defaults to `StreamAttachmentValidator.defaultMaxAttachmentCount` (`30`, the backend cap); set a smaller `maxAttachmentCount` to tighten it
 - [ ] Remove `maxAttachmentSize` from any `StreamMessageComposer` call — size limits now come from `StreamChatClient.appSettings` (configured in the Stream Dashboard); the SDK falls back to `UploadConfig.defaultSizeLimit` (100 MB) when the app-configured value is `0`
-- [ ] Remove `onAttachmentLimitExceed` from any `StreamMessageComposer` call — the default error sheet now handles all validator failures, or pass `onError: (error, stackTrace) { … }` to render a custom UI (the callback short-circuits the default sheet and receives the typed `AttachmentLimitReachedError` / `AttachmentTooLargeError` / `AttachmentBlockedError`)
+- [ ] Remove `onAttachmentLimitExceed` from any `StreamMessageComposer` call — the composer explains every validator failure in a snackbar, or pass `onError: (error, stackTrace) { … }` to render a custom UI (the callback replaces the snackbar and receives the typed `AttachmentLimitExceededError` / `AttachmentTooLargeError` / `AttachmentBlockedError`)
 - [ ] Remove any usage of `maxHeight`, `maxLines`, `minLines`, `padding`, `textInputMargin`, `elevation`, `shadow`, `enableActionAnimation`, `sendButtonLocation`
 - [ ] Replace `actionsBuilder` / `actionsLocation` / button builder params (`attachmentButtonBuilder`, `commandButtonBuilder`, `sendButtonBuilder`, `idleSendIcon`, `activeSendIcon`, `showCommandsButton`) with sub-component overrides via `StreamComponentFactory`
 - [ ] Replace attachment list builder params (`attachmentListBuilder`, `fileAttachmentListBuilder`, `mediaAttachmentListBuilder`, `voiceRecordingAttachmentListBuilder`) with the `messageComposerAttachmentList` builder in `StreamComponentFactory`

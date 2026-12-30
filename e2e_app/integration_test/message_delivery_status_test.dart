@@ -61,7 +61,6 @@ void main() {
       step('WHEN the user sends a new message that is going to fail');
       await env.backendRobot.failNewMessages();
       await env.userRobot.sendMessage('failed message');
-      await env.takeExpectedError();
 
       step('THEN an error indicator is shown for the message');
       await env.userRobot.assertMessageFailedToBeSent();
@@ -181,7 +180,6 @@ void main() {
       step('WHEN the user sends a message that is going to fail');
       await env.backendRobot.failNewMessages();
       await env.userRobot.sendMessage('failed message');
-      await env.takeExpectedError();
 
       step('THEN an error indicator is shown for the failed message');
       await env.userRobot.assertMessageFailedToBeSent();
@@ -203,7 +201,6 @@ void main() {
 
       step('WHEN the user sends a new message');
       await env.userRobot.sendMessage('failed message');
-      await env.takeExpectedError();
 
       step('THEN an error indicator is shown for the message');
       await env.userRobot.assertMessageFailedToBeSent().assertMessageDeliveryStatus(MessageDeliveryStatus.nil);
@@ -316,7 +313,6 @@ void main() {
       step('WHEN the user sends a thread reply that is going to fail');
       await env.backendRobot.failNewMessages();
       await env.userRobot.openThread().sendMessageInThread(sampleText);
-      await env.takeExpectedError();
 
       step('THEN an error indicator is shown for the thread reply');
       await env.userRobot.assertMessageFailedToBeSent();
@@ -518,8 +514,7 @@ void main() {
 
       step('WHEN the user sends a new message that is going to fail');
       await env.backendRobot.failNewMessages();
-      await env.userRobot.sendMessage(sampleText);
-      await env.takeExpectedError();
+      await env.userRobot.sendMessage(sampleText).assertMessageFailedToBeSent();
 
       step('AND the user returns to the channel list');
       await env.userRobot.tapBackButton();
@@ -723,7 +718,6 @@ void main() {
       step('WHEN the user sends a new message that is going to fail');
       await env.backendRobot.failNewMessages();
       await env.userRobot.sendMessage('failed message');
-      await env.takeExpectedError();
 
       step('THEN an error indicator is shown for the message');
       await env.userRobot.assertMessageFailedToBeSent();

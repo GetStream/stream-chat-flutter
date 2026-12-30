@@ -179,12 +179,6 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String get videoFromCameraLabel => '카메라의 비디오.';
 
   @override
-  String get okLabel => '확인';
-
-  @override
-  String get somethingWentWrongError => '뭔가 잘못됐습느다';
-
-  @override
   String get connectionErrorTitle => '인터넷 연결 없음';
 
   @override
@@ -429,6 +423,12 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
   String attachmentLimitExceedError(int limit) => '첨부 파일 제한 초과: $limit 이상의 첨부 파일을 추가할 수 없습니다';
 
   @override
+  String get attachmentUploadNotAllowedError => '이 대화에서는 파일을 업로드할 수 없습니다.';
+
+  @override
+  String get attachmentNotAllowedWithCommandError => '명령어와 함께 첨부 파일을 보낼 수 없습니다.';
+
+  @override
   String get downloadLabel => '다운로드';
 
   @override
@@ -484,9 +484,6 @@ class StreamChatLocalizationsKo extends GlobalStreamChatLocalizations {
 
   @override
   String get linkDisabledDetails => '이 대화에서는 링크를 보낼 수 없습니다.';
-
-  @override
-  String get linkDisabledError => '링크가 비활성화되었습니다.';
 
   @override
   String unreadMessagesSeparatorLabel({required int count}) {

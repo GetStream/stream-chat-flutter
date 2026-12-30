@@ -1,21 +1,33 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:meta/meta.dart';
 
 import '../../../../stream_chat_flutter.dart';
 import 'stream_command_icon.dart';
+
+/// Signature for deciding whether a [Command] can be used.
+///
+/// Returns `null` when the command can be used, or the [CommandBlockedReason]
+/// otherwise.
+@internal
+typedef CommandValidator = CommandBlockedReason? Function(Command command);
 
 /// Widget shown in the attachment picker for browsing and selecting commands.
 class StreamCommandPicker extends StatelessWidget {
   /// Creates a [StreamCommandPicker] widget.
   const StreamCommandPicker({
     super.key,
+    required this.commands,
     this.onCommandSelected,
     this.commandValidator,
   });
 
+  /// The commands this picker lists, in order.
+  final List<Command> commands;
+
   /// Resolves whether a command is available in the current composer state.
   ///
   /// Returns `null` when the command is enabled and selectable. A non-null
-  /// [CommandUnavailableReason] marks the row as dimmed; the row is still
+  /// [CommandBlockedReason] marks the row as dimmed; the row is still
   /// tappable so [onCommandSelected] can decide what to do.
   ///
   /// When `null`, all commands are treated as enabled.
@@ -31,9 +43,6 @@ class StreamCommandPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final channel = StreamChannel.of(context).channel;
-    final commands = channel.config?.commands ?? const [];
-
     final spacing = context.streamSpacing;
 
     final textTheme = context.streamTextTheme;

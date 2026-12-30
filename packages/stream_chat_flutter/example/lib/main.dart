@@ -8,6 +8,7 @@ import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 import 'package:stream_chat_localizations/stream_chat_localizations.dart';
 
 import 'debug/channel_page.dart';
+import 'emoji_suggestions.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,6 +76,26 @@ class MyApp extends StatelessWidget {
       localizationsDelegates: GlobalStreamChatLocalizations.delegates,
       builder: (context, widget) => StreamChat(
         client: client,
+        // Every composer suggests emoji after `:` too.
+        configData: StreamChatConfigurationData(
+          messageComposer: const StreamMessageComposerConfig(
+            autocompleteTriggers: [
+              ...StreamMessageComposerConfig.defaultAutocompleteTriggers,
+              EmojiTrigger(),
+            ],
+          ),
+        ),
+        componentBuilders: StreamComponentBuilders(
+          extensions: streamChatComponentBuilders(
+            autocompleteView: (context, props) => switch (props.suggestions) {
+              final StreamAutocompleteValue<Emoji> value => EmojiSuggestionList(
+                suggestions: value,
+                onSelect: props.onSelect,
+              ),
+              _ => DefaultStreamAutocompleteView(props: props),
+            },
+          ),
+        ),
         child: widget,
       ),
       home: const ResponsiveChat(),
@@ -221,8 +242,22 @@ class ChannelPage extends StatefulWidget {
 }
 
 class _ChannelPageState extends State<ChannelPage> {
-  late final messageComposerController = StreamMessageComposerController();
+  StreamMessageComposerController? _composer;
+  StreamMessageComposerController get messageComposerController => _composer!;
   final focusNode = FocusNode();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The composer controller is bound to the channel it writes to.
+    final channel = StreamChannel.of(context).channel;
+    if (_composer?.channel == channel) return;
+    _composer?.dispose();
+    _composer = StreamMessageComposerController(
+      channel: channel,
+      config: StreamChatConfiguration.of(context).messageComposer,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -274,9 +309,8 @@ class _ChannelPageState extends State<ChannelPage> {
           ),
           StreamMessageComposer(
             enableVoiceRecording: true,
-            onQuotedMessageCleared: messageComposerController.clearQuotedMessage,
             focusNode: focusNode,
-            messageComposerController: messageComposerController,
+            controller: messageComposerController,
           ),
         ],
       ),
@@ -284,7 +318,7 @@ class _ChannelPageState extends State<ChannelPage> {
   }
 
   void reply(Message message) {
-    messageComposerController.quotedMessage = message;
+    messageComposerController.quote(message);
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       focusNode.requestFocus();
     });
@@ -293,7 +327,7 @@ class _ChannelPageState extends State<ChannelPage> {
   @override
   void dispose() {
     focusNode.dispose();
-    messageComposerController.dispose();
+    _composer?.dispose();
     super.dispose();
   }
 }
@@ -319,11 +353,10 @@ class ThreadPage extends StatelessWidget {
               parentMessage: parent,
             ),
           ),
+          // Messages written here go to the parent's thread.
           StreamMessageComposer(
             enableVoiceRecording: true,
-            messageComposerController: StreamMessageComposerController(
-              message: Message(parentId: parent.id),
-            ),
+            parentId: parent.id,
           ),
         ],
       ),

@@ -40,7 +40,7 @@ Widget _buildVoiceRecordingMessageInputScaffold({
             Expanded(child: Container()),
             StreamMessageComposer(
               enableVoiceRecording: true,
-              messageComposerController: messageComposerController,
+              controller: messageComposerController,
             ),
           ],
         ),
@@ -105,6 +105,8 @@ Widget _buildVoiceRecordingComposerScaffold({
   required MockChannel channel,
   required StreamAudioRecorderController audioRecorderController,
 }) {
+  final controller = StreamMessageComposerController(channel: channel);
+  addTearDown(controller.dispose);
   return StreamChat(
     client: client,
     connectivityStream: Stream.value([ConnectivityResult.mobile]),
@@ -125,7 +127,9 @@ Widget _buildVoiceRecordingComposerScaffold({
                     child: Padding(
                       padding: EdgeInsets.only(bottom: context.streamSpacing.md),
                       child: StreamChatMessageInput(
+                        controller: controller,
                         onSendPressed: () {},
+                        onAddAttachments: (_) async => true,
                         onAttachmentButtonPressed: () {},
                         placeholder: 'Send a message',
                         audioRecorderController: audioRecorderController,
@@ -288,18 +292,21 @@ void main() {
       final channelState = MockChannelState();
       _setupChannel(client, clientState, channel, channelState);
 
-      final messageComposerController = StreamMessageComposerController()
-        ..addAttachment(
-          Attachment(
-            type: 'voiceRecording',
-            assetUrl: 'https://example.com/recording.m4a',
-            uploadState: const UploadState.success(),
-            custom: const {
-              'duration': 15.0,
-              'waveform_data': <double>[0.1, 0.5, 0.9, 0.4, 0.2],
-            },
-          ),
+      final messageComposerController = StreamMessageComposerController(channel: channel)
+        ..value = MessageComposerValue(
+          attachments: [
+            Attachment(
+              type: 'voiceRecording',
+              assetUrl: 'https://example.com/recording.m4a',
+              uploadState: const UploadState.success(),
+              custom: const {
+                'duration': 15.0,
+                'waveform_data': <double>[0.1, 0.5, 0.9, 0.4, 0.2],
+              },
+            ),
+          ],
         );
+      addTearDown(messageComposerController.dispose);
 
       return _buildVoiceRecordingMessageInputScaffold(
         client: client,

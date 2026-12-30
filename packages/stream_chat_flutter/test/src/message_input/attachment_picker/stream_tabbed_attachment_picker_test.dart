@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
+import '../../composer_controller.dart';
+
 void main() {
   final images = _option('images', AttachmentPickerType.images);
   final files = _option('files', AttachmentPickerType.files);
@@ -54,16 +56,15 @@ TabbedAttachmentPickerOption _option(String key, AttachmentPickerType type) {
   );
 }
 
-StreamAttachmentPickerController _controller() {
-  final controller = StreamAttachmentPickerController();
-  addTearDown(controller.dispose);
+StreamMessageComposerController _controller() {
+  final controller = mockComposerController();
   return controller;
 }
 
 Future<void> _pumpPicker(
   WidgetTester tester, {
   required Set<TabbedAttachmentPickerOption> options,
-  StreamAttachmentPickerController? controller,
+  StreamMessageComposerController? controller,
   TabbedAttachmentPickerOption? initialOption,
 }) async {
   await tester.pumpWidget(

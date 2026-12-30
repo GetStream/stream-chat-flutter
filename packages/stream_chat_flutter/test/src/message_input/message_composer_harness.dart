@@ -14,11 +14,10 @@ void useFakeRecordPlatform() {
   addTearDown(() => RecordPlatform.instance = originalRecordPlatform);
 }
 
-/// A composer controller checked by [validator], disposed after the test.
-StreamMessageComposerController composerController({
-  MessageValidator validator = StreamMessageComposerController.defaultValidator,
-}) {
-  final controller = StreamMessageComposerController(validator: validator);
+/// A composer controller on [channel], or on a new [composerChannel],
+/// disposed after the test.
+StreamMessageComposerController composerController({MockChannel? channel}) {
+  final controller = StreamMessageComposerController(channel: channel ?? composerChannel());
   addTearDown(controller.dispose);
   return controller;
 }
@@ -64,18 +63,22 @@ Future<MockChannel> pumpComposer(
   required Widget composer,
   MockChannel? channel,
   StreamComponentBuilders? componentBuilders,
+  StreamChatConfigurationData? configData,
 }) async {
-  channel ??= composerChannel();
+  final client = (channel ??= composerChannel()).client;
 
+  // Chat context above the navigator, so the sheets' routes have it too.
   await tester.pumpWidget(
     MaterialApp(
-      home: StreamChat(
-        client: channel.client,
+      builder: (context, child) => StreamChat(
+        client: client,
         componentBuilders: componentBuilders,
-        child: StreamChannel(
-          channel: channel,
-          child: Scaffold(body: composer),
-        ),
+        configData: configData,
+        child: child,
+      ),
+      home: StreamChannel(
+        channel: channel,
+        child: Scaffold(body: composer),
       ),
     ),
   );
@@ -117,7 +120,9 @@ MockChannel composerChannel({
   when(() => channelState.draft).thenReturn(null);
   when(() => channelState.draftStream).thenAnswer((_) => Stream.value(null));
   registerFallbackValue(Message());
-  when(() => channel.sendMessage(any())).thenAnswer((_) async => SendMessageResponse());
+  when(() => channel.sendMessage(any())).thenAnswer(
+    (invocation) async => SendMessageResponse()..message = invocation.positionalArguments.first as Message,
+  );
 
   return channel;
 }
@@ -137,6 +142,7 @@ MockChannel schedulingChannel() {
 
   when(() => channel.config).thenReturn(ChannelConfig());
   when(() => clientState.scheduledMessages).thenReturn([]);
+  when(() => clientState.scheduledMessagesStream).thenAnswer((_) => Stream.value([]));
   when(() => channelState.channelState).thenReturn(const ChannelState());
 
   return channel;

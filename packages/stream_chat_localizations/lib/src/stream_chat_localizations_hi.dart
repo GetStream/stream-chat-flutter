@@ -185,12 +185,6 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String get videoFromCameraLabel => 'कैमरे से वीडियो';
 
   @override
-  String get okLabel => 'ठीक';
-
-  @override
-  String get somethingWentWrongError => 'लोड करने में समस्या';
-
-  @override
   String get connectionErrorTitle => 'इंटरनेट कनेक्शन नहीं है';
 
   @override
@@ -428,6 +422,12 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
   String attachmentLimitExceedError(int limit) => 'अटैचमेंट लिमिट: $limit अटैचमेंट से अधिक जोड़ना संभव नहीं है';
 
   @override
+  String get attachmentUploadNotAllowedError => 'इस बातचीत में फ़ाइलें अपलोड करने की अनुमति नहीं है.';
+
+  @override
+  String get attachmentNotAllowedWithCommandError => 'कमांड के साथ अटैचमेंट नहीं भेजे जा सकते.';
+
+  @override
   String get viewLibrary => 'पुस्तकालय देखिये';
 
   @override
@@ -492,9 +492,6 @@ class StreamChatLocalizationsHi extends GlobalStreamChatLocalizations {
 
   @override
   String get linkDisabledDetails => 'इस बातचीत में लिंक भेजने की अनुमति नहीं है.';
-
-  @override
-  String get linkDisabledError => 'लिंक भेजना प्रतिबंधित';
 
   @override
   String unreadMessagesSeparatorLabel({required int count}) {

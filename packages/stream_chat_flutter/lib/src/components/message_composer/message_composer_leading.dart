@@ -39,7 +39,7 @@ class DefaultStreamMessageComposerLeading extends StatelessWidget {
     final showButton =
         props.onAttachmentButtonPressed != null &&
         !props.isAudioRecordingFlowActive &&
-        props.controller.message.command == null;
+        props.controller.value.command == null;
 
     final a11y = context.translations.accessibility;
 
@@ -78,7 +78,7 @@ class DefaultStreamMessageComposerLeading extends StatelessWidget {
                     size: StreamButtonSize.large,
                     isFloating: props.isFloating,
                     tooltip: a11y.attachmentPickerTooltip,
-                    onPressed: props.isSlowModeActive ? null : props.onAttachmentButtonPressed,
+                    onPressed: props.controller.isHeldBySlowMode ? null : props.onAttachmentButtonPressed,
                   ),
                 ),
               ),

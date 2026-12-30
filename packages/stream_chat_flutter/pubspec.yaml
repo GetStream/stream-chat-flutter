@@ -27,7 +27,6 @@ dependencies:
   collection: ^1.19.1
   cupertino_ui: ^1.0.0
   desktop_drop: ">=0.8.4 <0.9.0"
-  diacritic: ^0.1.6
   dio: ^5.11.0
   equatable: ">=2.0.8 <4.0.0"
   ezanimation: ^0.6.0

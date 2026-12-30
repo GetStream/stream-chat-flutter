@@ -11,6 +11,32 @@
 - `StreamChannelListController.muteChannel` and `unmuteChannel` return a `Result` instead of throwing.
 - `StreamChannelListController.deleteChannel` returns a `Result<DeleteChannelResponse>` instead of throwing.
 - `StreamPollController.addOption` and `updateOption` take the option's custom data as `custom` instead of `extraData`.
+- `StreamMessageComposerController` takes the channel it writes to, and sends, edits, saves drafts and follows slow mode itself. See the [v11 migration guide](../../migrations/v11-migration.md#message-composer).
+- `StreamMessageComposerController.value` is a `MessageComposerValue` instead of a `Message`.
+- `StreamMessageComposerController.validateCommand` is renamed `commandBlockedReason`, and returns a `CommandBlockedReason`, which replaces `CommandUnavailableReason`.
+- `StreamMessageComposerController` is a `final class`: it can be neither extended nor implemented, so test with a real controller instead of a mock or subclass.
+- The composer validator moves to `StreamMessageComposerConfig.validator` and returns why a message can't be sent, a `SendBlockedReason`, or `null` when it can, instead of a `bool`.
+- `StreamMessageComposerController.addMentionedUser`, `addMentionedRole` and `addMentionedUserGroup` are replaced by `addMention`, and `removeMentionedUser` by `removeMention`, which take a `StreamMention`. See the [v11 migration guide](../../migrations/v11-migration.md#symbol-map).
+- `StreamRestorableMessageComposerController` is removed; unsent text is kept as a draft.
+
+✅ Added
+
+- Added `StreamMessageComposerConfig`, the composer controller's settings, including `typingEventsEnabled`.
+- Added `StreamAttachmentValidator` and its errors, including `AttachmentUploadNotAllowedError` and `AttachmentNotAllowedWithCommandError`.
+- Added `StreamMessageComposerController.sendMessage`, `updateMessage` and `sendPoll`, which send the message, save an edit or send a poll, and return a `MessageComposerSendResult`.
+- Added `StreamMessageComposerController.updateDraft`, which saves the draft.
+- Added `CommandBlockedError`, reported when a picked command can't run with the message being written.
+- Added `SendBlockedError`, reported when a send is blocked before it is sent.
+- Added `SendBlockedReason.commandNotSchedulable`, the reason a command can't be scheduled.
+- Added `StreamMessageComposerController.suggestions`, the options for the trigger being typed, with `selectSuggestion`, `acceptSuggestion`, `dismissSuggestions` and `refreshSuggestions`.
+- Added `StreamAutocompleteTrigger`, the base of the triggers in `StreamMessageComposerConfig.autocompleteTriggers`, with the built-in `StreamMentionTrigger` and `StreamCommandTrigger`.
+- Added `StreamMessageComposerFileStore`, which keeps the files of picked attachments readable until they are uploaded, and `StreamMessageComposerFileStore.none()`, which keeps no copies.
+- Added `LinkPreviewConfig`, which sets which links the composer previews and when.
+- Added `StreamMessageComposerController.scheduleMessage`, `editScheduled`, `updateScheduledMessage` and `rescheduleMessage`, which schedule what is written and edit or move a scheduled message.
+- Added `skipPush` to the `StreamMessageComposerController` sends, which sends the message without a push notification.
+- Added `StreamMessageComposerController.isHeldBySlowMode`, which tells whether slow mode holds back what is being written.
+- Added `ValueListenable.select`, which listens to one part of a value and notifies only when that part changes, as an optional `equals` tells.
+- Added `listen` to `StreamChannel.of`/`maybeOf` and `StreamStateScope.of`/`maybeOf`, and `StreamStateScope.dependency`, to rebuild the caller when given a different channel or dependency.
 
 🔄 Changed
 
@@ -21,6 +47,7 @@
 - A list controller sorted each loaded page with an unstable sort, so rows it called equal — members sharing a `created_at`, say — were reordered on every page append. They keep the order they arrived in now.
 
 - `StreamThreadListController` no longer reorders a thread when a reply it does not hold is deleted.
+- A moderation command typed while replying is refused, as when it is picked.
 
 ## 10.8.0
 

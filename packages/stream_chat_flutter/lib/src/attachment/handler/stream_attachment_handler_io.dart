@@ -4,10 +4,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../stream_chat_flutter.dart';
+import '../../utils/temporary_file.dart';
 import 'common.dart';
 import 'stream_attachment_handler_base.dart';
 
@@ -150,41 +150,6 @@ class StreamAttachmentHandler extends StreamAttachmentHandlerBase {
   }
 
   @override
-  Future<String> saveAttachmentFile({
-    required AttachmentFile attachmentFile,
-  }) async {
-    final fileName = attachmentFile.name;
-    assert(fileName != null, 'Attachment file name is required');
-
-    final tempDir = await getTemporaryDirectory();
-    final tempPath = Uri.file(tempDir.path, windows: CurrentPlatform.isWindows);
-    final tempFilePath = tempPath.resolve(fileName!).toFilePath(windows: CurrentPlatform.isWindows);
-
-    final attachmentFileBytes = attachmentFile.bytes;
-    if (attachmentFileBytes == null) {
-      final attachmentFilePath = attachmentFile.path!;
-      final file = File(attachmentFilePath);
-      return file.copy(tempFilePath).then((it) => it.path);
-    } else {
-      final file = File(tempFilePath);
-      return file.writeAsBytes(attachmentFileBytes).then((it) => it.path);
-    }
-  }
-
-  @override
-  Future<void> deleteAttachmentFile({
-    required AttachmentFile attachmentFile,
-  }) async {
-    final attachmentFilePath = attachmentFile.path;
-    if (attachmentFilePath != null) {
-      final file = File(attachmentFilePath);
-      if (file.existsSync()) {
-        await file.delete();
-      }
-    }
-  }
-
-  @override
   Future<String?> downloadAttachment(
     Attachment attachment, {
     ProgressCallback? onReceiveProgress,
@@ -200,9 +165,8 @@ class StreamAttachmentHandler extends StreamAttachmentHandlerBase {
       options: options,
     );
 
-    final appDir = await getTemporaryDirectory();
     final ext = Uri.parse(data.downloadUrl).pathSegments.last;
-    final path = '${appDir.path}/${attachment.id}.$ext';
+    final path = await temporaryFilePath('${attachment.id}.$ext');
 
     // Create an XFile for proper file saving.
     final file = data.toXFile(path: path);

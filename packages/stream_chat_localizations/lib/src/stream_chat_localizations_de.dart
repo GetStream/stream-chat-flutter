@@ -198,12 +198,6 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   String get videoFromCameraLabel => 'Video von der Kamera';
 
   @override
-  String get okLabel => 'OK';
-
-  @override
-  String get somethingWentWrongError => 'Etwas ist schief gelaufen';
-
-  @override
   String get connectionErrorTitle => 'Keine Internetverbindung';
 
   @override
@@ -454,6 +448,12 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
   }
 
   @override
+  String get attachmentUploadNotAllowedError => 'Das Hochladen von Dateien ist in dieser Konversation nicht erlaubt.';
+
+  @override
+  String get attachmentNotAllowedWithCommandError => 'Anhänge können nicht mit einem Befehl gesendet werden.';
+
+  @override
   String slowModeOnLabel(int cooldownTimeOut) => 'Langsamer Modus, warte ${cooldownTimeOut}s\u2026';
 
   @override
@@ -461,9 +461,6 @@ class StreamChatLocalizationsDe extends GlobalStreamChatLocalizations {
 
   @override
   String get linkDisabledDetails => 'Das Senden von Links ist in dieser Konversation nicht erlaubt.';
-
-  @override
-  String get linkDisabledError => 'Verknüpfungen sind deaktiviert';
 
   @override
   String get sendMessagePermissionError => 'Sie sind nicht berechtigt Nachrichten zu senden';

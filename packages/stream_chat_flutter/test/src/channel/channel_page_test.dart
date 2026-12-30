@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:stream_chat_flutter/src/message_input/stream_chat_message_input.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
+import '../mocks.dart';
 import 'channel_page_harness.dart';
 
 void main() {
@@ -71,7 +73,7 @@ void main() {
     messageListView(tester).onReplyTap!(message);
     await tester.pumpAndSettle();
 
-    expect(composerController(tester).message.quotedMessage, message);
+    expect(composerController(tester).value.quotedMessage, message);
   });
 
   testWidgets('replying to a message focuses the composer', (tester) async {
@@ -91,7 +93,7 @@ void main() {
     messageListView(tester).onEditMessageTap!(message);
     await tester.pumpAndSettle();
 
-    expect(composerController(tester).messageBeingEdited, message);
+    expect(composerController(tester).value.messageBeingEdited, message);
   });
 
   testWidgets('editing a message focuses the composer', (tester) async {
@@ -201,6 +203,20 @@ void main() {
     },
   );
 
+  testWidgets('uses the app-wide composer config', (tester) async {
+    await pumpChannelPage(
+      tester,
+      configData: StreamChatConfigurationData(
+        messageComposer: StreamMessageComposerConfig(validator: (_) => SendBlockedReason.invalid),
+      ),
+    );
+    final controller = composerController(tester)..text = 'Hello';
+
+    final result = await controller.sendMessage();
+
+    expect(result, const SendBlocked(SendBlockedReason.invalid));
+  });
+
   testWidgets('disposes its composer controller when removed from the tree', (tester) async {
     await pumpChannelPage(tester);
     final controller = composerController(tester);
@@ -210,6 +226,47 @@ void main() {
 
     // A disposed ChangeNotifier throws when listened to again.
     expect(() => controller.addListener(() {}), throwsFlutterError);
+  });
+
+  testWidgets("swapping the channel saves the old channel's draft", (tester) async {
+    final swap = ValueNotifier<MockChannel?>(null);
+    addTearDown(swap.dispose);
+    final first = await pumpChannelPage(tester, channelSwap: swap);
+    await tester.enterText(find.byType(EditableText), 'My draft');
+    await tester.pumpAndSettle();
+
+    swap.value = stubPageChannel(first.client as MockClient);
+    await tester.pumpAndSettle();
+
+    final [saved] = verify(() => first.createDraft(captureAny())).captured;
+    expect((saved as DraftMessage).text, 'My draft');
+  });
+
+  testWidgets('leaving while editing saves what was written before the edit', (tester) async {
+    final channel = await pumpChannelPage(tester);
+    await tester.enterText(find.byType(EditableText), 'My draft');
+    await tester.pumpAndSettle();
+    messageListView(tester).onEditMessageTap!(Message(id: 'message-id', text: 'Hello world!'));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+
+    final [saved] = verify(() => channel.createDraft(captureAny())).captured;
+    expect((saved as DraftMessage).text, 'My draft');
+  });
+
+  testWidgets("swapping the channel restores the new channel's draft", (tester) async {
+    final swap = ValueNotifier<MockChannel?>(null);
+    addTearDown(swap.dispose);
+    final first = await pumpChannelPage(tester, channelSwap: swap);
+    final second = stubPageChannel(first.client as MockClient);
+    stubDraft(second, 'Their draft');
+
+    swap.value = second;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Their draft'), findsOneWidget);
   });
 }
 

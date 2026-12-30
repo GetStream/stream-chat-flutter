@@ -890,6 +890,9 @@ class DefaultStreamMessageItem extends StatelessWidget {
     BuildContext context,
     Message message,
   ) {
+    // Unfocused first, so closing the menu doesn't bring the keyboard back.
+    FocusManager.instance.primaryFocus?.unfocus();
+
     if (message.isBouncedWithError) {
       return _onBouncedErrorMessageActions(context, message);
     }

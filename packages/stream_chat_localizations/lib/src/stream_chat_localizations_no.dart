@@ -188,12 +188,6 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String get videoFromCameraLabel => 'Video fra kamera';
 
   @override
-  String get okLabel => 'OK';
-
-  @override
-  String get somethingWentWrongError => 'Noe gikk galt';
-
-  @override
   String get connectionErrorTitle => 'Ingen internettforbindelse';
 
   @override
@@ -436,6 +430,12 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
   String attachmentLimitExceedError(int limit) => 'Antall vedlegg oversteget, maks antall: $limit';
 
   @override
+  String get attachmentUploadNotAllowedError => 'Opplasting av filer er ikke tillatt i denne samtalen.';
+
+  @override
+  String get attachmentNotAllowedWithCommandError => 'Vedlegg kan ikke sendes med en kommando.';
+
+  @override
   String slowModeOnLabel(int cooldownTimeOut) => 'Sakte modus, vent ${cooldownTimeOut}s\u2026';
 
   @override
@@ -443,9 +443,6 @@ class StreamChatLocalizationsNo extends GlobalStreamChatLocalizations {
 
   @override
   String get linkDisabledDetails => 'Sende lenker er ikke lov i denne samtalen.';
-
-  @override
-  String get linkDisabledError => 'Lenker er deaktivert';
 
   @override
   String get viewLibrary => 'Se bibliotek';

@@ -283,9 +283,6 @@ abstract class Translations {
   /// The label for "upload a file"
   String get uploadAFileLabel => 'Upload a file';
 
-  /// The error shown when something went wrong
-  String get somethingWentWrongError => 'Something went wrong';
-
   /// The title shown when there is no internet connection.
   String get connectionErrorTitle => 'No Internet Connection';
 
@@ -305,13 +302,7 @@ abstract class Translations {
   /// The description shown for a generic, uncategorised error.
   String get genericErrorDescription => 'Oops, something went wrong';
 
-  /// The label for "OK"
-  String get okLabel => 'OK';
-
-  /// The label for a link disabled error
-  String get linkDisabledError => 'Links are disabled';
-
-  /// The additional info on a link disabled error
+  /// The error shown when a message is refused for its links.
   String get linkDisabledDetails => 'Sending links is not allowed in this conversation.';
 
   /// The label for "add more files"
@@ -566,6 +557,12 @@ abstract class Translations {
       locale: 'en',
     );
   }
+
+  /// The error shown when the current user isn't allowed to upload files.
+  String get attachmentUploadNotAllowedError => 'Uploading files is not allowed in this conversation.';
+
+  /// The error shown when an attachment is rejected because a command is set.
+  String get attachmentNotAllowedWithCommandError => "Attachments can't be sent with a command.";
 
   /// The label for "Download"
   String get downloadLabel => 'Download';

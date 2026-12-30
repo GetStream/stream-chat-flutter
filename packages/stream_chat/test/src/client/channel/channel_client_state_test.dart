@@ -3914,6 +3914,46 @@ void main() {
         channel.dispose();
       });
 
+      test('deleteDraft clears the draft from the state without waiting for persistence', () {
+        final persistenceClient = MockPersistenceClient();
+        when(() => client.chatPersistenceClient).thenReturn(persistenceClient);
+        addTearDown(() => when(() => client.chatPersistenceClient).thenReturn(null));
+        when(
+          () => persistenceClient.deleteDraftMessageByCid(any(), parentId: any(named: 'parentId')),
+        ).thenAnswer((_) => Completer<void>().future);
+        final draft = Draft(
+          channelCid: channel.cid!,
+          createdAt: DateTime(2026),
+          message: DraftMessage(text: 'draft'),
+        );
+        channel.state!.updateDraft(draft);
+
+        channel.state!.deleteDraft(draft);
+
+        expect(channel.state!.draft, isNull);
+      });
+
+      test('a thread draft whose parent is not loaded leaves the channel draft alone', () {
+        final channelDraft = Draft(
+          channelCid: channel.cid!,
+          createdAt: DateTime(2026),
+          message: DraftMessage(text: 'channel draft'),
+        );
+        final threadDraft = Draft(
+          channelCid: channel.cid!,
+          parentId: 'not-loaded',
+          createdAt: DateTime(2026),
+          message: DraftMessage(text: 'thread draft'),
+        );
+        channel.state!.updateDraft(channelDraft);
+
+        channel.state!.updateDraft(threadDraft);
+        final afterSave = channel.state!.draft;
+        channel.state!.deleteDraft(threadDraft);
+
+        expect((afterSave?.message.text, channel.state!.draft?.message.text), ('channel draft', 'channel draft'));
+      });
+
       test('should handle draft.updated event for channel drafts', () async {
         // Verify initial state
         expect(channel.state?.draft, isNull);
@@ -4055,6 +4095,23 @@ void main() {
 
         // Verify thread draft was removed
         expect(channel.state?.threadDraft(threadParentMessageId), isNull);
+      });
+
+      test('a thread draft stays when its parent message is updated, such as by a reply', () {
+        const parentId = 'thread-parent-id';
+        final draft = Draft(
+          channelCid: channel.cid!,
+          createdAt: DateTime(2026),
+          parentId: parentId,
+          message: DraftMessage(text: 'thread reply'),
+        );
+        channel.state!.updateMessage(Message(id: parentId, user: client.state.currentUser, draft: draft));
+
+        // Another user's reply bumping the reply count, whose payload carries
+        // no draft.
+        channel.state!.updateMessage(Message(id: parentId, user: client.state.currentUser, replyCount: 3));
+
+        expect(channel.state!.threadDraft(parentId)?.message.text, 'thread reply');
       });
 
       test(

@@ -345,6 +345,27 @@ void main() {
         expect(channel.state!.messages, isEmpty);
       });
 
+      test('schedules a shared location with its message, channel and user', () async {
+        final location = Location(latitude: 52.37, longitude: 4.89);
+        final message = Message(id: 'location-id', sharedLocation: location);
+        when(
+          () => client.scheduleMessage(any(), channelId, channelType, scheduledAt: scheduledAt),
+        ).thenAnswer((_) async => ScheduleMessageResponse()..message = message);
+
+        await channel.scheduleMessage(message, scheduledAt: scheduledAt);
+
+        final scheduled =
+            verify(
+                  () => client.scheduleMessage(captureAny(), channelId, channelType, scheduledAt: scheduledAt),
+                ).captured.single
+                as Message;
+        final shared = scheduled.sharedLocation;
+        expect(
+          (shared?.messageId, shared?.channelCid, shared?.userId),
+          ('location-id', channelCid, client.state.currentUser?.id),
+        );
+      });
+
       test("a message sent right away isn't in the channel after scheduling", () async {
         final message = Message(id: 'sent-id', text: 'Good morning');
         when(
@@ -372,6 +393,22 @@ void main() {
     });
 
     group('`.sendMessage`', () {
+      test('lists a shared location with its message, channel and user', () async {
+        final location = Location(latitude: 52.37, longitude: 4.89);
+        final message = Message(id: 'location-id', sharedLocation: location);
+        final sending = Completer<SendMessageResponse>();
+        when(() => client.sendMessage(any(), channelId, channelType)).thenAnswer((_) => sending.future);
+
+        channel.sendMessage(message).ignore();
+        await pumpEventQueue();
+
+        final listed = channel.state!.messages.single.sharedLocation;
+        expect(
+          (listed?.messageId, listed?.channelCid, listed?.userId),
+          ('location-id', channelCid, client.state.currentUser?.id),
+        );
+      });
+
       test('queues a failed send for retry when the failure is retriable', () async {
         // The enqueue gate used to test a type nothing throws any more, so a
         // failed send never reached the queue at all. The retry is observable
@@ -1532,6 +1569,12 @@ void main() {
           ),
         ).called(1);
       });
+
+      test('should put the saved draft in the state before its event', () async {
+        await channel.createDraft(draftMessage);
+
+        expect(channel.state?.draft?.message, draftMessage);
+      });
     });
 
     group('`.createDraft` while offline', () {
@@ -1646,6 +1689,21 @@ void main() {
         ).thenAnswer((_) async => EmptyResponse());
       });
 
+      test('should remove the draft from the state before its event', () async {
+        channel.state?.updateDraft(
+          Draft(
+            channelCid: channelCid,
+            createdAt: DateTime.now(),
+            message: DraftMessage(text: 'gone'),
+          ),
+        );
+
+        await channel.deleteDraft();
+        await pumpEventQueue();
+
+        expect(channel.state?.draft, isNull);
+      });
+
       test('should call client.deleteDraft', () async {
         final res = await channel.deleteDraft();
 
@@ -1749,6 +1807,22 @@ void main() {
     });
 
     group('`.updateMessage`', () {
+      test('updateMessage lists a shared location with its message, channel and user', () async {
+        final location = Location(latitude: 52.37, longitude: 4.89);
+        final message = Message(id: 'location-id', state: MessageState.sent, sharedLocation: location);
+        final updating = Completer<UpdateMessageResponse>();
+        when(() => client.updateMessage(any())).thenAnswer((_) => updating.future);
+
+        channel.updateMessage(message).ignore();
+        await pumpEventQueue();
+
+        final listed = channel.state!.messages.single.sharedLocation;
+        expect(
+          (listed?.messageId, listed?.channelCid, listed?.userId),
+          ('location-id', channelCid, client.state.currentUser?.id),
+        );
+      });
+
       test('should work fine', () async {
         final message = Message(
           id: 'test-message-id',

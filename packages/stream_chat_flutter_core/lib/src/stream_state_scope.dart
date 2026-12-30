@@ -1,12 +1,10 @@
 import 'package:flutter/widgets.dart';
 
-/// An [InheritedWidget] that exposes a [State] of type [T] to descendants for
-/// O(1) ancestor lookup.
+/// Exposes a [State] of type [T] to descendants in constant time.
 ///
-/// Use this to back the `static of(BuildContext)` accessor of a
-/// [StatefulWidget] that wants to expose its [State] to descendants without
-/// the per-call cost of [BuildContext.findAncestorStateOfType], which walks
-/// the element tree on every call.
+/// Backs the `static of(BuildContext)` accessor of a [StatefulWidget] that
+/// exposes its [State], without the per-call cost of
+/// [BuildContext.findAncestorStateOfType], which walks the element tree.
 ///
 /// {@tool snippet}
 ///
@@ -33,27 +31,41 @@ import 'package:flutter/widgets.dart';
 /// ```
 /// {@end-tool}
 ///
-/// [updateShouldNotify] returns `false`: lookups are intended as a dependency
-/// -free pointer to the enclosing [State], and the [State] identity is stable
-/// for the life of the element. Consumers that need to react to data exposed
-/// by the [State] should subscribe to its streams or notifiers explicitly.
+/// The [State] is the same for the life of the scope, so a plain lookup never
+/// rebuilds its caller. A scope can also name a [dependency], such as the
+/// object the [State] is built for; a lookup with `listen: true` rebuilds its
+/// caller when the scope is given a different object.
 class StreamStateScope<T extends State> extends InheritedWidget {
   /// Creates a [StreamStateScope] exposing [state] to descendants.
   const StreamStateScope({
     super.key,
     required this.state,
+    this.dependency,
     required super.child,
   });
 
   /// The [State] exposed to descendants.
   final T state;
 
-  /// Returns the [State] of type [T] from the closest enclosing
-  /// [StreamStateScope].
+  /// The object that listening lookups of [state] depend on.
   ///
-  /// Throws a [FlutterError] if no matching [StreamStateScope] is found.
-  static T of<T extends State>(BuildContext context) {
-    final result = maybeOf<T>(context);
+  /// Widgets that looked [state] up with `listen: true` rebuild when the
+  /// scope is given a different object, compared by identity; changes inside
+  /// the same object do not rebuild them. A scope that never sets it never
+  /// rebuilds them.
+  final Object? dependency;
+
+  /// The [State] of type [T] from the closest enclosing [StreamStateScope].
+  ///
+  /// Throws a [FlutterError] if there is none.
+  ///
+  /// If [listen] is true, [context] rebuilds when the scope is given a
+  /// different [dependency], and the lookup cannot be made from `initState`.
+  static T of<T extends State>(
+    BuildContext context, {
+    bool listen = false,
+  }) {
+    final result = maybeOf<T>(context, listen: listen);
     if (result != null) return result;
 
     throw FlutterError.fromParts(<DiagnosticsNode>[
@@ -69,20 +81,31 @@ class StreamStateScope<T extends State> extends InheritedWidget {
     ]);
   }
 
-  /// Returns the [State] of type [T] from the closest enclosing
-  /// [StreamStateScope], or `null` if there isn't one.
+  /// The [State] of type [T] from the closest enclosing [StreamStateScope].
   ///
-  /// This is a pure lookup — the calling element is **not** registered as a
-  /// dependent, so the [State] identity must not change for the life of the
-  /// scope (it doesn't, since [State.build] returns the same scope every
-  /// frame). If consumers need to react to data exposed by the [State], they
-  /// should subscribe to its streams or notifiers explicitly.
-  static T? maybeOf<T extends State>(BuildContext context) {
+  /// Returns `null` if there is none. Without [listen], [context] does not
+  /// depend on the scope and never rebuilds for it.
+  ///
+  /// If [listen] is true, [context] rebuilds when the scope is given a
+  /// different [dependency], and the lookup cannot be made from `initState`.
+  /// Either way, changes to data the [State] exposes reach [context] only
+  /// through the [State]'s own streams or notifiers.
+  static T? maybeOf<T extends State>(
+    BuildContext context, {
+    bool listen = false,
+  }) {
+    if (listen) {
+      final scope = context.dependOnInheritedWidgetOfExactType<StreamStateScope<T>>();
+      return scope?.state;
+    }
+
     final element = context.getElementForInheritedWidgetOfExactType<StreamStateScope<T>>();
     final scope = element?.widget as StreamStateScope<T>?;
     return scope?.state;
   }
 
   @override
-  bool updateShouldNotify(StreamStateScope<T> oldWidget) => false;
+  bool updateShouldNotify(StreamStateScope<T> oldWidget) {
+    return !identical(oldWidget.dependency, dependency);
+  }
 }

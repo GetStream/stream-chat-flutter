@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+// Imported from src: StreamGalleryPicker is not exported.
 import 'package:stream_chat_flutter/src/message_input/attachment_picker/options/stream_gallery_picker.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
+
+import '../../composer_controller.dart';
 
 void main() {
   group('tabbedAttachmentPickerBuilder', () {
@@ -12,8 +15,7 @@ void main() {
           var builderCalled = false;
           int? defaultOptionsCount;
 
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -24,6 +26,9 @@ void main() {
                     child: tabbedAttachmentPickerBuilder(
                       context: context,
                       controller: controller,
+                      onAddAttachments: (_) async => true,
+                      onPollCreated: (_) {},
+                      onCommandSelected: (_) {},
                       optionsBuilder: (context, defaultOptions) {
                         builderCalled = true;
                         defaultOptionsCount = defaultOptions.length;
@@ -49,8 +54,7 @@ void main() {
         (tester) async {
           int? defaultOptionsCount;
 
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -61,6 +65,9 @@ void main() {
                     child: tabbedAttachmentPickerBuilder(
                       context: context,
                       controller: controller,
+                      onAddAttachments: (_) async => true,
+                      onPollCreated: (_) {},
+                      onCommandSelected: (_) {},
                       optionsBuilder: (context, defaultOptions) {
                         defaultOptionsCount = defaultOptions.length;
                         return [defaultOptions.first];
@@ -86,8 +93,7 @@ void main() {
       testWidgets(
         'should throw ArgumentError when wrong option types are provided',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -98,6 +104,9 @@ void main() {
                     child: tabbedAttachmentPickerBuilder(
                       context: context,
                       controller: controller,
+                      onAddAttachments: (_) async => true,
+                      onPollCreated: (_) {},
+                      onCommandSelected: (_) {},
                       optionsBuilder: (context, defaultOptions) {
                         return [
                           SystemAttachmentPickerOption(
@@ -123,8 +132,7 @@ void main() {
       testWidgets(
         'should allow adding a custom option without a title',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -135,6 +143,9 @@ void main() {
                     child: tabbedAttachmentPickerBuilder(
                       context: context,
                       controller: controller,
+                      onAddAttachments: (_) async => true,
+                      onPollCreated: (_) {},
+                      onCommandSelected: (_) {},
                       allowedTypes: [
                         ...AttachmentPickerType.values,
                         const _TestPickerType(),
@@ -171,8 +182,7 @@ void main() {
       testWidgets(
         'should filter options based on allowedTypes',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -183,6 +193,9 @@ void main() {
                     child: tabbedAttachmentPickerBuilder(
                       context: context,
                       controller: controller,
+                      onAddAttachments: (_) async => true,
+                      onPollCreated: (_) {},
+                      onCommandSelected: (_) {},
                       allowedTypes: [AttachmentPickerType.images],
                     ),
                   );
@@ -209,8 +222,7 @@ void main() {
       testWidgets(
         'should keep the gallery option when only images are allowed',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -232,8 +244,7 @@ void main() {
       testWidgets(
         'should drop the options supporting none of the allowed types',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -258,8 +269,7 @@ void main() {
       testWidgets(
         'should load only images in the gallery when videos are not allowed',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -281,8 +291,7 @@ void main() {
       testWidgets(
         'should load only videos in the gallery when images are not allowed',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -304,8 +313,7 @@ void main() {
       testWidgets(
         'should load images and videos in the gallery when both are allowed',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await _pumpTabbedPicker(
             tester,
@@ -327,8 +335,7 @@ void main() {
       testWidgets(
         'should keep a custom option declaring no supported type',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -339,6 +346,9 @@ void main() {
                     child: tabbedAttachmentPickerBuilder(
                       context: context,
                       controller: controller,
+                      onAddAttachments: (_) async => true,
+                      onPollCreated: (_) {},
+                      onCommandSelected: (_) {},
                       allowedTypes: [AttachmentPickerType.images],
                       optionsBuilder: (context, defaultOptions) {
                         return [
@@ -379,8 +389,7 @@ void main() {
         (tester) async {
           var builderCalled = false;
 
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -389,6 +398,8 @@ void main() {
                   return systemAttachmentPickerBuilder(
                     context: context,
                     controller: controller,
+                    onAddAttachments: (_) async => true,
+                    onPollCreated: (_) {},
                     optionsBuilder: (context, defaultOptions) {
                       builderCalled = true;
                       return defaultOptions;
@@ -412,8 +423,7 @@ void main() {
       testWidgets(
         'should allow adding custom system picker options',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -422,6 +432,8 @@ void main() {
                   return systemAttachmentPickerBuilder(
                     context: context,
                     controller: controller,
+                    onAddAttachments: (_) async => true,
+                    onPollCreated: (_) {},
                     optionsBuilder: (context, defaultOptions) {
                       return [
                         ...defaultOptions,
@@ -449,8 +461,7 @@ void main() {
       testWidgets(
         'should throw ArgumentError when wrong option types are provided',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -459,6 +470,8 @@ void main() {
                   return systemAttachmentPickerBuilder(
                     context: context,
                     controller: controller,
+                    onAddAttachments: (_) async => true,
+                    onPollCreated: (_) {},
                     optionsBuilder: (context, defaultOptions) {
                       return [
                         TabbedAttachmentPickerOption(
@@ -487,8 +500,7 @@ void main() {
       testWidgets(
         'should filter options based on allowedTypes',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -497,6 +509,8 @@ void main() {
                   return systemAttachmentPickerBuilder(
                     context: context,
                     controller: controller,
+                    onAddAttachments: (_) async => true,
+                    onPollCreated: (_) {},
                     allowedTypes: [AttachmentPickerType.images],
                   );
                 },
@@ -522,8 +536,7 @@ void main() {
       testWidgets(
         'should keep a custom option declaring no supported type',
         (tester) async {
-          final controller = StreamAttachmentPickerController();
-          addTearDown(controller.dispose);
+          final controller = mockComposerController();
 
           await tester.pumpWidget(
             _wrapWithStreamChatApp(
@@ -532,6 +545,8 @@ void main() {
                   return systemAttachmentPickerBuilder(
                     context: context,
                     controller: controller,
+                    onAddAttachments: (_) async => true,
+                    onPollCreated: (_) {},
                     allowedTypes: [AttachmentPickerType.images],
                     optionsBuilder: (context, defaultOptions) {
                       return [
@@ -566,7 +581,7 @@ final class _TestPickerType extends CustomAttachmentPickerType {
 
 Future<void> _pumpTabbedPicker(
   WidgetTester tester, {
-  required StreamAttachmentPickerController controller,
+  required StreamMessageComposerController controller,
   required List<AttachmentPickerType> allowedTypes,
 }) async {
   await tester.pumpWidget(
@@ -578,6 +593,9 @@ Future<void> _pumpTabbedPicker(
             child: tabbedAttachmentPickerBuilder(
               context: context,
               controller: controller,
+              onAddAttachments: (_) async => true,
+              onPollCreated: (_) {},
+              onCommandSelected: (_) {},
               allowedTypes: allowedTypes,
             ),
           );

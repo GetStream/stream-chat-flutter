@@ -23,7 +23,7 @@ void main() {
 
     expect(attachment?.type, AttachmentType.file);
     expect(attachment?.file?.name, 'notes.txt');
-    expect(attachment?.file?.bytes, bytes);
+    expect(attachment?.file?.path, '/picked/notes.txt');
     expect(attachment?.fileSize, bytes.length);
   });
 
@@ -44,9 +44,26 @@ void main() {
     final attachment = await file.toAttachment(type: AttachmentType.file);
 
     expect(attachment.type, AttachmentType.file);
-    expect(attachment.file?.bytes, bytes);
+    expect(attachment.file?.path, '/picked/notes.txt');
     expect(attachment.mimeType, 'text/plain');
     expect(attachment.fileSize, bytes.length);
+  });
+
+  test('PlatformFileX.toAttachment leaves a file on disk out of memory', () async {
+    final file = _FakePlatformFile(Uint8List.fromList(utf8.encode('file_picker 12')), name: 'notes.txt');
+
+    final attachment = await file.toAttachment(type: AttachmentType.file);
+
+    expect(attachment.file?.bytes, isNull);
+  });
+
+  test('XFileX.toAttachment keeps the content of a file that is only in memory', () async {
+    final bytes = Uint8List.fromList(utf8.encode('pasted'));
+    final file = XFile.fromData(bytes, name: 'pasted.txt');
+
+    final attachment = await file.toAttachment(type: AttachmentType.file);
+
+    expect(attachment.file?.bytes, bytes);
   });
 }
 

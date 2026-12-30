@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:collection/collection.dart';
 import 'package:stream_chat_flutter_core/stream_chat_flutter_core.dart';
 
 /// The state of the audio recorder.
@@ -96,11 +97,11 @@ final class RecordStateRecordingHold extends RecordStateRecording {
       other is RecordStateRecordingHold &&
           runtimeType == other.runtimeType &&
           duration == other.duration &&
-          waveform == other.waveform &&
+          const ListEquality<double>().equals(waveform, other.waveform) &&
           dragOffset == other.dragOffset;
 
   @override
-  int get hashCode => Object.hash(duration, waveform, dragOffset);
+  int get hashCode => Object.hash(duration, const ListEquality<double>().hash(waveform), dragOffset);
 }
 
 /// {@template recordStateRecordingLocked}

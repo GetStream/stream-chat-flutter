@@ -204,12 +204,6 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   String get videoFromCameraLabel => 'Vídeo de la càmera';
 
   @override
-  String get okLabel => "D'acord";
-
-  @override
-  String get somethingWentWrongError => 'Alguna cosa ha anat malament';
-
-  @override
   String get connectionErrorTitle => 'Sense connexió a Internet';
 
   @override
@@ -459,6 +453,12 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
   }
 
   @override
+  String get attachmentUploadNotAllowedError => 'No es permet pujar fitxers a aquesta conversa.';
+
+  @override
+  String get attachmentNotAllowedWithCommandError => 'No es poden enviar fitxers adjunts amb una ordre.';
+
+  @override
   String get viewLibrary => 'Veure llibreria';
 
   @override
@@ -523,9 +523,6 @@ class StreamChatLocalizationsCa extends GlobalStreamChatLocalizations {
 
   @override
   String get linkDisabledDetails => 'No es permet enviar enllaços a aquesta conversa';
-
-  @override
-  String get linkDisabledError => 'Els enllaços estan deshabilitats';
 
   @override
   String unreadMessagesSeparatorLabel({required int count}) {

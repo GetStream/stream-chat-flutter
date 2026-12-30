@@ -2,23 +2,15 @@ import 'package:flutter/widgets.dart';
 
 import '../../stream_chat_flutter.dart';
 
-/// Sealed hierarchy describing why a particular placeholder is shown in
-/// [StreamMessageComposer].
+/// The reason for the message composer's current placeholder.
 ///
-/// The state is resolved once per rebuild from the current
-/// [StreamMessageComposerController] using [MessageInputPlaceholder.resolve],
-/// then handed to a [MessageInputPlaceholderBuilder] to produce the actual
-/// placeholder string that gets passed down to the underlying
-/// [StreamChatMessageInput].
+/// A [MessageInputPlaceholderBuilder] turns it into the placeholder text.
+/// Each case carries the data it needs, such as
+/// [SlowModePlaceholder.cooldownTimeOut] or
+/// [AttachmentsPlaceholder.attachments].
 ///
-/// Each case carries the contextual data relevant to that state — for example
-/// [SlowModePlaceholder.cooldownTimeOut] for the remaining cooldown, or
-/// [AttachmentsPlaceholder.attachments] for the pending attachments — so a
-/// custom builder can use it to render rich, context-aware placeholders.
-///
-/// Use an exhaustive `switch` over the cases in your custom builder so that
-/// adding a new case in a future SDK release becomes a compile error you can
-/// easily fix:
+/// Later releases may add cases; a `_` case keeps a custom `switch` compiling
+/// when they do:
 ///
 /// ```dart
 /// String? myPlaceholderBuilder(
@@ -29,13 +21,15 @@ import '../../stream_chat_flutter.dart';
 ///   return switch (placeholder) {
 ///     SlowModePlaceholder(:final cooldownTimeOut) =>
 ///       translations.slowModeOnLabel(cooldownTimeOut),
-///     CommandPlaceholder(command: 'giphy') => translations.searchGifLabel,
-///     CommandPlaceholder(command: 'mute' || 'unmute' || 'ban' || 'unban') =>
+///     CommandPlaceholder(command: Command(name: 'giphy')) =>
+///       translations.searchGifLabel,
+///     CommandPlaceholder(command: Command(set: CommandSet.moderation)) =>
 ///       translations.commandUsernameLabel,
-///     CommandPlaceholder(command: 'weather') => 'Type a city name',
+///     CommandPlaceholder(command: Command(name: 'weather')) =>
+///       'Type a city name',
 ///     CommandPlaceholder() => translations.writeAMessageLabel,
 ///     AttachmentsPlaceholder() => translations.addACommentOrSendLabel,
-///     WriteMessagePlaceholder() => translations.writeAMessageLabel,
+///     _ => translations.writeAMessageLabel,
 ///   };
 /// }
 /// ```
@@ -47,26 +41,27 @@ sealed class MessageInputPlaceholder {
   /// [controller].
   ///
   /// Precedence (highest to lowest):
-  /// 1. [SlowModePlaceholder] when the channel is in slow mode for the
-  ///    current user.
-  /// 2. [CommandPlaceholder] when [StreamMessageComposerController.message] has
-  ///    an active command.
+  /// 1. [SlowModePlaceholder] when slow mode blocks the next message; an edit
+  ///    of a sent message isn't blocked.
+  /// 2. [CommandPlaceholder] when a command is set for the message.
   /// 3. [AttachmentsPlaceholder] when there are pending attachments but no
   ///    text yet.
   /// 4. [WriteMessagePlaceholder] otherwise.
   factory MessageInputPlaceholder.resolve(
     StreamMessageComposerController controller,
   ) {
-    if (controller.isSlowModeActive) {
-      return SlowModePlaceholder(cooldownTimeOut: controller.cooldownTimeOut);
+    if (controller.isHeldBySlowMode) {
+      final seconds = controller.cooldown.value.inSeconds;
+      return SlowModePlaceholder(cooldownTimeOut: seconds);
     }
-    if (controller.message.command case final command?) {
+    final value = controller.value;
+    if (value.command case final command?) {
       return CommandPlaceholder(command: command);
     }
-    if (controller.attachments.isNotEmpty) {
-      return AttachmentsPlaceholder(attachments: controller.attachments);
+    if (value.attachments.isNotEmpty) {
+      return AttachmentsPlaceholder(attachments: value.attachments);
     }
-    return WriteMessagePlaceholder(isEditing: controller.isEditing);
+    return WriteMessagePlaceholder(isEditing: value.mode is! ComposingMode);
   }
 }
 
@@ -98,7 +93,7 @@ final class SlowModePlaceholder extends MessageInputPlaceholder {
 
   /// The remaining slow-mode cooldown in seconds.
   ///
-  /// Mirrors [StreamMessageComposerController.cooldownTimeOut].
+  /// Matches [StreamMessageComposerController.cooldown], rounded down.
   final int cooldownTimeOut;
 
   /// The remaining slow-mode cooldown as a [Duration].
@@ -107,16 +102,14 @@ final class SlowModePlaceholder extends MessageInputPlaceholder {
 
 /// Placeholder shown when the input has an active command.
 ///
-/// The [command] is the command name as stored on [Message.command] (for
-/// example `'mute'`, `'giphy'`, or any backend-defined command). Use this to
-/// render command-specific guidance, for example `@username` for `/mute` or
-/// `Search GIFs` for `/giphy`.
+/// A custom builder can read [command] to render command-specific guidance,
+/// for example `@username` for `/mute` or `Search GIFs` for `/giphy`.
 final class CommandPlaceholder extends MessageInputPlaceholder {
   /// Creates a new instance of [CommandPlaceholder].
   const CommandPlaceholder({required this.command});
 
-  /// The active command name.
-  final String command;
+  /// The selected command, such as `/giphy` or one the app defines.
+  final Command command;
 }
 
 /// Placeholder shown when the input has pending attachments but no text yet.

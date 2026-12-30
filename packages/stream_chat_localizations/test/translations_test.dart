@@ -85,8 +85,6 @@ void main() {
       expect(localizations.uploadAPhotoLabel, isNotNull);
       expect(localizations.uploadAVideoLabel, isNotNull);
       expect(localizations.videoFromCameraLabel, isNotNull);
-      expect(localizations.okLabel, isNotNull);
-      expect(localizations.somethingWentWrongError, isNotNull);
       expect(localizations.addMoreFilesLabel, isNotNull);
       expect(localizations.enablePhotoAndVideoAccessMessage, isNotNull);
       expect(localizations.allowGalleryAccessMessage, isNotNull);
@@ -212,13 +210,14 @@ void main() {
       expect(localizations.fileText, isNotNull);
       expect(localizations.replyToMessageLabel, isNotNull);
       expect(localizations.attachmentLimitExceedError(3), isNotNull);
+      expect(localizations.attachmentUploadNotAllowedError, isNotNull);
+      expect(localizations.attachmentNotAllowedWithCommandError, isNotNull);
       expect(
         localizations.galleryPaginationText(currentPage: 1, totalPages: 2),
         isNotNull,
       );
       expect(localizations.slowModeOnLabel(10), isNotNull);
       expect(localizations.linkDisabledDetails, isNotNull);
-      expect(localizations.linkDisabledError, isNotNull);
       expect(localizations.sendMessagePermissionError, isNotNull);
       expect(localizations.couldNotReadBytesFromFileError, isNotNull);
       expect(localizations.toggleMuteUnmuteAction(isMuted: false), isNotNull);

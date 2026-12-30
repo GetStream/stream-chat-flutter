@@ -179,12 +179,6 @@ class StreamChatLocalizationsJa extends GlobalStreamChatLocalizations {
   String get videoFromCameraLabel => 'カメラからの動画';
 
   @override
-  String get okLabel => 'OK';
-
-  @override
-  String get somethingWentWrongError => 'エラーが発生しました';
-
-  @override
   String get connectionErrorTitle => 'インターネット接続がありません';
 
   @override
@@ -428,6 +422,12 @@ class StreamChatLocalizationsJa extends GlobalStreamChatLocalizations {
   ''';
 
   @override
+  String get attachmentUploadNotAllowedError => 'この会話では、ファイルのアップロードは許可されていません。';
+
+  @override
+  String get attachmentNotAllowedWithCommandError => 'コマンドと一緒に添付ファイルを送信することはできません。';
+
+  @override
   String get downloadLabel => 'ダウンロード';
 
   @override
@@ -483,9 +483,6 @@ class StreamChatLocalizationsJa extends GlobalStreamChatLocalizations {
 
   @override
   String get linkDisabledDetails => 'この会話では、リンクの送信は許可されていません。';
-
-  @override
-  String get linkDisabledError => 'リンクが無効になっています';
 
   @override
   String unreadMessagesSeparatorLabel({required int count}) {

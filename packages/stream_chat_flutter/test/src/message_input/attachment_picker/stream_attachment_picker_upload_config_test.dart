@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
+import '../../composer_controller.dart';
+
 void main() {
   testWidgets(
     'tabbedAttachmentPickerBuilder offers only the allowed extensions to the file picker',
@@ -35,8 +37,7 @@ void main() {
     'tabbedAttachmentPickerBuilder offers any file when no extension allow-list is set',
     (tester) async {
       final filePicker = _useFakeFilePicker();
-      final controller = StreamAttachmentPickerController();
-      addTearDown(controller.dispose);
+      final controller = mockComposerController();
 
       await _pumpTabbedFilePicker(tester, controller: controller);
 
@@ -64,8 +65,7 @@ void main() {
     'systemAttachmentPickerBuilder offers any file when no extension allow-list is set',
     (tester) async {
       final filePicker = _useFakeFilePicker();
-      final controller = StreamAttachmentPickerController();
-      addTearDown(controller.dispose);
+      final controller = mockComposerController();
 
       await _tapSystemOption(tester, controller: controller, key: 'file-picker');
 
@@ -90,19 +90,17 @@ void main() {
   );
 }
 
-StreamAttachmentPickerController _controllerAllowing(List<String> fileExtensions) {
-  final controller = StreamAttachmentPickerController(
+StreamMessageComposerController _controllerAllowing(List<String> fileExtensions) {
+  return mockComposerController(
     validator: StreamAttachmentValidator(
       fileUploadConfig: UploadConfig(allowedFileExtensions: fileExtensions),
     ),
   );
-  addTearDown(controller.dispose);
-  return controller;
 }
 
 Future<void> _pumpTabbedFilePicker(
   WidgetTester tester, {
-  required StreamAttachmentPickerController controller,
+  required StreamMessageComposerController controller,
 }) async {
   await tester.pumpWidget(
     _wrapWithStreamChatApp(
@@ -113,6 +111,9 @@ Future<void> _pumpTabbedFilePicker(
             child: tabbedAttachmentPickerBuilder(
               context: context,
               controller: controller,
+              onAddAttachments: (_) async => true,
+              onPollCreated: (_) {},
+              onCommandSelected: (_) {},
               allowedTypes: [AttachmentPickerType.files],
             ),
           );
@@ -126,7 +127,7 @@ Future<void> _pumpTabbedFilePicker(
 
 Future<void> _tapSystemOption(
   WidgetTester tester, {
-  required StreamAttachmentPickerController controller,
+  required StreamMessageComposerController controller,
   required String key,
 }) async {
   await tester.pumpWidget(
@@ -136,6 +137,8 @@ Future<void> _tapSystemOption(
           return systemAttachmentPickerBuilder(
             context: context,
             controller: controller,
+            onAddAttachments: (_) async => true,
+            onPollCreated: (_) {},
           );
         },
       ),

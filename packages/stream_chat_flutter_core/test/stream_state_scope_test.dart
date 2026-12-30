@@ -64,6 +64,33 @@ void main() {
       expect(caught, isA<FlutterError>());
     });
 
+    testWidgets('a scope with no dependency never rebuilds a listener', (tester) async {
+      final rebuild = ValueNotifier(0);
+      addTearDown(rebuild.dispose);
+      var builds = 0;
+      // Built once, so only the lookup rebuilds it.
+      final child = Builder(
+        builder: (context) {
+          StreamStateScope.of<_CounterState>(context, listen: true);
+          builds += 1;
+          return const SizedBox.shrink();
+        },
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ValueListenableBuilder(
+            valueListenable: rebuild,
+            builder: (context, _, _) => _Counter(child: child),
+          ),
+        ),
+      );
+      rebuild.value += 1;
+      await tester.pump();
+
+      expect(builds, 1);
+    });
+
     testWidgets('reads the nearest scope when multiple are nested', (tester) async {
       _CounterState? captured;
 

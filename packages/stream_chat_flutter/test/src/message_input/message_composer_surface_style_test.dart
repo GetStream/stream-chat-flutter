@@ -142,7 +142,7 @@ void main() {
   });
 
   testWidgets('the floating composer collapses the bottom inset while the attachment picker is open', (tester) async {
-    // The inset lifts the pill above the system inset when the picker is closed,
+    // The inset lifts the composer above the system inset when the picker is closed,
     // but must collapse to zero while it is open so the edge-to-edge attachment
     // gallery can reach the screen bottom.
     await _pumpComposer(tester, surfaceStyle: StreamSurfaceStyle.floating, bottomPadding: 34);
@@ -282,7 +282,6 @@ Future<void> _pumpComposer(
   when(() => clientState.currentUserStream).thenAnswer((_) => Stream.value(OwnUser(id: 'user-id')));
   when(() => channel.state).thenReturn(channelState);
   when(() => channel.client).thenReturn(client);
-  when(channel.getRemainingCooldown).thenReturn(0);
   when(() => channel.lastMessageAt).thenReturn(null);
   when(() => channel.custom).thenReturn({'name': 'test'});
   when(() => channel.customStream).thenAnswer((_) => Stream.value({'name': 'test'}));

@@ -203,12 +203,6 @@ Il file è troppo grande per essere caricato. Il limite è di $limitInMB MB.''';
   String get videoFromCameraLabel => 'Video dalla fotocamera';
 
   @override
-  String get okLabel => 'Ok';
-
-  @override
-  String get somethingWentWrongError => 'Qualcosa è andato storto';
-
-  @override
   String get connectionErrorTitle => 'Nessuna connessione a Internet';
 
   @override
@@ -450,6 +444,12 @@ Il file è troppo grande per essere caricato. Il limite è di $limitInMB MB.''';
   String attachmentLimitExceedError(int limit) => 'Attenzione: il limite massimo di $limit file è stato superato.';
 
   @override
+  String get attachmentUploadNotAllowedError => 'Non è permesso caricare file in questa conversazione.';
+
+  @override
+  String get attachmentNotAllowedWithCommandError => 'Gli allegati non possono essere inviati con un comando.';
+
+  @override
   String get viewLibrary => 'Vedi la biblioteca';
 
   @override
@@ -514,9 +514,6 @@ Il file è troppo grande per essere caricato. Il limite è di $limitInMB MB.''';
 
   @override
   String get linkDisabledDetails => 'Non è permesso condividere link in questa convesazione.';
-
-  @override
-  String get linkDisabledError => 'I links sono disattivati';
 
   @override
   String unreadMessagesSeparatorLabel({required int count}) {
