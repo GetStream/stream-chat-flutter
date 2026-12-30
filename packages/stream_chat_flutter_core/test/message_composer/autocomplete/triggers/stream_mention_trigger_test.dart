@@ -31,7 +31,26 @@ void main() {
     ]);
   });
 
-  test('search finds at most limit people', () async {
+  for (final allUsers in [false, true]) {
+    test('search finds at most limit people on the server (all users: $allUsers)', () async {
+      final channel = FakeChannel(
+        client: FakeClient(users: [sam, sara, saul]),
+        members: [
+          Member(user: sam),
+          Member(user: sara),
+          Member(user: saul),
+        ],
+        memberCount: 500,
+      );
+      final trigger = StreamMentionTrigger(includeAllAppUsers: allUsers, limit: 2);
+
+      final mentions = await _search(trigger, channel, 'sa');
+
+      expect(mentions.whereType<StreamUserMention>(), hasLength(2));
+    });
+  }
+
+  test('search finds every matching member when all are loaded', () async {
     final channel = FakeChannel(
       members: [
         Member(user: sam),
@@ -42,7 +61,7 @@ void main() {
 
     final mentions = await _search(const StreamMentionTrigger(limit: 2), channel, 'sa');
 
-    expect(mentions.whereType<StreamUserMention>(), hasLength(2));
+    expect(mentions.whereType<StreamUserMention>(), hasLength(3));
   });
 
   for (final allUsers in [false, true]) {

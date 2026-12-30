@@ -4,7 +4,7 @@ library;
 import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:stream_chat/stream_chat.dart';
-import 'package:stream_core/stream_core.dart' show ListExtensions;
+import 'package:stream_core/stream_core.dart' show ListExtensions, findLinks;
 
 import 'attachments/stream_attachment_validator.dart';
 import 'stream_mention.dart';
@@ -122,7 +122,7 @@ final class MessageComposerValue with _$MessageComposerValue {
   /// Whether the message is sent without a link preview.
   ///
   /// It is set when the user dismisses the preview, and no link preview is
-  /// loaded until the text is cleared.
+  /// loaded until the first link in the text changes.
   final bool skipLinkPreview;
 
   /// The location shared in the message, or `null` if there is none.
@@ -539,10 +539,14 @@ extension ComposerValueAttachments on MessageComposerValue {
 
   /// Returns this value with [text] as its text.
   ///
-  /// Clearing the text lets a dismissed link preview come back.
+  /// A dismissed link preview stays dismissed until the first link in the text
+  /// changes.
   MessageComposerValue withText(String text) {
-    final cleared = text.trim().isEmpty;
-    return copyWith(text: text, skipLinkPreview: skipLinkPreview && !cleared);
+    String? firstLinkIn(String source) => findLinks(source).firstOrNull?.text;
+
+    final updated = copyWith(text: text);
+    if (firstLinkIn(text) == firstLinkIn(this.text)) return updated;
+    return updated.copyWith(skipLinkPreview: false);
   }
 
   /// Sets [preview] as the link preview, or removes it when `null`.

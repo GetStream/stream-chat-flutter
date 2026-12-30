@@ -13,8 +13,8 @@ import 'message_composer_link_preview.dart';
 ///
 /// Once typing settles, [preview] is the preview of the first link that
 /// [config] accepts, while [capabilities] allow previews. It is cleared when
-/// its link is removed from the text, and no preview is shown for a command
-/// or after the preview is dismissed.
+/// its link is removed from the text. No preview is shown for a command. Once
+/// dismissed, none is shown until the first link in the text changes.
 @internal
 class ComposerLinkPreviewTracker extends ChangeNotifier with DisposeAwareChangeNotifier {
   /// Creates a tracker that previews links in [channel], with [config].

@@ -452,8 +452,8 @@ final class StreamMessageComposerController extends ValueNotifier<MessageCompose
 
   /// Removes the link preview, so the message is sent without one.
   ///
-  /// No other link preview is loaded for this message until its text is
-  /// cleared.
+  /// No link preview is loaded for this message until the first link in its
+  /// text changes.
   void dismissLinkPreview() {
     value = value.copyWith(linkPreview: null, skipLinkPreview: true);
   }

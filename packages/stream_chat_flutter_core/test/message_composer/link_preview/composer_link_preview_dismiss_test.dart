@@ -23,6 +23,35 @@ void main() {
     });
   });
 
+  test('a dismissed preview does not come back when another link is added after it', () {
+    fakeAsync((async) {
+      final composer = linkPreviewComposer(FakeChannel());
+      composer.textEditingController.text = 'see https://getstream.io';
+      async.elapse(pastDebounce);
+
+      composer.dismissLinkPreview();
+      composer.textEditingController.text = 'see https://getstream.io and https://flutter.dev';
+      async.elapse(pastDebounce);
+
+      expect(composer.value.linkPreview, isNull);
+    });
+  });
+
+  test('a dismissed preview comes back when its link is removed and written again', () {
+    fakeAsync((async) {
+      final composer = linkPreviewComposer(FakeChannel());
+      composer.textEditingController.text = 'see https://getstream.io';
+      async.elapse(pastDebounce);
+
+      composer.dismissLinkPreview();
+      composer.textEditingController.text = 'see ';
+      composer.textEditingController.text = 'see https://getstream.io';
+      async.elapse(pastDebounce);
+
+      expect(composer.value.linkPreview?.ogScrapeUrl, 'https://getstream.io');
+    });
+  });
+
   test('a preview that arrives after it was dismissed is not shown', () {
     fakeAsync((async) {
       final channel = FakeChannel()..client.enrichGate = Completer<void>();
@@ -38,10 +67,9 @@ void main() {
     });
   });
 
-  test('a link written after a dismissed one in the same message gets no preview', () {
+  test('a link that replaces a dismissed one is previewed', () {
     fakeAsync((async) {
-      final channel = FakeChannel();
-      final composer = linkPreviewComposer(channel);
+      final composer = linkPreviewComposer(FakeChannel());
       composer.textEditingController.text = 'see https://getstream.io';
       async.elapse(pastDebounce);
       composer.dismissLinkPreview();
@@ -49,7 +77,7 @@ void main() {
       composer.textEditingController.text = 'see https://flutter.dev';
       async.elapse(pastDebounce);
 
-      expect(composer.value.linkPreview, isNull);
+      expect(composer.value.linkPreview?.ogScrapeUrl, 'https://flutter.dev');
     });
   });
 
@@ -99,7 +127,7 @@ void main() {
     });
   });
 
-  test('sendMessage right after a dismissed link is replaced asks the server not to add a preview', () {
+  test('sendMessage right after a dismissed link is replaced lets the server add a preview', () {
     fakeAsync((async) {
       final channel = FakeChannel();
       final composer = linkPreviewComposer(channel);
@@ -111,7 +139,7 @@ void main() {
       composer.sendMessage().ignore();
       async.flushMicrotasks();
 
-      expect(channel.sent.single.skipEnrichUrl, isTrue);
+      expect(channel.sent.single.skipEnrichUrl, isFalse);
     });
   });
 }

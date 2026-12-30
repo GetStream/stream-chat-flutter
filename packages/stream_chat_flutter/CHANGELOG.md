@@ -83,6 +83,7 @@
 - The composer now says why a file was rejected, such as too large or an unsupported type, instead of always "Something went wrong".
 - Fixed `StreamAudioRecorderController` counting the duration after a recording was canceled, starting twice when tapped again while starting, and recording after it was disposed.
 - Fixed the composer keeping focus after sending a command.
+- Fixed a dismissed link preview coming back in the composer when the text was edited without changing the link.
 - Fixed `StreamSystemAttachmentPicker` disabling an option with no `supportedTypes`.
 
 ## Upcoming

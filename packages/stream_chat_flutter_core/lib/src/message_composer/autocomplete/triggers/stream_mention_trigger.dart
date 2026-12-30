@@ -3,9 +3,8 @@ library;
 
 import 'dart:async';
 
-import 'package:collection/collection.dart';
 import 'package:stream_chat/stream_chat.dart';
-import 'package:stream_core/stream_core.dart' show normalizeStringForSort, runSafely;
+import 'package:stream_core/stream_core.dart' show SortedListExtensions, normalizeStringForSort, runSafely;
 
 import '../../stream_mention.dart';
 import '../../stream_message_composer_controller.dart';
@@ -41,7 +40,10 @@ base class StreamMentionTrigger extends StreamAutocompleteTrigger<StreamMention>
   /// Whether every user of the app can be mentioned, not only members.
   final bool includeAllAppUsers;
 
-  /// The maximum number of people a search returns.
+  /// The maximum number of people a search on the server returns.
+  ///
+  /// It doesn't apply when every member is already loaded, or before the
+  /// channel exists, unless [includeAllAppUsers] is true.
   final int limit;
 
   @override
@@ -100,10 +102,14 @@ base class StreamMentionTrigger extends StreamAutocompleteTrigger<StreamMention>
   }
 
   Future<List<User>> _searchUsers(Channel channel, String text) async {
-    final currentUserId = channel.client.state.currentUser?.id;
     final result = await runSafely(() => _findCandidates(channel, text));
     final users = result.getOrDefault(const []);
-    return users.where((it) => it.id != currentUserId).take(limit).toList();
+    return _withoutCurrentUser(channel, users).toList();
+  }
+
+  static Iterable<User> _withoutCurrentUser(Channel channel, Iterable<User> users) {
+    final currentUserId = channel.client.state.currentUser?.id;
+    return users.where((it) => it.id != currentUserId);
   }
 
   Future<Iterable<User>> _findCandidates(Channel channel, String text) async {
@@ -118,7 +124,7 @@ base class StreamMentionTrigger extends StreamAutocompleteTrigger<StreamMention>
         sort: [UserSort.asc(UserSortField.id)],
         pagination: PaginationParams(limit: limit + 1),
       );
-      return response.users;
+      return _withoutCurrentUser(channel, response.users).take(limit);
     }
 
     final state = channel.state;
@@ -151,25 +157,24 @@ base class StreamMentionTrigger extends StreamAutocompleteTrigger<StreamMention>
       filter: text.isEmpty ? null : byName,
       pagination: PaginationParams(limit: limit + 1),
     );
-    return response.members.map((it) => it.user).nonNulls;
+    final users = response.members.map((it) => it.user).nonNulls;
+    return _withoutCurrentUser(channel, users).take(limit);
   }
 
   // Matches words of a name (or id), ignoring accents and case, and sorts by
-  // name. Every query word but the last must match a whole word; the last may
-  // be a prefix.
+  // name, with people without one last. Every query word but the last must
+  // match a whole word; the last may be a prefix.
   static List<User> _matchUsers(Iterable<User> users, String query) {
     final queryTokens = _tokenize(normalizeStringForSort(query));
-    return users
-        .map((user) => (user: user, name: normalizeStringForSort(user.nameOrId)))
-        .where((it) => _matchesName(queryTokens, it.name))
-        .sortedBy((it) => it.name)
-        .map((it) => it.user)
-        .toList();
+    final matches = users.where((it) => _matchesName(queryTokens, it.nameOrId));
+
+    final byName = UserSort.asc(UserSortField.name);
+    return matches.toList().sortedWith(byName.compare);
   }
 
   static bool _matchesName(List<String> queryTokens, String name) {
     if (queryTokens.isEmpty) return true;
-    final nameTokens = _tokenize(name);
+    final nameTokens = _tokenize(normalizeStringForSort(name));
     final words = queryTokens.take(queryTokens.length - 1);
     if (!words.every(nameTokens.contains)) return false;
     return nameTokens.any((it) => it.startsWith(queryTokens.last));

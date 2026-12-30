@@ -361,6 +361,16 @@ void main() {
       expect(users, [teamAlice, teamBob, teamCharlie]);
     });
 
+    test('lists members without a name last', () async {
+      final alice = User(id: '1', name: 'Alice');
+      final bob = User(id: 'bob');
+      final charlie = User(id: '3', name: 'Charlie');
+
+      final users = await _membersMatching([bob, charlie, alice], '');
+
+      expect(users, [alice, charlie, bob]);
+    });
+
     test('offers no one when no name matches', () async {
       final tommaso = User(id: 'tommaso', name: 'Tommaso');
 
